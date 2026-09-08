@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "max-khoa-hoc-tau-thep",
+    "title": "Vì sao tàu thép vẫn nổi?",
+    "template": "whiteboard/hand"
+  },
+  {
+    "slug": "max-cong-nghe-ssd-hdd",
+    "title": "SSD và HDD: cùng lưu dữ liệu, khác cách làm",
+    "template": "compare/duo-light"
+  },
+  {
+    "slug": "max-dia-ly-suez",
+    "title": "Suez: lối tắt giữa hai biển",
+    "template": "geo/map-fullscreen"
+  },
+  {
+    "slug": "max-cinematic-song-cham",
+    "title": "Một chút chậm giữa ngày dài",
+    "template": "cinematic/video-bg"
+  }
+]

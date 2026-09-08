@@ -1,0 +1,22 @@
+{
+  "name": "travel/guide",
+  "title": "Cẩm nang du lịch",
+  "description": "Sổ tay hướng dẫn thực dụng: nền giấy cát kẻ dòng, thanh mục lục teal bên trái, số trang, bảng chi phí kiểu sổ cái, checklist tick, lịch trình theo ngày, các bước, bản đồ có la bàn. Hợp kinh nghiệm du lịch, chi phí, lịch trình, mẹo, danh sách đồ mang theo.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "table", "checklist", "timeline", "steps", "map", "cards", "gallery"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image, chapter (nhãn dọc bên trái)",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "table": "title, rows[[k, v]] (3-6 dòng chi phí), total, total_label, note",
+    "checklist": "title, items[] (3-6 mục), note",
+    "timeline": "title, items[{label ('Ngày 1'), text}] (3-5)",
+    "steps": "title, steps[{title, text, icon}] (2-4)",
+    "map": "title, highlight[], focus, labels[{code, text}], note",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)",
+    "gallery": "title, images[] (1-4 ảnh, caption)"
+  }
+}

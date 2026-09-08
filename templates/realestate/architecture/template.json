@@ -1,0 +1,23 @@
+{
+  "name": "realestate/architecture",
+  "title": "Kiến trúc, nhà ở",
+  "description": "Sang trọng tối giản: nền trắng ngà, serif mảnh Playfair neo trên hiện dần theo câu, ảnh 4:3 có viền mảnh bên trong, lề rộng, bảng thông số kiểu catalogue với đường kẻ chỉ, phụ đề chữ than không hộp; hợp biệt thự, kiến trúc, nội thất, dự án cao cấp.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "specs", "gallery", "table", "profile", "cards"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image, location (eyebrow)",
+    "points": "title, points[] (2-4), kicker",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption (in nghiêng dưới ảnh), image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "specs": "title, specs[[label, value]] (4-7, dòng catalogue), price, image, kicker",
+    "gallery": "title, images[] (2-5 ảnh có caption/credit; bố cục editorial)",
+    "table": "title, rows[[k, v]] (3-7), note, kicker",
+    "profile": "name, role, facts[[k, v]] (2-4), quote, image",
+    "cards": "title, cards[{title, value, icon, text}] (2-4), kicker"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "story/spatial-flow",
+  "title": "Không gian spatial flow",
+  "description": "Dòng chảy không gian kiểu Trạm AI: nền gần đen, mỗi ý là một thẻ nhỏ có số hiệu nối bằng đường sáng mảnh, camera lướt từ trạm này sang trạm kia theo từng câu đọc. Hợp hướng dẫn từng bước, lộ trình, xếp hạng, công nghệ, tương lai, kể chuyện có cấu trúc.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "steps", "cards", "timeline", "ranking"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "tech", "subtitle_max_chars": 30,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (nền mờ)", "points": "title, points[] (2-4 ý, mỗi ý một trạm)", "stat": "value, label, desc", "quote": "quote, author",
+    "image": "title, caption, image (ảnh nổi trong không gian)", "outro": "title, line, cta",
+    "steps": "title, steps[{title, text, icon}] (2-5 bước, mỗi bước một trạm)", "cards": "title, cards[{title, value, icon, text}] (2-5 thẻ)",
+    "timeline": "title, items[{label, text}] (2-5 mốc)", "ranking": "title, items[{name, note, value}] (2-5 hạng)"
+  }
+}

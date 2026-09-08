@@ -1,0 +1,33 @@
+{
+  "name": "story/pixel",
+  "title": "Phong cách pixel",
+  "description": "Arcade retro đã tiết chế: nền navy lưới pixel mờ, sao tĩnh, một màu accent 8-bit đổi theo cảnh (vàng - cyan - đỏ - tím), khối viền pixel mảnh hiện theo từng câu đọc, chữ Be Vietnam Pro Black đổ bóng cứng, nội dung neo trên, phụ đề trần ở đáy. Hợp game, công nghệ, giải trí, thử thách, xếp hạng, tỉ số.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "cards",
+    "steps",
+    "ranking",
+    "score"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "tech",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc (hiện như điểm số)",
+    "quote": "quote, author (hộp thoại RPG)",
+    "image": "title, caption, image",
+    "outro": "title, line, cta",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)",
+    "steps": "title, steps[{title, text, icon}] (2-4, hiện như LEVEL 1-2-3)",
+    "ranking": "title, items[{name, note, value}] (3-5, bảng điểm cao)",
+    "score": "title?, home{name, score, sub}, away{name, score, sub}, status, stats[[label, h, a]]"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "auto/grand-touring",
+  "title": "Auto Grand Touring",
+  "description": "Tạp chí xe sang: nền đen ấm, champagne, serif Playfair thanh lịch, ảnh lớn trong khung mảnh, thông số trình bày như catalogue vật liệu nội thất; hợp xe sang, xe cổ, du lịch bằng xe, thương hiệu cao cấp.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "specs",
+    "gallery",
+    "profile",
+    "table",
+    "cards"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4, đánh số La Mã)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "specs": "title, specs[[label, value]] (4-6 mục kiểu catalogue), price, image",
+    "gallery": "title, images[] (2-3 ảnh, có caption/credit)",
+    "profile": "name, role, facts[[k, v]] (3), quote, image",
+    "table": "title, rows[[k, v]] (3-6), note",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)"
+  }
+}

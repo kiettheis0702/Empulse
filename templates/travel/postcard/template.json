@@ -1,0 +1,21 @@
+{
+  "name": "travel/postcard",
+  "title": "Postcard du lịch",
+  "description": "Bưu thiếp sáng: nền trời-cát, thẻ trắng xoay nhẹ có tem góc và dấu mộc địa danh, chữ viết tay, ảnh polaroid, dải lộ trình chấm với ghim và máy bay, bản đồ có ghim. Hợp review điểm đến, vlog du lịch, ẩm thực địa phương, lịch trình.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "gallery", "map", "table", "timeline", "cards", "steps"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image, place (tên địa danh trên dấu mộc)",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video, khung bưu thiếp), place",
+    "outro": "title, line, cta",
+    "gallery": "title, images[] (1-4 ảnh polaroid, caption ngắn)",
+    "map": "title, highlight[], focus, labels[{code, text}], note",
+    "table": "title, rows[[k, v]] (3-6 dòng chi phí), note",
+    "timeline": "title, items[{label, text}] (3-5 chặng)",
+    "cards": "title, cards[{title, text, icon, value}] (2-4 thẻ)",
+    "steps": "title, steps[{title, text, icon}] (2-4 bước)"
+  }
+}

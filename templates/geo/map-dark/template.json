@@ -1,0 +1,22 @@
+{
+  "name": "geo/map-dark",
+  "title": "Geopolitical Map",
+  "description": "Atlas tối navy: bản đồ thế giới mờ phía sau mọi cảnh, bản đồ hero zoom vào quốc gia tô vàng hổ phách, callout dữ liệu, so sánh hai nước (có mini-map nếu cho mã ISO3), xếp hạng thanh, dòng sự kiện. Hợp địa chính trị, quan hệ quốc tế, kinh tế thế giới, quân sự, thương mại.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "map", "chart", "table", "compare", "timeline", "ranking", "cards"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "news", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image, highlight[] (ISO3 tô mờ trên nền)",
+    "points": "title, points[] (2-4), highlight[]",
+    "stat": "value, label, desc, highlight[]",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "map": "title, highlight[], focus, labels[{code, text}], zoom, note",
+    "chart": "title, chart{type, labels, series, unit}, note",
+    "table": "title, rows[[k, v]] (3-6), note",
+    "compare": "title, left{name, code (ISO3, tùy chọn), points[]}, right{name, code, points[]}, verdict",
+    "timeline": "title, items[{label, text}] (3-5 sự kiện)",
+    "ranking": "title, items[{name, note, value}] (3-6; value có số sẽ vẽ thanh tỉ lệ)",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)"
+  }
+}

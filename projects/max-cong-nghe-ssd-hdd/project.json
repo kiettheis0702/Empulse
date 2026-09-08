@@ -1,0 +1,173 @@
+{
+  "title": "SSD và HDD: cùng lưu dữ liệu, khác cách làm",
+  "slug": "max-cong-nghe-ssd-hdd",
+  "template": "compare/duo-light",
+  "aspect": "9:16",
+  "fps": 30,
+  "quality": "max",
+  "voice": {
+    "provider": "edge",
+    "continuous": true,
+    "pause": 0.42,
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+3%",
+    "pitch": "+0Hz"
+  },
+  "images": {
+    "provider": "free",
+    "quality": "high",
+    "style": "project-specific director treatment"
+  },
+  "theme": {
+    "vars": {
+      "--bg": "#fffaf3",
+      "--l-bg": "#dcefe5",
+      "--l-ink": "#175444",
+      "--l-acc": "#278265",
+      "--r-bg": "#ffead9",
+      "--r-ink": "#833e22",
+      "--r-acc": "#d66e3d",
+      "--shirt": "#478b78",
+      "--vg-sub-accent": "#278265"
+    },
+    "css": ".title.big{font-size:7.4rem}.photo .pic{object-fit:contain;background:#fff5e9}.credit{font-size:1.8rem}"
+  },
+  "music": {
+    "file": "tech-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": true,
+  "brand": {
+    "name": "HIỂU ĐỒ CÔNG NGHỆ",
+    "kicker": "SSD × HDD",
+    "source": "Seagate"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Hai ổ cùng một dung lượng, nhưng máy có thể phản hồi rất khác nhau. Bí mật nằm ở cách chúng lưu và tìm dữ liệu: ổ cứng cơ và ổ thể rắn.",
+      "title": "SSD hay HDD?",
+      "subtitle": "Cùng lưu dữ liệu, khác cách làm.",
+      "image": {
+        "path": "media/drives.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "phản hồi",
+        "khác nhau"
+      ]
+    },
+    {
+      "id": "inside",
+      "kind": "compare",
+      "narration": "Ổ cứng cơ dùng đĩa từ quay và một đầu đọc di chuyển. Ổ thể rắn lưu dữ liệu bằng chip nhớ, không cần chờ đĩa quay hay đầu đọc tìm đúng vị trí.",
+      "title": "Bên trong có gì?",
+      "left": {
+        "name": "HDD · Ổ cứng cơ",
+        "icon": "hard-drive",
+        "points": [
+          "Đĩa từ quay",
+          "Đầu đọc di chuyển"
+        ]
+      },
+      "right": {
+        "name": "SSD · Ổ thể rắn",
+        "icon": "cpu",
+        "points": [
+          "Chip nhớ flash",
+          "Không có phần cơ chuyển động"
+        ]
+      },
+      "verdict": "Khác cơ chế, khác cách truy cập dữ liệu.",
+      "emphasis": [
+        "chip nhớ"
+      ]
+    },
+    {
+      "id": "response",
+      "kind": "compare",
+      "narration": "Vì ít phải chờ chuyển động cơ học, ổ thể rắn thường truy cập dữ liệu nhanh hơn. Điều này có thể giúp khởi động máy và mở ứng dụng nhanh hơn, tùy phần cứng và tác vụ.",
+      "title": "Khác biệt dễ cảm nhận",
+      "left": {
+        "name": "HDD",
+        "icon": "clock",
+        "points": [
+          "Chờ đĩa và đầu đọc",
+          "Độ trễ cơ học"
+        ]
+      },
+      "right": {
+        "name": "SSD",
+        "icon": "zap",
+        "points": [
+          "Truy cập bằng điện tử",
+          "Thường phản hồi nhanh hơn"
+        ]
+      },
+      "verdict": "Tốc độ thực tế còn tùy máy và tác vụ.",
+      "emphasis": [
+        "nhanh hơn",
+        "tùy"
+      ]
+    },
+    {
+      "id": "sound",
+      "kind": "compare",
+      "narration": "Một khác biệt khác nằm ở âm thanh. Đĩa quay và bộ phận cơ có thể tạo tiếng động. Bản thân ổ thể rắn không có những bộ phận ấy nên thường yên tĩnh hơn.",
+      "title": "Bạn có nghe thấy không?",
+      "left": {
+        "name": "HDD",
+        "icon": "volume-2",
+        "points": [
+          "Có bộ phận quay",
+          "Có thể nghe tiếng hoạt động"
+        ]
+      },
+      "right": {
+        "name": "SSD",
+        "icon": "volume-x",
+        "points": [
+          "Không có đĩa quay",
+          "Thường yên tĩnh hơn"
+        ]
+      },
+      "verdict": "Tiếng quạt máy là một nguồn âm khác.",
+      "emphasis": [
+        "yên tĩnh hơn"
+      ]
+    },
+    {
+      "id": "tradeoff",
+      "kind": "cards",
+      "narration": "Ổ cứng cơ vẫn có vai trò trong lưu trữ dung lượng lớn. Còn ổ thể rắn phù hợp với tác vụ cần phản hồi nhanh. Đây là hai ưu tiên khác nhau, không phải hai mức dung lượng.",
+      "title": "Hai ưu tiên khác nhau",
+      "cards": [
+        {
+          "title": "Dung lượng lớn",
+          "text": "HDD có vai trò trong lưu trữ khối lượng lớn.",
+          "icon": "database"
+        },
+        {
+          "title": "Phản hồi nhanh",
+          "text": "SSD thường được dùng cho tác vụ cần tốc độ.",
+          "icon": "zap"
+        }
+      ],
+      "emphasis": [
+        "ưu tiên"
+      ]
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Dù dùng loại nào, những tệp quan trọng vẫn cần được sao lưu ở một nơi khác. Nhanh hay chậm là một chuyện; giữ được dữ liệu lại là chuyện khác.",
+      "title": "Hiểu đồ công nghệ",
+      "line": "Dung lượng không nói hết câu chuyện.",
+      "cta": "Lưu lại để nhớ",
+      "emphasis": [
+        "sao lưu"
+      ]
+    }
+  ]
+}

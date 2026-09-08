@@ -1,0 +1,21 @@
+{
+  "name": "geo/map-fullscreen",
+  "title": "Fullscreen Geopolitical Map",
+  "description": "Bản đồ phủ kín khung hình, tự zoom vào quốc gia liên quan (highlight/focus/mã ISO3), tô teal, nước thứ hai tô san hô; tiêu đề và số liệu nằm trên tấm kính tối, so sánh hai nước bằng thanh tỉ lệ, radar quét. Hợp địa chính trị, xung đột, thương mại, so sánh quốc gia, tin quốc tế.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "map", "chart", "compare", "table", "cards", "timeline"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "news", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image, highlight[] / focus (ISO3 để bản đồ nền zoom tới)",
+    "points": "title, points[] (2-4), highlight[]",
+    "stat": "value, label, desc, highlight[]",
+    "quote": "quote, author, highlight[]",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "map": "title, highlight[], focus, labels[{code, text}], figures[[label, value]] (0-3 số liệu), zoom, note",
+    "chart": "title, chart{type, labels, series, unit}, note, highlight[]",
+    "compare": "title, left{name, code (ISO3), points[]}, right{name, code, points[]}, verdict; điểm có số sẽ vẽ thanh so sánh",
+    "table": "title, rows[[k, v]] (3-6), note, highlight[]",
+    "cards": "title, cards[{title, text, icon, value}] (2-4), highlight[]",
+    "timeline": "title, items[{label, text}] (3-5), highlight[]"
+  }
+}

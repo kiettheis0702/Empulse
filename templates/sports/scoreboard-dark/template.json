@@ -1,0 +1,37 @@
+{
+  "name": "sports/scoreboard-dark",
+  "title": "Thể thao tone tối",
+  "description": "Sân vận động về đêm: nền tối, đèn pha, xanh điện, chữ nghiêng đậm, bảng tỉ số lớn với thanh thống kê mọc dần; hợp bóng đá, bóng rổ, esports, tường thuật và tổng kết trận đấu.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "score",
+    "ranking",
+    "timeline",
+    "profile",
+    "table",
+    "cards"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "tech",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "score": "title, home{name, score, sub}, away{name, score, sub}, status, stats[[label, h, a]] (2-4 dòng, số hoặc %)",
+    "ranking": "title, items[{name, note, value}] (3-6)",
+    "timeline": "title, items[{label (phút/mốc), text}] (3-5)",
+    "profile": "name, role, facts[[k, v]] (3), quote, image",
+    "table": "title, rows[[k, v]] (3-6), note",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)"
+  }
+}

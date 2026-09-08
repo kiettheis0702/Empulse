@@ -1,0 +1,25 @@
+{
+  "name": "news/modern-canvas",
+  "title": "Modern News Canvas",
+  "description": "Editorial sáng hiện đại: tiêu đề grotesk siêu đậm neo trên, khung ảnh 4:3 bo lớn, accent cam, kicker nhỏ + bộ đếm cảnh, phụ đề chữ đen không hộp; hợp tin công nghệ, kinh doanh, đô thị, lifestyle.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "gallery", "chart", "ranking", "profile", "cards", "timeline", "compare"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "tech",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (khung ảnh lớn phía trên tiêu đề)",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label (chip), desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "gallery": "title, images[] (2-5 ảnh; ảnh chính chuyển dần + dải thumbnail)",
+    "chart": "title, chart{type: line|bar, labels[], series[{name, values[]}], unit}, note",
+    "ranking": "title, items[{name, note, value}] (3-5; thanh tỉ lệ theo value)",
+    "profile": "name, role, facts[[k, v]] (2-4), quote, image",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)",
+    "timeline": "title, items[{label, text}] (2-4), note",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict, images[] (tuỳ chọn, 2 ảnh)"
+  }
+}

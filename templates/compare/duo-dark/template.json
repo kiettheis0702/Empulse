@@ -1,0 +1,33 @@
+{
+  "name": "compare/duo-dark",
+  "title": "So sánh cùng chàng trai (nền tối)",
+  "description": "Nền xanh đen, nội dung neo trên (12-60 %): hai khung cyan - cam cạnh nhau hiện theo từng câu đọc, phụ đề trần ở dải giữa, nhân vật nam hoodie nhỏ ngồi dưới nói theo giọng đọc và đổi biểu cảm. Hợp so sánh công nghệ, game, xe, gadget, review, bảng xếp hạng.",
+  "music_mood": "tech",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "compare",
+    "ranking",
+    "table",
+    "cards"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author (hiện trong bong bóng thoại của nhân vật)",
+    "image": "title, caption, image",
+    "outro": "title, line, cta",
+    "compare": "title, left{name, points[] (2-3), icon?}, right{name, points[], icon?}, verdict (mỗi bên một câu đọc, verdict câu cuối)",
+    "ranking": "title, items[{name, note, value}] (3-4)",
+    "table": "title, rows[[k, v]] (3-5), note",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)"
+  }
+}

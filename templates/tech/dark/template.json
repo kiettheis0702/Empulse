@@ -1,0 +1,24 @@
+{
+  "name": "tech/dark",
+  "title": "Công nghệ nền tối",
+  "description": "Nền tối sâu, gradient cyan-tím, particle network, chữ sans đậm, thẻ kính mờ. Hợp công nghệ, AI, startup, sản phẩm số, hướng dẫn kỹ năng.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "cards", "steps", "chart", "compare", "website", "table", "timeline", "ranking", "map"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "tech", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author (hiển thị kiểu terminal)",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "cards": "title, cards[{title, text, icon, value}] (2-4 thẻ, lưới 2 cột)",
+    "steps": "title, steps[{title, text, icon}] (2-4 bước)",
+    "chart": "title, chart{type, labels, series, unit}, note",
+    "compare": "title, left{name, points[], image?}, right{name, points[], image?}, verdict",
+    "website": "title, caption (URL), image{website}",
+    "table": "title, rows[[k, v]] (3-6 dòng), note",
+    "timeline": "title, items[{label, text}] (3-5 mốc)",
+    "ranking": "title, items[{name, note, value}] (3-5)",
+    "map": "title, highlight[], focus, labels[{code, text}], note"
+  }
+}

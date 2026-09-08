@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<script src="{{SHARED}}/world.js"></script>
+<style>
+:root {
+  --ocean: #071120; --land: #1c2a44; --ink: #f8fafc; --muted: #9fb0c8; --teal: #2dd4bf; --teal2: #99f6e4; --coral: #fb7185; --line: rgba(159,176,200,.18);
+  --glass: rgba(7,17,32,.74); --edge: rgba(255,255,255,.14);
+  --vg-sub-color: #fff; --vg-sub-accent: #99f6e4; --vg-sub-bottom: 7%; --vg-sub-dim: .55;
+  --vg-map-land: #1c2a44; --vg-map-line: #071120; --vg-map-hl: #2dd4bf; --vg-map-label: #fff;
+  --vg-chart-grid: rgba(255,255,255,.12); --vg-chart-axis: #9fb0c8;
+}
+body { background: var(--ocean); color: var(--ink); }
+.mapfull { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, #0d1c33, var(--ocean) 70%); }
+.mapfull .vg-map { width: 100%; height: 100%; }
+.mapfull .vg-country { stroke-width: .5; }
+.mapfull .vg-map-label { font-size: 11px; }
+.mapfull .vg-country.alt { fill: var(--coral); }
+.graticule { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 14rem 14rem; opacity: .14; pointer-events: none; }
+.shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,17,32,.9) 0%, rgba(7,17,32,.35) 22%, rgba(7,17,32,0) 40%, rgba(7,17,32,0) 62%, rgba(7,17,32,.55) 80%, rgba(7,17,32,.92) 100%); pointer-events: none; }
+.shade.dim { background: linear-gradient(180deg, rgba(7,17,32,.92) 0%, rgba(7,17,32,.62) 30%, rgba(7,17,32,.55) 60%, rgba(7,17,32,.94) 100%); }
+
+.progress { position: absolute; bottom: 0; left: 0; height: .4rem; width: 100%; background: var(--teal); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.topbar { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.8rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeIn .6s .05s both; z-index: 3; }
+.topbar .kicker { color: var(--teal2); }
+
+/* tramai.net anatomy: content column anchored to the top, breathing room below, subtitles at the bottom */
+.content { position: absolute; left: 7rem; right: 7rem; top: 13.5rem; bottom: 30rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.2rem; z-index: 3; }
+.content.split { justify-content: space-between; }
+
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 1.2rem; padding: 2.6rem 2.8rem; position: relative; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; box-shadow: 0 2rem 6rem rgba(0,0,0,.4); }
+.glass.blur { backdrop-filter: blur(12px); }
+
+.headline { font-weight: 900; font-size: 6.6rem; line-height: 1.08; margin: 0; color: #fff; letter-spacing: -.01em; }
+.headline.sm { font-size: 5.8rem; }
+.headline.xs { font-size: 5rem; }
+.headline .w { display: inline-block; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.headline .w.em { color: var(--teal2); }
+.sub { font-size: 3rem; line-height: 1.45; color: var(--muted); font-weight: 500; margin: 1.4rem 0 0; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+em { font-style: normal; color: var(--teal2); font-weight: 700; }
+.tag { display: inline-flex; align-items: center; gap: .8rem; font-size: 1.9rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--teal2); margin-bottom: 1.2rem; }
+.tag .vg-icon { color: var(--teal); }
+.note { font-size: 2.6rem; color: var(--muted); font-weight: 500; line-height: 1.4; display: flex; gap: 1.2rem; align-items: center; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; margin: 0; }
+.note .vg-icon { color: var(--teal); flex: 0 0 auto; }
+
+.photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; max-height: 56rem; background: var(--land); flex: 0 0 auto; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; border-radius: 1.2rem; border: 1px solid var(--edge); box-shadow: 0 2rem 6rem rgba(0,0,0,.5); }
+.photo img, .photo video { width: 100%; height: 100%; object-fit: cover; }
+.photo img { animation: kenburns 14s ease-in-out both; }
+.photo.fallback { background: radial-gradient(ellipse at 40% 30%, #1c2a44, var(--ocean)); }
+.photo .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.2rem 1.8rem; font-size: 1.8rem; color: rgba(255,255,255,.8); background: linear-gradient(transparent, rgba(0,0,0,.8)); }
+.photo .caption { position: absolute; left: 1.6rem; top: 1.6rem; padding: 1rem 1.8rem; font-weight: 800; font-size: 2.6rem; line-height: 1.2; color: #fff; background: var(--glass); border: 1px solid var(--edge); border-radius: .8rem; max-width: 85%; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+.points { display: flex; flex-direction: column; gap: 1.4rem; }
+.point { display: flex; gap: 2rem; align-items: center; padding: 2rem 2.6rem; font-size: 3rem; font-weight: 600; line-height: 1.35; color: #fff; }
+.point .n { width: 4.8rem; height: 4.8rem; border-radius: 50%; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background: var(--teal); color: var(--ocean); font-weight: 800; font-size: 2.4rem; }
+
+.stat .value { font-weight: 900; font-size: 15rem; line-height: 1; letter-spacing: -.03em; color: #fff; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; font-variant-numeric: tabular-nums; }
+.stat .label { font-size: 4rem; font-weight: 800; color: var(--teal2); line-height: 1.2; margin-top: 1.4rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.stat .desc { font-size: 3rem; color: var(--muted); line-height: 1.45; margin-top: 1.2rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+.quote .text { font-weight: 700; font-size: 5rem; line-height: 1.3; color: #fff; }
+.quote .text .w { display: inline-block; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.quote .text .w.em { color: var(--teal2); }
+.quote .author { margin-top: 2.2rem; font-size: 2.2rem; font-weight: 800; color: var(--teal); letter-spacing: .18em; text-transform: uppercase; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+.outro { display: flex; flex-direction: column; align-items: flex-start; gap: 2.2rem; }
+.outro .brand { font-weight: 900; font-size: 7.6rem; color: #fff; line-height: 1.05; letter-spacing: -.02em; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.outro .line { font-size: 3rem; color: var(--muted); font-weight: 500; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.outro .cta { display: inline-block; margin-top: .6rem; padding: 1.8rem 3.8rem; background: var(--teal); color: var(--ocean); font-weight: 800; font-size: 2.9rem; border-radius: 100rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+/* ---- map kind ---- */
+.callouts { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.co { background: var(--glass); border: 1px solid var(--edge); border-radius: 100rem; padding: 1.1rem 2.2rem 1.1rem 1.6rem; display: flex; align-items: center; gap: 1rem; font-weight: 700; font-size: 2.6rem; color: #fff; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.co .vg-icon { color: var(--teal); }
+.co .cd { font-size: 1.8rem; color: var(--muted); letter-spacing: .14em; }
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.4rem; }
+.fig { background: var(--glass); border: 1px solid var(--edge); border-radius: 1.2rem; padding: 1.8rem 2rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.fig .v { font-weight: 900; font-size: 4.6rem; line-height: 1; color: var(--teal2); font-variant-numeric: tabular-nums; }
+.fig .k { font-size: 1.9rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-top: .8rem; }
+
+/* ---- table ---- */
+.table .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem; padding: 1.8rem 0; border-top: 1px solid var(--edge); animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.table .row:first-child { border-top: 0; }
+.table .k { font-size: 3rem; font-weight: 600; color: #e2e8f0; }
+.table .v { font-size: 3.4rem; font-weight: 800; color: var(--teal2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- compare (bars) ---- */
+.cmp-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.6rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.cmp-head .nm { font-weight: 800; font-size: 3.2rem; line-height: 1.1; color: var(--teal2); }
+.cmp-head .nm.r { text-align: right; color: var(--coral); }
+.cmp-head .vs { width: 5.6rem; height: 5.6rem; border-radius: 50%; border: 1px solid var(--edge); background: var(--glass); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2rem; color: var(--muted); }
+.cmp-rows { display: flex; flex-direction: column; gap: 1.2rem; }
+.cmp { background: var(--glass); border: 1px solid var(--edge); border-radius: 1.2rem; padding: 1.6rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.cmp .t { font-size: 2.6rem; font-weight: 600; color: #fff; line-height: 1.3; }
+.cmp .t.r { text-align: right; }
+.cmp .bar { height: .8rem; border-radius: 1rem; background: rgba(255,255,255,.08); margin-top: 1rem; overflow: hidden; }
+.cmp .bar i { display: block; height: 100%; background: var(--teal); transform-origin: left; animation: growX .9s cubic-bezier(.2,.7,.2,1) both; }
+.cmp .r .bar i { background: var(--coral); }
+.cmp .bar.r { transform: scaleX(-1); }
+.verdict { align-self: flex-start; padding: 1.4rem 3rem; border-radius: 100rem; background: var(--teal); color: var(--ocean); font-size: 2.9rem; font-weight: 800; display: flex; gap: 1.2rem; align-items: center; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+/* ---- cards ---- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; }
+.cards.one { grid-template-columns: 1fr; }
+.cards.three .card:last-child { grid-column: 1 / -1; }
+.card { background: var(--glass); border: 1px solid var(--edge); border-radius: 1.2rem; padding: 2.4rem 2.2rem; display: flex; flex-direction: column; gap: 1rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; min-height: 22rem; }
+.card .ic { color: var(--teal); }
+.card .val { font-weight: 900; font-size: 5.2rem; line-height: 1; color: #fff; margin-top: auto; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.card .ttl { font-weight: 800; font-size: 2.4rem; color: var(--teal2); line-height: 1.2; text-transform: uppercase; letter-spacing: .1em; }
+.card .txt { font-size: 2.6rem; color: var(--muted); line-height: 1.35; }
+
+/* ---- timeline: stacked blocks ---- */
+.tl { display: flex; flex-direction: column; gap: 1.4rem; }
+.tli { display: grid; grid-template-columns: 14rem 1fr; gap: 0; background: var(--glass); border: 1px solid var(--edge); border-radius: 1.2rem; overflow: hidden; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.tli .lab { background: rgba(45,212,191,.14); border-right: 1px solid var(--edge); color: var(--teal2); font-weight: 900; font-size: 2.8rem; display: flex; align-items: center; justify-content: center; padding: 1.6rem 1rem; text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tli .txt { padding: 2rem 2.4rem; font-size: 3rem; font-weight: 600; color: #fff; line-height: 1.35; display: flex; align-items: center; }
+
+.legend { display: flex; gap: 2.4rem; flex-wrap: wrap; font-size: 2.4rem; font-weight: 700; color: var(--muted); margin-bottom: 1.4rem; }
+.legend i { display: inline-block; width: 2.2rem; height: .8rem; border-radius: 1rem; margin-right: .8rem; vertical-align: middle; }
+
+.para { font-size: 3.1rem; line-height: 1.45; color: #e2e8f0; font-weight: 500; margin: 1.4rem 0 0; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+.footer { display: none; }   /* tramai.net frames carry no date/handle chrome */
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>
+</head>
+<body>
+<div class="mapfull" id="mapfull"></div>
+<div class="graticule"></div>
+<div class="shade" id="shade"></div>
+<div class="progress" id="progress"></div>
+<div class="topbar"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
+<div class="content" id="content"></div>
+<div class="footer"><span id="date"></span><span id="handle"></span></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  const bar = document.getElementById('progress');
+  bar.style.animationDuration = (T.total || T.duration) + 's';
+  bar.style.animationDelay = (-(T.start || 0)) + 's';
+  document.getElementById('kicker').textContent = D.kicker || brand.kicker || 'BẢN ĐỒ';
+  document.getElementById('brand').textContent = brand.name || '';
+
+  const W = VG.render.width || 1080, H = VG.render.height || 1920;
+  const fitZoom = (codes, elW, elH, pad) => {
+    const WM = window.WORLD_MAP; if (!WM) return 1;
+    const bs = [].concat(codes).map((k) => (WM[String(k).toUpperCase()] || {}).b).filter(Boolean);
+    if (!bs.length) return 1;
+    const b = [Math.min(...bs.map((x) => x[0])), Math.min(...bs.map((x) => x[1])), Math.max(...bs.map((x) => x[2])), Math.max(...bs.map((x) => x[3]))];
+    const bw = b[2] - b[0] + pad * 2, bh = b[3] - b[1] + pad * 2;
+    const k = Math.max(elW / 1000, elH / 560);
+    return Math.min(elW / k / bw, elH / k / bh) / Math.min(1000 / bw, 560 / bh);
+  };
+  // full-frame map: focus on the scene's countries (or the brand's region), zoomed so they fit the frame width
+  const left = D.left || {}, right = D.right || {};
+  const hl = [].concat(D.highlight || [], left.code || [], right.code || []);
+  const focus = D.focus || (hl.length ? hl : null) || brand.focus || ['VNM', 'THA', 'CHN', 'JPN', 'IDN', 'IND'];
+  const isMap = S.kind === 'map';
+  const zoom = fitZoom(focus, W, H, isMap ? 40 : 80) * (D.zoom || (isMap ? 0.9 : 0.8));
+  const svg = VG.map(document.getElementById('mapfull'), { highlight: hl, focus, labels: isMap ? (D.labels || []) : [], zoom, t0: 0.3 });
+  if (svg) {
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    if (right.code) { const p = svg.querySelector('[data-code="' + String(right.code).toUpperCase() + '"]'); if (p) p.classList.add('alt'); }
+    const labs = Array.from(svg.querySelectorAll('text.vg-map-label'));
+    for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
+      const a = labs[i], b = labs[j];
+      if (Math.abs(+a.getAttribute('x') - +b.getAttribute('x')) < 70 && Math.abs(+a.getAttribute('y') - +b.getAttribute('y')) < 30) b.setAttribute('y', (+b.getAttribute('y') + 36).toFixed(1));
+    }
+  }
+  if (!isMap) document.getElementById('shade').classList.add('dim');
+
+  const c = document.getElementById('content');
+  const title = (text, cls, start) => VG.wordSpans($('h1', 'headline ' + (cls || 'sm')), text, { start: start == null ? 0.15 : start, step: 0.035 });
+  const tag = (text, icon) => { const t = $('div', 'tag'); t.appendChild(VG.icon(icon || 'crosshair', { size: '2.2rem' })); t.appendChild($('span', null, VG.esc(text))); return t; };
+  const add = (el) => { if (el) c.appendChild(el); return el; };
+  // blocks follow the sentences of the narration (title = block 0); fall back to an even spread
+  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + 1, n + 1)));
+  const glass = (t0, cls) => VG.reveal($('div', 'glass ' + (cls || '')), t0 == null ? 0.2 : t0);
+  const titlePanel = (text, tagText, t0) => { const g = glass(t0 == null ? 0.1 : t0, 'blur'); g.appendChild(tag(tagText || D.kicker || brand.kicker || 'Bản đồ')); g.appendChild(title(text, 'sm', (t0 || 0.1) + 0.1)); return g; };
+  const photo = (m, caption) => {
+    const box = $('div', 'photo' + (m ? '' : ' fallback'));
+    if (m) { box.appendChild(VG.mediaEl(m)); if (m.credit) box.appendChild($('div', 'credit', VG.esc(m.credit))); }
+    if (caption) box.appendChild($('div', 'caption', VG.emphasize(caption)));
+    return box;
+  };
+  const note = (text, t0, icon) => { if (!text) return null; const n = VG.reveal($('div', 'note'), t0); n.appendChild(VG.icon(icon || 'info', { size: '2.8rem' })); n.appendChild($('span', null, VG.emphasize(text))); return n; };
+  const numOf = (s) => { const m = /-?\d+(?:[.,]\d+)*/.exec(String(s || '')); if (!m) return null; return parseFloat(m[0].replace(/\./g, '').replace(',', '.')); };
+
+  switch (S.kind) {
+    case 'hook': {
+      const g = titlePanel(D.title || P.title, D.kicker || brand.kicker || 'Hồ sơ');
+      if (D.subtitle) g.appendChild(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, 0.9)));
+      add(g);
+      if (VG.media) add(VG.reveal(photo(VG.media), VG.blockTime(2, 3, 1.6, 3.4)));
+      break;
+    }
+    case 'image': {
+      if (D.title) add(titlePanel(D.title, 'Hình ảnh'));
+      add(VG.reveal(photo(VG.media, D.caption), VG.blockTime(1, 2, 0.7)));
+      break;
+    }
+    case 'points': {
+      if (D.title) add(titlePanel(D.title, 'Điểm chính'));
+      const list = $('div', 'points');
+      const items = D.points || [];
+      const times = stagger(items.length);
+      items.forEach((p, i) => { const row = $('div', 'glass point'); row.appendChild($('span', 'n', String(i + 1))); row.appendChild($('span', null, VG.emphasize(p))); list.appendChild(VG.reveal(row, times[i])); });
+      add(list);
+      break;
+    }
+    case 'stat': {
+      const g = glass(0.2, 'blur stat');
+      const v = VG.reveal($('div', 'value'), 0.3); VG.countUp(v, D.value || '', 0.3, 1.2); g.appendChild(v);
+      if (D.label) g.appendChild(VG.reveal($('div', 'label', VG.emphasize(D.label)), 0.6));
+      if (D.desc) g.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(1, 2, 1.0)));
+      add(g);
+      break;
+    }
+    case 'quote': {
+      const q = glass(0.2, 'blur quote');
+      q.appendChild(tag('Trích dẫn', 'quote'));
+      q.appendChild(VG.wordSpans($('div', 'text'), '“' + (D.quote || S.narration) + '”', { start: 0.35, step: 0.04 }));
+      if (D.author) q.appendChild(VG.reveal($('div', 'author', VG.esc(D.author)), VG.blockTime(1, 2, 1.2)));
+      add(q);
+      break;
+    }
+    case 'outro': {
+      const o = $('div', 'outro');
+      o.appendChild(VG.reveal($('div', 'brand', VG.esc(D.title || brand.name || P.title)), 0.2));
+      if (D.line) o.appendChild(VG.reveal($('div', 'line', VG.emphasize(D.line)), 0.5));
+      if (D.cta) o.appendChild(VG.reveal($('div', 'cta', VG.esc(D.cta)), VG.blockTime(1, 2, 1.0)));
+      add(o);
+      break;
+    }
+    case 'map': {
+      c.className = 'content split';
+      add(titlePanel(D.title || P.title, D.kicker || 'Bản đồ'));
+      const bottom = $('div'); bottom.style.cssText = 'display:flex;flex-direction:column;gap:1.4rem';
+      const figs = D.figures || D.stats || [];
+      if (figs.length) {
+        const fg = $('div', 'figs');
+        const times = stagger(figs.length, 1.2);
+        figs.forEach((f, i) => { const e = VG.reveal($('div', 'fig'), times[i]); const v = $('div', 'v'); VG.countUp(v, f[1] || f.value || '', times[i] + 0.1, 1.0); e.appendChild(v); e.appendChild($('div', 'k', VG.esc(f[0] || f.label || ''))); fg.appendChild(e); });
+        bottom.appendChild(fg);
+      }
+      const labs = D.labels || [];
+      if (labs.length) {
+        const co = $('div', 'callouts');
+        const times = stagger(labs.length, 1.6);
+        labs.forEach((l, i) => { const e = VG.reveal($('div', 'co'), times[i]); e.appendChild(VG.icon('map-pin', { size: '2.6rem' })); e.appendChild($('span', null, VG.esc(l.text || l.code))); e.appendChild($('span', 'cd', VG.esc(l.code || ''))); co.appendChild(e); });
+        bottom.appendChild(co);
+      }
+      if (D.note) bottom.appendChild(note(D.note, 2.4, 'globe'));
+      add(bottom);
+      break;
+    }
+    case 'chart': {
+      if (D.title) add(titlePanel(D.title, 'Số liệu'));
+      const ch = D.chart || {};
+      const panel = glass(0.4, 'blur');
+      const colors = ['#2dd4bf', '#fb7185', '#fcd34d', '#a78bfa'];
+      if ((ch.series || []).length > 1) {
+        const lg = $('div', 'legend');
+        ch.series.forEach((s, i) => { const it = $('span'); const sw = $('i'); sw.style.background = colors[i % colors.length]; it.appendChild(sw); it.appendChild(document.createTextNode(s.name || '')); lg.appendChild(it); });
+        panel.appendChild(lg);
+      }
+      const opts = { labels: ch.labels || [], series: ch.series || [], unit: ch.unit || '', colors, t0: 0.7 };
+      if (ch.type === 'bar') VG.barChart(panel, Object.assign(opts, { step: 0.15 })); else VG.lineChart(panel, Object.assign(opts, { dur: 1.6 }));
+      add(panel);
+      add(note(D.note, VG.blockTime(2, 3, 1.6, 3.4), 'chart-line'));
+      break;
+    }
+    case 'table': {
+      if (D.title) add(titlePanel(D.title, 'Số liệu'));
+      const panel = glass(0.3, 'blur table');
+      const rows = D.rows || [];
+      const times = stagger(rows.length);
+      rows.forEach((r, i) => { const row = VG.reveal($('div', 'row'), times[i]); row.appendChild($('span', 'k', VG.emphasize(r[0]))); row.appendChild($('span', 'v', VG.esc(r[1]))); panel.appendChild(row); });
+      add(panel);
+      add(note(D.note, (times.length ? times[times.length - 1] : 0.6) + 0.5, 'database'));
+      break;
+    }
+    case 'compare': {
+      if (D.title) add(titlePanel(D.title, 'So sánh'));
+      const head = VG.reveal($('div', 'cmp-head'), 0.4);
+      head.appendChild($('div', 'nm', VG.esc(left.name || '')));
+      head.appendChild($('div', 'vs', 'VS'));
+      head.appendChild($('div', 'nm r', VG.esc(right.name || '')));
+      add(head);
+      const rows = $('div', 'cmp-rows');
+      const n = Math.max((left.points || []).length, (right.points || []).length);
+      const times = stagger(n, 0.8);
+      for (let i = 0; i < n; i++) {
+        const lp = (left.points || [])[i] || '', rp = (right.points || [])[i] || '';
+        const row = VG.reveal($('div', 'cmp'), times[i]);
+        const a = numOf(lp), b = numOf(rp);
+        const mk = (txt, num, cls) => {
+          const cell = $('div', cls);
+          cell.appendChild($('div', 't ' + cls, VG.emphasize(txt)));
+          if (a != null && b != null) { const mx = Math.max(Math.abs(a), Math.abs(b)) || 1; const bar = $('div', 'bar ' + cls); const fill = $('i'); fill.style.width = (Math.abs(num) / mx * 100).toFixed(1) + '%'; fill.style.animationDelay = (times[i] + 0.3).toFixed(3) + 's'; bar.appendChild(fill); cell.appendChild(bar); }
+          return cell;
+        };
+        row.appendChild(mk(lp, a, 'l')); row.appendChild(mk(rp, b, 'r'));
+        rows.appendChild(row);
+      }
+      add(rows);
+      if (D.verdict) { const v = VG.reveal($('div', 'verdict'), Math.max(1.8, VG.blockTime(2, 3))); v.appendChild(VG.icon('scale', { size: '3rem' })); v.appendChild($('span', null, VG.esc(D.verdict))); add(v); }
+      break;
+    }
+    case 'cards': {
+      if (D.title) add(titlePanel(D.title, 'Thông tin'));
+      const cards = D.cards || [];
+      const grid = $('div', 'cards' + (cards.length === 1 ? ' one' : cards.length === 3 ? ' three' : ''));
+      const times = stagger(cards.length, 0.5);
+      cards.forEach((cd, i) => {
+        const el = VG.reveal($('div', 'card'), times[i]);
+        const ic = $('div', 'ic'); ic.appendChild(VG.icon(cd.icon || 'globe', { size: '3.4rem' })); el.appendChild(ic);
+        if (cd.value) { const v = $('div', 'val'); VG.countUp(v, cd.value, times[i] + 0.2, 1.0); el.appendChild(v); }
+        if (cd.title) el.appendChild($('div', 'ttl', VG.emphasize(cd.title)));
+        if (cd.text) el.appendChild($('div', 'txt', VG.emphasize(cd.text)));
+        grid.appendChild(el);
+      });
+      add(grid);
+      break;
+    }
+    case 'timeline': {
+      if (D.title) add(titlePanel(D.title, 'Diễn biến'));
+      const tl = $('div', 'tl');
+      const items = D.items || [];
+      const times = stagger(items.length);
+      items.forEach((it, i) => { const el = VG.reveal($('div', 'tli'), times[i]); el.appendChild($('div', 'lab', VG.esc(it.label || ''))); el.appendChild($('div', 'txt', VG.emphasize(it.text || ''))); tl.appendChild(el); });
+      add(tl);
+      add(note(D.note, (times.length ? times[times.length - 1] : 0.6) + 0.5));
+      break;
+    }
+    default: {
+      const g = titlePanel(D.title || D.name || P.title, D.kicker || brand.kicker || 'Ghi chú');
+      if (!VG.media) g.appendChild(VG.reveal($('p', 'para', VG.emphasize(D.text || D.desc || D.line || S.narration || '')), VG.blockTime(1, 2, 0.6)));
+      add(g);
+      if (VG.media) add(VG.reveal(photo(VG.media, D.caption), VG.blockTime(1, 2, 0.7)));
+    }
+  }
+})();
+</script>
+</body>
+</html>

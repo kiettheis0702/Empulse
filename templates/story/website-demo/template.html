@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --bg: #0b1020; --ink: #f8fafc; --muted: #94a3b8; --acc: #38bdf8; --acc2: #a78bfa; --pink: #f472b6;
+  --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: #38bdf8; --vg-sub-bottom: 6%; --vg-sub-dim: .55; --vg-sub-size: 3.8rem;
+}
+body { background: var(--bg); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: linear-gradient(160deg, #111a3a 0%, #0b1020 45%, #1a1033 100%); }
+.glow { position: absolute; border-radius: 50%; }
+.glow.a { left: -20rem; top: 10rem; width: 80rem; height: 80rem; background: radial-gradient(circle, rgba(56,189,248,.22), transparent 62%); }
+.glow.b { right: -26rem; top: 70rem; width: 90rem; height: 90rem; background: radial-gradient(circle, rgba(167,139,250,.2), transparent 62%); }
+.glow.c { left: 20rem; bottom: -20rem; width: 70rem; height: 70rem; background: radial-gradient(circle, rgba(244,114,182,.12), transparent 62%); }
+.bg::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 6rem 6rem; mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%); }
+
+.top { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeUp .45s both; }
+.top .kicker { color: var(--acc); display: flex; align-items: center; gap: 1rem; }
+.progress { position: absolute; bottom: 0; left: 0; height: .3rem; width: 100%; background: var(--acc); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes slideR { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes phoneIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes scrollY { to { transform: translateY(var(--dy)); } }
+
+.content { position: absolute; left: 7rem; right: 7rem; top: 12rem; bottom: 26rem; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; }
+.content.side { flex-direction: row; align-items: flex-start; gap: 3rem; flex-wrap: wrap; justify-content: center; padding-top: 11rem; }
+.title { font-size: 3.4rem; font-weight: 800; line-height: 1.2; text-align: center; letter-spacing: -.005em; margin: 0; width: 100%; }
+.title.big { font-size: 6.6rem; text-align: left; line-height: 1.1; letter-spacing: -.01em; margin-top: 11rem; }
+.content.side .title { text-align: left; font-size: 5.2rem; line-height: 1.1; position: absolute; left: 0; right: 0; top: 0; }
+.title .w { display: inline-block; animation: riseIn .45s cubic-bezier(.2,.7,.2,1) both; }
+.title .w.em { background: linear-gradient(90deg, var(--acc), var(--acc2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+em { font-style: normal; color: var(--acc); font-weight: 800; }
+.sub { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; width: 100%; max-width: 92rem; animation: fadeUp .45s both; }
+.url { display: inline-flex; align-items: center; gap: 1.2rem; padding: 1.2rem 2.6rem; border-radius: 100rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 2.8rem; font-weight: 700; color: #fff; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.url .vg-icon { color: var(--acc); }
+.cap { font-size: 2.8rem; font-weight: 600; text-align: center; color: var(--muted); animation: fadeUp .45s both; width: 100%; }
+
+/* phone: 64 % of the frame, starting at 12 % */
+.phone { position: relative; flex: 0 0 auto; width: 60rem; height: 120rem; border-radius: 7.6rem; background: #0a0a0f; box-shadow: 0 0 0 .5rem #2a2f3f, 0 0 0 .9rem #0a0a0f, 0 4rem 10rem rgba(0,0,0,.55), 0 0 10rem rgba(56,189,248,.16); animation: phoneIn .6s cubic-bezier(.2,.7,.2,1) both; }
+.phone.sm { width: 42rem; height: 86rem; border-radius: 5.8rem; }
+.content.side .phone.sm { margin-top: 0; }
+.phone .btn { position: absolute; right: -1.4rem; top: 26rem; width: .6rem; height: 9rem; border-radius: .3rem; background: #2a2f3f; }
+.phone .btn.l { right: auto; left: -1.4rem; top: 22rem; height: 5rem; } .phone .btn.l2 { right: auto; left: -1.4rem; top: 30rem; height: 8rem; }
+.screen { position: absolute; inset: 1.4rem; border-radius: 6.4rem; overflow: hidden; background: #fff; }
+.phone.sm .screen { border-radius: 4.6rem; }
+.screen .site { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; will-change: transform; }
+.screen .site.cover { height: 100%; object-fit: cover; }
+.status { position: absolute; left: 0; right: 0; top: 0; height: 6.4rem; display: flex; justify-content: space-between; align-items: center; padding: 0 4rem; font-size: 2.4rem; font-weight: 800; color: #111; z-index: 3; pointer-events: none; }
+.phone.sm .status { height: 5rem; font-size: 1.9rem; padding: 0 3rem; }
+.status.dark { color: #fff; }
+.status .icons { display: flex; align-items: center; gap: .8rem; }
+.status .sig { display: flex; align-items: flex-end; gap: .25rem; height: 1.8rem; } .status .sig i { display: block; width: .45rem; background: currentColor; border-radius: .1rem; }
+.status .bat { width: 3.6rem; height: 1.7rem; border: .25rem solid currentColor; border-radius: .5rem; position: relative; padding: .2rem; } .status .bat::after { content: ""; display: block; width: 70%; height: 100%; background: currentColor; border-radius: .2rem; }
+.notch { position: absolute; left: 50%; top: 1.6rem; width: 17rem; height: 4.2rem; margin-left: -8.5rem; border-radius: 100rem; background: #0a0a0f; z-index: 4; }
+.phone.sm .notch { width: 13rem; height: 3.2rem; margin-left: -6.5rem; top: 1.2rem; }
+.home { position: absolute; left: 50%; bottom: 1.4rem; width: 18rem; height: .7rem; margin-left: -9rem; border-radius: 1rem; background: rgba(0,0,0,.35); z-index: 4; }
+.status.dark ~ .home { background: rgba(255,255,255,.6); }
+.thumb { position: absolute; right: .8rem; top: 8rem; width: .8rem; height: 12rem; border-radius: 1rem; background: rgba(0,0,0,.35); z-index: 3; will-change: transform; }
+.screen .cover-shade { position: absolute; left: 0; right: 0; top: 0; height: 9rem; background: linear-gradient(rgba(0,0,0,.35), transparent); z-index: 2; }
+
+/* mock app screen (no media) */
+.app { position: absolute; inset: 0; background: #f1f5f9; color: #0f172a; display: flex; flex-direction: column; font-family: 'Be Vietnam Pro', sans-serif; }
+.app .bar { padding: 8rem 3rem 2.4rem; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; font-size: 3.6rem; font-weight: 900; line-height: 1.1; }
+.phone.sm .app .bar { padding: 6.4rem 2.4rem 2rem; font-size: 2.8rem; }
+.app .list { display: flex; flex-direction: column; gap: 1.6rem; padding: 2.4rem; }
+.app .item { display: flex; align-items: center; gap: 1.8rem; background: #fff; border-radius: 2rem; padding: 2rem; box-shadow: 0 .6rem 2rem rgba(15,23,42,.08); font-size: 2.9rem; font-weight: 700; line-height: 1.25; animation: fadeUp .5s both; }
+.app .item .ic { flex: 0 0 auto; width: 7rem; height: 7rem; border-radius: 1.8rem; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; }
+.app .item .v { margin-left: auto; font-weight: 900; color: #0284c7; font-size: 3.2rem; white-space: nowrap; }
+.app .item .d { font-size: 2.3rem; font-weight: 500; color: #64748b; }
+.app .big { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.6rem; padding: 3rem; }
+.app .big .val { font-size: 12rem; font-weight: 900; line-height: 1; background: linear-gradient(90deg, #0284c7, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.app .big .lab { font-size: 3.6rem; font-weight: 800; line-height: 1.2; animation: fadeUp .5s both; }
+.app .big .desc { font-size: 2.8rem; color: #64748b; font-weight: 500; animation: fadeUp .5s both; }
+.app .chat { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.6rem; padding: 3rem 2.6rem 6rem; }
+.app .msg { max-width: 88%; padding: 2.2rem 2.6rem; border-radius: 3rem; font-size: 3.4rem; font-weight: 600; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.app .msg.in { align-self: flex-start; background: #fff; border-bottom-left-radius: .8rem; box-shadow: 0 .4rem 1.4rem rgba(15,23,42,.08); }
+.app .msg.in .w { display: inline-block; animation: fadeIn .2s both; }
+.app .msg.in .w.em { color: #0284c7; font-weight: 900; }
+.app .msg.out { align-self: flex-end; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; border-bottom-right-radius: .8rem; transform-origin: bottom right; font-size: 3rem; }
+.app .who { font-size: 2.4rem; color: #64748b; font-weight: 600; padding-left: 1rem; animation: fadeUp .4s both; }
+.app .profile { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; text-align: center; padding: 3rem; }
+.app .avatar { width: 16rem; height: 16rem; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 7rem; font-weight: 900; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.app .bname { font-size: 4.2rem; font-weight: 900; line-height: 1.1; animation: fadeUp .5s both; }
+.app .bline { font-size: 2.8rem; color: #64748b; font-weight: 500; animation: fadeUp .5s both; }
+.app .follow { padding: 1.8rem 5rem; border-radius: 100rem; background: linear-gradient(90deg, #0284c7, #7c3aed); color: #fff; font-size: 3.4rem; font-weight: 900; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+/* side feature list */
+.feats { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.8rem; }
+.feat { display: flex; gap: 1.8rem; align-items: center; padding: 2rem 2.2rem; border-radius: 1.8rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); animation: slideR .45s cubic-bezier(.2,.7,.2,1) both; }
+.feat .n { flex: 0 0 auto; width: 5rem; height: 5rem; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #0b1020; font-weight: 900; font-size: 2.6rem; display: flex; align-items: center; justify-content: center; }
+.feat .ic { flex: 0 0 auto; color: var(--acc); }
+.feat .body { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.feat .t { font-size: 3.1rem; font-weight: 800; line-height: 1.2; }
+.feat .d { font-size: 2.6rem; color: var(--muted); font-weight: 500; line-height: 1.3; }
+.feat .v { font-size: 3.8rem; font-weight: 900; color: var(--acc); line-height: 1; }
+
+.footer { display: none; }   /* tramai.net frames carry no handle/source chrome */
+</style>
+</head>
+<body>
+<div class="bg"><div class="glow a"></div><div class="glow b"></div><div class="glow c"></div></div>
+<div class="progress" id="progress"></div>
+<div class="top"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
+<div class="content" id="content"></div>
+<div class="footer"><span id="handle"></span><span id="src"></span></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  const bar = document.getElementById('progress');
+  bar.style.animationDuration = (T.total || T.duration) + 's'; bar.style.animationDelay = (-(T.start || 0)) + 's';
+  const kick = document.getElementById('kicker'); kick.appendChild(VG.icon('smartphone', { size: '3rem', stroke: 2.2 })); kick.appendChild($('span', null, VG.esc(D.kicker || brand.kicker || 'DEMO')));
+  document.getElementById('brand').textContent = brand.name || '';
+  document.getElementById('handle').textContent = brand.handle || '';
+  document.getElementById('src').textContent = (VG.media && VG.media.credit) || brand.source || '';
+
+  const DEF_ICONS = ['zap', 'layout-grid', 'shield-check', 'sparkles', 'heart', 'star'];
+  const icon = (n, size) => { const i = VG.icon(n, { size, stroke: 2 }); i.classList.add('ic'); return i; };
+  const c = document.getElementById('content');
+  const title = (text, cls, t0) => { const h = VG.wordSpans($('h1', 'title ' + (cls || '')), text, { start: t0 || .15, step: .08 }); c.appendChild(h); return h; };
+
+  /* phone mockup; returns {phone, screen}. media = VG.media | null */
+  let SCROLL = null;   // {img, thumb, delay}
+  function phone(small, t0, dark) {
+    const ph = VG.reveal($('div', 'phone' + (small ? ' sm' : '')), t0);
+    ['btn', 'btn l', 'btn l2'].forEach((k) => ph.appendChild($('i', k)));
+    const sc = $('div', 'screen'); ph.appendChild(sc);
+    const st = $('div', 'status' + (dark ? ' dark' : '')); st.appendChild($('span', null, '9:41'));
+    const ic = $('span', 'icons'); const sig = $('span', 'sig'); [40, 60, 80, 100].forEach((h) => { const i = $('i'); i.style.height = h + '%'; sig.appendChild(i); }); ic.appendChild(sig); ic.appendChild($('span', 'bat')); st.appendChild(ic);
+    sc.appendChild(st); sc.appendChild($('div', 'notch')); sc.appendChild($('div', 'home'));
+    return { phone: ph, screen: sc };
+  }
+  function mediaScreen(sc, hold) {
+    const m = VG.media;
+    if (!m) return false;
+    const el = VG.mediaEl(m, 'site');
+    if (m.kind === 'video') { el.classList.add('cover'); sc.appendChild(el); sc.appendChild($('div', 'cover-shade')); sc.querySelector('.status').classList.add('dark'); return true; }
+    sc.appendChild(el);
+    const th = $('div', 'thumb'); sc.appendChild(th);
+    SCROLL = { img: el, thumb: th, screen: sc, delay: hold == null ? .9 : hold };
+    return true;
+  }
+  function appScreen(sc, heading) { const app = $('div', 'app'); app.appendChild($('div', 'bar', VG.esc(heading || brand.name || P.title || ''))); sc.appendChild(app); return app; }
+  const appList = (app, items, t0) => {
+    const list = $('div', 'list');
+    items.forEach((it, i) => {
+      const row = VG.reveal($('div', 'item'), t0 + i * .18);
+      const ic = $('span', 'ic'); ic.appendChild(VG.icon(it.icon || DEF_ICONS[i % DEF_ICONS.length], { size: '4rem', stroke: 2.2 })); row.appendChild(ic);
+      const b = $('div'); b.appendChild($('div', null, VG.esc(it.title || it.text || ''))); if (it.title && it.text) b.appendChild($('div', 'd', VG.esc(it.text))); row.appendChild(b);
+      if (it.value) row.appendChild($('div', 'v', VG.esc(it.value)));
+      list.appendChild(row);
+    });
+    app.appendChild(list);
+  };
+  const urlPill = (text, t0) => { const u = VG.reveal($('div', 'url'), t0); u.appendChild(VG.icon('globe', { size: '3.4rem', stroke: 2.2 })); u.appendChild($('span', null, VG.esc(text))); return u; };
+
+  /* side layout: small phone on the left + feature rows on the right */
+  function sideLayout(items, kindOfItem) {
+    c.classList.add('side');
+    const { phone: ph, screen } = phone(true, .3);
+    if (!mediaScreen(screen)) { const app = appScreen(screen); appList(app, items, .8); }
+    c.appendChild(ph);
+    const feats = $('div', 'feats');
+    /* rows follow the sentences of the narration (title = block 0); fall back to an even spread */
+    const times = items.map((_, i) => Math.max(.7 + i * .15, VG.blockTime(i + 1, items.length + 1)));
+    items.forEach((it, i) => {
+      const f = VG.reveal($('div', 'feat'), times[i]);
+      if (kindOfItem === 'steps') f.appendChild($('div', 'n', String(i + 1))); else f.appendChild(icon(it.icon || DEF_ICONS[i % DEF_ICONS.length], '5rem'));
+      const b = $('div', 'body');
+      if (it.value) b.appendChild($('div', 'v', VG.esc(it.value)));
+      b.appendChild($('div', 't', VG.emphasize(it.title || it.text || '')));
+      if (it.title && it.text) b.appendChild($('div', 'd', VG.emphasize(it.text)));
+      f.appendChild(b); feats.appendChild(f);
+    });
+    c.appendChild(feats);
+  }
+
+  switch (S.kind) {
+    case 'website':
+    case 'image': {
+      if (D.title) title(D.title, '', .1);
+      const { phone: ph, screen } = phone(false, .3);
+      if (!mediaScreen(screen)) { const app = appScreen(screen, D.title); app.appendChild($('div', 'big').appendChild($('div', 'lab', VG.esc(D.caption || ''))).parentNode); }
+      c.appendChild(ph);
+      const cap = D.caption || (VG.media && VG.media.caption) || (S.image && S.image.website) || '';
+      if (cap) c.appendChild(urlPill(cap, VG.blockTime(1, 2, .9)));
+      break;
+    }
+    case 'hook': {
+      title(D.title || P.title, 'big', .15);
+      if (D.subtitle) c.appendChild(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, .8)));
+      const tp = VG.blockTime(2, 3, 1.3);
+      const { phone: ph, screen } = phone(true, tp);
+      if (!mediaScreen(screen, tp + .6)) { const app = appScreen(screen); const big = $('div', 'big'); big.appendChild(VG.reveal($('div', 'lab', VG.esc(D.subtitle || D.title || '')), tp + .4)); app.appendChild(big); }
+      c.appendChild(ph);
+      break;
+    }
+    case 'steps': { if (D.title) title(D.title, '', .1); sideLayout((D.steps || []).slice(0, 4), 'steps'); break; }
+    case 'cards': { if (D.title) title(D.title, '', .1); sideLayout((D.cards || []).slice(0, 4), 'cards'); break; }
+    case 'points': { if (D.title) title(D.title, '', .1); sideLayout((D.points || []).slice(0, 4).map((p, i) => ({ text: p, icon: DEF_ICONS[i % DEF_ICONS.length] })), 'points'); break; }
+    case 'stat': {
+      const { phone: ph, screen } = phone(false, .2);
+      const app = appScreen(screen, D.kicker || brand.name); const big = $('div', 'big');
+      const v = VG.reveal($('div', 'val', VG.esc(D.value || '')), .5); big.appendChild(v); VG.countUp(v, D.value || '', .5, 1.3);
+      if (D.label) big.appendChild(VG.reveal($('div', 'lab', VG.emphasize(D.label)), 1.0));
+      if (D.desc) big.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(1, 2, 1.3)));
+      app.appendChild(big); c.appendChild(ph);
+      break;
+    }
+    case 'quote': {
+      const { phone: ph, screen } = phone(false, .2);
+      const app = appScreen(screen, D.author || brand.name); const chat = $('div', 'chat');
+      if (D.author) chat.appendChild(VG.reveal($('div', 'who', VG.esc(D.author)), .5));
+      const m = VG.reveal($('div', 'msg in'), .6); VG.wordSpans(m, D.quote || S.narration, { start: .7, step: .05 }); chat.appendChild(m);
+      chat.appendChild(VG.reveal($('div', 'msg out', '👍 Đồng ý!'), Math.max(2.2, VG.blockTime(1, 2, VG.voiceEnd - .6))));
+      app.appendChild(chat); c.appendChild(ph);
+      break;
+    }
+    case 'outro': {
+      const { phone: ph, screen } = phone(false, .2);
+      const app = appScreen(screen, brand.name); const pr = $('div', 'profile');
+      const name = D.title || brand.name || P.title;
+      pr.appendChild(VG.reveal($('div', 'avatar', VG.esc(String(name || 'A').trim().charAt(0).toUpperCase())), .5));
+      pr.appendChild(VG.reveal($('div', 'bname', VG.esc(name)), .7));
+      if (brand.handle) pr.appendChild(VG.reveal($('div', 'bline', VG.esc(brand.handle)), .8));
+      if (D.line) pr.appendChild(VG.reveal($('div', 'bline', VG.emphasize(D.line)), .9));
+      if (D.cta) pr.appendChild(VG.reveal($('div', 'follow', VG.esc(D.cta)), VG.blockTime(1, 2, 1.2)));
+      app.appendChild(pr); c.appendChild(ph);
+      break;
+    }
+    default: {
+      const heading = D.title || D.name || P.title;
+      if (heading) title(heading, '', .1);
+      const { phone: ph, screen } = phone(false, .3);
+      if (!mediaScreen(screen)) { const app = appScreen(screen, heading); const big = $('div', 'big'); const dsc = VG.reveal($('div', 'desc', VG.emphasize(S.narration || '')), .8); dsc.style.fontSize = '3.6rem'; dsc.style.color = '#0f172a'; big.appendChild(dsc); app.appendChild(big); }
+      c.appendChild(ph);
+    }
+  }
+
+  /* after the screenshot is loaded: scroll it top -> bottom over the scene */
+  window.__setup = async function () {
+    if (!SCROLL) return;
+    const { img, thumb, screen, delay } = SCROLL;
+    await new Promise((r) => { if (img.complete) r(); else { img.onload = r; img.onerror = r; } });
+    try { await img.decode(); } catch (e) {}
+    const sh = screen.clientHeight, ih = img.clientHeight || (img.naturalHeight / (img.naturalWidth || 1)) * screen.clientWidth;
+    const dist = Math.max(0, ih - sh);
+    if (dist < 4) { thumb.remove(); if (ih < sh) img.classList.add('cover'); return; }
+    const dur = Math.max(1, VG.duration - delay - .5);
+    img.style.setProperty('--dy', (-dist).toFixed(1) + 'px');
+    img.style.animation = 'scrollY ' + dur.toFixed(2) + 's linear ' + delay.toFixed(2) + 's both';
+    const track = sh - 8 * 10 - 3 * 10, th = Math.max(40, track * sh / ih);
+    thumb.style.height = th + 'px';
+    thumb.style.setProperty('--dy', (track - th).toFixed(1) + 'px');
+    thumb.style.animation = 'scrollY ' + dur.toFixed(2) + 's linear ' + delay.toFixed(2) + 's both';
+  };
+})();
+</script>
+</body>
+</html>

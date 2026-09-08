@@ -1,0 +1,37 @@
+{
+  "name": "health/briefing-light",
+  "title": "Sức khỏe briefing",
+  "description": "Bản tin y tế nền trắng sạch, accent xanh teal, nhịp điện tim, thẻ khuyến nghị và lộ trình chăm sóc; hợp tin sức khỏe, dinh dưỡng, dịch bệnh, mẹo phòng bệnh.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "checklist",
+    "alert",
+    "steps",
+    "cards",
+    "chart",
+    "table"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4 items)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "checklist": "title, items[] (3-5), note",
+    "alert": "title, level (cao|trung bình|thấp), groups[], actions[], note",
+    "steps": "title, steps[{title, text, icon}] (3-4)",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)",
+    "chart": "title, chart{type, labels, series, unit}, note",
+    "table": "title, rows[[k, v]] (3-5), note"
+  }
+}

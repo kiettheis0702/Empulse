@@ -1,0 +1,54 @@
+{
+  "title": "Cleopatra gần thời lên Mặt Trăng hơn thời xây kim tự tháp",
+  "slug": "cleopatra-va-mat-trang",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+6%"},
+  "music": {"file": "calm-synth.mp3", "volume": 0.14},
+  "sfx": true,
+  "brand": {"name": "LÁT CẮT LỊCH SỬ", "kicker": "CHUYỆN KHÓ TIN · 01", "source": "The Met · MoTA Egypt · NASA"},
+  "scenes": [
+    {
+      "id": "hook", "kind": "hook", "layout": "hook",
+      "narration": "Cleopatra gần thời con người lên Mặt Trăng hơn thời xây Đại kim tự tháp. Nghe vô lý nhỉ?",
+      "emphasis": ["Mặt Trăng", "kim tự tháp"],
+      "images": [{"path": "media/giza.jpg", "credit": "Library of Congress"}, {"path": "media/apollo.jpg", "credit": "NASA"}]
+    },
+    {
+      "id": "cleopatra", "kind": "image", "layout": "cleopatra",
+      "narration": "Nữ hoàng Cleopatra sống từ năm sáu mươi chín đến năm ba mươi trước Công nguyên. Hãy lấy năm bà qua đời làm mốc so sánh.",
+      "emphasis": ["ba mươi", "mốc so sánh"],
+      "image": {"path": "media/cleopatra.jpg", "credit": "The Met · W. W. Story, 1869 · Public Domain"}
+    },
+    {
+      "id": "pyramid", "kind": "image", "layout": "pyramid",
+      "narration": "Đại kim tự tháp được xây cho vua Khufu, vào thế kỷ hai mươi sáu trước Công nguyên. Tức khoảng hai nghìn năm trăm năm trước khi Cleopatra qua đời.",
+      "emphasis": ["hai nghìn năm trăm năm"],
+      "image": {"path": "media/giza.jpg", "credit": "Ảnh tư liệu Giza · Library of Congress"}
+    },
+    {
+      "id": "apollo", "kind": "image", "layout": "apollo",
+      "narration": "Đến năm một nghìn chín trăm sáu mươi chín, Apollo mười một đưa con người lên Mặt Trăng. Mốc này cách năm bà mất khoảng hai nghìn năm.",
+      "emphasis": ["Mặt Trăng", "hai nghìn năm"],
+      "image": {"path": "media/apollo.jpg", "credit": "Buzz Aldrin trên Mặt Trăng · NASA"}
+    },
+    {
+      "id": "timeline", "kind": "points", "layout": "timeline",
+      "narration": "Đặt ba mốc cạnh nhau: khoảng hai nghìn năm trăm năm về phía kim tự tháp, nhưng chỉ khoảng hai nghìn năm về phía Mặt Trăng. Chênh nhau khoảng năm thế kỷ!",
+      "emphasis": ["năm thế kỷ"]
+    },
+    {
+      "id": "perspective", "kind": "points", "layout": "perspective",
+      "narration": "Vậy nên, ngay trong thời Cleopatra, Đại kim tự tháp đã là một công trình cổ xưa. Hai thứ cùng thuộc Ai Cập cổ đại, nhưng không hề cùng thời.",
+      "emphasis": ["cổ xưa", "không hề cùng thời"],
+      "image": {"path": "media/giza.jpg", "credit": "Ảnh tư liệu Giza · Library of Congress"}
+    },
+    {
+      "id": "outro", "kind": "outro", "layout": "outro",
+      "narration": "Bạn đã biết chuyện này chưa? Gửi video cho một người mê lịch sử nhé!",
+      "emphasis": ["lịch sử"],
+      "images": [{"path": "media/giza.jpg", "credit": "Library of Congress"}, {"path": "media/apollo.jpg", "credit": "NASA"}]
+    }
+  ]
+}

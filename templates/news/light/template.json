@@ -1,0 +1,30 @@
+{
+  "name": "news/light",
+  "title": "Thời sự tone sáng",
+  "description": "Bản tin nền giấy sáng, accent đỏ son và navy, tiêu đề serif neo trên hiện dần theo câu, ảnh 4:3 có ghi nguồn, phụ đề chữ đen không hộp. Hợp tin chính trị, dân sinh, kinh tế, giáo dục.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "compare", "timeline", "chart", "table", "checklist", "ranking", "gallery", "profile", "cards", "steps", "map", "alert"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4 items), kicker",
+    "stat": "value, label, desc, kicker",
+    "quote": "quote, author, kicker",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta, kicker",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict, images[] (tuỳ chọn, 2 ảnh)",
+    "timeline": "title, items[{label, text}] (2-4), note",
+    "chart": "title, chart{type: line|bar, labels[], series[{name, values[]}], unit}, note",
+    "table": "title, rows[[k, v]] (3-6), note",
+    "checklist": "title, items[] (3-5), note",
+    "ranking": "title, items[{name, note, value}] (3-5)",
+    "gallery": "title, images[] (2-5 ảnh có caption/credit)",
+    "profile": "name, role, facts[[k, v]] (3), quote, image",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)",
+    "steps": "title, steps[{title, text, icon}] (3-4)",
+    "map": "title, highlight[ISO3], focus, labels[{code, text}], note",
+    "alert": "title, level (cao|trung bình|thấp), groups[], actions[] (2-4), note"
+  }
+}

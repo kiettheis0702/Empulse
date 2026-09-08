@@ -1,0 +1,31 @@
+{
+  "name": "story/website-demo",
+  "title": "Hiển thị website trong video",
+  "description": "Điện thoại mockup chiếm 64 % khung, bắt đầu từ 12 %: tiêu đề nhỏ phía trên, ảnh chụp toàn trang web cuộn chậm từ trên xuống, URL/caption ngay dưới; nền tối gradient với quầng sáng tĩnh; các cảnh khác hiện giao diện app mô phỏng (danh sách, số liệu, khung chat) bên trong điện thoại, ý hiện theo từng câu đọc; phụ đề trần ở đáy. Hợp giới thiệu website, app, landing page, hướng dẫn thao tác, review sản phẩm số.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "website",
+    "steps",
+    "cards"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "tech",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (hiện trong điện thoại nhỏ)",
+    "points": "title, points[] (2-4), image? (điện thoại bên trái, ý bên phải)",
+    "stat": "value, label, desc (hiện trên màn hình điện thoại)",
+    "quote": "quote, author (hiện như tin nhắn chat)",
+    "image": "title, caption, image (ảnh cao sẽ cuộn trong điện thoại)",
+    "outro": "title, line, cta (màn hình profile + nút theo dõi)",
+    "website": "title, caption (URL hiển thị), image{website: url} bắt buộc",
+    "steps": "title, steps[{title, text, icon}] (2-4), image?",
+    "cards": "title, cards[{title, text, icon, value}] (2-4), image?"
+  }
+}

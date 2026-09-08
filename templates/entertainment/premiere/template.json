@@ -1,0 +1,20 @@
+{
+  "name": "entertainment/premiere",
+  "title": "Premiere giải trí",
+  "description": "Sân khấu thảm đỏ tối: nền đen rượu vang, đèn rọi quét, chữ serif vàng kim, khung poster viền vàng, huy chương xếp hạng, gallery kiểu phim nhựa. Hợp phim chiếu rạp, lễ trao giải, concert, sao hạng A, bảng xếp hạng.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "ranking", "profile", "gallery", "timeline", "cards"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (poster)",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video, khung poster)",
+    "outro": "title, line, cta",
+    "ranking": "title, items[{name, note, value}] (3-5, huy chương vàng/bạc/đồng)",
+    "profile": "name, role, facts[[k, v]] (2-4), quote, image",
+    "gallery": "title, images[] (1-4 ảnh, phim nhựa dọc)",
+    "timeline": "title, items[{label, text}] (3-5 mốc)",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)"
+  }
+}

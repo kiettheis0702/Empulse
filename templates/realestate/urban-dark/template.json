@@ -1,0 +1,25 @@
+{
+  "name": "realestate/urban-dark",
+  "title": "BĐS đô thị tối",
+  "description": "Nền navy đêm tĩnh với skyline thành phố, accent vàng kim + cyan, góc vuông sắc nét, tiêu đề neo trên hiện dần theo câu, ảnh 4:3 mở kiểu màn trập, phụ đề trắng không hộp; hợp dự án cao cấp, căn hộ, thị trường BĐS đô thị, đầu tư.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "specs", "gallery", "chart", "timeline", "table", "cards", "compare"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "tech",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image, location (eyebrow), price hoặc area (tag vàng trên ảnh)",
+    "points": "title, points[] (2-4), kicker",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video), price",
+    "outro": "title, line, cta",
+    "specs": "title, specs[[label, value]] (4-6), price, image",
+    "gallery": "title, images[] (2-5 ảnh có caption/credit; mở màn trập lần lượt)",
+    "chart": "title, chart{type: line|bar, labels[], series[{name, values[]}], unit}, note",
+    "timeline": "title, items[{label, text}] (2-4), note",
+    "table": "title, rows[[k, v]] (3-6), note",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict, images[] (tuỳ chọn, 2 ảnh)"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "mindful/calm",
+  "title": "Human Mindful Calm",
+  "description": "Xanh lục sâu, tiêu đề serif nhẹ neo ở phần trên, nét vẽ hoa sen/lá/enso rất mờ ở vùng trống, quầng sáng thở chậm chỉ ở cảnh trích dẫn và số liệu. Hợp an nhiên, thiền, Phật pháp, thiên nhiên, sống chậm, chữa lành nội tâm.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "checklist", "steps", "cards", "timeline"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (nền mờ)", "points": "title, points[] (2-4 câu ngắn)", "stat": "value, label, desc", "quote": "quote, author",
+    "image": "title, caption, image (khung vòm)", "outro": "title, line, cta",
+    "checklist": "title, items[] (2-5 việc thực hành nhẹ nhàng), note", "steps": "title, steps[{title, text, icon}] (2-4 bước)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4 thẻ)", "timeline": "title, items[{label, text}] (2-4 mốc)"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "finance/ledger-light",
+  "title": "Sổ cái tài chính",
+  "description": "Báo tài chính nền giấy kem, xanh lục đậm và đen, dòng kẻ sổ cái, số serif, dải ticker; hợp tin tài chính, ngân hàng, chi phí, ngân sách, giá cả.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "chart",
+    "table",
+    "ranking",
+    "timeline",
+    "cards",
+    "compare"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "chart": "title, chart{type: line|bar, labels[], series[{name, values[]}], unit}, note",
+    "table": "title, rows[[k, v]] (3-6 dòng), note",
+    "ranking": "title, items[{name, note, value}] (3-5)",
+    "timeline": "title, items[{label, text}] (3-5)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict"
+  }
+}

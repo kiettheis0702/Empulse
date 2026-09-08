@@ -1,0 +1,37 @@
+{
+  "name": "finance/stock-dark",
+  "title": "Stock Story",
+  "description": "Sàn chứng khoán nền tối, xanh tăng đỏ giảm, cột kiểu nến, dải ticker chạy, con số kèm huy hiệu % thay đổi; hợp chứng khoán, cổ phiếu, vàng, tỷ giá, kết quả kinh doanh.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "chart",
+    "table",
+    "ranking",
+    "compare",
+    "cards",
+    "timeline"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc, change (vd \"+2,4%\" hiện thành huy hiệu tăng/giảm)",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "chart": "title, chart{type: line|bar, labels[], series[{name, values[]}], unit}, note (cột tô xanh/đỏ theo tăng giảm)",
+    "table": "title, rows[[k, v]] (3-6 dòng; v bắt đầu bằng + hoặc - sẽ tô xanh/đỏ), note",
+    "ranking": "title, items[{name, note, value}] (3-5; value có dấu +/- tô màu)",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict",
+    "cards": "title, cards[{title, value, icon, text}] (2-4)",
+    "timeline": "title, items[{label, text}] (3-5)"
+  }
+}

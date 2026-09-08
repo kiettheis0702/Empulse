@@ -1,0 +1,7 @@
+{
+  "name": "creative",
+  "title": "AI tự sáng tạo",
+  "description": "Claude tự viết HTML cho từng cảnh tại projects/<slug>/custom/<id>.html theo skills/gen-video/references/creative-contract.md. Runtime tự thêm phụ đề karaoke và tua frame.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro"],
+  "lead_in": 0.5, "tail": 0.7, "music_mood": null, "subtitle_max_chars": 30
+}

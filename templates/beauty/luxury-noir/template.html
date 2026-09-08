@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --bg1: #2a1620; --bg2: #120a0e; --ink: #f6ebe0; --muted: rgba(246,235,224,.62); --gold: #d9b56f; --gold2: #f3dfae; --line: rgba(217,181,111,.28);
+  --vg-sub-color: #f6ebe0; --vg-sub-bg: transparent; --vg-sub-accent: #f3dfae; --vg-sub-bottom: 7.5%; --vg-sub-weight: 600; --vg-sub-size: 3.9rem; --vg-sub-dim: .5;
+  --vg-chart-grid: rgba(217,181,111,.18); --vg-chart-axis: rgba(246,235,224,.6);
+}
+body { background: var(--bg2); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, var(--bg1) 0, var(--bg2) 70%); }
+.bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 80% 12%, rgba(217,181,111,.14), transparent 45%); }
+.silk { position: absolute; inset: 0; width: 100%; height: 100%; }
+.silk path { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .28; }
+.silk path.thin { stroke-width: .8; opacity: .18; }
+.sparks i { position: absolute; width: .5rem; height: .5rem; border-radius: 50%; background: var(--gold2); box-shadow: 0 0 1rem var(--gold); animation: twinkle 6s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .05; } 50% { opacity: .45; } }
+
+.progress { position: absolute; bottom: 0; left: 0; height: .4rem; width: 100%; background: var(--gold); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.topbar { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; color: var(--muted); animation: fadeDown .7s .05s both; }
+.topbar .kicker { color: var(--gold); display: flex; align-items: center; gap: 1.4rem; }
+.topbar .kicker::before { content: ""; width: 3.6rem; height: 1px; background: var(--gold); }
+.topbar .tag { color: var(--gold2); border: 1px solid var(--line); padding: .5rem 1.4rem; border-radius: 100rem; letter-spacing: .2em; }
+
+.content { position: absolute; left: 7rem; right: 7rem; top: 13.5rem; bottom: 30rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.8rem; }
+.content.mid { top: 32%; }
+
+.headline { font-family: 'Playfair Display', serif; font-weight: 500; font-size: 7.4rem; line-height: 1.08; letter-spacing: -.01em; color: var(--ink); margin: 0; }
+.headline.sm { font-size: 6.2rem; }
+.headline.xl { font-size: 8.2rem; }
+.headline .w { display: inline-block; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.headline .w.em { font-style: italic; color: var(--gold2); }
+.sub { font-size: 3.1rem; line-height: 1.5; color: var(--muted); font-weight: 400; animation: fadeUp .6s both; margin: 0; max-width: 92rem; }
+em { font-style: italic; color: var(--gold2); font-weight: 500; }
+.eyebrow { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 500; animation: fadeUp .5s both; display: flex; align-items: center; gap: 1.6rem; }
+.eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.rule { width: 12rem; height: 1px; background: var(--gold); transform-origin: left; animation: growX .7s .3s both; }
+.note { font-size: 2.6rem; color: var(--muted); line-height: 1.45; font-style: italic; font-family: 'Playfair Display', serif; animation: fadeUp .5s both; }
+
+/* photo: 4:3 card with a thin gold inner line (luxury identity) */
+.arch { position: relative; overflow: hidden; border-radius: 1.8rem; aspect-ratio: 4 / 3; max-height: 66rem; animation: fadeUp .7s both; background: #1a0f14; flex: 0 0 auto; border: 1px solid var(--line); box-shadow: 0 2rem 6rem rgba(0,0,0,.45); margin-top: 1rem; }
+.arch::before { content: ""; position: absolute; inset: 1.2rem; border: 1px solid rgba(217,181,111,.4); border-radius: 1rem; z-index: 2; pointer-events: none; }
+.arch img, .arch video { width: 100%; height: 100%; object-fit: cover; }
+.arch img { animation: kenburns 16s ease-in-out both; }
+.arch .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.8rem 2.8rem; font-size: 2rem; color: var(--gold2); background: linear-gradient(transparent, rgba(18,10,14,.85)); letter-spacing: .04em; z-index: 3; }
+.arch.fallback { background: linear-gradient(160deg, #4a2536 0%, #2a1620 45%, #120a0e 100%); }
+.arch.fallback::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(217,181,111,.3), transparent 45%); }
+.arch .caption { position: absolute; left: 0; right: 0; bottom: 4.6rem; padding: 0 3rem; text-align: center; font-family: 'Playfair Display', serif; font-weight: 500; font-size: 3.8rem; line-height: 1.2; color: #fff; text-shadow: 0 2px 16px rgba(0,0,0,.6); z-index: 3; }
+.arch.portrait { aspect-ratio: 1; width: 50rem; align-self: center; border-radius: 25rem 25rem 1.8rem 1.8rem; margin-top: 0; }
+.arch.portrait::before { border-radius: 24rem 24rem 1rem 1rem; }
+@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.1) translate(-1%, 1%); } }
+
+.glass { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 1px solid var(--line); border-radius: 1.8rem; box-shadow: 0 2rem 6rem rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12); }
+
+.points { display: flex; flex-direction: column; gap: 2rem; }
+.point { display: flex; gap: 2.6rem; align-items: center; padding: 2.4rem 3.2rem; font-size: 3.3rem; font-weight: 500; line-height: 1.35; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.point .n { font-family: 'Playfair Display', serif; font-style: italic; color: var(--gold); font-size: 4.2rem; line-height: 1; min-width: 6rem; }
+
+.stat { display: flex; flex-direction: column; gap: 1.6rem; align-items: center; text-align: center; }
+.stat .value { font-family: 'Playfair Display', serif; font-weight: 600; font-size: 18rem; line-height: 1; letter-spacing: -.02em; background: linear-gradient(180deg, var(--gold2), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .8s both; }
+.stat .label { font-size: 4.2rem; font-weight: 600; color: var(--ink); line-height: 1.2; animation: fadeUp .6s both; }
+.stat .desc { font-size: 3.1rem; color: var(--muted); line-height: 1.45; animation: fadeUp .6s both; max-width: 80rem; }
+
+.quote { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; padding-top: 4rem; }
+.quote .mark { font-family: 'Playfair Display', serif; font-size: 14rem; line-height: .6; color: var(--gold); opacity: .55; animation: fadeUp .7s both; }
+.quote .text { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; font-size: 5.8rem; line-height: 1.3; color: var(--ink); }
+.quote .text .w { display: inline-block; animation: fadeUp .5s both; }
+.quote .text .w.em { color: var(--gold2); }
+.quote .author { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); animation: fadeUp .5s both; }
+
+.steps { display: flex; flex-direction: column; gap: 2.2rem; }
+.step { display: flex; gap: 3rem; align-items: center; padding: 2.4rem 3rem; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.step .ic { flex: 0 0 auto; width: 8.6rem; height: 8.6rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold2); display: flex; align-items: center; justify-content: center; position: relative; }
+.step .ic .vg-icon { width: 4rem; height: 4rem; }
+.step .ic .num { position: absolute; top: -1.2rem; right: -1.2rem; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--gold); color: var(--bg2); font-family: 'Playfair Display', serif; font-weight: 700; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; }
+.step .t { font-family: 'Playfair Display', serif; font-size: 3.8rem; font-weight: 500; line-height: 1.15; }
+.step .d { font-size: 2.8rem; color: var(--muted); line-height: 1.4; margin-top: .6rem; }
+
+.specs { display: flex; flex-direction: column; gap: 2.4rem; }
+.specs .arch { max-height: 46rem; aspect-ratio: 16 / 9; margin-top: 0; }
+.speclist { padding: 1rem 3.4rem; animation: fadeUp .6s both; }
+.spec { display: flex; justify-content: space-between; align-items: baseline; gap: 2rem; padding: 1.8rem 0; border-bottom: 1px solid var(--line); font-size: 3rem; animation: fadeUp .45s both; }
+.spec:last-child { border-bottom: 0; }
+.spec .k { color: var(--muted); font-weight: 400; letter-spacing: .04em; }
+.spec .v { color: var(--ink); font-weight: 600; text-align: right; }
+.price { display: flex; justify-content: space-between; align-items: center; padding: 2rem 3.4rem; background: linear-gradient(90deg, var(--gold), var(--gold2)); color: var(--bg2); border-radius: 1.4rem; animation: fadeUp .6s both; }
+.price .k { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; font-weight: 600; }
+.price .v { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 4.6rem; }
+
+.gal { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.gal .arch { aspect-ratio: 4 / 3; max-height: none; margin-top: 0; border-radius: 1.6rem; }
+.gal .arch.wide { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+.gal.two { grid-template-columns: 1fr; }
+.gal.two .arch { aspect-ratio: 16 / 10; max-height: 42rem; }
+.gal .arch .caption { font-size: 2.8rem; bottom: 2.6rem; }
+.gal .arch .credit { font-size: 1.8rem; padding: 1.4rem 2rem; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; }
+.cardi { padding: 2.8rem 2.6rem; display: flex; flex-direction: column; gap: 1.2rem; animation: fadeUp .6s both; min-height: 24rem; }
+.cardi .ic { color: var(--gold); }
+.cardi .ic .vg-icon { width: 4rem; height: 4rem; }
+.cardi .v { font-family: 'Playfair Display', serif; font-size: 5.6rem; font-weight: 600; color: var(--gold2); line-height: 1; margin-top: auto; }
+.cardi .t { font-size: 2.4rem; font-weight: 600; color: var(--ink); letter-spacing: .1em; text-transform: uppercase; line-height: 1.3; }
+.cardi .d { font-size: 2.6rem; color: var(--muted); line-height: 1.35; }
+
+.profile { display: flex; flex-direction: column; gap: 2.4rem; }
+.profile .name { font-family: 'Playfair Display', serif; font-size: 6.2rem; font-weight: 500; line-height: 1.1; text-align: center; animation: fadeUp .6s both; }
+.profile .role { text-align: center; font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); animation: fadeUp .6s both; }
+.facts { display: flex; justify-content: center; gap: 2rem; }
+.fact { flex: 1; padding: 2rem 1.6rem; text-align: center; animation: fadeUp .5s both; }
+.fact .v { font-family: 'Playfair Display', serif; font-size: 4.2rem; color: var(--gold2); font-weight: 600; line-height: 1; }
+.fact .k { font-size: 2.2rem; color: var(--muted); margin-top: 1rem; letter-spacing: .08em; text-transform: uppercase; }
+.profile .pq { font-family: 'Playfair Display', serif; font-style: italic; font-size: 3.4rem; line-height: 1.35; text-align: center; color: var(--ink); animation: fadeUp .6s both; padding: 0 2rem; }
+
+.outro { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.6rem; }
+.outro .mono { width: 11rem; height: 11rem; border-radius: 50%; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-style: italic; font-size: 5.6rem; color: var(--gold2); animation: fadeUp .7s both; }
+.outro .brand { font-family: 'Playfair Display', serif; font-weight: 500; font-size: 8.2rem; color: var(--ink); line-height: 1.05; animation: fadeUp .6s both; }
+.outro .line { font-size: 3.1rem; color: var(--muted); animation: fadeUp .6s both; }
+.outro .cta { display: inline-block; margin-top: 1rem; padding: 1.8rem 5rem; border: 1px solid var(--gold); color: var(--gold2); font-weight: 600; font-size: 2.6rem; letter-spacing: .24em; text-transform: uppercase; border-radius: 100rem; animation: fadeUp .6s both; }
+
+.para { font-size: 3.2rem; line-height: 1.55; color: var(--ink); padding: 3rem 3.4rem; animation: fadeUp .6s both; }
+.footer { display: none; }   /* tramai.net frames carry no date/handle chrome */
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-2rem); } to { opacity: 1; transform: none; } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<svg class="silk" id="silk" viewBox="0 0 1080 1920" preserveAspectRatio="none">
+  <path d="M-50 1500 C 200 1300, 350 1750, 620 1520 S 1000 1250, 1150 1420"/>
+  <path class="thin" d="M-50 1560 C 220 1360, 380 1810, 650 1580 S 1020 1310, 1150 1480"/>
+  <path class="thin" d="M-50 120 C 200 60, 440 220, 720 140 S 1000 40, 1150 110"/>
+</svg>
+<div class="sparks" id="sparks"></div>
+<div class="progress" id="progress"></div>
+<div class="topbar"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
+<div class="content" id="content"></div>
+<div class="footer"><span id="date"></span><span id="handle"></span></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  const bar = document.getElementById('progress');
+  bar.style.animationDuration = (T.total || T.duration) + 's';
+  bar.style.animationDelay = (-(T.start || 0)) + 's';
+  document.getElementById('kicker').textContent = D.kicker || brand.kicker || 'BEAUTY';
+  const br = document.getElementById('brand');
+  if (D.tag) { br.className = 'tag'; br.textContent = D.tag; } else br.textContent = brand.name || '';
+  document.getElementById('handle').textContent = brand.handle || '';
+  document.getElementById('date').textContent = D.date || brand.date || '';
+  VG.draw(document.getElementById('silk'), 0.1, 3.2, { stagger: false, ease: 'ease-out' });
+  const sp = document.getElementById('sparks'); const rnd = VG.rand((P.scene_index || 0) * 31 + 5);
+  for (let i = 0; i < 14; i++) { const d = $('i'); d.style.left = (rnd() * 100).toFixed(1) + '%'; d.style.top = (55 + rnd() * 40).toFixed(1) + '%'; d.style.animationDelay = (-rnd() * 6).toFixed(2) + 's'; d.style.animationDuration = (5 + rnd() * 4).toFixed(2) + 's'; sp.appendChild(d); }
+
+  const c = document.getElementById('content');
+  const H = (text, cls, start) => VG.wordSpans($('h1', 'headline' + (cls ? ' ' + cls : '')), text, { start: start == null ? 0.15 : start, step: 0.035 });
+  const eyebrow = (text, t) => VG.reveal($('div', 'eyebrow', VG.esc(text)), t == null ? 0.05 : t);
+  const note = (text, t) => text ? VG.reveal($('div', 'note', VG.emphasize(text)), t) : null;
+  // blocks follow the sentences of the narration (title = block 0); fall back to an even spread
+  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + 1, n + 1)));
+  const add = (el) => { if (el) c.appendChild(el); return el; };
+  const arch = (caption, m, cls) => {
+    m = m === undefined ? VG.media : m;
+    const box = $('div', 'arch ' + (cls || '') + (m ? '' : ' fallback'));
+    if (m) { box.appendChild(VG.mediaEl(m)); if (m.credit) box.appendChild($('div', 'credit', VG.esc(m.credit))); }
+    if (caption) box.appendChild($('div', 'caption', VG.esc(caption)));
+    return box;
+  };
+
+  switch (S.kind) {
+    case 'hook': {
+      // title (sentence 1) -> lede (sentence 2) -> photo (sentence 3)
+      add(H(D.title || P.title, VG.media ? 'sm' : 'xl', 0.15));
+      add($('div', 'rule'));
+      if (D.subtitle) add(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, 0.9)));
+      if (VG.media) add(VG.reveal(arch(), VG.blockTime(2, 3, 1.6, 3.4)));
+      break;
+    }
+    case 'image': {
+      if (D.title) add(H(D.title, 'sm'));
+      add(VG.reveal(arch(D.caption), VG.blockTime(1, 2, 0.7)));
+      break;
+    }
+    case 'points': {
+      if (D.title) add(H(D.title, 'sm'));
+      add($('div', 'rule'));
+      const list = $('div', 'points'); const items = D.points || []; const times = stagger(items.length);
+      items.forEach((p, i) => { const row = $('div', 'point glass'); row.appendChild($('span', 'n', VG.esc(String(i + 1).padStart(2, '0')))); row.appendChild($('span', null, VG.emphasize(p))); list.appendChild(VG.reveal(row, times[i])); });
+      add(list);
+      break;
+    }
+    case 'stat': {
+      c.classList.add('mid');
+      const box = $('div', 'stat');
+      box.appendChild(eyebrow('Con số', 0.05));
+      const v = VG.reveal($('div', 'value'), 0.3); VG.countUp(v, D.value || '', 0.3, 1.3); box.appendChild(v);
+      if (D.label) box.appendChild(VG.reveal($('div', 'label', VG.emphasize(D.label)), VG.blockTime(1, 3, 0.8)));
+      if (D.desc) box.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(2, 3, 1.2)));
+      add(box);
+      break;
+    }
+    case 'quote': {
+      const q = $('div', 'quote');
+      q.appendChild(VG.reveal($('div', 'mark', '“'), 0.1));
+      q.appendChild(VG.wordSpans($('div', 'text'), D.quote || S.narration, { start: 0.3, step: 0.06 }));
+      if (D.author) q.appendChild(VG.reveal($('div', 'author', VG.esc(D.author)), VG.blockTime(1, 2, 1.3)));
+      add(q);
+      break;
+    }
+    case 'steps': {
+      if (D.title) add(H(D.title, 'sm'));
+      const list = $('div', 'steps'); const items = D.steps || []; const times = stagger(items.length);
+      items.forEach((st, i) => {
+        const row = $('div', 'step glass');
+        const ic = $('div', 'ic'); ic.appendChild(VG.icon(st.icon || 'sparkles', { size: '4rem', stroke: 1.6 })); ic.appendChild($('span', 'num', String(i + 1))); row.appendChild(ic);
+        const body = $('div');
+        if (st.title) body.appendChild($('div', 't', VG.emphasize(st.title)));
+        if (st.text) body.appendChild($('div', 'd', VG.emphasize(st.text)));
+        row.appendChild(body); list.appendChild(VG.reveal(row, times[i]));
+      });
+      add(list);
+      break;
+    }
+    case 'specs': {
+      const box = $('div', 'specs');
+      if (D.title) box.appendChild(H(D.title, 'sm'));
+      const items = D.specs || [];
+      const n = 1 + items.length + (D.price ? 1 : 0);
+      box.appendChild(VG.reveal(arch(), VG.blockTime(1, n, 0.5)));
+      const times = items.map((_, i) => Math.max(0.9 + i * 0.15, VG.blockTime(2 + i, n)));
+      const list = VG.reveal($('div', 'speclist glass'), Math.max(0.7, (times[0] || 0.9) - 0.2));
+      items.forEach((sp, i) => { const r = $('div', 'spec'); r.appendChild($('span', 'k', VG.esc(sp[0]))); r.appendChild($('span', 'v', VG.emphasize(sp[1]))); list.appendChild(VG.reveal(r, times[i])); });
+      box.appendChild(list);
+      if (D.price) { const pr = $('div', 'price'); pr.appendChild($('span', 'k', 'Giá')); pr.appendChild($('span', 'v', VG.esc(D.price))); box.appendChild(VG.reveal(pr, Math.max((times[times.length - 1] || 1) + 0.5, VG.blockTime(n - 1, n)))); }
+      add(box);
+      break;
+    }
+    case 'gallery': {
+      if (D.title) add(H(D.title, 'sm'));
+      const g = $('div', 'gal'); const items = (VG.gallery || []).slice(0, 5); const times = stagger(items.length, 0.5);
+      const odd = items.length % 2 === 1;
+      if (items.length === 2) g.classList.add('two');
+      items.forEach((m, i) => g.appendChild(VG.reveal(arch(m.caption, m, (i === 0 && odd) ? 'wide' : ''), times[i])));
+      if (!items.length) g.appendChild(VG.reveal(arch(D.caption, null, 'wide'), 0.5));
+      add(g);
+      break;
+    }
+    case 'cards': {
+      if (D.title) add(H(D.title, 'sm'));
+      const grid = $('div', 'grid'); const items = D.cards || []; const times = stagger(items.length, 0.5);
+      items.forEach((cd, i) => {
+        const el = $('div', 'cardi glass');
+        const ic = $('div', 'ic'); ic.appendChild(VG.icon(cd.icon || 'gem', { size: '4rem', stroke: 1.6 })); el.appendChild(ic);
+        if (cd.value) el.appendChild($('div', 'v', VG.esc(cd.value)));
+        if (cd.title) el.appendChild($('div', 't', VG.emphasize(cd.title)));
+        if (cd.text) el.appendChild($('div', 'd', VG.emphasize(cd.text)));
+        grid.appendChild(VG.reveal(el, times[i]));
+      });
+      add(grid);
+      break;
+    }
+    case 'profile': {
+      const box = $('div', 'profile');
+      box.appendChild(VG.reveal(arch(null, undefined, 'portrait'), 0.2));
+      box.appendChild(VG.reveal($('div', 'name', VG.esc(D.name || D.title || '')), 0.4));
+      if (D.role) box.appendChild(VG.reveal($('div', 'role', VG.esc(D.role)), 0.55));
+      const facts = D.facts || [];
+      const tf = VG.blockTime(1, 3, 1.0);
+      if (facts.length) { const f = $('div', 'facts'); facts.slice(0, 4).forEach((x, i) => { const el = $('div', 'fact glass'); el.appendChild($('div', 'v', VG.esc(x[1]))); el.appendChild($('div', 'k', VG.esc(x[0]))); f.appendChild(VG.reveal(el, tf + i * 0.15)); }); box.appendChild(f); }
+      if (D.quote) box.appendChild(VG.reveal($('div', 'pq', '“' + VG.emphasize(D.quote) + '”'), VG.blockTime(2, 3, tf + 0.7)));
+      add(box);
+      break;
+    }
+    case 'outro': {
+      c.classList.add('mid');
+      const o = $('div', 'outro');
+      const name = D.title || brand.name || P.title;
+      o.appendChild(VG.reveal($('div', 'mono', VG.esc(String(name).trim().charAt(0).toUpperCase())), 0.1));
+      o.appendChild(VG.reveal($('div', 'brand', VG.esc(name)), 0.35));
+      if (D.line) o.appendChild(VG.reveal($('div', 'line', VG.emphasize(D.line)), 0.6));
+      if (D.cta) o.appendChild(VG.reveal($('div', 'cta', VG.esc(D.cta)), VG.blockTime(1, 2, 0.9)));
+      add(o);
+      break;
+    }
+    default: {
+      add(H(D.title || P.title, 'sm'));
+      add($('div', 'rule'));
+      if (VG.media) add(VG.reveal(arch(D.caption), VG.blockTime(1, 2, 0.7)));
+      else add(VG.reveal($('div', 'para glass', VG.emphasize(D.text || D.caption || S.narration || '')), VG.blockTime(1, 2, 0.6)));
+    }
+  }
+})();
+</script>
+</body>
+</html>

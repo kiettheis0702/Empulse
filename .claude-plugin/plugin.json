@@ -1,0 +1,7 @@
+{
+  "name": "gen-video",
+  "version": "0.1.0",
+  "description": "Idea/script/article URL -> finished MP4 with Vietnamese AI voice, karaoke subtitles, HTML motion graphics and music. Rendered locally with Chrome + ffmpeg; no paid API.",
+  "author": { "name": "gen-video" },
+  "keywords": ["video", "tts", "vietnamese", "tiktok", "shorts", "motion-graphics"]
+}

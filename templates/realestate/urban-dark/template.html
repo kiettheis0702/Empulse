@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --bg: #0b1326; --bg2: #111c36; --ink: #eef2ff; --muted: #8b96b5; --gold: #f5c451; --cyan: #22d3ee; --line: rgba(245,196,81,.28); --hair: rgba(255,255,255,.12); --panel: rgba(255,255,255,.04);
+  --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: #f5c451; --vg-sub-bottom: 7.5%; --vg-sub-dim: .5; --vg-sub-size: 3.9rem;
+  --vg-chart-grid: rgba(255,255,255,.10); --vg-chart-axis: #8b96b5;
+}
+body { background: var(--bg); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: linear-gradient(180deg, #0d1730 0%, var(--bg) 55%, #070d1c 100%); }
+.bg::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 12rem 12rem; }
+.bg::after { content: ""; position: absolute; left: 50%; top: -30rem; width: 120rem; height: 80rem; transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(34,211,238,.14), transparent 60%); animation: breathe 14s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { opacity: .8; } 50% { opacity: 1; } }
+.skyline { position: absolute; left: 0; right: 0; bottom: 0; height: 24rem; width: 100%; opacity: .6; }
+.skyline rect.b { fill: #101a34; }
+.skyline rect.w { fill: var(--gold); opacity: .4; }   /* static windows: no blinking */
+.skyline rect.w.c { fill: var(--cyan); }
+.progress { position: absolute; bottom: 0; left: 0; height: .4rem; width: 100%; background: var(--gold); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.topbar { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeDown .6s .05s both; }
+.topbar .kicker { color: var(--gold); display: flex; align-items: center; gap: 1.2rem; }
+.topbar .kicker::before { content: ""; width: 2.6rem; height: .3rem; background: var(--gold); }
+
+/* tramai.net anatomy: content column anchored to the top, breathing room below, subtitles at the bottom */
+.content { position: absolute; left: 7rem; right: 7rem; top: 13.5rem; bottom: 30rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.8rem; }
+.content.mid { top: 52rem; }   /* lone stat / outro sit around 30-40% height */
+
+.eyebrow { font-size: 2.3rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); display: flex; align-items: center; gap: 1.6rem; animation: fadeUp .5s both; margin: 0; }
+.eyebrow::before { content: ""; width: 5rem; height: .2rem; background: var(--cyan); }
+.headline { font-weight: 800; font-size: 7.4rem; line-height: 1.08; letter-spacing: -.02em; color: #fff; margin: 0; }
+.headline.xl { font-size: 8.2rem; }
+.headline.sm { font-size: 6.2rem; }
+.headline .w { display: inline-block; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.headline .w.em { color: var(--gold); }
+em { font-style: normal; color: var(--gold); font-weight: 700; }
+.sub { font-size: 3.1rem; line-height: 1.45; color: var(--muted); font-weight: 500; margin: 0; animation: fadeUp .6s both; max-width: 92rem; }
+.note { font-size: 2.4rem; color: var(--muted); font-weight: 600; letter-spacing: .04em; margin: 0; animation: fadeUp .6s both; }
+.note::before { content: "// "; color: var(--gold); }
+
+/* shutter photo */
+.photo { position: relative; overflow: hidden; background: #000; aspect-ratio: 4 / 3; max-height: 66rem; flex: 0 0 auto; box-shadow: 0 2rem 5rem rgba(0,0,0,.45); animation: shutter .9s cubic-bezier(.7,0,.2,1) both; margin-top: .6rem; }
+.photo.wide { aspect-ratio: 16 / 10; }
+.photo img, .photo video { width: 100%; height: 100%; object-fit: cover; }
+.photo img { animation: kenburns 14s ease-in-out both; }
+.photo::after { content: ""; position: absolute; inset: 1.6rem; border: 1px solid rgba(245,196,81,.55); pointer-events: none; }
+.photo .credit { position: absolute; right: 2.6rem; bottom: 2.6rem; padding: .6rem 1.2rem; font-size: 1.8rem; font-weight: 600; letter-spacing: .06em; color: #fff; background: rgba(11,19,38,.7); }
+.photo .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 7rem 3.2rem 3rem; color: #fff; font-weight: 800; font-size: 3.4rem; line-height: 1.2; background: linear-gradient(transparent, rgba(11,19,38,.9)); }
+.photo .caption ~ .credit { bottom: auto; top: 2.6rem; }
+.photo .tag { position: absolute; left: 2.6rem; top: 2.6rem; background: var(--gold); color: #0b1326; font-weight: 900; font-size: 2.6rem; padding: 1rem 1.8rem; letter-spacing: .02em; animation: fadeUp .5s .9s both; }
+.photo.fallback { background: linear-gradient(160deg, #1a2a55, var(--bg) 60%, #0a2a3a 140%); }
+.photo.fallback::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 70% 20%, rgba(34,211,238,.25), transparent 50%); }
+@keyframes shutter { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08) translate(-1%, -1%); } }
+
+/* points */
+.points { display: flex; flex-direction: column; }
+.point { display: flex; gap: 2.6rem; align-items: center; padding: 2.4rem 0; border-top: 1px solid var(--hair); font-size: 3.3rem; font-weight: 600; line-height: 1.35; color: #fff; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.point:last-child { border-bottom: 1px solid var(--hair); }
+.point .n { font-weight: 800; font-size: 3rem; color: var(--gold); letter-spacing: .1em; min-width: 7rem; }
+
+/* stat */
+.stat .value { font-weight: 900; font-size: 16rem; line-height: 1; color: var(--gold); letter-spacing: -.04em; animation: fadeUp .7s both; text-shadow: 0 0 6rem rgba(245,196,81,.2); }
+.stat .label { font-size: 3rem; font-weight: 700; color: var(--cyan); letter-spacing: .16em; text-transform: uppercase; margin-top: 1.6rem; animation: fadeUp .7s both; }
+.stat .desc { font-size: 3.3rem; color: var(--muted); line-height: 1.45; margin-top: 2rem; animation: fadeUp .7s both; }
+
+/* quote */
+.quote { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4rem 0; }
+.quote .text { font-weight: 700; font-size: 5.6rem; line-height: 1.28; color: #fff; letter-spacing: -.01em; }
+.quote .text::before { content: "“"; color: var(--gold); margin-right: .6rem; }
+.quote .text .w { display: inline-block; animation: fadeUp .5s both; }
+.quote .text .w.em { color: var(--gold); }
+.quote .author { margin-top: 3rem; font-size: 2.6rem; font-weight: 700; color: var(--cyan); letter-spacing: .14em; text-transform: uppercase; animation: fadeUp .6s both; }
+
+/* outro */
+.outro { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.6rem; }
+.outro .brand { font-weight: 900; font-size: 9rem; letter-spacing: -.02em; color: #fff; line-height: 1.05; animation: fadeUp .7s both; }
+.outro .line { font-size: 3.4rem; color: var(--muted); font-weight: 500; animation: fadeUp .7s both; }
+.outro .cta { display: inline-block; margin-top: 1rem; padding: 2.2rem 5.2rem; background: var(--gold); color: #0b1326; font-weight: 900; font-size: 3.4rem; letter-spacing: .06em; text-transform: uppercase; animation: fadeUp .6s both; }
+
+/* specs */
+.specs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; }
+.spec { padding: 2.2rem 0; border-bottom: 1px solid var(--hair); animation: fadeUp .5s both; }
+.spec .k { font-size: 2.1rem; color: var(--cyan); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.spec .v { font-size: 3.8rem; font-weight: 800; color: #fff; margin-top: .6rem; line-height: 1.1; }
+.pricebar { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--line); padding: 2.2rem 3rem; animation: fadeUp .5s both; }
+.pricebar .k { font-size: 2.2rem; color: var(--muted); letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
+.pricebar .v { font-size: 4.8rem; font-weight: 900; color: var(--gold); letter-spacing: -.02em; }
+
+/* gallery */
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+.gallery .photo { aspect-ratio: auto; height: 42rem; max-height: none; }
+.gallery .photo.wide { grid-column: 1 / -1; height: 56rem; }
+.gallery .photo .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem 2rem; font-size: 2.5rem; font-weight: 700; color: #fff; background: rgba(11,19,38,.75); border-left: .6rem solid var(--gold); }
+.gallery .photo .cap small { display: block; font-size: 1.8rem; font-weight: 500; color: var(--muted); }
+
+/* chart */
+.chart-card { border: 1px solid var(--hair); background: var(--panel); padding: 3rem 2.6rem 2rem; animation: fadeUp .6s both; }
+.chart-card .vg-chart { width: 100%; }
+
+/* timeline: sharp */
+.timeline { position: relative; padding-left: 6rem; display: flex; flex-direction: column; }
+.timeline::before { content: ""; position: absolute; left: 1.2rem; top: 0; bottom: 0; width: .2rem; background: var(--line); transform-origin: top; animation: growY 1.3s .3s both; }
+.tl { position: relative; padding: 2.2rem 0 2.2rem 2rem; border-bottom: 1px solid var(--hair); animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.tl::before { content: ""; position: absolute; left: -6rem; top: 3.2rem; width: 2.6rem; height: 2.6rem; background: var(--bg); border: .3rem solid var(--gold); transform: rotate(45deg); }
+.tl::after { content: ""; position: absolute; left: -3.2rem; top: 4.4rem; width: 5.2rem; height: 1px; background: var(--line); }
+.tl .label { font-weight: 800; font-size: 4.4rem; color: var(--gold); letter-spacing: .04em; line-height: 1; }
+.tl .text { font-size: 3.3rem; font-weight: 600; color: #fff; line-height: 1.35; margin-top: 1rem; }
+
+/* table */
+.table { display: flex; flex-direction: column; border-top: .3rem solid var(--gold); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 2.4rem 1rem; border-bottom: 1px solid var(--hair); font-size: 3.3rem; animation: fadeUp .5s both; }
+.row .k { color: var(--ink); font-weight: 600; }
+.row .v { font-weight: 900; font-size: 4rem; color: var(--gold); white-space: nowrap; letter-spacing: -.02em; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; }
+.cd { border: 1px solid var(--hair); background: var(--panel); padding: 2.8rem 2.6rem; animation: fadeUp .55s both; position: relative; }
+.cd::before { content: ""; position: absolute; left: 0; top: 0; width: 6rem; height: .3rem; background: var(--gold); }
+.cd .ic { color: var(--cyan); margin-bottom: 2rem; }
+.cd .val { font-weight: 900; font-size: 5.6rem; letter-spacing: -.04em; line-height: 1; color: #fff; }
+.cd .ttl { font-size: 2.3rem; font-weight: 700; color: var(--muted); margin-top: 1.2rem; letter-spacing: .1em; text-transform: uppercase; }
+.cd .txt { font-size: 2.5rem; color: var(--ink); margin-top: .8rem; line-height: 1.4; }
+
+/* compare */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4rem; }
+.side { border: 1px solid var(--hair); background: var(--panel); padding: 2.6rem 2.4rem; animation: fadeUp .6s both; }
+.side .name { font-weight: 800; font-size: 3.2rem; letter-spacing: .04em; color: var(--cyan); text-transform: uppercase; margin-bottom: 1.8rem; }
+.side.r .name { color: var(--gold); }
+.side .pt { display: flex; gap: 1.2rem; align-items: flex-start; font-size: 2.8rem; font-weight: 600; line-height: 1.3; padding: 1.2rem 0; border-top: 1px solid var(--hair); color: #fff; animation: fadeUp .5s both; }
+.side .pt .vg-icon { flex: 0 0 auto; margin-top: .3rem; color: var(--muted); }
+.side.r .pt .vg-icon { color: var(--gold); }
+.side .photo { aspect-ratio: 16 / 10; margin-bottom: 1.8rem; }
+.verdict { display: flex; align-items: center; gap: 1.6rem; background: var(--gold); color: #0b1326; font-weight: 800; font-size: 3rem; padding: 2rem 2.8rem; animation: fadeUp .6s both; }
+.verdict em { color: #0b1326; text-decoration: underline; text-decoration-thickness: .3rem; }
+
+.para { font-size: 3.6rem; line-height: 1.5; color: var(--ink); font-weight: 500; margin: 0; animation: fadeUp .6s both; }
+.footer { display: none; }   /* tramai.net frames carry no date/handle chrome */
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-2rem); } to { opacity: 1; transform: none; } }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<svg class="skyline" id="skyline" viewBox="0 0 1080 340" preserveAspectRatio="none"></svg>
+<div class="progress" id="progress"></div>
+<div class="topbar"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
+<div class="content" id="content"></div>
+<div class="footer"><span id="date"></span><span id="handle"></span></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  const bar = document.getElementById('progress');
+  bar.style.animationDuration = (T.total || T.duration) + 's';
+  bar.style.animationDelay = (-(T.start || 0)) + 's';
+  document.getElementById('kicker').textContent = D.kicker || brand.kicker || 'BẤT ĐỘNG SẢN';
+  document.getElementById('brand').textContent = D.tag || brand.name || '';
+  document.getElementById('handle').textContent = brand.handle || '';
+  document.getElementById('date').textContent = D.date || brand.date || new Date().toLocaleDateString('vi-VN');
+
+  // deterministic skyline: same silhouette every render
+  (function skyline() {
+    const svg = document.getElementById('skyline'); const rnd = VG.rand(P.slug || 'urban');
+    let x = -10, k = 0;
+    while (x < 1090 && k < 40) {
+      const w = 28 + Math.floor(rnd() * 70), h = 60 + Math.floor(rnd() * 230);
+      svg.appendChild(VG.svg('rect', { x, y: 340 - h, width: w, height: h, class: 'b' }));
+      const cols = Math.max(1, Math.floor((w - 10) / 14)), rows = Math.max(1, Math.floor((h - 16) / 18));
+      for (let i = 0; i < Math.min(6, cols * rows / 3); i++) {
+        const cx = x + 6 + Math.floor(rnd() * cols) * 14, cy = 340 - h + 8 + Math.floor(rnd() * rows) * 18;
+        const wnd = VG.svg('rect', { x: cx, y: cy, width: 6, height: 8, class: 'w' + (rnd() < 0.3 ? ' c' : '') });
+        svg.appendChild(wnd);
+      }
+      x += w + 4 + Math.floor(rnd() * 12); k++;
+    }
+  })();
+
+  const c = document.getElementById('content');
+  const add = (el) => { if (el) c.appendChild(el); return el; };
+  const icon = (name, size) => VG.icon(name || 'circle', { size: size || '3.4rem', stroke: 2 });
+  const title = (text, cls, start) => VG.wordSpans($('h1', 'headline ' + (cls || 'sm')), text, { start: start == null ? 0.15 : start, step: 0.035 });
+  const eyebrow = (text, t0) => text ? VG.reveal($('p', 'eyebrow', VG.esc(text)), t0 == null ? 0.1 : t0) : null;
+  // blocks follow the sentences of the narration (title = block 0); fall back to an even spread
+  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + 1, n + 1)));
+  const note = (text, t0) => text ? VG.reveal($('p', 'note', VG.emphasize(text)), t0 == null ? 1.5 : t0) : null;
+  const photo = (m, caption, cls, tag) => {
+    const box = $('div', 'photo ' + (cls || '') + (m ? '' : ' fallback'));
+    if (m) box.appendChild(VG.mediaEl(m));
+    if (caption) box.appendChild($('div', 'caption', VG.esc(caption)));
+    if (m && m.credit) box.appendChild($('div', 'credit', VG.esc(m.credit)));
+    if (tag) box.appendChild($('div', 'tag', VG.esc(tag)));
+    return box;
+  };
+  const val = (el, value, t0) => { const s = String(value); if (/^(19|20)\d\d$/.test(s.trim())) el.textContent = s; else VG.countUp(el, s, t0, 1.0); return el; };
+
+  switch (S.kind) {
+    case 'hook': {
+      add(eyebrow(D.location || brand.source || brand.kicker, 0.1));
+      // page builds with the narration: title (sentence 1) -> lede (sentence 2) -> photo (sentence 3)
+      add(title(D.title || P.title, VG.media ? 'sm' : 'xl', 0.15));
+      if (D.subtitle) add(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, 0.9)));
+      if (VG.media) add(VG.reveal(photo(VG.media, null, '', D.price || D.area), VG.blockTime(2, 3, 1.6, 3.4)));
+      break;
+    }
+    case 'image': {
+      if (D.title) add(title(D.title, 'sm', 0.15));
+      add(VG.reveal(photo(VG.media, D.caption, '', D.price || D.area), VG.blockTime(1, 2, 0.7)));
+      break;
+    }
+    case 'points': {
+      add(eyebrow(D.kicker));   // only a scene-specific kicker: the topbar already shows the brand kicker
+      if (D.title) add(title(D.title));
+      const list = $('div', 'points');
+      const items = D.points || [];
+      const times = stagger(items.length);
+      items.forEach((p, i) => { const row = VG.reveal($('div', 'point'), times[i]); row.appendChild($('span', 'n', String(i + 1).padStart(2, '0'))); row.appendChild($('span', null, VG.emphasize(p))); list.appendChild(row); });
+      add(list);
+      break;
+    }
+    case 'stat': {
+      c.classList.add('mid');
+      const box = $('div', 'stat');
+      const v = VG.reveal($('div', 'value'), 0.3); VG.countUp(v, D.value || '', 0.3, 1.2); box.appendChild(v);
+      if (D.label) box.appendChild(VG.reveal($('div', 'label', VG.esc(D.label)), 0.7));
+      if (D.desc) box.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(1, 2, 1.0)));
+      add(box);
+      break;
+    }
+    case 'quote': {
+      const q = $('div', 'quote');
+      q.appendChild(VG.wordSpans($('div', 'text'), D.quote || S.narration, { start: 0.3, step: 0.04 }));
+      if (D.author) q.appendChild(VG.reveal($('div', 'author', '— ' + VG.esc(D.author)), 1.3));
+      add(q);
+      break;
+    }
+    case 'outro': {
+      c.classList.add('mid');
+      const o = $('div', 'outro');
+      o.appendChild(VG.reveal($('div', 'brand', VG.esc(D.title || brand.name || P.title)), 0.2));
+      if (D.line) o.appendChild(VG.reveal($('div', 'line', VG.emphasize(D.line)), 0.6));
+      if (D.cta) o.appendChild(VG.reveal($('div', 'cta', VG.esc(D.cta)), 0.9));
+      add(o);
+      break;
+    }
+    case 'specs': {
+      if (D.title) add(title(D.title, 'sm', 0.15));
+      add(VG.reveal(photo(VG.media, null, 'wide', D.price), 0.3));
+      const grid = $('div', 'specs');
+      const specs = D.specs || [];
+      const times = stagger(specs.length, 1.0);
+      specs.forEach((sp, i) => { const el = VG.reveal($('div', 'spec'), times[i]); el.appendChild($('div', 'k', VG.esc(sp[0]))); el.appendChild($('div', 'v', VG.esc(sp[1]))); grid.appendChild(el); });
+      add(grid);
+      if (D.price) { const pb = VG.reveal($('div', 'pricebar'), Math.max(1.8, 1.0 + specs.length * 0.18)); pb.appendChild($('span', 'k', 'Giá bán')); pb.appendChild($('span', 'v', VG.esc(D.price))); add(pb); }
+      break;
+    }
+    case 'gallery': {
+      if (D.title) add(title(D.title));
+      const g = $('div', 'gallery');
+      const gal = (VG.gallery || []).slice(0, 5);
+      const times = stagger(gal.length, 0.5);
+      if (!gal.length) g.appendChild(photo(null, null, 'wide'));
+      gal.forEach((m, i) => {
+        const odd = gal.length % 2 === 1;
+        const p = VG.reveal(photo(m, null, (i === 0 && odd) ? 'wide' : ''), times[i]);
+        if (m.caption || m.credit) p.appendChild($('div', 'cap', VG.esc(m.caption || '') + (m.credit ? '<small>' + VG.esc(m.credit) + '</small>' : '')));
+        g.appendChild(p);
+      });
+      add(g);
+      break;
+    }
+    case 'chart': {
+      if (D.title) add(title(D.title));
+      const ch = D.chart || {};
+      const card = VG.reveal($('div', 'chart-card'), 0.4);
+      const opts = { labels: ch.labels || [], series: ch.series || [], unit: ch.unit || '', colors: ['#f5c451', '#22d3ee', '#f472b6', '#a3e635'], t0: 0.7 };
+      if (ch.type === 'bar') VG.barChart(card, opts); else VG.lineChart(card, opts);
+      add(card);
+      add(note(D.note, 1.6));
+      break;
+    }
+    case 'timeline': {
+      if (D.title) add(title(D.title));
+      const tl = $('div', 'timeline');
+      const items = D.items || [];
+      const times = stagger(items.length);
+      items.forEach((it, i) => { const row = VG.reveal($('div', 'tl'), times[i]); row.appendChild($('div', 'label', VG.esc(it.label || ''))); row.appendChild($('div', 'text', VG.emphasize(it.text || ''))); tl.appendChild(row); });
+      add(tl);
+      add(note(D.note));
+      break;
+    }
+    case 'table': {
+      if (D.title) add(title(D.title));
+      const tb = $('div', 'table');
+      const rows = D.rows || [];
+      const times = stagger(rows.length);
+      rows.forEach((r, i) => { const row = VG.reveal($('div', 'row'), times[i]); row.appendChild($('span', 'k', VG.emphasize(r[0]))); row.appendChild($('span', 'v', VG.esc(r[1]))); tb.appendChild(row); });
+      add(tb);
+      add(note(D.note));
+      break;
+    }
+    case 'cards': {
+      if (D.title) add(title(D.title));
+      const grid = $('div', 'cards');
+      const cards = D.cards || [];
+      const times = stagger(cards.length, 0.6);
+      cards.forEach((cd, i) => {
+        const el = VG.reveal($('div', 'cd'), times[i]);
+        if (cd.icon) { const ic = $('div', 'ic'); ic.appendChild(icon(cd.icon, '4rem')); el.appendChild(ic); }
+        if (cd.value != null) el.appendChild(val($('div', 'val'), cd.value, times[i]));
+        if (cd.title) el.appendChild($('div', 'ttl', VG.esc(cd.title)));
+        if (cd.text) el.appendChild($('div', 'txt', VG.emphasize(cd.text)));
+        grid.appendChild(el);
+      });
+      add(grid);
+      break;
+    }
+    case 'compare': {
+      if (D.title) add(title(D.title));
+      const grid = $('div', 'compare');
+      const gal = VG.gallery || [];
+      [['l', D.left, 'minus'], ['r', D.right, 'check']].forEach(([cls, side, ic], si) => {
+        side = side || {};
+        const box = VG.reveal($('div', 'side ' + cls), 0.5 + si * 0.2);
+        if (gal[si]) box.appendChild(photo(gal[si]));
+        box.appendChild($('div', 'name', VG.esc(side.name || (si ? 'Sau' : 'Trước'))));
+        const times = VG.seq((side.points || []).length, 0.9 + si * 0.2, 0.25);
+        (side.points || []).forEach((p, i) => { const pt = VG.reveal($('div', 'pt'), times[i]); pt.appendChild(icon(ic, '2.8rem')); pt.appendChild($('span', null, VG.emphasize(p))); box.appendChild(pt); });
+        grid.appendChild(box);
+      });
+      add(grid);
+      if (D.verdict) { const v = VG.reveal($('div', 'verdict'), Math.max(1.8, VG.spread(1, 0.65)[0])); v.appendChild(icon('award', '3.4rem')); v.appendChild($('span', null, VG.emphasize(D.verdict))); add(v); }
+      break;
+    }
+    default: {
+      add(eyebrow(D.kicker));   // only a scene-specific kicker: the topbar already shows the brand kicker
+      add(title(D.title || D.name || P.title, 'sm', 0.2));
+      if (VG.media) add(VG.reveal(photo(VG.media, D.caption), 0.5));
+      else add(VG.reveal($('p', 'para', VG.emphasize(D.desc || D.text || D.line || S.narration || '')), 0.6));
+    }
+  }
+})();
+</script>
+</body>
+</html>

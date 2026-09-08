@@ -1,0 +1,13 @@
+{
+  "name": "podcast/waveform",
+  "title": "Podcast kể chuyện",
+  "description": "Podcast tối giản: ảnh bìa tròn + tiêu đề ở phần ba trên, dải sóng âm mảnh một màu ở giữa khung nhảy theo giọng đọc, đồng hồ nhỏ, nền ảnh mờ tím cam. Hợp kể chuyện, phỏng vấn, tâm sự, tóm tắt sách, chia sẻ kinh nghiệm.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "profile", "timeline", "cards"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (ảnh bìa tròn + nền mờ)", "points": "title, points[] (2-4 ý ngắn)", "stat": "value, label, desc", "quote": "quote, author",
+    "image": "title, caption, image (ảnh bìa lớn)", "outro": "title, line, cta",
+    "profile": "name, role, facts[[k, v]] (2-4), quote, image (ảnh chân dung)", "timeline": "title, items[{label, text}] (2-4, hiển thị như chương podcast)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4 thẻ)"
+  }
+}

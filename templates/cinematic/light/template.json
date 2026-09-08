@@ -1,0 +1,13 @@
+{
+  "name": "cinematic/light",
+  "title": "Cinematic Light",
+  "description": "Tone sáng ấm màu ngà: ảnh nền phủ lớp trắng 55%, tiêu đề serif than chì hai màu neo ở phần trên, vài hạt sáng mờ, phụ đề chữ tối. Hợp triết lý, tâm lý, tiềm thức, phát triển bản thân, chữa lành.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "gallery", "timeline", "steps", "cards", "checklist"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (làm nền)", "points": "title, points[] (2-4 câu ngắn)", "stat": "value, label, desc", "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)", "outro": "title, line, cta",
+    "gallery": "title, images[] (2-4 ảnh có caption)", "timeline": "title, items[{label, text}] (2-4 mốc)", "steps": "title, steps[{title, text, icon}] (2-4 bước)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4 thẻ)", "checklist": "title, items[] (2-5 mục), note"
+  }
+}

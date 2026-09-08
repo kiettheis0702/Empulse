@@ -1,0 +1,24 @@
+{
+  "name": "news/photo-slide",
+  "title": "Thời sự ảnh slide",
+  "description": "Nền trắng viền đỏ mảnh, tiêu đề grotesk đậm neo trên, khung ảnh 4:3 bo nhẹ chuyển cảnh mờ dần, thanh chú thích đỏ, phụ đề chữ đen không hộp; hợp tin ảnh, phóng sự, sự kiện, thời sự xã hội.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "gallery", "timeline", "table", "profile", "ranking", "cards"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (ảnh lớn phía trên)",
+    "points": "title, points[] (2-4), image (tuỳ chọn, khung ảnh nhỏ)",
+    "stat": "value, label, desc",
+    "quote": "quote, author, image (tuỳ chọn)",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "gallery": "title, images[] (2-6 ảnh có caption/credit; tự chuyển ảnh theo thời lượng cảnh)",
+    "timeline": "title, items[{label, text}] (2-4), note, image (tuỳ chọn)",
+    "table": "title, rows[[k, v]] (3-6), note, image (tuỳ chọn)",
+    "profile": "name, role, facts[[k, v]] (3), quote, image",
+    "ranking": "title, items[{name, note, value}] (3-5), image (tuỳ chọn)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4), image (tuỳ chọn)"
+  }
+}

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --bg: #0a1220; --ink: #f8fafc; --muted: #94a3b8; --card: #111a2e;
+  --l-bg: #0f2b36; --l-ink: #cffafe; --l-acc: #22d3ee;
+  --r-bg: #33200f; --r-ink: #ffedd5; --r-acc: #fb923c;
+  --skin: #f3c9a0; --skin-line: #c98b5c; --hair: #1c1917; --shirt: #334155; --mouth: #7f1d1d;
+  --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: #22d3ee; --vg-sub-bottom: 27%; --vg-sub-size: 4rem; --vg-sub-dim: .5;
+}
+body { background: var(--bg); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80rem 60rem at 12% 8%, rgba(34,211,238,.12), transparent 70%), radial-gradient(ellipse 80rem 60rem at 92% 40%, rgba(251,146,60,.10), transparent 70%), var(--bg); }
+.stage { position: absolute; left: 0; right: 0; bottom: 0; height: 44rem; background: linear-gradient(transparent, rgba(255,255,255,.04)); }
+
+.top { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeUp .45s .05s both; }
+.top .kicker { color: var(--l-acc); display: flex; align-items: center; gap: 1.2rem; }
+.top .kicker::before { content: ""; width: 2.6rem; height: .3rem; background: var(--l-acc); }
+.progress { position: absolute; bottom: 0; left: 0; height: .3rem; width: 100%; background: var(--l-acc); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* top-anchored content column (12 % .. 60 %), subtitles in the middle band, character at the bottom */
+.content { position: absolute; left: 7rem; right: 7rem; top: 23rem; bottom: 78rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.6rem; }
+.title { font-size: 6.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; margin: 0; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.title em { color: var(--r-acc); }
+em { font-style: normal; color: var(--r-acc); font-weight: 800; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+.fu { animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+
+/* panels */
+.cols { position: relative; display: flex; gap: 2.4rem; align-items: stretch; }
+.panel { flex: 1 1 0; border-radius: 2rem; border: 1px solid rgba(255,255,255,.08); padding: 2.6rem 2.4rem; display: flex; flex-direction: column; gap: 1.8rem; position: relative; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.panel.l { background: var(--l-bg); color: var(--l-ink); }
+.panel.r { background: var(--r-bg); color: var(--r-ink); }
+.panel .name { display: flex; align-items: center; gap: 1.2rem; font-size: 3.1rem; font-weight: 800; line-height: 1.15; }
+.panel .name .vg-icon { flex: 0 0 auto; }
+.panel.l .name { color: var(--l-acc); } .panel.r .name { color: var(--r-acc); }
+.panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.2rem; }
+.panel li { display: flex; gap: 1.2rem; align-items: flex-start; font-size: 3rem; font-weight: 600; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.panel li .b { flex: 0 0 auto; margin-top: .35rem; }
+.panel li em { color: inherit; text-decoration: underline; text-decoration-thickness: .3rem; text-underline-offset: .4rem; }
+.panel.l li .b { color: var(--l-acc); } .panel.r li .b { color: var(--r-acc); }
+.vs { position: absolute; left: 50%; top: 2.2rem; width: 6.4rem; height: 6.4rem; margin-left: -3.2rem; border-radius: 50%; background: #fff; color: #0a1220; font-weight: 900; font-size: 2.4rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 .8rem 2rem rgba(15,23,42,.2); animation: fadeUp .45s both; z-index: 3; }
+.verdict { align-self: flex-start; display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 2.8rem; border-radius: 100rem; background: #fff; color: #0a1220; font-size: 3rem; font-weight: 700; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.verdict .vg-icon { color: #d97706; }
+
+/* rows: ranking, points, table */
+.rows { display: flex; flex-direction: column; gap: 1.6rem; }
+.row { display: flex; align-items: center; gap: 2.2rem; padding: 2rem 2.6rem; border-radius: 1.8rem; font-size: 3.1rem; font-weight: 700; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.row.a { background: var(--l-bg); color: var(--l-ink); } .row.b { background: var(--r-bg); color: var(--r-ink); }
+.row .rank { flex: 0 0 auto; width: 6.2rem; height: 6.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.1rem; font-weight: 900; color: #0a1220; }
+.row.a .rank { background: var(--l-acc); } .row.b .rank { background: var(--r-acc); }
+.row .rank.gold { background: #f59e0b; }
+.row .body { flex: 1 1 auto; display: flex; flex-direction: column; gap: .2rem; }
+.row .note { font-size: 2.6rem; font-weight: 500; opacity: .8; }
+.row .val { flex: 0 0 auto; font-size: 4.2rem; font-weight: 900; }
+.row .ic { flex: 0 0 auto; font-size: 4.6rem; }
+.row.a .ic { color: var(--l-acc); } .row.b .ic { color: var(--r-acc); }
+.table { border-radius: 1.8rem; overflow: hidden; display: flex; flex-direction: column; gap: .4rem; }
+.table .tr { display: flex; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.table .tr > div { padding: 1.8rem 2.6rem; font-size: 3.1rem; font-weight: 700; line-height: 1.2; display: flex; align-items: center; }
+.table .k { flex: 1 1 55%; background: var(--l-bg); color: var(--l-ink); }
+.table .v { flex: 1 1 45%; background: var(--r-bg); color: var(--r-ink); justify-content: flex-end; font-weight: 900; text-align: right; }
+.note { font-size: 2.6rem; color: var(--muted); font-weight: 500; animation: fadeUp .45s both; }
+.note::before { content: "— "; color: var(--r-acc); }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.card { border-radius: 2rem; padding: 2.4rem 2rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; text-align: center; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.card.a { background: var(--l-bg); color: var(--l-ink); } .card.b { background: var(--r-bg); color: var(--r-ink); }
+.card .ic { font-size: 5.6rem; height: 5.6rem; } .card.a .ic { color: var(--l-acc); } .card.b .ic { color: var(--r-acc); }
+.card .v { font-size: 5.6rem; font-weight: 900; line-height: 1; }
+.card .t { font-size: 3rem; font-weight: 800; line-height: 1.15; }
+.card .d { font-size: 2.6rem; font-weight: 500; line-height: 1.3; opacity: .85; }
+
+/* hook / image / stat / quote / outro */
+.sub { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; margin: 0; max-width: 92rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.photo { position: relative; border-radius: 1.8rem; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; flex: 0 0 auto; background: var(--l-bg); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 2rem 5rem rgba(0,0,0,.4); animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.photo .pic { width: 100%; height: 100%; object-fit: cover; animation: kenburns 14s ease-in-out both; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+.photo .credit { position: absolute; right: 0; bottom: 0; padding: 1rem 2rem; font-size: 2rem; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+.cap { font-size: 3.1rem; font-weight: 600; color: var(--muted); animation: fadeUp .45s both; }
+.stat { display: flex; flex-direction: column; gap: 1.2rem; }
+.stat .val { font-size: 18rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; background: linear-gradient(90deg, var(--l-acc), var(--r-acc)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.stat .label { font-size: 4.6rem; font-weight: 800; line-height: 1.15; animation: fadeUp .45s both; }
+.stat .desc { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; animation: fadeUp .45s both; }
+.bubble { position: relative; background: var(--card); border: .4rem solid var(--l-acc); border-radius: 3rem; padding: 3.2rem 3.6rem; font-size: 4.6rem; font-weight: 700; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; box-shadow: 0 2rem 5rem rgba(15,23,42,.1); }
+.bubble .w { display: inline-block; animation: fadeUp .3s both; }
+.bubble .w.em { color: var(--r-acc); }
+.author { font-size: 3rem; font-weight: 700; color: var(--muted); margin-top: 2.4rem; animation: fadeUp .45s both; }
+.outro { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; }
+.outro .brand { font-size: 7.4rem; font-weight: 900; line-height: 1.05; animation: fadeUp .45s both; }
+.outro .line { font-size: 3.1rem; color: var(--muted); font-weight: 500; animation: fadeUp .45s both; }
+.outro .cta { padding: 1.8rem 4rem; border-radius: 100rem; background: linear-gradient(90deg, var(--l-acc), var(--r-acc)); color: #0a1220; font-size: 3.1rem; font-weight: 800; animation: fadeUp .45s both; }
+.txt { font-size: 3.6rem; line-height: 1.45; font-weight: 500; animation: fadeUp .45s both; margin: 0; }
+
+/* character: small, at the bottom (<= 22 % of the frame) */
+.char { position: absolute; left: 50%; bottom: -1rem; width: 52rem; height: 39rem; margin-left: -26rem; z-index: 20; }
+.char svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.char .head { transform-box: fill-box; transform-origin: 50% 90%; }
+.char[data-s="thinking"] .head { transform: rotate(-6deg) translateX(-6px); }
+.char[data-s="surprised"] .head { transform: translateY(-6px); }
+.char[data-s="sad"] .head { transform: rotate(4deg) translateY(4px); }
+.char .brow { transform-box: fill-box; transform-origin: center; }
+.char[data-s="surprised"] .brow { transform: translateY(-9px); }
+.char[data-s="thinking"] .brow.rt { transform: translateY(-8px) rotate(-8deg); }
+.char[data-s="sad"] .brow.lf { transform: rotate(12deg) translateY(-2px); } .char[data-s="sad"] .brow.rt { transform: rotate(-12deg) translateY(-2px); }
+.char[data-s="happy"] .brow { transform: translateY(-3px); }
+.char .eye-open, .char .eye-closed, .char .eye-happy { transform-box: fill-box; transform-origin: center; }
+.char .eye-closed, .char .eye-happy { display: none; }
+.char[data-blink="1"] .eye-open, .char[data-s="happy"] .eye-open { display: none; }
+.char[data-blink="1"] .eye-closed { display: block; }
+.char[data-s="happy"] .eye-happy { display: block; } .char[data-s="happy"][data-blink="1"] .eye-closed { display: none; }
+.char .pupil { transform-box: fill-box; transform-origin: center; }
+.char[data-s="thinking"] .pupil { transform: translate(5px, -5px); }
+.char[data-s="surprised"] .pupil { transform: scale(1.35); }
+.char[data-s="sad"] .pupil { transform: translateY(3px) scale(.9); }
+.char .blush { opacity: 0; } .char[data-s="happy"] .blush { opacity: .7; } .char[data-s="surprised"] .blush { opacity: .35; }
+.char .tear { opacity: 0; } .char[data-s="sad"] .tear { opacity: .9; }
+.char .think { opacity: 0; transform-box: fill-box; transform-origin: center; } .char[data-s="thinking"] .think { opacity: 1; }
+.char .spark { opacity: 0; } .char[data-s="surprised"] .spark { opacity: 1; }
+.char .hand-chin { opacity: 0; } .char[data-s="thinking"] .hand-chin { opacity: 1; }
+.char .think circle { fill: #111a2e; stroke: #fff; }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="stage"></div>
+<div class="progress" id="progress"></div>
+<div class="top"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
+<div class="content" id="content"></div>
+<div class="char" id="char" data-s="neutral">
+<svg viewBox="0 0 400 300">
+  
+  <!-- body -->
+  <path d="M40 320 Q54 226 140 214 L260 214 Q346 226 360 320 Z" fill="var(--shirt)"/>
+  <path d="M150 214 Q200 250 250 214" fill="none" stroke="#1e293b" stroke-width="6"/><path d="M186 232 v40 M214 232 v40" stroke="var(--l-acc)" stroke-width="5" stroke-linecap="round"/><circle cx="186" cy="274" r="4" fill="var(--l-acc)"/><circle cx="214" cy="274" r="4" fill="var(--l-acc)"/>
+  <rect x="176" y="176" width="48" height="48" fill="var(--skin)"/>
+  <path d="M176 200 Q200 226 224 200" fill="none" stroke="var(--skin-line)" stroke-width="3"/>
+  <!-- hand on chin (thinking) -->
+  <g class="hand-chin"><ellipse cx="248" cy="196" rx="20" ry="16" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="3"/><path d="M236 188 q6 -12 14 -2 M248 184 q6 -10 12 0 M259 187 q5 -8 10 1" fill="none" stroke="var(--skin-line)" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="head">
+    <ellipse cx="200" cy="120" rx="82" ry="86" fill="var(--skin)"/>
+    <ellipse cx="118" cy="128" rx="12" ry="16" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>
+    <ellipse cx="282" cy="128" rx="12" ry="16" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>
+    <path d="M116 116 Q112 26 200 26 Q288 26 284 116 Q276 74 244 76 Q222 56 186 72 Q150 78 136 108 Q128 100 116 116 Z" fill="var(--hair)"/><path d="M244 76 Q262 60 258 40" fill="none" stroke="var(--hair)" stroke-width="10" stroke-linecap="round"/>
+    <!-- blush -->
+    <ellipse class="blush" cx="150" cy="150" rx="16" ry="9" fill="#fb7185"/><ellipse class="blush" cx="250" cy="150" rx="16" ry="9" fill="#fb7185"/>
+    <path class="brow lf" d="M144 96 Q166 84 188 92" fill="none" stroke="var(--hair)" stroke-width="8" stroke-linecap="round"/>
+    <path class="brow rt" d="M212 92 Q234 84 256 96" fill="none" stroke="var(--hair)" stroke-width="8" stroke-linecap="round"/>
+    <!-- eyes -->
+    <g class="eye-open">
+      <ellipse cx="166" cy="124" rx="15" ry="17" fill="#fff"/><ellipse cx="234" cy="124" rx="15" ry="17" fill="#fff"/>
+      <g class="pupil"><circle cx="168" cy="126" r="9" fill="#2b1a12"/><circle cx="165" cy="122" r="3" fill="#fff"/></g>
+      <g class="pupil"><circle cx="236" cy="126" r="9" fill="#2b1a12"/><circle cx="233" cy="122" r="3" fill="#fff"/></g>
+      
+    </g>
+    <g class="eye-closed"><path d="M152 126 Q166 136 180 126 M220 126 Q234 136 248 126" fill="none" stroke="var(--hair)" stroke-width="5" stroke-linecap="round"/></g>
+    <g class="eye-happy"><path d="M150 128 Q166 108 182 128 M218 128 Q234 108 250 128" fill="none" stroke="var(--hair)" stroke-width="6" stroke-linecap="round"/></g>
+    <!-- tear (sad) -->
+    <path class="tear" d="M246 142 q8 12 0 18 q-8 -6 0 -18 z" fill="#60a5fa"/>
+    <!-- nose -->
+    <path d="M200 134 q-6 10 4 14" fill="none" stroke="var(--skin-line)" stroke-width="3" stroke-linecap="round"/>
+    <!-- mouth (path set per frame) -->
+    <path id="mouth" d="M180 168 Q200 178 220 168 Q200 180 180 168 Z" fill="var(--mouth)"/>
+    <ellipse id="tongue" cx="200" cy="176" rx="8" ry="4" fill="#fb7185" opacity="0"/>
+    <!-- surprise sparks -->
+    <g class="spark" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"><path d="M300 60 l10 -14 M312 74 l16 -6 M292 44 l2 -18"/></g>
+  </g>
+  <!-- thinking bubbles -->
+  <g class="think" fill="#fff" stroke="var(--ink)" stroke-width="3"><circle cx="300" cy="72" r="6"/><circle cx="318" cy="52" r="10"/><circle cx="346" cy="26" r="17"/><text x="346" y="33" text-anchor="middle" font-size="20" font-weight="900" fill="var(--ink)" stroke="none">?</text></g>
+</svg>
+</div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  const bar = document.getElementById('progress');
+  bar.style.animationDuration = (T.total || T.duration) + 's'; bar.style.animationDelay = (-(T.start || 0)) + 's';
+  document.getElementById('kicker').textContent = D.kicker || brand.kicker || 'SO SÁNH';
+  document.getElementById('brand').textContent = brand.name || '';
+
+  const DEF_ICONS = ['lightbulb', 'target', 'users', 'rocket', 'star', 'zap', 'heart', 'trophy'];
+  const icon = (n, size) => { const i = VG.icon(n, { size, stroke: 2 }); i.classList.add('ic'); return i; };
+  const c = document.getElementById('content');
+  const add = (el) => { if (el) c.appendChild(el); return el; };
+  const title = (text, t0) => add(VG.reveal($('h1', 'title', VG.emphasize(text)), t0 == null ? .15 : t0));
+  /* blocks follow the sentences of the narration (title = block 0); fall back to an even spread */
+  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? .6 : floor) + i * .15, VG.blockTime(i + 1, n + 1)));
+  const photo = (m, t0) => {
+    const ph = VG.reveal($('div', 'photo'), t0);
+    if (m) { ph.appendChild(VG.mediaEl(m, 'pic')); if (m.credit) ph.appendChild($('div', 'credit', VG.esc(m.credit))); }
+    return ph;
+  };
+  const cues = [];   // emotion cue points {t, s}
+
+  switch (S.kind) {
+    case 'compare': {
+      if (D.title) title(D.title);
+      const cols = $('div', 'cols');
+      const L = D.left || {}, Rr = D.right || {};
+      const tL = Math.max(.5, VG.blockTime(0, 3, .5)), tR = Math.max(tL + .8, VG.blockTime(1, 3));
+      const panel = (side, data, t0) => {
+        const p = VG.reveal($('div', 'panel ' + side), t0);
+        const name = $('div', 'name'); name.appendChild(VG.icon(data.icon || (side === 'l' ? 'circle-dot' : 'sparkles'), { size: '3.6rem', stroke: 2.2 })); name.appendChild($('span', null, VG.esc(data.name || (side === 'l' ? 'A' : 'B'))));
+        p.appendChild(name);
+        const ul = $('ul');
+        (data.points || []).slice(0, 4).forEach((pt, i) => {
+          const li = VG.reveal($('li'), t0 + .25 + i * .15);
+          const b = VG.icon(side === 'l' ? 'circle-minus' : 'circle-check', { size: '3.2rem', stroke: 2.2 }); b.classList.add('b'); li.appendChild(b);
+          li.appendChild($('span', null, VG.emphasize(pt))); ul.appendChild(li);
+        });
+        p.appendChild(ul); return p;
+      };
+      cols.appendChild(panel('l', L, tL)); cols.appendChild(panel('r', Rr, tR));
+      cols.appendChild(VG.reveal($('div', 'vs', 'VS'), tR + .1));
+      add(cols);
+      cues.push({ t: tL, s: 'thinking' }, { t: tR, s: 'surprised' });
+      if (D.verdict) {
+        const tv = Math.max(tR + 1.2, VG.blockTime(2, 3));
+        const v = VG.reveal($('div', 'verdict'), tv); v.appendChild(VG.icon('award', { size: '3.6rem', stroke: 2.2 })); v.appendChild($('span', null, VG.esc(D.verdict)));
+        add(v); cues.push({ t: tv, s: 'happy' });
+      }
+      break;
+    }
+    case 'ranking': {
+      if (D.title) title(D.title);
+      const rows = $('div', 'rows'); const items = (D.items || []).slice(0, 5);
+      const times = stagger(items.length);
+      items.forEach((it, i) => {
+        const r = VG.reveal($('div', 'row ' + (i % 2 ? 'b' : 'a')), times[i]);
+        r.appendChild($('div', 'rank' + (i === 0 ? ' gold' : ''), String(i + 1)));
+        const body = $('div', 'body'); body.appendChild($('div', null, VG.emphasize(it.name || ''))); if (it.note) body.appendChild($('div', 'note', VG.esc(it.note))); r.appendChild(body);
+        if (it.value) r.appendChild($('div', 'val', VG.esc(it.value)));
+        rows.appendChild(r);
+      });
+      add(rows);
+      cues.push({ t: times[0], s: 'surprised' }, { t: times[items.length - 1] + .4, s: 'happy' });
+      break;
+    }
+    case 'table': {
+      if (D.title) title(D.title);
+      const tb = $('div', 'table'); const rows = (D.rows || []).slice(0, 6);
+      const times = stagger(rows.length);
+      rows.forEach((r, i) => { const tr = VG.reveal($('div', 'tr'), times[i]); tr.appendChild($('div', 'k', VG.esc(r[0]))); tr.appendChild($('div', 'v', VG.esc(r[1]))); tb.appendChild(tr); });
+      add(tb);
+      if (D.note) add(VG.reveal($('div', 'note', VG.esc(D.note)), times[rows.length - 1] + .5));
+      cues.push({ t: .5, s: 'thinking' }, { t: times[rows.length - 1] + .3, s: 'neutral' });
+      break;
+    }
+    case 'points': {
+      if (D.title) title(D.title);
+      const rows = $('div', 'rows'); const items = (D.points || []).slice(0, 4);
+      const times = stagger(items.length);
+      items.forEach((p, i) => {
+        const r = VG.reveal($('div', 'row ' + (i % 2 ? 'b' : 'a')), times[i]);
+        r.appendChild(icon(DEF_ICONS[i % DEF_ICONS.length], '4.6rem')); const body = $('div', 'body'); body.appendChild($('div', null, VG.emphasize(p))); r.appendChild(body); rows.appendChild(r);
+        cues.push({ t: times[i], s: i % 2 ? 'happy' : 'neutral' });
+      });
+      add(rows);
+      break;
+    }
+    case 'cards': {
+      if (D.title) title(D.title);
+      const grid = $('div', 'cards'); const items = (D.cards || []).slice(0, 4);
+      const times = stagger(items.length, .5);
+      items.forEach((cd, i) => {
+        const card = VG.reveal($('div', 'card ' + (i % 2 ? 'b' : 'a')), times[i]);
+        card.appendChild(icon(cd.icon || DEF_ICONS[i % DEF_ICONS.length], '5.6rem'));
+        if (cd.value) card.appendChild($('div', 'v', VG.esc(cd.value)));
+        if (cd.title) card.appendChild($('div', 't', VG.esc(cd.title)));
+        if (cd.text) card.appendChild($('div', 'd', VG.emphasize(cd.text)));
+        grid.appendChild(card);
+      });
+      add(grid);
+      cues.push({ t: times[0], s: 'surprised' }, { t: times[items.length - 1] + .3, s: 'happy' });
+      break;
+    }
+    case 'hook': {
+      title(D.title || P.title, .15);
+      if (D.subtitle) add(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, .8)));
+      if (VG.media) add(photo(VG.media, VG.blockTime(2, 3, 1.4)));
+      cues.push({ t: .3, s: 'surprised' }, { t: 1.6, s: 'happy' });
+      break;
+    }
+    case 'image': {
+      if (D.title) title(D.title);
+      add(photo(VG.media, VG.blockTime(1, 2, .6)));
+      if (D.caption) add(VG.reveal($('div', 'cap', VG.emphasize(D.caption)), VG.blockTime(1, 2, .6) + .3));
+      cues.push({ t: .6, s: 'surprised' }, { t: 2.2, s: 'happy' });
+      break;
+    }
+    case 'stat': {
+      const box = $('div', 'stat');
+      const v = VG.reveal($('div', 'val', VG.esc(D.value || '')), .3); box.appendChild(v); VG.countUp(v, D.value || '', .3, 1.3);
+      if (D.label) box.appendChild(VG.reveal($('div', 'label', VG.emphasize(D.label)), .7));
+      if (D.desc) box.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(1, 2, 1.1)));
+      add(box);
+      cues.push({ t: .4, s: 'surprised' }, { t: 2.4, s: 'happy' });
+      break;
+    }
+    case 'quote': {
+      const b = VG.reveal($('div', 'bubble'), .2); VG.wordSpans(b, D.quote || S.narration, { start: .4, step: .06 }); add(b);
+      if (D.author) add(VG.reveal($('div', 'author', '— ' + VG.esc(D.author)), VG.blockTime(1, 2, 1.4)));
+      cues.push({ t: .3, s: 'neutral' }, { t: VG.voiceEnd - .3, s: 'happy' });
+      break;
+    }
+    case 'outro': {
+      const o = $('div', 'outro');
+      o.appendChild(VG.reveal($('div', 'brand', VG.esc(D.title || brand.name || P.title)), .2));
+      if (D.line) o.appendChild(VG.reveal($('div', 'line', VG.emphasize(D.line)), .6));
+      if (D.cta) o.appendChild(VG.reveal($('div', 'cta', VG.esc(D.cta)), VG.blockTime(1, 2, 1.0)));
+      add(o);
+      cues.push({ t: .2, s: 'happy' });
+      break;
+    }
+    default: {
+      const heading = D.title || D.name || P.title;
+      if (heading) title(heading);
+      if (VG.media) add(photo(VG.media, .6));
+      else add(VG.reveal($('p', 'txt', VG.emphasize(D.desc || D.text || S.narration || '')), .6));
+    }
+  }
+
+  /* ---------- character: emotion cues from narration ---------- */
+  const POS = ['tăng', 'tốt', 'nhất', 'đẹp', 'vui', 'thắng', 'tuyệt', 'thích', 'thành công', 'miễn phí', 'ưu điểm'];
+  const NEG = ['không', 'ít', 'giảm', 'rủi ro', 'mất', 'thấp', 'tệ', 'thua', 'cảnh báo', 'kém', 'tiếc', 'buồn', 'thất bại'];
+  const ASK = ['sao', 'thế nào', 'liệu', 'tại sao', 'bao nhiêu', 'nếu', 'hay là', 'chọn'];
+  const WOW = ['gấp', 'bất ngờ', 'kỷ lục', 'triệu', 'tỷ', 'phần trăm', 'lần', 'nghìn'];
+  const first = (ph) => VG.timeOf(ph);
+  const addKw = (list, s) => list.forEach((ph) => { const t = first(ph); if (t != null) cues.push({ t, s, kw: true }); });
+  addKw(POS, 'happy'); addKw(NEG, 'sad'); addKw(ASK, 'thinking'); addKw(WOW, 'surprised');
+  (S.emphasis || []).forEach((ph) => { const t = first(ph); if (t != null) cues.push({ t, s: 'surprised', em: true }); });
+  cues.push({ t: VG.voiceEnd + .1, s: 'happy', final: true });
+  cues.sort((a, b) => a.t - b.t);
+  const timeline = [];
+  cues.forEach((q) => { const last = timeline[timeline.length - 1]; if (!last || q.t - last.t >= .7 || q.final || q.em) timeline.push(q); });
+
+  const ch = document.getElementById('char'), mouth = document.getElementById('mouth'), tongue = document.getElementById('tongue');
+  const seed = VG.rand(S.id)() * 3000;
+  function stateAt(t) {
+    let cur = 'neutral', at = -10, hold = 2.4;
+    for (const q of timeline) { if (q.t <= t) { cur = q.s; at = q.t; hold = q.kw ? 1.3 : 2.4; if (q.final) return cur; } else break; }
+    return (t - at > hold) ? 'neutral' : cur;
+  }
+  function mouthPath(s, open) {
+    const cx = 200, cy = 168;
+    if (s === 'surprised') { const rx = 9 + open * .35, ry = 6 + open * .9; return 'M' + (cx - rx) + ' ' + cy + ' A' + rx + ' ' + ry + ' 0 1 0 ' + (cx + rx) + ' ' + cy + ' A' + rx + ' ' + ry + ' 0 1 0 ' + (cx - rx) + ' ' + cy + ' Z'; }
+    let w = 20, cv = 9;
+    if (s === 'happy') { w = 28; cv = 18; } else if (s === 'sad') { w = 18; cv = -10; } else if (s === 'thinking') { w = 12; cv = 2; }
+    const y0 = cy + (cv < 0 ? 4 : 0);
+    return 'M' + (cx - w) + ' ' + y0 + ' Q' + cx + ' ' + (y0 + cv) + ' ' + (cx + w) + ' ' + y0 + ' Q' + cx + ' ' + (y0 + cv + open) + ' ' + (cx - w) + ' ' + y0 + ' Z';
+  }
+  VG.addSeek((t) => {
+    const s = stateAt(t);
+    ch.dataset.s = s;
+    const blink = ((t * 1000 + seed) % 3300) < 110;
+    ch.dataset.blink = blink ? '1' : '0';
+    const a = VG.amp(t), a2 = VG.amp(t - .04);
+    const open = Math.min(1, Math.max(a, a2) * 1.6) * (s === 'thinking' ? 14 : 26);
+    mouth.setAttribute('d', mouthPath(s, open));
+    tongue.setAttribute('opacity', open > 12 ? '1' : '0');
+    tongue.setAttribute('cy', String(168 + (s === 'surprised' ? open * .5 : 10 + open * .55)));
+  });
+})();
+</script>
+</body>
+</html>

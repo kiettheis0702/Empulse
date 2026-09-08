@@ -1,0 +1,63 @@
+{
+  "title": "Loop Engineering là gì?",
+  "slug": "sample-tech-dark",
+  "template": "tech/dark",
+  "aspect": "9:16",
+  "voice": { "provider": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+6%" },
+  "music": { "file": "auto", "volume": 0.3 },
+  "sfx": true,
+  "brand": { "name": "Trạm Công Nghệ", "handle": "@tramcongnghe", "kicker": "GÓC AI" },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Bạn vừa mới học xong cách viết prompt cho AI? Tin buồn là thời của prompt engineering sắp qua rồi. Giới công nghệ đang nhắc tới một kỹ năng mới: Loop Engineering.",
+      "kicker": "GÓC AI",
+      "title": "Thời của Prompt Engineering sắp qua rồi?",
+      "subtitle": "Kỹ năng mới mà giới công nghệ đang nhắc tới: Loop Engineering.",
+      "emphasis": ["Loop Engineering"]
+    },
+    {
+      "id": "what",
+      "kind": "points",
+      "narration": "Loop Engineering, hay kỹ nghệ vòng lặp, là cách bạn thiết kế một chu trình cho AI: giao việc, để AI làm, kiểm tra kết quả, rồi phản hồi để AI làm lại tốt hơn.",
+      "title": "Kỹ nghệ vòng lặp là gì?",
+      "points": ["Giao việc rõ ràng cho AI", "Để AI tự làm một lượt", "Kiểm tra kết quả bằng tiêu chí", "Phản hồi để AI làm lại tốt hơn"],
+      "emphasis": ["kiểm tra", "phản hồi"]
+    },
+    {
+      "id": "stat",
+      "kind": "stat",
+      "narration": "Khác biệt nằm ở số vòng. Một prompt hay chỉ chạy một lần. Còn một vòng lặp tốt có thể chạy mười, hai mươi lần mà không cần bạn ngồi canh.",
+      "value": "20 lần",
+      "label": "AI tự chạy mà không cần bạn ngồi canh",
+      "desc": "Một prompt hay chỉ chạy một lần. Một vòng lặp tốt chạy đến khi đạt tiêu chí.",
+      "emphasis": ["mười", "hai mươi lần"]
+    },
+    {
+      "id": "quote",
+      "kind": "quote",
+      "narration": "Nói ngắn gọn: prompt là câu hỏi, còn vòng lặp là cách bạn tổ chức công việc. Ai thiết kế được vòng lặp, người đó điều khiển được AI.",
+      "quote": "Prompt là câu hỏi. Vòng lặp là cách bạn tổ chức công việc.",
+      "author": "Góc AI",
+      "emphasis": ["vòng lặp"]
+    },
+    {
+      "id": "how",
+      "kind": "points",
+      "narration": "Bắt đầu thế nào? Hãy chọn một việc lặp đi lặp lại, viết tiêu chí đạt yêu cầu thật rõ, rồi cho AI chạy và chỉ can thiệp khi tiêu chí chưa đạt.",
+      "title": "Bắt đầu từ đâu?",
+      "points": ["Chọn một việc lặp đi lặp lại", "Viết tiêu chí đạt yêu cầu thật rõ", "Chỉ can thiệp khi tiêu chí chưa đạt"],
+      "emphasis": ["tiêu chí"]
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Nếu thấy hữu ích, hãy theo dõi Trạm Công Nghệ để không bỏ lỡ những kỹ năng AI mới nhất.",
+      "title": "Trạm Công Nghệ",
+      "line": "Kỹ năng AI mới mỗi ngày",
+      "cta": "Theo dõi ngay",
+      "emphasis": ["Trạm Công Nghệ"]
+    }
+  ]
+}

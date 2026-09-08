@@ -1,0 +1,10 @@
+{
+  "title": "Kitchen sink runtime test",
+  "slug": "_kitchen-sink",
+  "template": "creative",
+  "music": { "file": "none" },
+  "scenes": [
+    { "id": "k1", "kind": "chart", "narration": "Kiểm tra toàn bộ helper của runtime.", "emphasis": ["helper"],
+      "chart": { "type": "line", "labels": ["T1", "T2", "T3", "T4"], "series": [{ "name": "Doanh thu", "values": [12, 18, 15, 27] }], "unit": " tỷ" } }
+  ]
+}

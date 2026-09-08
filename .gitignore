@@ -1,0 +1,19 @@
+# generated / cache (rebuilt by `vidgen build`)
+work/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# third-party reference material downloaded from YouTube (tramai.net samples) — keep local only
+output/reference/
+output/compare/tramai-*
+output/compare/voices/reference-*
+output/compare/voices/*.wav
+
+# agent scratch previews
+output/t-*
+output/*.preview.mp4
+
+# local secrets, if ever created
+.env

@@ -1,0 +1,37 @@
+{
+  "name": "beauty/editorial-light",
+  "title": "Beauty Editorial Light",
+  "description": "Tạp chí làm đẹp nền kem phấn, tiêu đề serif Playfair, accent hồng đất, ảnh khung polaroid có ghi nguồn và khối lưu ý an toàn; hợp skincare, trang điểm, tóc, xu hướng làm đẹp, review mỹ phẩm.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "steps",
+    "checklist",
+    "gallery",
+    "profile",
+    "cards",
+    "table"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4 items)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "steps": "title, steps[{title, text, icon}] (3-4)",
+    "checklist": "title, items[] (3-5) hiển thị thành khối 'Lưu ý an toàn', note",
+    "gallery": "title, images[] (2-4, có caption/credit)",
+    "profile": "name, role, facts[[k, v]] (2-4), quote, image",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)",
+    "table": "title, rows[[k, v]] (3-5), note"
+  }
+}

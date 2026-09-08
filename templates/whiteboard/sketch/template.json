@@ -1,0 +1,24 @@
+{
+  "name": "whiteboard/sketch",
+  "title": "Bảng giấy phác chì",
+  "description": "Giấy kem, một tiêu đề nhỏ cố định ở đỉnh, một minh hoạ rộng 88% ở giữa khung: ảnh được lọc thành phác chì và hiện dần bằng wipe trái→phải, không có ảnh thì vẽ 1-3 icon nét tay; dưới minh hoạ tối đa 3-4 dòng viết tay Patrick Hand hiện theo từng câu đọc; phụ đề màu mực ở đáy. Hợp giải thích khái niệm, kể chuyện, hướng dẫn, giáo dục. Ảnh nên là 'pencil sketch line art, cream paper, no text'.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "gallery", "outro", "steps", "compare", "cards", "checklist", "timeline"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 32,
+  "fields": {
+    "hook": "title, subtitle, image (ảnh phác chì)",
+    "points": "title, points[] (2-3 ý ngắn, mỗi ý một câu đọc), image?",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image",
+    "gallery": "title, images[] (2 ảnh cạnh nhau, caption)",
+    "outro": "title, line, cta",
+    "steps": "title, steps[{title, text, icon}] (2-3 bước), image?",
+    "compare": "title, left{name, points[] (2-3), icon?}, right{name, points[], icon?}, verdict",
+    "cards": "title, cards[{title, text, icon, value}] (2-4 thẻ)",
+    "checklist": "title, items[] (2-3), note, image?",
+    "timeline": "title, items[{label, text}] (3-4 mốc), note"
+  }
+}

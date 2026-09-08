@@ -1,0 +1,13 @@
+{
+  "name": "cinematic/video-bg",
+  "title": "Cinematic nền video tối",
+  "description": "Video/ảnh nền toàn khung phủ tối 55%, chữ serif hai màu neo ở phần trên khung, letterbox chỉ ở cảnh image/video, phụ đề trần. Hợp du lịch, phong cảnh, kể chuyện có footage, quảng bá địa điểm, lifestyle.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "gallery", "timeline", "steps", "cards"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (video_query/video_url hoặc ảnh làm nền)", "points": "title, points[] (2-4 câu ngắn), image", "stat": "value, label, desc, image", "quote": "quote, author, image",
+    "image": "title, caption, image (video hoặc ảnh, phủ toàn khung)", "outro": "title, line, cta, image",
+    "gallery": "title, images[] (2-4 ảnh có caption; ảnh đầu làm nền)", "timeline": "title, items[{label, text}] (2-4 mốc, xếp ngang)", "steps": "title, steps[{title, text, icon}] (2-4 bước)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4 thẻ)"
+  }
+}

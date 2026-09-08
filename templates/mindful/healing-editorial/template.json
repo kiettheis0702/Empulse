@@ -1,0 +1,13 @@
+{
+  "name": "mindful/healing-editorial",
+  "title": "Human Healing Editorial",
+  "description": "Tạp chí nhẹ nhàng: nền xanh sage nhạt và cát ấm, tiêu đề serif mảnh hai màu neo ở phần trên, ảnh 4:3 bo tròn, danh sách dạng dòng lặng, vòng tròn thở chậm chỉ cho trích dẫn và con số. Hợp chữa lành, thư giãn, sức khỏe tinh thần, thói quen tốt, self-care.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "checklist", "steps", "cards"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "calm", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (ảnh thiên nhiên tĩnh trong khung)", "points": "title, points[] (2-4 câu ngắn)", "stat": "value, label, desc (vòng tròn thở)", "quote": "quote, author (vòng tròn thở)",
+    "image": "title, caption, image", "outro": "title, line, cta, image",
+    "checklist": "title, items[] (2-5 việc nhỏ), note", "steps": "title, steps[{title, text, icon}] (2-4 bước)",
+    "cards": "title, cards[{title, value, icon, text}] (2-4 thẻ)"
+  }
+}

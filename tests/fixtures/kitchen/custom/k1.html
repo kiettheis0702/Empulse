@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<script src="{{SHARED}}/world.js"></script>
+<style>
+  body { background: #0b1220; color: #fff; font-family: 'Be Vietnam Pro'; }
+  .grid { position: absolute; inset: 6rem 6rem 22rem; display: grid; grid-template-rows: 1fr 1fr 1fr; gap: 3rem; }
+  .box { background: rgba(255,255,255,.05); border-radius: 2rem; padding: 2rem; position: relative; overflow: hidden; }
+  .hand { font-family: 'Patrick Hand'; font-size: 6rem; color: #ffd166; }
+  .icons { display: flex; gap: 2rem; color: #22d3ee; font-size: 10rem; }
+  .num { font-size: 12rem; font-weight: 900; }
+  .wave { display: flex; align-items: flex-end; gap: .6rem; height: 12rem; }
+  .wave i { width: 1.4rem; background: #22d3ee; border-radius: .7rem; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="box"><div class="hand" id="hand"></div><div class="icons" id="icons"></div><div class="num" id="num"></div></div>
+  <div class="box" id="chart"></div>
+  <div class="box" id="map"></div>
+</div>
+<div class="wave" id="wave" style="position:absolute;left:6rem;bottom:14rem"></div>
+<script>
+  const D = VG.scene.data;
+  document.getElementById('hand').textContent = 'Viết tay tiếng Việt: ' + VG.scene.narration;
+  const icons = document.getElementById('icons');
+  ['rocket', 'brain', 'chart-line', 'khong-co-icon-nay'].forEach((n) => icons.appendChild(VG.icon(n, { size: '10rem' })));
+  window.__drawEnd = VG.draw(icons, 0.2, 2.0);
+  VG.countUp(document.getElementById('num'), '1,5 tỷ', 0.3, 1.2);
+  VG.lineChart(document.getElementById('chart'), Object.assign({ t0: 0.3 }, D.chart));
+  VG.map(document.getElementById('map'), { highlight: ['VNM', 'THA'], focus: ['VNM', 'THA'], labels: [{ code: 'VNM', text: 'Việt Nam' }], t0: 0.2 });
+  const wave = document.getElementById('wave');
+  const bars = Array.from({ length: 24 }, () => wave.appendChild(VG.el('i')));
+  VG.addSeek((t) => bars.forEach((b, i) => { b.style.height = (10 + 90 * VG.amp(t - i * 0.05)) + '%'; }));
+  window.__checks = () => ({
+    icons: icons.querySelectorAll('svg path,svg line,svg circle,svg polyline,svg rect').length,
+    drawEnd: window.__drawEnd,
+    countries: document.querySelectorAll('#map .vg-country').length,
+    hl: document.querySelectorAll('#map .vg-country.hl').length,
+    chartPaths: document.querySelectorAll('#chart path').length,
+    amp: VG.amp(VG.voiceStart + 0.5),
+    num: document.getElementById('num').textContent,
+    sub: !!document.getElementById('vg-subs'),
+  });
+</script>
+</body>
+</html>

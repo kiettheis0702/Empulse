@@ -1,0 +1,30 @@
+{
+  "title": "Vì sao ngủ đủ 7 tiếng lại quan trọng?",
+  "slug": "demo-ngu-du-giac",
+  "template": "health/briefing-light",
+  "voice": { "provider": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+6%" },
+  "music": { "file": "auto", "volume": 0.3 },
+  "brand": { "name": "Sống Khỏe", "handle": "@songkhoe", "kicker": "SỨC KHỎE" },
+  "scenes": [
+    { "id": "hook", "kind": "hook",
+      "narration": "Bạn có biết chỉ thiếu ngủ một giờ mỗi đêm cũng đủ làm trí nhớ và khả năng tập trung giảm rõ rệt?",
+      "title": "Thiếu ngủ một giờ, mất những gì?", "subtitle": "Điều ít người để ý về giấc ngủ.", "emphasis": ["một giờ"],
+      "image": { "prompt": "person sleeping peacefully in a bright bedroom, soft morning light, editorial photo, calm", "credit": "Ảnh minh hoạ: AI" } },
+    { "id": "why", "kind": "points",
+      "narration": "Khi ngủ, não dọn dẹp chất thải, củng cố trí nhớ trong ngày và cân bằng lại các hormone.",
+      "title": "Ngủ để làm gì?", "points": ["Não dọn dẹp chất thải", "Củng cố trí nhớ trong ngày", "Cân bằng hormone"], "emphasis": ["trí nhớ"] },
+    { "id": "stat", "kind": "stat",
+      "narration": "Người lớn cần từ bảy đến chín tiếng mỗi đêm. Ít hơn sáu tiếng kéo dài là ngưỡng đáng lo.",
+      "value": "7–9 tiếng", "label": "Mỗi đêm cho người trưởng thành", "desc": "Dưới 6 tiếng kéo dài là ngưỡng đáng lo.", "emphasis": ["sáu tiếng"] },
+    { "id": "alert", "kind": "alert",
+      "narration": "Nhóm dễ thiếu ngủ nhất là người làm ca đêm, sinh viên mùa thi và cha mẹ có con nhỏ.",
+      "title": "Ai dễ thiếu ngủ?", "level": "trung bình", "groups": ["Người làm ca đêm", "Sinh viên mùa thi", "Cha mẹ có con nhỏ"],
+      "actions": ["Ngủ bù ngắn 20 phút buổi trưa", "Giữ giờ dậy cố định", "Tránh caffeine sau 2 giờ chiều"], "note": "Khuyến nghị chung của các tổ chức y tế" },
+    { "id": "check", "kind": "checklist",
+      "narration": "Tối nay hãy thử ba việc: tắt màn hình sớm ba mươi phút, giữ phòng mát, và đi ngủ đúng một giờ cố định.",
+      "title": "Tối nay hãy thử", "items": ["Tắt màn hình trước 30 phút", "Giữ phòng mát khoảng 24 độ", "Đi ngủ đúng một giờ cố định"], "emphasis": ["ba mươi phút"] },
+    { "id": "outro", "kind": "outro",
+      "narration": "Theo dõi Sống Khỏe để nhận thêm mẹo chăm sóc sức khỏe mỗi ngày.",
+      "title": "Sống Khỏe", "line": "Mẹo sức khỏe mỗi ngày", "cta": "Theo dõi ngay" }
+  ]
+}

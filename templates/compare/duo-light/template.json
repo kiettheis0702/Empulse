@@ -1,0 +1,33 @@
+{
+  "name": "compare/duo-light",
+  "title": "So sánh cùng cô gái (nền sáng)",
+  "description": "Nền sáng, nội dung neo trên (12-60 %): hai khung xanh - cam cạnh nhau hiện theo từng câu đọc, phụ đề trần ở dải giữa, nhân vật nữ hoạt hình nhỏ ngồi dưới nói theo giọng đọc và đổi biểu cảm. Hợp so sánh sản phẩm, review, bảng xếp hạng, bảng giá, mẹo chọn mua.",
+  "music_mood": "calm",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "compare",
+    "ranking",
+    "table",
+    "cards"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author (hiện trong bong bóng thoại của nhân vật)",
+    "image": "title, caption, image",
+    "outro": "title, line, cta",
+    "compare": "title, left{name, points[] (2-3), icon?}, right{name, points[], icon?}, verdict (mỗi bên một câu đọc, verdict câu cuối)",
+    "ranking": "title, items[{name, note, value}] (3-4)",
+    "table": "title, rows[[k, v]] (3-5), note",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)"
+  }
+}

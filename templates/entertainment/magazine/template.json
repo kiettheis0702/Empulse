@@ -1,0 +1,21 @@
+{
+  "name": "entertainment/magazine",
+  "title": "Tạp chí giải trí",
+  "description": "Tạp chí sáng: giấy kem, chữ in hoa cực đậm, accent hồng nóng và đen, nhãn dán xoay nhẹ, bóng đổ cứng, trích dẫn serif nghiêng, xếp hạng số lớn. Hợp phim ảnh, âm nhạc, sao Việt, thời trang, xu hướng.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "ranking", "profile", "gallery", "timeline", "cards", "table"],
+  "lead_in": 0.3, "tail": 0.4, "music_mood": "tech", "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "ranking": "title, items[{name, note, value}] (3-5, số thứ tự lớn)",
+    "profile": "name, role, facts[[k, v]] (2-4), quote, image",
+    "gallery": "title, images[] (1-4 ảnh, có caption/credit)",
+    "timeline": "title, items[{label, text}] (3-5 mốc)",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)",
+    "table": "title, rows[[k, v]] (3-6), note"
+  }
+}

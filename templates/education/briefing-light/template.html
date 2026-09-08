@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --bg: #f3f8fd; --paper: #ffffff; --ink: #0f2a5a; --navy: #0f2a5a; --sky: #0ea5e9; --sky-soft: #e0f2fe; --muted: #52607a; --line: rgba(15,42,90,.12);
+  --vg-sub-color: #0f2a5a; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-accent: #0284c7; --vg-sub-bottom: 7.5%; --vg-sub-dim: .45; --vg-sub-size: 3.9rem;
+  --vg-chart-grid: rgba(15,42,90,.12); --vg-chart-axis: #52607a;
+}
+body { background: var(--bg); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: linear-gradient(180deg, #eaf4fc 0%, var(--bg) 40%, #ffffff 100%); }
+.bg::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--navy) 1px, transparent 1px), linear-gradient(90deg, var(--navy) 1px, transparent 1px); background-size: 9rem 9rem; opacity: .035; mask-image: linear-gradient(#000 50%, transparent); }
+/* compact navy masthead: the template's identity, kept inside the top 5% */
+.band { position: absolute; top: 0; left: 0; right: 0; height: 9.6rem; background: var(--navy); }
+.band::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.6rem; height: .6rem; background: var(--sky); }
+
+.progress { position: absolute; bottom: 0; left: 0; height: .4rem; width: 100%; background: var(--sky); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.topbar { position: absolute; top: 3.6rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.62); animation: fadeDown .6s .05s both; }
+.topbar .kicker { color: #7dd3fc; display: inline-flex; align-items: center; gap: 1.2rem; }
+.topbar .kicker .vg-icon { width: 2.6rem; height: 2.6rem; }
+.topbar .tag { color: #fff; border: 1px solid rgba(255,255,255,.3); padding: .5rem 1.4rem; border-radius: 100rem; letter-spacing: .16em; }
+
+.content { position: absolute; left: 7rem; right: 7rem; top: 15rem; bottom: 30rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.8rem; }
+.content.mid { top: 32%; }
+
+.headline { font-weight: 900; font-size: 7.4rem; line-height: 1.08; letter-spacing: -.015em; color: var(--navy); margin: 0; }
+.headline.sm { font-size: 6.2rem; }
+.headline.xl { font-size: 8.2rem; }
+.headline .w { display: inline-block; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.headline .w.em { color: var(--sky); }
+.sub { font-size: 3.1rem; line-height: 1.45; color: var(--muted); font-weight: 500; animation: fadeUp .6s both; margin: 0; max-width: 92rem; }
+em { font-style: normal; color: var(--sky); font-weight: 800; }
+.eyebrow { display: inline-flex; align-items: center; gap: 1.2rem; color: var(--sky); font-weight: 800; font-size: 2.3rem; letter-spacing: .14em; text-transform: uppercase; animation: fadeUp .5s both; }
+.eyebrow .vg-icon { width: 2.8rem; height: 2.8rem; }
+.rule { height: .6rem; width: 12rem; background: var(--sky); transform-origin: left; animation: growX .6s .2s both; border-radius: 1rem; }
+.note { font-size: 2.6rem; color: var(--muted); line-height: 1.4; font-weight: 500; animation: fadeUp .5s both; display: flex; gap: 1.2rem; align-items: flex-start; }
+.note .vg-icon { flex: 0 0 auto; color: var(--sky); margin-top: .3rem; }
+
+.photo { position: relative; border-radius: 1.8rem; overflow: hidden; box-shadow: 0 2rem 5rem rgba(15,42,90,.16); aspect-ratio: 4 / 3; max-height: 66rem; animation: fadeUp .7s both; background: var(--navy); flex: 0 0 auto; margin-top: 1rem; }
+.photo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.2rem; background: var(--sky); z-index: 2; }
+.photo img, .photo video { width: 100%; height: 100%; object-fit: cover; }
+.photo img { animation: kenburns 14s ease-in-out both; }
+.photo .credit { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem 2.2rem 1.6rem 3.2rem; font-size: 2.1rem; font-weight: 500; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
+.photo.fallback { background: linear-gradient(150deg, #0f2a5a 0%, #0369a1 55%, #7dd3fc 140%); }
+.photo .caption { position: absolute; left: 0; right: 0; top: 0; padding: 2.4rem 2.4rem 2.4rem 3.2rem; font-weight: 800; font-size: 3.6rem; line-height: 1.2; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.5); background: linear-gradient(rgba(0,0,0,.5), transparent); }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08) translate(-1%, -1%); } }
+
+.card { background: var(--paper); border-radius: 1.6rem; box-shadow: 0 1.2rem 3rem rgba(15,42,90,.07); border: 1px solid var(--line); }
+.card.head { overflow: hidden; }
+.card .hd { background: var(--navy); color: #fff; padding: 1.4rem 3rem; font-size: 2.2rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; display: flex; align-items: center; gap: 1.2rem; }
+.card .hd .vg-icon { color: #7dd3fc; }
+
+.points { display: flex; flex-direction: column; gap: 2rem; }
+.point { display: flex; gap: 2.4rem; align-items: center; padding: 2.2rem 3rem; font-size: 3.3rem; font-weight: 600; line-height: 1.35; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; color: var(--navy); border-left: .8rem solid var(--sky); }
+.point .n { flex: 0 0 auto; font-weight: 900; font-size: 4rem; color: var(--sky); line-height: 1; min-width: 5.6rem; }
+
+.stat { display: flex; flex-direction: column; gap: 1.4rem; }
+.stat .value { font-weight: 900; font-size: 18rem; line-height: 1; color: var(--sky); letter-spacing: -.04em; animation: fadeUp .7s both; font-variant-numeric: tabular-nums; }
+.stat .label { font-size: 4.4rem; font-weight: 800; color: var(--navy); line-height: 1.2; animation: fadeUp .6s both; }
+.stat .desc { font-size: 3.1rem; color: var(--muted); line-height: 1.45; animation: fadeUp .6s both; max-width: 88rem; }
+
+.quote { position: relative; padding: 4.4rem 4rem 4rem 5rem; animation: fadeUp .6s both; background: var(--navy); color: #fff; border-radius: 1.6rem; overflow: hidden; }
+.quote::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.2rem; background: var(--sky); }
+.quote .mark { position: absolute; right: 2.4rem; top: -2rem; font-size: 20rem; line-height: 1; color: rgba(125,211,252,.16); font-weight: 900; }
+.quote .text { font-weight: 700; font-size: 5.4rem; line-height: 1.3; position: relative; }
+.quote .text .w { display: inline-block; animation: fadeUp .5s both; }
+.quote .text .w.em { color: #7dd3fc; }
+.quote .author { margin-top: 2.6rem; font-size: 2.8rem; font-weight: 700; color: #7dd3fc; animation: fadeUp .5s both; }
+
+.tl { display: flex; flex-direction: column; gap: 0; position: relative; padding-left: 1rem; }
+.tl::before { content: ""; position: absolute; left: 10.2rem; top: 3rem; bottom: 3rem; width: .5rem; background: var(--line); border-radius: 1rem; }
+.tl .line-fill { position: absolute; left: 10.2rem; top: 3rem; bottom: 3rem; width: .5rem; background: var(--sky); border-radius: 1rem; transform-origin: top; animation: growY linear both; }
+@keyframes growY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.tli { display: flex; gap: 3rem; align-items: center; padding: 1.4rem 0; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; position: relative; }
+.tli .date { flex: 0 0 18.6rem; text-align: center; background: var(--navy); color: #fff; font-weight: 900; font-size: 2.8rem; padding: 1.3rem 1rem; border-radius: 1rem; box-shadow: 0 0 0 1rem var(--bg); position: relative; z-index: 1; }
+.tli .date.now { background: var(--sky); }
+.tli .txt { flex: 1; padding: 2.2rem 3rem; font-size: 3.2rem; font-weight: 600; line-height: 1.3; color: var(--navy); }
+
+.list { display: flex; flex-direction: column; gap: 0; }
+.check { display: flex; gap: 2.4rem; align-items: center; padding: 2.2rem 3rem; font-size: 3.3rem; font-weight: 600; line-height: 1.3; animation: fadeUp .45s both; border-bottom: 1px solid var(--line); }
+.check:last-child { border-bottom: 0; }
+.check .box { flex: 0 0 auto; width: 5.2rem; height: 5.2rem; border-radius: 1rem; border: .4rem solid var(--sky); background: var(--sky-soft); color: var(--sky); display: flex; align-items: center; justify-content: center; }
+.check .box .vg-icon { width: 3.2rem; height: 3.2rem; animation: fadeUp .4s both; }
+
+.table .row { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 2.2rem 3rem; font-size: 3.2rem; animation: fadeUp .45s both; border-bottom: 1px solid var(--line); }
+.table .row:nth-child(even) { background: var(--bg); }
+.table .row:last-child { border-bottom: 0; }
+.table .row .k { color: var(--navy); font-weight: 600; }
+.table .row .v { color: var(--sky); font-weight: 900; text-align: right; white-space: nowrap; }
+
+.steps { display: flex; flex-direction: column; gap: 2rem; }
+.step { display: flex; gap: 2.6rem; align-items: center; padding: 2rem 2.8rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.step .ic { flex: 0 0 auto; width: 8.4rem; height: 8.4rem; border-radius: 1.4rem; background: var(--sky-soft); color: var(--sky); display: flex; align-items: center; justify-content: center; position: relative; }
+.step .ic .vg-icon { width: 4.2rem; height: 4.2rem; }
+.step .ic .num { position: absolute; top: -1.2rem; left: -1.2rem; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--navy); color: #fff; font-size: 2.2rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.step .t { font-size: 3.8rem; font-weight: 800; line-height: 1.15; color: var(--navy); }
+.step .d { font-size: 2.8rem; color: var(--muted); line-height: 1.4; margin-top: .5rem; font-weight: 500; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem; }
+.cardi { padding: 2.8rem 2.6rem; display: flex; flex-direction: column; gap: 1.2rem; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; min-height: 24rem; border-top: .8rem solid var(--sky); }
+.cardi .ic { color: var(--sky); }
+.cardi .ic .vg-icon { width: 4.2rem; height: 4.2rem; }
+.cardi .v { font-size: 5.6rem; font-weight: 900; color: var(--navy); letter-spacing: -.03em; line-height: 1; margin-top: auto; }
+.cardi .t { font-size: 2.8rem; font-weight: 700; color: var(--muted); line-height: 1.25; }
+.cardi .d { font-size: 2.6rem; color: var(--muted); line-height: 1.35; }
+
+.outro { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.6rem; }
+.outro .logo { width: 11rem; height: 11rem; border-radius: 2.2rem; background: var(--navy); color: #7dd3fc; display: flex; align-items: center; justify-content: center; animation: fadeUp .6s both; }
+.outro .logo .vg-icon { width: 5.6rem; height: 5.6rem; }
+.outro .brand { font-weight: 900; font-size: 8.2rem; color: var(--navy); line-height: 1.05; letter-spacing: -.02em; animation: fadeUp .6s both; }
+.outro .line { font-size: 3.2rem; color: var(--muted); font-weight: 500; animation: fadeUp .6s both; }
+.outro .cta { display: inline-block; margin-top: 1rem; padding: 2rem 4.6rem; background: var(--sky); color: #fff; font-weight: 800; font-size: 3.2rem; border-radius: 1rem; animation: fadeUp .6s both; }
+
+.para { font-size: 3.2rem; line-height: 1.5; color: var(--navy); font-weight: 500; padding: 3rem 3.4rem; animation: fadeUp .6s both; }
+.footer { display: none; }   /* tramai.net frames carry no date/handle chrome */
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-2rem); } to { opacity: 1; transform: none; } }
+@keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="band"></div>
+<div class="progress" id="progress"></div>
+<div class="topbar"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
+<div class="content" id="content"></div>
+<div class="footer"><span id="date"></span><span id="handle"></span></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  const bar = document.getElementById('progress');
+  bar.style.animationDuration = (T.total || T.duration) + 's';
+  bar.style.animationDelay = (-(T.start || 0)) + 's';
+  const kick = document.getElementById('kicker'); kick.appendChild(VG.icon('graduation-cap', { size: '2.6rem', stroke: 2.2 })); kick.appendChild($('span', null, VG.esc(D.kicker || brand.kicker || 'GIÁO DỤC')));
+  const br = document.getElementById('brand');
+  if (D.tag) { br.className = 'tag'; br.textContent = D.tag; } else br.textContent = brand.name || '';
+  document.getElementById('handle').textContent = brand.handle || '';
+  document.getElementById('date').textContent = D.date || brand.date || '';
+
+  const c = document.getElementById('content');
+  const H = (text, cls, start) => VG.wordSpans($('h1', 'headline' + (cls ? ' ' + cls : '')), text, { start: start == null ? 0.15 : start, step: 0.035 });
+  const eyebrow = (text, icon, t) => { const e = $('div', 'eyebrow'); e.appendChild(VG.icon(icon || 'bookmark', { size: '2.8rem' })); e.appendChild($('span', null, VG.esc(text))); return VG.reveal(e, t == null ? 0.05 : t); };
+  const note = (text, t) => { if (!text) return null; const n = $('div', 'note'); n.appendChild(VG.icon('info', { size: '2.8rem' })); n.appendChild($('span', null, VG.emphasize(text))); return VG.reveal(n, t); };
+  // blocks follow the sentences of the narration (title = block 0); fall back to an even spread
+  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + 1, n + 1)));
+  const add = (el) => { if (el) c.appendChild(el); return el; };
+  const last = (times) => (times.length ? times[times.length - 1] : 0.8) + 0.6;
+  const headCard = (label, icon) => { const cd = $('div', 'card head'); const hd = $('div', 'hd'); hd.appendChild(VG.icon(icon || 'bookmark', { size: '2.8rem' })); hd.appendChild($('span', null, VG.esc(label))); cd.appendChild(hd); return cd; };
+  const photo = (caption) => {
+    const m = VG.media; const box = $('div', 'photo' + (m ? '' : ' fallback'));
+    if (m) { box.appendChild(VG.mediaEl(m)); if (m.credit) box.appendChild($('div', 'credit', VG.esc(m.credit))); }
+    if (caption) box.appendChild($('div', 'caption', VG.esc(caption)));
+    return box;
+  };
+  const checkRow = (text, t) => {
+    const row = $('div', 'check');
+    const box = $('span', 'box'); const ic = VG.icon('check', { size: '3.2rem', stroke: 3.2 }); ic.style.animationDelay = (t + 0.2).toFixed(3) + 's'; box.appendChild(ic);
+    row.appendChild(box); row.appendChild($('span', null, VG.emphasize(text)));
+    return VG.reveal(row, t);
+  };
+
+  switch (S.kind) {
+    case 'hook': {
+      // title (sentence 1) -> lede (sentence 2) -> photo (sentence 3)
+      add(H(D.title || P.title, VG.media ? 'sm' : 'xl', 0.15));
+      add($('div', 'rule'));
+      if (D.subtitle) add(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, 0.9)));
+      if (VG.media) add(VG.reveal(photo(), VG.blockTime(2, 3, 1.6, 3.4)));
+      break;
+    }
+    case 'image': {
+      if (D.title) add(H(D.title, 'sm'));
+      add(VG.reveal(photo(D.caption), VG.blockTime(1, 2, 0.7)));
+      break;
+    }
+    case 'points': {
+      if (D.title) add(H(D.title, 'sm'));
+      const list = $('div', 'points'); const items = D.points || []; const times = stagger(items.length);
+      items.forEach((p, i) => { const row = $('div', 'point card'); row.appendChild($('span', 'n', VG.esc(String(i + 1).padStart(2, '0')))); row.appendChild($('span', null, VG.emphasize(p))); list.appendChild(VG.reveal(row, times[i])); });
+      add(list);
+      break;
+    }
+    case 'stat': {
+      c.classList.add('mid');
+      const box = $('div', 'stat');
+      box.appendChild(eyebrow('Con số', 'chart-no-axes-column', 0.05));
+      const v = VG.reveal($('div', 'value'), 0.3); VG.countUp(v, D.value || '', 0.3, 1.2); box.appendChild(v);
+      if (D.label) box.appendChild(VG.reveal($('div', 'label', VG.emphasize(D.label)), VG.blockTime(1, 3, 0.8)));
+      if (D.desc) box.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(2, 3, 1.2)));
+      add(box);
+      break;
+    }
+    case 'quote': {
+      const q = VG.reveal($('div', 'quote'), 0.15);
+      q.appendChild($('div', 'mark', '”'));
+      q.appendChild(VG.wordSpans($('div', 'text'), D.quote || S.narration, { start: 0.3, step: 0.06 }));
+      if (D.author) q.appendChild(VG.reveal($('div', 'author', '— ' + VG.esc(D.author)), VG.blockTime(1, 2, 1.2)));
+      add(q);
+      break;
+    }
+    case 'timeline': {
+      if (D.title) add(H(D.title, 'sm'));
+      const tl = $('div', 'tl'); const items = D.items || []; const times = stagger(items.length);
+      if (items.length) { const fill = $('div', 'line-fill'); fill.style.animationDelay = times[0].toFixed(3) + 's'; fill.style.animationDuration = Math.max(0.5, times[times.length - 1] - times[0] + 0.3).toFixed(3) + 's'; tl.appendChild(fill); }
+      items.forEach((it, i) => {
+        const row = $('div', 'tli');
+        row.appendChild($('div', 'date' + (i === 0 ? ' now' : ''), VG.esc(it.label || '')));
+        row.appendChild($('div', 'txt card', VG.emphasize(it.text || '')));
+        tl.appendChild(VG.reveal(row, times[i]));
+      });
+      add(tl);
+      add(note(D.note, last(times)));
+      break;
+    }
+    case 'checklist': {
+      if (D.title) add(H(D.title, 'sm'));
+      const items = D.items || []; const times = stagger(items.length);
+      const cd = VG.reveal(headCard('Hồ sơ cần chuẩn bị', 'clipboard-list'), Math.max(0.3, times[0] - 0.25)); cd.style.animation = 'fadeUp .5s both';
+      const list = $('div', 'list');
+      items.forEach((it, i) => list.appendChild(checkRow(it, times[i])));
+      cd.appendChild(list); add(cd);
+      add(note(D.note, last(times)));
+      break;
+    }
+    case 'table': {
+      if (D.title) add(H(D.title, 'sm'));
+      const rows = D.rows || []; const times = stagger(rows.length);
+      const cd = VG.reveal(headCard('Bảng chi phí', 'wallet'), Math.max(0.3, times[0] - 0.25)); cd.style.animation = 'fadeUp .5s both'; cd.classList.add('table');
+      rows.forEach((r, i) => { const row = $('div', 'row'); row.appendChild($('span', 'k', VG.emphasize(r[0]))); row.appendChild($('span', 'v', VG.esc(r[1]))); cd.appendChild(VG.reveal(row, times[i])); });
+      add(cd);
+      add(note(D.note, last(times)));
+      break;
+    }
+    case 'steps': {
+      if (D.title) add(H(D.title, 'sm'));
+      const list = $('div', 'steps'); const items = D.steps || []; const times = stagger(items.length);
+      items.forEach((st, i) => {
+        const row = $('div', 'step card');
+        const ic = $('div', 'ic'); ic.appendChild(VG.icon(st.icon || 'circle-check', { size: '4.2rem', stroke: 2.2 })); ic.appendChild($('span', 'num', String(i + 1))); row.appendChild(ic);
+        const body = $('div');
+        if (st.title) body.appendChild($('div', 't', VG.emphasize(st.title)));
+        if (st.text) body.appendChild($('div', 'd', VG.emphasize(st.text)));
+        row.appendChild(body); list.appendChild(VG.reveal(row, times[i]));
+      });
+      add(list);
+      break;
+    }
+    case 'cards': {
+      if (D.title) add(H(D.title, 'sm'));
+      const grid = $('div', 'grid'); const items = D.cards || []; const times = stagger(items.length, 0.5);
+      items.forEach((cd, i) => {
+        const el = $('div', 'cardi card');
+        const ic = $('div', 'ic'); ic.appendChild(VG.icon(cd.icon || 'book-open', { size: '4.2rem' })); el.appendChild(ic);
+        if (cd.value) el.appendChild($('div', 'v', VG.esc(cd.value)));
+        if (cd.title) el.appendChild($('div', 't', VG.emphasize(cd.title)));
+        if (cd.text) el.appendChild($('div', 'd', VG.emphasize(cd.text)));
+        grid.appendChild(VG.reveal(el, times[i]));
+      });
+      add(grid);
+      break;
+    }
+    case 'outro': {
+      c.classList.add('mid');
+      const o = $('div', 'outro');
+      const lg = $('div', 'logo'); lg.appendChild(VG.icon('graduation-cap', { size: '5.6rem', stroke: 2 })); o.appendChild(VG.reveal(lg, 0.1));
+      o.appendChild(VG.reveal($('div', 'brand', VG.esc(D.title || brand.name || P.title)), 0.3));
+      if (D.line) o.appendChild(VG.reveal($('div', 'line', VG.emphasize(D.line)), 0.6));
+      if (D.cta) o.appendChild(VG.reveal($('div', 'cta', VG.esc(D.cta)), VG.blockTime(1, 2, 0.9)));
+      add(o);
+      break;
+    }
+    default: {
+      add(H(D.title || P.title, 'sm'));
+      add($('div', 'rule'));
+      if (VG.media) add(VG.reveal(photo(D.caption), VG.blockTime(1, 2, 0.7)));
+      else add(VG.reveal($('div', 'para card', VG.emphasize(D.text || D.caption || S.narration || '')), VG.blockTime(1, 2, 0.6)));
+    }
+  }
+})();
+</script>
+</body>
+</html>

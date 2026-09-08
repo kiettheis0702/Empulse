@@ -1,0 +1,35 @@
+{
+  "name": "education/campus",
+  "title": "Campus bulletin",
+  "description": "Bảng tin sân trường: nền trời xanh mây trôi, thẻ giấy vở kẻ dòng dán băng keo, sticker hạn chót và chữ viết tay; hợp mẹo học tập, lịch thi, đời sống sinh viên, tuyển sinh, kỹ năng.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "cards",
+    "timeline",
+    "checklist",
+    "steps",
+    "table"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4 items)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)",
+    "timeline": "title, items[{label (hạn/ngày làm sticker), text}] (3-4)",
+    "checklist": "title, items[] (3-5), note",
+    "steps": "title, steps[{title, text, icon}] (3-4)",
+    "table": "title, rows[[k, v]] (3-5), note"
+  }
+}

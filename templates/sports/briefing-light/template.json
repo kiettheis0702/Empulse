@@ -1,0 +1,37 @@
+{
+  "name": "sports/briefing-light",
+  "title": "Thể thao briefing sáng",
+  "description": "Bản tin thể thao nền giấy sáng, xanh đậm và cam, chữ in hoa đậm, bảng tỉ số trắng sạch, ảnh/video nguồn, bảng thống kê và chùm ảnh; hợp tổng hợp kết quả, lịch thi đấu, chân dung vận động viên, chuyển nhượng.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "score",
+    "ranking",
+    "timeline",
+    "profile",
+    "table",
+    "gallery"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "score": "title, home{name, score, sub}, away{name, score, sub}, status, stats[[label, h, a]] (2-4 dòng)",
+    "ranking": "title, items[{name, note, value}] (3-6)",
+    "timeline": "title, items[{label (phút/mốc), text}] (3-5)",
+    "profile": "name, role, facts[[k, v]] (3), quote, image",
+    "table": "title, rows[[k, v]] (3-6), note",
+    "gallery": "title, images[] (2-3 ảnh, có caption/credit)"
+  }
+}

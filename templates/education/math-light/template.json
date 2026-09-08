@@ -1,0 +1,31 @@
+{
+  "name": "education/math-light",
+  "title": "Math Lesson Light",
+  "description": "Bảng trắng khung nhôm, chữ bút lông xanh, nhấn bút đỏ và highlight vàng, công thức MathML hiện từng bước có khung nhấn và hình vẽ hình học bằng bút; hợp bài giảng toán, ôn thi, giải bài mẫu, mẹo tính nhanh.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "formula",
+    "steps",
+    "compare"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (không ảnh thì vẽ hình học theo tiêu đề)",
+    "points": "title, points[] (2-4 items)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "formula": "title, steps[{formula (MathML/HTML), note}] (2-4); hình vẽ tự chọn theo từ khóa: tròn, tam giác, hình vuông/chữ nhật, parabol",
+    "steps": "title, steps[{title, text, icon}] (3-4)",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict"
+  }
+}

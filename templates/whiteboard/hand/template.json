@@ -1,0 +1,37 @@
+{
+  "name": "whiteboard/hand",
+  "title": "Bàn tay vẽ trên giấy kem",
+  "description": "Như whiteboard/sketch (giấy kem, tiêu đề nhỏ cố định, một minh hoạ phác chì rộng ở giữa, vài dòng viết tay hiện theo câu) nhưng có bàn tay cầm bút chì đi theo từng nét vẽ, từng chữ và mép wipe của ảnh. Hợp kể chuyện, giải thích, hướng dẫn, giáo dục.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "gallery",
+    "outro",
+    "steps",
+    "compare",
+    "cards",
+    "checklist",
+    "timeline"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 32,
+  "fields": {
+    "hook": "title, subtitle, image (ảnh phác chì)",
+    "points": "title, points[] (2-3 ý ngắn, mỗi ý một câu đọc), image?",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image",
+    "gallery": "title, images[] (2 ảnh cạnh nhau, caption)",
+    "outro": "title, line, cta",
+    "steps": "title, steps[{title, text, icon}] (2-3 bước), image?",
+    "compare": "title, left{name, points[] (2-3), icon?}, right{name, points[], icon?}, verdict",
+    "cards": "title, cards[{title, text, icon, value}] (2-4 thẻ)",
+    "checklist": "title, items[] (2-3), note, image?",
+    "timeline": "title, items[{label, text}] (3-4 mốc), note"
+  }
+}

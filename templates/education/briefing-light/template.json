@@ -1,0 +1,35 @@
+{
+  "name": "education/briefing-light",
+  "title": "Giáo dục briefing",
+  "description": "Bản tin tuyển sinh nền sáng, dải navy trên đầu, accent xanh da trời, timeline hạn chót, checklist hồ sơ và bảng chi phí; hợp tuyển sinh, du học, học bổng, lịch thi, chính sách giáo dục.",
+  "kinds": [
+    "hook",
+    "points",
+    "stat",
+    "quote",
+    "image",
+    "outro",
+    "timeline",
+    "checklist",
+    "table",
+    "steps",
+    "cards"
+  ],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4 items)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image (ảnh hoặc video)",
+    "outro": "title, line, cta",
+    "timeline": "title, items[{label (ngày/hạn), text}] (3-5)",
+    "checklist": "title, items[] (3-5), note",
+    "table": "title, rows[[hạng mục, chi phí]] (3-5), note",
+    "steps": "title, steps[{title, text, icon}] (3-4)",
+    "cards": "title, cards[{title, text, icon, value}] (2-4)"
+  }
+}
