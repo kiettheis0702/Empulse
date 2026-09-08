@@ -3,11 +3,12 @@
  "slug": "final-wb-hand",
  "template": "whiteboard/hand",
  "voice": {
-  "provider": "auto"
+  "provider": "gemini",
+  "name": "Charon"
  },
  "music": {
   "file": "auto",
-  "volume": 0.22
+  "volume": 0.32
  },
  "brand": {
   "name": "Trạm Công Nghệ",

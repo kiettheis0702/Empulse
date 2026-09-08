@@ -3,11 +3,12 @@
  "slug": "final-tech-dark",
  "template": "tech/dark",
  "voice": {
-  "provider": "auto"
+  "provider": "gemini",
+  "name": "Charon"
  },
  "music": {
   "file": "auto",
-  "volume": 0.22
+  "volume": 0.32
  },
  "brand": {
   "name": "Trạm Công Nghệ",
