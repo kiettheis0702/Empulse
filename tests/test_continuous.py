@@ -40,3 +40,52 @@ def test_token_mismatch_raises(tmp_path, monkeypatch):
     monkeypatch.setattr(tts, "synthesize", lambda *a, **k: tts.TTSResult(Path("x.wav"), 1.0, [Word("a", 0, 1)], False, True))
     with pytest.raises(tts.TTSError, match="continuous"):
         tts.synthesize_script([("a", "một hai"), ("b", "ba")], "hoaimy", tmp_path)
+
+
+@needs_ffmpeg
+def test_pause_changes_audio_but_identical_request_reuses_it(tmp_path, monkeypatch):
+    wav = tmp_path / "whole.wav"
+    ffmpeg.run(["-f", "lavfi", "-i", "sine=frequency=440:duration=4",
+                "-af", "volume='if(between(t,1,2.5),0,1)':eval=frame", "-ar", "24000", str(wav)])
+    words = [Word("Một.", 0, 1), Word("Hai.", 2.5, 4)]
+    monkeypatch.setattr(tts, "synthesize", lambda *a, **k: tts.TTSResult(wav, 4, words, True, True))
+    items = [("a", "Một."), ("b", "Hai.")]
+    short = tts.synthesize_script(items, "hoaimy", tmp_path, pause=0.3)
+    long = tts.synthesize_script(items, "hoaimy", tmp_path, pause=1.0)
+    assert sum(r.duration for r in long.values()) - sum(r.duration for r in short.values()) == pytest.approx(.7, abs=.02)
+    assert long["a"].audio != short["a"].audio
+    for result in [*short.values(), *long.values()]:
+        assert ffmpeg.probe_duration(result.audio) == pytest.approx(result.duration, abs=.01)
+    timestamp = long["a"].audio.stat().st_mtime_ns
+    again = tts.synthesize_script(items, "hoaimy", tmp_path, pause=1.0)
+    assert again["a"].audio == long["a"].audio
+    assert again["a"].audio.stat().st_mtime_ns == timestamp
+
+
+@needs_ffmpeg
+def test_repartitioning_same_script_recuts_audio(tmp_path, monkeypatch):
+    wav = tmp_path / "whole.wav"
+    ffmpeg.run(["-f", "lavfi", "-i", "sine=frequency=440:duration=6", "-ar", "24000", str(wav)])
+    words = [Word("Một.", 0, 1), Word("Hai.", 2, 3), Word("Ba.", 4, 5)]
+    monkeypatch.setattr(tts, "synthesize", lambda *a, **k: tts.TTSResult(wav, 6, words, True, True))
+    first = tts.synthesize_script([("a", "Một."), ("b", "Hai. Ba.")], "hoaimy", tmp_path, pause=None)
+    second = tts.synthesize_script([("a", "Một. Hai."), ("b", "Ba.")], "hoaimy", tmp_path, pause=None)
+    assert second["a"].audio != first["a"].audio
+    assert ffmpeg.probe_duration(second["a"].audio) == pytest.approx(3.5, abs=.01)
+    assert ffmpeg.probe_duration(second["b"].audio) == pytest.approx(2.5, abs=.01)
+
+
+@needs_ffmpeg
+def test_new_alignment_is_not_overridden_by_compressed_cache(tmp_path, monkeypatch):
+    wav = tmp_path / "whole.wav"
+    ffmpeg.run(["-f", "lavfi", "-i", "sine=frequency=440:duration=4",
+                "-af", "volume='if(between(t,1,2.5),0,1)':eval=frame", "-ar", "24000", str(wav)])
+    words = [Word("Một.", 0, .8), Word("Hai.", 2.7, 4)]
+    monkeypatch.setattr(tts, "synthesize", lambda *a, **k: tts.TTSResult(wav, 4, words, True, False))
+    items = [("a", "Một."), ("b", "Hai.")]
+    old = tts.synthesize_script(items, "Aoede", tmp_path, pause=.3)
+    words[:] = [Word("Một.", 0, 1), Word("Hai.", 2.5, 4)]
+    new = tts.synthesize_script(items, "Aoede", tmp_path, pause=.3)
+    assert old["a"].words[-1].t1 == .8
+    assert new["a"].words[-1].t1 == 1
+    assert new["a"].audio != old["a"].audio

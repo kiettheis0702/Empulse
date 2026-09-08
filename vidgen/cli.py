@@ -262,6 +262,24 @@ def cmd_judge(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bench(args: argparse.Namespace) -> int:
+    """Build one project with several templates and have Gemini score the visuals vs tramai.net references."""
+    from .bench import bench
+    templates = [t.strip() for t in args.templates.split(",") if t.strip()]
+    project = Path(args.project) if args.project else ROOT / "projects" / "showcase-story" / "project.json"
+    voice = None
+    if args.voice:
+        prov, _, name = args.voice.partition(":")
+        voice = {"provider": prov, "name": name or "auto"}
+    results = bench(templates, project, preview=args.preview, pause=args.pause, voice=voice,
+                    render_only=args.render_only, judge_model=args.judge_model)
+    print("\nKẾT QUẢ (chuẩn = 10):")
+    for r in results:
+        print(f"  {r.template:28s} {('%.1f' % r.score) if r.score is not None else '  ?'}   {r.mp4.name if r.mp4.name else ''}")
+    print(f"Chi tiết: output/bench/<template>.md")
+    return 0
+
+
 def cmd_shot(args: argparse.Namespace) -> int:
     from .assets import screenshot_website
     out = Path(args.out) if args.out else ROOT / "work" / "site.png"
@@ -320,6 +338,15 @@ def main(argv: list[str] | None = None) -> int:
     j.add_argument("--ref")
     j.add_argument("--note", help="ghi chú thêm cho Gemini (ví dụ: tập trung vào giọng đọc)")
     j.set_defaults(fn=cmd_judge)
+    bn = sub.add_parser("bench", help="build + Gemini chấm phần hình nhiều template so với video Trạm AI (cần GEMINI_API_KEY)")
+    bn.add_argument("--templates", required=True, help="danh sách template, phẩy ngăn cách")
+    bn.add_argument("--project", help="project.json dùng chung (mặc định projects/showcase-story/project.json)")
+    bn.add_argument("--voice", help="ví dụ gemini:Aoede hoặc edge:hoaimy (mặc định theo project)")
+    bn.add_argument("--preview", action="store_true")
+    bn.add_argument("--render-only", action="store_true", help="chỉ render và lưu bằng chứng, chấm sau khi có hạn mức")
+    bn.add_argument("--judge-model", help="model Gemini chấm hình; được ghi vào báo cáo")
+    bn.add_argument("--pause", type=float, default=20.0, help="giây chờ giữa hai lần chấm (hạn mức)")
+    bn.set_defaults(fn=cmd_bench)
     sh = sub.add_parser("shot", help="chụp toàn trang một website (thử tính năng website trong video)")
     sh.add_argument("url")
     sh.add_argument("--out")

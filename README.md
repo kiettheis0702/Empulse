@@ -12,6 +12,12 @@ không cần biết dựng video.
 /gen-video --template creative "Loop Engineering là gì?"        # Claude tự thiết kế từng cảnh
 ```
 
+## Bộ video production v2
+
+Bốn video hoàn chỉnh: khoa học với bàn tay vẽ, sân khấu so sánh SSD/HDD có mascot, bản đồ lịch sử Suez và cinematic sống chậm.
+Mở [trang xem có tiếng](output/final/production-v2/index.html), hoặc tải MP4/SRT/MP3 trong [thư mục bàn giao](output/final/production-v2/README.md).
+Nguồn nội dung và tài sản nằm cạnh sản phẩm; [báo cáo kiểm định](docs/PRODUCTION-STATUS.md) ghi phạm vi test và benchmark thực tế.
+
 ## Cách hoạt động
 
 ```
@@ -19,15 +25,15 @@ không cần biết dựng video.
               │
               ▼
         python -m vidgen build
-   1 giọng đọc  (Gemini TTS giọng Aoede = giọng Trạm AI, miễn phí bằng key Gemini; dự phòng Edge không key; OpenAI/FPT.AI tuỳ chọn)
-   2 timeline   (độ dài cảnh, phụ đề karaoke khớp từng chữ, sóng âm)
+   1 giọng đọc  (Gemini Aoede khi có key; dự phòng Edge không key; OpenAI/FPT.AI tuỳ chọn)
+   2 timeline   (độ dài cảnh, phụ đề theo mốc từ của engine hoặc mốc ước lượng, sóng âm)
    3 media      (ảnh trong bài / Pexels ảnh+video / ảnh AI miễn phí / chụp website / file local)
    4 HTML       (template + runtime: icon vẽ nét, biểu đồ, bản đồ, nhân vật, đếm số)
    5 render     (Playwright điều khiển Chrome sẵn có, tua từng frame -> ffmpeg, tự dùng GPU NVENC nếu có -> mp4)
    6 âm thanh   (voice + nhạc nền chuẩn hoá & ducking + SFX) -> output/<slug>.mp4 + .srt
 ```
 
-Claude làm phần sáng tạo, code Python làm phần kỹ thuật một cách xác định nên hình và tiếng luôn khớp.
+Claude làm phần sáng tạo; code Python dựng hình và tiếng theo cùng timeline. Mốc phụ đề ước lượng vẫn cần kiểm tra khi nghe bản xuất.
 
 ## Cài đặt (Windows, macOS, Linux)
 
@@ -43,14 +49,20 @@ python -m venv .venv
 
 Tuỳ chọn (đặt biến môi trường):
 - `PEXELS_API_KEY` (miễn phí, pexels.com/api) và/hoặc `PIXABAY_API_KEY` (miễn phí, pixabay.com/api/docs): ảnh và **video nền** tự động theo cảnh, Pixabay làm dự phòng khi Pexels không có kết quả.
-- `GEMINI_API_KEY` (miễn phí, aistudio.google.com): **giọng đọc Aoede đúng như video Trạm AI** (~20 video/ngày miễn phí, tự về Edge khi hết), Gemini nghe/xem và chấm video (`vidgen judge`). Ảnh AI Gemini cần bật billing.
-- `FPT_API_KEY` (miễn phí 100.000 ký tự/tháng tại fpt.ai): giọng Việt FPT.AI (Ban Mai, Lan Nhi, Minh Quang…).
-- Không có key nào vẫn chạy đủ: giọng Edge + ảnh AI miễn phí (Pollinations) + nền đồ hoạ.
+- `GEMINI_API_KEY` (aistudio.google.com): giọng Gemini Aoede/Charon và chấm video (`vidgen judge`). Hạn mức, bậc miễn phí và chi phí phụ thuộc tài khoản/model; kiểm tra trước khi dùng. Pipeline có thể chuyển sang Edge khi Gemini vẫn lỗi sau thử lại.
+- `FPT_API_KEY`: giọng Việt FPT.AI (Ban Mai, Lan Nhi, Minh Quang…); kiểm tra gói và hạn mức của tài khoản FPT.
+- Không có key vẫn có thể dùng giọng Edge và nền đồ hoạ; ảnh từ dịch vụ ngoài phụ thuộc khả năng truy cập và hạn mức của provider.
 - `OPENAI_API_KEY` (trả phí): ảnh gpt-image-1, giọng OpenAI, và tự căn phụ đề từng từ bằng whisper-1 cho giọng ngoài Edge.
 
 **Chế độ đạo diễn** (`--quality max`, dành cho model mạnh + key): AI viết treatment, storyboard, tạo ảnh AI cho mọi cảnh theo
 một phong cách nhất quán (`images.style`), chọn giọng tốt nhất có key, chỉnh màu/font template qua `theme`, tự xem lại khung hình
 và sửa. Xem `skills/gen-video/references/director-mode.md`.
+
+Giọng Aoede/Charon được chọn theo phong cách tham chiếu; chưa xác minh nhà cung cấp hoặc mức độ trùng giọng của video Trạm AI.
+Sau build, `work/<slug>/build.json` ghi `voice_requested` và giọng thực tế trong `scenes[].tts`
+(`provider`, `voice`, `model`, `alignment`, `cached`). `model: null` ở cache cũ nghĩa là chưa biết model đã tạo audio.
+Edge trả mốc từ; các provider khác dùng Whisper khi có cấu hình, hoặc ước lượng từ khoảng lặng và dấu câu.
+Xem [phép đo căn từ ngoại tuyến](docs/VOICE-ALIGNMENT-AUDIT.md) để biết cách đo và giới hạn.
 
 ### Dùng với Claude Code
 
@@ -93,9 +105,9 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 | `beauty/luxury-noir` | Beauty Luxury Noir | Nền espresso-mận tối, chữ serif vàng champagne, đường lụa vẽ dần, khung ảnh vòm và thẻ kính sang trọng; hợp mỹ phẩm cao cấp, nước hoa, skincare, review sản phẩm làm đẹp. |
 | `cinematic/light` | Cinematic Light | Tone sáng ấm màu ngà, vàng nhạt, chữ serif than chì, hạt sáng bay chậm, ảnh nền phủ lớp trắng mờ. Hợp triết lý, tâm lý, tiềm thức, phát triển bản thân, chữa lành. |
 | `cinematic/quote` | Cinematic Dark | Tone tối trầm, ấm, serif nghiêng, ánh sáng vàng, hạt film, ảnh/video nền toàn khung mờ. Hợp triết lý, nhân sinh, chữa lành, trích dẫn, kể chuyện. |
-| `cinematic/video-bg` | Cinematic nền video tối | Video/ảnh nền toàn khung, dải đen letterbox, timecode, gradient tối từ đáy lên, chữ đặt ở phần dưới khung với đường kẻ vàng mảnh. Hợp du lịch, phong cảnh, kể chuyện có footage, quảng bá địa điểm, lifestyle. |
-| `compare/duo-dark` | So sánh cùng chàng trai (nền tối) | Nền tối, hai khung cyan - cam đặt cạnh nhau, phụ đề ở dải giữa, nhân vật nam hoạt hình mặc hoodie ngồi dưới nói theo giọng đọc và đổi biểu cảm theo lời kể. Hợp so sánh công nghệ, game, xe, gadget, review, bảng xếp hạng. |
-| `compare/duo-light` | So sánh cùng cô gái (nền sáng) | Hai khung pastel xanh - cam đặt cạnh nhau, phụ đề ở dải giữa, nhân vật nữ hoạt hình ngồi dưới nói theo giọng đọc và đổi biểu cảm (vui, ngạc nhiên, suy nghĩ, buồn) theo lời kể. Hợp so sánh sản phẩm, review, bảng xếp hạng, bảng giá, mẹo chọn mua. |
+| `cinematic/video-bg` | Cinematic nền video tối | Video/ảnh nền toàn khung phủ tối 55%, chữ serif hai màu neo ở phần trên khung, letterbox chỉ ở cảnh image/video, phụ đề trần. Hợp du lịch, phong cảnh, kể chuyện có footage, quảng bá địa điểm, lifestyle. |
+| `compare/duo-dark` | Sân khấu so sánh tối | Hai thẻ A/B cố định, focus theo lời đọc, phụ đề ở dải giữa; mascot PNG nhiều tư thế khi được cấp. Không có mascot thì vùng dưới để thoáng. Dữ liệu chung và bảng xếp hạng không bị gán tùy ý cho bên A/B. |
+| `compare/duo-light` | Sân khấu so sánh sáng | Hai thẻ A/B cố định, focus theo lời đọc, phụ đề ở dải giữa; mascot PNG nhiều tư thế khi được cấp. Không có mascot thì vùng dưới để thoáng. Dữ liệu chung và bảng xếp hạng không bị gán tùy ý cho bên A/B. |
 | `education/briefing-light` | Giáo dục briefing | Bản tin tuyển sinh nền sáng, dải navy trên đầu, accent xanh da trời, timeline hạn chót, checklist hồ sơ và bảng chi phí; hợp tuyển sinh, du học, học bổng, lịch thi, chính sách giáo dục. |
 | `education/campus` | Campus bulletin | Bảng tin sân trường: nền trời xanh mây trôi, thẻ giấy vở kẻ dòng dán băng keo, sticker hạn chót và chữ viết tay; hợp mẹo học tập, lịch thi, đời sống sinh viên, tuyển sinh, kỹ năng. |
 | `education/math-dark` | Math Lesson Dark | Bảng đen phấn trắng khung gỗ, tiêu đề chữ viết tay, công thức MathML hiện từng bước có khung nhấn và hình vẽ hình học phác bằng phấn; không nhạc nền, hợp bài giảng toán, vật lý, công thức, mẹo giải nhanh. |
@@ -115,8 +127,8 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 | `news/light` | Thời sự tone sáng | Bản tin nền giấy sáng, accent đỏ son và navy, tiêu đề serif, thẻ ảnh có ghi nguồn. Hợp tin chính trị, dân sinh, kinh tế, giáo dục. |
 | `news/modern-canvas` | Modern News Canvas | Editorial sáng hiện đại: khung ảnh bo lớn chiếm chủ đạo, hàng metadata gọn, accent cam, tiêu đề grotesk siêu đậm; hợp tin công nghệ, kinh doanh, đô thị, lifestyle. |
 | `news/photo-slide` | Thời sự ảnh slide | Nền trắng viền đỏ mảnh, khung ảnh lớn chuyển cảnh mờ dần, khối ngày đăng + tiêu đề đậm, thanh chú thích đỏ; hợp tin ảnh, phóng sự, sự kiện, thời sự xã hội. |
-| `podcast/waveform` | Podcast kể chuyện | Giao diện trình phát podcast: ảnh bìa tròn, sóng âm nhảy theo giọng đọc, thanh thời gian và nút phát, nền ảnh mờ tím cam. Hợp kể chuyện, phỏng vấn, tâm sự, tóm tắt sách, chia sẻ kinh nghiệm. |
-| `realestate/architecture` | Kiến trúc, nhà ở | Sang trọng tối giản: nền trắng ngà, serif mảnh Playfair, ảnh lớn góc vuông có viền mảnh, lề rộng, bảng thông số kiểu catalogue với đường kẻ chỉ; hợp biệt thự, kiến trúc, nội thất, dự án cao cấp. |
+| `podcast/waveform` | Podcast kể chuyện | Podcast tối giản: ảnh bìa tròn + tiêu đề ở phần ba trên, dải sóng âm mảnh một màu ở giữa khung nhảy theo giọng đọc, đồng hồ nhỏ, nền ảnh mờ tím cam. Hợp kể chuyện, phỏng vấn, tâm sự, tóm tắt sách, chia sẻ kinh nghiệm. |
+| `realestate/architecture` | Kiến trúc, nhà ở | Sang trọng tối giản: nền trắng ngà, serif mảnh Playfair neo trên hiện dần theo câu, ảnh 4:3 có viền mảnh bên trong, lề rộng, bảng thông số kiểu catalogue với đường kẻ chỉ, phụ đề chữ than không hộp; hợp biệt thự, kiến trúc, nội thất, dự án cao cấp. |
 | `realestate/civic-light` | BĐS dân sinh sáng | Nền giấy hồng phấn, chữ navy, accent đỏ mận, thẻ ảnh có badge diện tích/giá, gallery kiểu ảnh dán; hợp tin nhà đất dân sinh, quy hoạch, giá đất, nhà ở xã hội. |
 | `realestate/urban-dark` | BĐS đô thị tối | Nền navy đêm với skyline thành phố, accent vàng kim + cyan, góc vuông sắc nét, ảnh mở kiểu màn trập; hợp dự án cao cấp, căn hộ, thị trường BĐS đô thị, đầu tư. |
 | `sports/briefing-light` | Thể thao briefing sáng | Bản tin thể thao nền giấy sáng, xanh đậm và cam, chữ in hoa đậm, bảng tỉ số trắng sạch, ảnh/video nguồn, bảng thống kê và chùm ảnh; hợp tổng hợp kết quả, lịch thi đấu, chân dung vận động viên, chuyển nhượng. |
@@ -143,6 +155,7 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 | `vidgen music [gen|add <file> --mood x|list]` | nhạc nền |
 | `vidgen shot <url>` | chụp toàn trang website (dùng cho cảnh `website`) |
 | `vidgen judge <mp4/mp3> [--ref <chuẩn>]` | Gemini nghe/xem và chấm video, hoặc so A/B với mẫu chuẩn (cần `GEMINI_API_KEY`) |
+| `vidgen bench --templates a/b,c/d [--voice gemini:Aoede] [--preview]` | dựng một kịch bản mẫu bằng từng template rồi để Gemini chấm phần hình so với video Trạm AI cùng nhóm (`output/bench/*.md`, mục tiêu ≥ 8/10) |
 | `vidgen tts "câu" --voice namminh` | thử giọng |
 | `vidgen doctor` | kiểm tra môi trường |
 
@@ -168,6 +181,8 @@ assets/music/  nhạc nền (mp3/wav), chọn theo mood trong tên file
 
 ## Giới hạn
 
-- Giọng Edge miễn phí đôi lúc từ chối vài kết nối đầu; pipeline tự thử lại. Provider khác không có mốc từ nên phụ đề ước lượng theo câu.
+- Edge thử tối đa 8 lần. Gemini/OpenAI thử tối đa 4 lần với lỗi tạm thời (chờ 1/2/4 giây, hoặc theo chỉ dẫn Retry-After/RetryInfo tối đa 30 giây mỗi lần); lỗi xác thực và quota ngày không được thử lại trong vòng ngắn này.
+- Gemini không dùng `rate`/`pitch`; chỉnh nhịp bằng lời viết hoặc `style`. Edge dùng cả hai; OpenAI đổi `rate` thành `speed`; FPT đổi `rate` thành mức tốc độ −3…3. OpenAI/FPT không dùng `pitch`.
+- Cache raw voice được giữ khi đổi khoảng nghỉ; audio đã nén và cắt cảnh được tạo lại theo pause, phiên bản căn lời và ranh giới cảnh mới. Căn theo khoảng lặng vẫn có thể sai hơn một giây ở một số từ.
 - Ảnh AI miễn phí (Pollinations) giới hạn tần suất, mỗi ảnh 5–15 giây.
 - Không kèm nhạc có bản quyền; `vidgen music` tạo nhạc tổng hợp đơn giản, nên thay bằng nhạc CC0.

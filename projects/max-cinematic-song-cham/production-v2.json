@@ -1,0 +1,129 @@
+{
+  "title": "Một chút chậm giữa ngày dài",
+  "slug": "release-cinematic-song-cham",
+  "template": "cinematic/video-bg",
+  "aspect": "9:16",
+  "fps": 30,
+  "quality": "max",
+  "voice": {
+    "provider": "gemini",
+    "continuous": true,
+    "pause": 0.9,
+    "name": "Aoede",
+    "style": "Đọc tiếng Việt chuẩn, ấm áp, nhẹ nhàng và tự nhiên, như kể chuyện bên cửa sổ. Nhịp chậm vừa, ngắt nghỉ thoáng giữa các câu. Phát âm rõ và đầy đủ từng từ, đặc biệt giữ rõ phụ âm đầu ng trong từ nghe. Chỉ đọc nội dung kịch bản, không đọc phần chỉ dẫn này.",
+    "master": true,
+    "align": true
+  },
+  "images": {
+    "provider": "free",
+    "quality": "high",
+    "style": "project-specific director treatment"
+  },
+  "theme": {
+    "vars": {
+      "--gold": "#e4c99b",
+      "--muted": "#e0ddd2",
+      "--vg-sub-accent": "#f2d6a9"
+    },
+    "css": ".content>.label{display:none}"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.11
+  },
+  "sfx": false,
+  "brand": {
+    "name": "MỘT CHÚT CHẬM",
+    "kicker": "KHOẢNG YÊN",
+    "source": "Lời dẫn nguyên bản · ảnh AI"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Có những ngày, chúng ta đi qua mọi thứ thật nhanh. Nhanh đến mức tách trà đã nguội từ lúc nào, còn tiếng mưa bên cửa sổ thì chưa kịp nghe.",
+      "title": "Chậm lại một chút.",
+      "subtitle": "Một khoảng nhỏ dành cho bạn.",
+      "image": {
+        "path": "media/slow_window.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "thật nhanh",
+        "tiếng mưa"
+      ]
+    },
+    {
+      "id": "window",
+      "kind": "image",
+      "narration": "Thử đặt điện thoại xuống một lát. Nhìn giọt nước chạy trên ô kính. Không cần tìm ra điều gì lớn lao, chỉ cần có mặt ở đây, trong khoảnh khắc này.",
+      "title": "Ở đây. Ngay lúc này.",
+      "caption": "Để một khoảng trống trong ngày.",
+      "image": {
+        "path": "media/slow_window.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "có mặt ở đây"
+      ]
+    },
+    {
+      "id": "forest",
+      "kind": "image",
+      "narration": "Ngoài kia, một chiếc lá vẫn giữ giọt mưa. Con đường nhỏ vẫn nằm yên dưới tán cây. Thế giới còn rất nhiều điều không cần chúng ta phải vội.",
+      "title": "Có những điều chẳng vội.",
+      "caption": "Một chiếc lá. Một con đường.",
+      "image": {
+        "path": "media/slow_forest.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "không cần",
+        "phải vội"
+      ]
+    },
+    {
+      "id": "sea",
+      "kind": "quote",
+      "narration": "Sóng đến rồi đi, không mang theo danh sách những việc chưa xong. Có lẽ buổi chiều này cũng có thể như vậy: để một vài điều được chờ đến ngày mai.",
+      "quote": "Không phải điều gì cũng cần xong hôm nay.",
+      "author": "Một chút chậm",
+      "image": {
+        "path": "media/slow_sea.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "ngày mai"
+      ]
+    },
+    {
+      "id": "room",
+      "kind": "image",
+      "narration": "Một căn phòng có nắng, một chiếc ghế quen, một góc nhỏ để trở về. Đôi khi điều mình cần chỉ là một khoảng yên giữa những việc vẫn đang tiếp diễn.",
+      "title": "Một góc để trở về.",
+      "caption": "Nhỏ thôi, nhưng đủ cho lúc này.",
+      "image": {
+        "path": "media/slow_room.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "khoảng yên"
+      ]
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Nếu hôm nay đã là một ngày dài, hãy dành cho mình một chút chậm. Video kết thúc ở đây. Còn khoảng yên ấy, bạn có thể giữ lại thêm một lát.",
+      "title": "Một chút chậm.",
+      "line": "Dành cho một ngày đã đủ dài.",
+      "cta": "Giữ lại một khoảng yên",
+      "image": {
+        "path": "media/slow_sea.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "một chút chậm"
+      ]
+    }
+  ]
+}

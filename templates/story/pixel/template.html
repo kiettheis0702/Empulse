@@ -7,7 +7,7 @@
 <style>
 :root {
   --bg: #0d1633; --bg2: #131d42; --ink: #f8fafc; --muted: #a5b4fc; --y: #ffdd57; --r: #ff5e5b; --c: #00cecb; --p: #9d8cff; --k: #060a1a; --acc: var(--y);
-  --vg-sub-font: 'Be Vietnam Pro', sans-serif; --vg-sub-weight: 800; --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: var(--acc); --vg-sub-bottom: 7%; --vg-sub-radius: 0; --vg-sub-dim: .55; --vg-sub-size: 4rem;
+  --vg-sub-font: 'Be Vietnam Pro', sans-serif; --vg-sub-weight: 800; --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: var(--acc); --vg-sub-bottom: 12%; --vg-sub-radius: 0; --vg-sub-dim: .55; --vg-sub-size: 4rem;
 }
 body { background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; font-weight: 900; }
 .bg { position: absolute; inset: 0; background: radial-gradient(ellipse 90rem 70rem at 50% 30%, #1b2a60 0, var(--bg) 70%); }
@@ -30,7 +30,7 @@ body { background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', 
 .px { position: relative; background: var(--bg2); border: .3rem solid var(--bc, var(--acc)); box-shadow: .6rem .6rem 0 0 var(--k); }
 .px.y, .px.r, .px.c, .px.p { --bc: var(--acc); }
 .blk { animation: blockIn .45s steps(6) both; }
-@keyframes blockIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes blockIn { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
 .pop { animation: blockIn .45s steps(6) both; }
 
 .kicker { display: inline-block; align-self: flex-start; padding: .8rem 2rem; background: var(--acc); color: var(--k); font-size: 2rem; letter-spacing: .14em; text-transform: uppercase; box-shadow: .5rem .5rem 0 0 var(--k); }
@@ -147,7 +147,7 @@ em { font-style: normal; color: var(--acc); }
   const count = (el, v, t0, dur) => { if (!/^\s*(19|20|21)\d\d\s*$/.test(String(v))) VG.countUp(el, v, t0, dur); };
   const box = (cls, t0) => VG.reveal($('div', 'px blk ' + cls), t0);
   /* blocks follow the sentences of the narration (title = block 0); fall back to an even spread */
-  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? .6 : floor) + i * .15, VG.blockTime(i + 1, n + 1)));
+  const stagger = (n, floor) => VG.stagger(n, floor == null ? .6 : floor);
   const title = (text, cls, t0, step) => {
     step = step || .06;
     const h = VG.wordSpans($('h1', 'title ' + (cls || '')), text, { start: t0 == null ? .2 : t0, step });

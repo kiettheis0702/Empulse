@@ -1,21 +1,28 @@
 # Chế độ đạo diễn (director mode) — khi dùng model mạnh và có key
 
-Mặc định pipeline chạy hoàn toàn miễn phí (giọng Edge, ảnh Pollinations, template có sẵn). Chế độ đạo diễn
-để AI can thiệp sâu hơn vào phần sáng tạo và dùng dịch vụ tốt hơn khi có. Bật khi người dùng nói
+Bản cơ bản chạy không cần key (giọng Edge, ảnh Pollinations hoặc nền đồ hoạ, template có sẵn). Khi có key,
+provider auto có thể chọn dịch vụ có tính phí. Chế độ đạo diễn để AI can thiệp sâu hơn vào phần sáng tạo. Bật khi người dùng nói
 `--quality max`, "làm kỹ", "chế độ xịn", hoặc khi có `OPENAI_API_KEY`/`GEMINI_API_KEY` và người dùng muốn ảnh AI đẹp.
 
-Chi phí cần nói rõ với người dùng trước khi dùng dịch vụ trả phí: ảnh gpt-image-1 khoảng 0,01–0,2 USD/ảnh tuỳ `quality`,
-giọng OpenAI khoảng 0,015 USD/phút, căn từ bằng whisper-1 0,006 USD/phút. Gemini có bậc miễn phí nhưng giọng chỉ 15 lượt/ngày.
+Kiểm tra giá và hạn mức hiện hành của tài khoản/model, rồi nói rõ chi phí ước tính trước khi dùng dịch vụ trả phí.
+Ảnh, giọng, căn từ bằng Whisper và chấm video là các lượt gọi riêng; retry/fallback cũng có thể tạo thêm request.
+Không hứa số lượt/video miễn phí mỗi ngày hoặc dùng bảng giá cố định trong tài liệu này.
 
 ## Năng lực theo key có sẵn (`PY -m vidgen doctor`)
 
 | Có gì | Ảnh | Giọng | Căn phụ đề từng từ |
 |---|---|---|---|
-| Không key | Pollinations (`images.provider = "free"`) | Edge | có (Edge trả mốc từ) |
-| `GEMINI_API_KEY` | Gemini image (`"gemini"`) | Gemini TTS (15 lượt/ngày) | ước lượng (hoặc whisper nếu có OpenAI key) |
+| Không key | Thử Pollinations (`images.provider = "free"`); nếu lỗi dùng ảnh local/nền đồ hoạ và kiểm tra warning | Edge | có (Edge trả mốc từ) |
+| `GEMINI_API_KEY` | Gemini image (`"gemini"`, kiểm tra model/billing) | Gemini TTS Aoede/Charon | ước lượng từ dấu câu và khoảng lặng, hoặc Whisper khi có OpenAI key |
 | `OPENAI_API_KEY` | gpt-image-1 (`"openai"`, `quality` low/medium/high) | OpenAI TTS (`voice.provider = "openai"`, `style` = chỉ dẫn giọng) | whisper-1 tự động (`voice.align`, mặc định bật) |
 
-`images.provider = "auto"` chọn tốt nhất có sẵn (openai → gemini → pollinations). Muốn ép miễn phí: `"free"`.
+`images.provider = "auto"` chọn theo thứ tự key có sẵn (openai → gemini → pollinations); thứ tự này không phải điểm chất lượng.
+`"free"` chọn endpoint Pollinations hiện được tích hợp, không bảo đảm endpoint luôn phục vụ hoặc ảnh luôn đạt yêu cầu.
+Thời gian tạo ảnh/render phụ thuộc provider, máy và cache; kiểm tra media thực tế, không lấy việc build hoàn tất làm bằng chứng mọi ảnh đã tải thành công.
+
+Aoede/Charon được chọn theo phong cách tham chiếu; chưa xác minh giọng hay nhà cung cấp mà Trạm AI dùng.
+Giọng Gemini bỏ qua `rate` và `pitch`: chỉnh bằng `style` hoặc cách viết. Edge dùng cả hai; OpenAI đổi `rate`
+thành `speed`; FPT đổi `rate` thành mức −3…3. OpenAI/FPT bỏ qua `pitch`.
 
 ## Quy trình đạo diễn (thay cho bước 3–5 thông thường)
 
@@ -38,6 +45,20 @@ giọng OpenAI khoảng 0,015 USD/phút, căn từ bằng whisper-1 0,006 USD/ph
    Kiểm tra: chữ tràn, ảnh cắt mất chủ thể (đổi prompt hoặc thêm "centered subject, negative space at top"),
    nhịp cảnh (voice > 12 giây → tách), từ nhấn đúng chỗ. Sửa và build lại (cache giữ ảnh/voice không đổi). Tối đa 2 vòng.
 6. **Bản cuối**: `build` không `--preview`. Báo cáo kèm chi phí ước tính nếu đã dùng dịch vụ trả phí.
+   Đọc `work/<slug>/build.json`: `voice_requested` là yêu cầu, `scenes[].tts` là provider/giọng/model/cách căn lời thực tế.
+   Cache cũ có `model=null` thì báo chưa biết; không suy ra model chỉ từ cấu hình mặc định.
+
+## Kiểm tra voice
+
+- Edge thử tối đa 8 lần; Gemini/OpenAI tối đa 4 lần cho lỗi tạm thời, chờ 1/2/4 giây hoặc Retry-After/RetryInfo (tối đa 30 giây/lần).
+  Không thử lại lỗi xác thực/quota ngày trong vòng chờ ngắn; Gemini có thể chuyển model mặc định khi 404/429, build có thể chuyển sang Edge sau thất bại.
+- `alignment=engine|whisper` là mốc từ từ dịch vụ; `pause_estimate|proportional_estimate` là ước lượng, không phải forced alignment.
+  Xem và nghe các chỗ chuyển cảnh, tên riêng, số và câu dài; mốc ước lượng vẫn có thể sai hơn một giây ở một số từ.
+- Đổi khoảng nghỉ hoặc chia lại cảnh sẽ tái tạo audio hậu xử lý theo cache mới, vẫn giữ raw voice đã tổng hợp.
+- Judge video là nguồn góp ý, không thay cho kiểm tra audio riêng: nội dung chữ trên màn hình có thể làm model nhận xét nhầm lời đọc.
+- Với `--quality max`, giải mã MP4, kiểm mức âm lượng và nghe riêng lời đọc, rồi xem/nghe các điểm chuyển cảnh.
+  `pause_estimate` không phải word-time ground truth. SRT giữ nguyên kịch bản chỉ kiểm tra văn bản; không xác nhận voice đọc đủ từ hay đúng mốc.
+  Nếu chưa nghe kiểm tra được, nói rõ phần chưa được xác minh.
 
 ## Ví dụ khối cấp project
 

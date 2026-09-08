@@ -1,0 +1,7 @@
+# Drawing hand asset
+
+`drawing-hand.png` was generated on 08/09/2026 with the built-in imagegen tool, then copied into this project without pixel edits. It is an original studio-style hand cutout, not a frame taken from a reference video. PNG size: 1254 × 1254, RGBA. Pencil-tip anchor measured at approximately (115, 98); CSS in whiteboard/hand aligns this point to the animation path.
+
+Prompt:
+
+Use case: photorealistic-natural. Asset type: a cutout hand holding a pencil for a whiteboard explainer animation. A realistic adult right hand with natural light-medium skin, viewed from above in a natural writing grip, holding a sharpened ordinary natural cedar wooden graphite pencil. Only ONE hand, anatomically correct five fingers, realistic knuckles and nails, professional clean studio detail. The pencil points diagonally toward the UPPER LEFT of the square image; its sharp graphite tip is very near 10% from the left and 10% from the top. The pencil shaft, fingers and wrist extend diagonally down toward lower right. Include the complete pencil tip, gripping hand, wrist and a small cuff of plain navy long-sleeve shirt. No second hand, no paper, no marks, no desk. GENUINELY TRANSPARENT alpha PNG background; no floor, no drop shadow, no glow, no text, no logo. Opaque hand interior and clean antialiased edges. High quality product cutout, soft even natural lighting. Square composition. This hand will overlay an educational diagram, with the pencil tip tracking the drawing path, so keep the tip clear and visible and all hand mass DOWN AND RIGHT from the tip.

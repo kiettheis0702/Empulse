@@ -16,6 +16,7 @@
   VG.image = window.__IMAGE || (VG.media && VG.media.kind === 'image' ? VG.media : null);
   VG.video = VG.media && VG.media.kind === 'video' ? VG.media : null;
   VG.render = window.__RENDER || { width: 1080, height: 1920, fps: 30 };
+  VG.stage = VG.project.stage || null;                     // project-level fixed elements (e.g. compare sides)
   VG.duration = VG.timing.duration;
   VG.voiceStart = VG.timing.voice_offset;
   VG.voiceEnd = VG.timing.voice_offset + VG.timing.voice_duration;
@@ -130,10 +131,11 @@
     return out;
   };
   VG.sentenceCount = () => VG.sentenceTimes().length;
-  /** Reveal times for n list items after a title: item i at sentence i+1 (or spread), never earlier than floor + i*0.15. */
+  /** Reveal items with their sentences; reserve an intro only when the narration has one. */
   VG.stagger = function (n, floor, step) {
     floor = floor == null ? 0.6 : floor; step = step == null ? 0.15 : step;
-    return Array.from({ length: n }, (_, i) => Math.max(floor + i * step, VG.blockTime(i + 1, n + 1)));
+    const off = VG.sentenceCount() === n ? 0 : 1;
+    return Array.from({ length: n }, (_, i) => Math.max(floor + i * step, VG.blockTime(i + off, n + off)));
   };
   /** Wrap the closing `ratio` of a title's words in <em> when no emphasis phrase matches (two-tone titles). */
   VG.twoTone = function (el, ratio) {
@@ -313,7 +315,7 @@
       const cx = (focus[0] + focus[2]) / 2, cy = (focus[1] + focus[3]) / 2;
       g.style.setProperty('--vg-from', 'translate(0px,0px) scale(1)');
       g.style.setProperty('--vg-to', 'translate(' + (W / 2 - cx * s).toFixed(1) + 'px,' + (H / 2 - cy * s).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')');
-      g.style.animation = 'vg-zoom 1.6s cubic-bezier(.2,.7,.2,1) ' + o.t0.toFixed(3) + 's both';
+      g.style.animation = 'vg-zoom 1.6s cubic-bezier(.22,1,.36,1) ' + o.t0.toFixed(3) + 's both';
     }
     el.appendChild(svg);
     return svg;
@@ -353,6 +355,29 @@
       });
     });
     return items;
+  };
+
+  /* ---------- mascot: project.mascot = {pose: url} (PNG with alpha) ---------- */
+  /** Absolute-positioned layer with one <img> per pose. Size/position it with CSS (class `cls`).
+   *  Per frame call box.show(pose, prevPose, k): k in 0..1 cross-fades prevPose -> pose deterministically. */
+  VG.mascot = function (cls) {
+    const poses = VG.project.mascot || {};
+    const names = Object.keys(poses);
+    if (!names.length) return null;
+    const box = VG.el('div', 'vg-mascot' + (cls ? ' ' + cls : ''));
+    const imgs = {};
+    names.forEach((n) => { const im = document.createElement('img'); im.src = poses[n]; im.className = 'vg-pose'; im.alt = ''; imgs[n] = im; box.appendChild(im); });
+    box.poses = names;
+    box.pick = (p) => (imgs[p] ? p : (imgs.neutral ? 'neutral' : names[0]));
+    box.show = function (pose, prev, k) {
+      pose = box.pick(pose); prev = prev == null ? pose : box.pick(prev);
+      k = (k == null || pose === prev) ? 1 : Math.max(0, Math.min(1, k));
+      names.forEach((n) => { imgs[n].style.opacity = n === pose ? k.toFixed(3) : (n === prev ? (1 - k).toFixed(3) : '0'); });
+      box.dataset.pose = pose;
+      return box;
+    };
+    box.show('neutral');
+    return box;
   };
 
   /* ---------- subtitles ---------- */

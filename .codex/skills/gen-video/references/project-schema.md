@@ -8,16 +8,21 @@
   "aspect": "9:16",                            // 9:16 (1080x1920) | 16:9 (1920x1080) | 1:1
   "fps": 30,
   "voice": { "provider": "auto", "name": "auto", "rate": "+4%", "pitch": "-5Hz", "continuous": true, "pause": 0.7, "master": true },
-                                               // auto = Gemini TTS giọng Aoede (chính là giọng video Trạm AI, xác minh 99%) khi có GEMINI_API_KEY, hết hạn mức thì tự về Edge HoaiMy
-                                               // mặc định hiệu chỉnh theo video Trạm AI (Gemini nghe và so): HoaiMy, đọc liền cả bài, nén nghỉ dài hơn 0,8 s về 0,7 s (video Trạm AI đọc ~215 từ/phút),
-                                               // master = chuẩn hoá âm lượng -16 LUFS + EQ ấm (bass +2 dB, cắt 5 kHz). Giọng nam: "vi-VN-NamMinhNeural"
-                                               // continuous: đọc cả kịch bản một lượt rồi cắt theo cảnh (ngữ điệu liền mạch, 1 request/video)
+                                               // auto = Gemini Aoede khi có GEMINI_API_KEY; dự phòng Edge HoaiMy. Chưa xác minh giọng của video Trạm AI.
+                                               // continuous = đọc cả bài rồi chia cảnh; pause = nén khoảng lặng dài hơn 0,8 s về 0,7 s, không phải tốc độ đọc
+                                               // master = chuẩn hoá -16 LUFS, EQ bass 200 Hz +1,5 dB / treble 9 kHz -2 dB, compressor
+                                               // một lượt tổng hợp khi thành công ngay; retry/fallback có thể tạo thêm request. Xem voice thực tế trong build.json.
   "music": { "file": "auto", "volume": 0.32, "mood": null },
   "sfx": true,                                 // tiếng "whoosh" khi chuyển cảnh
   "images": { "provider": "auto", "style": "editorial photo, warm light", "quality": "medium", "seed": null },
                                                // mặc định cho mọi image.prompt: provider auto (openai > gemini > pollinations) | free | openai | gemini
   "theme": { "vars": { "--red": "#b45309" }, "css": ".headline{font-size:9rem}" },   // ghi đè biến CSS/CSS của template, áp dụng sau cùng
   "brand": { "name": "Trạm Công Nghệ", "handle": "@tramcongnghe", "kicker": "GÓC AI", "date": "07/09/2026", "source": "VnExpress" },
+  "stage": { "left": { "name": "iPhone", "label": "iOS · Apple", "icon": "smartphone", "color": "#38bdf8", "tagline": "Đơn giản & đồng nhất", "chips": ["Mượt", "Bảo mật"] },
+             "right": { "name": "Android", "label": "Google", "icon": "settings-2", "color": "#f97316", "tagline": "Tự do & đa dạng", "chips": ["Tuỳ biến", "Nhiều giá"] } },
+                                               // chỉ template compare/*: hai thẻ cố định suốt video (sân khấu VS), thẻ mờ đi khi lời đọc nói về bên kia
+  "mascot": { "poses": { "neutral": "mascot/neutral.png", "point": "mascot/point.png", "think": "mascot/think.png", "idea": "mascot/idea.png", "happy": "mascot/happy.png" } },
+                                               // tuỳ chọn: nhân vật chibi kiểu sticker (PNG có alpha) đổi tư thế theo ý câu; hoặc {"prompt": "chibi boy in black jacket"} để gpt-image-1 vẽ nền trong suốt (cần OPENAI_API_KEY)
   "scenes": [ /* xem bên dưới */ ]
 }
 ```
@@ -26,12 +31,18 @@
 
 | provider | name | ghi chú |
 |---|---|---|
-| `edge` (dự phòng miễn phí, không key) | `vi-VN-HoaiMyNeural` (nữ, mặc định) · `vi-VN-NamMinhNeural` (nam) · alias `hoaimy` / `namminh` | có mốc thời gian từng từ → phụ đề khớp tuyệt đối. `rate` "+0%" đến "+6%" (mặc định +4% ≈ nhịp video Trạm AI) |
-| `gemini` (mặc định khi có key) | `Aoede` (nữ, **đúng giọng Trạm AI**), `Charon` (nam trầm), `Puck`, `Orus`, `Kore`, `Leda`, `Sulafat`, `Zephyr`… | cần `GEMINI_API_KEY` (miễn phí); model `gemini-3.1-flash-tts-preview`, hết hạn mức tự thử `gemini-2.5-flash-preview-tts` rồi Edge. Hạn mức miễn phí ~20 lượt/ngày/model; đọc liền cả bài = 1 lượt/video. Không cần `style` (để trống mới giống Trạm AI nhất); phụ đề căn theo khoảng lặng câu (hoặc từng từ nếu có `OPENAI_API_KEY`) |
-| `fpt` | `banmai`, `thuminh`, `myan`, `lannhi`, `linhsan` (nữ), `leminh`, `giahuy`, `minhquang` (nam) | FPT.AI, cần `FPT_API_KEY` (miễn phí 100.000 ký tự/tháng tại fpt.ai); `rate` -30%…+30% → speed -3…3. Chưa test thật |
-| `openai` | `alloy`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer` | cần `OPENAI_API_KEY`; `style` = instructions; `rate` → speed |
+| `edge` (dự phòng không key) | `vi-VN-HoaiMyNeural` (nữ) · `vi-VN-NamMinhNeural` (nam) · alias `hoaimy` / `namminh` | engine trả mốc từ; từ được đọc thành dạng khác như số/viết tắt có thể cần nội suy. Dùng `rate` và `pitch`; không dùng `style`. |
+| `gemini` (mặc định khi có key) | `Aoede` (nữ), `Charon` (nam), `Puck`, `Orus`, `Kore`, `Leda`, `Zephyr`… | cần `GEMINI_API_KEY`; mặc định `gemini-3.1-flash-tts-preview`, thử `gemini-2.5-flash-preview-tts` khi 404/429. Chỉ ép một model nếu khai báo `voice.model`. Dùng `style`; bỏ qua `rate`/`pitch`. |
+| `fpt` | `banmai`, `thuminh`, `myan`, `lannhi`, `linhsan` (nữ), `leminh`, `giahuy`, `minhquang` (nam) | cần `FPT_API_KEY`; `rate` được chia 10, làm tròn và giới hạn thành speed −3…3. Không dùng `pitch`/`style`. Chưa test dịch vụ thật trong đợt QA này. |
+| `openai` | `alloy`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer` | cần `OPENAI_API_KEY`; `style` = instructions; `rate` → speed = 1 + phần trăm / 100; bỏ qua `pitch`. |
 
-Provider ngoài `edge` không trả mốc từ; nếu có `OPENAI_API_KEY` pipeline tự căn từng từ bằng whisper-1 (`voice.align`, mặc định bật, ~0,006 USD/phút), nếu không thì ước lượng theo độ dài chữ (phụ đề vẫn đúng câu, có thể lệch ±0,3 giây).
+Các tên giọng trên là lựa chọn của pipeline, không xác nhận nhà cung cấp hoặc độ trùng giọng với Trạm AI. Giá và hạn mức phụ thuộc tài khoản/model; kiểm tra thông tin hiện hành, không quy đổi cố định thành video/ngày.
+
+Provider ngoài `edge` không trả mốc từ. Với `voice.align=true` (mặc định), pipeline thử Whisper khi có `OPENAI_API_KEY`; nếu không có kết quả thì ước lượng bằng dấu câu và khoảng lặng, nội suy các từ trong đoạn. `align=false` dùng nội suy toàn bài cho provider ngoài Edge. Đây không phải bảo đảm phụ đề khớp từng từ: vẫn có ngoại lệ lệch hơn một giây. Xem `docs/VOICE-ALIGNMENT-AUDIT.md` của repo để biết mẫu đo và sai số.
+
+**Retry và fallback:** Edge thử tối đa 8 lần. Gemini/OpenAI thử tối đa 4 lần với lỗi tạm thời (503, timeout, giới hạn ngắn hạn…), chờ 1/2/4 giây hoặc Retry-After/RetryInfo tối đa 30 giây mỗi lần. Không thử lại lỗi xác thực, quota ngày/không còn quyền sử dụng trong vòng chờ ngắn. Build có thể dùng Edge sau khi provider đã chọn vẫn thất bại; đọc `warnings` và giọng thực tế.
+
+**Cache và kết quả thực tế:** raw audio giữ nguyên khi thay pause/căn lời; cache nén và cắt cảnh gồm pause, phiên bản aligner, mốc từ và ranh giới cảnh. `work/<slug>/build.json` ghi cấu hình trong `voice_requested`, còn `scenes[].tts` ghi `provider`, `voice`, `model`, `alignment`, `cached`. `model=null` trên cache cũ nghĩa là chưa biết, không phải model mặc định. `alignment` có các giá trị `engine`, `whisper`, `pause_estimate`, `proportional_estimate`.
 
 ## Nhạc (`music`)
 
@@ -49,11 +60,22 @@ Một khối media có đúng một nguồn và tuỳ chọn `credit`, `caption`
 | `query` | `"Da Nang skyline"` | ảnh stock: Pexels (`PEXELS_API_KEY`) rồi Pixabay (`PIXABAY_API_KEY`) dự phòng, đều miễn phí; tự ghi credit |
 | `video_query` | `"ocean waves slow"` | video stock dọc/ngang theo aspect: Pexels rồi Pixabay (cần một trong hai key) |
 | `video_url` | `"https://…/clip.mp4"` | video trực tiếp |
-| `prompt` | `"watercolor of Hanoi old quarter"` + `style`, `provider`, `quality`, `seed` (tuỳ chọn, mặc định lấy từ `images` cấp project) | ảnh AI: `openai` (gpt-image-1, trả phí, đẹp nhất), `gemini` (có bậc miễn phí), `pollinations`/`free` (miễn phí, không key). `auto` = tốt nhất có key. Viết prompt tiếng Anh, mô tả phong cách |
+| `prompt` | `"watercolor of Hanoi old quarter"` + `style`, `provider`, `quality`, `seed` (tuỳ chọn, mặc định lấy từ `images` cấp project) | `openai` (gpt-image-1), `gemini`, `pollinations`/`free`. `auto` chọn theo thứ tự key OpenAI → Gemini → Pollinations; kiểm giá/hạn mức/billing của tài khoản và model. Endpoint `free` có thể lỗi hoặc không phục vụ; kiểm tra warning và ảnh thực tế, dùng local/nền đồ hoạ khi cần. Viết prompt tiếng Anh, mô tả phong cách |
 | `website` | `"https://vnexpress.net"` | chụp toàn trang bằng Chrome; template `website` cuộn trong khung điện thoại |
 
 Chuỗi đơn giản cũng được: `"image": "https://…/a.jpg"` hoặc `"image": "media/a.jpg"`.
 `images: [ … ]` cho cảnh `gallery` (2–6 khối). Template không có media thì dùng nền đồ hoạ fallback, không lỗi.
+
+## Sân khấu so sánh (`stage`) và mascot (`mascot`)
+
+Template `compare/duo-light` và `compare/duo-dark` dựng theo video so sánh của Trạm AI: **hai thẻ cố định** (viền màu mỗi bên, huy hiệu VS),
+nội dung trong thẻ đổi theo cảnh, thẻ của bên không được nhắc mờ đi, phụ đề ở dải giữa, nhân vật ở dưới.
+
+- `stage.left` / `stage.right`: `name` (bắt buộc, phải xuất hiện trong lời đọc để runtime biết đang nói về bên nào), `label` (eyebrow), `icon` (Lucide), `color`, `tagline`, `chips[]`.
+  Cảnh có thể ép tiêu điểm bằng `"focus": "left" | "right" | "both"` hoặc `[{"t": 2.5, "side": "right"}]`.
+- `mascot.poses`: PNG **có alpha** cho các tư thế `neutral`, `point` (chỉ tay sang phải; runtime tự lật khi chỉ thẻ trái), `think`, `idea`, `happy`. Thiếu tư thế nào thì dùng `neutral`.
+- `mascot.prompt` (+ `provider`, `quality`, `pose_list`): pipeline hiện chỉ yêu cầu bộ tư thế nền trong suốt qua gpt-image-1 (cần `OPENAI_API_KEY`); kiểm tra alpha và chất lượng ảnh thực tế. Có thể dùng PNG local qua `mascot.poses`. Không có mascot thì bố cục so sánh giữ phần dưới trống; không suy ra giới hạn của mọi model Pollinations/Gemini từ việc pipeline chưa tích hợp chúng.
+- Kind riêng của nhóm compare: `compare` (`left{headline, points[]}`, `right{...}`, `verdict`), `cards` (2 thẻ), `stat` (`left{value,label}`, `right{...}`), `table` (`rows[[nhãn, trái, phải]]`), `steps` (`left{steps[]}`, `right{steps[]}`), `points` (+ `side`), `quote`, `outro` (`left_cta`, `right_cta`, `line`). Xem `templates/compare/duo-dark/template.json`.
 
 ## Cảnh (scene)
 

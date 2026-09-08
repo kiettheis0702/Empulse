@@ -1,0 +1,300 @@
+{
+  "package": "production-v2",
+  "generated_at_utc": "2026-09-08T07:25:36.656946+00:00",
+  "verification_source": "work/production-qa/release/verification.json",
+  "items": [
+    {
+      "slug": "release-khoa-hoc-tau-thep",
+      "title": "Vì sao tàu thép vẫn nổi?",
+      "group": "Khoa học · bảng vẽ",
+      "project": "projects/max-khoa-hoc-tau-thep/production-v2.json",
+      "duration_seconds": 55.433,
+      "video": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "25528320/850939",
+        "pix_fmt": "yuvj420p"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo"
+      },
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate": 48000,
+        "channels": 2,
+        "bitrate": 192000,
+        "duration_seconds": 55.445333,
+        "content": "Bản phối âm thanh từ MP4, gồm lời đọc và nhạc/hiệu ứng"
+      },
+      "voice_actual": [
+        {
+          "alignment": "pause_estimate",
+          "cached": true,
+          "model": null,
+          "provider": "gemini",
+          "voice": "Aoede",
+          "model_status": "chưa ghi nhận",
+          "scenes": 6
+        }
+      ],
+      "loudness_measured": {
+        "integrated_lufs": -15.62,
+        "true_peak_dbtp": -2.55,
+        "range_lu": 1.7
+      },
+      "verification": {
+        "mp4_decode": "pass",
+        "mp3_decode": "pass",
+        "subtitle_transcript": "exact",
+        "subtitle_cues": 32,
+        "warnings": []
+      },
+      "poster_timestamp_seconds": 6,
+      "files": {
+        "mp4": {
+          "name": "release-khoa-hoc-tau-thep.mp4",
+          "bytes": 6090446,
+          "sha256": "075564cc518bb2535d55300459599a305be6052a3255ac4c45085122537ed175"
+        },
+        "srt": {
+          "name": "release-khoa-hoc-tau-thep.srt",
+          "bytes": 2364,
+          "sha256": "2e7a4e29c8d274c84cf8e501a8750631a98220329afaaa6c1f5cc80649614f16"
+        },
+        "mp3": {
+          "name": "release-khoa-hoc-tau-thep.mp3",
+          "bytes": 1332436,
+          "sha256": "3fba3991ff866ccbe176560a128f0422d3bbc4619dc754389c9b757ca4b71b80"
+        },
+        "poster": {
+          "name": "release-khoa-hoc-tau-thep.jpg",
+          "bytes": 49796,
+          "sha256": "303ce53d9facd4a01ebd0b2140140876295919321fe6f56f56a3cd32c249df37"
+        }
+      }
+    },
+    {
+      "slug": "release-cong-nghe-ssd-hdd",
+      "title": "SSD và HDD: cùng lưu dữ liệu, khác cách làm",
+      "group": "Công nghệ · so sánh",
+      "project": "projects/max-cong-nghe-ssd-hdd/production-v2.json",
+      "duration_seconds": 53.067,
+      "video": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "30/1",
+        "pix_fmt": "yuvj420p"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo"
+      },
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate": 48000,
+        "channels": 2,
+        "bitrate": 192000,
+        "duration_seconds": 53.077333,
+        "content": "Bản phối âm thanh từ MP4, gồm lời đọc và nhạc/hiệu ứng"
+      },
+      "voice_actual": [
+        {
+          "alignment": "pause_estimate",
+          "cached": false,
+          "model": "gemini-2.5-flash-preview-tts",
+          "provider": "gemini",
+          "voice": "Charon",
+          "scenes": 6
+        }
+      ],
+      "loudness_measured": {
+        "integrated_lufs": -15.73,
+        "true_peak_dbtp": -3.71,
+        "range_lu": 1.1
+      },
+      "verification": {
+        "mp4_decode": "pass",
+        "mp3_decode": "pass",
+        "subtitle_transcript": "exact",
+        "subtitle_cues": 29,
+        "warnings": []
+      },
+      "poster_timestamp_seconds": 3,
+      "files": {
+        "mp4": {
+          "name": "release-cong-nghe-ssd-hdd.mp4",
+          "bytes": 33492853,
+          "sha256": "97d1d162979ba652884722979809f9d88f43fe04ebf92d275db6759bc739847e"
+        },
+        "srt": {
+          "name": "release-cong-nghe-ssd-hdd.srt",
+          "bytes": 2318,
+          "sha256": "82edf0e73e6cfe83d1ea34c9df06398e0a67178f6db98bd048d29cd4121081e3"
+        },
+        "mp3": {
+          "name": "release-cong-nghe-ssd-hdd.mp3",
+          "bytes": 1275412,
+          "sha256": "fb3dcb86b04649c477bbd1bf4692b826aba45dde36d5305bbeb589f5007d8df7"
+        },
+        "poster": {
+          "name": "release-cong-nghe-ssd-hdd.jpg",
+          "bytes": 48928,
+          "sha256": "a7d60ff7b4009af3c669cfd6f4f949edd9b982f1c496d5e559458ae5cedffe34"
+        }
+      }
+    },
+    {
+      "slug": "release-dia-ly-suez",
+      "title": "Suez: lối tắt giữa hai biển",
+      "group": "Địa lý · lịch sử",
+      "project": "projects/max-dia-ly-suez/production-v2.json",
+      "duration_seconds": 52.133,
+      "video": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "30/1",
+        "pix_fmt": "yuvj420p"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo"
+      },
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate": 48000,
+        "channels": 2,
+        "bitrate": 192000,
+        "duration_seconds": 52.138667,
+        "content": "Bản phối âm thanh từ MP4, gồm lời đọc và nhạc/hiệu ứng"
+      },
+      "voice_actual": [
+        {
+          "alignment": "pause_estimate",
+          "cached": false,
+          "model": "gemini-3.1-flash-tts-preview",
+          "provider": "gemini",
+          "voice": "Charon",
+          "scenes": 6
+        }
+      ],
+      "loudness_measured": {
+        "integrated_lufs": -16.02,
+        "true_peak_dbtp": -2.27,
+        "range_lu": 2.4
+      },
+      "verification": {
+        "mp4_decode": "pass",
+        "mp3_decode": "pass",
+        "subtitle_transcript": "exact",
+        "subtitle_cues": 29,
+        "warnings": []
+      },
+      "poster_timestamp_seconds": 5,
+      "files": {
+        "mp4": {
+          "name": "release-dia-ly-suez.mp4",
+          "bytes": 15303938,
+          "sha256": "dd7d3b26c0132f815e39520bc04e3a77f3b8d56b8e5dd38aac07a11a5d56b1c1"
+        },
+        "srt": {
+          "name": "release-dia-ly-suez.srt",
+          "bytes": 2265,
+          "sha256": "bdc8f2acf3e2667fdb7160ea701b10d4ad8ef61b1086d64d4cd1cb2bf207cc01"
+        },
+        "mp3": {
+          "name": "release-dia-ly-suez.mp3",
+          "bytes": 1252948,
+          "sha256": "af85b7801533eebaf47c931a228ba54e2e93176251a005166fa4bc5a4e2682e3"
+        },
+        "poster": {
+          "name": "release-dia-ly-suez.jpg",
+          "bytes": 68210,
+          "sha256": "b55159ea3bb1eca013b4306100fda1740a7b179645167a7768433c849ef92144"
+        }
+      }
+    },
+    {
+      "slug": "release-cinematic-song-cham",
+      "title": "Một chút chậm giữa ngày dài",
+      "group": "Cinematic · sống chậm",
+      "project": "projects/max-cinematic-song-cham/production-v2.json",
+      "duration_seconds": 72.9,
+      "video": {
+        "codec_name": "h264",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "3356160/111871",
+        "pix_fmt": "yuvj420p"
+      },
+      "audio": {
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo"
+      },
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate": 48000,
+        "channels": 2,
+        "bitrate": 192000,
+        "duration_seconds": 72.917333,
+        "content": "Bản phối âm thanh từ MP4, gồm lời đọc và nhạc/hiệu ứng"
+      },
+      "voice_actual": [
+        {
+          "alignment": "pause_estimate",
+          "cached": false,
+          "model": "gemini-3.1-flash-tts-preview",
+          "provider": "gemini",
+          "voice": "Aoede",
+          "scenes": 6
+        }
+      ],
+      "loudness_measured": {
+        "integrated_lufs": -15.87,
+        "true_peak_dbtp": -1.96,
+        "range_lu": 2.8
+      },
+      "verification": {
+        "mp4_decode": "pass",
+        "mp3_decode": "pass",
+        "subtitle_transcript": "exact",
+        "subtitle_cues": 32,
+        "warnings": []
+      },
+      "poster_timestamp_seconds": 4,
+      "files": {
+        "mp4": {
+          "name": "release-cinematic-song-cham.mp4",
+          "bytes": 80148874,
+          "sha256": "d37c6820c9516642fd4cbbfceac357b87db80ed73a89d7ff71ccfcbb74c67644"
+        },
+        "srt": {
+          "name": "release-cinematic-song-cham.srt",
+          "bytes": 2347,
+          "sha256": "d10fb364a22bf7a2abb95f1e93d1b60ab660edecc27ea583a78ed1bb48f0c9fb"
+        },
+        "mp3": {
+          "name": "release-cinematic-song-cham.mp3",
+          "bytes": 1751764,
+          "sha256": "b8a2d14870f4906f67dccd5c2a1575d4cdad0fe8d6042c7ce04780fc3e2bbe96"
+        },
+        "poster": {
+          "name": "release-cinematic-song-cham.jpg",
+          "bytes": 73980,
+          "sha256": "152b8514185dd36289c06355bd0bc1765a8001b058fb10acd1df67ac4d2b90ec"
+        }
+      }
+    }
+  ]
+}

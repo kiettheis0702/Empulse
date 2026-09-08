@@ -119,6 +119,10 @@ def prepare(project_path: Path, log=print) -> Prepared:
         elif gallery.get(sid):
             log(f"  {sid}: {len(gallery[sid])} ảnh gallery")
 
+    mascot = assets.resolve_mascot(project, work, log=warn)
+    if mascot:
+        log(f"  mascot: {len(mascot)} tư thế ({', '.join(mascot)})")
+
     log(f"[4/6] Dựng cảnh HTML (template {project.template})")
     scene_htmls: dict[str, Path] = {}
     for scene, timing in zip(project.scenes, timeline):
@@ -126,7 +130,7 @@ def prepare(project_path: Path, log=print) -> Prepared:
         scene_htmls[scene.id] = compose.compose_scene(
             project, scene, timing, media.get(scene.id), total, work / "scenes" / f"{scene.id}.html",
             custom_html=custom if project.template == compose.CREATIVE else None,
-            gallery=gallery.get(scene.id), warn=warn)
+            gallery=gallery.get(scene.id), warn=warn, mascot=mascot)
         log(f"  {scene_htmls[scene.id]}")
     return Prepared(project, meta, work, timeline, total, voice, media, gallery, scene_htmls, warnings)
 
@@ -172,7 +176,11 @@ def build(project_path: Path, preview: bool = False, force: bool = False, log=pr
     out_srt.write_text(to_srt(timeline), encoding="utf-8")
     (work / "build.json").write_text(json.dumps({
         "slug": project.slug, "template": project.template, "total": total, "preview": preview, "music": str(music) if music else None,
+        "voice_requested": project.voice,
         "scenes": [{"id": t.id, "start": t.start, "duration": t.duration, "voice": t.voice_duration, "cues": len(t.cues),
+                    "tts": {"provider": prep.voice[t.id].provider, "voice": prep.voice[t.id].voice,
+                            "model": prep.voice[t.id].model, "alignment": prep.voice[t.id].alignment,
+                            "cached": prep.voice[t.id].cached},
                     "media": str(prep.media[t.id].path) if prep.media.get(t.id) else None} for t in timeline],
         "warnings": warnings,
     }, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -73,12 +73,14 @@ def media_dict(m: MediaAsset | None) -> dict[str, Any] | None:
 
 
 def head_block(project: Project, scene: Scene, timing: SceneTiming, media: MediaAsset | None,
-               total: float, gallery: list[MediaAsset] | None = None) -> str:
+               total: float, gallery: list[MediaAsset] | None = None, mascot: dict[str, Path] | None = None) -> str:
     fonts_url = (SHARED_DIR / "fonts").as_uri()
     base_css = (SHARED_DIR / "base.css").read_text(encoding="utf-8").replace("{{FONTS}}", fonts_url)
     runtime = (SHARED_DIR / "runtime.js").read_text(encoding="utf-8").replace(SHARED_TOKEN, SHARED_DIR.as_uri())
     proj = {"title": project.title, "slug": project.slug, "template": project.template, "aspect": project.aspect,
             "brand": project.brand, "scene_count": len(project.scenes),
+            "stage": getattr(project, "stage", None) or {},
+            "mascot": {pose: p.resolve().as_uri() for pose, p in (mascot or {}).items()},
             "scene_index": next(i for i, s in enumerate(project.scenes) if s.id == scene.id)}
     sc = {"id": scene.id, "kind": scene.kind, "narration": scene.narration, "data": scene.data,
           "emphasis": scene.emphasis, "image": scene.image, "images": scene.images}
@@ -105,7 +107,7 @@ def theme_style(project: Project) -> str:
 
 def compose_scene(project: Project, scene: Scene, timing: SceneTiming, image: MediaAsset | None,
                   total: float, out_html: Path, custom_html: Path | None = None,
-                  gallery: list[MediaAsset] | None = None, warn=None) -> Path:
+                  gallery: list[MediaAsset] | None = None, warn=None, mascot: dict[str, Path] | None = None) -> Path:
     """Write the scene HTML. For template 'creative', `custom_html` (written by the agent) is required."""
     if project.template == CREATIVE:
         if custom_html is None or not custom_html.exists():
@@ -119,7 +121,7 @@ def compose_scene(project: Project, scene: Scene, timing: SceneTiming, image: Me
             warn(f"  [{scene.id}] template {project.template} không khai báo kind '{scene.kind}'; sẽ dùng bố cục mặc định")
     if HEAD_MARKER not in source:
         raise ComposeError(f"template for scene '{scene.id}' is missing the {HEAD_MARKER} marker in <head>")
-    html = source.replace(HEAD_MARKER, head_block(project, scene, timing, image, total, gallery), 1)
+    html = source.replace(HEAD_MARKER, head_block(project, scene, timing, image, total, gallery, mascot), 1)
     html = html.replace(SHARED_TOKEN, SHARED_DIR.as_uri())
     theme = theme_style(project)
     if theme:

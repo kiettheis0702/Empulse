@@ -9,7 +9,7 @@
   --bg: #fff7ee; --ink: #1c1917; --paper: #ffffff; --muted: #6b625b; --line: rgba(28,25,23,.12);
   --acc: #e2461f; --acc-soft: rgba(226,70,31,.10);
   --red: #dc2626; --amber: #f59e0b; --green: #16a34a;
-  --vg-sub-color: #1c1917; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-accent: #e2461f; --vg-sub-bottom: 7.5%; --vg-sub-dim: .45; --vg-sub-size: 3.9rem;
+  --vg-sub-color: #1c1917; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-accent: #e2461f; --vg-sub-bottom: 12%; --vg-sub-dim: .45; --vg-sub-size: 3.9rem;
   --vg-chart-grid: rgba(28,25,23,.12); --vg-chart-axis: #6b625b;
 }
 html[data-level="hi"] { --acc: #dc2626; --acc-soft: rgba(220,38,38,.10); --vg-sub-accent: #dc2626; }
@@ -37,13 +37,13 @@ body { background: var(--bg); color: var(--ink); }
 .headline.sm { font-size: 6.2rem; }
 .headline.xs { font-size: 5.4rem; }
 .headline.xl { font-size: 8.2rem; }
-.headline .w { display: inline-block; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.headline .w { display: inline-block; animation: fadeUp .65s cubic-bezier(.22,1,.36,1) both; }
 .headline .w.em { color: var(--acc); }
 .sub { font-size: 3.1rem; line-height: 1.45; color: var(--muted); font-weight: 500; animation: fadeUp .6s both; margin: 0; max-width: 92rem; }
 em { font-style: normal; color: var(--acc); font-weight: 800; }
-.tag { display: inline-flex; align-items: center; gap: 1rem; align-self: flex-start; padding: .7rem 1.6rem; background: var(--acc); color: #fff; font-weight: 900; font-size: 2.2rem; letter-spacing: .16em; text-transform: uppercase; border-radius: .5rem; animation: fadeUp .45s both; }
+.tag { display: inline-flex; align-items: center; gap: 1rem; align-self: flex-start; padding: .7rem 1.6rem; background: var(--acc); color: #fff; font-weight: 900; font-size: 2.2rem; letter-spacing: .16em; text-transform: uppercase; border-radius: .5rem; animation: fadeUp .6s both; }
 .rule { height: .6rem; width: 12rem; background: var(--acc); transform-origin: left; animation: growX .6s .2s both; }
-.note { font-size: 2.6rem; color: var(--muted); line-height: 1.4; font-weight: 600; animation: fadeUp .5s both; border-left: .6rem solid var(--acc); padding-left: 2rem; }
+.note { font-size: 2.6rem; color: var(--muted); line-height: 1.4; font-weight: 600; animation: fadeUp .65s both; border-left: .6rem solid var(--acc); padding-left: 2rem; }
 
 .photo { position: relative; border-radius: 1.2rem; overflow: hidden; aspect-ratio: 4 / 3; max-height: 66rem; animation: fadeUp .7s both; background: var(--ink); flex: 0 0 auto; box-shadow: 1.2rem 1.2rem 0 var(--acc); margin-top: 1rem; margin-right: 1.2rem; }
 .photo img, .photo video { width: 100%; height: 100%; object-fit: cover; }
@@ -56,7 +56,7 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
 .card { background: var(--paper); border: .3rem solid var(--ink); border-radius: 1rem; box-shadow: .8rem .8rem 0 var(--ink); }
 
 .points { display: flex; flex-direction: column; gap: 2.4rem; margin-right: .8rem; }
-.point { display: flex; gap: 2.4rem; align-items: center; padding: 2.2rem 2.8rem; font-size: 3.3rem; font-weight: 700; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.point { display: flex; gap: 2.4rem; align-items: center; padding: 2.2rem 2.8rem; font-size: 3.3rem; font-weight: 700; line-height: 1.3; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
 .point .n { flex: 0 0 auto; width: 5.6rem; height: 5.6rem; background: var(--acc); color: #fff; font-weight: 900; font-size: 2.8rem; display: flex; align-items: center; justify-content: center; border-radius: .6rem; }
 
 .stat { display: flex; flex-direction: column; gap: 1.4rem; }
@@ -67,30 +67,30 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
 .quote { position: relative; padding: 4.4rem 4rem 4rem; animation: fadeUp .6s both; background: var(--ink); color: #fff; border-radius: 1rem; margin-top: 2rem; }
 .quote .mark { position: absolute; left: 3rem; top: -2.4rem; padding: .6rem 1.6rem; background: var(--acc); color: #fff; font-size: 2.2rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; border-radius: .5rem; }
 .quote .text { font-weight: 700; font-size: 5.4rem; line-height: 1.28; }
-.quote .text .w { display: inline-block; animation: fadeUp .5s both; }
+.quote .text .w { display: inline-block; animation: fadeUp .65s both; }
 .quote .text .w.em { color: #ffb347; }
-.quote .author { margin-top: 2.6rem; font-size: 2.8rem; font-weight: 700; color: #ffb347; animation: fadeUp .5s both; }
+.quote .author { margin-top: 2.6rem; font-size: 2.8rem; font-weight: 700; color: #ffb347; animation: fadeUp .65s both; }
 
 .list { display: flex; flex-direction: column; gap: 2.2rem; margin-right: .8rem; }
-.check { display: flex; gap: 2.4rem; align-items: center; padding: 2rem 2.8rem; font-size: 3.3rem; font-weight: 700; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.check { display: flex; gap: 2.4rem; align-items: center; padding: 2rem 2.8rem; font-size: 3.3rem; font-weight: 700; line-height: 1.3; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
 .check .box { flex: 0 0 auto; width: 5.4rem; height: 5.4rem; border: .4rem solid var(--ink); border-radius: .8rem; display: flex; align-items: center; justify-content: center; background: #fff; }
 .check .box svg { width: 4rem; height: 4rem; overflow: visible; }
 .check .box polyline { fill: none; stroke: var(--acc); stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .alert { display: flex; flex-direction: column; gap: 2.4rem; }
-.badge { display: flex; align-items: center; gap: 2.2rem; padding: 2rem 2.8rem; border-radius: 1rem; color: #fff; background: var(--acc); animation: fadeUp .5s both; box-shadow: .8rem .8rem 0 var(--ink); margin-right: .8rem; }
+.badge { display: flex; align-items: center; gap: 2.2rem; padding: 2rem 2.8rem; border-radius: 1rem; color: #fff; background: var(--acc); animation: fadeUp .65s both; box-shadow: .8rem .8rem 0 var(--ink); margin-right: .8rem; }
 .badge .ic { flex: 0 0 auto; width: 8rem; height: 8rem; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; }
 .badge .ic .vg-icon { width: 4.6rem; height: 4.6rem; }
 .badge .l1 { font-size: 2.2rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; opacity: .9; }
 .badge .l2 { font-size: 5.2rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
 .chips { display: flex; flex-wrap: wrap; gap: 1.4rem; }
-.chip { padding: 1rem 2rem; border-radius: .6rem; background: var(--ink); color: #fff; font-weight: 700; font-size: 2.7rem; display: inline-flex; align-items: center; gap: 1rem; animation: fadeUp .45s both; }
+.chip { padding: 1rem 2rem; border-radius: .6rem; background: var(--ink); color: #fff; font-weight: 700; font-size: 2.7rem; display: inline-flex; align-items: center; gap: 1rem; animation: fadeUp .6s both; }
 .chip .vg-icon { color: #ffb347; width: 2.8rem; height: 2.8rem; }
 .alert .check { padding: 1.6rem 2.6rem; font-size: 3.1rem; }
 .alert .headline { font-size: 5.6rem; }
 
 .steps { display: flex; flex-direction: column; gap: 2.2rem; margin-right: .8rem; }
-.step { display: flex; gap: 2.6rem; align-items: center; padding: 2rem 2.8rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.step { display: flex; gap: 2.6rem; align-items: center; padding: 2rem 2.8rem; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
 .step .ic { flex: 0 0 auto; width: 8.4rem; height: 8.4rem; background: var(--acc-soft); color: var(--acc); border-radius: 1rem; display: flex; align-items: center; justify-content: center; position: relative; }
 .step .ic .vg-icon { width: 4.2rem; height: 4.2rem; }
 .step .ic .num { position: absolute; top: -1.2rem; left: -1.2rem; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--ink); color: #fff; font-size: 2.2rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
@@ -98,7 +98,7 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
 .step .d { font-size: 2.8rem; color: var(--muted); line-height: 1.4; margin-top: .5rem; font-weight: 500; }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6rem; margin-right: .8rem; }
-.cardi { padding: 2.8rem 2.6rem; display: flex; flex-direction: column; gap: 1.2rem; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; min-height: 24rem; }
+.cardi { padding: 2.8rem 2.6rem; display: flex; flex-direction: column; gap: 1.2rem; animation: fadeUp .65s cubic-bezier(.22,1,.36,1) both; min-height: 24rem; }
 .cardi .ic { color: var(--acc); }
 .cardi .ic .vg-icon { width: 4.2rem; height: 4.2rem; }
 .cardi .v { font-size: 5.6rem; font-weight: 900; color: var(--ink); letter-spacing: -.03em; line-height: 1; margin-top: auto; }
@@ -106,13 +106,13 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
 .cardi .d { font-size: 2.6rem; color: var(--muted); line-height: 1.35; }
 
 .table { padding: .6rem 3rem; animation: fadeUp .6s both; margin-right: .8rem; }
-.row { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 2.3rem 0; border-bottom: .3rem solid var(--line); font-size: 3.3rem; animation: fadeUp .45s both; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 2.3rem 0; border-bottom: .3rem solid var(--line); font-size: 3.3rem; animation: fadeUp .6s both; }
 .row:last-child { border-bottom: 0; }
 .row .k { color: var(--ink); font-weight: 600; }
 .row .v { color: var(--acc); font-weight: 900; text-align: right; white-space: nowrap; }
 
 .outro { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.6rem; }
-.outro .badge-o { padding: .8rem 2.2rem; background: var(--ink); color: #fff; font-weight: 900; font-size: 2.2rem; letter-spacing: .18em; text-transform: uppercase; border-radius: .5rem; animation: fadeUp .5s both; }
+.outro .badge-o { padding: .8rem 2.2rem; background: var(--ink); color: #fff; font-weight: 900; font-size: 2.2rem; letter-spacing: .18em; text-transform: uppercase; border-radius: .5rem; animation: fadeUp .65s both; }
 .outro .brand { font-weight: 900; font-size: 8.2rem; color: var(--ink); line-height: 1.02; letter-spacing: -.03em; animation: fadeUp .6s both; }
 .outro .line { font-size: 3.2rem; color: var(--muted); font-weight: 500; animation: fadeUp .6s both; }
 .outro .cta { display: inline-block; margin-top: 1rem; padding: 2rem 4.6rem; background: var(--acc); color: #fff; font-weight: 900; font-size: 3.2rem; border-radius: .8rem; box-shadow: .8rem .8rem 0 var(--ink); animation: fadeUp .6s both; }
@@ -120,7 +120,7 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
 .para { font-size: 3.2rem; line-height: 1.5; color: var(--ink); font-weight: 500; padding: 2.8rem 3.2rem; animation: fadeUp .6s both; margin-right: .8rem; }
 .footer { display: none; }   /* tramai.net frames carry no date/handle chrome */
 
-@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
 @keyframes fadeDown { from { opacity: 0; transform: translateY(-2rem); } to { opacity: 1; transform: none; } }
 @keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 </style>
@@ -158,11 +158,15 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
   document.getElementById('date').textContent = D.date || brand.date || '';
 
   const c = document.getElementById('content');
-  const H = (text, cls, start) => VG.wordSpans($('h1', 'headline' + (cls ? ' ' + cls : '')), text, { start: start == null ? 0.15 : start, step: 0.035 });
+  const H = (text, cls, start) => VG.twoTone(VG.wordSpans($('h1', 'headline' + (cls ? ' ' + cls : '')), text, { start: start == null ? 0.15 : start, step: 0.035 }));
   const tag = (text, t) => VG.reveal($('div', 'tag', VG.esc(text)), t == null ? 0.05 : t);
   const note = (text, t) => text ? VG.reveal($('div', 'note', VG.emphasize(text)), t) : null;
   // blocks follow the sentences of the narration (title = block 0); fall back to an even spread
-  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + 1, n + 1)));
+  // A list can begin in sentence one; reserve an introductory sentence only when it exists.
+  const stagger = (n, floor) => {
+    const intro = VG.sentenceCount() > n ? 1 : 0;
+    return Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + intro, n + intro)));
+  };
   const add = (el) => { if (el) c.appendChild(el); return el; };
   const last = (times) => (times.length ? times[times.length - 1] : 0.8) + 0.6;
   const photo = (caption) => {

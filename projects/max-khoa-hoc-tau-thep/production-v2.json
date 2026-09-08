@@ -1,0 +1,155 @@
+{
+  "title": "Vì sao tàu thép vẫn nổi?",
+  "slug": "release-khoa-hoc-tau-thep",
+  "template": "whiteboard/hand",
+  "aspect": "9:16",
+  "fps": 30,
+  "quality": "max",
+  "voice": {
+    "provider": "gemini",
+    "name": "Aoede",
+    "model": "gemini-3.1-flash-tts-preview",
+    "rate": "+4%",
+    "pitch": "-5Hz",
+    "continuous": true,
+    "pause": 0.7,
+    "master": true,
+    "align": true
+  },
+  "images": {
+    "provider": "free",
+    "quality": "high",
+    "style": "project-specific director treatment"
+  },
+  "theme": {
+    "vars": {
+      "--red": "#e66b4b",
+      "--vg-sub-accent": "#087f8c"
+    },
+    "css": ".ill .pic{filter:none;object-fit:contain}"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.15
+  },
+  "sfx": true,
+  "brand": {
+    "name": "KHOA HỌC QUANH TA",
+    "kicker": "VÌ SAO TÀU NỔI?",
+    "source": "Science World · UCSB"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Một khối thép thả xuống nước sẽ chìm. Vậy tại sao một con tàu bằng thép, còn chở cả núi hàng, lại có thể nổi?",
+      "title": "Thép chìm, tàu thép lại nổi?",
+      "subtitle": "Bí mật nằm ở hình dáng.",
+      "image": {
+        "path": "media/ship.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "có thể nổi"
+      ]
+    },
+    {
+      "id": "hollow",
+      "kind": "compare",
+      "narration": "Hãy so một khối thép đặc với thân tàu rỗng. Bên trong tàu có rất nhiều không khí. Tính cả phần rỗng ấy, khối lượng riêng trung bình của tàu có thể nhỏ hơn nước.",
+      "title": "Đặc và rỗng khác nhau",
+      "left": {
+        "name": "Khối thép đặc",
+        "icon": "box",
+        "points": [
+          "Ít chỗ cho không khí",
+          "Khối lượng riêng lớn"
+        ]
+      },
+      "right": {
+        "name": "Thân tàu rỗng",
+        "icon": "ship",
+        "points": [
+          "Nhiều không khí",
+          "Khối lượng riêng nhỏ"
+        ]
+      },
+      "verdict": "Phải xét cả thân tàu và phần rỗng.",
+      "emphasis": [
+        "không khí",
+        "trung bình"
+      ]
+    },
+    {
+      "id": "buoyancy",
+      "kind": "image",
+      "narration": "Khi tàu chìm một phần xuống nước, nó chiếm chỗ của một lượng nước. Nước tạo lực đẩy lên. Khi lực đẩy cân bằng trọng lượng của tàu, con tàu nổi ổn định.",
+      "title": "Nước đang đẩy tàu lên",
+      "emphasis": [
+        "lực đẩy",
+        "cân bằng"
+      ],
+      "image": {
+        "path": "media/buoyancy.svg"
+      },
+      "caption": "Nổi ổn định khi hai lực cân bằng."
+    },
+    {
+      "id": "cargo",
+      "kind": "cards",
+      "narration": "Thêm hàng, tàu nặng hơn và chìm sâu thêm một chút. Nó đẩy ra nhiều nước hơn, nên lực đẩy tăng lên. Nhưng khả năng chở thêm của mỗi con tàu đều có giới hạn.",
+      "title": "Thêm hàng thì sao?",
+      "cards": [
+        {
+          "title": "Nặng hơn",
+          "text": "Tổng trọng lượng tăng.",
+          "icon": "package"
+        },
+        {
+          "title": "Chìm sâu hơn",
+          "text": "Chiếm chỗ nhiều nước hơn.",
+          "icon": "droplets"
+        },
+        {
+          "title": "Lực đẩy tăng",
+          "text": "Đến một trạng thái cân bằng mới.",
+          "icon": "arrow-up"
+        },
+        {
+          "title": "Có giới hạn",
+          "text": "Không thể chở vô hạn.",
+          "icon": "triangle-alert"
+        }
+      ],
+      "emphasis": [
+        "giới hạn"
+      ]
+    },
+    {
+      "id": "flood",
+      "kind": "points",
+      "narration": "Nếu nước tràn vào khoang, tàu tăng khối lượng và mất dần lợi thế của phần rỗng. Khi lực đẩy không còn đủ để cân bằng trọng lượng, tàu có thể chìm.",
+      "title": "Nước tràn vào thì sao?",
+      "points": [
+        "Nước thay chỗ không khí",
+        "Tổng khối lượng tăng",
+        "Có thể mất khả năng nổi"
+      ],
+      "emphasis": [
+        "nước tràn",
+        "không còn đủ"
+      ]
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Vậy thép không hề biến thành vật liệu nhẹ. Chính thiết kế thân rỗng giúp con tàu nổi. Bạn còn muốn giải mã điều quen thuộc nào nữa?",
+      "title": "Khoa học quanh ta",
+      "line": "Một hình dáng. Một khác biệt lớn.",
+      "cta": "Bạn tò mò điều gì?",
+      "emphasis": [
+        "thân rỗng"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "compare/duo-dark",
-  "title": "So sánh cùng chàng trai (nền tối)",
-  "description": "Nền xanh đen, nội dung neo trên (12-60 %): hai khung cyan - cam cạnh nhau hiện theo từng câu đọc, phụ đề trần ở dải giữa, nhân vật nam hoodie nhỏ ngồi dưới nói theo giọng đọc và đổi biểu cảm. Hợp so sánh công nghệ, game, xe, gadget, review, bảng xếp hạng.",
+  "title": "Sân khấu so sánh tối",
+  "description": "Hai thẻ A/B cố định, focus theo lời đọc, phụ đề ở dải giữa; mascot PNG nhiều tư thế khi được cấp. Không có mascot thì vùng dưới để thoáng. Dữ liệu chung và bảng xếp hạng không bị gán tùy ý cho bên A/B.",
   "music_mood": "tech",
   "kinds": [
     "hook",
@@ -13,21 +13,24 @@
     "compare",
     "ranking",
     "table",
-    "cards"
+    "cards",
+    "steps"
   ],
   "lead_in": 0.3,
   "tail": 0.4,
   "subtitle_max_chars": 36,
   "fields": {
     "hook": "kicker, title, subtitle, image",
-    "points": "title, points[] (2-4)",
+    "points": "title, points[] (2-4), side?: left|right; không có side thì danh sách chung",
     "stat": "value, label, desc",
-    "quote": "quote, author (hiện trong bong bóng thoại của nhân vật)",
-    "image": "title, caption, image",
-    "outro": "title, line, cta",
+    "quote": "quote, author",
+    "image": "title, caption + image cho ảnh chung; images[2] cho hai bên",
+    "outro": "title, line, cta, left_cta?, right_cta?",
     "compare": "title, left{name, points[] (2-3), icon?}, right{name, points[], icon?}, verdict (mỗi bên một câu đọc, verdict câu cuối)",
     "ranking": "title, items[{name, note, value}] (3-4)",
-    "table": "title, rows[[k, v]] (3-5), note",
-    "cards": "title, cards[{title, text, icon, value}] (2-4)"
+    "table": "title, rows[[nhãn, trái, phải]] (3-5); rows[[nhãn, giá trị]] là bảng chung, note",
+    "cards": "title, cards[{title, text, icon, value, side?}] (2-4); mặc định trái, phải, trái, phải",
+    "steps": "title, left{steps[]}, right{steps[]}; hoặc steps[{title,text}] cho bên trái",
+    "focus": "auto | left | right | both | [{phrase: cụm từ được đọc, side: left|right|both}] hoặc [{t: giây, side}]"
   }
 }

@@ -7,7 +7,7 @@
 <style>
 :root {
   --bg: #05070c; --bg2: #0b1020; --ink: #eaf2ff; --muted: #8b9bb8; --cyan: #35e0ff; --card: rgba(10,14,26,.88); --line: rgba(255,255,255,.1);
-  --vg-sub-color: #eaf2ff; --vg-sub-bg: transparent; --vg-sub-accent: #35e0ff; --vg-sub-bottom: 7%; --vg-sub-dim: .5; --vg-sub-size: 3.4rem; --vg-sub-weight: 600;
+  --vg-sub-color: #eaf2ff; --vg-sub-bg: transparent; --vg-sub-accent: #35e0ff; --vg-sub-bottom: 12%; --vg-sub-dim: .5; --vg-sub-size: 3.4rem; --vg-sub-weight: 600;
 }
 body { background: var(--bg); color: var(--ink); }
 .bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, var(--bg2) 0, var(--bg) 60%); overflow: hidden; }
@@ -34,7 +34,7 @@ body { background: var(--bg); color: var(--ink); }
 /* one small card at a time */
 .stop { position: absolute; width: 56rem; animation: card linear both; }   /* left/top = the badge; the path meets the badge, not the card */
 .stop .badge { position: absolute; left: -2.4rem; top: -2.4rem; width: 6rem; height: 6rem; border-radius: 50%; background: var(--acc, var(--cyan)); color: #05070c; font-weight: 800; font-size: 2.6rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 2.4rem var(--acc, var(--cyan)); z-index: 2; letter-spacing: 0; }
-.stop .box { background: var(--card); border: 1px solid var(--line); border-radius: 1.6rem; padding: 2.8rem 3rem 3rem; box-shadow: 0 2rem 5rem rgba(0,0,0,.5); animation: arrive .6s cubic-bezier(.2,.7,.2,1) both; }
+.stop .box { background: var(--card); border: 1px solid var(--line); border-radius: 1.6rem; padding: 2.8rem 3rem 3rem; box-shadow: 0 2rem 5rem rgba(0,0,0,.5); animation: arrive .6s cubic-bezier(.22,1,.36,1) both; }
 .stop .tag { font-size: 2.2rem; letter-spacing: .22em; text-transform: uppercase; color: var(--acc, var(--cyan)); font-weight: 600; margin-bottom: 1.2rem; opacity: .9; }
 .stop .st { font-weight: 800; font-size: 3.2rem; line-height: 1.22; color: var(--ink); letter-spacing: -.01em; }
 .stop .sx { font-size: 2.7rem; color: var(--muted); line-height: 1.4; margin-top: 1rem; font-weight: 500; }
@@ -50,7 +50,7 @@ em { font-style: normal; color: var(--cyan); font-weight: 700; }
 .hero .ring::after { content: ""; position: absolute; left: 50%; top: -.5rem; width: 1rem; height: 1rem; margin-left: -.5rem; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 1.4rem var(--cyan); }
 .hero .kick { font-size: 2.2rem; letter-spacing: .26em; text-transform: uppercase; color: var(--cyan); font-weight: 600; animation: arrive .5s both; }
 .hero .title { font-weight: 800; font-size: 6.4rem; line-height: 1.08; color: var(--ink); letter-spacing: -.02em; margin: 0; max-width: 78rem; }
-.hero .title .w { display: inline-block; animation: arrive .55s cubic-bezier(.2,.7,.2,1) both; }
+.hero .title .w { display: inline-block; animation: arrive .55s cubic-bezier(.22,1,.36,1) both; }
 .hero .title .w.em { color: var(--cyan); }
 .hero .lede { font-size: 2.9rem; color: var(--muted); line-height: 1.45; max-width: 70rem; font-weight: 500; animation: arrive .5s both; }
 .hero .big { font-weight: 800; font-size: 12rem; line-height: 1; color: var(--cyan); letter-spacing: -.04em; text-shadow: 0 0 5rem rgba(53,224,255,.3); font-variant-numeric: tabular-nums; animation: arrive .6s both; }
@@ -61,7 +61,7 @@ em { font-style: normal; color: var(--cyan); font-weight: 700; }
 .hero .author { font-size: 2.2rem; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); font-weight: 600; margin-top: 1rem; animation: arrive .5s both; }
 .hero .cta { display: inline-block; margin-top: 1.4rem; padding: 1.6rem 4rem; border-radius: 10rem; border: 1px solid var(--cyan); color: var(--cyan); font-weight: 700; font-size: 2.7rem; letter-spacing: .1em; text-transform: uppercase; animation: arrive .5s both; }
 
-@keyframes arrive { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>

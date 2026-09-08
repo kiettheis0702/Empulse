@@ -15,7 +15,7 @@
   --vg-sub-font: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
   /* subtitle defaults follow tramai.net: plain white text, no box, keyword in accent, ~4 rem, bottom 7% */
   --vg-sub-size: 4rem; --vg-sub-weight: 700; --vg-sub-color: #fff; --vg-sub-accent: #ffd166;
-  --vg-sub-bg: transparent; --vg-sub-bottom: 7%; --vg-sub-radius: .4em; --vg-sub-dim: .55;
+  --vg-sub-bg: transparent; --vg-sub-bottom: 12%; --vg-sub-radius: .4em; --vg-sub-dim: .55;
   --vg-sub-shadow: 0 2px 14px rgba(0, 0, 0, .55), 0 0 2px rgba(0, 0, 0, .8);
   --vg-sub-stroke: 0px; --vg-sub-stroke-color: rgba(0, 0, 0, .85);   /* outline for busy footage, e.g. --vg-sub-stroke: 3px */
   --vg-map-land: #2a3550; --vg-map-line: #0b1220; --vg-map-hl: #ffd166; --vg-map-label: #fff;
@@ -37,6 +37,8 @@ img, video { display: block; }
 .vg-w.em.said { color: var(--vg-sub-accent); font-weight: 900; }
 
 /* shared animations used by VG helpers */
+.vg-mascot { position: absolute; pointer-events: none; }
+.vg-mascot .vg-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; opacity: 0; }
 @keyframes vg-draw { to { stroke-dashoffset: 0; } }
 @keyframes vg-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes vg-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -52,7 +54,7 @@ img, video { display: block; }
 .vg-chart .vg-value { font: 800 26px 'Be Vietnam Pro'; }
 .vg-chart .vg-area { opacity: 0; animation: vg-area .8s ease both; }
 @keyframes vg-area { to { opacity: .18; } }
-.vg-chart .vg-bar { animation: vg-grow .7s cubic-bezier(.2,.7,.2,1) both; transform-box: fill-box; transform-origin: 50% 100%; }
+.vg-chart .vg-bar { animation: vg-grow .7s cubic-bezier(.22,1,.36,1) both; transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* world map */
 .vg-map { width: 100%; height: auto; overflow: hidden; display: block; }

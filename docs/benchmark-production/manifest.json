@@ -1,0 +1,1306 @@
+{
+  "date": "2026-09-08",
+  "render_resolution": "1080x1920",
+  "render_fps": 30,
+  "judge_proxy_width": 540,
+  "judge_proxy_fps": 12,
+  "note": "Visual-only subjective model review. Fictional fixture script; not a factual news product. Original reference media and benchmark videos stay local. Baseline judge models were not recorded.",
+  "results": {
+    "news/light": {
+      "score": 8.0,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T062840Z-f0274f",
+      "review_id": "20260908T070214Z",
+      "template_inputs": {
+        "templates\\news\\light\\template.html": "261422976e2303c5bac1b36068acdd73c13e43ee55fc3dc27d601c494533dc20",
+        "templates\\news\\light\\template.json": "0cd81466bee1a0f5d93058e9dc4b7c37cab7892379db752be0e03f46d1f87a28",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "247ad960cde977b0053fb770b0616510f0bacf55085fe1138f6dd6a3e2aee2c5",
+      "reference": "jmtRTzCkomQ",
+      "reference_sha256": "33f1966672e7e45baf82ff5725f97b2f8f1f71e5c1a6294ccac0d2d7ec5bcdfd",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "7635ebfd9c3262b064476feaed728c88c4e4dcaf94cf4f0dc7f0d585a055b3a7",
+        "video_sha256": "c90191871545add83b88ef43cf5ed75c27d120aaac06e3a7250e9bb45023c9a9"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-news-light-20260908T062840Z-f0274f",
+        "template": "news/light",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-news-light-20260908T062840Z-f0274f.mp4"
+    },
+    "realestate/architecture": {
+      "score": 9.0,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T064317Z-730f80",
+      "review_id": "20260908T070214Z",
+      "template_inputs": {
+        "templates\\realestate\\architecture\\template.html": "d124bd6bef2c1ef443560cb0fddadfc277b44c2566ec104f2ba199c536958126",
+        "templates\\realestate\\architecture\\template.json": "57ae9e77b06ca545771a37fef560ea425887a5a3093df8c539e7a732618c9b87",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "b24a281abec680fb7ba56715bdea269f360cd71e1eea90b7c5eeefdd81e920f9",
+      "reference": "jmtRTzCkomQ",
+      "reference_sha256": "33f1966672e7e45baf82ff5725f97b2f8f1f71e5c1a6294ccac0d2d7ec5bcdfd",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "7635ebfd9c3262b064476feaed728c88c4e4dcaf94cf4f0dc7f0d585a055b3a7",
+        "video_sha256": "978ae4f2b7af5d33a077f5ddbd7cab6707766a227917c30209b56704c92e6382"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-realestate-architecture-20260908T064317Z-730f80",
+        "template": "realestate/architecture",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-realestate-architecture-20260908T064317Z-730f80.mp4"
+    },
+    "tech/dark": {
+      "score": 8.5,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T064317Z-730f80",
+      "review_id": "20260908T070214Z",
+      "template_inputs": {
+        "templates\\tech\\dark\\template.html": "0aa1698986f72c7d53ecb758e375e436d98fb38e0ddfa786c3133f8e3fa5543e",
+        "templates\\tech\\dark\\template.json": "a0ac5db14c1c7e45cf120e652aa418a2f299904c85c3319592c9111ab26a2018",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "fb4d37fa086920beb022b7a2a2ca3dbd1b1436d44bb5b57709928d85402ab338",
+      "reference": "XSErAHIO3dU",
+      "reference_sha256": "31512b2da85495b232c021432e3c9c3edb333532cf0315922925ce98e5a20d8a",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "5c0b875229450109be73787fd1790d76f6876e7374ccf9c070053395ed85613e",
+        "video_sha256": "f1cf5354d409a61a288abec33e167d963729596ff8186500d7c146a1250b54f6"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-tech-dark-20260908T064317Z-730f80",
+        "template": "tech/dark",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-tech-dark-20260908T064317Z-730f80.mp4"
+    },
+    "entertainment/premiere": {
+      "score": 9.0,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T064317Z-730f80",
+      "review_id": "20260908T071031Z",
+      "template_inputs": {
+        "templates\\entertainment\\premiere\\template.html": "4ce98a051c512a7206ef558765ced2f31acdb384ba154ef5a305c49e4770c078",
+        "templates\\entertainment\\premiere\\template.json": "a1870b94f6c45df399bc514bb1c0f6f43b21195aaea9e82db704721c2a39880e",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "dc429894498e7d27b7233c18384c844535d412d6c86929e77c49a6e184cecca5",
+      "reference": "AHHqgsILDio",
+      "reference_sha256": "7a832bb13068b104d2fb85ab2f5b00374dd10737192e783ebbae291b2ebdab80",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "55819627faa8db348050083cf5fd5cdadff3f2fb560aeea76d203e54676bb9d4",
+        "video_sha256": "ea9e4c86cf7a93aea7ad098707bcd5416f1ebc116bf5c6336f85314060fafed4"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-entertainment-premiere-20260908T064317Z-730f80",
+        "template": "entertainment/premiere",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-entertainment-premiere-20260908T064317Z-730f80.mp4"
+    },
+    "travel/postcard": {
+      "score": 8.5,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T062840Z-f0274f",
+      "review_id": "20260908T071031Z",
+      "template_inputs": {
+        "templates\\travel\\postcard\\template.html": "5a0e37eb594e67a0726006c56a9437d9c14e8fcf71f56cfc2fa3484979d51e0c",
+        "templates\\travel\\postcard\\template.json": "03e0b66722f5a0b4157b684c775a47f2f0e776c64ad2369ffc1cf984080d2e1b",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "32a8b6860332fc63888bc57c60e63c9ba6ed36a7c5c5f9464de46fe6f9ff548b",
+      "reference": "yfTvxZbuzHg",
+      "reference_sha256": "be9128d7fab233e3f8ff6cd5ed59ad85e79ae9e4ce0c59cd3187870fb538fc05",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "79dbba7edf67a571c13fea8f6423882c2fc006963a046de055eee48e8f605ace",
+        "video_sha256": "928b23c1c31cd78509851cad93d14a3058ca6dfbdd42767818b8ef3aee6e299a"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-travel-postcard-20260908T062840Z-f0274f",
+        "template": "travel/postcard",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-travel-postcard-20260908T062840Z-f0274f.mp4"
+    },
+    "whiteboard/hand": {
+      "score": 8.5,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T071429Z-c04f3f",
+      "review_id": "20260908T071728Z",
+      "template_inputs": {
+        "templates\\whiteboard\\hand\\template.html": "b2bb46013aad64f16c544ff14be66baa45daa94cfb35d65f60f7a44226a662f4",
+        "templates\\whiteboard\\hand\\template.json": "5fe5ec7a03c211758a576dcc9eceb344a4feb0708520884af7596cf441323bd0",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "494a24745f0b7a8b673c900bd6b76965b97fad8f5609b2de1d8cf5199949e646",
+      "reference": "CptuxfOQE78",
+      "reference_sha256": "5eb5423db7dc62f519263a13fe45647980bf75ec72bc306f0d4e7bb7ccf40582",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "1e63d2479e555cc56ad423496f7d12ba0ff1822196adf43b02723983e17f27ea",
+        "video_sha256": "e9a42544b97e3534e3b84654d4bfefb5743a64dbe4d194e5f5a1c95c4728d54a"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-whiteboard-hand-20260908T071429Z-c04f3f",
+        "template": "whiteboard/hand",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-whiteboard-hand-20260908T071429Z-c04f3f.mp4"
+    },
+    "cinematic/quote": {
+      "score": 8.5,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T062840Z-f0274f",
+      "review_id": "20260908T071031Z",
+      "template_inputs": {
+        "templates\\cinematic\\quote\\template.html": "ff8da32fd7f8e761d4fc3d033d3b7756f8d3429c37898f69723c243fc6501ab9",
+        "templates\\cinematic\\quote\\template.json": "3b6ec5073b27c9130c2774a8d2466f3e5f8e78327068be4a8f21ca85fe12a9b3",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "a8323744d5742516041df4a351f03e8db6f916af074c97e87d1e42034e07f96c",
+      "reference": "AHHqgsILDio",
+      "reference_sha256": "7a832bb13068b104d2fb85ab2f5b00374dd10737192e783ebbae291b2ebdab80",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "55819627faa8db348050083cf5fd5cdadff3f2fb560aeea76d203e54676bb9d4",
+        "video_sha256": "b9ef148c965051ab185254a2a152640c45eda5ec9fab640fc60f4b7bc7f543d5"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-cinematic-quote-20260908T062840Z-f0274f",
+        "template": "cinematic/quote",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-cinematic-quote-20260908T062840Z-f0274f.mp4"
+    },
+    "finance/stock-dark": {
+      "score": 8.5,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T064317Z-730f80",
+      "review_id": "20260908T071031Z",
+      "template_inputs": {
+        "templates\\finance\\stock-dark\\template.html": "9dc3c240714a11aa51a376315e22f5a177ea4aa1e016f803794984f67f6b5da2",
+        "templates\\finance\\stock-dark\\template.json": "07a4b0d492f519ce2e1e908c8f355e373a4050098767c93d5ff923c9df2c4704",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "56ffad2a2da23fcdb6d5933a941fba206c59beef2edaa4f19b65d5aeec7ca3e7",
+      "reference": "kQtG7dhvjRQ",
+      "reference_sha256": "453fb3034df27d9954398763ca24d8138846c54044bc8f8aee9a4c44d566898f",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "eeaeacb0f9279de7c7e0621fdd963e0fb224a3945d66344fd1d40aab5893b27c",
+        "video_sha256": "31e80c025f693f4adf1b51cf72d1f556e0228d73909fab81127cdb7298b74d68"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-finance-stock-dark-20260908T064317Z-730f80",
+        "template": "finance/stock-dark",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-finance-stock-dark-20260908T064317Z-730f80.mp4"
+    },
+    "story/spatial-flow": {
+      "score": 8.5,
+      "judge_model": "gemini-3-flash-preview",
+      "run_id": "20260908T062840Z-f0274f",
+      "review_id": "20260908T071031Z",
+      "template_inputs": {
+        "templates\\story\\spatial-flow\\template.html": "19a9b7afaaef7d6a385039639ecdf76c2f8c38cc510b17394eafb93dfde116b2",
+        "templates\\story\\spatial-flow\\template.json": "e2a431976581408798b66d856a8ca17db799b50efbc0021277ebaaeeca674e6b",
+        "templates\\_shared\\base.css": "610f3c40a1b415ad1d873a19ccdf0c6aee84f0b939fd37cf7cc4e44d82aff012",
+        "templates\\_shared\\runtime.js": "7de21da56cb94fab43c22664bfba8aae7c8946ebcf9e7fa84069ee7fa32d90bf"
+      },
+      "mp4_sha256": "b9ef52ecfc72a673c8072300119fad4f7d7c6e3cecf70b85b5072c33abad3ae1",
+      "reference": "jrm2kktPfdk",
+      "reference_sha256": "e4593703b7e6e9d69c1c2fcb388c0b8caeac764db0b28f7306a49a7bef772fd1",
+      "judge_inputs": {
+        "compact": true,
+        "reference_sha256": "52e2380135d55a8c68f50206ba02243c40c0fc528cd537920d2cb1ba14ce2c09",
+        "video_sha256": "5b9f72ea92735d7d5b36793b6a1491623cdcc7f99adc963891d611ad1d89b3f2"
+      },
+      "render_project": {
+        "title": "Ven sông Hàn sắp thay đổi ra sao",
+        "slug": "bench-story-spatial-flow-20260908T062840Z-f0274f",
+        "template": "story/spatial-flow",
+        "voice": {
+          "provider": "gemini",
+          "name": "Aoede"
+        },
+        "music": {
+          "file": "none"
+        },
+        "brand": {
+          "name": "Trạm Công Nghệ",
+          "handle": "@tramcongnghe",
+          "kicker": "ĐÀ NẴNG · QUY HOẠCH",
+          "source": "VnExpress"
+        },
+        "scenes": [
+          {
+            "id": "hook",
+            "kind": "hook",
+            "narration": "Đà Nẵng vừa công bố quy hoạch mới cho khu ven sông Hàn, với ba thay đổi lớn. Đây là khu vực được nhà đầu tư quan tâm nhất trong hai năm qua. Và lần này, thành phố ưu tiên không gian công cộng hơn nhà cao tầng.",
+            "title": "Ven sông Hàn sắp thay đổi ra sao?",
+            "subtitle": "Ba điểm mới trong quy hoạch vừa công bố, ưu tiên không gian công cộng.",
+            "emphasis": [
+              "ba thay đổi",
+              "công cộng"
+            ],
+            "image": {
+              "path": "../showcase-kinds/media/photo1.jpg",
+              "credit": "Ảnh minh hoạ: AI"
+            }
+          },
+          {
+            "id": "points",
+            "kind": "points",
+            "narration": "Thứ nhất là mở rộng công viên bờ đông lên hai mươi bốn héc ta. Thứ hai là thêm hai cầu đi bộ nối hai bờ sông. Và thứ ba là giới hạn chiều cao công trình ở mức hai mươi lăm tầng.",
+            "title": "Ba điểm mới",
+            "points": [
+              "Mở rộng công viên bờ đông lên 24 ha",
+              "Thêm hai cầu đi bộ nối hai bờ",
+              "Giới hạn chiều cao 25 tầng"
+            ],
+            "emphasis": [
+              "24 ha",
+              "cầu đi bộ",
+              "25 tầng"
+            ]
+          },
+          {
+            "id": "stat",
+            "kind": "stat",
+            "narration": "Diện tích công viên tăng gấp đôi so với hiện nay. Đây sẽ là công viên ven sông lớn nhất miền Trung khi hoàn thành vào năm hai nghìn không trăm hai mươi tám.",
+            "value": "24 ha",
+            "label": "Công viên ven sông lớn nhất miền Trung",
+            "desc": "Gấp đôi hiện nay, hoàn thành năm 2028.",
+            "emphasis": [
+              "gấp đôi",
+              "lớn nhất"
+            ]
+          },
+          {
+            "id": "gallery",
+            "kind": "gallery",
+            "narration": "Phối cảnh cho thấy dải công viên chạy dọc bờ đông, xen kẽ là các khu căn hộ thấp tầng nhìn ra sông. Toàn bộ mặt tiền sông được giữ cho người đi bộ.",
+            "title": "Phối cảnh dự án",
+            "images": [
+              {
+                "path": "../showcase-kinds/media/photo1.jpg",
+                "caption": "Dải công viên bờ đông"
+              },
+              {
+                "path": "../showcase-kinds/media/photo2.jpg",
+                "caption": "Căn hộ thấp tầng nhìn ra sông"
+              }
+            ],
+            "emphasis": [
+              "người đi bộ"
+            ]
+          },
+          {
+            "id": "timeline",
+            "kind": "timeline",
+            "narration": "Lộ trình chia làm ba giai đoạn. Năm nay giải phóng mặt bằng, năm hai nghìn không trăm hai mươi tám hoàn thành công viên, và đến năm ba mươi khánh thành hai cầu đi bộ.",
+            "title": "Lộ trình ba giai đoạn",
+            "items": [
+              {
+                "label": "2026",
+                "text": "Giải phóng mặt bằng"
+              },
+              {
+                "label": "2028",
+                "text": "Hoàn thành công viên"
+              },
+              {
+                "label": "2030",
+                "text": "Khánh thành cầu đi bộ"
+              }
+            ],
+            "emphasis": [
+              "ba giai đoạn"
+            ]
+          },
+          {
+            "id": "quote",
+            "kind": "quote",
+            "narration": "Kiến trúc sư trưởng dự án nói rằng một thành phố đáng sống bắt đầu từ những bờ sông mà ai cũng có thể đi dạo. Và đó là lý do chiều cao công trình bị giới hạn.",
+            "quote": "Thành phố đáng sống bắt đầu từ bờ sông ai cũng đi dạo được.",
+            "author": "Kiến trúc sư trưởng dự án",
+            "emphasis": [
+              "bờ sông"
+            ]
+          },
+          {
+            "id": "outro",
+            "kind": "outro",
+            "narration": "Bạn nghĩ gì về quy hoạch này? Theo dõi Trạm Công Nghệ để cập nhật những thay đổi mới nhất của thành phố.",
+            "title": "Trạm Công Nghệ",
+            "line": "Cập nhật quy hoạch mỗi tuần",
+            "cta": "Theo dõi ngay"
+          }
+        ]
+      },
+      "mp4": "bench-story-spatial-flow-20260908T062840Z-f0274f.mp4"
+    }
+  }
+}

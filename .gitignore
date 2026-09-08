@@ -17,3 +17,12 @@ output/*.preview.mp4
 
 # local secrets, if ever created
 .env
+output/bench-*.mp4
+output/bench-*.srt
+output/bench-*.preview.mp4
+projects/*/bench-*.json
+
+# Production QA intermediate renders; published package is output/final/production-v2/
+output/bench/
+output/release-*.mp4
+output/release-*.srt

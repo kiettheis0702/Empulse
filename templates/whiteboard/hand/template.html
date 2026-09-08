@@ -8,26 +8,30 @@
 :root {
   --paper: #f8f2e2; --ink: #1e2a4a; --red: #b91c1c; --muted: #5b6478; --hl: #fde047;
   --hand: 'Patrick Hand', 'Be Vietnam Pro', sans-serif;
-  --vg-sub-font: var(--hand); --vg-sub-weight: 400; --vg-sub-size: 4.2rem;
-  --vg-sub-color: #1e2a4a; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-accent: #b91c1c; --vg-sub-bottom: 12%; --vg-sub-dim: .45;
+  --sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  /* karaoke subtitle like the tramai.net whiteboard reference: printed bold sans, ink colour, current word red, ~83 % of the frame */
+  --vg-sub-font: var(--sans); --vg-sub-weight: 700; --vg-sub-size: 3.8rem;
+  --vg-sub-color: #1e2a4a; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-accent: #b91c1c; --vg-sub-bottom: 14%; --vg-sub-dim: .42;
 }
-body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); }
 /* cream paper: one soft light pool + a very faint grain (<= 4 % opacity) */
 .bg { position: absolute; inset: 0; background: radial-gradient(ellipse 90rem 70rem at 50% 42%, rgba(255,255,255,.35), transparent 70%), var(--paper); }
 .bg::after { content: ""; position: absolute; inset: 0; opacity: .05; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); background-size: 24rem 24rem; }
 
-/* fixed small title, same on every scene (tramai.net whiteboard anatomy) */
-.head { position: absolute; top: 16.5%; left: 7rem; right: 7rem; transform: translateY(-50%); text-align: center; font-family: 'Be Vietnam Pro', sans-serif; font-weight: 800; font-size: 3.3rem; line-height: 1.25; color: var(--ink); letter-spacing: -.005em; }
+/* fixed printed title, same on every scene (tramai.net whiteboard anatomy) */
+.head { position: absolute; top: 13%; left: 9rem; right: 9rem; transform: translateY(-50%); text-align: center; font-family: var(--sans); font-weight: 800; font-size: 3.6rem; line-height: 1.25; color: var(--ink); letter-spacing: -.005em; }
 
-/* content column: one wide illustration, then at most a few handwritten lines */
-.content { position: absolute; left: 6%; right: 6%; top: 22%; bottom: 19%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.2rem; }
+/* content column (90 % wide): one illustration in the middle band, then a few printed lines; fades in .3 s so cuts feel soft */
+.content { position: absolute; left: 5%; right: 5%; top: 18%; bottom: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6rem; animation: sceneIn .3s ease both; }
+@keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* writing */
-/* sketch/paper: each line fades in as one block (words barely staggered); whiteboard/hand writes word by word under the pen */
-.w { display: inline-block; animation: write .14s linear both; }
+/* writing: whiteboard/hand reveals word by word under the pen; sketch/paper fade each line in as one block */
+.w { display: inline-block; animation: write .1s linear both; }
 @keyframes lineIn { from { opacity: 0; transform: translateY(1rem); } to { opacity: 1; transform: none; } }
-@keyframes write { from { clip-path: inset(-.2em 100% -.25em -.05em); } to { clip-path: inset(-.2em -.1em -.25em -.05em); } }
-.w.em, em { font-style: normal; color: var(--red); }
+@keyframes write { from { clip-path: inset(-.25em 100% -.3em -.05em); } to { clip-path: inset(-.25em -.1em -.3em -.05em); } }
+/* keyword = the teacher's red pen: handwriting inside printed text */
+.w.em, em { font-family: var(--hand); font-style: normal; font-weight: 400; font-size: 1.15em; line-height: 1; color: var(--red); }
+.hw .w.em, .hw em { font-size: 1em; }
 .fade { animation: fadeIn .45s ease both; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -38,101 +42,106 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
 .sk.thin path { stroke-width: 3; }
 .vg-icon { overflow: visible; }
 
-/* illustration area: 88 % wide, 16:10 */
-.ill { position: relative; width: 100%; aspect-ratio: 16 / 10; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 7rem; }
-.ill .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(1.05) sepia(.15); mix-blend-mode: multiply; animation: wipe 1.2s cubic-bezier(.4,0,.2,1) both; }
+/* illustration area: 90 % wide, 16:10, photos turned into pencil sketches by the #pencil filter (graphite lines + soft tone) */
+.ill { position: relative; width: 100%; aspect-ratio: 16 / 10; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6rem; }
+.ill .pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: url(#pencil); mix-blend-mode: multiply; animation: wipe 1.2s cubic-bezier(.4,0,.2,1) both; }
 .ill .edge { position: absolute; inset: -.2rem; box-shadow: inset 0 0 3rem 1.4rem var(--paper); pointer-events: none; }
-.ill .rf { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: .7; }
-.ill .credit { position: absolute; right: 1.4rem; bottom: .8rem; font-size: 2.2rem; color: var(--muted); animation: fadeIn .4s both; }
+.ill .rf { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: .85; }
+.ill .credit { position: absolute; right: 1.6rem; bottom: 1rem; font-size: 2.2rem; color: var(--muted); animation: fadeIn .4s both; }
 .ill .ic { color: var(--ink); flex: 0 0 auto; }
 .ill .arrow { flex: 0 0 auto; color: var(--red); }
 .ill.gallery { gap: 3rem; }
 .ill .pane { position: relative; flex: 1 1 0; height: 100%; }
+.ill.short { aspect-ratio: auto; height: 26rem; }
 
-/* handwritten lines under the illustration */
-.lines { width: 100%; display: flex; flex-direction: column; gap: 1.2rem; }
-.ln { display: flex; gap: 1.8rem; align-items: flex-start; font-size: 3.9rem; line-height: 1.3; }
-.ln .n { flex: 0 0 auto; color: var(--red); min-width: 4.4rem; }
-.ln .ic { flex: 0 0 auto; width: 4.4rem; height: 4.4rem; margin-top: .4rem; color: var(--red); }
-.ln .box { flex: 0 0 auto; position: relative; width: 4.8rem; height: 4.8rem; margin-top: .2rem; }
+/* printed lines under the illustration: sans 4.4 rem, capped at 86 rem (~11 % side margins) so long items wrap instead of spanning the frame */
+.lines { width: 100%; max-width: 86rem; display: flex; flex-direction: column; gap: 1.6rem; }
+.ln { display: flex; gap: 2rem; align-items: flex-start; font-family: var(--sans); font-weight: 600; font-size: 4.4rem; line-height: 1.32; color: var(--ink); }
+.ln .n { flex: 0 0 auto; font-family: var(--hand); font-weight: 400; font-size: 1.15em; line-height: 1.15; color: var(--red); min-width: 4.6rem; }
+.ln .ic { flex: 0 0 auto; width: 4.6rem; height: 4.6rem; margin-top: .5rem; color: var(--red); }
+.ln .box { flex: 0 0 auto; position: relative; width: 5rem; height: 5rem; margin-top: .3rem; }
 .ln .box svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .ln .box .tick { color: var(--red); }
-.ln.muted { color: var(--muted); }
+.ln.muted { color: var(--muted); font-weight: 500; font-size: 4rem; }
 .ln.center { justify-content: center; text-align: center; }
 .ln.red { color: var(--red); }
-.ln .sep { color: var(--muted); }
+.ln.hw { font-family: var(--hand); font-weight: 400; font-size: 5.6rem; line-height: 1.15; }
+.ln.hw.red { color: var(--red); }
 
-/* stat */
+/* stat: one big handwritten number, no decoration */
 .stat { position: relative; display: flex; align-items: center; justify-content: center; }
-.stat .val { position: relative; font-size: 15rem; line-height: 1; color: var(--red); padding: 4rem 9rem; }
-.stat .ring { position: absolute; inset: 0; width: 100% !important; height: 100% !important; color: var(--ink); }
+.stat .val { position: relative; font-family: var(--hand); font-size: 17rem; line-height: 1; color: var(--red); }
 
-/* quote */
-.qt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem; padding: 0 5rem; text-align: center; font-size: 4.2rem; line-height: 1.3; }
+/* quote: short hero text in handwriting */
+.qt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 0 4rem; text-align: center; font-family: var(--hand); font-size: 5.4rem; line-height: 1.2; }
 .qt .mark { color: var(--red); }
 
 /* compare */
 .cmp { display: flex; gap: 4rem; width: 100%; height: 100%; }
-.col { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; padding: 3rem 2.4rem 2rem; text-align: center; }
-.col .rr { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: .8; }
-.col .name { font-size: 3.9rem; line-height: 1.1; color: var(--red); }
+.col { flex: 1 1 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.4rem; padding: 3rem 2.6rem 2rem; text-align: center; }
+.col .rr { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: .85; }
+.col .name { font-family: var(--hand); font-size: 4.8rem; line-height: 1.1; color: var(--red); }
 .col .ic { color: var(--ink); }
-.col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; width: 100%; }
-.col li { display: flex; gap: 1rem; align-items: flex-start; font-size: 3.3rem; line-height: 1.25; text-align: left; }
-.col li .b { flex: 0 0 auto; width: 3rem; height: 3rem; margin-top: .4rem; color: var(--red); }
-.vs { position: absolute; left: 50%; top: 50%; width: 8rem; height: 8rem; margin: -4rem 0 0 -4rem; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; color: var(--red); background: var(--paper); border-radius: 50%; z-index: 2; }
+.col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; width: 100%; }
+.col li { display: flex; gap: 1rem; align-items: flex-start; font-weight: 600; font-size: 3.5rem; line-height: 1.25; text-align: left; }
+.col li .b { flex: 0 0 auto; width: 3rem; height: 3rem; margin-top: .5rem; color: var(--red); }
+.vs { position: absolute; left: 50%; top: 50%; width: 8rem; height: 8rem; margin: -4rem 0 0 -4rem; display: flex; align-items: center; justify-content: center; font-family: var(--hand); font-size: 3.6rem; color: var(--red); background: var(--paper); border-radius: 50%; z-index: 2; }
 .vs svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 
 /* cards */
 .cards { display: grid; gap: 2.4rem; width: 100%; height: 100%; }
-.card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; text-align: center; padding: 1.6rem; }
-.card .rr { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: .8; }
+.card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; text-align: center; padding: 1.6rem; }
+.card .rr { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: .85; }
 .card .ic { color: var(--ink); }
-.card .v { font-size: 5.6rem; line-height: 1; color: var(--red); }
-.card .t { font-size: 3.4rem; line-height: 1.15; }
+.card .v { font-family: var(--hand); font-size: 6.2rem; line-height: 1; color: var(--red); }
+.card .t { font-weight: 700; font-size: 3.6rem; line-height: 1.15; }
+.card .d { font-weight: 500; font-size: 3.2rem; line-height: 1.2; color: var(--muted); }
 
 /* timeline (inside the illustration area) */
 .tl { position: relative; width: 100%; height: 100%; display: flex; justify-content: space-around; align-items: center; }
 .tl .line { position: absolute; left: 3%; right: 3%; top: 50%; height: 2rem; margin-top: -1rem; width: 94% !important; }
 .tl .stop { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; width: 30%; text-align: center; }
-.tl .lab { height: 10rem; display: flex; align-items: flex-end; font-size: 4.6rem; line-height: 1; color: var(--red); }
+.tl .lab { height: 10rem; display: flex; align-items: flex-end; font-family: var(--hand); font-size: 5.6rem; line-height: 1; color: var(--red); }
 .tl .dot { position: relative; width: 5rem; height: 5rem; }
 .tl .dot svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; color: var(--red); }
 .tl .dot::after { content: ""; position: absolute; inset: 1.5rem; border-radius: 50%; background: var(--red); animation: fadeIn .3s ease both; animation-delay: inherit; }
-.tl .tx { height: 10rem; font-size: 3.4rem; line-height: 1.25; }
+.tl .tx { height: 10rem; font-weight: 600; font-size: 3.6rem; line-height: 1.25; }
 
 /* outro */
 .outro { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; }
-.outro .brand { font-size: 7rem; line-height: 1.05; }
+.outro .brand { font-family: var(--hand); font-size: 8rem; line-height: 1.05; }
 .outro .heart { color: var(--red); }
-.cta { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 1.6rem; width: 52rem; height: 8.4rem; color: var(--red); font-size: 3.5rem; }
+.cta { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 1.6rem; width: 52rem; height: 8.4rem; color: var(--red); font-weight: 700; font-size: 3.6rem; }
 .cta .rr { position: absolute; inset: 0; width: 100% !important; height: 100% !important; color: var(--red); }
 
-/* the hand + pencil that follows every stroke, word and photo wipe */
-#hand { position: absolute; left: 0; top: 0; width: 18rem; height: 18rem; z-index: 50; pointer-events: none; will-change: transform; filter: drop-shadow(1rem 1.4rem 1rem rgba(30,42,74,.18)); }
-#hand svg { width: 100%; height: 100%; overflow: visible; display: block; }
+/* The wrapper follows the graphite point; the transparent hand extends down/right.
+   Graphite tip is (115, 98) on the 1254px square drawing-hand.png canvas. */
+#hand { --tip-x: 9.17065%; --tip-y: 7.81499%; position: absolute; left: 0; top: 0; width: 14.5rem; height: 14.5rem; z-index: 50; opacity: 0; pointer-events: none; will-change: transform; filter: drop-shadow(.2rem .4rem .45rem rgba(30,42,74,.14)); }
+#hand img { position: absolute; left: calc(-1 * var(--tip-x)); top: calc(-1 * var(--tip-y)); width: 100%; height: 100%; display: block; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- photo -> pencil sketch: grayscale, colour-dodge against its blurred negative (graphite lines), multiplied by a lifted tone layer -->
+  <filter id="pencil" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0" result="g0"/>
+    <feGaussianBlur in="g0" stdDeviation=".9" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="-1 0 0 0 1  0 -1 0 0 1  0 0 -1 0 1  0 0 0 1 0" result="inv"/>
+    <feGaussianBlur in="inv" stdDeviation="4" result="blur"/>
+    <feBlend in="blur" in2="g" mode="color-dodge" result="dodge"/>
+    <feComponentTransfer in="dodge" result="lines">
+      <feFuncR type="gamma" amplitude="1" exponent="4" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="4" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="4" offset="0"/>
+    </feComponentTransfer>
+    <feComponentTransfer in="g" result="tone">
+      <feFuncR type="linear" slope=".32" intercept=".68"/><feFuncG type="linear" slope=".32" intercept=".68"/><feFuncB type="linear" slope=".32" intercept=".68"/>
+    </feComponentTransfer>
+    <feBlend in="lines" in2="tone" mode="multiply"/>
+  </filter>
+</defs></svg>
 <div class="bg"></div>
 <div class="head" id="head"></div>
 <div class="content" id="content"></div>
-<div id="hand"><svg viewBox="0 0 200 200"><g transform="rotate(45)">
-  <path d="M0 0 L24 -7 L24 7 Z" fill="#1e2a4a"/>
-  <path d="M23 -9 L38 -14 L38 14 L23 9 Z" fill="#f1dcb8" stroke="#c9a46a" stroke-width="1.5"/>
-  <rect x="37" y="-15" width="122" height="30" rx="4" fill="#e8b04b"/>
-  <rect x="37" y="-15" width="122" height="10" rx="3" fill="#f3c86a"/>
-  <rect x="152" y="-17" width="16" height="34" rx="5" fill="#9ca3af"/>
-  <rect x="166" y="-14" width="14" height="28" rx="5" fill="#f28b82"/>
-  <ellipse cx="112" cy="36" rx="42" ry="34" fill="#f5c9a3" stroke="#c9885b" stroke-width="3"/>
-  <path d="M74 -24 q7 -8 15 0 v42 q-8 6 -15 0 z" fill="#f5c9a3" stroke="#c9885b" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M91 -25 q7 -8 15 0 v45 q-8 6 -15 0 z" fill="#f5c9a3" stroke="#c9885b" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M108 -24 q7 -8 15 0 v44 q-8 6 -15 0 z" fill="#f5c9a3" stroke="#c9885b" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M125 -21 q7 -8 15 0 v38 q-8 6 -15 0 z" fill="#f5c9a3" stroke="#c9885b" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M60 4 q-14 8 -8 22 q8 12 26 6" fill="#f5c9a3" stroke="#c9885b" stroke-width="3" stroke-linecap="round"/>
-  <rect x="140" y="2" width="80" height="76" rx="12" fill="#1e2a4a"/>
-  <rect x="136" y="0" width="16" height="80" rx="6" fill="#f8f2e2"/>
-</g></svg></div>
+<div id="hand" aria-hidden="true"><img src="{{SHARED}}/images/drawing-hand.png" alt=""></div>
 <script>
 (function () {
   const S = VG.scene, P = VG.project, D = S.data || {}, $ = VG.el;
@@ -140,8 +149,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
   const R = VG.rand(S.id + '|' + S.kind);
   const jit = (a) => (R() * 2 - 1) * a;
   const DEF_ICONS = ['lightbulb', 'target', 'users', 'rocket', 'circle-check', 'star', 'zap', 'heart'];
-  const KIND_ICON = { hook: 'lightbulb', points: 'list-checks', checklist: 'clipboard-check', image: 'image', default: 'pencil' };
-  const AW = 108 * .88, AH = AW / 1.6;   // illustration area in rem
+  const KIND_ICON = { hook: 'lightbulb', image: 'image', default: 'pencil' };
+  const AW = 108 * .9, AH = AW / 1.6;   // illustration area in rem
 
   /* ---------- sketch helpers ---------- */
   function smooth(pts) {
@@ -176,14 +185,14 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
     return [roughLine(pad - o, pad, w - pad + o, pad, amt), roughLine(w - pad, pad - o, w - pad, h - pad + o, amt),
             roughLine(w - pad + o, h - pad, pad - o, h - pad, amt), roughLine(pad, h - pad + o, pad, pad - o, amt)];
   }
-  function roughRect(w, h, t0, dur, cls) { const s = sk(w, h, rectPaths(w, h, 5, 2.5), 'rr ' + (cls || '')); draw(s, t0, dur || .8); return s; }
-  function circleSvg(size, t0, dur, cls) { const s = sk(size, size, [roughEllipse(size / 2, size / 2, size / 2 - 5, size / 2 - 5, 4)], 'ring ' + (cls || '')); draw(s, t0, dur || .5); return s; }
+  function roughRect(w, h, t0, dur, cls) { const s = sk(w, h, rectPaths(w, h, 5, 2.5), 'rr ' + (cls || '')); draw(s, t0, dur || .6); return s; }
+  function circleSvg(size, t0, dur, cls) { const s = sk(size, size, [roughEllipse(size / 2, size / 2, size / 2 - 5, size / 2 - 5, 4)], 'ring ' + (cls || '')); draw(s, t0, dur || .4); return s; }
   function arrowRight(w, h, t0) {
     const d = smooth([[4, h / 2 + jit(3)], [w * .5, h / 2 - 8 + jit(4)], [w - 6, h / 2 + jit(3)]]);
     const s = sk(w, h, [d, roughLine(w - 24, h / 2 - 14, w - 4, h / 2, 1.5), roughLine(w - 24, h / 2 + 14, w - 4, h / 2, 1.5)], 'arrow');
-    draw(s, t0, .45); return s;
+    draw(s, t0, .35); return s;
   }
-  function tickSvg(size, t0) { const s = sk(size, size, [smooth([[size * .2, size * .55], [size * .42, size * .78], [size * .85, size * .2]])], 'tick'); draw(s, t0, .3); return s; }
+  function tickSvg(size, t0) { const s = sk(size, size, [smooth([[size * .2, size * .55], [size * .42, size * .78], [size * .85, size * .2]])], 'tick'); draw(s, t0, .25); return s; }
 
   /* every stroke / word / wipe, so a hand (whiteboard/hand) can follow the pen: {t0, t1, el, L, kind} */
   const MOVES = [];
@@ -196,17 +205,16 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
     els.forEach((e, i) => { const L = lens[i]; const d = opts.stagger ? dur * (L / (total || 1)) : dur; MOVES.push({ t0: t, t1: t + Math.max(.05, d), el: e, L, kind: 'stroke' }); if (opts.stagger) t += d; });
     return VG.draw(root, t0, dur, opts);
   }
-  /* write text word by word from t0 (calm: .06 s per word); returns end time */
-  const WORD_STEP = .06, WORD_DUR = .14;   // whiteboard/hand: .06 / .14 (pen writes word by word)
-  function write(el, text, t0, step) {
-    step = WORD_STEP;
-    VG.wordSpans(el, text, { start: t0, step });
-    const durN = WORD_DUR, dur = durN.toFixed(3) + 's';
-    el.querySelectorAll('.w').forEach((w, i) => { w.style.animationDuration = dur; MOVES.push({ t0: t0 + i * step, t1: t0 + i * step + durN, el: w, kind: 'word' }); });
+  /* write text from t0, one word every WORD_STEP s; a 10-word line is done in ~.5 s, well inside its sentence. Returns end time */
+  const WORD_STEP = .035, WORD_DUR = .1;   // whiteboard/hand: pen reveals word by word; sketch/paper: .012 / .4 (line fades in as a block)
+  function write(el, text, t0) {
+    VG.wordSpans(el, text, { start: t0, step: WORD_STEP });
+    const dur = WORD_DUR.toFixed(3) + 's';
+    el.querySelectorAll('.w').forEach((w, i) => { w.style.animationDuration = dur; MOVES.push({ t0: t0 + i * WORD_STEP, t1: t0 + i * WORD_STEP + WORD_DUR, el: w, kind: 'word' }); });
     const n = String(text || '').split(/\s+/).filter(Boolean).length;
-    return t0 + n * step + .15;
+    return t0 + n * WORD_STEP + WORD_DUR;
   }
-  function iconEl(name, size, color) { const ic = VG.icon(name || 'circle', { size, stroke: 1.4 }); ic.classList.add('ic'); if (color) ic.style.color = color; return ic; }
+  function iconEl(name, size, color) { const ic = VG.icon(name || 'circle', { size, stroke: 1.6 }); ic.classList.add('ic'); if (color) ic.style.color = color; return ic; }
   const pick = (icon, i) => icon || DEF_ICONS[i % DEF_ICONS.length];
   /* block i of n follows sentence i of the narration (fallback: even spread); the illustration itself comes at .25 s */
   const at = (i, n, floor) => Math.max(floor == null ? .8 + i * .15 : floor, VG.blockTime(i, n));
@@ -221,30 +229,30 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
     const el = VG.mediaEl(m, 'pic'); VG.reveal(el, t0); a.appendChild(el);
     a.appendChild($('div', 'edge'));
     MOVES.push({ t0, t1: t0 + 1.2, el: a, kind: 'wipe' });          // wipe first, then the pencil frames the sketch
-    const rf = sk(AW * 10, AH * 10, rectPaths(AW * 10, AH * 10, 3, 3), 'rf'); draw(rf, t0 + 1.2, .7); a.appendChild(rf);
+    const rf = sk(AW * 10, AH * 10, rectPaths(AW * 10, AH * 10, 3, 3), 'rf'); draw(rf, t0 + 1.2, .5); a.appendChild(rf);
     if (m.credit) a.appendChild(VG.reveal($('div', 'credit', VG.esc(m.credit)), t0 + 1.2));
     return a;
   }
   function iconArea(names, t0) {
     const a = area('icons');
     names = names.slice(0, 3);
-    names.forEach((n, i) => { const ic = iconEl(n, names.length === 1 ? '32rem' : '20rem'); draw(ic, t0 + i * .55, names.length === 1 ? 1.8 : 1.2); a.appendChild(ic); });
+    names.forEach((n, i) => { const ic = iconEl(n, names.length === 1 ? '26rem' : '16rem'); draw(ic, t0 + i * .45, names.length === 1 ? 1.2 : .9); a.appendChild(ic); });
     return a;
   }
   const illus = (names, t0) => VG.media ? photoArea(VG.media, t0) : iconArea(names, t0);
 
-  /* ---------- handwritten lines ---------- */
+  /* ---------- printed lines ---------- */
   function lines() { const l = $('div', 'lines'); c.appendChild(l); return l; }
   /* opts: {n, icon, cls, box} */
   function ln(parent, text, t0, opts) {
     opts = opts || {};
     const row = $('div', 'ln ' + (opts.cls || ''));
     let t = t0;
-    if (opts.n != null) { const n = $('span', 'n'); write(n, String(opts.n), t0, .06); row.appendChild(n); t = t0 + .12; }
-    if (opts.icon) { const ic = iconEl(opts.icon, '4.2rem', 'var(--red)'); t = draw(ic, t0, .35); row.appendChild(ic); }
-    if (opts.box) { const b = $('div', 'box'); b.appendChild(sk(46, 46, rectPaths(46, 46, 4, 2), 'rr')); draw(b.firstChild, t0, .3); row.appendChild(b); t = t0 + .3; opts.boxEl = b; }
-    const s = $('span'); const end = write(s, text, t, .06); row.appendChild(s);
-    if (opts.box) opts.boxEl.appendChild(tickSvg(46, end - .1));
+    if (opts.n != null) { const n = $('span', 'n'); write(n, String(opts.n), t0); row.appendChild(n); t = t0 + .1; }
+    if (opts.icon) { const ic = iconEl(opts.icon, '4.4rem', 'var(--red)'); t = draw(ic, t0, .3); row.appendChild(ic); }
+    if (opts.box) { const b = $('div', 'box'); b.appendChild(sk(46, 46, rectPaths(46, 46, 4, 2), 'rr')); draw(b.firstChild, t0, .25); row.appendChild(b); t = t0 + .25; opts.boxEl = b; }
+    const s = $('span'); const end = write(s, text, t); row.appendChild(s);
+    if (opts.box) opts.boxEl.appendChild(tickSvg(46, end));
     parent.appendChild(row);
     return end;
   }
@@ -252,10 +260,10 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
   switch (S.kind) {
     case 'hook': {
       illus([KIND_ICON.hook], .25);
-      const L = lines(); let i = 0;
+      const L = lines();
       const own = D.title && VG.norm(D.title) !== VG.norm(P.title || '');
-      if (own) ln(L, D.title, .9, { cls: 'center' });
-      if (D.subtitle) ln(L, D.subtitle, at(1, 2, 1.6), { cls: 'center muted' });
+      if (own) ln(L, D.title, .9, { cls: 'center hw' });
+      if (D.subtitle) ln(L, D.subtitle, at(1, 2, own ? 1.6 : 1.2), { cls: 'center muted' });
       break;
     }
     case 'image': {
@@ -272,7 +280,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
         const box = $('div', 'pane'); const el = VG.mediaEl(m, 'pic'); VG.reveal(el, t0); box.appendChild(el); box.appendChild($('div', 'edge'));
         MOVES.push({ t0, t1: t0 + 1.2, el: box, kind: 'wipe' });
         const w = (AW - 3) / gal.length, h = AH;
-        const rf = sk(w * 10, h * 10, rectPaths(w * 10, h * 10, 3, 3), 'rf'); draw(rf, t0 + 1.2, .7); box.appendChild(rf);
+        const rf = sk(w * 10, h * 10, rectPaths(w * 10, h * 10, 3, 3), 'rf'); draw(rf, t0 + 1.2, .5); box.appendChild(rf);
         a.appendChild(box);
       });
       const caps = gal.map((m) => m.caption).filter(Boolean);
@@ -280,39 +288,40 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
       break;
     }
     case 'points': {
+      /* a picture if the script gives one; otherwise the numbered list is the whole page (no random icons) */
       const items = (D.points || []).slice(0, 4);
-      illus(items.map((_, i) => pick(null, i)), .25);
+      if (VG.media) photoArea(VG.media, .25);
       const L = lines();
       items.forEach((p, i) => ln(L, p, at(i, items.length), { n: i + 1 + '.' }));
       break;
     }
     case 'stat': {
-      const a = area('stat');
-      const v = $('div', 'val'); const vt = $('span', 'w', VG.esc(D.value || '')); vt.style.animationDelay = '.35s'; v.appendChild(vt);
-      const ring = sk(900, 300, [roughEllipse(450, 150, 435, 138, 4)], 'ring'); draw(ring, .5, 1.2); v.appendChild(ring);
+      const a = area('stat short');
+      const v = $('div', 'val'); const vt = $('span', 'w', VG.esc(D.value || '')); vt.style.animationDelay = '.35s'; vt.style.animationDuration = '.5s'; v.appendChild(vt);
+      MOVES.push({ t0: .35, t1: .85, el: vt, kind: 'word' });
       a.appendChild(v);
-      VG.countUp(vt, D.value || '', .35, 1.2);
-      const L = lines(); const n = (D.label ? 1 : 0) + (D.desc ? 1 : 0); let i = 0;
-      if (D.label) ln(L, D.label, at(++i, n + 1, 1.1), { cls: 'center' });
-      if (D.desc) ln(L, D.desc, at(++i, n + 1, 1.6), { cls: 'center muted' });
+      VG.countUp(vt, D.value || '', .35, 1.1);
+      const L = lines();
+      if (D.label) ln(L, D.label, 1.0, { cls: 'center' });
+      if (D.desc) ln(L, D.desc, at(1, 2, 1.8), { cls: 'center muted' });
       break;
     }
     case 'quote': {
-      const a = area(); const q = $('div', 'qt');
-      const mk = iconEl('quote', '9rem', 'var(--red)'); mk.classList.add('mark'); const t = draw(mk, .25, .6); q.appendChild(mk);
-      const tx = $('div'); write(tx, D.quote || S.narration, t, .07); q.appendChild(tx);
+      const a = area('short'); const q = $('div', 'qt');
+      const mk = iconEl('quote', '7rem', 'var(--red)'); mk.classList.add('mark'); const t = draw(mk, .25, .4); q.appendChild(mk);
+      const tx = $('div'); write(tx, D.quote || S.narration, t); q.appendChild(tx);
       a.appendChild(q);
-      if (D.author) ln(lines(), '— ' + D.author, at(1, 2, 1.8), { cls: 'center red' });
+      if (D.author) ln(lines(), '— ' + D.author, at(1, 2, 1.8), { cls: 'center muted' });
       break;
     }
     case 'steps': {
       const items = (D.steps || []).slice(0, 4);
       if (VG.media) photoArea(VG.media, .25);
-      else {
+      else if (items.some((st) => st.icon)) {
         const a = area('icons');
         items.slice(0, 3).forEach((st, i) => {
-          if (i) a.appendChild(arrowRight(90, 60, .25 + i * .6 - .3));
-          const ic = iconEl(pick(st.icon, i), items.length > 2 ? '18rem' : '22rem'); draw(ic, .25 + i * .6, 1.1); a.appendChild(ic);
+          if (i) a.appendChild(arrowRight(90, 60, .25 + i * .5 - .25));
+          const ic = iconEl(pick(st.icon, i), items.length > 2 ? '15rem' : '18rem'); draw(ic, .25 + i * .5, .8); a.appendChild(ic);
         });
       }
       const L = lines();
@@ -326,18 +335,18 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
       const cw = (AW - 4) / 2;
       const col = (side, data, t0) => {
         const el = $('div', 'col ' + side);
-        el.appendChild(roughRect(cw * 10, AH * 10, t0, .9));
-        const name = $('div', 'name'); const e1 = write(name, data.name || (side === 'l' ? 'A' : 'B'), t0 + .3, .07); el.appendChild(name);
-        const ic = iconEl(data.icon || (side === 'l' ? 'circle-minus' : 'circle-check'), '11rem'); const e2 = draw(ic, e1, .7); el.appendChild(ic);
+        el.appendChild(roughRect(cw * 10, AH * 10, t0, .7));
+        const name = $('div', 'name'); const e1 = write(name, data.name || (side === 'l' ? 'A' : 'B'), t0 + .3); el.appendChild(name);
+        const ic = iconEl(data.icon || (side === 'l' ? 'circle-minus' : 'circle-check'), '10rem'); const e2 = draw(ic, e1, .5); el.appendChild(ic);
         const ul = $('ul');
         (data.points || []).slice(0, 3).forEach((p, i) => {
-          const li = $('li'); const b = iconEl(side === 'l' ? 'minus' : 'check', '3rem', 'var(--red)'); b.classList.add('b'); const eb = draw(b, e2 + i * .35, .15); li.appendChild(b);
-          const s = $('span'); write(s, p, eb, .05); li.appendChild(s); ul.appendChild(li);
+          const li = $('li'); const b = iconEl(side === 'l' ? 'minus' : 'check', '3rem', 'var(--red)'); b.classList.add('b'); const eb = draw(b, e2 + i * .3, .12); li.appendChild(b);
+          const s = $('span'); write(s, p, eb); li.appendChild(s); ul.appendChild(li);
         });
         el.appendChild(ul); return el;
       };
       wrap.appendChild(col('l', Lf, tL)); wrap.appendChild(col('r', Rt, tR));
-      const vs = $('div', 'vs'); vs.appendChild(circleSvg(80, tR - .2, .4, 'thin')); const vt = $('span', 'w', 'VS'); vt.style.animationDelay = (tR + .1).toFixed(3) + 's'; vs.appendChild(vt); wrap.appendChild(vs);
+      const vs = $('div', 'vs'); vs.appendChild(circleSvg(80, tR - .2, .3, 'thin')); const vt = $('span', 'w', 'VS'); vt.style.animationDelay = (tR + .1).toFixed(3) + 's'; vs.appendChild(vt); wrap.appendChild(vs);
       a.appendChild(wrap);
       if (D.verdict) ln(lines(), D.verdict, at(2, 3, tR + 1.2), { icon: 'star', cls: 'center' });
       break;
@@ -349,12 +358,12 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
       grid.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
       const cw = (AW - 2.4 * (cols - 1)) / cols, ch = (AH - 2.4 * (rows - 1)) / rows;
       items.forEach((cd, i) => {
-        const t0 = i === 0 ? .25 : at(i, items.length, .25 + i * .45);
-        const card = $('div', 'card'); card.appendChild(roughRect(cw * 10, ch * 10, t0, .7));
-        const ic = iconEl(pick(cd.icon, i), rows > 1 ? '7rem' : '10rem'); let e = draw(ic, t0 + .2, .6); card.appendChild(ic);
-        if (cd.value != null) { const v = $('div', 'v'); const s = $('span', 'w', VG.esc(cd.value)); s.style.animationDelay = e.toFixed(3) + 's'; v.appendChild(s); card.appendChild(v); e += .25; }
-        if (cd.title) { const h = $('div', 't'); e = write(h, cd.title, e, .06); card.appendChild(h); }
-        if (cd.text && rows === 1) { const d = $('div', 't'); d.style.color = 'var(--muted)'; write(d, cd.text, e - .1, .05); card.appendChild(d); }
+        const t0 = i === 0 ? .25 : at(i, items.length, .25 + i * .4);
+        const card = $('div', 'card'); card.appendChild(roughRect(cw * 10, ch * 10, t0, .5));
+        const ic = iconEl(pick(cd.icon, i), rows > 1 ? '7rem' : '10rem'); let e = draw(ic, t0 + .15, .45); card.appendChild(ic);
+        if (cd.value != null) { const v = $('div', 'v'); const s = $('span', 'w', VG.esc(cd.value)); s.style.animationDelay = e.toFixed(3) + 's'; v.appendChild(s); card.appendChild(v); e += .2; }
+        if (cd.title) { const h = $('div', 't'); e = write(h, cd.title, e); card.appendChild(h); }
+        if (cd.text && rows === 1) { const d = $('div', 'd'); write(d, cd.text, e - .05); card.appendChild(d); }
         grid.appendChild(card);
       });
       a.appendChild(grid);
@@ -362,7 +371,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
     }
     case 'checklist': {
       const items = (D.items || []).slice(0, 4);
-      illus([KIND_ICON.checklist], .25);
+      if (VG.media) photoArea(VG.media, .25);
       const L = lines();
       items.forEach((it, i) => ln(L, it, at(i, items.length), { box: true }));
       if (D.note) ln(L, D.note, Math.max(at(items.length - 1, items.length) + .8, VG.spread(1, .85)[0]), { icon: 'info', cls: 'muted' });
@@ -371,13 +380,13 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
     case 'timeline': {
       const items = (D.items || []).slice(0, 4);
       const a = area(); const wrap = $('div', 'tl');
-      const line = sk(AW * 10 * .94, 20, [roughLine(4, 10, AW * 10 * .94 - 4, 10, 4)], 'line'); draw(line, .35, 1.4); wrap.appendChild(line);
+      const line = sk(AW * 10 * .94, 20, [roughLine(4, 10, AW * 10 * .94 - 4, 10, 4)], 'line'); draw(line, .35, 1); wrap.appendChild(line);
       items.forEach((it, i) => {
-        const t0 = at(i, items.length, .5 + i * .45);
+        const t0 = at(i, items.length, .5 + i * .4);
         const st = $('div', 'stop');
-        const lab = $('div', 'lab'); write(lab, it.label || '', t0, .07); st.appendChild(lab);
-        const dot = $('div', 'dot'); dot.appendChild(circleSvg(50, t0, .3)); dot.style.animationDelay = (t0 + .25).toFixed(3) + 's'; st.appendChild(dot);
-        const tx = $('div', 'tx'); write(tx, it.text || '', t0 + .3, .06); st.appendChild(tx);
+        const lab = $('div', 'lab'); write(lab, it.label || '', t0); st.appendChild(lab);
+        const dot = $('div', 'dot'); dot.appendChild(circleSvg(50, t0, .25)); dot.style.animationDelay = (t0 + .2).toFixed(3) + 's'; st.appendChild(dot);
+        const tx = $('div', 'tx'); write(tx, it.text || '', t0 + .25); st.appendChild(tx);
         wrap.appendChild(st);
       });
       a.appendChild(wrap);
@@ -385,17 +394,17 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
       break;
     }
     case 'outro': {
-      const a = area(); const o = $('div', 'outro');
-      const heart = iconEl('heart', '14rem'); heart.classList.add('heart'); const t1 = draw(heart, .25, .9); o.appendChild(heart);
-      const b = $('div', 'brand'); write(b, D.title || brand.name || P.title, t1 - .2, .08); o.appendChild(b);
+      const a = area('short'); const o = $('div', 'outro');
+      const heart = iconEl('heart', '12rem'); heart.classList.add('heart'); const t1 = draw(heart, .25, .7); o.appendChild(heart);
+      const b = $('div', 'brand'); write(b, D.title || brand.name || P.title, t1 - .2); o.appendChild(b);
       a.appendChild(o);
       const L = lines(); const n = (D.line ? 1 : 0) + (D.cta ? 1 : 0); let i = 0;
       if (D.line) ln(L, D.line, at(++i, n + 1, 1.4), { cls: 'center muted' });
       if (D.cta) {
         const t = at(++i, n + 1, 2.0);
-        const row = $('div', 'ln center'); const cta = $('div', 'cta'); cta.appendChild(roughRect(520, 84, t, .6));
-        const s = $('span'); const e = write(s, D.cta, t + .3, .07); cta.appendChild(s);
-        const ar = iconEl('arrow-right', '4rem'); draw(ar, e - .1, .3); cta.appendChild(ar);
+        const row = $('div', 'ln center'); const cta = $('div', 'cta'); cta.appendChild(roughRect(520, 84, t, .45));
+        const s = $('span'); const e = write(s, D.cta, t + .25); cta.appendChild(s);
+        const ar = iconEl('arrow-right', '4rem'); draw(ar, e - .05, .25); cta.appendChild(ar);
         row.appendChild(cta); L.appendChild(row);
       }
       break;
@@ -405,8 +414,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
       const L = lines(); const heading = D.title || D.name || '';
       const own = heading && VG.norm(heading) !== VG.norm(P.title || '');
       const text = D.desc || D.text || D.line || D.caption || '';
-      const n = (own ? 1 : 0) + (text ? 1 : 0); let i = 0;
-      if (own) ln(L, heading, .9, { cls: 'center' });
+      if (own) ln(L, heading, .9, { cls: 'center hw' });
       if (text) ln(L, text, at(1, 2, 1.6), { cls: 'center muted' });
     }
   }
@@ -428,10 +436,10 @@ body { background: var(--paper); color: var(--ink); font-family: var(--hand); }
       return [k.a * pt.x + k.c * pt.y + k.e, k.b * pt.x + k.d * pt.y + k.f];
     }
     const r = rectOf(m.el);
-    if (m.kind === 'wipe') return [r[0] + r[2] * p, r[1] + r[3] * (.5 + .42 * Math.sin(p * Math.PI * 5))];   // pencil shades the photo in behind the wipe edge
+    if (m.kind === 'wipe') return [r[0] + r[2] * p, r[1] + r[3] * (.5 + .36 * Math.sin(p * Math.PI * 5))];   // pencil shades the photo in behind the wipe edge
     return [r[0] + r[2] * p, r[1] + r[3] * .86];
   }
-  const OFF = [420, 60], IN = .38, GAP = 1.1;   // the hand enters and leaves to the right, never across the subtitles
+  const OFF = [420, 60], IN = .38, GAP = .9;   // the hand enters and leaves to the right, never across the subtitles
   VG.addSeek((t) => {
     let cur = null, next = null, prev = null;
     for (const m of MOVES) {

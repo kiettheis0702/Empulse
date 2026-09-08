@@ -7,7 +7,7 @@
 <style>
 :root {
   --bg1: #2a1620; --bg2: #120a0e; --ink: #f6ebe0; --muted: rgba(246,235,224,.62); --gold: #d9b56f; --gold2: #f3dfae; --line: rgba(217,181,111,.28);
-  --vg-sub-color: #f6ebe0; --vg-sub-bg: transparent; --vg-sub-accent: #f3dfae; --vg-sub-bottom: 7.5%; --vg-sub-weight: 600; --vg-sub-size: 3.9rem; --vg-sub-dim: .5;
+  --vg-sub-color: #f6ebe0; --vg-sub-bg: transparent; --vg-sub-accent: #f3dfae; --vg-sub-bottom: 12%; --vg-sub-weight: 600; --vg-sub-size: 3.9rem; --vg-sub-dim: .5;
   --vg-chart-grid: rgba(217,181,111,.18); --vg-chart-axis: rgba(246,235,224,.6);
 }
 body { background: var(--bg2); color: var(--ink); }
@@ -33,14 +33,14 @@ body { background: var(--bg2); color: var(--ink); }
 .headline { font-family: 'Playfair Display', serif; font-weight: 500; font-size: 7.4rem; line-height: 1.08; letter-spacing: -.01em; color: var(--ink); margin: 0; }
 .headline.sm { font-size: 6.2rem; }
 .headline.xl { font-size: 8.2rem; }
-.headline .w { display: inline-block; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.headline .w { display: inline-block; animation: fadeUp .65s cubic-bezier(.22,1,.36,1) both; }
 .headline .w.em { font-style: italic; color: var(--gold2); }
 .sub { font-size: 3.1rem; line-height: 1.5; color: var(--muted); font-weight: 400; animation: fadeUp .6s both; margin: 0; max-width: 92rem; }
 em { font-style: italic; color: var(--gold2); font-weight: 500; }
-.eyebrow { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 500; animation: fadeUp .5s both; display: flex; align-items: center; gap: 1.6rem; }
+.eyebrow { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); font-weight: 500; animation: fadeUp .65s both; display: flex; align-items: center; gap: 1.6rem; }
 .eyebrow::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .rule { width: 12rem; height: 1px; background: var(--gold); transform-origin: left; animation: growX .7s .3s both; }
-.note { font-size: 2.6rem; color: var(--muted); line-height: 1.45; font-style: italic; font-family: 'Playfair Display', serif; animation: fadeUp .5s both; }
+.note { font-size: 2.6rem; color: var(--muted); line-height: 1.45; font-style: italic; font-family: 'Playfair Display', serif; animation: fadeUp .65s both; }
 
 /* photo: 4:3 card with a thin gold inner line (luxury identity) */
 .arch { position: relative; overflow: hidden; border-radius: 1.8rem; aspect-ratio: 4 / 3; max-height: 66rem; animation: fadeUp .7s both; background: #1a0f14; flex: 0 0 auto; border: 1px solid var(--line); box-shadow: 0 2rem 6rem rgba(0,0,0,.45); margin-top: 1rem; }
@@ -58,7 +58,7 @@ em { font-style: italic; color: var(--gold2); font-weight: 500; }
 .glass { background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border: 1px solid var(--line); border-radius: 1.8rem; box-shadow: 0 2rem 6rem rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12); }
 
 .points { display: flex; flex-direction: column; gap: 2rem; }
-.point { display: flex; gap: 2.6rem; align-items: center; padding: 2.4rem 3.2rem; font-size: 3.3rem; font-weight: 500; line-height: 1.35; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.point { display: flex; gap: 2.6rem; align-items: center; padding: 2.4rem 3.2rem; font-size: 3.3rem; font-weight: 500; line-height: 1.35; animation: fadeUp .65s cubic-bezier(.22,1,.36,1) both; }
 .point .n { font-family: 'Playfair Display', serif; font-style: italic; color: var(--gold); font-size: 4.2rem; line-height: 1; min-width: 6rem; }
 
 .stat { display: flex; flex-direction: column; gap: 1.6rem; align-items: center; text-align: center; }
@@ -69,12 +69,12 @@ em { font-style: italic; color: var(--gold2); font-weight: 500; }
 .quote { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; padding-top: 4rem; }
 .quote .mark { font-family: 'Playfair Display', serif; font-size: 14rem; line-height: .6; color: var(--gold); opacity: .55; animation: fadeUp .7s both; }
 .quote .text { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 400; font-size: 5.8rem; line-height: 1.3; color: var(--ink); }
-.quote .text .w { display: inline-block; animation: fadeUp .5s both; }
+.quote .text .w { display: inline-block; animation: fadeUp .65s both; }
 .quote .text .w.em { color: var(--gold2); }
-.quote .author { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); animation: fadeUp .5s both; }
+.quote .author { font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); animation: fadeUp .65s both; }
 
 .steps { display: flex; flex-direction: column; gap: 2.2rem; }
-.step { display: flex; gap: 3rem; align-items: center; padding: 2.4rem 3rem; animation: fadeUp .5s cubic-bezier(.2,.7,.2,1) both; }
+.step { display: flex; gap: 3rem; align-items: center; padding: 2.4rem 3rem; animation: fadeUp .65s cubic-bezier(.22,1,.36,1) both; }
 .step .ic { flex: 0 0 auto; width: 8.6rem; height: 8.6rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold2); display: flex; align-items: center; justify-content: center; position: relative; }
 .step .ic .vg-icon { width: 4rem; height: 4rem; }
 .step .ic .num { position: absolute; top: -1.2rem; right: -1.2rem; width: 3.4rem; height: 3.4rem; border-radius: 50%; background: var(--gold); color: var(--bg2); font-family: 'Playfair Display', serif; font-weight: 700; font-size: 2.2rem; display: flex; align-items: center; justify-content: center; }
@@ -84,7 +84,7 @@ em { font-style: italic; color: var(--gold2); font-weight: 500; }
 .specs { display: flex; flex-direction: column; gap: 2.4rem; }
 .specs .arch { max-height: 46rem; aspect-ratio: 16 / 9; margin-top: 0; }
 .speclist { padding: 1rem 3.4rem; animation: fadeUp .6s both; }
-.spec { display: flex; justify-content: space-between; align-items: baseline; gap: 2rem; padding: 1.8rem 0; border-bottom: 1px solid var(--line); font-size: 3rem; animation: fadeUp .45s both; }
+.spec { display: flex; justify-content: space-between; align-items: baseline; gap: 2rem; padding: 1.8rem 0; border-bottom: 1px solid var(--line); font-size: 3rem; animation: fadeUp .6s both; }
 .spec:last-child { border-bottom: 0; }
 .spec .k { color: var(--muted); font-weight: 400; letter-spacing: .04em; }
 .spec .v { color: var(--ink); font-weight: 600; text-align: right; }
@@ -112,7 +112,7 @@ em { font-style: italic; color: var(--gold2); font-weight: 500; }
 .profile .name { font-family: 'Playfair Display', serif; font-size: 6.2rem; font-weight: 500; line-height: 1.1; text-align: center; animation: fadeUp .6s both; }
 .profile .role { text-align: center; font-size: 2.2rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); animation: fadeUp .6s both; }
 .facts { display: flex; justify-content: center; gap: 2rem; }
-.fact { flex: 1; padding: 2rem 1.6rem; text-align: center; animation: fadeUp .5s both; }
+.fact { flex: 1; padding: 2rem 1.6rem; text-align: center; animation: fadeUp .65s both; }
 .fact .v { font-family: 'Playfair Display', serif; font-size: 4.2rem; color: var(--gold2); font-weight: 600; line-height: 1; }
 .fact .k { font-size: 2.2rem; color: var(--muted); margin-top: 1rem; letter-spacing: .08em; text-transform: uppercase; }
 .profile .pq { font-family: 'Playfair Display', serif; font-style: italic; font-size: 3.4rem; line-height: 1.35; text-align: center; color: var(--ink); animation: fadeUp .6s both; padding: 0 2rem; }
@@ -126,7 +126,7 @@ em { font-style: italic; color: var(--gold2); font-weight: 500; }
 .para { font-size: 3.2rem; line-height: 1.55; color: var(--ink); padding: 3rem 3.4rem; animation: fadeUp .6s both; }
 .footer { display: none; }   /* tramai.net frames carry no date/handle chrome */
 
-@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
 @keyframes fadeDown { from { opacity: 0; transform: translateY(-2rem); } to { opacity: 1; transform: none; } }
 @keyframes growX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 </style>
@@ -164,7 +164,7 @@ em { font-style: italic; color: var(--gold2); font-weight: 500; }
   const eyebrow = (text, t) => VG.reveal($('div', 'eyebrow', VG.esc(text)), t == null ? 0.05 : t);
   const note = (text, t) => text ? VG.reveal($('div', 'note', VG.emphasize(text)), t) : null;
   // blocks follow the sentences of the narration (title = block 0); fall back to an even spread
-  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? 0.6 : floor) + i * 0.15, VG.blockTime(i + 1, n + 1)));
+  const stagger = (n, floor) => VG.stagger(n, floor == null ? 0.6 : floor);
   const add = (el) => { if (el) c.appendChild(el); return el; };
   const arch = (caption, m, cls) => {
     m = m === undefined ? VG.media : m;

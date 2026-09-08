@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import hashlib
+import html as html_parser
 import math
+import re
 import subprocess
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from . import ffmpeg
@@ -12,6 +16,46 @@ from . import ffmpeg
 CHANNELS = ("chrome", "msedge", None)   # None = Playwright's bundled chromium (needs `playwright install chromium`)
 READY_TIMEOUT_MS = 60_000
 _ENCODER: str | None = None
+_FILE_URL = re.compile(r'''file://[^\s'"<>`\\)]+''', re.I)
+_TEXT_ASSETS = {".css", ".js", ".mjs", ".html", ".svg"}
+
+
+def _local_references(text: str) -> set[Path]:
+    """Find literal file URLs in HTML/CSS/JS, including JSON-escaped slashes.
+
+    url2pathname handles Windows drive letters and percent-encoded Unicode/spaces;
+    fragments and query strings identify resources within a file, not another file.
+    """
+    paths = set()
+    for url in _FILE_URL.findall(html_parser.unescape(text.replace(r"\/", "/"))):
+        parsed = urllib.parse.urlsplit(url)
+        uri_path = parsed.path
+        if parsed.netloc and parsed.netloc.lower() != "localhost":
+            uri_path = f"//{parsed.netloc}{uri_path}"
+        paths.add(Path(urllib.request.url2pathname(uri_path)).resolve())
+    return paths
+
+
+def _hash_local_dependencies(h, text: str, root: Path) -> None:
+    """Hash referenced bytes, not timestamps; stream large video files in 1 MiB chunks."""
+    seen = {root.resolve()}
+    pending = _local_references(text) - seen
+    while pending:
+        path = min(pending, key=str)
+        pending.remove(path)
+        seen.add(path)
+        h.update(b"|asset:" + str(path).encode("utf-8") + b"\0")
+        if not path.is_file():
+            # Missing files becoming available must invalidate the previous render too.
+            h.update(b"missing-or-directory")
+            continue
+        content_hash = hashlib.sha256()
+        with path.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                content_hash.update(chunk)
+        h.update(content_hash.digest())
+        if path.suffix.lower() in _TEXT_ASSETS:
+            pending.update(_local_references(path.read_text(encoding="utf-8", errors="replace")) - seen)
 
 
 def pick_encoder() -> str:
@@ -102,7 +146,10 @@ class Renderer:
         return ctx, page
 
     def cache_key(self, html: Path, duration: float) -> str:
-        h = hashlib.sha1(html.read_bytes())
+        source = html.read_bytes()
+        h = hashlib.sha1(source)
+        h.update(b"|local-assets-v1")
+        _hash_local_dependencies(h, source.decode("utf-8", errors="replace"), html)
         h.update(f"|{self.width}x{self.height}|{self.fps_eff}|{self.scale}|{duration:.3f}".encode())
         return h.hexdigest()[:16]
 

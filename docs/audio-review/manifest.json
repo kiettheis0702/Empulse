@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "release-khoa-hoc-tau-thep",
+    "mp4_sha256": "075564cc518bb2535d55300459599a305be6052a3255ac4c45085122537ed175",
+    "report": "release-khoa-hoc-tau-thep.md",
+    "judge_model": "gemini-3-flash-preview"
+  },
+  {
+    "slug": "release-cong-nghe-ssd-hdd",
+    "mp4_sha256": "97d1d162979ba652884722979809f9d88f43fe04ebf92d275db6759bc739847e",
+    "report": "release-cong-nghe-ssd-hdd.md",
+    "judge_model": "gemini-3.8-flash"
+  },
+  {
+    "slug": "release-dia-ly-suez",
+    "mp4_sha256": "dd7d3b26c0132f815e39520bc04e3a77f3b8d56b8e5dd38aac07a11a5d56b1c1",
+    "report": "release-dia-ly-suez.md",
+    "judge_model": "gemini-3-flash-preview"
+  },
+  {
+    "slug": "release-cinematic-song-cham",
+    "mp4_sha256": "d37c6820c9516642fd4cbbfceac357b87db80ed73a89d7ff71ccfcbb74c67644",
+    "report": "release-cinematic-song-cham.md",
+    "judge_model": "gemini-3-flash-preview"
+  }
+]

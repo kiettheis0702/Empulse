@@ -144,8 +144,9 @@ def pollinations_url(prompt: str, width: int, height: int, seed: int, model: str
 
 def generate_image(prompt: str, width: int, height: int, dest_dir: Path, style: str | None = None,
                    provider: str = "auto", fetch: Fetcher = _http_get, log=print, quality: str = "medium",
-                   seed: int | None = None) -> tuple[Path, str]:
-    """AI image. provider: auto (best available: openai > gemini > pollinations) | free | openai | gemini | pollinations."""
+                   seed: int | None = None, transparent: bool = False) -> tuple[Path, str]:
+    """AI image. provider: auto (best available: openai > gemini > pollinations) | free | openai | gemini | pollinations.
+    transparent=True asks for a PNG with alpha (only OpenAI gpt-image-1 supports it)."""
     full_prompt = f"{prompt}, {style}" if style else prompt
     dest_dir.mkdir(parents=True, exist_ok=True)
     gemini_key = env.get("GEMINI_API_KEY")
@@ -158,11 +159,14 @@ def generate_image(prompt: str, width: int, height: int, dest_dir: Path, style: 
         if not openai_key:
             raise RuntimeError("OPENAI_API_KEY chưa đặt")
         size = "1024x1536" if height > width else ("1536x1024" if width > height else "1024x1024")
-        key = _key("openai", OPENAI_IMAGE_MODEL, full_prompt, size, quality)
+        key = _key("openai", OPENAI_IMAGE_MODEL, full_prompt, size, quality, "alpha" if transparent else "")
         existing = list(dest_dir.glob(f"{key}.*"))
         if existing:
             return existing[0], "openai"
-        body = json.dumps({"model": OPENAI_IMAGE_MODEL, "prompt": full_prompt, "size": size, "quality": quality, "n": 1}).encode()
+        req = {"model": OPENAI_IMAGE_MODEL, "prompt": full_prompt, "size": size, "quality": quality, "n": 1}
+        if transparent:
+            req.update({"background": "transparent", "output_format": "png"})
+        body = json.dumps(req).encode()
         log(f"    ảnh AI OpenAI {OPENAI_IMAGE_MODEL} ({quality}, trả phí) ...")
         data, _ = _http_get("https://api.openai.com/v1/images/generations",
                             {"Authorization": f"Bearer {openai_key}", "Content-Type": "application/json"}, data=body, timeout=180)
@@ -236,7 +240,11 @@ def resolve_block(block: dict, project: Project, asset_dir: Path, pexels_key: st
         if not src.exists():
             raise FileNotFoundError(src)
         asset_dir.mkdir(parents=True, exist_ok=True)
-        dst = asset_dir / (_key(str(src.resolve())) + src.suffix.lower())
+        content_hash = hashlib.sha256()
+        with src.open("rb") as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                content_hash.update(chunk)
+        dst = asset_dir / (_key(str(src.resolve()), content_hash.hexdigest()) + src.suffix.lower())
         if not dst.exists():
             shutil.copyfile(src, dst)
         kind = "video" if src.suffix.lower() in VIDEO_EXT else "image"
@@ -295,6 +303,54 @@ def resolve_block(block: dict, project: Project, asset_dir: Path, pexels_key: st
         log(f"  [{label}] không có ảnh stock cho '{q}'")
         return None
     return None
+
+
+MASCOT_POSES = ("neutral", "point", "think", "idea", "happy")
+POSE_PROMPTS = {
+    "neutral": "standing relaxed, smiling at the viewer",
+    "point": "pointing to the side with one hand, smiling",
+    "think": "thinking with one hand on the chin, puzzled face, small question marks floating above the head",
+    "idea": "excited, one index finger raised, a glowing yellow lightbulb above the head",
+    "happy": "cheering with both arms up, big smile",
+}
+MASCOT_STYLE = ("full body chibi mascot sticker, flat vector illustration with thick clean outlines, soft cel shading, "
+                "centered, isolated, transparent background, no text, no watermark, no shadow")
+
+
+def resolve_mascot(project: Project, work_dir: Path, fetch: Fetcher = _http_get, log=print) -> dict[str, Path]:
+    """project.mascot -> {pose: png path}. `poses` = user PNGs with alpha (path/url per pose); `prompt` = AI images with
+    transparent background (OpenAI gpt-image-1; free providers cannot return alpha, so they are skipped with a warning)."""
+    cfg = getattr(project, "mascot", None) or {}
+    if not cfg:
+        return {}
+    asset_dir = work_dir / "assets" / "mascot"
+    out: dict[str, Path] = {}
+    poses = cfg.get("poses") or {}
+    for pose, ref in poses.items():
+        block = ref if isinstance(ref, dict) else ({"url": ref} if str(ref).startswith(("http://", "https://")) else {"path": ref})
+        try:
+            asset = resolve_block(block, project, asset_dir, None, fetch, log, f"mascot.{pose}")
+        except Exception as exc:  # noqa: BLE001
+            log(f"  [mascot.{pose}] lỗi ({type(exc).__name__}: {exc}); bỏ qua tư thế này")
+            asset = None
+        if asset is not None:
+            out[str(pose)] = asset.path
+    prompt = cfg.get("prompt")
+    if prompt and not out:
+        provider = cfg.get("provider") or "auto"
+        if provider in ("auto", "best", "openai") and env.get("OPENAI_API_KEY"):
+            for pose in cfg.get("pose_list") or MASCOT_POSES:
+                text = f"{prompt}, {POSE_PROMPTS.get(pose, pose)}, {MASCOT_STYLE}"
+                try:
+                    path, _ = generate_image(text, 1024, 1536, asset_dir, provider="openai", fetch=fetch, log=log,
+                                             quality=cfg.get("quality") or "medium", transparent=True)
+                    out[pose] = path
+                except Exception as exc:  # noqa: BLE001
+                    log(f"  [mascot.{pose}] ảnh AI lỗi ({type(exc).__name__}: {exc})")
+        else:
+            log("  [mascot] ảnh AI trong suốt cần OPENAI_API_KEY (gpt-image-1); nhà cung cấp miễn phí không trả nền trong suốt. "
+                "Dùng mascot.poses với PNG có alpha, hoặc bỏ mascot (template dùng nhân vật vẽ sẵn).")
+    return out
 
 
 def resolve_media(project: Project, work_dir: Path, pexels_key: str | None = None,

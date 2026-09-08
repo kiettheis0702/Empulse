@@ -7,7 +7,7 @@
 <style>
 :root {
   --bg: #0b1020; --ink: #f8fafc; --muted: #94a3b8; --acc: #38bdf8; --acc2: #a78bfa; --pink: #f472b6;
-  --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: #38bdf8; --vg-sub-bottom: 6%; --vg-sub-dim: .55; --vg-sub-size: 3.8rem;
+  --vg-sub-color: #fff; --vg-sub-bg: transparent; --vg-sub-accent: #38bdf8; --vg-sub-bottom: 12%; --vg-sub-dim: .55; --vg-sub-size: 3.8rem;
 }
 body { background: var(--bg); color: var(--ink); }
 .bg { position: absolute; inset: 0; background: linear-gradient(160deg, #111a3a 0%, #0b1020 45%, #1a1033 100%); }
@@ -17,16 +17,16 @@ body { background: var(--bg); color: var(--ink); }
 .glow.c { left: 20rem; bottom: -20rem; width: 70rem; height: 70rem; background: radial-gradient(circle, rgba(244,114,182,.12), transparent 62%); }
 .bg::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px); background-size: 6rem 6rem; mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%); }
 
-.top { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeUp .45s both; }
+.top { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeUp .6s both; }
 .top .kicker { color: var(--acc); display: flex; align-items: center; gap: 1rem; }
 .progress { position: absolute; bottom: 0; left: 0; height: .3rem; width: 100%; background: var(--acc); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
-@keyframes pop { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
-@keyframes riseIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
-@keyframes slideR { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
-@keyframes phoneIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes slideR { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes phoneIn { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
 @keyframes scrollY { to { transform: translateY(var(--dy)); } }
 
 .content { position: absolute; left: 7rem; right: 7rem; top: 12rem; bottom: 26rem; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; }
@@ -34,16 +34,16 @@ body { background: var(--bg); color: var(--ink); }
 .title { font-size: 3.4rem; font-weight: 800; line-height: 1.2; text-align: center; letter-spacing: -.005em; margin: 0; width: 100%; }
 .title.big { font-size: 6.6rem; text-align: left; line-height: 1.1; letter-spacing: -.01em; margin-top: 11rem; }
 .content.side .title { text-align: left; font-size: 5.2rem; line-height: 1.1; position: absolute; left: 0; right: 0; top: 0; }
-.title .w { display: inline-block; animation: riseIn .45s cubic-bezier(.2,.7,.2,1) both; }
+.title .w { display: inline-block; animation: riseIn .45s cubic-bezier(.22,1,.36,1) both; }
 .title .w.em { background: linear-gradient(90deg, var(--acc), var(--acc2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 em { font-style: normal; color: var(--acc); font-weight: 800; }
-.sub { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; width: 100%; max-width: 92rem; animation: fadeUp .45s both; }
-.url { display: inline-flex; align-items: center; gap: 1.2rem; padding: 1.2rem 2.6rem; border-radius: 100rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 2.8rem; font-weight: 700; color: #fff; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.sub { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; width: 100%; max-width: 92rem; animation: fadeUp .6s both; }
+.url { display: inline-flex; align-items: center; gap: 1.2rem; padding: 1.2rem 2.6rem; border-radius: 100rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 2.8rem; font-weight: 700; color: #fff; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
 .url .vg-icon { color: var(--acc); }
-.cap { font-size: 2.8rem; font-weight: 600; text-align: center; color: var(--muted); animation: fadeUp .45s both; width: 100%; }
+.cap { font-size: 2.8rem; font-weight: 600; text-align: center; color: var(--muted); animation: fadeUp .6s both; width: 100%; }
 
 /* phone: 64 % of the frame, starting at 12 % */
-.phone { position: relative; flex: 0 0 auto; width: 60rem; height: 120rem; border-radius: 7.6rem; background: #0a0a0f; box-shadow: 0 0 0 .5rem #2a2f3f, 0 0 0 .9rem #0a0a0f, 0 4rem 10rem rgba(0,0,0,.55), 0 0 10rem rgba(56,189,248,.16); animation: phoneIn .6s cubic-bezier(.2,.7,.2,1) both; }
+.phone { position: relative; flex: 0 0 auto; width: 60rem; height: 120rem; border-radius: 7.6rem; background: #0a0a0f; box-shadow: 0 0 0 .5rem #2a2f3f, 0 0 0 .9rem #0a0a0f, 0 4rem 10rem rgba(0,0,0,.55), 0 0 10rem rgba(56,189,248,.16); animation: phoneIn .6s cubic-bezier(.22,1,.36,1) both; }
 .phone.sm { width: 42rem; height: 86rem; border-radius: 5.8rem; }
 .content.side .phone.sm { margin-top: 0; }
 .phone .btn { position: absolute; right: -1.4rem; top: 26rem; width: .6rem; height: 9rem; border-radius: .3rem; background: #2a2f3f; }
@@ -70,30 +70,30 @@ em { font-style: normal; color: var(--acc); font-weight: 800; }
 .app .bar { padding: 8rem 3rem 2.4rem; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; font-size: 3.6rem; font-weight: 900; line-height: 1.1; }
 .phone.sm .app .bar { padding: 6.4rem 2.4rem 2rem; font-size: 2.8rem; }
 .app .list { display: flex; flex-direction: column; gap: 1.6rem; padding: 2.4rem; }
-.app .item { display: flex; align-items: center; gap: 1.8rem; background: #fff; border-radius: 2rem; padding: 2rem; box-shadow: 0 .6rem 2rem rgba(15,23,42,.08); font-size: 2.9rem; font-weight: 700; line-height: 1.25; animation: fadeUp .5s both; }
+.app .item { display: flex; align-items: center; gap: 1.8rem; background: #fff; border-radius: 2rem; padding: 2rem; box-shadow: 0 .6rem 2rem rgba(15,23,42,.08); font-size: 2.9rem; font-weight: 700; line-height: 1.25; animation: fadeUp .65s both; }
 .app .item .ic { flex: 0 0 auto; width: 7rem; height: 7rem; border-radius: 1.8rem; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; }
 .app .item .v { margin-left: auto; font-weight: 900; color: #0284c7; font-size: 3.2rem; white-space: nowrap; }
 .app .item .d { font-size: 2.3rem; font-weight: 500; color: #64748b; }
 .app .big { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.6rem; padding: 3rem; }
-.app .big .val { font-size: 12rem; font-weight: 900; line-height: 1; background: linear-gradient(90deg, #0284c7, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.app .big .lab { font-size: 3.6rem; font-weight: 800; line-height: 1.2; animation: fadeUp .5s both; }
-.app .big .desc { font-size: 2.8rem; color: #64748b; font-weight: 500; animation: fadeUp .5s both; }
+.app .big .val { font-size: 12rem; font-weight: 900; line-height: 1; background: linear-gradient(90deg, #0284c7, #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
+.app .big .lab { font-size: 3.6rem; font-weight: 800; line-height: 1.2; animation: fadeUp .65s both; }
+.app .big .desc { font-size: 2.8rem; color: #64748b; font-weight: 500; animation: fadeUp .65s both; }
 .app .chat { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.6rem; padding: 3rem 2.6rem 6rem; }
-.app .msg { max-width: 88%; padding: 2.2rem 2.6rem; border-radius: 3rem; font-size: 3.4rem; font-weight: 600; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.app .msg { max-width: 88%; padding: 2.2rem 2.6rem; border-radius: 3rem; font-size: 3.4rem; font-weight: 600; line-height: 1.3; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
 .app .msg.in { align-self: flex-start; background: #fff; border-bottom-left-radius: .8rem; box-shadow: 0 .4rem 1.4rem rgba(15,23,42,.08); }
 .app .msg.in .w { display: inline-block; animation: fadeIn .2s both; }
 .app .msg.in .w.em { color: #0284c7; font-weight: 900; }
 .app .msg.out { align-self: flex-end; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #fff; border-bottom-right-radius: .8rem; transform-origin: bottom right; font-size: 3rem; }
 .app .who { font-size: 2.4rem; color: #64748b; font-weight: 600; padding-left: 1rem; animation: fadeUp .4s both; }
 .app .profile { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; text-align: center; padding: 3rem; }
-.app .avatar { width: 16rem; height: 16rem; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 7rem; font-weight: 900; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.app .bname { font-size: 4.2rem; font-weight: 900; line-height: 1.1; animation: fadeUp .5s both; }
-.app .bline { font-size: 2.8rem; color: #64748b; font-weight: 500; animation: fadeUp .5s both; }
-.app .follow { padding: 1.8rem 5rem; border-radius: 100rem; background: linear-gradient(90deg, #0284c7, #7c3aed); color: #fff; font-size: 3.4rem; font-weight: 900; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+.app .avatar { width: 16rem; height: 16rem; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 7rem; font-weight: 900; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
+.app .bname { font-size: 4.2rem; font-weight: 900; line-height: 1.1; animation: fadeUp .65s both; }
+.app .bline { font-size: 2.8rem; color: #64748b; font-weight: 500; animation: fadeUp .65s both; }
+.app .follow { padding: 1.8rem 5rem; border-radius: 100rem; background: linear-gradient(90deg, #0284c7, #7c3aed); color: #fff; font-size: 3.4rem; font-weight: 900; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
 
 /* side feature list */
 .feats { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 1.8rem; }
-.feat { display: flex; gap: 1.8rem; align-items: center; padding: 2rem 2.2rem; border-radius: 1.8rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); animation: slideR .45s cubic-bezier(.2,.7,.2,1) both; }
+.feat { display: flex; gap: 1.8rem; align-items: center; padding: 2rem 2.2rem; border-radius: 1.8rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); animation: slideR .45s cubic-bezier(.22,1,.36,1) both; }
 .feat .n { flex: 0 0 auto; width: 5rem; height: 5rem; border-radius: 50%; background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #0b1020; font-weight: 900; font-size: 2.6rem; display: flex; align-items: center; justify-content: center; }
 .feat .ic { flex: 0 0 auto; color: var(--acc); }
 .feat .body { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }

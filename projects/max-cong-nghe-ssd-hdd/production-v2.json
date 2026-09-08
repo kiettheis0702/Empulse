@@ -1,0 +1,229 @@
+{
+  "title": "SSD và HDD: cùng lưu dữ liệu, khác cách làm",
+  "slug": "release-cong-nghe-ssd-hdd",
+  "template": "compare/duo-light",
+  "aspect": "9:16",
+  "fps": 30,
+  "quality": "max",
+  "voice": {
+    "provider": "gemini",
+    "continuous": true,
+    "pause": 0.7,
+    "name": "Charon",
+    "master": true,
+    "align": true
+  },
+  "images": {
+    "provider": "free",
+    "quality": "high",
+    "style": "project-specific director treatment"
+  },
+  "music": {
+    "file": "tech-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": true,
+  "brand": {
+    "name": "HIỂU ĐỒ CÔNG NGHỆ",
+    "kicker": "SSD × HDD",
+    "source": "Seagate"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Hai ổ cùng một dung lượng, nhưng máy có thể phản hồi rất khác nhau. Bí mật nằm ở cách chúng lưu và tìm dữ liệu: ổ cứng cơ và ổ thể rắn.",
+      "title": "SSD hay HDD?",
+      "subtitle": "Cùng lưu dữ liệu, khác cách làm.",
+      "image": {
+        "path": "media/drives.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "emphasis": [
+        "phản hồi",
+        "khác nhau"
+      ],
+      "focus": "both"
+    },
+    {
+      "id": "inside",
+      "kind": "compare",
+      "narration": "Ổ cứng cơ dùng đĩa từ quay và một đầu đọc di chuyển. Ổ thể rắn lưu dữ liệu bằng chip nhớ, không cần chờ đĩa quay hay đầu đọc tìm đúng vị trí.",
+      "title": "Bên trong có gì?",
+      "left": {
+        "name": "Ổ cứng cơ",
+        "icon": "hard-drive",
+        "points": [
+          "Đĩa từ quay",
+          "Đầu đọc di chuyển"
+        ]
+      },
+      "right": {
+        "name": "Ổ thể rắn",
+        "icon": "cpu",
+        "points": [
+          "Chip nhớ flash",
+          "Không có phần cơ chuyển động"
+        ]
+      },
+      "emphasis": [
+        "chip nhớ"
+      ]
+    },
+    {
+      "id": "response",
+      "kind": "compare",
+      "narration": "Vì ít phải chờ chuyển động cơ học, ổ thể rắn thường truy cập dữ liệu nhanh hơn. Điều này có thể giúp khởi động máy và mở ứng dụng nhanh hơn, tùy phần cứng và tác vụ.",
+      "title": "Khác biệt dễ cảm nhận",
+      "left": {
+        "name": "Ổ cứng cơ",
+        "icon": "clock",
+        "points": [
+          "Chờ đĩa và đầu đọc",
+          "Độ trễ cơ học"
+        ]
+      },
+      "right": {
+        "name": "Ổ thể rắn",
+        "icon": "zap",
+        "points": [
+          "Truy cập bằng điện tử",
+          "Thường phản hồi nhanh hơn"
+        ]
+      },
+      "verdict": "Tốc độ thực tế còn tùy máy và tác vụ.",
+      "emphasis": [
+        "nhanh hơn",
+        "tùy"
+      ],
+      "focus": [
+        {
+          "t": 0,
+          "side": "right"
+        },
+        {
+          "phrase": "tùy phần cứng",
+          "side": "both"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "kind": "compare",
+      "narration": "Một khác biệt khác nằm ở âm thanh. Đĩa quay và bộ phận cơ có thể tạo tiếng động. Bản thân ổ thể rắn không có những bộ phận ấy nên thường yên tĩnh hơn.",
+      "title": "Bạn có nghe thấy không?",
+      "left": {
+        "name": "Ổ cứng cơ",
+        "icon": "volume-2",
+        "points": [
+          "Có bộ phận quay",
+          "Có thể nghe tiếng hoạt động"
+        ]
+      },
+      "right": {
+        "name": "Ổ thể rắn",
+        "icon": "volume-x",
+        "points": [
+          "Không có đĩa quay",
+          "Thường yên tĩnh hơn"
+        ]
+      },
+      "emphasis": [
+        "yên tĩnh hơn"
+      ],
+      "focus": [
+        {
+          "t": 0,
+          "side": "both"
+        },
+        {
+          "phrase": "Đĩa quay",
+          "side": "left"
+        },
+        {
+          "phrase": "Bản thân ổ thể rắn",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "id": "tradeoff",
+      "kind": "cards",
+      "narration": "Ổ cứng cơ vẫn có vai trò trong lưu trữ dung lượng lớn. Còn ổ thể rắn phù hợp với tác vụ cần phản hồi nhanh. Đây là hai ưu tiên khác nhau, không phải hai mức dung lượng.",
+      "title": "Hai ưu tiên khác nhau",
+      "cards": [
+        {
+          "title": "Dung lượng lớn",
+          "text": "HDD có vai trò trong lưu trữ khối lượng lớn.",
+          "icon": "database",
+          "side": "left"
+        },
+        {
+          "title": "Phản hồi nhanh",
+          "text": "SSD thường được dùng cho tác vụ cần tốc độ.",
+          "icon": "zap",
+          "side": "right"
+        }
+      ],
+      "emphasis": [
+        "ưu tiên"
+      ],
+      "focus": [
+        {
+          "phrase": "Ổ cứng cơ",
+          "side": "left"
+        },
+        {
+          "phrase": "Còn ổ thể rắn",
+          "side": "right"
+        },
+        {
+          "phrase": "Đây là hai ưu tiên",
+          "side": "both"
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Dù dùng loại nào, những tệp quan trọng vẫn cần được sao lưu ở một nơi khác. Nhanh hay chậm là một chuyện; giữ được dữ liệu lại là chuyện khác.",
+      "title": "Hiểu đồ công nghệ",
+      "line": "Loại nào cũng cần sao lưu.",
+      "cta": "Lưu lại để nhớ",
+      "emphasis": [
+        "sao lưu"
+      ],
+      "focus": "both",
+      "left_cta": "Đĩa từ + đầu đọc",
+      "right_cta": "Chip nhớ flash"
+    }
+  ],
+  "stage": {
+    "left": {
+      "name": "Ổ cứng cơ",
+      "label": "HDD",
+      "icon": "hard-drive",
+      "tagline": "Dữ liệu trên đĩa từ",
+      "chips": [
+        "Đĩa quay",
+        "Đầu đọc cơ học"
+      ]
+    },
+    "right": {
+      "name": "Ổ thể rắn",
+      "label": "SSD",
+      "icon": "cpu",
+      "tagline": "Dữ liệu trên chip nhớ",
+      "chips": [
+        "Chip flash",
+        "Không phần cơ"
+      ]
+    }
+  },
+  "mascot": {
+    "poses": {
+      "neutral": "../../assets/mascot/explainer/neutral.png",
+      "point": "../../assets/mascot/explainer/point.png"
+    }
+  }
+}

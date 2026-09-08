@@ -21,6 +21,23 @@ def test_local_path_copied(tmp_path):
     assert asset.source == "path" and asset.path.exists() and asset.credit == "Ảnh: VnExpress"
 
 
+def test_local_media_same_filename_updates_content_and_reuses_unchanged_copy(tmp_path):
+    src = tmp_path / "pic.png"
+    src.write_bytes(PNG)
+    project = project_with({"path": "pic.png"}, tmp_path)
+    resolve = lambda: assets.resolve_images(project, tmp_path / "work", pexels_key="", log=lambda *_: None)["s1"]
+    first = resolve()
+    timestamp = first.path.stat().st_mtime_ns
+    again = resolve()
+    assert again.path == first.path and again.path.stat().st_mtime_ns == timestamp
+    replacement = PNG[:-1] + b"1"  # same file size: an mtime/size-only key is insufficient
+    src.write_bytes(replacement)
+    changed = resolve()
+    assert changed.path != first.path
+    assert changed.path.read_bytes() == replacement
+    assert first.path.read_bytes() == PNG
+
+
 def test_url_downloaded_and_cached(tmp_path):
     calls = []
 

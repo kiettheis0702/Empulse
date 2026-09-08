@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from vidgen import tts
@@ -40,6 +42,38 @@ def test_align_interpolates_unmatched_tokens():
 def test_align_without_boundaries_falls_back():
     words = tts.align_words("một hai ba".split(), [], 3.0)
     assert len(words) == 3 and words[-1].t1 == 3.0
+
+
+def test_legacy_gemini_cache_realigns_without_claiming_engine_timestamps(tmp_path, monkeypatch):
+    text = "Xin chào."
+    key = tts.cache_key(text, "Aoede", "+0%", "+0Hz", "gemini", "|")
+    (tmp_path / f"{key}.wav").write_bytes(b"existing-provider-audio")
+    metadata = {"file": f"{key}.wav", "duration": 2, "boundaries": True, "whisper": False,
+                "words": [{"text": "Xin", "t0": 0, "t1": .1}, {"text": "chào.", "t0": .1, "t1": .2}],
+                "envelope": [1]}
+    (tmp_path / f"{key}.json").write_text(json.dumps(metadata), encoding="utf-8")
+    fresh = [Word("Xin", .1, .6), Word("chào.", .7, 1.8)]
+    monkeypatch.setattr(tts, "align_by_pauses", lambda *a: fresh)
+    monkeypatch.setattr(tts, "_gemini", lambda *a: pytest.fail("raw cache must avoid API calls"))
+    result = tts.synthesize(text, "Aoede", tmp_path, provider="gemini")
+    assert result.cached and result.words == fresh and not result.boundaries
+    assert result.provider == "gemini" and result.voice == "Aoede"
+    assert result.model is None and result.alignment == "pause_estimate"
+    unaligned = tts.synthesize(text, "Aoede", tmp_path, provider="gemini", align=False)
+    assert unaligned.alignment == "proportional_estimate"
+    assert unaligned.words[-1].t1 == 2
+
+
+def test_new_gemini_cache_preserves_actual_fallback_model(tmp_path, monkeypatch):
+    monkeypatch.setattr(tts, "_gemini", lambda *a: (b"audio", ".wav", [], tts.GEMINI_TTS_FALLBACK))
+    monkeypatch.setattr(tts.ffmpeg, "probe_duration", lambda *a: 2.0)
+    monkeypatch.setattr(tts, "envelope", lambda *a: [1])
+    result = tts.synthesize("Xin chào.", "Aoede", tmp_path, provider="gemini", align=False)
+    assert result.model == tts.GEMINI_TTS_FALLBACK
+    assert result.alignment == "proportional_estimate" and not result.boundaries
+    monkeypatch.setattr(tts, "_gemini", lambda *a: pytest.fail("must use cache"))
+    cached = tts.synthesize("Xin chào.", "Aoede", tmp_path, provider="gemini", align=False)
+    assert cached.cached and cached.model == tts.GEMINI_TTS_FALLBACK
 
 
 @pytest.mark.integration

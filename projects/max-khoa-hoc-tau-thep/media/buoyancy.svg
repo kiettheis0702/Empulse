@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="612" viewBox="0 0 980 612" role="img" aria-labelledby="title desc">
+  <title id="title">Hai lực cân bằng khi tàu nổi ổn định</title>
+  <desc id="desc">Thân tàu rỗng chìm một phần dưới mặt nước. Lực đẩy của nước hướng lên và trọng lượng hướng xuống trên cùng phương, với hai mũi tên dài bằng nhau.</desc>
+  <rect width="980" height="612" fill="#f8f2e2"/>
+  <path d="M42 305 Q77 295 112 305 T182 305 T252 305 T322 305 T392 305 T462 305 T532 305 T602 305 T672 305 T742 305 T812 305 T882 305 T938 305 V568 H42Z" fill="#d2e8e4"/>
+  <g fill="none" stroke="#087f8c" stroke-width="3" stroke-linecap="round" opacity=".28">
+    <path d="M62 408 Q99 398 136 408 M807 408 Q844 398 881 408 M119 471 Q156 461 193 471 M744 505 Q781 495 818 505"/>
+  </g>
+  <path d="M194 246 H786 L725 388 Q713 412 682 412 H298 Q267 412 255 388Z" fill="#f8f2e2" stroke="#1e2a4a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M212 252 L273 383 Q280 394 300 394 H680 Q700 394 707 383 L768 252" fill="none" stroke="#1e2a4a" stroke-width="3" opacity=".38"/>
+  <path d="M48 305 Q83 295 118 305 T188 305 H217 M763 305 H798 Q833 295 868 305 T938 305" fill="none" stroke="#087f8c" stroke-width="4" stroke-linecap="round"/>
+  <text x="783" y="275" fill="#087f8c" font-family="Arial, sans-serif" font-size="28">Mặt nước</text>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M490 330 V166" fill="none" stroke="#087f8c" stroke-width="12"/>
+    <path d="M469 170 L490 142 L511 170" fill="none" stroke="#087f8c" stroke-width="12"/>
+    <path d="M490 330 V494" fill="none" stroke="#e66b4b" stroke-width="12"/>
+    <path d="M469 490 L490 518 L511 490" fill="none" stroke="#e66b4b" stroke-width="12"/>
+  </g>
+  <circle cx="490" cy="330" r="9" fill="#1e2a4a"/>
+  <text x="534" y="177" fill="#087f8c" font-family="Arial, sans-serif" font-size="38" font-weight="700">Lực đẩy</text>
+  <text x="534" y="510" fill="#a3442a" font-family="Arial, sans-serif" font-size="38" font-weight="700">Trọng lượng</text>
+</svg>

@@ -5,368 +5,540 @@
 <!--VIDGEN_HEAD-->
 <script src="{{SHARED}}/icons.js"></script>
 <style>
+/* ===== theme — the ONLY block that differs between compare/duo-light and compare/duo-dark ===== */
 :root {
-  --bg: #f8fafc; --ink: #0f172a; --muted: #64748b; --card: #ffffff;
-  --l-bg: #e3edfb; --l-ink: #1e3a8a; --l-acc: #2563eb;
-  --r-bg: #fff0e0; --r-ink: #9a3412; --r-acc: #ea580c;
-  --skin: #fcd9b6; --skin-line: #e0a878; --hair: #3b2418; --shirt: #ec4899; --mouth: #9f1239;
-  --vg-sub-color: #0f172a; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-accent: #ea580c; --vg-sub-bottom: 27%; --vg-sub-size: 4rem; --vg-sub-dim: .45;
+  --bg: #f7f5f0; --ink: #0f172a; --muted: #64748b; --em: #d97706;
+  --l-acc: #2563eb; --l-rgb: 37,99,235; --r-acc: #e11d48; --r-rgb: 225,29,72;
+  --tint: .08; --card-bg: #ffffff; --card-tint: .05; --card-shadow: 0 1.2rem 3.2rem rgba(15,23,42,.07);
+  --inner-bg: rgba(15,23,42,.035); --inner-line: rgba(15,23,42,.08); --btn-ink: #ffffff;
+  --vs-bg: #0f172a; --vs-ink: #ffffff; --vs-ring: rgba(15,23,42,0);
+  --pill-bg: #0f172a; --pill-ink: #ffffff; --pill-icon: #fbbf24;
+  --bubble-bg: #ffffff; --bubble-ink: #0f172a; --bubble-line: rgba(15,23,42,.1); --bubble-shadow: 0 1.6rem 4rem rgba(15,23,42,.12);
+  --vg-sub-color: #0f172a; --vg-sub-shadow: none; --vg-sub-accent: #b45309; --vg-sub-bottom: 48%; --vg-sub-size: 4rem; --vg-sub-dim: .45;
 }
-body { background: var(--bg); color: var(--ink); }
-.bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80rem 60rem at 12% 8%, rgba(37,99,235,.08), transparent 70%), radial-gradient(ellipse 80rem 60rem at 92% 40%, rgba(234,88,12,.08), transparent 70%), var(--bg); }
-.stage { position: absolute; left: 0; right: 0; bottom: 0; height: 44rem; background: linear-gradient(transparent, rgba(15,23,42,.05)); }
 
-.top { position: absolute; top: 6.5rem; left: 7rem; right: 7rem; display: flex; justify-content: space-between; align-items: center; font-size: 1.9rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); animation: fadeUp .45s .05s both; }
-.top .kicker { color: var(--l-acc); display: flex; align-items: center; gap: 1.2rem; }
-.top .kicker::before { content: ""; width: 2.6rem; height: .3rem; background: var(--l-acc); }
+/* ===== frame ===== */
+body { background: var(--bg); color: var(--ink); }
+.bg { position: absolute; inset: 0; background: radial-gradient(ellipse 64rem 58rem at 14% 10%, rgba(var(--l-rgb), var(--tint)), transparent 70%), radial-gradient(ellipse 64rem 58rem at 86% 10%, rgba(var(--r-rgb), var(--tint)), transparent 70%), var(--bg); }
 .progress { position: absolute; bottom: 0; left: 0; height: .3rem; width: 100%; background: var(--l-acc); opacity: .35; transform-origin: left; animation: progress linear both; z-index: 5; }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.brand { position: absolute; top: 3.2rem; left: 0; right: 0; text-align: center; font-size: 2rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); opacity: .75; animation: fadeIn .6s both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.fu { animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both; }
+em { font-style: normal; color: var(--em); font-weight: 800; }
 
-/* top-anchored content column (12 % .. 60 %), subtitles in the middle band, character at the bottom */
-.content { position: absolute; left: 7rem; right: 7rem; top: 23rem; bottom: 78rem; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.6rem; }
-.title { font-size: 6.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; margin: 0; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.title em { color: var(--r-acc); }
-em { font-style: normal; color: var(--r-acc); font-weight: 800; }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
-.fu { animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
+/* ===== stage: two fixed cards + VS badge ===== */
+.stage { position: absolute; top: 8rem; left: 5rem; right: 5rem; display: flex; flex-direction: column; align-items: center; gap: 2.4rem; }
+.row { position: relative; display: flex; gap: 2rem; align-items: stretch; width: 100%; }
+.side { flex: 1 1 0; min-width: 0; display: flex; }
+.side.l { --acc: var(--l-acc); --rgb: var(--l-rgb); }
+.side.r { --acc: var(--r-acc); --rgb: var(--r-rgb); }
+.card { flex: 1 1 auto; height: 54rem; min-height: 54rem; max-height: 54rem; overflow: hidden; border: 3px solid var(--acc); border-radius: 1.6rem; padding: 2.4rem; display: flex; flex-direction: column; gap: .6rem; background-color: var(--card-bg); background-image: linear-gradient(rgba(var(--rgb), var(--card-tint)), rgba(var(--rgb), var(--card-tint))); box-shadow: var(--card-shadow); animation: fadeIn .6s both; }
+.card em { color: var(--acc); }
+.eyebrow { font-size: 2.2rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); line-height: 1.25; min-height: 2.1rem; }
+.name { display: flex; align-items: center; gap: 1rem; font-size: 3.2rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; color: var(--acc); }
+.name .vg-icon { flex: 0 0 auto; width: 3.4rem; height: 3.4rem; }
+.block { display: flex; flex-direction: column; gap: 1.2rem; flex: 1 1 auto; min-height: 0; margin-top: 1.4rem; }
+.block.center { justify-content: center; align-items: center; text-align: center; }
+.vs { position: absolute; left: 50%; top: -2rem; width: 5.6rem; height: 5.6rem; margin-left: -2.8rem; border-radius: 50%; background: var(--vs-bg); color: var(--vs-ink); font-size: 2.2rem; font-weight: 900; letter-spacing: .02em; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 .4rem var(--bg), 0 0 0 .55rem var(--vs-ring), 0 .8rem 2rem rgba(0,0,0,.22); z-index: 4; animation: fadeIn .6s both; }
 
-/* panels */
-.cols { position: relative; display: flex; gap: 2.4rem; align-items: stretch; }
-.panel { flex: 1 1 0; border-radius: 2rem; padding: 2.6rem 2.4rem; display: flex; flex-direction: column; gap: 1.8rem; position: relative; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.panel.l { background: var(--l-bg); color: var(--l-ink); }
-.panel.r { background: var(--r-bg); color: var(--r-ink); }
-.panel .name { display: flex; align-items: center; gap: 1.2rem; font-size: 3.1rem; font-weight: 800; line-height: 1.15; }
-.panel .name .vg-icon { flex: 0 0 auto; }
-.panel.l .name { color: var(--l-acc); } .panel.r .name { color: var(--r-acc); }
-.panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.2rem; }
-.panel li { display: flex; gap: 1.2rem; align-items: flex-start; font-size: 3rem; font-weight: 600; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.panel li .b { flex: 0 0 auto; margin-top: .35rem; }
-.panel li em { color: inherit; text-decoration: underline; text-decoration-thickness: .3rem; text-underline-offset: .4rem; }
-.panel.l li .b { color: var(--l-acc); } .panel.r li .b { color: var(--r-acc); }
-.vs { position: absolute; left: 50%; top: 2.2rem; width: 6.4rem; height: 6.4rem; margin-left: -3.2rem; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 900; font-size: 2.4rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 .8rem 2rem rgba(15,23,42,.2); animation: fadeUp .45s both; z-index: 3; }
-.verdict { align-self: flex-start; display: flex; align-items: center; gap: 1.4rem; padding: 1.4rem 2.8rem; border-radius: 100rem; background: var(--ink); color: #fff; font-size: 3rem; font-weight: 700; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.verdict .vg-icon { color: #fde047; }
+/* in-card blocks */
+.tagline { font-size: 2.8rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.chips { display: flex; flex-wrap: wrap; gap: .8rem; }
+.chip { padding: .6rem 1.5rem; border-radius: 100rem; font-size: 2.2rem; font-weight: 700; line-height: 1.2; color: var(--acc); background: rgba(var(--rgb), .1); border: 1.5px solid rgba(var(--rgb), .28); }
+.medal { margin-top: auto; align-self: center; width: 12rem; height: 12rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--rgb), .1); color: var(--acc); font-size: 5rem; font-weight: 900; }
+.medal .vg-icon { width: 6rem; height: 6rem; }
+.headline { font-size: 2.9rem; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.1rem; }
+.points li { display: flex; gap: 1rem; align-items: flex-start; font-size: 2.8rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.points li .vg-icon { flex: 0 0 auto; width: 2.8rem; height: 2.8rem; margin-top: .25rem; color: var(--acc); }
+.points li { padding: 1.1rem 1.3rem; border: 1px solid var(--inner-line); border-radius: 1rem; background: var(--inner-bg); }
+.big { font-size: 6.4rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; color: var(--acc); overflow-wrap: break-word; max-width: 100%; }
+.slabel { font-size: 2.4rem; font-weight: 600; color: var(--muted); line-height: 1.3; }
+.cicon { width: 4.4rem; height: 4.4rem; color: var(--acc); }
+.cicon .vg-icon { width: 100%; height: 100%; }
+.cval { font-size: 5.6rem; font-weight: 900; line-height: 1; letter-spacing: -.02em; color: var(--acc); }
+.ctitle { font-size: 2.9rem; font-weight: 800; line-height: 1.2; color: var(--ink); }
+.ctext { font-size: 2.4rem; font-weight: 500; color: var(--muted); line-height: 1.35; }
+.trow { display: flex; flex-direction: column; justify-content: center; gap: .2rem; min-height: 7.6rem; padding: .8rem 1.4rem; border-radius: 1rem; background: var(--inner-bg); border: 1px solid var(--inner-line); }
+.trow .k { font-size: 2.2rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; line-height: 1.2; }
+.trow .v { font-size: 2.7rem; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.block.table-data { gap: .6rem; }
+.table-data .trow { min-height: 6.8rem; padding: .55rem 1.2rem; }
+.flow { display: flex; flex-direction: column; align-items: stretch; }
+.node { padding: 1.1rem 1.5rem; border-radius: 1rem; background: var(--inner-bg); border: 1.5px solid rgba(var(--rgb), .4); font-size: 2.3rem; font-weight: 700; line-height: 1.25; color: var(--ink); display: flex; align-items: center; gap: 1.1rem; }
+.node .n { flex: 0 0 auto; width: 3rem; height: 3rem; border-radius: 50%; background: var(--acc); color: var(--bg); font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.node-note { margin-top: .4rem; font-size: 2.2rem; font-weight: 500; color: var(--muted); }
+.link { position: relative; height: 3.4rem; display: flex; justify-content: center; }
+.link::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--acc); opacity: .7; }
+.link .vg-icon { position: absolute; bottom: -.5rem; width: 2.4rem; height: 2.4rem; color: var(--acc); }
+.cta { margin-top: auto; padding: 1.6rem 2rem; border-radius: 100rem; background: var(--acc); color: var(--btn-ink); font-size: 3rem; font-weight: 800; line-height: 1.15; text-align: center; display: flex; align-items: center; justify-content: center; gap: 1rem; box-shadow: 0 .8rem 2.4rem rgba(var(--rgb), .3); }
+.cta .vg-icon { flex: 0 0 auto; width: 3.2rem; height: 3.2rem; }
 
-/* rows: ranking, points, table */
-.rows { display: flex; flex-direction: column; gap: 1.6rem; }
-.row { display: flex; align-items: center; gap: 2.2rem; padding: 2rem 2.6rem; border-radius: 1.8rem; font-size: 3.1rem; font-weight: 700; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.row.a { background: var(--l-bg); color: var(--l-ink); } .row.b { background: var(--r-bg); color: var(--r-ink); }
-.row .rank { flex: 0 0 auto; width: 6.2rem; height: 6.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3.1rem; font-weight: 900; color: #fff; }
-.row.a .rank { background: var(--l-acc); } .row.b .rank { background: var(--r-acc); }
-.row .rank.gold { background: #f59e0b; }
-.row .body { flex: 1 1 auto; display: flex; flex-direction: column; gap: .2rem; }
-.row .note { font-size: 2.6rem; font-weight: 500; opacity: .8; }
-.row .val { flex: 0 0 auto; font-size: 4.2rem; font-weight: 900; }
-.row .ic { flex: 0 0 auto; font-size: 4.6rem; }
-.row.a .ic { color: var(--l-acc); } .row.b .ic { color: var(--r-acc); }
-.table { border-radius: 1.8rem; overflow: hidden; display: flex; flex-direction: column; gap: .4rem; }
-.table .tr { display: flex; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.table .tr > div { padding: 1.8rem 2.6rem; font-size: 3.1rem; font-weight: 700; line-height: 1.2; display: flex; align-items: center; }
-.table .k { flex: 1 1 55%; background: var(--l-bg); color: var(--l-ink); }
-.table .v { flex: 1 1 45%; background: var(--r-bg); color: var(--r-ink); justify-content: flex-end; font-weight: 900; text-align: right; }
-.note { font-size: 2.6rem; color: var(--muted); font-weight: 500; animation: fadeUp .45s both; }
-.note::before { content: "— "; color: var(--r-acc); }
+/* under the cards */
+.under { position: absolute; top: 58rem; max-height: 20rem; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; width: 100%; text-align: center; }
+.under:empty { display: none; }
+.pill { display: inline-flex; align-items: center; gap: 1.2rem; padding: 1.3rem 2.8rem; border-radius: 100rem; background: var(--pill-bg); color: var(--pill-ink); font-size: 2.8rem; font-weight: 800; line-height: 1.2; box-shadow: 0 .8rem 2.4rem rgba(0,0,0,.15); }
+.pill .vg-icon { flex: 0 0 auto; width: 3.2rem; height: 3.2rem; color: var(--pill-icon); }
+.line { font-size: 2.6rem; font-weight: 500; color: var(--muted); line-height: 1.35; max-width: 88rem; }
+.para { font-size: 3rem; font-weight: 500; line-height: 1.4; color: var(--ink); max-width: 92rem; margin: 0; }
 
-/* cards */
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
-.card { border-radius: 2rem; padding: 2.4rem 2rem; display: flex; flex-direction: column; align-items: center; gap: .8rem; text-align: center; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.card.a { background: var(--l-bg); color: var(--l-ink); } .card.b { background: var(--r-bg); color: var(--r-ink); }
-.card .ic { font-size: 5.6rem; height: 5.6rem; } .card.a .ic { color: var(--l-acc); } .card.b .ic { color: var(--r-acc); }
-.card .v { font-size: 5.6rem; font-weight: 900; line-height: 1; }
-.card .t { font-size: 3rem; font-weight: 800; line-height: 1.15; }
-.card .d { font-size: 2.6rem; font-weight: 500; line-height: 1.3; opacity: .85; }
+/* quote: speech bubble just above the mascot */
+.bubble { position: absolute; left: 10rem; right: 10rem; top: 67rem; background: var(--bubble-bg); color: var(--bubble-ink); border: 2px solid var(--bubble-line); border-radius: 2.4rem; padding: 2.4rem 3rem; font-size: 3.4rem; font-weight: 700; line-height: 1.3; text-align: center; box-shadow: var(--bubble-shadow); z-index: 6; }
+.bubble::after { content: ""; position: absolute; left: 50%; bottom: -1.9rem; width: 3.6rem; height: 3.6rem; margin-left: -1.8rem; background: var(--bubble-bg); border-right: 2px solid var(--bubble-line); border-bottom: 2px solid var(--bubble-line); transform: rotate(45deg); }
+.bubble .w { display: inline-block; }
+.bubble .w.em { color: var(--em); }
+.bubble .author { margin-top: 1rem; font-size: 2.4rem; font-weight: 600; color: var(--muted); }
 
-/* hook / image / stat / quote / outro */
-.sub { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; margin: 0; max-width: 92rem; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.photo { position: relative; border-radius: 1.8rem; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; flex: 0 0 auto; background: var(--l-bg); box-shadow: 0 2rem 5rem rgba(15,23,42,.16); animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.photo .pic { width: 100%; height: 100%; object-fit: cover; animation: kenburns 14s ease-in-out both; }
-@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
-.photo .credit { position: absolute; right: 0; bottom: 0; padding: 1rem 2rem; font-size: 2rem; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.6)); }
-.cap { font-size: 3.1rem; font-weight: 600; color: var(--muted); animation: fadeUp .45s both; }
-.stat { display: flex; flex-direction: column; gap: 1.2rem; }
-.stat .val { font-size: 18rem; font-weight: 900; line-height: 1; letter-spacing: -.03em; background: linear-gradient(90deg, var(--l-acc), var(--r-acc)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; }
-.stat .label { font-size: 4.6rem; font-weight: 800; line-height: 1.15; animation: fadeUp .45s both; }
-.stat .desc { font-size: 3.1rem; color: var(--muted); font-weight: 500; line-height: 1.45; animation: fadeUp .45s both; }
-.bubble { position: relative; background: var(--card); border: .4rem solid var(--ink); border-radius: 3rem; padding: 3.2rem 3.6rem; font-size: 4.6rem; font-weight: 700; line-height: 1.3; animation: fadeUp .45s cubic-bezier(.2,.7,.2,1) both; box-shadow: 0 2rem 5rem rgba(15,23,42,.1); }
-.bubble .w { display: inline-block; animation: fadeUp .3s both; }
-.bubble .w.em { color: var(--r-acc); }
-.author { font-size: 3rem; font-weight: 700; color: var(--muted); margin-top: 2.4rem; animation: fadeUp .45s both; }
-.outro { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; }
-.outro .brand { font-size: 7.4rem; font-weight: 900; line-height: 1.05; animation: fadeUp .45s both; }
-.outro .line { font-size: 3.1rem; color: var(--muted); font-weight: 500; animation: fadeUp .45s both; }
-.outro .cta { padding: 1.8rem 4rem; border-radius: 100rem; background: linear-gradient(90deg, var(--l-acc), var(--r-acc)); color: #fff; font-size: 3.1rem; font-weight: 800; animation: fadeUp .45s both; }
-.txt { font-size: 3.6rem; line-height: 1.45; font-weight: 500; animation: fadeUp .45s both; margin: 0; }
-
-/* character: small, at the bottom (<= 22 % of the frame) */
-.char { position: absolute; left: 50%; bottom: -1rem; width: 52rem; height: 39rem; margin-left: -26rem; z-index: 20; }
-.char svg { width: 100%; height: 100%; overflow: visible; display: block; }
-.char .head { transform-box: fill-box; transform-origin: 50% 90%; }
-.char[data-s="thinking"] .head { transform: rotate(-6deg) translateX(-6px); }
-.char[data-s="surprised"] .head { transform: translateY(-6px); }
-.char[data-s="sad"] .head { transform: rotate(4deg) translateY(4px); }
-.char .brow { transform-box: fill-box; transform-origin: center; }
-.char[data-s="surprised"] .brow { transform: translateY(-9px); }
-.char[data-s="thinking"] .brow.rt { transform: translateY(-8px) rotate(-8deg); }
-.char[data-s="sad"] .brow.lf { transform: rotate(12deg) translateY(-2px); } .char[data-s="sad"] .brow.rt { transform: rotate(-12deg) translateY(-2px); }
-.char[data-s="happy"] .brow { transform: translateY(-3px); }
-.char .eye-open, .char .eye-closed, .char .eye-happy { transform-box: fill-box; transform-origin: center; }
-.char .eye-closed, .char .eye-happy { display: none; }
-.char[data-blink="1"] .eye-open, .char[data-s="happy"] .eye-open { display: none; }
-.char[data-blink="1"] .eye-closed { display: block; }
-.char[data-s="happy"] .eye-happy { display: block; } .char[data-s="happy"][data-blink="1"] .eye-closed { display: none; }
-.char .pupil { transform-box: fill-box; transform-origin: center; }
-.char[data-s="thinking"] .pupil { transform: translate(5px, -5px); }
-.char[data-s="surprised"] .pupil { transform: scale(1.35); }
-.char[data-s="sad"] .pupil { transform: translateY(3px) scale(.9); }
-.char .blush { opacity: 0; } .char[data-s="happy"] .blush { opacity: .7; } .char[data-s="surprised"] .blush { opacity: .35; }
-.char .tear { opacity: 0; } .char[data-s="sad"] .tear { opacity: .9; }
-.char .think { opacity: 0; transform-box: fill-box; transform-origin: center; } .char[data-s="thinking"] .think { opacity: 1; }
-.char .spark { opacity: 0; } .char[data-s="surprised"] .spark { opacity: 1; }
-.char .hand-chin { opacity: 0; } .char[data-s="thinking"] .hand-chin { opacity: 1; }
-
+/* mascot slot (bottom ~39 % of the frame) */
+.vg-mascot.char { left: 50%; bottom: 4rem; width: 72rem; height: 82rem; margin-left: -36rem; z-index: 20; transform-origin: 50% 100%; }
+.stage-title { margin: 0; font-size: 3.6rem; font-weight: 800; line-height: 1.22; }
+.name span, .points li span { min-width: 0; overflow-wrap: anywhere; }
+.shared-panel { position: absolute; top: 13rem; bottom: 2.6rem; left: 2.6rem; right: 2.6rem; padding: 1.8rem 2.2rem; border-radius: 1.2rem; background: var(--card-bg); border: 1px solid var(--inner-line); display: flex; flex-direction: column; gap: 1.3rem; z-index: 2; }
+.common .block { visibility: hidden; }
+.shared-panel { padding-bottom: 2.6rem; }
+.common .shared-panel .points { gap: 1.8rem; }
+.common .shared-panel .points li { font-size: 2.8rem; }
+.rank-row { display: flex; gap: 1.5rem; align-items: center; min-height: 6rem; }
+.rank-n { flex: 0 0 auto; border: 1.5px solid var(--l-acc); border-radius: 50%; width: 4.2rem; height: 4.2rem; display: grid; place-items: center; color: var(--l-acc); font-size: 2.6rem; font-weight: 800; }
+.rank-body { flex: 1; min-width: 0; font-size: 2.8rem; font-weight: 700; line-height: 1.25; }
+.rank-note { font-size: 2.2rem; color: var(--muted); margin-top: .3rem; font-weight: 500; }
+.rank-val { color: var(--l-acc); font-size: 3rem; font-weight: 800; }
+.common .trow { flex-direction: row; justify-content: space-between; align-items: center; min-height: 5.6rem; gap: 2rem; }
+.common .trow .k { font-size: 2.5rem; text-transform: none; letter-spacing: 0; }
+.common .trow .v { text-align: right; }
+.card-detail { display: flex; flex-direction: column; gap: .7rem; padding: 1.4rem; background: var(--inner-bg); border: 1px solid var(--inner-line); border-radius: 1rem; }
+.card-detail + .card-detail { margin-top: .5rem; }
+.block.multi .cval { font-size: 4rem; }
+.block.multi .ctitle { font-size: 2.7rem; }
+.block.multi .ctext { font-size: 2.2rem; }
+.photo { width: 100%; flex: 1; min-height: 0; position: relative; overflow: hidden; border-radius: 1.2rem; background: var(--inner-bg); }
+.photo .pic { width: 100%; height: 100%; object-fit: cover; }
+.shared-panel .photo { min-height: 24rem; }
+.credit { position: absolute; bottom: .7rem; right: .8rem; max-width: 94%; color: #fff; background: #0f172acc; padding: .35rem .7rem; border-radius: .4rem; font-size: 1.8rem; line-height: 1.2; }
+.image-caption { margin: 0; color: var(--muted); font-size: 2.5rem; line-height: 1.35; }
+.row.context-view .side.r, .row.context-view .vs { display: none; }
+.row.context-view .eyebrow { min-height: 0; }
+.row.context-view .name { font-size: 3.6rem; color: var(--ink); }
+.row.context-view .shared-panel { top: 11rem; }
+.row.context-view .card { border-color: var(--l-acc); }
+.quote-panel { margin: auto 0; font-size: 3rem; font-weight: 700; line-height: 1.35; text-align: center; }
+.quote-panel .author { margin-top: 1.4rem; font-size: 2.4rem; color: var(--muted); }
+/* Portrait is the reference layout; shorter canvases move the mascot beside the stage. */
+@media (min-aspect-ratio: 1/1) {
+  :root { --vg-sub-bottom: 12%; --vg-sub-size: 3.6rem; }
+  .stage { top: 7rem; left: 6rem; right: 6rem; }
+  body.has-mascot .stage { right: 42rem; }
+  .card { height: 58rem; min-height: 58rem; max-height: 58rem; }
+  .under { top: 61rem; max-height: 16rem; }
+  .vg-mascot.char { left: auto; right: 0; margin-left: 0; bottom: 24rem; width: 41rem; height: 66rem; }
+  .bubble { left: 7rem; right: 7rem; top: 69rem; font-size: 3rem; }
+  body.has-mascot .bubble { right: 43rem; }
+}
 </style>
 </head>
 <body>
 <div class="bg"></div>
-<div class="stage"></div>
 <div class="progress" id="progress"></div>
-<div class="top"><span class="kicker" id="kicker"></span><span id="brand"></span></div>
-<div class="content" id="content"></div>
-<div class="char" id="char" data-s="neutral">
-<svg viewBox="0 0 400 300">
-  <path d="M112 150 Q98 40 200 36 Q302 40 288 150 L306 262 Q200 292 94 262 Z" fill="var(--hair)"/>
-  <!-- body -->
-  <path d="M40 320 Q54 226 140 214 L260 214 Q346 226 360 320 Z" fill="var(--shirt)"/>
-  <path d="M150 214 L200 262 L250 214 Z" fill="#fff" opacity=".9"/>
-  <rect x="176" y="176" width="48" height="48" fill="var(--skin)"/>
-  <path d="M176 200 Q200 226 224 200" fill="none" stroke="var(--skin-line)" stroke-width="3"/>
-  <!-- hand on chin (thinking) -->
-  <g class="hand-chin"><ellipse cx="248" cy="196" rx="20" ry="16" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="3"/><path d="M236 188 q6 -12 14 -2 M248 184 q6 -10 12 0 M259 187 q5 -8 10 1" fill="none" stroke="var(--skin-line)" stroke-width="3" stroke-linecap="round"/></g>
-  <g class="head">
-    <ellipse cx="200" cy="120" rx="82" ry="86" fill="var(--skin)"/>
-    <ellipse cx="118" cy="128" rx="12" ry="16" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>
-    <ellipse cx="282" cy="128" rx="12" ry="16" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>
-    <path d="M118 118 Q112 40 200 34 Q288 40 282 118 Q268 76 236 84 Q214 60 176 78 Q150 92 140 116 Q130 100 118 118 Z" fill="var(--hair)"/>
-    <path d="M236 84 Q262 76 282 118 Q286 92 268 74 Z" fill="var(--hair)"/>
-    <circle cx="150" cy="70" r="9" fill="#fde047"/><circle cx="150" cy="70" r="3.5" fill="#f59e0b"/>
-    <!-- blush -->
-    <ellipse class="blush" cx="150" cy="150" rx="16" ry="9" fill="#fb7185"/><ellipse class="blush" cx="250" cy="150" rx="16" ry="9" fill="#fb7185"/>
-    <path class="brow lf" d="M146 94 Q166 82 186 92" fill="none" stroke="var(--hair)" stroke-width="6" stroke-linecap="round"/>
-    <path class="brow rt" d="M214 92 Q234 82 254 94" fill="none" stroke="var(--hair)" stroke-width="6" stroke-linecap="round"/>
-    <!-- eyes -->
-    <g class="eye-open">
-      <ellipse cx="166" cy="124" rx="15" ry="17" fill="#fff"/><ellipse cx="234" cy="124" rx="15" ry="17" fill="#fff"/>
-      <g class="pupil"><circle cx="168" cy="126" r="9" fill="#2b1a12"/><circle cx="165" cy="122" r="3" fill="#fff"/></g>
-      <g class="pupil"><circle cx="236" cy="126" r="9" fill="#2b1a12"/><circle cx="233" cy="122" r="3" fill="#fff"/></g>
-      <path d="M150 112 Q166 100 182 112 M218 112 Q234 100 250 112" fill="none" stroke="var(--hair)" stroke-width="4" stroke-linecap="round"/>
-    </g>
-    <g class="eye-closed"><path d="M152 126 Q166 136 180 126 M220 126 Q234 136 248 126" fill="none" stroke="var(--hair)" stroke-width="5" stroke-linecap="round"/></g>
-    <g class="eye-happy"><path d="M150 128 Q166 108 182 128 M218 128 Q234 108 250 128" fill="none" stroke="var(--hair)" stroke-width="6" stroke-linecap="round"/></g>
-    <!-- tear (sad) -->
-    <path class="tear" d="M246 142 q8 12 0 18 q-8 -6 0 -18 z" fill="#60a5fa"/>
-    <!-- nose -->
-    <path d="M200 134 q-6 10 4 14" fill="none" stroke="var(--skin-line)" stroke-width="3" stroke-linecap="round"/>
-    <!-- mouth (path set per frame) -->
-    <path id="mouth" d="M180 168 Q200 178 220 168 Q200 180 180 168 Z" fill="var(--mouth)"/>
-    <ellipse id="tongue" cx="200" cy="176" rx="8" ry="4" fill="#fb7185" opacity="0"/>
-    <!-- surprise sparks -->
-    <g class="spark" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"><path d="M300 60 l10 -14 M312 74 l16 -6 M292 44 l2 -18"/></g>
-  </g>
-  <!-- thinking bubbles -->
-  <g class="think" fill="#fff" stroke="var(--ink)" stroke-width="3"><circle cx="300" cy="72" r="6"/><circle cx="318" cy="52" r="10"/><circle cx="346" cy="26" r="17"/><text x="346" y="33" text-anchor="middle" font-size="20" font-weight="900" fill="var(--ink)" stroke="none">?</text></g>
-</svg>
+<div class="brand" id="brand"></div>
+<div class="stage" id="stage">
+  <div class="row" id="row">
+    <div class="side l" id="sideL"></div>
+    <div class="side r" id="sideR"></div>
+    <div class="vs" id="vs">VS</div>
+  </div>
+  <div class="under" id="under"></div>
 </div>
 <script>
 (function () {
   const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
   const brand = P.brand || {};
+  const root = document.documentElement;
   const bar = document.getElementById('progress');
   bar.style.animationDuration = (T.total || T.duration) + 's'; bar.style.animationDelay = (-(T.start || 0)) + 's';
-  document.getElementById('kicker').textContent = D.kicker || brand.kicker || 'SO SÁNH';
-  document.getElementById('brand').textContent = brand.name || '';
+  const brandEl = document.getElementById('brand');
+  if (brand.name) brandEl.textContent = brand.name; else brandEl.remove();
 
-  const DEF_ICONS = ['lightbulb', 'target', 'users', 'rocket', 'star', 'zap', 'heart', 'trophy'];
-  const icon = (n, size) => { const i = VG.icon(n, { size, stroke: 2 }); i.classList.add('ic'); return i; };
-  const c = document.getElementById('content');
-  const add = (el) => { if (el) c.appendChild(el); return el; };
-  const title = (text, t0) => add(VG.reveal($('h1', 'title', VG.emphasize(text)), t0 == null ? .15 : t0));
-  /* blocks follow the sentences of the narration (title = block 0); fall back to an even spread */
-  const stagger = (n, floor) => Array.from({ length: n }, (_, i) => Math.max((floor == null ? .6 : floor) + i * .15, VG.blockTime(i + 1, n + 1)));
-  const photo = (m, t0) => {
-    const ph = VG.reveal($('div', 'photo'), t0);
-    if (m) { ph.appendChild(VG.mediaEl(m, 'pic')); if (m.credit) ph.appendChild($('div', 'credit', VG.esc(m.credit))); }
-    return ph;
+  /* ---------- sides: project-level VG.stage > scene left/right > "A"/"B" ---------- */
+  const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x)) ? x : {};
+  const ST = (VG.stage && (VG.stage.left || VG.stage.right)) ? VG.stage : {};
+  const hexRgb = (c) => {
+    const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c || '').trim());
+    if (!m) return null;
+    let h = m[1]; if (h.length === 3) h = h.split('').map((x) => x + x).join('');
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',');
   };
-  const cues = [];   // emotion cue points {t, s}
+  const sideDef = (key, fb) => {
+    const s = obj(ST[key]), d = obj(D[key]);
+    return { key, name: String(s.name || d.name || fb), label: String(s.label || ''), icon: s.icon || d.icon || null, color: s.color || null,
+             tagline: String(s.tagline || d.tagline || ''), chips: [].concat(s.chips || d.chips || []).slice(0, 3).map(String) };
+  };
+  const hasSides = !!(obj(ST.left).name || obj(ST.right).name || obj(D.left).name || obj(D.right).name);
+  const sides = { left: sideDef('left', 'A'), right: sideDef('right', 'B') };
+  ['left', 'right'].forEach((k) => {
+    const v = k === 'left' ? 'l' : 'r', rgb = hexRgb(sides[k].color);
+    if (rgb) { root.style.setProperty('--' + v + '-acc', sides[k].color); root.style.setProperty('--' + v + '-rgb', rgb); }
+  });
+
+  /* ---------- the two cards (present in every scene) ---------- */
+  const under = document.getElementById('under'), vs = document.getElementById('vs');
+  const cards = {};
+  ['left', 'right'].forEach((key) => {
+    const side = sides[key], wrap = document.getElementById(key === 'left' ? 'sideL' : 'sideR');
+    const card = $('div', 'card'), eb = $('div', 'eyebrow'), nm = $('div', 'name'), block = $('div', 'block');
+    if (side.icon) nm.appendChild(VG.icon(side.icon, { stroke: 2.2 }));
+    nm.appendChild($('span', null, VG.esc(side.name)));
+    card.append(eb, nm, block); wrap.appendChild(card);
+    if (S.kind !== 'hook') card.style.animation = 'none';
+    cards[key] = { side, wrap, card, eyebrow: eb, block };
+  });
+  if (S.kind !== 'hook') vs.style.animation = 'none';
+  const eyebrow = (key, text) => { const c = cards[key]; const s = text != null ? text : (D.title || c.side.label); c.eyebrow.textContent = s ? String(s) : ''; };
+  const fu = (el, t0) => { el.classList.add('fu'); return VG.reveal(el, t0); };
+  /* tagline + chips (+ icon medallion) = the card's resting state */
+  const stageBlock = (key, t0, opts) => {
+    opts = opts || {};
+    const c = cards[key], s = c.side;
+    if (s.tagline) c.block.appendChild(fu($('div', 'tagline', VG.emphasize(s.tagline)), t0));
+    if (s.chips.length) { const ch = $('div', 'chips'); s.chips.forEach((x, i) => ch.appendChild(fu($('span', 'chip', VG.esc(x)), t0 + .2 + i * .14))); c.block.appendChild(ch); }
+    if (opts.medal !== false) {
+      const m = fu($('div', 'medal'), t0 + .35);
+      if (s.icon) m.appendChild(VG.icon(s.icon, { stroke: 1.8 })); else m.textContent = s.name.slice(0, 1).toUpperCase();
+      c.block.appendChild(m);
+    }
+  };
+  const checklist = (key, items, times) => {
+    const ul = $('ul', 'points');
+    items.forEach((p, i) => { const li = fu($('li'), times[i]); li.appendChild(VG.icon('circle-check', { stroke: 2.2 })); li.appendChild($('span', null, VG.emphasize(String(p)))); ul.appendChild(li); });
+    cards[key].block.appendChild(ul);
+  };
+  const pill = (text, t0) => { const v = fu($('div', 'pill'), t0); v.appendChild(VG.icon('award', { stroke: 2.2 })); v.appendChild($('span', null, VG.esc(text))); under.appendChild(v); return v; };
+
+  /* Shared data must not be duplicated or assigned to an A/B side without author intent. */
+  const sharedPanel = () => {
+    const row = document.getElementById('row'); row.classList.add('common');
+    if (!hasSides) {
+      row.classList.add('context-view');
+      cards.left.card.querySelector('.name').textContent = D.title || P.title;
+      cards.left.eyebrow.textContent = D.kicker || brand.kicker || '';
+    }
+    const panel = $('div', 'shared-panel'); row.appendChild(panel); return panel;
+  };
+  const photo = (m, t0) => {
+    const p = fu($('div', 'photo'), t0);
+    p.appendChild(VG.mediaEl(m, 'pic'));
+    if (m.credit) p.appendChild($('div', 'credit', VG.esc(m.credit)));
+    return p;
+  };
+
+  /* ---------- timing: when does the narration name each side? ---------- */
+  const names = { left: sides.left.name, right: sides.right.name };
+  const allTimes = (phrase) => {
+    const ph = String(phrase).split(/\s+/).map(VG.norm).filter(Boolean), w = VG.words.map((x) => VG.norm(x.text)), out = [];
+    if (!ph.length) return out;
+    for (let i = 0; i + ph.length <= w.length; i++) {
+      let ok = true;
+      for (let j = 0; j < ph.length; j++) if (w[i + j] !== ph[j]) { ok = false; break; }
+      if (ok) out.push(VG.words[i].t0);
+    }
+    return out;
+  };
+  const explicitFocus = Array.isArray(D.focus) ? D.focus.map((e) => {
+    const q = obj(e), t = q.phrase ? VG.timeOf(String(q.phrase)) : Number(q.t || 0);
+    if (t == null || !Number.isFinite(t)) return null;
+    return {t, side: q.side === 'left' || q.side === 'right' ? q.side : 'both'};
+  }).filter(Boolean).sort((a, b) => a.t - b.t) : null;
+  const firstFocus = (key) => explicitFocus && explicitFocus.find((e) => e.side === key);
+  const mL = firstFocus('left') ? firstFocus('left').t : VG.timeOf(names.left);
+  const mR = firstFocus('right') ? firstFocus('right').t : VG.timeOf(names.right);
+  const firstIsRight = (mL != null && mR != null) ? mR < mL : (mL == null && mR != null);
+  const tFirst = VG.blockTime(0, 3, .35), tSecond = Math.max(tFirst + .6, VG.blockTime(1, 3));
+  const tSide = { left: mL != null ? Math.max(.35, mL - .15) : (firstIsRight ? tSecond : tFirst),
+                  right: mR != null ? Math.max(.35, mR - .15) : (firstIsRight ? tFirst : tSecond) };
+  const tLast = Math.max(tSide.left, tSide.right);
+  let focus = (D.focus === 'left' || D.focus === 'right' || D.focus === 'both' || Array.isArray(D.focus)) ? D.focus : 'auto';
+  const cues = [];   // mascot emotion cue points {t, s}
+  let verdictTime = null;
 
   switch (S.kind) {
+    case 'hook': {
+      eyebrow('left', sides.left.label || D.kicker || D.title || ''); eyebrow('right', sides.right.label || D.kicker || D.title || '');
+      cards.left.card.style.animationDelay = '.15s'; cards.right.card.style.animationDelay = '.45s'; vs.style.animationDelay = '.6s';
+      stageBlock('left', .35); stageBlock('right', .65);
+      if (D.title || P.title) under.appendChild(fu($('h1', 'stage-title', VG.emphasize(D.title || P.title)), .3));
+      if (D.subtitle) under.appendChild(fu($('div', 'line', VG.emphasize(D.subtitle)), VG.blockTime(1, 2, 1.2)));
+      cues.push({ t: .3, s: 'thinking' }, { t: Math.max(2.6, VG.blockTime(1, 2, 2.6)), s: 'surprised' });
+      break;
+    }
     case 'compare': {
-      if (D.title) title(D.title);
-      const cols = $('div', 'cols');
-      const L = D.left || {}, Rr = D.right || {};
-      const tL = Math.max(.5, VG.blockTime(0, 3, .5)), tR = Math.max(tL + .8, VG.blockTime(1, 3));
-      const panel = (side, data, t0) => {
-        const p = VG.reveal($('div', 'panel ' + side), t0);
-        const name = $('div', 'name'); name.appendChild(VG.icon(data.icon || (side === 'l' ? 'circle-dot' : 'sparkles'), { size: '3.6rem', stroke: 2.2 })); name.appendChild($('span', null, VG.esc(data.name || (side === 'l' ? 'A' : 'B'))));
-        p.appendChild(name);
-        const ul = $('ul');
-        (data.points || []).slice(0, 4).forEach((pt, i) => {
-          const li = VG.reveal($('li'), t0 + .25 + i * .15);
-          const b = VG.icon(side === 'l' ? 'circle-minus' : 'circle-check', { size: '3.2rem', stroke: 2.2 }); b.classList.add('b'); li.appendChild(b);
-          li.appendChild($('span', null, VG.emphasize(pt))); ul.appendChild(li);
-        });
-        p.appendChild(ul); return p;
+      eyebrow('left'); eyebrow('right');
+      const fill = (key) => {
+        const data = obj(D[key]), t0 = tSide[key], c = cards[key];
+        const head = data.headline || data.title || '';
+        const pts = [].concat(data.points || []).slice(0, 3);
+        if (head) c.block.appendChild(fu($('div', 'headline', VG.emphasize(head)), t0));
+        if (pts.length) checklist(key, pts, pts.map((_, i) => t0 + (head ? .25 : 0) + i * .14));
+        if (!head && !pts.length) stageBlock(key, t0);
       };
-      cols.appendChild(panel('l', L, tL)); cols.appendChild(panel('r', Rr, tR));
-      cols.appendChild(VG.reveal($('div', 'vs', 'VS'), tR + .1));
-      add(cols);
-      cues.push({ t: tL, s: 'thinking' }, { t: tR, s: 'surprised' });
-      if (D.verdict) {
-        const tv = Math.max(tR + 1.2, VG.blockTime(2, 3));
-        const v = VG.reveal($('div', 'verdict'), tv); v.appendChild(VG.icon('award', { size: '3.6rem', stroke: 2.2 })); v.appendChild($('span', null, VG.esc(D.verdict)));
-        add(v); cues.push({ t: tv, s: 'happy' });
-      }
-      break;
-    }
-    case 'ranking': {
-      if (D.title) title(D.title);
-      const rows = $('div', 'rows'); const items = (D.items || []).slice(0, 5);
-      const times = stagger(items.length);
-      items.forEach((it, i) => {
-        const r = VG.reveal($('div', 'row ' + (i % 2 ? 'b' : 'a')), times[i]);
-        r.appendChild($('div', 'rank' + (i === 0 ? ' gold' : ''), String(i + 1)));
-        const body = $('div', 'body'); body.appendChild($('div', null, VG.emphasize(it.name || ''))); if (it.note) body.appendChild($('div', 'note', VG.esc(it.note))); r.appendChild(body);
-        if (it.value) r.appendChild($('div', 'val', VG.esc(it.value)));
-        rows.appendChild(r);
-      });
-      add(rows);
-      cues.push({ t: times[0], s: 'surprised' }, { t: times[items.length - 1] + .4, s: 'happy' });
-      break;
-    }
-    case 'table': {
-      if (D.title) title(D.title);
-      const tb = $('div', 'table'); const rows = (D.rows || []).slice(0, 6);
-      const times = stagger(rows.length);
-      rows.forEach((r, i) => { const tr = VG.reveal($('div', 'tr'), times[i]); tr.appendChild($('div', 'k', VG.esc(r[0]))); tr.appendChild($('div', 'v', VG.esc(r[1]))); tb.appendChild(tr); });
-      add(tb);
-      if (D.note) add(VG.reveal($('div', 'note', VG.esc(D.note)), times[rows.length - 1] + .5));
-      cues.push({ t: .5, s: 'thinking' }, { t: times[rows.length - 1] + .3, s: 'neutral' });
-      break;
-    }
-    case 'points': {
-      if (D.title) title(D.title);
-      const rows = $('div', 'rows'); const items = (D.points || []).slice(0, 4);
-      const times = stagger(items.length);
-      items.forEach((p, i) => {
-        const r = VG.reveal($('div', 'row ' + (i % 2 ? 'b' : 'a')), times[i]);
-        r.appendChild(icon(DEF_ICONS[i % DEF_ICONS.length], '4.6rem')); const body = $('div', 'body'); body.appendChild($('div', null, VG.emphasize(p))); r.appendChild(body); rows.appendChild(r);
-        cues.push({ t: times[i], s: i % 2 ? 'happy' : 'neutral' });
-      });
-      add(rows);
+      fill('left'); fill('right');
+      cues.push({ t: tSide.left, s: 'surprised' }, { t: tSide.right, s: 'surprised' });
+      if (D.verdict) { const tv = Math.max(tLast + 1, VG.blockTime(2, 3)); verdictTime = tv; pill(D.verdict, tv); cues.push({ t: tv, s: 'wow' }); }
       break;
     }
     case 'cards': {
-      if (D.title) title(D.title);
-      const grid = $('div', 'cards'); const items = (D.cards || []).slice(0, 4);
-      const times = stagger(items.length, .5);
-      items.forEach((cd, i) => {
-        const card = VG.reveal($('div', 'card ' + (i % 2 ? 'b' : 'a')), times[i]);
-        card.appendChild(icon(cd.icon || DEF_ICONS[i % DEF_ICONS.length], '5.6rem'));
-        if (cd.value) card.appendChild($('div', 'v', VG.esc(cd.value)));
-        if (cd.title) card.appendChild($('div', 't', VG.esc(cd.title)));
-        if (cd.text) card.appendChild($('div', 'd', VG.emphasize(cd.text)));
-        grid.appendChild(card);
+      eyebrow('left'); eyebrow('right');
+      const items = [].concat(D.cards || []).slice(0, 4);
+      ['left', 'right'].forEach((key, sideIndex) => {
+        const entries = items.filter((cd, i) => cd.side ? cd.side === key : i % 2 === sideIndex);
+        const c = cards[key], t0 = tSide[key];
+        if (!entries.length) { stageBlock(key, .3); return; }
+        c.block.classList.add(entries.length > 1 ? 'multi' : 'center');
+        entries.forEach((cd, i) => {
+          const item = fu($('div', 'card-detail'), t0 + i * .18);
+          if (cd.icon && entries.length === 1) { const w = $('div', 'cicon'); w.appendChild(VG.icon(cd.icon, { stroke: 2 })); item.appendChild(w); }
+          if (cd.value != null && cd.value !== '') item.appendChild($('div', 'cval', VG.esc(cd.value)));
+          if (cd.title) item.appendChild($('div', 'ctitle', VG.emphasize(cd.title)));
+          if (cd.text) item.appendChild($('div', 'ctext', VG.emphasize(cd.text)));
+          c.block.appendChild(item);
+        });
       });
-      add(grid);
-      cues.push({ t: times[0], s: 'surprised' }, { t: times[items.length - 1] + .3, s: 'happy' });
-      break;
-    }
-    case 'hook': {
-      title(D.title || P.title, .15);
-      if (D.subtitle) add(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), VG.blockTime(1, 3, .8)));
-      if (VG.media) add(photo(VG.media, VG.blockTime(2, 3, 1.4)));
-      cues.push({ t: .3, s: 'surprised' }, { t: 1.6, s: 'happy' });
-      break;
-    }
-    case 'image': {
-      if (D.title) title(D.title);
-      add(photo(VG.media, VG.blockTime(1, 2, .6)));
-      if (D.caption) add(VG.reveal($('div', 'cap', VG.emphasize(D.caption)), VG.blockTime(1, 2, .6) + .3));
-      cues.push({ t: .6, s: 'surprised' }, { t: 2.2, s: 'happy' });
+      cues.push({ t: tSide.left, s: 'surprised' }, { t: tSide.right, s: 'surprised' });
       break;
     }
     case 'stat': {
-      const box = $('div', 'stat');
-      const v = VG.reveal($('div', 'val', VG.esc(D.value || '')), .3); box.appendChild(v); VG.countUp(v, D.value || '', .3, 1.3);
-      if (D.label) box.appendChild(VG.reveal($('div', 'label', VG.emphasize(D.label)), .7));
-      if (D.desc) box.appendChild(VG.reveal($('div', 'desc', VG.emphasize(D.desc)), VG.blockTime(1, 2, 1.1)));
-      add(box);
-      cues.push({ t: .4, s: 'surprised' }, { t: 2.4, s: 'happy' });
+      eyebrow('left'); eyebrow('right');
+      const L = obj(D.left), R = obj(D.right);
+      const one = !(L.value || R.value) && D.value != null;
+      let only = null;
+      if (one) { only = (D.side === 'right' || (D.side !== 'left' && firstIsRight)) ? 'right' : 'left'; if (focus === 'auto') focus = only; }
+      const fill = (key, data) => {
+        const c = cards[key], t0 = tSide[key];
+        if (data.value == null || data.value === '') { stageBlock(key, t0, { medal: false }); return; }
+        c.block.classList.add('center');
+        const big = fu($('div', 'big', VG.esc(data.value)), t0); c.block.appendChild(big); VG.countUp(big, String(data.value), t0 + .1, 1.1);
+        if (data.label) c.block.appendChild(fu($('div', 'slabel', VG.emphasize(data.label)), t0 + .25));
+      };
+      fill('left', one ? (only === 'left' ? { value: D.value, label: D.label } : {}) : L);
+      fill('right', one ? (only === 'right' ? { value: D.value, label: D.label } : {}) : R);
+      if (D.desc) under.appendChild(fu($('div', 'line', VG.emphasize(D.desc)), VG.blockTime(one ? 1 : 2, one ? 2 : 3, tLast + .8)));
+      cues.push({ t: tSide[only || 'left'], s: 'wow' }, { t: one ? tLast + 2 : tSide[firstIsRight ? 'left' : 'right'], s: 'surprised' }, { t: VG.voiceEnd - .8, s: 'happy' });
+      break;
+    }
+    case 'table': {
+      eyebrow('left'); eyebrow('right');
+      const rows = [].concat(D.rows || []).slice(0, 5).map((r) => [].concat(r));
+      const common = rows.every((r) => r.length < 3), panel = common ? sharedPanel() : null;
+      if (!common) ['left', 'right'].forEach((key) => cards[key].block.classList.add('table-data'));
+      if (common && focus === 'auto') focus = 'both';
+      const times = VG.stagger(rows.length, .5, .16);
+      (common ? ['left'] : ['left', 'right']).forEach((key, ci) => {
+        rows.forEach((r, i) => {
+          const val = r.length > 2 ? r[ci + 1] : (ci === 0 ? r[1] : '—');
+          const tr = fu($('div', 'trow'), times[i]);
+          tr.appendChild($('div', 'k', VG.esc(r[0]))); tr.appendChild($('div', 'v', VG.emphasize(String(val == null ? '—' : val))));
+          (panel || cards[key].block).appendChild(tr);
+        });
+      });
+      if (D.note) under.appendChild(fu($('div', 'line', VG.esc(D.note)), (times[times.length - 1] || .5) + .5));
+      cues.push({ t: .4, s: 'thinking' }, { t: times[0] || .5, s: 'surprised' }, { t: (times[times.length - 1] || .5) + .5, s: 'happy' });
+      break;
+    }
+    case 'steps': case 'flow': {
+      eyebrow('left'); eyebrow('right');
+      const L = obj(D.left), R = obj(D.right);
+      const flat = !(L.steps || R.steps) && Array.isArray(D.steps);
+      if (flat && focus === 'auto') focus = 'left';
+      const flow = (key, steps) => {
+        const c = cards[key], t0 = tSide[key];
+        steps = [].concat(steps || []).slice(0, 3).map((s) => (s && typeof s === 'object') ? {title: String(s.title || s.text || ''), text: s.title ? String(s.text || '') : ''} : {title: String(s), text: ''});
+        if (!steps.length) { stageBlock(key, t0); return; }
+        const f = $('div', 'flow');
+        steps.forEach((s, i) => {
+          if (i) { const lk = fu($('div', 'link'), t0 + i * .3 - .12); lk.appendChild(VG.icon('chevron-down', { stroke: 2.5 })); f.appendChild(lk); }
+          const nd = fu($('div', 'node'), t0 + i * .3); nd.appendChild($('span', 'n', String(i + 1)));
+          const copy = $('div', 'node-copy', VG.emphasize(s.title));
+          if (s.text) copy.appendChild($('div', 'node-note', VG.emphasize(s.text)));
+          nd.appendChild(copy); f.appendChild(nd);
+        });
+        c.block.appendChild(f);
+      };
+      flow('left', flat ? D.steps : L.steps); flow('right', flat ? null : R.steps);
+      cues.push({ t: tSide.left, s: 'surprised' }, { t: tSide.right, s: 'surprised' }, { t: tLast + 1.2, s: 'happy' });
+      break;
+    }
+    case 'points': {
+      eyebrow('left'); eyebrow('right');
+      const side = (D.side === 'left' || D.side === 'right') ? D.side : 'both';
+      if (focus === 'auto') focus = side;
+      const pts = [].concat(D.points || []).slice(0, 4);
+      const times = VG.stagger(pts.length, .5, .14);
+      if (side === 'both') {
+        const panel = sharedPanel(); checklist('left', pts, times); panel.appendChild(cards.left.block.lastElementChild);
+      } else {
+        ['left', 'right'].forEach((key) => { if (side !== key) stageBlock(key, .3); else checklist(key, pts, times); });
+      }
+      cues.push({ t: times[0] || .5, s: 'surprised' }, { t: (times[times.length - 1] || .5) + .6, s: 'happy' });
+      break;
+    }
+    case 'ranking': {
+      eyebrow('left'); eyebrow('right');
+      if (focus === 'auto') focus = 'both';
+      const panel = sharedPanel(), items = [].concat(D.items || []).slice(0, 4), times = VG.stagger(items.length, .5, .16);
+      items.forEach((it, i) => {
+        const row = fu($('div', 'rank-row'), times[i]); row.appendChild($('div', 'rank-n', String(i + 1)));
+        const body = $('div', 'rank-body', VG.emphasize(it.name || ''));
+        if (it.note) body.appendChild($('div', 'rank-note', VG.esc(it.note))); row.appendChild(body);
+        if (it.value != null && it.value !== '') row.appendChild($('div', 'rank-val', VG.esc(it.value)));
+        panel.appendChild(row);
+      });
+      cues.push({ t: .5, s: 'thinking' }, { t: times[items.length - 1] || 1.5, s: 'idea' });
+      break;
+    }
+    case 'image': {
+      eyebrow('left'); eyebrow('right');
+      if (focus === 'auto') focus = 'both';
+      const media = VG.gallery.length ? VG.gallery : (VG.media ? [VG.media] : []);
+      if (media.length >= 2) {
+        ['left', 'right'].forEach((key, i) => {
+          cards[key].block.appendChild(photo(media[i], .4 + i * .15));
+          if (media[i].caption) cards[key].block.appendChild(fu($('p', 'image-caption', VG.esc(media[i].caption)), .8 + i * .15));
+        });
+        if (D.caption) under.appendChild(fu($('p', 'line', VG.emphasize(D.caption)), VG.blockTime(1, 2, .8)));
+      } else {
+        const panel = sharedPanel();
+        if (media.length) panel.appendChild(photo(media[0], .4));
+        const caption = D.caption || (media[0] && media[0].caption) || (!media.length ? S.narration : '');
+        if (caption) panel.appendChild(fu($('p', 'image-caption', VG.emphasize(caption)), VG.blockTime(1, 2, .8)));
+      }
+      cues.push({ t: .5, s: 'surprised' });
       break;
     }
     case 'quote': {
-      const b = VG.reveal($('div', 'bubble'), .2); VG.wordSpans(b, D.quote || S.narration, { start: .4, step: .06 }); add(b);
-      if (D.author) add(VG.reveal($('div', 'author', '— ' + VG.esc(D.author)), VG.blockTime(1, 2, 1.4)));
-      cues.push({ t: .3, s: 'neutral' }, { t: VG.voiceEnd - .3, s: 'happy' });
+      eyebrow('left'); eyebrow('right');
+      stageBlock('left', .3); stageBlock('right', .5);
+      if (focus === 'auto') focus = 'both';
+      const b = fu($('div', 'bubble'), .2), q = $('div', 'q');
+      q.innerHTML = VG.emphasize(D.quote || S.narration); b.appendChild(q);
+      if (D.author) b.appendChild(fu($('div', 'author', '— ' + VG.esc(D.author)), VG.blockTime(1, 2, 1.4)));
+      if (VG.render.width >= VG.render.height) { b.classList.remove('bubble'); b.classList.add('quote-panel'); sharedPanel().appendChild(b); }
+      else document.body.appendChild(b);
+      cues.push({ t: .3, s: 'neutral' }, { t: Math.max(1.5, VG.voiceEnd - .6), s: 'happy' });
       break;
     }
     case 'outro': {
-      const o = $('div', 'outro');
-      o.appendChild(VG.reveal($('div', 'brand', VG.esc(D.title || brand.name || P.title)), .2));
-      if (D.line) o.appendChild(VG.reveal($('div', 'line', VG.emphasize(D.line)), .6));
-      if (D.cta) o.appendChild(VG.reveal($('div', 'cta', VG.esc(D.cta)), VG.blockTime(1, 2, 1.0)));
-      add(o);
-      cues.push({ t: .2, s: 'happy' });
+      if (focus === 'auto') focus = 'both';
+      eyebrow('left', 'Một lựa chọn'); eyebrow('right', 'Một lựa chọn');
+      const tBtn = VG.blockTime(1, 2, .9);
+      ['left', 'right'].forEach((key, i) => {
+        const c = cards[key], s = c.side;
+        stageBlock(key, .3 + i * .2, { medal: false });
+        const label = D[key + '_cta'] || ('Chọn ' + s.name);
+        const btn = fu($('div', 'cta'), tBtn + i * .2);
+        btn.appendChild(VG.icon(s.icon || 'check', { stroke: 2.4 })); btn.appendChild($('span', null, VG.esc(label)));
+        c.block.appendChild(btn);
+      });
+      if (D.cta) under.appendChild(fu($('div', 'line', VG.esc(D.cta)), tBtn + .3));
+      if (D.verdict) { pill(D.verdict, tBtn + .3); cues.push({ t: tBtn + .3, s: 'wow' }); }
+      const line = D.line || D.title;
+      if (line) under.appendChild(fu($('div', 'line', VG.emphasize(line)), tBtn + (D.verdict ? .6 : .3)));
+      cues.push({ t: .2, s: 'happy' }, { t: tBtn, s: 'surprised' });
       break;
     }
     default: {
-      const heading = D.title || D.name || P.title;
-      if (heading) title(heading);
-      if (VG.media) add(photo(VG.media, .6));
-      else add(VG.reveal($('p', 'txt', VG.emphasize(D.desc || D.text || S.narration || '')), .6));
+      eyebrow('left'); eyebrow('right');
+      stageBlock('left', .3); stageBlock('right', .5);
+      const txt = D.text || D.desc || D.caption || D.subtitle || D.title || S.narration || '';
+      if (txt) under.appendChild(fu($('p', 'para', VG.emphasize(txt)), VG.blockTime(1, 2, .8)));
+      cues.push({ t: .4, s: 'neutral' }, { t: VG.blockTime(1, 2, .8), s: 'surprised' });
     }
   }
 
-  /* ---------- character: emotion cues from narration ---------- */
+  /* ---------- focus: dim the card the narration is not talking about ---------- */
+  let events = [];   // [{t, side}] side: left | right | both
+  if (focus === 'auto') {
+    const ev = [];
+    allTimes(names.left).forEach((t) => ev.push({ t, side: 'left' }));
+    allTimes(names.right).forEach((t) => ev.push({ t, side: 'right' }));
+    ev.sort((a, b) => a.t - b.t);
+    ev.forEach((e, i) => { const n = ev[i + 1]; if (n && n.side !== e.side && n.t - e.t < 1.4) { e.both = true; n.both = true; } });   // "iPhone hay Android?" = both
+    events = ev.map((e) => ({ t: e.t, side: e.both ? 'both' : e.side }));
+    events = events.filter((e, i) => !i || events[i - 1].side !== e.side);
+    if (S.kind === 'hook') events = [];
+    if (verdictTime != null) {
+      events = events.filter((e) => e.t < verdictTime);
+      events.push({ t: verdictTime, side: 'both' });
+    }
+  } else if (Array.isArray(focus)) {
+    events = explicitFocus || [];
+  } else {
+    events = [{ t: 0, side: focus }];
+  }
+  function focusAt(t) {
+    let side = 'both', prev = 'both', since = -10;
+    for (const e of events) { if (e.t <= t) { prev = side; side = e.side; since = e.t; } else break; }
+    return { side, prev, since };
+  }
+  const opFor = (side, key) => (side === 'both' || side === key) ? 1 : .35;
+  VG.addSeek((t) => {
+    const f = focusAt(t), k = VG.ease(VG.clamp((t - f.since) / .4, 0, 1));
+    cards.left.wrap.style.opacity = VG.lerp(opFor(f.prev, 'left'), opFor(f.side, 'left'), k).toFixed(3);
+    cards.right.wrap.style.opacity = VG.lerp(opFor(f.prev, 'right'), opFor(f.side, 'right'), k).toFixed(3);
+  });
+
+  /* ---------- mascot: emotion cues from the narration -> poses ---------- */
   const POS = ['tăng', 'tốt', 'nhất', 'đẹp', 'vui', 'thắng', 'tuyệt', 'thích', 'thành công', 'miễn phí', 'ưu điểm'];
   const NEG = ['không', 'ít', 'giảm', 'rủi ro', 'mất', 'thấp', 'tệ', 'thua', 'cảnh báo', 'kém', 'tiếc', 'buồn', 'thất bại'];
   const ASK = ['sao', 'thế nào', 'liệu', 'tại sao', 'bao nhiêu', 'nếu', 'hay là', 'chọn'];
   const WOW = ['gấp', 'bất ngờ', 'kỷ lục', 'triệu', 'tỷ', 'phần trăm', 'lần', 'nghìn'];
-  const first = (ph) => VG.timeOf(ph);
-  const addKw = (list, s) => list.forEach((ph) => { const t = first(ph); if (t != null) cues.push({ t, s, kw: true }); });
-  addKw(POS, 'happy'); addKw(NEG, 'sad'); addKw(ASK, 'thinking'); addKw(WOW, 'surprised');
-  (S.emphasis || []).forEach((ph) => { const t = first(ph); if (t != null) cues.push({ t, s: 'surprised', em: true }); });
+  const addKw = (list, s) => list.forEach((ph) => { const t = VG.timeOf(ph); if (t != null) cues.push({ t, s, kw: true }); });
+  addKw(POS, 'happy'); addKw(NEG, 'sad'); addKw(ASK, 'thinking'); addKw(WOW, 'wow');
+  (S.emphasis || []).forEach((ph) => { const t = VG.timeOf(ph); if (t != null) cues.push({ t, s: 'surprised', em: true }); });
   cues.push({ t: VG.voiceEnd + .1, s: 'happy', final: true });
   cues.sort((a, b) => a.t - b.t);
   const timeline = [];
   cues.forEach((q) => { const last = timeline[timeline.length - 1]; if (!last || q.t - last.t >= .7 || q.final || q.em) timeline.push(q); });
-
-  const ch = document.getElementById('char'), mouth = document.getElementById('mouth'), tongue = document.getElementById('tongue');
-  const seed = VG.rand(S.id)() * 3000;
   function stateAt(t) {
     let cur = 'neutral', at = -10, hold = 2.4;
     for (const q of timeline) { if (q.t <= t) { cur = q.s; at = q.t; hold = q.kw ? 1.3 : 2.4; if (q.final) return cur; } else break; }
     return (t - at > hold) ? 'neutral' : cur;
   }
-  function mouthPath(s, open) {
-    const cx = 200, cy = 168;
-    if (s === 'surprised') { const rx = 9 + open * .35, ry = 6 + open * .9; return 'M' + (cx - rx) + ' ' + cy + ' A' + rx + ' ' + ry + ' 0 1 0 ' + (cx + rx) + ' ' + cy + ' A' + rx + ' ' + ry + ' 0 1 0 ' + (cx - rx) + ' ' + cy + ' Z'; }
-    let w = 20, cv = 9;
-    if (s === 'happy') { w = 28; cv = 18; } else if (s === 'sad') { w = 18; cv = -10; } else if (s === 'thinking') { w = 12; cv = 2; }
-    const y0 = cy + (cv < 0 ? 4 : 0);
-    return 'M' + (cx - w) + ' ' + y0 + ' Q' + cx + ' ' + (y0 + cv) + ' ' + (cx + w) + ' ' + y0 + ' Q' + cx + ' ' + (y0 + cv + open) + ' ' + (cx - w) + ' ' + y0 + ' Z';
+  const POSE = { thinking: 'think', surprised: 'point', happy: 'happy', wow: 'idea', sad: 'neutral', neutral: 'neutral', idea: 'idea' };
+  function poseAt(t) {
+    const f = focusAt(t).side;
+    let p = POSE[stateAt(t)] || 'neutral';
+    if (p === 'neutral' && f !== 'both') p = 'point';            // idle while one side is discussed: point at it
+    return { pose: p, mirror: p === 'point' && f === 'right' };   // source "point" pose points toward the viewer's left
   }
-  VG.addSeek((t) => {
-    const s = stateAt(t);
-    ch.dataset.s = s;
-    const blink = ((t * 1000 + seed) % 3300) < 110;
-    ch.dataset.blink = blink ? '1' : '0';
-    const a = VG.amp(t), a2 = VG.amp(t - .04);
-    const open = Math.min(1, Math.max(a, a2) * 1.6) * (s === 'thinking' ? 14 : 26);
-    mouth.setAttribute('d', mouthPath(s, open));
-    tongue.setAttribute('opacity', open > 12 ? '1' : '0');
-    tongue.setAttribute('cy', String(168 + (s === 'surprised' ? open * .5 : 10 + open * .55)));
+  /* piecewise-constant pose segments (deterministic for any t): breakpoints = cue times, hold ends, focus events */
+  const bps = new Set([0]);
+  timeline.forEach((q) => [q.t, q.t + 1.3, q.t + 2.4].forEach((x) => bps.add(+x.toFixed(3))));
+  events.forEach((e) => bps.add(+e.t.toFixed(3)));
+  const segs = [];
+  [...bps].filter((x) => x >= 0 && x <= VG.duration + 1).sort((a, b) => a - b).forEach((x) => {
+    const p = poseAt(x + .001), key = p.pose + (p.mirror ? ':m' : '');
+    if (!segs.length || segs[segs.length - 1].key !== key) segs.push({ t0: x, pose: p.pose, mirror: p.mirror, key });
   });
+  if (!segs.length) segs.push({ t0: 0, pose: 'neutral', mirror: false, key: 'neutral' });
+  function segAt(t) { let i = 0; while (i + 1 < segs.length && segs[i + 1].t0 <= t) i++; return { cur: segs[i], prev: segs[i - 1] || null }; }
+
+  const box = VG.mascot('char');
+  if (box) {
+    document.body.classList.add('has-mascot');
+    document.body.appendChild(box);
+    const imgOf = {}; box.poses.forEach((n, i) => { imgOf[n] = box.children[i]; });
+    VG.addSeek((t) => {
+      const sg = segAt(t), cur = sg.cur, prev = sg.prev;
+      const k = prev ? VG.clamp((t - cur.t0) / .25, 0, 1) : 1;
+      box.show(cur.pose, prev ? prev.pose : cur.pose, k);
+      const pm = cur.pose === 'point' ? cur.mirror : (prev && prev.pose === 'point' ? prev.mirror : false);
+      if (imgOf.point) imgOf.point.style.transform = pm ? 'scaleX(-1)' : '';
+      const bob = .35 * Math.sin(2 * Math.PI * t / 4), pop = 1 + .02 * Math.sin(Math.PI * k);
+      box.style.transform = 'translateY(' + bob.toFixed(4) + '%) scale(' + pop.toFixed(4) + ')';
+    });
+  }
+  // Without a supplied PNG mascot, leave the lower canvas clean.
+
 })();
 </script>
 </body>

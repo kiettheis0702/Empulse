@@ -5,6 +5,7 @@ import array
 import asyncio
 import base64
 import hashlib
+import http.client
 import json
 import math
 import os
@@ -15,6 +16,7 @@ import unicodedata
 import urllib.request
 import wave
 from dataclasses import dataclass, field
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from . import env, ffmpeg
@@ -24,8 +26,8 @@ VOICES = {
     "hoaimy": "vi-VN-HoaiMyNeural",   # nữ
     "namminh": "vi-VN-NamMinhNeural",  # nam
 }
-# tramai.net voice identified (Gemini audio A/B, 99%): Google Gemini TTS "Aoede", model gemini-3.1-flash-tts-preview,
-# plain text (no style prompt). Male voice in their tech videos: see DEFAULT_MALE.
+# Reference-inspired voice choices; the provider/model used by third-party videos is unverified.
+# These defaults describe this pipeline, not a measured percentage of voice similarity.
 DEFAULT_NAMES = {"edge": "vi-VN-HoaiMyNeural", "gemini": "Aoede", "openai": "nova", "fpt": "banmai"}
 DEFAULT_MALE = {"edge": "vi-VN-NamMinhNeural", "gemini": "Charon", "openai": "onyx", "fpt": "minhquang"}
 GEMINI_DEFAULT_STYLE = None
@@ -34,22 +36,26 @@ FPT_VOICES = {"banmai": "nữ Bắc", "thuminh": "nữ Bắc", "myan": "nữ Tru
 
 
 def pick_provider(requested: str | None) -> str:
-    """'auto' -> gemini when GEMINI_API_KEY is set (closest to tramai.net voices), else edge (always free)."""
+    """'auto' -> Gemini when GEMINI_API_KEY is set, otherwise the no-key Edge provider."""
     p = (requested or "auto").lower()
     if p != "auto":
         return p
     return "gemini" if env.get("GEMINI_API_KEY") else "edge"
 EDGE_VI_VOICES = {"vi-VN-HoaiMyNeural": "nữ, trẻ, rõ ràng (mặc định)", "vi-VN-NamMinhNeural": "nam, trầm ấm"}
-GEMINI_TTS_MODEL = "gemini-3.1-flash-tts-preview"   # the generation tramai.net videos match; falls back to 2.5 below
+GEMINI_TTS_MODEL = "gemini-3.1-flash-tts-preview"   # pipeline default; may fall back to 2.5 below
 GEMINI_TTS_FALLBACK = "gemini-2.5-flash-preview-tts"
 GEMINI_VOICES = ("Kore", "Puck", "Zephyr", "Charon", "Fenrir", "Aoede", "Leda", "Orus")
 OPENAI_TTS_MODEL = "gpt-4o-mini-tts"
 OPENAI_VOICES = ("alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer")
 ENVELOPE_RATE = 20   # amplitude samples per second, used by waveform templates
+ALIGNMENT_VERSION = "pause-dp4"  # changing derived timing must never reuse old scene cuts
+PAUSE_CACHE_VERSION = 3
 
 
 class TTSError(RuntimeError):
-    pass
+    def __init__(self, message: str, *, status_code: int | None = None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 @dataclass
@@ -60,6 +66,10 @@ class TTSResult:
     cached: bool
     boundaries: bool   # True when timestamps came from the engine, False when estimated
     envelope: list[float] = field(default_factory=list)
+    provider: str = ""
+    voice: str = ""
+    model: str | None = None
+    alignment: str = "unknown"
 
     @property
     def mp3(self) -> Path:   # historical name
@@ -92,7 +102,7 @@ def align_words(tokens: list[str], boundaries: list[Word], duration: float) -> l
     Boundary texts usually equal the tokens minus punctuation. Tokens the engine skipped or
     re-spelled (numbers, abbreviations) get times interpolated between their neighbours.
     """
-    if not tokens:
+    if not tokens or duration <= 0:
         return []
     if not boundaries:
         return fallback_words(" ".join(tokens), duration)
@@ -142,38 +152,116 @@ def align_words(tokens: list[str], boundaries: list[Word], duration: float) -> l
 _SENT_END = re.compile(r"[.!?…]$")
 
 
+_CLAUSE_END = re.compile(r"[,;:\u2014\u2013]$")
+
+
+def _dp_match(expected: list[float], strong: bool, silences: list[tuple[int, float, float]], win: float,
+              skip_b: float) -> dict[int, int]:
+    """Monotone assignment of boundaries (with expected times) to silences [(orig index, start, end)] by DP.
+    Returns {boundary k: original silence index}."""
+    M, K = len(expected), len(silences)
+    if not M or not K:
+        return {}
+    INF = float("inf")
+    dp = [[INF] * (K + 1) for _ in range(M + 1)]
+    back: list[list[tuple[int, int] | None]] = [[None] * (K + 1) for _ in range(M + 1)]
+    dp[0][0] = 0.0
+    for k in range(M + 1):
+        for j in range(K + 1):
+            cur = dp[k][j]
+            if cur == INF:
+                continue
+            if k < M and cur + skip_b < dp[k + 1][j]:
+                dp[k + 1][j] = cur + skip_b; back[k + 1][j] = (k, j)
+            if j < K:
+                _, s0, e0 = silences[j]
+                skip_s = (0.1 + 0.7 * min((e0 - s0) / 0.8, 1.0)) if strong else (0.05 + 0.2 * min((e0 - s0) / 0.5, 1.0))
+                if cur + skip_s < dp[k][j + 1]:
+                    dp[k][j + 1] = cur + skip_s; back[k][j + 1] = (k, j)
+            if k < M and j < K:
+                _, s0, e0 = silences[j]
+                d = abs(expected[k] - (s0 + e0) / 2)
+                if d <= win:
+                    bonus = 0.5 * min((e0 - s0) / 0.8, 1.0) if strong else 0.2 * min((e0 - s0) / 0.5, 1.0)
+                    cost = (d / win) ** 2 - bonus
+                    if cur + cost < dp[k + 1][j + 1]:
+                        dp[k + 1][j + 1] = cur + cost; back[k + 1][j + 1] = (k, j)
+    match: dict[int, int] = {}
+    k, j = M, K
+    while (k, j) != (0, 0):
+        pk, pj = back[k][j]
+        if pk == k - 1 and pj == j - 1:
+            match[k - 1] = silences[j - 1][0]
+        k, j = pk, pj
+    return match
+
+
 def align_by_pauses(tokens: list[str], audio: Path, duration: float, min_gap: float = 0.28) -> list[Word]:
-    """Sentence-level alignment without any speech model: map each sentence of the script to the n-th
-    speech segment between silences, then spread words by length inside the sentence. Used for voices that
-    return no word timestamps (Gemini/FPT) when whisper is unavailable. Falls back to proportional spread."""
-    if not tokens:
+    """Alignment without any speech model, for voices that return no word timestamps (Gemini/FPT) when whisper is
+    unavailable. Sentence ends are matched to silences by a monotone DP (prior: the N longest pauses blended with the
+    proportional position), then clause commas are matched to the remaining pauses between those anchors; words are
+    spread by length inside each anchored segment. Falls back to a proportional spread when nothing matches."""
+    if not tokens or duration <= 0:
         return []
-    sentences: list[list[str]] = [[]]
+    cum = [0]
     for tok in tokens:
-        sentences[-1].append(tok)
-        if _SENT_END.search(tok):
-            sentences.append([])
-    sentences = [s for s in sentences if s]
+        cum.append(cum[-1] + len(tok) + 1)
+    total_chars = float(cum[-1])
+    strong_b = [i + 1 for i, tok in enumerate(tokens[:-1]) if _SENT_END.search(tok)]
+    weak_b = [i + 1 for i, tok in enumerate(tokens[:-1]) if not _SENT_END.search(tok) and _CLAUSE_END.search(tok)]
     silences = [(s, e) for s, e in detect_silences(audio, min_gap, -38) if s > 0.1 and e < duration - 0.1]
-    if len(sentences) < 2 or len(silences) < len(sentences) - 1:
+    if not (strong_b or weak_b) or not silences:
         return fallback_words(" ".join(tokens), duration)
-    # more pauses than sentence boundaries (commas, breaths): keep the N-1 longest as sentence boundaries
-    keep = sorted(sorted(silences, key=lambda p: p[1] - p[0], reverse=True)[:len(sentences) - 1])
-    segments: list[tuple[float, float]] = []
-    cursor = 0.0
-    for s, e in keep:
-        segments.append((cursor, s))
-        cursor = e
-    segments.append((cursor, duration))
+    prop = lambda i: cum[i] / total_chars * duration  # noqa: E731
+    anchors: dict[int, tuple[float, float]] = {}      # token index -> (silence start, silence end)
+    if strong_b:
+        n = len(strong_b)
+        longest = sorted(sorted(silences, key=lambda q: q[1] - q[0], reverse=True)[:n])
+        prior = [(a + b) / 2 for a, b in longest] if len(longest) == n else [prop(i) for i in strong_b]
+        expected = [0.5 * (pr + prop(i)) for pr, i in zip(prior, strong_b)]
+        pool = [(j, s0, e0) for j, (s0, e0) in enumerate(silences)]
+        m = _dp_match(expected, True, pool, 1.5, 1.5)
+        if m:  # second pass with expectations interpolated between matched anchors
+            pts = [(0.0, 0.0)] + sorted((float(cum[strong_b[k]]), sum(silences[j]) / 2) for k, j in m.items()) + [(total_chars, duration)]
+            def interp(c: float) -> float:
+                for (c0, t0), (c1, t1) in zip(pts, pts[1:]):
+                    if c <= c1:
+                        return t0 + (t1 - t0) * (c - c0) / max(c1 - c0, 1e-6)
+                return duration
+            m = _dp_match([interp(cum[i]) for i in strong_b], True, pool, 1.2, 1.5)
+        for k, j in m.items():
+            anchors[strong_b[k]] = silences[j]
+    if weak_b:
+        # Match clauses independently inside each pair of sentence anchors. A global
+        # clause match can otherwise steal a silence on the wrong side of a sentence.
+        sentence_anchors = [(0, (0.0, 0.0))] + sorted(anchors.items()) + [(len(tokens), (duration, duration))]
+        for (i0, previous), (i1, following) in zip(sentence_anchors, sentence_anchors[1:]):
+            local = [i for i in weak_b if i0 < i < i1]
+            if not local:
+                continue
+            start, end = previous[1], following[0]
+            pool = [(j, s0, e0) for j, (s0, e0) in enumerate(silences) if start <= s0 < e0 <= end]
+            expected = [start + (end - start) * (cum[i] - cum[i0]) / (cum[i1] - cum[i0]) for i in local]
+            for k, j in _dp_match(expected, False, pool, 0.8, 0.35).items():
+                anchors[local[k]] = silences[j]
+    if not anchors:
+        return fallback_words(" ".join(tokens), duration)
     out: list[Word] = []
-    for sent, (a, b) in zip(sentences, segments):
-        weights = [len(t) + 1 for t in sent]
-        total = float(sum(weights))
-        t = a
-        for tok, w in zip(sent, weights):
-            dt = (b - a) * w / total
-            out.append(Word(tok, round(t, 3), round(t + dt, 3)))
-            t += dt
+    tok_i, t_cursor = 0, 0.0
+    for idx, (s0, e0) in sorted(anchors.items()) + [(len(tokens), (duration, duration))]:
+        sent = tokens[tok_i:idx]
+        if sent:
+            # Sparse anchors can leave a very short interval. Stretching it to a
+            # minimum per-word duration would overlap the next anchor or the audio end.
+            a, b = t_cursor, min(duration, max(s0, t_cursor))
+            weights = [len(t) + 1 for t in sent]
+            total = float(sum(weights))
+            t = a
+            for tok, w in zip(sent, weights):
+                dt = (b - a) * w / total
+                out.append(Word(tok, round(t, 3), round(t + dt, 3)))
+                t += dt
+        tok_i, t_cursor = idx, max(e0, t_cursor)
     return out
 
 
@@ -231,18 +319,66 @@ def _edge(text: str, voice: str, rate: str, pitch: str, retries: int, log) -> tu
     raise TTSError(f"edge-tts failed after {retries} attempts: {last_error}")
 
 
+def _retry_after(headers, detail: str) -> float:
+    """HTTP Retry-After (seconds/date) and Google's JSON RetryInfo, in seconds."""
+    delays = [0.0]
+    value = headers.get("Retry-After") if headers else None
+    if value:
+        try:
+            delays.append(float(value))
+        except ValueError:
+            try:
+                delays.append(parsedate_to_datetime(value).timestamp() - time.time())
+            except (ValueError, TypeError, OverflowError):
+                pass
+    for value in re.findall(r'"retryDelay"\s*:\s*"([0-9.]+)s"', detail):
+        try:
+            delays.append(float(value))
+        except ValueError:
+            pass
+    return max(d for d in delays if math.isfinite(d))
+
+
+def _fixed_quota(detail: str) -> bool:
+    """Daily/disabled/billing quota will not recover during a short retry loop."""
+    return bool(re.search(r"per.?day|daily|insufficient_quota|billing_hard_limit_reached|"
+                          r'"quotaValue"\s*:\s*"?0(?:"|[,}])|limit:\s*0(?:\D|$)', detail, re.I))
+
+
 def _post_json(url: str, headers: dict[str, str], body: dict, timeout: int = 120) -> bytes:
+    """Retry transient service/transport failures four times before provider fallback.
+
+    Permanent authentication/model errors and daily quota exhaustion fail immediately;
+    rate-limit retry instructions longer than 30 seconds are left to the caller.
+    """
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"),
                                  headers={"Content-Type": "application/json", **headers})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-            return resp.read()
-    except urllib.error.HTTPError as exc:  # type: ignore[attr-defined]
-        detail = exc.read().decode("utf-8", "replace")[:400]
-        raise TTSError(f"HTTP {exc.code} từ {url.split('?')[0]}: {detail}") from exc
+    endpoint = url.split("?")[0]
+    for attempt in range(4):
+        delay = float(2 ** attempt)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+                return resp.read()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")
+            delay = max(delay, _retry_after(exc.headers, detail))
+            retryable = exc.code in (408, 429, 500, 502, 503, 504)
+            if exc.code == 429 and _fixed_quota(detail):
+                retryable = False
+            if not retryable or attempt == 3 or delay > 30:
+                for name, value in headers.items():
+                    if value and ("key" in name.lower() or name.lower() == "authorization"):
+                        detail = detail.replace(value, "[redacted]").replace(value.removeprefix("Bearer "), "[redacted]")
+                raise TTSError(f"HTTP {exc.code} từ {endpoint}: {detail[:400]}", status_code=exc.code) from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as exc:
+            if attempt == 3:
+                # Transport exceptions may echo request URLs/credentials; expose only their type.
+                raise TTSError(f"TTS {type(exc).__name__} từ {endpoint} sau 4 lần thử") from None
+        time.sleep(delay)
+    raise AssertionError("unreachable TTS retry state")
 
 
-def _gemini(text: str, voice: str, style: str | None, model: str | None) -> tuple[bytes, str, list[Word]]:
+def _gemini(text: str, voice: str, style: str | None, model: str | None) -> tuple[bytes, str, list[Word], str]:
     key = env.get("GEMINI_API_KEY")
     if not key:
         raise TTSError("voice.provider = gemini cần biến môi trường GEMINI_API_KEY (miễn phí tại aistudio.google.com)")
@@ -260,12 +396,14 @@ def _gemini(text: str, voice: str, style: str | None, model: str | None) -> tupl
             break
         except TTSError as exc:
             last = exc
-            if "HTTP 429" in str(exc) or "HTTP 404" in str(exc):
+            if exc.status_code in (429, 404):
                 continue          # quota or model retired: try the next model
             raise
     if payload is None:
         raise TTSError(str(last))
-    for part in payload["candidates"][0]["content"]["parts"]:
+    candidates = payload.get("candidates") or []
+    parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
+    for part in parts:
         inline = part.get("inlineData")
         if inline:
             pcm = base64.b64decode(inline["data"])
@@ -279,7 +417,7 @@ def _gemini(text: str, voice: str, style: str | None, model: str | None) -> tupl
                 w.setsampwidth(2)
                 w.setframerate(sr)
                 w.writeframes(pcm)
-            return buf.getvalue(), ".wav", []
+            return buf.getvalue(), ".wav", [], m_name
     raise TTSError("Gemini không trả về audio")
 
 
@@ -371,7 +509,7 @@ def compress_pauses(audio: Path, words: list[Word], duration: float, out_wav: Pa
                     noise_db: int = -40) -> tuple[Path, list[Word], float]:
     """Shorten every silence longer than `keep`+0.1 s down to `keep` (broadcast-style pacing) and shift word times.
 
-    Edge voices pause ~1 s after every full stop; tramai.net videos pause ~0.4 s. Returns (wav, words, duration).
+    Returns (wav, words, duration). The pause target changes silence length, not the speaking rate.
     """
     silences = [(s, e) for s, e in detect_silences(audio, keep + 0.1, noise_db) if e - s > keep + 0.05]
     if not silences:
@@ -423,19 +561,26 @@ def synthesize_script(items: list[tuple[str, str]], voice: str, out_dir: Path, r
         raise TTSError(f"continuous mode: {len(words)} words for {sum(counts)} tokens")
     audio_src, total = whole.audio, whole.duration
     if pause:
-        tight = out_dir / f"{whole.audio.stem}-tight2.wav"
-        meta = out_dir / f"{whole.audio.stem}-tight2.json"
-        if tight.exists() and meta.exists():
-            data = json.loads(meta.read_text(encoding="utf-8"))
-            audio_src, total = tight, data["duration"]
+        # Preserve the raw provider cache. Only derived audio/timings depend on the
+        # pause setting, current aligner, and actual source word boundaries.
+        signature = json.dumps({"pause": float(pause), "aligner": ALIGNMENT_VERSION,
+                                "duration": total, "words": [vars(w) for w in words]},
+                               sort_keys=True, ensure_ascii=False)
+        derived_key = hashlib.sha1(signature.encode("utf-8")).hexdigest()[:16]
+        tight = out_dir / f"{whole.audio.stem}-tight{PAUSE_CACHE_VERSION}-{derived_key}.wav"
+        meta = tight.with_suffix(".json")
+        data = json.loads(meta.read_text(encoding="utf-8")) if meta.exists() else None
+        if data and (out_dir / data["file"]).exists():
+            audio_src, total = out_dir / data["file"], data["duration"]
             words = [Word(w["text"], w["t0"], w["t1"]) for w in data["words"]]
         else:
             audio_src, words, total = compress_pauses(whole.audio, words, whole.duration, tight, keep=float(pause))
-            meta.write_text(json.dumps({"duration": total, "words": [{"text": w.text, "t0": w.t0, "t1": w.t1} for w in words]},
+            meta.write_text(json.dumps({"file": audio_src.name, "duration": total, "words": [vars(w) for w in words]},
                                        ensure_ascii=False), encoding="utf-8")
         if log:
             log(f"  nén khoảng lặng > {pause:.2f}s: {whole.duration:.1f}s -> {total:.1f}s")
-    whole = TTSResult(audio_src, total, words, whole.cached, whole.boundaries, whole.envelope)
+    whole = TTSResult(audio_src, total, words, whole.cached, whole.boundaries, whole.envelope,
+                      whole.provider, whole.voice, whole.model, whole.alignment)
     results: dict[str, TTSResult] = {}
     idx = 0
     for i, (sid, _text) in enumerate(items):
@@ -448,12 +593,16 @@ def synthesize_script(items: list[tuple[str, str]], voice: str, out_dir: Path, r
             raise TTSError(f"continuous mode: scene '{sid}' has no words")
         cut0 = 0.0 if i == 0 else round((prev_end + ws[0].t0) / 2, 3)
         cut1 = whole.duration if i == len(items) - 1 else round((ws[-1].t1 + next_start) / 2, 3)
-        part = out_dir / f"{whole.audio.stem}-p{i:02d}.wav"
+        # Scene numbering alone is not a cache key: regrouping the same narration
+        # changes its cut points without changing the whole-script audio filename.
+        cut_key = hashlib.sha1(f"{ALIGNMENT_VERSION}|{cut0:.3f}|{cut1:.3f}".encode()).hexdigest()[:16]
+        part = out_dir / f"{whole.audio.stem}-part3-{cut_key}.wav"
         if not part.exists():
             ffmpeg.run(["-ss", f"{cut0:.3f}", "-to", f"{cut1:.3f}", "-i", str(whole.audio), "-c:a", "pcm_s16le", str(part)])
         shifted = [Word(w.text, round(max(0.0, w.t0 - cut0), 3), round(max(0.0, w.t1 - cut0), 3)) for w in ws]
         results[sid] = TTSResult(part, round(cut1 - cut0, 3), shifted, cached=whole.cached, boundaries=whole.boundaries,
-                                 envelope=envelope(part))
+                                 envelope=envelope(part), provider=whole.provider, voice=whole.voice,
+                                 model=whole.model, alignment=whole.alignment)
     return results
 
 
@@ -475,17 +624,28 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
         audio = out_dir / data.get("file", f"{key}.mp3")
         if audio.exists():
             words = [Word(w["text"], w["t0"], w["t1"]) for w in data["words"]]
-            if provider != "edge" and not data.get("whisper") and align:
+            if provider == "edge":
+                alignment = "engine" if data.get("boundaries", True) else "proportional_estimate"
+            elif not align:
+                words = fallback_words(text, data["duration"])
+                alignment = "proportional_estimate"
+            elif data.get("whisper"):
+                alignment = "whisper"
+            else:
                 words = align_by_pauses(text.split(), audio, data["duration"])   # cheap; benefits from aligner updates
-            return TTSResult(audio, data["duration"], words, cached=True, boundaries=data.get("boundaries", True),
-                             envelope=data.get("envelope") or envelope(audio))
+                alignment = "pause_estimate"
+            return TTSResult(audio, data["duration"], words, cached=True, boundaries=alignment in ("engine", "whisper"),
+                             envelope=data.get("envelope") or envelope(audio), provider=data.get("provider", provider),
+                             voice=data.get("voice", voice), model=data.get("model"), alignment=alignment)
 
+    actual_model = None
     if provider == "edge":
         blob, ext, boundaries = _edge(text, voice, rate, pitch, retries, log)
     elif provider == "gemini":
-        blob, ext, boundaries = _gemini(text, voice, style, model)
+        blob, ext, boundaries, actual_model = _gemini(text, voice, style, model)
     elif provider == "openai":
         blob, ext, boundaries = _openai(text, voice, style, model, _rate_to_speed(rate))
+        actual_model = model or OPENAI_TTS_MODEL
     elif provider == "fpt":
         blob, ext, boundaries = _fpt(text, voice, rate)
     else:
@@ -495,13 +655,15 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
     audio.write_bytes(blob)
     duration = ffmpeg.probe_duration(audio)
     used_whisper = False
+    alignment = "engine" if boundaries else "proportional_estimate"
     if not boundaries and align and provider != "edge":
-        boundaries = whisper_words(blob, ext)      # word-accurate when OPENAI_API_KEY is set
+        boundaries = whisper_words(blob, ext)      # recognizer timestamps when OPENAI_API_KEY is set
         used_whisper = bool(boundaries)
+        alignment = "whisper" if used_whisper else "pause_estimate"
         if log and boundaries:
             log(f"  căn chỉnh từng từ bằng whisper-1: {len(boundaries)} từ")
         if not boundaries:
-            boundaries = align_by_pauses(text.split(), audio, duration)   # sentence-accurate, no model needed
+            boundaries = align_by_pauses(text.split(), audio, duration)   # pause-based estimate; no model needed
             if log:
                 log("  căn phụ đề theo khoảng lặng giữa các câu (không có mốc từ từ engine)")
     tokens = text.split()
@@ -509,7 +671,9 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
     env = envelope(audio)
     meta.write_text(json.dumps({
         "text": text, "voice": voice, "provider": provider, "rate": rate, "pitch": pitch, "file": audio.name,
-        "duration": duration, "boundaries": bool(boundaries), "whisper": used_whisper, "envelope": env,
+        "duration": duration, "boundaries": alignment in ("engine", "whisper"), "whisper": used_whisper, "envelope": env,
+        "model": actual_model, "alignment": alignment, "alignment_version": ALIGNMENT_VERSION,
         "words": [{"text": w.text, "t0": w.t0, "t1": w.t1} for w in words],
     }, ensure_ascii=False), encoding="utf-8")
-    return TTSResult(audio, duration, words, cached=False, boundaries=bool(boundaries), envelope=env)
+    return TTSResult(audio, duration, words, cached=False, boundaries=alignment in ("engine", "whisper"), envelope=env,
+                     provider=provider, voice=voice, model=actual_model, alignment=alignment)

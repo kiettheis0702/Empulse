@@ -17,10 +17,10 @@ EXTRA_KINDS = ("compare", "timeline", "chart", "table", "checklist", "score", "r
                "map", "formula", "website", "alert", "profile", "specs", "steps", "cards")
 KINDS = CORE_KINDS + EXTRA_KINDS
 
-# Calibrated against tramai.net product videos (Gemini audio analysis): Edge HoaiMy, medium pace, pauses ~0.4 s,
-# whole-script read, voice mastered (loudness + warmth). Male alternative: vi-VN-NamMinhNeural.
-# provider "auto": Gemini (voice Aoede, judged 9/10 vs tramai.net reference) when GEMINI_API_KEY exists, else Edge HoaiMy.
-# name "auto" resolves per provider (see tts.DEFAULT_NAMES). tramai clips read ~215 words/min with ~0.7 s sentence pauses.
+# Whole-script narration with pause compression and voice mastering.
+# provider "auto": Gemini Aoede when GEMINI_API_KEY exists, otherwise Edge HoaiMy.
+# Reference-inspired defaults do not identify the voice used in third-party videos.
+# name "auto" resolves per provider; rate/pitch support is provider-specific (see tts.py).
 DEFAULT_VOICE = {"provider": "auto", "name": "auto", "rate": "+4%", "pitch": "-5Hz",
                  "continuous": True, "pause": 0.7, "master": True}
 DEFAULT_MUSIC = {"file": "auto", "volume": 0.32, "mood": None}   # gain applied to a bed normalised to -18 LUFS (~-22 dB under voice)
@@ -61,6 +61,8 @@ class Project:
     raw: dict[str, Any] = field(default_factory=dict)
     theme: dict[str, Any] = field(default_factory=dict)   # {"vars": {"--red": "#c00"}, "css": "..."} injected last
     images: dict[str, Any] = field(default_factory=dict)  # provider / style / quality / seed defaults for AI images
+    stage: dict[str, Any] = field(default_factory=dict)   # fixed elements shared by every scene (e.g. compare sides)
+    mascot: dict[str, Any] = field(default_factory=dict)  # {"poses": {pose: path|url}} or {"prompt": ..., "provider": ...}
 
 
 def slugify(text: str, max_len: int = 60) -> str:
@@ -132,6 +134,14 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
     theme = data.get("theme") or {}
     if not isinstance(theme, dict) or not isinstance(theme.get("vars", {}), dict):
         raise SpecError("project: 'theme' must be an object like {\"vars\": {\"--red\": \"#c00\"}, \"css\": \"...\"}")
+    stage = data.get("stage") or {}
+    if not isinstance(stage, dict):
+        raise SpecError("project: 'stage' must be an object, e.g. {\"left\": {\"name\": \"iPhone\"}, \"right\": {\"name\": \"Android\"}}")
+    mascot = data.get("mascot") or {}
+    if not isinstance(mascot, dict) or (mascot and not (mascot.get("poses") or mascot.get("prompt"))):
+        raise SpecError("project: 'mascot' must be {\"poses\": {\"neutral\": \"file.png\", ...}} or {\"prompt\": \"...\"}")
+    if not isinstance(mascot.get("poses", {}), dict):
+        raise SpecError("project: mascot.poses must map pose name -> image path/url")
     scenes_raw = data.get("scenes")
     if not isinstance(scenes_raw, list) or not scenes_raw:
         raise SpecError("project: 'scenes' must be a non-empty list")
@@ -146,7 +156,7 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
         aspect=aspect, width=width, height=height, fps=fps,
         voice=voice, music=music, sfx=bool(data.get("sfx", True)),
         brand=dict(data.get("brand") or {}),
-        scenes=scenes, root=root, raw=data, theme=theme, images=images,
+        scenes=scenes, root=root, raw=data, theme=theme, images=images, stage=stage, mascot=mascot,
     )
 
 

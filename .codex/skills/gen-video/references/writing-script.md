@@ -22,7 +22,7 @@ Video Trạm AI thường chỉ 4–6 trang cho 60 giây.
 - Dấu câu quyết định ngắt nghỉ: dấu chấm = nghỉ dài, dấu phẩy = nghỉ ngắn. Dấu hai chấm và chấm hỏi dùng được.
 - Từ tiếng Anh: giọng Edge đọc sượng các từ như prompt, loop, engineering. Trong `narration` hãy hạn chế (dùng từ Việt: "câu lệnh", "vòng lặp"),
   giữ thuật ngữ trong `title`/`points` trên màn hình; hoặc viết phiên âm để đọc ("prom-pt" → "prompt", "lúp"). Kịch bản nhiều tiếng Anh
-  (công nghệ, tài chính) và có `GEMINI_API_KEY`: dùng `voice.provider = "gemini"` (Charon nam / Kore nữ), Gemini phát âm song ngữ tốt hơn.
+  (công nghệ, tài chính) và có `GEMINI_API_KEY`: có thể thử `voice.provider = "gemini"` (Charon/Aoede), nghe lại tên riêng và thuật ngữ để chọn giọng.
 - Không nhắc "như hình trên" hay "xem bên dưới"; lời đọc phải tự đứng được.
 
 ## Chữ trên màn hình
@@ -41,11 +41,15 @@ Video Trạm AI thường chỉ 4–6 trang cho 60 giây.
 
 ## Chọn giọng
 
-- Mặc định (`auto`): Gemini `Aoede` (nữ) = giọng video Trạm AI cho giải trí, đời sống, nhà đất, du lịch, sức khoẻ.
-  Trạm AI dùng **giọng nam** cho công nghệ và whiteboard/giải thích: đặt `"voice": {"provider": "gemini", "name": "Charon"}`
-  (hoặc `Orus`, `Puck`) cho công nghệ, tài chính, thể thao, whiteboard, xe. Không có key Gemini: Edge `hoaimy`/`namminh`.
-- Gemini hay đọc hơi nhanh và phẳng với văn bản thuần; với nội dung kể chuyện thêm `style`: "Đọc thong thả, ấm, nhấn nhá từ khoá".
+- Mặc định (`auto`): Gemini `Aoede` (nữ) khi có key. Có thể chọn `"voice": {"provider": "gemini", "name": "Charon"}`
+  (hoặc `Orus`, `Puck`) nếu cần giọng nam cho công nghệ, tài chính, thể thao, whiteboard, xe.
+  Không có key Gemini: Edge `hoaimy`/`namminh`. Đây là lựa chọn phong cách, chưa xác minh là cùng giọng trong video Trạm AI.
+- Nếu bản thử đọc nhanh hoặc thiếu nhấn nhá, có thể thêm `style`: "Đọc thong thả, ấm, nhấn nhá từ khoá", rồi nghe lại để đánh giá.
 - Giọng Gemini không nhận `rate`/`pitch`; muốn đổi nhịp thì viết câu dài/ngắn hoặc thêm `style` ("đọc chậm, trầm").
-- Rate: tin tức +3% đến +6%, giải thích/công nghệ +0% đến +3%, chữa lành/triết lý -3% đến -5%. Chậm hơn thường nghe tự nhiên hơn.
+- Với **Edge**, có thể bắt đầu bằng rate: tin tức +3% đến +6%, giải thích/công nghệ +0% đến +3%, nội dung chậm −3% đến −5%; nghe thử rồi chỉnh.
+  OpenAI đổi `rate` sang hệ số `speed`; FPT đổi thành mức −3…3 nên thay đổi vài phần trăm có thể vẫn cùng mức. Chỉ Edge dùng `pitch`.
 - Giọng được đọc liền mạch cả kịch bản (mặc định) nên hãy viết các cảnh nối nhau như một bài đọc: câu cuối cảnh trước dẫn sang cảnh sau,
   dùng dấu chấm hết câu ở cuối mỗi cảnh, tránh viết hoa toàn bộ hoặc ký hiệu lạ (máy sẽ đánh vần).
+- Khi xem bản dựng, lấy giọng thực tế từ `scenes[].tts` trong `work/<slug>/build.json`; có thể đã chuyển sang Edge sau lỗi dịch vụ.
+  `model=null` ở audio cache cũ nghĩa là chưa biết model. Căn phụ đề Gemini không có Whisper vẫn là ước lượng từ dấu câu/khoảng nghỉ,
+  không coi nhận xét của model chấm video hoặc con số sai số trung bình là bằng chứng mọi từ đều đúng mốc.

@@ -8,6 +8,7 @@ import os
 import urllib.request
 from pathlib import Path
 from . import env
+from .tts import TTSError, _post_json
 
 JUDGE_MODELS = ("gemini-3.5-flash", "gemini-2.5-flash")
 MAX_INLINE = 19 * 1024 * 1024
@@ -32,8 +33,30 @@ class JudgeError(RuntimeError):
     pass
 
 
+class JudgedText(str):
+    """String-compatible answer with the model actually used after fallback."""
+    def __new__(cls, value: str, model: str):
+        obj = super().__new__(cls, value)
+        obj.model = model
+        return obj
+
+
+def shrink(path: Path, out: Path | None = None, width: int = 540, crf: int = 30) -> Path:
+    """Re-encode a video small enough for inline upload (keeps audio at 64 kb/s). Cached next to the source."""
+    from . import ffmpeg
+    out = out or path.with_name(f"{path.stem}.judge.mp4")
+    if out.exists() and out.stat().st_mtime >= path.stat().st_mtime:
+        return out
+    ffmpeg.run(["-i", str(path), "-vf", f"scale={width}:-2", "-r", "12", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(out)])
+    return out
+
+
 def _part(path: Path) -> dict:
     data = path.read_bytes()
+    if len(data) > MAX_INLINE and path.suffix.lower() in (".mp4", ".mov", ".webm"):
+        path = shrink(path)
+        data = path.read_bytes()
     if len(data) > MAX_INLINE:
         raise JudgeError(f"{path.name} lớn hơn 19 MB; dùng bản --preview hoặc cắt ngắn")
     mime = mimetypes.guess_type(str(path))[0] or ("video/mp4" if path.suffix == ".mp4" else "audio/mpeg")
@@ -49,15 +72,21 @@ def ask(parts: list[dict], model: str | None = None, timeout: int = 300) -> str:
     last = ""
     for m in ([model] if model else JUDGE_MODELS):
         body = {"contents": [{"parts": parts}]}
-        req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-                                     data=json.dumps(body).encode("utf-8"),
-                                     headers={"x-goog-api-key": key, "Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
-                payload = json.loads(resp.read().decode("utf-8"))
-            return payload["candidates"][0]["content"]["parts"][0]["text"].strip()
-        except urllib.error.HTTPError as exc:  # type: ignore[attr-defined]
-            last = f"HTTP {exc.code} ({m}): {exc.read().decode('utf-8', 'replace')[:200]}"
+            payload = json.loads(_post_json(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                                           {"x-goog-api-key":key}, body, timeout=timeout))
+            candidates = payload.get('candidates') or []
+            answer_parts = candidates[0].get('content',{}).get('parts',[]) if candidates else []
+            answer = '\n'.join(p['text'] for p in answer_parts if p.get('text') and not p.get('thought')).strip()
+            if not answer:
+                raise JudgeError(f'{m}: không có câu trả lời văn bản')
+            return JudgedText(answer,m)
+        except TTSError as exc:
+            last = str(exc)
+            if exc.status_code not in (404,429,500,502,503,504,None):
+                break
+        except (ValueError, KeyError, TypeError) as exc:
+            last = f'{m}: phản hồi không hợp lệ ({type(exc).__name__})'
     raise JudgeError(last or "Gemini không trả lời")
 
 
