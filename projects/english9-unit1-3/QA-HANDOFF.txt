@@ -1,0 +1,13 @@
+Trạng thái: CHƯA XONG video có giọng đọc; bản xem trước HTML đã hoạt động.
+Gate: prepare.py, check_content.py, prepare_voice.py PASS; node --check visual.js/player.js PASS; py_compile các script PASS. Không sửa pipeline chung, không chạy test toàn repo.
+E2E: Chrome thật mở preview, điều khiển slider/chủ điểm; xem các cảnh mở đầu, ghép cấu trúc, must, turn down và recap; đọc đủ 19 ví dụ trực tiếp từ DOCX.
+Probe: 3.042 mẫu hình qua 3 kích thước PASS; 84 lượt tua quay lại PASS; 5 trọng lượng font đã tải.
+Đường hỏng: chưa ép hỏng file font/sticker; khi tải hỏng, ready promise báo lỗi và không bật cờ render. Không gọi API để thử lỗi.
+Người thứ hai: n/a — artifact một người, không có tài khoản hay dịch vụ lưu dữ liệu.
+Lưu trữ: đọc lại nội dung sau reload; thư mục portable có font/sticker cục bộ; 23 file bản chép được so SHA-256. Browser automation chặn giao thức file:, nên không mở trực tiếp bản H: bằng công cụ; bản dự án đã chạy trên localhost. Chưa xác nhận trạng thái đồng bộ đám mây.
+Chưa chạy: export_preview.py chưa chạy vì RAM vật lý trống dưới 8 GiB; chưa giải mã MP4, chưa nghe TTS/căn phụ đề theo tiếng. Các kiểm tra đó chỉ có giá trị khi đã tạo đúng artifact.
+Player: Phát/Tạm dừng bằng Space, tua, đổi chế độ, kết thúc đúng 00:28/00:28 và phát lại đều đã chạy trên Chrome thật.
+Bug đã biết: không còn lỗi bố cục trong tập mẫu đã chạy; giới hạn hiện tại là chưa có âm thanh và timing thực tế.
+Quyết định: giữ HTML/SVG hiện có, chưa chuyển Remotion; preview không dùng API; chính sách tài nguyên/API do người dùng đặt.
+Tôi sẽ lo: sau khi đủ RAM và được duyệt mẫu API, xuất/giải mã mẫu, nghe phát âm tiếng Việt/Anh, căn cảnh theo voice; chỉ tạo full voice trong phạm vi lần duyệt tiếp theo.
+Cần bạn: duyệt 1 request mẫu Marin theo voice-sample-plan.json; chưa cần cấp lại key hay nạp tiền.

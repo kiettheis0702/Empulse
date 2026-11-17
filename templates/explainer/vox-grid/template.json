@@ -1,0 +1,26 @@
+{
+  "name": "explainer/vox-grid",
+  "title": "Vox Documentary Grid",
+  "description": "Giấy kẻ ô ly phóng sự phân tích kiểu Vox: nền kem ấm chuyển động camera nhẹ, bút dạ quang vàng quét ngang từ khóa, biểu đồ/bản đồ thu phóng mượt và các nhịp hỏi-đoán-chốt kiến thức. Hợp giải thích kinh tế, khoa học, lịch sử, địa chính trị, giáo dục.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "compare", "chart", "map", "timeline", "steps", "predict", "explain", "answer"],
+  "lead_in": 0.25,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 34,
+  "fields": {
+    "hook": "kicker, title, subtitle, image",
+    "points": "title, points[] (2-4 ý)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image",
+    "outro": "title, line, cta",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict",
+    "chart": "title, chart{type, labels[], series[], unit}, note",
+    "map": "title, highlight[], focus, labels[], note",
+    "timeline": "title, items[{label, text}], note",
+    "steps": "title, steps[{title, text, icon}]",
+    "predict": "title, chapter, options[], answer",
+    "explain": "title, chapter, pill, note",
+    "answer": "title, chapter, takeaway"
+  }
+}

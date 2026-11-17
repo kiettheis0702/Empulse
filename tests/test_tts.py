@@ -1,3 +1,4 @@
+import base64
 import json
 
 import pytest
@@ -86,3 +87,24 @@ def test_edge_synthesis_vietnamese(tmp_path):
     assert result.words[-1].t1 <= result.duration + 0.05
     again = tts.synthesize("Xin chào các bạn, hôm nay trời đẹp.", "hoaimy", tmp_path, rate="+5%")
     assert again.cached is True
+
+
+def test_gemini_38_library_voice_uses_interactions_api(monkeypatch):
+    """vi-vn-* / voice_* ids go to the 3.8 Interactions API: verbatim text, style as speech_metadata, WAV parsed."""
+    sent = {}
+
+    def fake_post(url, headers, body, timeout=120):
+        sent.update(url=url, body=body)
+        wav = base64.b64encode(b"RIFF....WAVEfmt ").decode()
+        return json.dumps({"status": "completed", "model": "gemini-3.8-flash-tts",
+                           "steps": [{"type": "model_output", "content": [{"type": "audio", "mime_type": "audio/wav", "data": wav}]}]}).encode()
+
+    monkeypatch.setattr(tts.env, "get", lambda name: "k" if name == "GEMINI_API_KEY" else None)
+    monkeypatch.setattr(tts, "_post_json", fake_post)
+    blob, ext, words, model = tts._gemini("Cạch! Nồi cơm.", "vi-vn-tutor-1", "hào hứng", None)
+    assert sent["url"].endswith("/v1beta/interactions") and model == "gemini-3.8-flash-tts"
+    part = sent["body"]["input"][0]["content"][0]
+    assert part["text"] == "Cạch! Nồi cơm." and part["annotations"] == [{"type": "speech_metadata", "style": "hào hứng"}]
+    assert sent["body"]["generation_config"]["speech_config"] == [{"voice": "vi-vn-tutor-1"}]
+    assert blob.startswith(b"RIFF") and ext == ".wav" and words == []
+    assert tts._gemini_library_voice("voice_w456lqj5k2e9") and not tts._gemini_library_voice("Aoede")

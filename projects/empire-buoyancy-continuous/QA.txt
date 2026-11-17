@@ -1,0 +1,42 @@
+EMPIRE — TÀU THÉP / MOTION LIÊN TỤC V2
+Ngày kiểm: 21/10/2026. Bản thử để người dùng so sánh và duyệt hình thức.
+
+Trạng thái: XONG — đã render và chạy thật MP4, trang so sánh và Studio có giọng.
+Gate: baseline 130 test non-integration đạt; sau sửa 135 đạt, 15 deselected.
+      npm run typecheck --prefix remotion đạt.
+      Hai integration test trình duyệt thật: HTML cũ và Remotion still/preview, 2 đạt.
+E2E: 1080×1920, 30 fps, 1469 frame, 48.9667 s. Decode toàn MP4 mới và video so sánh bằng FFmpeg.
+     Xem 27 khung hình trích từ MP4 cuối; đã sửa khối thép sát subtitle ở frame mở đầu,
+     loại bỏ đường mặt nước xuyên khoang khô và giới hạn mực nước chảy vào khoang.
+     Dấu nhận biết bản mới: THÉP CHÌM. / TÀU THÉP NỔI?, cùng một thân tàu xuyên sáu đoạn.
+Probe: 18/18 — 9 mô hình chuyển động, 5 trang xem, 3 đường CLI/cache, 1 Studio có tiếng.
+Đường hỏng: cue không có trong narration → lỗi trước TTS; font Empire thiếu → Chrome render lỗi rõ;
+            MP4 thiếu → trang xem báo thiếu file và dừng. File cuối không bị đổi bởi các probe lỗi.
+Người thứ hai: n/a — tác vụ file cục bộ, một người.
+Lưu trữ: reload rồi phát lại trang xem đạt; chạy build lần hai dùng silent cache giữ cả hash và mtime;
+          MP4 cuối giữ nguyên hash. Bản đối chứng cũng giữ đúng hash đã giao trước đây.
+Chưa chạy: đăng TikTok, đo mức giữ chân/viral, nghe thủ công mới. Không cần dịch vụ API trả phí mới.
+           Giọng/nhạc được kiểm bằng hash PCM giải mã: giống hệt bản đối chứng đã có.
+Bug đã biết: không còn lỗi chặn các luồng đã kiểm. Không coi test đạt là chứng minh video đẹp hơn.
+Quyết định: so sánh chính với mẫu Remotion cũ có cùng narration/timeline/âm thanh;
+            kèm HTML lịch sử để tham khảo, ghi rõ khác kịch bản/giọng/thời lượng.
+Tôi sẽ lo: đã hoàn tất phần dựng, kiểm và đóng gói trong phạm vi này.
+Cần bạn: không cần thông tin để chạy; đánh giá bản thử và chọn hướng hình thức cho các video sau.
+
+Nội dung và giới hạn
+- Nguồn: OpenStax College Physics 2e, 11.7 Archimedes' Principle; Science World.
+- Mặt cắt khô giữ màu kem; nước trong khoang chỉ xuất hiện ở đoạn ngập.
+- Trạng thái nổi ổn định có lực cân bằng. Hàng hạ xuống trước, tàu lún và lực đẩy tăng sau.
+- Đoạn cuối có nhãn NHÌN LẠI để phân biệt quay về trạng thái nguyên vẹn với diễn biến thực.
+- Mô hình lực/hình thể mang tính minh họa; không phải mô phỏng thủy động lực học theo tỷ lệ.
+- Studio phát giọng cache trước master; tiếng MP4 cuối vẫn do Python trộn và master.
+- Preview của trang giao được kiểm bằng file://, đúng cách mở bộ file cục bộ.
+  Thử bằng SimpleHTTPServer thiếu hỗ trợ Range đã gây lỗi tua ở harness; không dùng máy chủ đó để giao.
+
+Bằng chứng trong workspace
+work/empire-buoyancy-continuous/remotion/motion-probes.json
+work/empire-buoyancy-continuous/final-review/review.json và contact-1..3.jpg
+work/empire-buoyancy-continuous/player-review/probes.json và mobile-30s.png
+work/empire-buoyancy-continuous/failure-probes/result.json
+work/empire-buoyancy-continuous/studio-review/result.json
+output/final/empire-buoyancy-continuous/manifest.json

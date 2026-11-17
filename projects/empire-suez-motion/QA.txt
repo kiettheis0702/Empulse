@@ -1,0 +1,35 @@
+EMPIRE SUEZ — MOTION V2
+Ngày: 21/10/2026
+
+Trạng thái: XONG — bản sửa đã dựng, kiểm tra và chép vào thư mục người dùng.
+Gate: .venv/Scripts/python -m pytest -q -m "not integration" --basetemp=<thư mục tạm riêng> → 124 passed, 14 deselected. Bản trước có 110 passed; repository đang có thêm thay đổi từ công việc khác, nên không quy 14 test tăng thêm cho bản sửa này. Không sửa các thay đổi renderer/core đang có.
+E2E: project empire-suez-motion → cache Charon → HTML/Chrome → 1080 × 1920, 30 fps → MP4 → thư mục H:/My Drive/VIDEO GEN EMPIRE. Đã mở chuỗi khung hình trích từ MP4 cũ và MP4 cuối. Dấu hiệu build mới: chữ SUEZ lớn ở hook, bản đồ tiến vào Ai Cập, hai hải trình có tàu chạy, sơ đồ mạng lưới.
+Probe: 8 nhóm chạy, 8 đạt: bố cục tại 96 thời điểm; font 6 độ đậm; đối chứng font lỗi; tua tới/lùi tái tạo khung hình ở cả 6 cảnh; diễn biến chuyển động giữa cảnh và xem chuỗi khung hình; giải mã toàn MP4/thông số; đối chiếu voice/SRT/timeline và đo âm thanh; hash file sau khi chép.
+Đường hỏng: ép font không tồn tại → phát hiện font hệ thống fallback. Trong vòng xem chuyển động đã tìm thấy nét route bị đứt do vector-effect khi zoom; đã bỏ cách tính dash không phù hợp và xem lại chuỗi khung hình của bản xuất.
+Người thứ hai: n/a — tạo video cục bộ một người.
+Lưu trữ: đọc lại MP4 trên ổ H:, SHA-256 trùng file nguồn.
+Chưa chạy: không nghe đánh giá mới bằng người thật/mô hình audio; voice PCM trùng bản cũ, âm thanh mix cuối đã đo. Không tuyên bố đã kiểm mọi nội dung khác với template; chuyển động hải trình và bố cục địa lý của bản này được thiết kế riêng cho Suez. Không xác nhận tiến độ đồng bộ từ ổ Drive lên đám mây.
+Bug đã biết: chưa phát hiện lỗi font/tràn chữ trong phạm vi đã kiểm. Mốc karaoke vẫn là pause_estimate kế thừa, chưa phải forced alignment. Hải trình và sơ đồ kết nối là minh họa, có nhãn giải thích, không dùng để đọc khoảng cách hay điều hướng.
+Quyết định: thương hiệu nhỏ ở góc; nền sáng; hình ảnh/bản đồ và chuyển động chiếm sân khấu. Giữ nguyên narration, giọng Charon và timeline để so sánh trực tiếp.
+
+Tôi sẽ lo: các việc trong phạm vi bản sửa này đã hoàn tất; đã lưu quy tắc ưu tiên motion vào AGENTS.md.
+Cần bạn: không cần thông tin bổ sung để sử dụng bản này.
+
+FILE ĐÃ BÀN GIAO
+H:/My Drive/VIDEO GEN EMPIRE/Empire-Suez-motion-v2.mp4
+52.133 giây; 1080 × 1920; 30 fps; H.264/AAC; 41,948,598 byte.
+SHA-256: 4e6debf9ec605cb31c31be24881e0098e07d8fe30c005b9fdfb1ceb2cb167e23
+Âm thanh: -16.0 LUFS, true peak -2.3 dBFS.
+
+BẰNG CHỨNG TRONG REPOSITORY
+output/empire-suez-motion-review/motion-qa.json
+output/empire-suez-motion-review/release-qa.json
+output/empire-suez-motion-review/reference-motion-1.jpg
+output/empire-suez-motion-review/reference-motion-2.jpg
+output/empire-suez-motion-review/final-motion-1.jpg
+output/empire-suez-motion-review/final-motion-2.jpg
+output/empire-suez-motion-review/audio-analysis.txt
+
+LƯU Ý VỀ PHÉP ĐO
+Độ thay đổi pixel chỉ giúp phát hiện vùng hình đứng yên; không phải điểm đánh giá thẩm mỹ.
+Kết luận về chuyển động dựa thêm trên các chuỗi khung hình theo thời gian, không chỉ ảnh cuối cảnh.

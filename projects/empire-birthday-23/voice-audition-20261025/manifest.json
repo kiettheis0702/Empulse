@@ -1,0 +1,118 @@
+{
+  "provider": "Microsoft Edge consumer Read Aloud via edge-tts",
+  "paid_requests": 0,
+  "api_keys_used": false,
+  "narration": "Hai mươi ba người thôi, mà xác suất có ít nhất hai người trùng sinh nhật đã hơn một nửa! Trùng ngày và tháng thôi nhé. Một năm có tận ba trăm sáu mươi lăm ngày. Sao lại dễ trùng thế? Vì ta đang so mọi cặp trong nhóm. Hai mươi ba người có tới hai trăm năm mươi ba cặp để so! Còn muốn tính chính xác? Hãy tính điều ngược lại: khả năng không ai trùng sinh nhật.",
+  "purpose": "Compare general educational narration styles; no claim to reproduce 29edu's actual voice.",
+  "model_assumptions": "Independent birthdays, uniformly distributed over 365 dates; omit leap day. Match means day and month.",
+  "math": {
+    "pairs": 253,
+    "probability": 0.5072972343239857
+  },
+  "samples": [
+    {
+      "id": "A",
+      "file": "A-nu-can-bang.mp3",
+      "label": "Nữ · nhịp vừa",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+12%",
+      "pitch": "+2Hz",
+      "duration_seconds": 22.824014,
+      "file_bytes": 366176,
+      "sha256": "47dee4a6dfa4b3127e4fa30a28f31a2c78e6ac1cb57fced402c301179b5fbd8e",
+      "full_decode": "passed",
+      "boundary_text_matches_script": true,
+      "levels": {
+        "input_i": "-16.69",
+        "input_tp": "-1.92",
+        "input_lra": "1.90",
+        "input_thresh": "-26.91",
+        "output_i": "-16.13",
+        "output_tp": "-1.50",
+        "output_lra": "1.80",
+        "output_thresh": "-26.38",
+        "normalization_type": "dynamic",
+        "target_offset": "0.13"
+      },
+      "listening_review": "Not independently auditioned by the assistant; user chooses by listening."
+    },
+    {
+      "id": "B",
+      "file": "B-nu-nhanh.mp3",
+      "label": "Nữ · nhanh, cao hơn",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+25%",
+      "pitch": "+6Hz",
+      "duration_seconds": 20.471995,
+      "file_bytes": 328559,
+      "sha256": "dbe4d78c952cd566f4f9a44d33b11b7845a3b7bda56084ec8105e1c61fdab82f",
+      "full_decode": "passed",
+      "boundary_text_matches_script": true,
+      "levels": {
+        "input_i": "-16.67",
+        "input_tp": "-1.93",
+        "input_lra": "1.30",
+        "input_thresh": "-26.95",
+        "output_i": "-16.12",
+        "output_tp": "-1.50",
+        "output_lra": "1.20",
+        "output_thresh": "-26.44",
+        "normalization_type": "dynamic",
+        "target_offset": "0.12"
+      },
+      "listening_review": "Not independently auditioned by the assistant; user chooses by listening."
+    },
+    {
+      "id": "C",
+      "file": "C-nu-tram-ro.mp3",
+      "label": "Nữ · chậm hơn, trầm hơn",
+      "voice": "vi-VN-HoaiMyNeural",
+      "rate": "+4%",
+      "pitch": "-6Hz",
+      "duration_seconds": 24.576009,
+      "file_bytes": 394179,
+      "sha256": "4552e2b658eb8dc1619e52517131a00306a44158cdc61429cd37f8ae0c1db239",
+      "full_decode": "passed",
+      "boundary_text_matches_script": true,
+      "levels": {
+        "input_i": "-16.76",
+        "input_tp": "-1.92",
+        "input_lra": "2.20",
+        "input_thresh": "-26.94",
+        "output_i": "-16.11",
+        "output_tp": "-1.50",
+        "output_lra": "2.10",
+        "output_thresh": "-26.31",
+        "normalization_type": "dynamic",
+        "target_offset": "0.11"
+      },
+      "listening_review": "Not independently auditioned by the assistant; user chooses by listening."
+    },
+    {
+      "id": "D",
+      "file": "D-nam-nhanh-ro.mp3",
+      "label": "Nam · nhịp nhanh",
+      "voice": "vi-VN-NamMinhNeural",
+      "rate": "+15%",
+      "pitch": "+0Hz",
+      "duration_seconds": 22.152902,
+      "file_bytes": 355727,
+      "sha256": "0dc574947c973f5984be2640a5239fce8e5c5ae2cac24161472acbf490e5eb58",
+      "full_decode": "passed",
+      "boundary_text_matches_script": true,
+      "levels": {
+        "input_i": "-16.75",
+        "input_tp": "-1.91",
+        "input_lra": "2.10",
+        "input_thresh": "-27.01",
+        "output_i": "-16.13",
+        "output_tp": "-1.50",
+        "output_lra": "2.20",
+        "output_thresh": "-26.40",
+        "normalization_type": "dynamic",
+        "target_offset": "0.13"
+      },
+      "listening_review": "Not independently auditioned by the assistant; user chooses by listening."
+    }
+  ]
+}

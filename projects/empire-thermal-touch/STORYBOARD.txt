@@ -1,0 +1,24 @@
+EMPIRE — CÙNG NHIỆT ĐỘ, SAO KIM LOẠI LẠNH HƠN GỖ?
+Audience: học sinh THCS–THPT / người xem thích khoa học đời thường.
+Format: 1080×1920, 30 fps, 6 cảnh; Be Vietnam Pro; cream/navy/gold.
+Voice: Edge HoaiMy (+4%, -5 Hz), engine word timestamps; không gọi API trả phí.
+
+1. HOOK — hai đầu ngón tay hạ xuống hai mẫu vật. Kim loại ánh xám, gỗ có vân. Chênh lệch cảm giác xuất hiện qua vùng da dịu màu và đường nhiệt; câu hỏi lớn ở đầu khung.
+2. CÂN BẰNG — rút tay, phòng hiện ra, hai nhiệt kế có cùng mức 25°C. Đây là ví dụ minh hoạ nhiệt độ BAN ĐẦU, chỉ hiện trước khi chạm; không giả định nhiệt độ không đổi lúc chạm.
+3. KIM LOẠI — camera tiến vào mặt cắt đầu ngón tay và mẫu kim loại. Nhiệt đi TAY → VẬT, sau đó lan ra xa vùng tiếp xúc. Các chấm cam biểu thị truyền năng lượng, không phải hạt vật chất/chất lỏng chạy qua da.
+4. GỖ — cùng mô hình, hai mẫu đặt cạnh nhau. Trên gỗ vùng ấm tập trung tại chỗ tiếp xúc; nhiệt rời tay chậm hơn. Tốc độ hạt chỉ biểu diễn định tính, không gán hệ số hay tốc độ thực nghiệm.
+5. ĐÁ TAN — hai mẫu được đưa về cùng điều kiện nhiệt độ ban đầu (phép thử mới). Hai viên đá cùng cỡ hạ xuống; puddle trên kim loại tăng nhanh hơn. Đảo mũi tên thành VẬT → ĐÁ. Dòng ghi chú nói rõ không theo thời gian thực. Không suy diễn lượng đá tan cuối cùng nếu cùng khối lượng vật liệu.
+6. KẾT — trở về phép chạm, nhiệt kế đặt cạnh biểu tượng cảm giác, dấu ≠ và câu chốt. Mở vòng tò mò mới về sàn gạch/thảm.
+
+Khoa học và giới hạn:
+- Nhiệt tự truyền từ nơi nóng hơn đến nơi lạnh hơn trong các ví dụ này. Không vẽ "cái lạnh" truyền vào tay.
+- 25°C là giả định minh hoạ, không phải kết quả đo. Không gán 37°C thân nhiệt lõi cho da tay.
+- So sánh định tính các mẫu kim loại/gỗ thông thường, tiếp xúc và điều kiện tương đương. Cảm giác tiếp xúc còn phụ thuộc độ dẫn nhiệt, nhiệt dung thể tích, hình học, bề mặt…; video phổ thông không đưa công thức effusivity.
+- Nhiệt kế/nhãn 25°C chỉ dùng lúc ban đầu. Không hàm ý kim loại luôn lạnh trong mọi môi trường.
+- Không hướng dẫn đo kim loại bóng bằng nhiệt kế hồng ngoại (có thể sai do hệ số phát xạ).
+
+Nguồn nghiên cứu, truy cập 21/10/2026:
+OpenStax: https://openstax.org/books/college-physics-2e/pages/13-1-temperature
+Exploratorium: https://www.exploratorium.edu/snacks/cold-metal
+American Physical Society: https://www.aps.org/learning-resources/getting-warmer-colder
+Lời đọc và đồ hoạ viết mới; không lấy footage/animation/âm thanh từ các nguồn.

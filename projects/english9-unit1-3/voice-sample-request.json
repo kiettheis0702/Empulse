@@ -1,0 +1,8 @@
+{
+  "model": "gpt-4o-mini-tts-2025-12-15",
+  "voice": "marin",
+  "response_format": "wav",
+  "speed": 1.03,
+  "instructions": "Speak as a cheerful, warm Vietnamese English teacher helping grade-nine students revise. Use clear standard Vietnamese pronunciation and natural English pronunciation for the English example. Be lively and conversational, with a smile in your voice, not shouting or acting childish. Briefly pause before and after the English example. Emphasize what, to do, and nguyên mẫu. Read only the supplied text; do not add an introduction, music, sound effects, or extra words.",
+  "input": "Tiếng Anh chín, Unit một đến ba: năm phần cần nhớ trước giờ kiểm tra. Lưu lại, mình ôn từng phần nhé! Đầu tiên, từ để hỏi cộng to và động từ nguyên mẫu. I don't know what to do next. Tôi không biết nên làm gì tiếp theo. Nhìn nhé: what là từ để hỏi, tiếp theo là to do. Phần này diễn tả điều mình nên làm, và sau to, động từ giữ nguyên mẫu."
+}

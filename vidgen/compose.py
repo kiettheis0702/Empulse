@@ -15,6 +15,7 @@ TEMPLATES_DIR = ROOT / "templates"
 SHARED_DIR = TEMPLATES_DIR / "_shared"
 HEAD_MARKER = "<!--VIDGEN_HEAD-->"
 SHARED_TOKEN = "{{SHARED}}"
+PROJECT_TOKEN = "{{PROJECT}}"   # project folder (e.g. per-video visual.js loaded by Empire format templates)
 CREATIVE = "creative"
 
 
@@ -73,7 +74,8 @@ def media_dict(m: MediaAsset | None) -> dict[str, Any] | None:
 
 
 def head_block(project: Project, scene: Scene, timing: SceneTiming, media: MediaAsset | None,
-               total: float, gallery: list[MediaAsset] | None = None, mascot: dict[str, Path] | None = None) -> str:
+               total: float, gallery: list[MediaAsset] | None = None, mascot: dict[str, Path] | None = None,
+               timeline: list[SceneTiming] | None = None) -> str:
     fonts_url = (SHARED_DIR / "fonts").as_uri()
     base_css = (SHARED_DIR / "base.css").read_text(encoding="utf-8").replace("{{FONTS}}", fonts_url)
     runtime = (SHARED_DIR / "runtime.js").read_text(encoding="utf-8").replace(SHARED_TOKEN, SHARED_DIR.as_uri())
@@ -87,8 +89,11 @@ def head_block(project: Project, scene: Scene, timing: SceneTiming, media: Media
     m = media_dict(media)
     img = m if (m and m["kind"] == "image") else None
     render = {"width": project.width, "height": project.height, "fps": project.fps}
+    # every scene sees the whole video's scene boundaries, so one object can move continuously across cuts
+    scenes_tl = [{"id": t.id, "start": t.start, "duration": t.duration} for t in (timeline or [timing])]
     data = (f"<script>window.__PROJECT={_json_script(proj)};window.__SCENE={_json_script(sc)};"
             f"window.__TIMING={_json_script(timing_dict(timing, timing.start, total))};"
+            f"window.__TIMELINE={_json_script(scenes_tl)};"
             f"window.__MEDIA={_json_script(m)};window.__GALLERY={_json_script([media_dict(g) for g in (gallery or [])])};"
             f"window.__IMAGE={_json_script(img)};window.__RENDER={_json_script(render)};</script>")
     return f"<style>\n{base_css}\n</style>\n{data}\n<script>\n{runtime}\n</script>"
@@ -107,7 +112,8 @@ def theme_style(project: Project) -> str:
 
 def compose_scene(project: Project, scene: Scene, timing: SceneTiming, image: MediaAsset | None,
                   total: float, out_html: Path, custom_html: Path | None = None,
-                  gallery: list[MediaAsset] | None = None, warn=None, mascot: dict[str, Path] | None = None) -> Path:
+                  gallery: list[MediaAsset] | None = None, warn=None, mascot: dict[str, Path] | None = None,
+                  timeline: list[SceneTiming] | None = None) -> Path:
     """Write the scene HTML. For template 'creative', `custom_html` (written by the agent) is required."""
     if project.template == CREATIVE:
         if custom_html is None or not custom_html.exists():
@@ -121,8 +127,8 @@ def compose_scene(project: Project, scene: Scene, timing: SceneTiming, image: Me
             warn(f"  [{scene.id}] template {project.template} không khai báo kind '{scene.kind}'; sẽ dùng bố cục mặc định")
     if HEAD_MARKER not in source:
         raise ComposeError(f"template for scene '{scene.id}' is missing the {HEAD_MARKER} marker in <head>")
-    html = source.replace(HEAD_MARKER, head_block(project, scene, timing, image, total, gallery, mascot), 1)
-    html = html.replace(SHARED_TOKEN, SHARED_DIR.as_uri())
+    html = source.replace(HEAD_MARKER, head_block(project, scene, timing, image, total, gallery, mascot, timeline), 1)
+    html = html.replace(SHARED_TOKEN, SHARED_DIR.as_uri()).replace(PROJECT_TOKEN, project.root.resolve().as_uri())
     theme = theme_style(project)
     if theme:
         html = html.replace("</body>", theme + "\n</body>", 1) if "</body>" in html else html + theme

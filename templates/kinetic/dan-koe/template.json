@@ -1,0 +1,23 @@
+{
+  "name": "kinetic/dan-koe",
+  "title": "Kinetic Minimalist (Dan Koe Style)",
+  "description": "Nền đen obsidian tối giản, lưới vi điểm, sơ đồ hình học vector chuyển động liên tục, chữ trắng tương phản cao bật theo đường cong snap cubic-bezier(.7,0,.2,1) và spotlight làm mờ các dòng phụ. Rất hợp tư duy, AI, kinh doanh, triết lý creator, phân tích hệ thống.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "compare", "steps", "cards", "timeline", "checklist"],
+  "lead_in": 0.25,
+  "tail": 0.35,
+  "music_mood": "tech",
+  "subtitle_max_chars": 32,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (tuỳ chọn)",
+    "points": "title, points[] (2-4 ý, tự spotlight theo lời đọc)",
+    "stat": "value, label, desc",
+    "quote": "quote, author",
+    "image": "title, caption, image",
+    "outro": "title, line, cta",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict",
+    "steps": "title, steps[{title, text, icon}]",
+    "cards": "title, cards[{title, value, icon, text}]",
+    "timeline": "title, items[{label, text}], note",
+    "checklist": "title, items[], note"
+  }
+}

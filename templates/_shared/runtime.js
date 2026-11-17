@@ -17,6 +17,7 @@
   VG.video = VG.media && VG.media.kind === 'video' ? VG.media : null;
   VG.render = window.__RENDER || { width: 1080, height: 1920, fps: 30 };
   VG.stage = VG.project.stage || null;                     // project-level fixed elements (e.g. compare sides)
+  VG.timeline = window.__TIMELINE || [];                   // [{id, start, duration}] of every scene in the video
   VG.duration = VG.timing.duration;
   VG.voiceStart = VG.timing.voice_offset;
   VG.voiceEnd = VG.timing.voice_offset + VG.timing.voice_duration;
@@ -46,6 +47,74 @@
   VG.clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   VG.ease = (x) => 1 - Math.pow(1 - VG.clamp(x, 0, 1), 3);
   VG.lerp = (a, b, x) => a + (b - a) * x;
+  VG.smooth = (t, t0, t1) => {
+    const x = VG.clamp((t - t0) / Math.max(1e-6, (t1 == null ? t0 + 1 : t1) - t0), 0, 1);
+    return x * x * (3 - 2 * x);
+  };
+  VG.expoOut = (x) => { x = VG.clamp(x, 0, 1); return x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+  VG.snapEase = (x) => { x = VG.clamp(x, 0, 1); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  /** Deterministic analytical damped spring (0 -> 1) as a pure function of scene time t. */
+  VG.spring = function (t, opts) {
+    opts = Object.assign({ t0: 0, stiffness: 170, damping: 22, mass: 1 }, opts || {});
+    const dt = t - opts.t0;
+    if (dt <= 0) return 0;
+    const w0 = Math.sqrt(opts.stiffness / Math.max(1e-4, opts.mass));
+    const zeta = opts.damping / (2 * Math.sqrt(opts.stiffness * Math.max(1e-4, opts.mass)));
+    if (zeta < 1) {
+      const wd = w0 * Math.sqrt(1 - zeta * zeta);
+      const env = Math.exp(-zeta * w0 * dt);
+      return 1 - env * (Math.cos(wd * dt) + ((zeta * w0) / wd) * Math.sin(wd * dt));
+    }
+    const env = Math.exp(-w0 * dt);
+    return 1 - env * (1 + w0 * dt);
+  };
+  /** Declarative 2D camera rig: keyframes = [{t, x:0, y:0, scale:1, rotate:0}, ...]. Pure function of t. */
+  VG.camera = function (el, keyframes) {
+    const kf = (keyframes || []).slice().sort((a, b) => a.t - b.t);
+    if (!el || !kf.length) return el;
+    const apply = (t) => {
+      let a = kf[0], b = kf[kf.length - 1], p = 0;
+      if (t <= a.t) { b = a; p = 0; }
+      else if (t >= b.t) { a = b; p = 1; }
+      else {
+        for (let i = 0; i < kf.length - 1; i++) {
+          if (t >= kf[i].t && t <= kf[i + 1].t) {
+            a = kf[i]; b = kf[i + 1];
+            p = VG.smooth(t, a.t, b.t);
+            break;
+          }
+        }
+      }
+      const x = VG.lerp(a.x || 0, b.x || 0, p);
+      const y = VG.lerp(a.y || 0, b.y || 0, p);
+      const s = VG.lerp(a.scale == null ? 1 : a.scale, b.scale == null ? 1 : b.scale, p);
+      const r = VG.lerp(a.rotate || 0, b.rotate || 0, p);
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${s.toFixed(4)})` + (r ? ` rotate(${r.toFixed(2)}deg)` : '');
+    };
+    VG.addSeek(apply);
+    return el;
+  };
+  /** Spotlight focus: highlights active item while dimming inactive items smoothly. */
+  VG.spotlight = function (els, times, opts) {
+    opts = Object.assign({ dim: 0.28, activeScale: 1.02, transition: 0.28 }, opts || {});
+    const items = Array.from(els || []);
+    if (!items.length || !times || !times.length) return items;
+    VG.addSeek((t) => {
+      let active = -1;
+      for (let i = 0; i < times.length; i++) if (t >= times[i]) active = i;
+      if (active < 0) return;
+      items.forEach((el, i) => {
+        const dt = t - times[i];
+        if (dt < 0) return;
+        const focus = i === active ? VG.clamp(dt / opts.transition, 0, 1) : 1 - VG.clamp((t - times[active]) / opts.transition, 0, 1);
+        const op = VG.lerp(opts.dim, 1, focus);
+        const sc = VG.lerp(1, opts.activeScale, focus);
+        el.style.opacity = op.toFixed(3);
+        el.style.transform = `scale(${sc.toFixed(4)})`;
+      });
+    });
+    return items;
+  };
   /** Deterministic PRNG (same frames every render). */
   VG.rand = function (seed) {
     let s = (typeof seed === 'number' ? seed : String(seed).split('').reduce((a, c) => a + c.charCodeAt(0), 7)) || 1;
@@ -381,45 +450,59 @@
   };
 
   /* ---------- subtitles ---------- */
+  let subCache = null;
   function buildSubtitles() {
     if (!VG.subtitles || !VG.cues.length || document.getElementById('vg-subs')) return;
     const box = VG.el('div', null); box.id = 'vg-subs';
+    subCache = [];
     VG.cues.forEach((cue, ci) => {
       const div = VG.el('div', 'vg-cue'); div.dataset.i = ci;
       const words = VG.splitWords(cue.words.map((w) => w.text).join(' '));
+      const wordNodes = [];
       cue.words.forEach((w, wi) => {
         const s = VG.el('span', 'vg-w' + (words[wi] && words[wi].em ? ' em' : ''), VG.esc(w.text));
         s.dataset.t0 = w.t0; s.dataset.t1 = w.t1;
         div.appendChild(s); div.appendChild(document.createTextNode(' '));
+        wordNodes.push({ el: s, t0: +w.t0, t1: +w.t1 });
       });
       box.appendChild(div);
+      subCache.push({ el: div, t0: +cue.t0, t1: +cue.t1, words: wordNodes });
     });
     document.body.appendChild(box);
   }
   function updateSubtitles(t) {
-    const box = document.getElementById('vg-subs');
-    if (!box) return;
-    const cues = box.children;
-    for (let i = 0; i < cues.length; i++) {
-      const cue = VG.cues[i];
+    if (!subCache) {
+      const box = document.getElementById('vg-subs');
+      if (!box) return;
+      const cues = box.children;
+      for (let i = 0; i < cues.length; i++) {
+        const cue = VG.cues[i];
+        const on = t >= cue.t0 && t < cue.t1;
+        cues[i].classList.toggle('on', on);
+        if (!on) continue;
+        cues[i].querySelectorAll('.vg-w').forEach((s) => {
+          const t0 = +s.dataset.t0, t1 = +s.dataset.t1;
+          s.classList.toggle('said', t >= t0);
+          s.classList.toggle('now', t >= t0 && t < t1);
+        });
+      }
+      return;
+    }
+    for (let i = 0; i < subCache.length; i++) {
+      const cue = subCache[i];
       const on = t >= cue.t0 && t < cue.t1;
-      cues[i].classList.toggle('on', on);
+      cue.el.classList.toggle('on', on);
       if (!on) continue;
-      cues[i].querySelectorAll('.vg-w').forEach((s) => {
-        const t0 = +s.dataset.t0, t1 = +s.dataset.t1;
-        s.classList.toggle('said', t >= t0);
-        s.classList.toggle('now', t >= t0 && t < t1);
-      });
+      const ws = cue.words;
+      for (let j = 0; j < ws.length; j++) {
+        const w = ws[j];
+        w.el.classList.toggle('said', t >= w.t0);
+        w.el.classList.toggle('now', t >= w.t0 && t < w.t1);
+      }
     }
   }
 
   /* ---------- seeking ---------- */
-  const frameTick = () => new Promise((resolve) => {
-    let done = false;
-    requestAnimationFrame(() => { done = true; resolve(); });
-    setTimeout(() => { if (!done) resolve(); }, 40);
-  });
-
   async function seekVideos(t) {
     const videos = document.querySelectorAll('video');
     for (const v of videos) {
@@ -440,9 +523,10 @@
 
   VG.seek = async function (t) {
     t = +t;
-    document.getAnimations().forEach((a) => {
-      try { a.pause(); a.currentTime = t * 1000; } catch (e) { /* ignore transitions */ }
-    });
+    const anims = document.getAnimations();
+    for (let i = 0; i < anims.length; i++) {
+      try { anims[i].pause(); anims[i].currentTime = t * 1000; } catch (e) { /* ignore transitions */ }
+    }
     if (window.gsap && gsap.globalTimeline) { gsap.globalTimeline.pause(); gsap.globalTimeline.time(t, true); }
     if (document.querySelector('video')) await seekVideos(t);
     updateSubtitles(t);
@@ -450,7 +534,7 @@
     if (typeof VG.onSeek === 'function') await VG.onSeek(t);
     if (typeof window.__onSeek === 'function') await window.__onSeek(t);
     document.documentElement.style.setProperty('--vg-t', t.toFixed(3));
-    await frameTick();
+    void document.documentElement.offsetHeight;
     return t;
   };
   window.__seek = VG.seek;

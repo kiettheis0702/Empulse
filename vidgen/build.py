@@ -53,9 +53,14 @@ def _frame_align(timeline: list[SceneTiming], fps: int) -> None:
 def prepare(project_path: Path, log=print) -> Prepared:
     """Steps 1-4: voice, timeline, media, scene HTML. Cheap to re-run (everything is cached)."""
     project: Project = load_project(project_path)
-    meta = compose.load_meta(project.template)
-    if project.template != compose.CREATIVE:
-        compose.template_dir(project.template)  # fail early with the list of templates
+    if project.renderer == "remotion":
+        from . import remotion
+        remotion.validate_project(project)
+        meta = remotion.META
+    else:
+        meta = compose.load_meta(project.template)
+        if project.template != compose.CREATIVE:
+            compose.template_dir(project.template)  # fail early with the list of templates
     work = WORK_ROOT / project.slug
     work.mkdir(parents=True, exist_ok=True)
     warnings: list[str] = []
@@ -123,20 +128,39 @@ def prepare(project_path: Path, log=print) -> Prepared:
     if mascot:
         log(f"  mascot: {len(mascot)} tư thế ({', '.join(mascot)})")
 
-    log(f"[4/6] Dựng cảnh HTML (template {project.template})")
+    log(f"[4/6] Chuẩn bị cảnh {project.renderer} (template {project.template})")
     scene_htmls: dict[str, Path] = {}
-    for scene, timing in zip(project.scenes, timeline):
+    for scene, timing in zip(project.scenes, timeline) if project.renderer == "html" else []:
         custom = project.root / "custom" / f"{scene.id}.html"
         scene_htmls[scene.id] = compose.compose_scene(
             project, scene, timing, media.get(scene.id), total, work / "scenes" / f"{scene.id}.html",
             custom_html=custom if project.template == compose.CREATIVE else None,
-            gallery=gallery.get(scene.id), warn=warn, mascot=mascot)
+            gallery=gallery.get(scene.id), warn=warn, mascot=mascot, timeline=timeline)
         log(f"  {scene_htmls[scene.id]}")
-    return Prepared(project, meta, work, timeline, total, voice, media, gallery, scene_htmls, warnings)
+    prepared = Prepared(project, meta, work, timeline, total, voice, media, gallery, scene_htmls, warnings)
+    if project.renderer == "remotion":
+        from . import remotion
+        remotion.write_payload(prepared)
+    return prepared
 
 
-def build(project_path: Path, preview: bool = False, force: bool = False, log=print) -> BuildResult:
+def build(project_path: Path, preview: bool = False, force: bool = False, log=print,
+          *, only_scenes: set[str] | None = None) -> BuildResult:
     t_all = time.time()
+    # Catch an uninstalled optional backend before generating voice or downloading media.
+    loaded = load_project(project_path)
+    if loaded.renderer == "remotion":
+        from . import remotion
+        remotion.check_install()
+    if only_scenes:
+        known = {s.id for s in loaded.scenes}
+        missing = set(only_scenes) - known
+        if missing:
+            from .spec import SpecError
+            raise SpecError(f"scene id không tồn tại trong project: {', '.join(sorted(missing))} (có: {', '.join(s.id for s in loaded.scenes)})")
+        if loaded.renderer == "remotion":
+            from .spec import SpecError
+            raise SpecError("--scene hiện chỉ hỗ trợ renderer 'html'")
     prep = prepare(project_path, log=log)
     project, timeline, total, work, meta = prep.project, prep.timeline, prep.total, prep.work, prep.meta
     warnings = prep.warnings
@@ -145,44 +169,74 @@ def build(project_path: Path, preview: bool = False, force: bool = False, log=pr
         warnings.append(msg)
         log(msg)
 
-    log(f"[5/6] Render {'preview ' if preview else ''}{project.width}x{project.height}@{project.fps}")
+    selected_pairs = [(s, t) for s, t in zip(project.scenes, timeline) if not only_scenes or s.id in only_scenes]
+    log(f"[5/6] Render {'preview ' if preview else ''}{project.width}x{project.height}@{project.fps}"
+        + (f" (chỉ cảnh: {', '.join(s.id for s, _ in selected_pairs)})" if only_scenes else ""))
     parts: list[Path] = []
     video_dir = work / ("video-preview" if preview else "video")
-    with render.Renderer(project.width, project.height, project.fps, preview=preview, log=log) as renderer:
-        for scene, timing in zip(project.scenes, timeline):
-            parts.append(renderer.render_scene(prep.scene_htmls[scene.id], video_dir / f"{scene.id}.mp4",
-                                               timing.duration, force=force))
-    silent = render.concat_videos(parts, video_dir / "all.mp4")
+    if project.renderer == "remotion":
+        from . import remotion
+        silent = remotion.render_prepared(prep, preview=preview, force=force, log=log)
+    else:
+        with render.Renderer(project.width, project.height, project.fps, preview=preview, log=log) as renderer:
+            for scene, timing in selected_pairs:
+                parts.append(renderer.render_scene(prep.scene_htmls[scene.id], video_dir / f"{scene.id}.mp4",
+                                                   timing.duration, force=force))
+        concat_name = f"sub-{'-'.join(s.id for s, _ in selected_pairs)}.mp4" if only_scenes else "all.mp4"
+        silent = parts[0] if len(parts) == 1 else render.concat_videos(parts, video_dir / concat_name)
+
+    if only_scenes:
+        # Re-base selected scenes onto a compact local timeline so single-scene preview has matching voice & SRT
+        sub_tl: list[SceneTiming] = []
+        cursor = 0.0
+        for _, orig_t in selected_pairs:
+            shifted_cues = [type(c)(round(c.t0, 3), round(c.t1, 3), c.words) for c in orig_t.cues]
+            sub_t = SceneTiming(orig_t.id, round(cursor, 4), orig_t.duration, orig_t.voice_offset,
+                                orig_t.voice_duration, orig_t.words, shifted_cues, orig_t.envelope)
+            sub_tl.append(sub_t)
+            cursor = round(cursor + orig_t.duration, 4)
+        active_tl = sub_tl
+        active_total = cursor
+    else:
+        active_tl = timeline
+        active_total = total
 
     log("[6/6] Âm thanh: voice + nhạc + SFX")
     adir = work / "audio"
-    voice_wav = audio.build_voice_track(timeline, {sid: r.audio for sid, r in prep.voice.items()}, total, adir / "voice.wav",
-                                        master=bool(project.voice.get("master", True)))
-    sfx_wav = audio.make_whoosh(adir / "whoosh.wav") if project.sfx else None
-    sfx_times = [t.start for t in timeline[1:]] if project.sfx else []
+    voice_name = f"voice-{'-'.join(t.id for t in active_tl)}.wav" if only_scenes else "voice.wav"
+    voice_wav = audio.build_voice_track(active_tl, {sid: r.audio for sid, r in prep.voice.items()}, active_total,
+                                        adir / voice_name, master=bool(project.voice.get("master", True)))
+    if only_scenes:
+        sfx_events = []
+    else:
+        sfx_events = audio.resolve_sfx_events(project, active_tl, adir)
     music_choice = project.music.get("file", "auto")
     music = audio.pick_music(MUSIC_DIR, music_choice, project.music.get("mood") or meta.get("music_mood"), project.slug)
     if music_choice not in (None, "none", "off") and music is None:
         warn(f"  không có nhạc nền (chạy `python -m vidgen music` để tạo nhạc mẫu, bỏ mp3 vào {MUSIC_DIR}, hoặc đặt music.file = 'none')")
     else:
         log(f"  nhạc nền: {music.name if music else 'không'}")
-    master = audio.mix_master(voice_wav, music, float(project.music.get("volume", 0.3)), sfx_wav, sfx_times, total,
-                              adir / "master.wav")
+    master_name = f"master-{'-'.join(t.id for t in active_tl)}.wav" if only_scenes else "master.wav"
+    master = audio.mix_master(voice_wav, music, float(project.music.get("volume", 0.3)), None, [], active_total,
+                              adir / master_name, sfx_events=sfx_events)
 
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
-    out_mp4 = OUTPUT_ROOT / f"{project.slug}{'.preview' if preview else ''}.mp4"
+    scene_tag = f".scene-{'-'.join(t.id for t in active_tl)}" if only_scenes else ""
+    out_mp4 = OUTPUT_ROOT / f"{project.slug}{scene_tag}{'.preview' if preview else ''}.mp4"
     render.mux(silent, master, out_mp4)
-    out_srt = OUTPUT_ROOT / f"{project.slug}.srt"
-    out_srt.write_text(to_srt(timeline), encoding="utf-8")
-    (work / "build.json").write_text(json.dumps({
-        "slug": project.slug, "template": project.template, "total": total, "preview": preview, "music": str(music) if music else None,
-        "voice_requested": project.voice,
-        "scenes": [{"id": t.id, "start": t.start, "duration": t.duration, "voice": t.voice_duration, "cues": len(t.cues),
-                    "tts": {"provider": prep.voice[t.id].provider, "voice": prep.voice[t.id].voice,
-                            "model": prep.voice[t.id].model, "alignment": prep.voice[t.id].alignment,
-                            "cached": prep.voice[t.id].cached},
-                    "media": str(prep.media[t.id].path) if prep.media.get(t.id) else None} for t in timeline],
-        "warnings": warnings,
-    }, ensure_ascii=False, indent=1), encoding="utf-8")
+    out_srt = OUTPUT_ROOT / f"{project.slug}{scene_tag}.srt"
+    out_srt.write_text(to_srt(active_tl), encoding="utf-8")
+    if not only_scenes:
+        (work / "build.json").write_text(json.dumps({
+            "slug": project.slug, "template": project.template, "renderer": project.renderer,
+            "total": total, "preview": preview, "music": str(music) if music else None,
+            "voice_requested": project.voice,
+            "scenes": [{"id": t.id, "start": t.start, "duration": t.duration, "voice": t.voice_duration, "cues": len(t.cues),
+                        "tts": {"provider": prep.voice[t.id].provider, "voice": prep.voice[t.id].voice,
+                                "model": prep.voice[t.id].model, "alignment": prep.voice[t.id].alignment,
+                                "cached": prep.voice[t.id].cached},
+                        "media": str(prep.media[t.id].path) if prep.media.get(t.id) else None} for t in timeline],
+            "warnings": warnings,
+        }, ensure_ascii=False, indent=1), encoding="utf-8")
     log(f"Xong trong {time.time() - t_all:.0f}s -> {out_mp4}")
-    return BuildResult(out_mp4, out_srt, total, len(project.scenes), warnings)
+    return BuildResult(out_mp4, out_srt, active_total, len(active_tl), warnings)

@@ -1,0 +1,20 @@
+EMPIRE EDU — THÍ NGHIỆM TRỰC QUAN
+Mẫu thứ hai sau Suez motion v2, đang chờ người dùng duyệt.
+
+Câu hỏi: Vì sao cùng là thép, khối đặc chìm mà tàu có thể nổi?
+Ý học được: phải xét cấu trúc và khối lượng riêng trung bình; nước bị chiếm chỗ tạo lực đẩy; nổi yên là cân bằng lực.
+Đối tượng: học sinh phổ thông; không gắn lớp/bộ sách vì chưa xác minh chương trình cụ thể.
+Giọng: Aoede từ cache của đúng kịch bản hiện có; không tạo lời mới. Không tự nhận model từ metadata cache cũ bị thiếu model.
+
+1. Hook: cùng bể nước, khối thép rơi xuống, tàu ở lại mặt nước. Câu hỏi xuất hiện sau khi người xem thấy hai kết quả khác nhau.
+2. Thân rỗng: camera tiến vào tàu, cấu trúc phía trên nhường chỗ cho mặt cắt; gọi tên vỏ thép và khoang không khí. Hiện D = m / V để nối với khối lượng riêng.
+3. Lực đẩy: tàu xuống nước một phần, vùng nước bị chiếm chỗ được nhấn; mũi tên hướng lên và xuống bằng nhau khi tàu đã ổn định. Hiện tên lực Ác-si-mét và F_A = P.
+4. Hàng hóa: từng kiện hàng hạ xuống, mớn nước tăng theo tải, hai lực đạt cân bằng mới. Không thể hiện khả năng chở vô hạn.
+5. Nước vào khoang: nước thay phần không khí, tàu hạ dần; khi ngập đủ nhiều, trọng lượng vượt lực đẩy. Đây là mô hình nguyên lý, không mô phỏng thủy động lực học định lượng.
+6. Về bài học: nối mặt cắt tàu với khối lượng riêng và cân bằng lực; câu hỏi vận dụng “Đổi hình dáng, điều gì thay đổi?”.
+
+Nguồn đối chiếu ngày 21/10/2026:
+https://openstax.org/books/college-physics/pages/11-7-archimedes-principle
+https://www.grc.nasa.gov/WWW/K-12/WindTunnel/Activities/buoy_Archimedes
+
+Phân biệt cần giữ: D là khối lượng riêng; P là trọng lượng; F_A là lực đẩy. Lực đẩy bằng trọng lượng nước bị chiếm chỗ, không phải khối lượng nước. Không hiểu “rỗng” là điều kiện đủ bất kể tải hoặc ngập nước.

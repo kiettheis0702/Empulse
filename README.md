@@ -7,10 +7,22 @@ không cần biết dựng video.
 
 ```
 /gen-video --template news/light "5 thói quen buổi sáng giúp bạn tỉnh táo cả ngày"
-/gen-video --template finance/stock-dark https://vnexpress.net/bai-viet-chung-khoan...
-/gen-video --template whiteboard/sketch --voice namminh "Vì sao ta sợ thay đổi?"
-/gen-video --template creative "Loop Engineering là gì?"        # Claude tự thiết kế từng cảnh
+/gen-video --template kinetic/dan-koe "3 quy luật tư duy hệ thống cho người làm AI"
+/gen-video --template explainer/vox-grid https://vnexpress.net/bai-viet-chung-khoan...
+/gen-video --template cinema/higgsfield-reel "Vì sao đế giày sợi carbon giúp phá kỷ lục?"
+/edit-video input/raw-talk.mp4 --caption-style tiktok-pop     # tự cắt khoảng lặng, punch-in, 9:16, burn phụ đề
+/dissect-video output/reference.mp4                           # giải phẫu nhịp dựng video mẫu -> Beat Sheet
 ```
+
+## Bản nâng cấp AI Video & Auto-Edit 2026 (v0.3)
+
+Xem [báo cáo nghiên cứu sâu xu hướng TikTok · Claude Skills · Higgsfield](docs/NGHIEN-CUU-AI-VIDEO-2026.md) và [danh mục 8 skills làm video](docs/VIDEO-SKILLS.md):
+- **Render HTML tốc độ cao**: tua đồng bộ không trễ VSync + giao thức CDP `optimizeForSpeed` + giữ `BrowserContext` ấm xuyên các cảnh, kèm cờ `--scene <id>` để dựng thử riêng từng cảnh.
+- **Tự động Edit Video Thô kiểu TikTok (`vidgen edit`)**: cắt khoảng lặng có đệm hơi thở (`silencedetect`), xuất/nhận `edit-plan.json`, tự động punch-in che jump-cut, đóng khung dọc `9:16` (`cover`/`blur`), chèn B-roll đè hình giữ tiếng gốc, chuẩn hoá `-16 LUFS` và burn 5 kiểu phụ đề động (`tiktok-pop`, `karaoke`, `dan-koe`, `hormozi`, `box-pill`).
+- **Giải phẫu Nhịp dựng Video Mẫu (`vidgen dissect`)**: dò điểm cắt cảnh (`scdet`), đo cuts/phút, trích bảng màu + `beat-sheet.jpg` + `EDIT-ANATOMY.md` + khung `project.json`.
+- **Tích hợp AI Video (Higgsfield AI & fal.ai) + Kiểm soát Chi phí (`vidgen plan`)**: hỗ trợ `image.video_prompt` (Image-First `keyframe` → Image-to-Video với preset Cinema Studio v4, DoP, Soul Cinema, Seedance 2.0, Kling v3, Katana VFX) và lệnh `vidgen plan` kiểm tra trước mọi lượt gọi API trả phí mà không gọi mạng.
+- **Hook Variant Studio (`vidgen hooks`)**: dựng hàng loạt biến thể 3 giây mở đầu (`hook_variants`) tái sử dụng phần thân đã cache.
+- **Sound Design đa lớp & Motion Primitives mới**: 7 loại micro-SFX tổng hợp (`whoosh`, `pop`, `click`, `tick`, `ding`, `riser`, `impact`), `VG.spring`, `VG.camera`, `VG.spotlight` và 3 template mới (`kinetic/dan-koe`, `explainer/vox-grid`, `cinema/higgsfield-reel`).
 
 ## Bộ video production v2
 
@@ -19,6 +31,11 @@ Mở [trang xem có tiếng](output/final/production-v2/index.html), hoặc tả
 Nguồn nội dung và tài sản nằm cạnh sản phẩm; [báo cáo kiểm định](docs/PRODUCTION-STATUS.md) ghi phạm vi test và benchmark thực tế.
 
 ## Cách hoạt động
+
+**Backend Remotion tùy chọn:** đặt `"renderer": "remotion"` và
+`"template": "empire/remotion"` trong project.json. Ba project mẫu Empire có quiz
+phần trăm, giải thích tàu thép nổi và so sánh khối lượng/trọng lượng.
+Xem [cài đặt, chạy mẫu và giới hạn](docs/REMOTION.md).
 
 ```
 ý tưởng ──> Claude viết project.json (kịch bản chia cảnh: hook, points, stat, chart, compare, map, …)
@@ -151,7 +168,11 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 
 | Lệnh | Ý nghĩa |
 |---|---|
-| `vidgen voices` | giọng đọc và provider (edge / gemini / openai) |
+| `vidgen plan <project.json>` | kiểm tra trước cache và mọi lượt gọi TTS / ảnh AI / video AI trả phí (không gọi mạng) |
+| `vidgen edit <video.mp4>` | tự động cắt khoảng lặng, punch-in, đóng khung 9:16, chèn B-roll và burn phụ đề động TikTok |
+| `vidgen dissect <video.mp4>` | phân tích nhịp dựng video mẫu thành `beat-sheet.jpg` + `EDIT-ANATOMY.md` + khung `project.json` |
+| `vidgen hooks <project.json>` | dựng nhiều phương án mở đầu A/B (`hook_variants`) tái dùng các cảnh thân |
+| `vidgen voices` | giọng đọc và provider (edge / gemini / openai / fpt) |
 | `vidgen music [gen|add <file> --mood x|list]` | nhạc nền |
 | `vidgen shot <url>` | chụp toàn trang website (dùng cho cảnh `website`) |
 | `vidgen judge <mp4/mp3> [--ref <chuẩn>]` | Gemini nghe/xem và chấm video, hoặc so A/B với mẫu chuẩn (cần `GEMINI_API_KEY`) |

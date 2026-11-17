@@ -1,0 +1,40 @@
+EMPIRE EDU — VÌ SAO TÀU THÉP VẪN NỔI?
+Ngày kiểm: 21/10/2026. Đây là mẫu thí nghiệm mới, chờ người dùng đánh giá phong cách.
+
+Trạng thái: XONG — đã tạo, xuất và kiểm file MP4 thật; đã lưu quy tắc vào skill gen-video.
+Gate: .venv/Scripts/python -m pytest -q -m "not integration" --basetemp=output/pytest-empire-science-20261021 → 130 passed, 15 deselected. Đây là gate trên working tree hiện tại, có thay đổi từ công việc khác; không quy toàn bộ số test cho mẫu này. Lần Suez trước: 124 passed, 14 deselected; không phải phép so baseline cùng diff. Skill quick_validate → valid; SKILL.md và empire-edu.md khớp hash giữa bản gốc, .codex và .claude.
+E2E: build_local.py compose, qa_motion.py, qa_physics.py, build_local.py final, verify_release.py, inspect_reference.py --final. MP4 được giải mã toàn file bằng FFmpeg; xem 24 khung có timestamp xuyên 6 cảnh của MP4 và 30 khung HTML. Dấu nhận diện build: “Từ con tàu đến bài Vật lý”, thân tàu/mặt cắt, các công thức D = m / V và F_A = P.
+Probe: 103 trạng thái bố cục đạt; 6 cảnh tua lùi/tới cùng mốc cho cùng khung; 6 độ đậm font đủ dấu đạt; 4 phép kiểm trên SVG thật đạt: khối thép chìm, hai lực cân bằng khi nổi yên, tăng tải làm tăng mớn nước, ngập khoang làm lực hướng xuống lớn hơn. Có kiểm ảnh hỏng, tràn khung và vùng phụ đề. Không dùng độ đổi pixel để tự chấm chất lượng chuyển động.
+Đường hỏng: cố tình gọi font không tồn tại → phát hiện fallback Consolas; bộ kiểm cũng bắt được ký hiệu mũi tên dùng Times New Roman trong bản đầu, đã thay câu và chạy lại đạt. build_local.py invalid-mode → exit 1, thông báo “Use compose, preview or final”.
+Người thứ hai: n/a — luồng tạo file một người, không có tính năng cộng tác mới.
+Lưu trữ: đọc lại MP4 ở H:/My Drive/VIDEO GEN EMPIRE/Empire-Vi-sao-tau-thep-noi-v1.mp4 và so SHA-256 khớp. Không xác nhận trạng thái đồng bộ cloud của Drive.
+Chưa chạy: không kiểm nghe bằng người thật ở lượt này. Voice PCM trùng bản cũ đã có báo cáo audio trong docs/audio-review/release-khoa-hoc-tau-thep.md; đã đo loudness và giải mã audio của file mới. Không kiểm từng chủ đề khác bằng mẫu tàu này. Không mở baseline worktree riêng cho toàn bộ các thay đổi đang có của công việc khác.
+Bug đã biết: không còn lỗi font/bố cục được phát hiện trong phạm vi kiểm. Mốc từ là pause_estimate, không phải căn âm vị chính xác. Mô phỏng định tính, không theo tỉ lệ và không mô phỏng thủy động lực học định lượng.
+Quyết định: chọn dạng thí nghiệm Vật lý để thử ngoài dạng bản đồ Suez; dùng kịch bản và giọng Aoede có sẵn của đúng nội dung. Cache không có tên model nên không khẳng định model giọng; không gọi API giọng/ảnh trả phí. Mỗi chủ đề mới phải dựng visual thích hợp, giữ nhận diện và tiêu chí kiểm chung.
+Tôi sẽ lo: công việc hiện tại đã hoàn tất; quy tắc chọn visual, kiểm kiến thức và kiểm font đã được lưu để áp dụng cho các video Empire tiếp theo.
+Cần bạn: không có thông tin bắt buộc còn thiếu; mẫu mới được giữ trạng thái thử, không tự coi là đã được duyệt.
+
+FILE GIAO
+output/empire-science-buoyancy.mp4
+H:/My Drive/VIDEO GEN EMPIRE/Empire-Vi-sao-tau-thep-noi-v1.mp4
+55.433 giây; 1080 × 1920; 30 fps; H.264/AAC; 13,191,277 byte.
+SHA-256: 632cd9ec02ef5012d7e53a8d5f98b1c450448008b175350c23da9af119487d11
+Loudness: -15.6 LUFS; true peak: -2.5 dBFS. Build warnings: không có.
+
+LỜI VÀ PHỤ ĐỀ
+Nội dung narration, PCM giọng đọc, timeline cảnh và mốc từng từ trùng bản release-khoa-hoc-tau-thep.
+File SRT không trùng byte vì template mới gom dòng tối đa 36 ký tự. Đã kiểm toàn bộ chữ trong SRT trùng lời đọc, không thiếu từ; mốc từ trong HTML trùng nguồn. Bộ kiểm ban đầu yêu cầu SRT trùng byte nên báo lỗi giả; đã thay tiêu chí bằng đủ nội dung + trùng mốc từ, vẫn giữ srt_identical=false trong bằng chứng.
+
+NGUỒN KIẾN THỨC
+https://openstax.org/books/college-physics/pages/11-7-archimedes-principle
+https://www.grc.nasa.gov/WWW/K-12/WindTunnel/Activities/buoy_Archimedes
+Đã đối chiếu: khối lượng riêng trung bình, trọng lượng nước bị chiếm chỗ, cân bằng lực khi nổi yên, tăng mớn nước khi thêm tải. Không gán lớp/bộ sách cụ thể.
+
+BẰNG CHỨNG
+output/empire-science-buoyancy-review/motion-qa.json
+output/empire-science-buoyancy-review/physics-qa.json
+output/empire-science-buoyancy-review/release-qa.json
+output/empire-science-buoyancy-review/final-motion-1.jpg
+output/empire-science-buoyancy-review/final-motion-2.jpg
+output/empire-science-buoyancy-review/audio-analysis.txt
+skills/gen-video/references/empire-edu.md

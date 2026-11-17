@@ -1,6 +1,6 @@
 ---
 name: gen-video
-description: Biến ý tưởng, kịch bản hoặc link bài báo thành video MP4 hoàn chỉnh (giọng đọc tiếng Việt, phụ đề karaoke, motion graphics HTML theo kho template đa lĩnh vực, ảnh/video nền tự động, nhạc nền, SFX) render ngay trên máy. Dùng khi người dùng gõ /gen-video hoặc yêu cầu "tạo video", "làm video từ bài viết", "video TikTok/Shorts từ kịch bản", "video có giọng đọc", "tạo template video".
+description: Biến ý tưởng, kịch bản, link bài báo hoặc video quay thô thành video MP4 hoàn chỉnh (giọng đọc tiếng Việt, phụ đề karaoke/kinetic, motion graphics HTML tốc độ cao, tích hợp AI video Higgsfield/fal.ai, tự động cắt khoảng lặng/punch-in và giải phẫu nhịp dựng TikTok) render ngay trên máy. Dùng khi người dùng gõ /gen-video, /edit-video, /dissect-video hoặc yêu cầu "tạo video", "edit video", "làm video theo mẫu", "video TikTok/Shorts", "Higgsfield".
 ---
 
 # gen-video — từ ý tưởng đến MP4
@@ -8,6 +8,20 @@ description: Biến ý tưởng, kịch bản hoặc link bài báo thành video
 Bạn làm phần sáng tạo: kịch bản, chia cảnh, chọn template và loại cảnh, từ khóa ảnh.
 Code Python `vidgen` làm phần kỹ thuật một cách xác định: giọng đọc + mốc thời gian từ engine hoặc mốc ước lượng,
 phụ đề, dựng HTML, render bằng Chrome, trộn âm, xuất MP4. Bản cơ bản dùng Edge và nền đồ hoạ không cần API trả phí.
+
+## Video giáo dục Empire (TikTok)
+
+Khi làm video cho Empire hoặc tiếp tục dòng video giáo dục của dự án này, đọc
+[`references/empire-edu.md`](references/empire-edu.md), rồi [`empire-brand.md`](references/empire-brand.md),
+[`empire-visual.md`](references/empire-visual.md), [`empire-content.md`](references/empire-content.md).
+Quy trình một video Empire:
+1. Chọn đề tài + nguồn theo `empire-content.md`; viết `projects/<slug>/STORYBOARD.txt` (lời đọc → vật thể → thay đổi → kiến thức).
+2. `project.json` với `template: "empire/<dạng>"` (hiện có `empire/vi-sao`), `brand.series/episode`, trường cảnh theo `empire-brand.md`, `sources`.
+3. Viết `projects/<slug>/visual.js` (EK.visual) theo `empire-visual.md`: một vật thể xuyên suốt, trạng thái là hàm của thời gian toàn video.
+4. `PY -m vidgen compose …` → `PY tools/empire_review.py projects/<slug>/project.json` (phải `OK`) → xem `work/<slug>/review/sheet-*.jpg`, sửa.
+5. `PY -m vidgen build …` (từng video, RAM ≥ 8 GB) → `PY tools/mp4_sheet.py output/<slug>.mp4` → xem chuỗi khung MP4 thật.
+6. Ghi `projects/<slug>/QA.txt` (nguồn, giọng thực tế, kết quả kiểm); giao bản chép vào thư mục Drive của người dùng và so hash.
+Không sửa nhận diện trong từng video; thành phần dùng chung thêm vào `templates/empire/_kit/`.
 
 ## 0. Chuẩn bị (một lần)
 
@@ -41,7 +55,10 @@ Chọn template theo nội dung nếu người dùng không chỉ định (đọ
 thời sự → `news/*`; nhà đất → `realestate/*`; công nghệ/AI → `tech/*`; tài chính/chứng khoán/crypto → `finance/*`;
 thể thao → `sports/*`; sức khỏe/làm đẹp → `health/*`, `beauty/*`; du lịch → `travel/*`; xe → `auto/*`;
 giáo dục/toán → `education/*`; giải trí/sao → `entertainment/*`; triết lý/chữa lành/kể chuyện → `cinematic/*`, `mindful/*`,
-`podcast/*`; giải thích khái niệm → `whiteboard/*`; so sánh A/B → `compare/*`; địa chính trị/lịch sử → `geo/*`.
+`podcast/*`; giải thích khái niệm → `whiteboard/*` hoặc **`explainer/vox-grid`** (lưới phóng sự phân tích kiểu Vox);
+tư duy/kinh doanh/hệ thống tối giản → **`kinetic/dan-koe`** (chữ snap + hình học chuyển động + spotlight);
+video AI điện ảnh / Motion Poster (Higgsfield, Seedance, Kling, Veo) → **`cinema/higgsfield-reel`**;
+so sánh A/B → `compare/*`; địa chính trị/lịch sử → `geo/*`.
 `compare/*` là sân khấu VS kiểu Trạm AI: khai báo `stage.left/right` (tên phải xuất hiện trong lời đọc) và tuỳ chọn `mascot`
 (PNG có alpha, hoặc `prompt` khi có `OPENAI_API_KEY`); kind riêng `compare`, `cards`, `stat`, `table`, `steps`, `points`, `quote`, `outro` — xem `references/project-schema.md`.
 
@@ -67,17 +84,35 @@ Chỉ dùng kind mà template khai báo (xem `kinds` trong `vidgen templates`); 
 - Không có key: có thể thử `image.prompt` qua provider `free`/Pollinations, với prompt tiếng Anh và `style` phù hợp.
   Endpoint có thể không phục vụ hoặc giới hạn lượt gọi; kiểm tra warning và ảnh thực tế sau build. Nếu không lấy được ảnh,
   dùng ảnh local/công cụ sinh ảnh được cấp quyền hoặc nền đồ hoạ và báo rõ fallback. Thời gian phụ thuộc provider.
-- Template cinematic/mindful/podcast dùng ảnh/video nền toàn khung.
+- Template cinematic/mindful/podcast/`cinema/higgsfield-reel` dùng ảnh/video nền toàn khung.
+- **Video AI (Higgsfield AI / fal.ai — DoP, Soul Cinema, Seedance 2.0, Kling v3, Wan)**: dùng `image.video_prompt` (ưu tiên quy trình **Image-First**: chốt ảnh gốc `keyframe` rồi đưa vào Image-to-Video kèm `camera`, `optics`, `katana_preset`). Chi tiết tại [`references/higgsfield-and-ai-video.md`](references/higgsfield-and-ai-video.md) và skill `higgsfield`. **Bắt buộc** chạy `PY -m vidgen plan` và được người dùng duyệt chi phí trước khi gọi API trả phí.
 - `whiteboard/*`: mỗi cảnh nên có `image.prompt` tranh phác chì (đặt `images.style` = "pencil sketch line art, cream paper, soft shading, no text"),
   template hiện tranh bằng hiệu ứng vẽ/wipe như video Trạm AI; không có ảnh thì dùng icon qua `icon`.
 - Chuẩn hình ảnh khi tự thiết kế (creative) hoặc viết template: `references/design-quality.md`.
 
 ## 5. Ghi project.json và build
 
+Nếu người dùng yêu cầu Remotion: đọc `docs/REMOTION.md` tại repo root, đặt
+`renderer = "remotion"`, `template = "empire/remotion"`. Chạy `npm ci --prefix remotion`
+nếu chưa cài. Backend này dùng React/SVG theo frame; giọng, timeline và âm thanh
+vẫn do Python tạo. Ba visual dựng riêng nằm trong `remotion/src/Visuals.tsx`;
+không đổi chủ đề chỉ bằng lời đọc rồi giữ nguyên hình/số liệu cũ.
+`compose` xuất `work/<slug>/remotion/props.json`; chụp bằng `remotion/render.mjs still`.
+Preview Remotion giảm nửa độ phân giải nhưng giữ FPS. Chạy từng video một.
+Mẫu `projects/empire-buoyancy-continuous/project.json` dùng `visual = "buoyancy-film"`
+để giữ một vật thể xuyên suốt sáu đoạn lời đọc; `motionCues` phải khớp cụm từ trong
+narration. Đọc giới hạn và cách preview có giọng trong `docs/REMOTION.md`.
+Các component dùng chung ở `Brand.tsx`, `motion-kit.ts`; không bê nguyên hình tàu
+sang chủ đề khác. So sánh chất lượng hình hoặc thời gian chỉnh sửa có đối chứng,
+không mặc định đổi renderer sẽ làm video tốt hơn.
+
 `projects/<slug>/project.json` theo `references/project-schema.md` (ví dụ mọi kind: `projects/showcase-kinds/project.json`).
 ```
+PY -m vidgen plan projects/<slug>/project.json             # kiểm tra trước cache & lượt gọi API trả phí (không gọi mạng)
 PY -m vidgen build projects/<slug>/project.json            # bản đầy đủ 1080x1920 30fps
 PY -m vidgen build projects/<slug>/project.json --preview  # nhanh: nửa độ phân giải, 12 fps
+PY -m vidgen build projects/<slug>/project.json --scene hook --preview  # dựng thử riêng 1 cảnh đang chỉnh
+PY -m vidgen hooks projects/<slug>/project.json            # dựng loạt biến thể mở đầu A/B (hook_variants)
 PY -m vidgen compose projects/<slug>/project.json          # chỉ tạo HTML cảnh để soi bằng snap
 PY -m vidgen snap work/<slug>/scenes/<id>.html --t 2.5     # chụp 1 khung hình, mở PNG bằng Read
 PY -m vidgen batch                                         # dựng tất cả projects/*
@@ -128,4 +163,13 @@ Xem `references/director-mode.md`. Tóm tắt: treatment → storyboard → `ima
 ## Chế độ creative (AI tự sáng tạo)
 
 Khi `template = "creative"`: với mỗi cảnh viết `projects/<slug>/custom/<id>.html` theo `references/creative-contract.md`
-(có `<!--VIDGEN_HEAD-->`, animation bằng CSS keyframes, kích thước `rem`; dùng được mọi helper `VG.*`: icon, draw, chart, map, amp).
+(có `<!--VIDGEN_HEAD-->`, animation bằng CSS keyframes, kích thước `rem`; dùng được mọi helper `VG.*`: `spring`, `camera`, `spotlight`, `icon`, `draw`, `chart`, `map`, `amp`).
+
+## Tự động Edit Video Thô & Giải phẫu Video Mẫu TikTok (Không cần CapCut)
+
+Xem chi tiết tại [`references/auto-edit-and-dissect.md`](references/auto-edit-and-dissect.md):
+- **Edit video quay sẵn / talking-head / clip AI thô**:
+  `PY -m vidgen edit <video.mp4> [--plan-only | --from-plan <json>] [--srt <sub.srt> | --script <loi.txt>] [--caption-style tiktok-pop|karaoke|dan-koe|hormozi|box-pill] [--reframe cover|blur|keep]`
+  Tự động cắt khoảng lặng có đệm hơi thở, punch-in che vết cắt jump-cut, chèn B-roll giữ tiếng gốc, chuẩn hóa `-16 LUFS` và đóng phụ đề động trong vùng an toàn TikTok.
+- **Giải phẫu nhịp dựng video mẫu thành Beat Sheet**:
+  `PY -m vidgen dissect <video.mp4>` → xuất `work/dissect-<slug>/beat-sheet.jpg`, `EDIT-ANATOMY.md` và khung `project.json` (sao chép ngữ pháp nhịp cắt/bố cục, không sao chép nội dung bản quyền).

@@ -378,10 +378,38 @@ def _post_json(url: str, headers: dict[str, str], body: dict, timeout: int = 120
     raise AssertionError("unreachable TTS retry state")
 
 
+GEMINI_38_MODEL = "gemini-3.8-flash-tts"
+GEMINI_INTERACTIONS = "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+
+def _gemini_library_voice(voice: str | None) -> bool:
+    """Extended Voice Library ids (e.g. vi-vn-tutor-1) and designed voices (voice_...) need the 3.8 Interactions API."""
+    return bool(voice) and (voice.startswith("voice_") or re.match(r"^[a-z]{2,3}-[a-z]{2}-", voice) is not None)
+
+
+def _gemini_interactions(text: str, voice: str, style: str | None, model: str, key: str) -> tuple[bytes, str, list[Word], str]:
+    """Gemini 3.8 TTS: `text` is read verbatim (inline tags such as <short pause> allowed); delivery goes in `style`."""
+    content: dict = {"type": "text", "text": text}
+    if style:
+        content["annotations"] = [{"type": "speech_metadata", "style": style.strip()}]
+    body = {"model": model, "input": [{"type": "user_input", "content": [content]}], "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": voice or "Kore"}]}}
+    payload = json.loads(_post_json(GEMINI_INTERACTIONS, {"x-goog-api-key": key}, body, timeout=300))
+    for step in payload.get("steps") or []:
+        for part in step.get("content") or []:
+            if part.get("type") == "audio" and part.get("data"):
+                blob = base64.b64decode(part["data"])
+                ext = ".wav" if "wav" in str(part.get("mime_type", "audio/wav")) else ".bin"
+                return blob, ext, [], payload.get("model") or model
+    raise TTSError(f"Gemini {model} không trả về audio (status={payload.get('status')})")
+
+
 def _gemini(text: str, voice: str, style: str | None, model: str | None) -> tuple[bytes, str, list[Word], str]:
     key = env.get("GEMINI_API_KEY")
     if not key:
         raise TTSError("voice.provider = gemini cần biến môi trường GEMINI_API_KEY (miễn phí tại aistudio.google.com)")
+    if (model or "").startswith("gemini-3.8") or (not model and _gemini_library_voice(voice)):
+        return _gemini_interactions(text, voice, style, model or GEMINI_38_MODEL, key)
     prompt = f"{style.strip()}: {text}" if style else text
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],

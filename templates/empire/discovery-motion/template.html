@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/world.js"></script>
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --paper:#fffaf2; --ink:#01193d; --orange:#f9a619; --sea:#d6e9ec; --land:#e7e1d5;
+  --vg-sub-color:#01193d; --vg-sub-accent:#9a5000; --vg-sub-shadow:none;
+  --vg-sub-bottom:12.5%; --vg-sub-size:4rem; --vg-sub-dim:.6;
+}
+body {background:var(--paper);color:var(--ink);font-synthesis:none}
+svg text {font-family:'Be Vietnam Pro';font-synthesis:none}
+.brand {position:absolute;top:6rem;right:6.7rem;width:18rem;height:2.7rem;z-index:20;opacity:.9}
+.series {position:absolute;top:6rem;left:6.7rem;font-size:1.9rem;font-weight:700;letter-spacing:.17em;z-index:20;color:#526476}
+.heading {position:absolute;top:13rem;left:6.7rem;right:6.7rem;z-index:10}
+h1 {font-size:6.6rem;line-height:1.13;font-weight:900;letter-spacing:-.035em;margin:0}
+h1 .line {display:block;overflow:hidden;padding:.35rem 0;margin:-.35rem 0}
+h1 .line span {display:block;animation:titleIn .7s cubic-bezier(.22,1,.36,1) both}
+h1 .line:nth-child(2) span {animation-delay:.14s}
+.lede {font-size:2.8rem;line-height:1.4;margin:2rem 0 0;color:#526476;animation:fadeUp .7s .6s both}
+.stage {position:absolute;inset:0;overflow:hidden}
+.scene-svg {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.map-country {fill:var(--land);stroke:var(--paper);stroke-width:1.4;vector-effect:non-scaling-stroke}
+.map-country.egypt {fill:#f7b341}
+.map-ocean {fill:var(--sea)}
+.source {position:absolute;left:6.7rem;bottom:22%;font-size:1.8rem;color:#647080;z-index:15}
+.progress {position:absolute;bottom:8.5%;left:6.7rem;right:6.7rem;height:2px;background:#01193d15;z-index:15}
+.progress i {display:block;height:100%;background:var(--orange);transform-origin:left}
+.photo {position:absolute;left:0;right:0;top:41rem;height:101rem;overflow:hidden}
+.photo img {width:100%;height:100%;object-fit:cover;object-position:50% 53%;will-change:transform}
+.photo:after {content:'';position:absolute;inset:0;background:linear-gradient(var(--paper),transparent 12%,transparent 78%,var(--paper))}
+.photo-caption {position:absolute;top:130rem;right:6.7rem;font-size:1.8rem;z-index:12;color:#fff;text-shadow:0 1px 4px #000}
+.hero-word {font-size:15rem;line-height:1.05;letter-spacing:-.055em;font-weight:900;position:absolute;top:13rem;left:6.7rem;z-index:10}
+.hero-word span {display:inline-block;animation:heroIn .85s cubic-bezier(.16,1,.3,1) both}
+.hero-sub {position:absolute;top:31rem;left:6.7rem;right:6.7rem;font-size:3.6rem;font-weight:600;z-index:10;animation:fadeUp .7s .8s both}
+.floating-label {position:absolute;z-index:12;font-size:3rem;font-weight:700;background:#fffaf2ed;padding:1.2rem 1.8rem;border-left:.4rem solid var(--orange);box-shadow:0 1rem 3rem #01193d0b}
+.hero-line {position:absolute;left:53.7%;top:59rem;width:2px;height:59rem;z-index:8;background:linear-gradient(transparent,#fff9,transparent);transform-origin:bottom}
+.hero-dot {position:absolute;left:calc(53.7% - .7rem);width:1.4rem;height:1.4rem;border:2px solid #fff;border-radius:50%;z-index:9}
+.year {position:absolute;left:6.7rem;right:6.7rem;top:43rem;font-size:24rem;font-weight:900;line-height:1.1;letter-spacing:-.06em;display:flex;overflow:hidden;z-index:10}
+.year span {display:block}
+.date-label {position:absolute;left:7.5rem;top:37rem;font-size:3rem;font-weight:600;letter-spacing:.12em;z-index:10}
+.date-caption {position:absolute;left:7.5rem;top:73rem;font-size:3rem;color:#526476;z-index:10}
+.small-label {font-size:2.8rem;font-weight:600}
+.question {position:absolute;top:32rem;left:6.7rem;right:6.7rem;font-size:4.3rem;font-weight:700;line-height:1.3;z-index:10}
+.closing {position:absolute;left:6.7rem;right:6.7rem;top:134rem;text-align:center;font-size:2.6rem;font-weight:600;z-index:12}
+.plain-items {position:absolute;left:7rem;right:7rem;top:46rem;display:flex;flex-direction:column;gap:4rem}
+.plain-item {font-size:4rem;font-weight:600;border-left:.5rem solid var(--orange);padding-left:2.5rem;animation:fadeUp .7s both}
+.vg-cue {background:#fffaf2e8;border-radius:.3rem}
+@keyframes titleIn {from{opacity:0;transform:translateY(105%)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroIn {from{opacity:0;transform:translateY(60%) rotate(7deg)}to{opacity:1;transform:none}}
+@keyframes fadeUp {from{opacity:0;transform:translateY(2.4rem)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="series">KHÁM PHÁ</div>
+<svg class="brand" viewBox="102 765 1653 246" aria-label="Empire">
+  <image href="{{SHARED}}/../empire/discovery-light/assets/empire-logo-original.png" width="1875" height="1875"/>
+</svg>
+<div id="heading" class="heading"></div>
+<div class="source" id="source"></div>
+<div class="progress"><i id="progress"></i></div>
+<script>
+(() => {
+  const S=VG.scene,D=S.data||{},T=VG.timing,P=VG.project;
+  const stage=document.getElementById('stage'), heading=document.getElementById('heading');
+  const clamp=(v)=>Math.max(0,Math.min(1,v));
+  const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+  const at=(t,a,b)=>ease((t-a)/(b-a));
+  const lerp=(a,b,p)=>a+(b-a)*p;
+  const esc=VG.esc;
+  const hooks=[];
+  const el=(tag,cls,text,parent=stage)=>{const n=VG.el(tag,cls,text);parent.append(n);return n};
+  const sv=(tag,attrs,parent)=>{const n=VG.svg(tag,attrs);if(parent)parent.append(n);return n};
+  const text=(parent,x,y,label,size=30,color='#01193d',weight=700,anchor='start')=>{
+    const n=sv('text',{x,y,fill:color,'font-size':size,'font-weight':weight,'text-anchor':anchor},parent);n.textContent=label;return n;
+  };
+  function reveal(n,t,a,b,dy=20){const p=at(t,a,b);n.style.opacity=p;n.style.transform=`translateY(${(1-p)*dy}px)`;}
+  function headingText(lines,sub){
+    const h=el('h1','',null,heading);
+    (lines||[D.title||P.title]).forEach(l=>el('span','line',`<span>${esc(l)}</span>`,h));
+    if(sub)el('p','lede',esc(sub),heading);
+  }
+  const svg=sv('svg',{viewBox:'0 0 1080 1920',class:'scene-svg'},stage);
+  const defs=sv('defs',{},svg);
+  const grad=sv('linearGradient',{id:'mapFade',x1:0,y1:0,x2:0,y2:1},defs);
+  for(const [offset,color] of [['0%','black'],['12%','white'],['85%','white'],['100%','black']])sv('stop',{offset,'stop-color':color},grad);
+  const mask=sv('mask',{id:'mapMask'},defs);
+  sv('rect',{x:0,y:335,width:1080,height:1110,fill:'url(#mapFade)'},mask);
+  const mapLayer=sv('g',{mask:'url(#mapMask)'},svg);
+  sv('rect',{class:'map-ocean',x:0,y:335,width:1080,height:1110},mapLayer);
+  const world=sv('g',{'data-motion':'camera'},mapLayer);
+  for(const [code,country] of Object.entries(WORLD_MAP)){
+    sv('path',{d:country.d,class:'map-country'+(code==='EGY'?' egypt':''),'data-code':code},world);
+  }
+  function camera(cx,cy,scale,px=540,py=940){
+    world.setAttribute('transform',`translate(${px},${py}) scale(${scale}) translate(${-cx},${-cy})`);
+  }
+  const overlay=sv('g',{},svg);
+  function route(parent,d,color,width=7){
+    return sv('path',{d,fill:'none',stroke:color,'stroke-width':width,
+      'stroke-linecap':'round','stroke-linejoin':'round','data-motion':'route'},parent);
+  }
+  function draw(path,p){const l=path.getTotalLength();path.style.strokeDasharray=`${l} ${l}`;path.style.strokeDashoffset=l*(1-clamp(p));path.style.opacity=p>0?1:0;}
+  function vessel(parent,color='#01193d'){
+    const g=sv('g',{'data-motion':'ship'},parent);
+    sv('path',{d:'M0 -23 Q12 -15 13 -5 L13 23 L-13 23 L-13 -5 Q-12 -15 0 -23Z',fill:color,stroke:'#fffaf2','stroke-width':2},g);
+    for(let i=0;i<3;i++)sv('rect',{x:-8,y:-7+i*8,width:16,height:5,rx:1,fill:i%2?'#fffaf2':'#f9a619'},g);
+    return g;
+  }
+  function sail(g,path,p,scale=1){
+    const len=path.getTotalLength(),dist=clamp(p)*len;
+    const a=path.getPointAtLength(dist),b=path.getPointAtLength(Math.min(len,dist+.05));
+    const c=dist>len-.1?path.getPointAtLength(Math.max(0,dist-.1)):a;
+    const angle=Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90;
+    g.setAttribute('transform',`translate(${a.x},${a.y}) rotate(${angle}) scale(${scale})`);
+  }
+  function ring(parent,x,y,r=12){
+    return sv('circle',{cx:x,cy:y,r,fill:'none',stroke:'#f9a619','stroke-width':2},parent);
+  }
+  const longD='M484 305 C468 310 458 327 456 349 C453 377 472 419 500 457 C518 481 541 497 565 497 C625 496 650 433 690 410 Q718 395 750 393';
+  const shortD='M484 305 Q510 298 535 305 Q560 311 578 312 Q585 314 590.8 317.4 L590.1 320.5 Q593 331 603 343 Q613 353 620 359 Q640 359 666 373 Q706 394 750 393';
+  document.getElementById('source').textContent='Nguồn: Suez Canal Authority';
+
+  switch(S.kind){
+    case 'hook':
+    case 'image': {
+      mapLayer.style.opacity=.22;
+      const photo=el('div','photo');
+      if(VG.media)photo.append(VG.mediaEl(VG.media));
+      const media=photo.querySelector('img,video');
+      if(S.kind==='hook'){
+        const title=el('div','hero-word',null);
+        const word=D.hero_word||'SUEZ';
+        [...word].forEach((c,i)=>{const s=el('span','',esc(c),title);s.style.animationDelay=`${.08+i*.1}s`;});
+        el('div','hero-sub',esc(D.title||'Một lối tắt giữa hai biển'));
+      }else headingText([D.title||P.title]);
+      el('div','photo-caption',esc(VG.media?.credit||''));
+      const tag=el('div','floating-label','AI CẬP');
+      tag.style.cssText='top:53rem;left:6.7rem';
+      const line=el('div','hero-line'),dot=el('div','hero-dot');
+      hooks.push(t=>{
+        const p=clamp(t/T.duration);
+        camera(590,330,lerp(4,6,p));
+        if(media)media.style.transform=`scale(${lerp(1.18,1.03,p)}) translate(${lerp(-2,1,p)}%,${lerp(1,-2,p)}%)`;
+        reveal(tag,t,1.3,2);
+        line.style.transform=`scaleY(${at(t,2.5,5.5)})`;line.style.opacity=at(t,2.5,3.3);
+        dot.style.top=`${lerp(115,62,clamp((t-2.5)/(T.duration-2.5)))}rem`;dot.style.opacity=at(t,2.5,3.2);
+      });
+      break;
+    }
+    case 'map':{
+      headingText(D.title_lines||['Hai vùng biển.','Một lối nối.']);
+      const inset=sv('rect',{x:575,y:490,width:450,height:850,rx:24,fill:'#fffaf2'},overlay);
+      const insetTitle=text(overlay,790,545,'SƠ ĐỒ KẾT NỐI',20,'#647080',700,'middle');
+      const egypt=text(overlay,175,1080,'AI CẬP',38,'#735d39',800);
+      const north=text(overlay,760,610,'Địa Trung Hải',32,'#01193d',700,'middle');
+      const south=text(overlay,710,1230,'Biển Đỏ',34,'#01193d',700,'middle');
+      const note=text(overlay,790,1300,'Không theo tỉ lệ địa lý',19,'#647080',500,'middle');
+      const canal=route(overlay,'M710 655 C688 735 732 785 710 850 S688 960 710 1005 L710 1160','#f9a619',12);
+      const canalGhost=route(overlay,canal.getAttribute('d'),'#fffaf2',25);overlay.insertBefore(canalGhost,canal);
+      const endA=ring(overlay,710,645,14),endB=ring(overlay,710,1168,14),ship=vessel(overlay);
+      const name=text(overlay,775,900,'SUEZ',30,'#9a5000',800);
+      const connector=route(overlay,'M421 770 C505 720 575 780 665 850','#9ba6aa',2);
+      connector.style.strokeDasharray='5 10';
+      hooks.push(t=>{
+        const z=at(t,.1,2.9),detail=at(t,2.6,5);
+        camera(lerp(578,586,z),lerp(348,329,z),lerp(3.2,19,z),lerp(540,330,detail),990);
+        inset.style.opacity=.96*at(t,2.1,2.9);reveal(insetTitle,t,2.1,2.9);
+        reveal(egypt,t,1,1.8);egypt.style.opacity=at(t,1,1.8)*(1-.3*detail);
+        reveal(north,t,2.1,2.8);reveal(south,t,3.6,4.3);reveal(note,t,4.2,4.9);
+        draw(canal,at(t,3.1,6.2));canalGhost.style.opacity=at(t,2.8,3.5);
+        [endA,endB,name,connector].forEach(n=>n.style.opacity=at(t,3.6,4.3));
+        ship.style.opacity=at(t,4.5,5);sail(ship,canal,clamp((t-4.5)/(T.duration-4.5)));
+        endA.setAttribute('r',14+3*Math.sin(t*2));endB.setAttribute('r',14+3*Math.sin(t*2+.8));
+      });break;
+    }
+    case 'compare':
+    case 'outro':{
+      const ending=S.kind==='outro';
+      headingText(ending?['Nếu thiếu','lối nối này?']:(D.title_lines||['Vòng cả châu Phi?','Hay qua Suez.']));
+      const long=route(world,longD,'#536b83',6),short=route(world,shortD,'#ed980e',8);
+      const longShip=vessel(world,'#536b83'),shortShip=vessel(world);
+      const eu=text(overlay,215,610,'CHÂU ÂU',25,'#526476',700);
+      const asia=text(overlay,790,760,'CHÂU Á',25,'#526476',700);
+      const cape=text(overlay,400,1300,'Vòng châu Phi',29,'#536b83',700);
+      const suez=text(overlay,535,730,'Qua Suez',29,'#9a5000',800);
+      const note=text(overlay,540,1395,'Hải trình minh họa · không biểu thị tỉ lệ khoảng cách',19,'#647080',500,'middle');
+      let close;
+      if(ending)close=el('div','closing','Một lối tắt. Nhiều hành trình.');
+      hooks.push(t=>{
+        const scale=lerp(2.85,3.12,at(t,0,T.duration));
+        camera(612,395,scale,540,960);
+        long.setAttribute('stroke-width',6/scale);short.setAttribute('stroke-width',8/scale);
+        const lp=ending?at(t,1.4,5.6):at(t,.7,5.6);
+        const sp=ending?at(t,5.6,7.8):at(t,4.1,7.7);
+        draw(long,lp);draw(short,sp);
+        longShip.style.opacity=lp>0&&lp<1?1:0;sail(longShip,long,lp,1/scale);
+        const spTravel=ending?clamp((t-5.7)/(T.duration-5.7)):clamp((t-4.2)/(T.duration-4.2));
+        shortShip.style.opacity=sp>0?1:0;sail(shortShip,short,spTravel,1/scale);
+        reveal(eu,t,.4,1);reveal(asia,t,.6,1.2);reveal(cape,t,2,2.8);reveal(suez,t,ending?5.6:4.1,ending?6.3:4.8);
+        note.style.opacity=at(t,.9,1.5);
+        if(close){note.style.opacity=0;reveal(close,t,6.4,7.2);}
+      });break;
+    }
+    case 'stat':{
+      headingText(['Một dấu mốc','mở đường.']);
+      mapLayer.style.opacity=.23;
+      const date=el('div','date-label',esc(D.date_display||'17 THÁNG 11'));
+      const year=el('div','year',null);
+      const digits=[...(D.value||'1869')].map(c=>el('span','',esc(c),year));
+      const caption=el('div','date-caption',esc(D.label||'Năm khánh thành'));
+      const a=sv('rect',{x:330,y:980,width:420,height:58,rx:5,fill:'#e2caa4'},overlay);
+      const b=sv('rect',{x:330,y:1042,width:420,height:58,rx:5,fill:'#e2caa4'},overlay);
+      const line=route(overlay,'M85 1130 C285 1130 335 1040 540 1040 S795 1130 995 1130','#f9a619',9);
+      const boat=vessel(overlay),label=text(overlay,540,1275,'MỞ MỘT TUYẾN KẾT NỐI',27,'#526476',700,'middle');
+      hooks.push(t=>{
+        camera(590,331,lerp(5,7,clamp(t/T.duration)));
+        digits.forEach((n,i)=>{const p=at(t,.2+i*.15,1.2+i*.15);n.style.opacity=p;n.style.transform=`translateY(${(1-p)*115}%)`;});
+        reveal(date,t,.3,1);reveal(caption,t,1.1,1.8);
+        const opening=at(t,2.3,4.4);a.setAttribute('y',980-opening*58);b.setAttribute('y',1042+opening*58);
+        draw(line,at(t,2.5,6.4));boat.style.opacity=at(t,2.5,3.1);sail(boat,line,clamp((t-2.6)/(T.duration-2.6)));
+        reveal(label,t,5.1,5.8);
+      });break;
+    }
+    case 'cards':{
+      headingText(D.title_lines||['Giá trị nằm ở','kết nối.']);
+      mapLayer.style.opacity=.3;
+      const graph=sv('g',{'data-motion':'network'},overlay);
+      const left=route(graph,'M170 800 C290 800 335 955 540 955','#f9a619',8);
+      const right=route(graph,'M540 955 C720 955 770 800 905 800','#f9a619',8);
+      const branches=[
+        'M540 955 C400 990 310 1140 175 1200',
+        'M540 955 C700 995 780 1140 910 1200',
+        'M540 955 C420 870 420 640 290 620',
+        'M540 955 C650 850 680 630 825 600'
+      ].map(d=>route(graph,d,'#708da2',4));
+      const dots=branches.map(path=>{const p=path.getPointAtLength(path.getTotalLength());return sv('circle',{cx:p.x,cy:p.y,r:10,fill:'#fffaf2',stroke:'#708da2','stroke-width':3},graph)});
+      const flows=branches.map(()=>sv('circle',{r:7,fill:'#f9a619'},graph));
+      sv('circle',{cx:540,cy:955,r:78,fill:'#fffaf2',stroke:'#f9a619','stroke-width':5},graph);
+      const halo=ring(graph,540,955,90);
+      text(graph,540,966,'SUEZ',30,'#01193d',800,'middle');
+      const med=text(graph,170,740,'Địa Trung Hải',30,'#01193d',700,'middle');
+      const red=text(graph,905,740,'Biển Đỏ',30,'#01193d',700,'middle');
+      const cap=text(overlay,540,1350,'Một liên kết · nhiều hành trình',30,'#526476',600,'middle');
+      hooks.push(t=>{
+        camera(590,345,lerp(3.5,4.2,clamp(t/T.duration)));
+        const zoom=lerp(.94,1.02,clamp(t/T.duration));
+        graph.setAttribute('transform',`translate(540 955) scale(${zoom}) translate(-540 -955)`);
+        draw(left,at(t,.6,2.7));draw(right,at(t,1.6,3.6));
+        reveal(med,t,.7,1.4);reveal(red,t,1.8,2.5);
+        branches.forEach((p,i)=>{
+          const progress=at(t,3+i*.3,5.3+i*.4);draw(p,progress);dots[i].style.opacity=progress;
+          const q=clamp((t-4.7-i*.35)/(T.duration-4.7-i*.35)),point=p.getPointAtLength(p.getTotalLength()*q);
+          flows[i].setAttribute('cx',point.x);flows[i].setAttribute('cy',point.y);flows[i].style.opacity=at(t,4.7+i*.35,5.2+i*.35);
+        });
+        halo.setAttribute('r',90+8*Math.sin(t*1.4));halo.style.opacity=.25;
+        reveal(cap,t,6,6.7);
+      });break;
+    }
+    default:{
+      headingText(D.title_lines||[D.title||P.title]);
+      mapLayer.style.opacity=.18;
+      const items=el('div','plain-items');
+      const lines=S.kind==='quote'?[D.quote||S.narration,D.author||'']:D.points||[S.narration];
+      lines.filter(Boolean).forEach((line,i)=>{const n=el('div','plain-item',esc(line),items);n.style.animationDelay=`${.7+i*1.8}s`;});
+      hooks.push(t=>camera(590,340,lerp(4,5,clamp(t/T.duration))));
+    }
+  }
+  VG.addSeek(t=>{
+    hooks.forEach(fn=>fn(t));
+    document.getElementById('progress').style.transform=`scaleX(${clamp(((T.start||0)+t)/(T.total||T.duration))})`;
+    // A short camera settle on every cut keeps the spatial flow alive without flashing the screen.
+  });
+})();
+</script>
+</body>
+</html>

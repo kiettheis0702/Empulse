@@ -23,22 +23,133 @@ def _utf8_console() -> None:
 
 def _errors():
     from .compose import ComposeError
+    from .edit import EditError
+    from .providers import ProviderError
     from .render import RenderError
     from .spec import SpecError
     from .tts import TTSError
-    return (SpecError, ComposeError, RenderError, TTSError)
+    return (SpecError, ComposeError, RenderError, TTSError, EditError, ProviderError)
 
 
 def cmd_build(args: argparse.Namespace) -> int:
+    if getattr(args, "dry_run", False):
+        return cmd_plan(args)
     from .build import build
+    only = {s.strip() for s in (args.scene or "").split(",") if s.strip()} or None
     try:
-        result = build(Path(args.project), preview=args.preview, force=args.force)
+        result = build(Path(args.project), preview=args.preview, force=args.force, only_scenes=only)
     except _errors() as exc:
         print(f"LỖI: {exc}", file=sys.stderr)
         return 2
     print(f"\nOUTPUT: {result.mp4}\nSRT: {result.srt}\nDURATION: {result.duration:.1f}s  SCENES: {result.scenes}")
     if result.warnings:
         print("WARNINGS:\n" + "\n".join(result.warnings))
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    """Preflight dry-run: inspect cached vs uncached TTS, AI images, AI videos, and paid API calls without touching network."""
+    from dataclasses import asdict
+    from .plan import plan_project
+    try:
+        p = plan_project(Path(args.project))
+    except _errors() as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    if getattr(args, "json", False):
+        print(json.dumps(asdict(p), ensure_ascii=False, indent=2))
+    else:
+        print(p.format_report())
+    return 0
+
+
+def cmd_hooks(args: argparse.Namespace) -> int:
+    """Build base project + all opening hook variants (`hook_variants` in project.json)."""
+    if getattr(args, "dry_run", False):
+        return cmd_plan(args)
+    from .hooks import build_hook_variants
+    try:
+        results = build_hook_variants(Path(args.project), preview=args.preview, force=args.force)
+    except _errors() as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    print(f"\nHOÀN TẤT {len(results)} BẢN HOOK A/B:")
+    for r in results:
+        print(f"  {r.mp4} ({r.duration:.1f}s)")
+    return 0
+
+
+def cmd_edit(args: argparse.Namespace) -> int:
+    """Auto-edit a raw talking-head / screen / AI clip: cut dead air, punch-in, reframe 9:16, burn TikTok captions."""
+    from . import audio
+    from .edit import EditPlan, create_edit_plan, render_edit
+    from .spec import slugify
+    try:
+        src = Path(args.video)
+        slug = slugify(src.stem)
+        work_dir = Path(args.work_dir) if args.work_dir else (ROOT / "work" / f"edit-{slug}")
+        work_dir.mkdir(parents=True, exist_ok=True)
+        plan_file = Path(args.from_plan) if args.from_plan else (work_dir / "edit-plan.json")
+        if args.from_plan:
+            plan = EditPlan.from_dict(json.loads(plan_file.read_text(encoding="utf-8")))
+        else:
+            plan = create_edit_plan(
+                src,
+                cut_silence=not args.no_cut_silence,
+                noise_db=args.silence_db,
+                min_silence=args.min_silence,
+                keep_pad=args.keep_pad,
+                punch_in=not args.no_punch_in,
+                punch_zoom=args.punch_zoom,
+                aspect=args.aspect,
+                reframe=args.reframe,
+            )
+            plan_file.write_text(json.dumps(plan.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"PLAN: {plan_file}  ({len(plan.segments)} đoạn, {plan.original_duration:.1f}s -> {plan.edited_duration:.1f}s, giảm {plan.saved_pct}%)")
+        if args.plan_only:
+            return 0
+        out_mp4 = Path(args.out) if args.out else (ROOT / "output" / f"{slug}-edited{'.preview' if args.preview else ''}.mp4")
+        script_txt: str | None = None
+        if args.script:
+            sp = Path(args.script)
+            script_txt = sp.read_text(encoding="utf-8") if sp.is_file() else args.script
+        music = audio.pick_music(ROOT / "assets" / "music", args.music, args.mood, slug)
+        mp4, srt = render_edit(
+            plan, out_mp4, work_dir,
+            srt_path=Path(args.srt) if args.srt else None,
+            script_text=script_txt,
+            caption_style=args.caption_style,
+            master_voice=not args.no_master,
+            music_path=music,
+            music_volume=args.music_volume,
+            sfx=not args.no_sfx,
+            preview=args.preview,
+        )
+    except (_errors(), FileNotFoundError) as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    print(f"\nOUTPUT: {mp4}" + (f"\nSRT: {srt}" if srt else ""))
+    return 0
+
+
+def cmd_dissect(args: argparse.Namespace) -> int:
+    """Reverse-engineer a reference MP4 into cut points, pacing stats, contact sheet, and EDIT-ANATOMY.md."""
+    from .dissect import dissect_video
+    try:
+        rep = dissect_video(
+            Path(args.video),
+            out_dir=Path(args.out) if args.out else None,
+            threshold=args.threshold,
+            max_beats=args.max_beats,
+        )
+    except (_errors(), FileNotFoundError) as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    print(f"\nBEAT SHEET: {rep.markdown_path}")
+    if rep.contact_sheet:
+        print(f"CONTACT SHEET: {rep.contact_sheet}")
+    print(f"JSON: {rep.json_path}")
+    print(f"SUMMARY: {rep.width}x{rep.height} ({rep.aspect_guess}) | {rep.duration:.1f}s | mode={rep.edit_mode} | cuts={rep.hard_cuts} ({rep.cuts_per_minute}/min)")
     return 0
 
 
@@ -72,6 +183,9 @@ def cmd_compose(args: argparse.Namespace) -> int:
         print(f"LỖI: {exc}", file=sys.stderr)
         return 2
     print(f"\nTOTAL: {prep.total:.1f}s")
+    if prep.project.renderer == "remotion":
+        print(f"REMOTION PROPS: {prep.work / 'remotion' / 'props.json'}")
+        return 0
     for t in prep.timeline:
         print(f"  {t.id:10s} start={t.start:6.2f}s dur={t.duration:5.2f}s  {prep.scene_htmls[t.id]}")
     return 0
@@ -115,18 +229,22 @@ def cmd_templates(_: argparse.Namespace) -> int:
             kinds = ",".join(meta.get("kinds", []))
             print(f"  {name:26s} {meta.get('title', '')}\n{'':28s}{meta.get('description', '')}\n{'':28s}kinds: {kinds}")
     print(f"\n  {'creative':26s} Claude tự viết HTML từng cảnh (skills/gen-video/references/creative-contract.md)")
+    print(f"  {'empire/remotion':26s} Empire motion graphics React; đặt renderer='remotion' (docs/REMOTION.md)")
     return 0
 
 
 def cmd_voices(_: argparse.Namespace) -> int:
-    from .tts import EDGE_VI_VOICES, GEMINI_VOICES, OPENAI_VOICES
+    from .tts import EDGE_VI_VOICES, FPT_VOICES, GEMINI_VOICES, OPENAI_VOICES
     print("edge (miễn phí, không cần key, có mốc thời gian từng từ):")
     for name, desc in EDGE_VI_VOICES.items():
         print(f"  {name:24s} {desc}")
-    print("\ngemini (cần GEMINI_API_KEY, miễn phí tại aistudio.google.com; voice.style = chỉ dẫn giọng điệu):")
+    print("\ngemini (cần GEMINI_API_KEY; voice.style = chỉ dẫn giọng điệu):")
     print("  " + ", ".join(GEMINI_VOICES))
     print("\nopenai (cần OPENAI_API_KEY, model gpt-4o-mini-tts; voice.style = instructions):")
     print("  " + ", ".join(OPENAI_VOICES))
+    print("\nfpt (cần FPT_API_KEY, giọng vùng miền tiếng Việt):")
+    for name, desc in FPT_VOICES.items():
+        print(f"  {name:24s} {desc}")
     print('\nproject.json: "voice": {"provider": "gemini", "name": "Kore", "style": "Đọc như MC bản tin, rõ ràng, ấm"}')
     return 0
 
@@ -187,8 +305,17 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     for key, note in (("PEXELS_API_KEY", "ảnh/video nền tự động, key miễn phí tại pexels.com/api"),
                       ("PIXABAY_API_KEY", "nguồn ảnh/video stock thứ hai, key miễn phí tại pixabay.com/api/docs"),
                       ("GEMINI_API_KEY", "giọng đọc Gemini + ảnh AI Gemini, tuỳ chọn"),
-                      ("OPENAI_API_KEY", "giọng đọc OpenAI, tuỳ chọn")):
+                      ("OPENAI_API_KEY", "giọng đọc OpenAI + ảnh gpt-image-1 + Whisper, tuỳ chọn"),
+                      ("FPT_API_KEY", "giọng đọc FPT.AI tiếng Việt, tuỳ chọn")):
         print(f"[{'OK' if env.get(key) else '--'}] {key}" + ("" if env.get(key) else f"  ({note})"))
+    from . import providers
+    hf_ok = bool(providers.higgsfield_auth_header())
+    fal_ok = bool(providers.fal_auth_header())
+    hf_cli = bool(shutil.which("higgsfield"))
+    print(f"[{'OK' if hf_ok else '--'}] HIGGSFIELD API (HF_KEY / HF_API_KEY+SECRET)"
+          + ("  (hỗ trợ Soul V2, DoP, Kling, Seedance, Wan, Katana)" if hf_ok else "  (tuỳ chọn, trả phí khi dùng video_prompt provider='higgsfield')"))
+    print(f"[{'OK' if hf_cli else '--'}] higgsfield CLI" + ("" if hf_cli else "  (tuỳ chọn: npm i -g @higgsfield/cli hoặc dùng MCP https://mcp.higgsfield.ai/mcp)"))
+    print(f"[{'OK' if fal_ok else '--'}] FAL_KEY (fal.ai Queue)" + ("" if fal_ok else "  (tuỳ chọn, trả phí khi dùng video_prompt provider='fal')"))
     print("\nSẵn sàng." if ok else "\nCần xử lý các mục [!!] ở trên.")
     return 0 if ok else 1
 
@@ -276,7 +403,7 @@ def cmd_bench(args: argparse.Namespace) -> int:
     print("\nKẾT QUẢ (chuẩn = 10):")
     for r in results:
         print(f"  {r.template:28s} {('%.1f' % r.score) if r.score is not None else '  ?'}   {r.mp4.name if r.mp4.name else ''}")
-    print(f"Chi tiết: output/bench/<template>.md")
+    print("Chi tiết: output/bench/<template>.md")
     return 0
 
 
@@ -289,36 +416,91 @@ def cmd_shot(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
-    p = argparse.ArgumentParser(prog="vidgen", description="idea/script -> voice-over video")
+    p = argparse.ArgumentParser(prog="vidgen", description="idea/script/raw-video -> voice-over & edited TikTok video")
     sub = p.add_subparsers(dest="cmd", required=True)
+
     b = sub.add_parser("build", help="dựng video từ project.json")
     b.add_argument("project")
     b.add_argument("--preview", action="store_true", help="render nhanh, độ phân giải một nửa, 12 fps")
     b.add_argument("--force", action="store_true", help="bỏ cache render")
+    b.add_argument("--scene", help="chỉ render một số cảnh cụ thể (phẩy ngăn cách, ví dụ: hook,stat)")
+    b.add_argument("--dry-run", action="store_true", help="chỉ kiểm tra kế hoạch cache/API, không gọi mạng hay render")
     b.set_defaults(fn=cmd_build)
+
+    pl = sub.add_parser("plan", help="kiểm tra trước các lượt gọi TTS / ảnh AI / video AI & chi phí (không gọi mạng)")
+    pl.add_argument("project")
+    pl.add_argument("--json", action="store_true", help="xuất JSON cho agent")
+    pl.set_defaults(fn=cmd_plan)
+
+    hk = sub.add_parser("hooks", help="dựng nhiều biến thể mở đầu A/B (hook_variants) tái dùng phần thân")
+    hk.add_argument("project")
+    hk.add_argument("--preview", action="store_true")
+    hk.add_argument("--force", action="store_true")
+    hk.add_argument("--dry-run", action="store_true")
+    hk.set_defaults(fn=cmd_hooks)
+
+    ed = sub.add_parser("edit", help="tự động edit video thô kiểu TikTok: cắt khoảng lặng, punch-in, 9:16, phụ đề động")
+    ed.add_argument("video", help="đường dẫn video nguồn (.mp4/.mov/.webm)")
+    ed.add_argument("--out", help="file MP4 đầu ra (mặc định output/<slug>-edited.mp4)")
+    ed.add_argument("--work-dir", help="thư mục trung gian")
+    ed.add_argument("--plan-only", action="store_true", help="chỉ xuất edit-plan.json để xem/chỉnh trước khi render")
+    ed.add_argument("--from-plan", help="dựng từ file edit-plan.json đã chỉnh sửa")
+    ed.add_argument("--no-cut-silence", action="store_true", help="giữ nguyên khoảng lặng")
+    ed.add_argument("--silence-db", type=float, default=-38.0, help="ngưỡng phát hiện im lặng dB (mặc định -38)")
+    ed.add_argument("--min-silence", type=float, default=0.45, help="độ dài khoảng lặng tối thiểu để cắt (giây)")
+    ed.add_argument("--keep-pad", type=float, default=0.12, help="khoảng đệm tự nhiên giữ lại hai đầu câu (giây)")
+    ed.add_argument("--no-punch-in", action="store_true", help="tắt tự động zoom nhẹ che vết cắt jump-cut")
+    ed.add_argument("--punch-zoom", type=float, default=1.10, help="tỷ lệ punch-in (mặc định 1.10)")
+    ed.add_argument("--aspect", default="9:16", choices=["9:16", "16:9", "1:1"])
+    ed.add_argument("--reframe", default="cover", choices=["cover", "blur", "keep"])
+    ed.add_argument("--srt", help="file phụ đề .srt có sẵn")
+    ed.add_argument("--script", help="lời thoại dạng chuỗi hoặc file .txt để tự căn phụ đề theo khoảng nghỉ")
+    ed.add_argument("--caption-style", default="tiktok-pop",
+                    choices=["tiktok-pop", "karaoke", "dan-koe", "hormozi", "box-pill"])
+    ed.add_argument("--music", default="none", help="none | auto | đường dẫn file nhạc")
+    ed.add_argument("--mood", help="mood chọn nhạc khi --music auto")
+    ed.add_argument("--music-volume", type=float, default=0.26)
+    ed.add_argument("--no-master", action="store_true", help="tắt chuẩn hoá âm lượng -16 LUFS")
+    ed.add_argument("--no-sfx", action="store_true", help="tắt tiếng chuyển cảnh B-roll")
+    ed.add_argument("--preview", action="store_true")
+    ed.set_defaults(fn=cmd_edit)
+
+    ds = sub.add_parser("dissect", help="phân tích nhịp dựng video mẫu thành Beat Sheet + contact sheet + khung project.json")
+    ds.add_argument("video", help="file video mẫu (.mp4/.mov/.webm)")
+    ds.add_argument("--out", help="thư mục xuất báo cáo (mặc định work/dissect-<slug>)")
+    ds.add_argument("--threshold", type=float, default=12.0, help="ngưỡng scdet phát hiện cắt cảnh (mặc định 12)")
+    ds.add_argument("--max-beats", type=int, default=24, help="số beat tối đa trích khung hình")
+    ds.set_defaults(fn=cmd_dissect)
+
     bt = sub.add_parser("batch", help="dựng tất cả projects/*/project.json")
     bt.add_argument("dir", nargs="?")
     bt.add_argument("--preview", action="store_true")
     bt.add_argument("--force", action="store_true")
     bt.set_defaults(fn=cmd_batch)
+
     c = sub.add_parser("compose", help="chỉ tạo voice + HTML từng cảnh (không render) để kiểm tra bằng snap")
     c.add_argument("project")
     c.set_defaults(fn=cmd_compose)
+
     m = sub.add_parser("music", help="nhạc nền: gen (mặc định) | add <file> --mood x | list")
     m.add_argument("action", nargs="?", default="gen", choices=["gen", "add", "list"])
     m.add_argument("file", nargs="?")
     m.add_argument("--mood")
     m.set_defaults(fn=cmd_music)
+
     sub.add_parser("templates", help="liệt kê template").set_defaults(fn=cmd_templates)
     sub.add_parser("voices", help="liệt kê giọng đọc / provider").set_defaults(fn=cmd_voices)
+
     nt = sub.add_parser("new-template", help="tạo template mới từ template sẵn có")
     nt.add_argument("name", help="ví dụ: brand/my-style")
     nt.add_argument("--from", dest="source", default="news/light")
     nt.add_argument("--title")
     nt.add_argument("--description")
     nt.set_defaults(fn=cmd_new_template)
+
     sub.add_parser("doctor", help="kiểm tra môi trường").set_defaults(fn=cmd_doctor)
     sub.add_parser("setup", help="tải font, tạo thư mục").set_defaults(fn=cmd_setup)
+
     t = sub.add_parser("tts", help="thử giọng đọc")
     t.add_argument("text")
     t.add_argument("--voice", default="hoaimy")
@@ -326,6 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--provider", default="edge")
     t.add_argument("--style")
     t.set_defaults(fn=cmd_tts)
+
     s = sub.add_parser("snap", help="chụp một cảnh đã compose tại thời điểm t")
     s.add_argument("html")
     s.add_argument("--t", type=float, default=1.0)
@@ -333,11 +516,13 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--width", type=int, default=1080)
     s.add_argument("--height", type=int, default=1920)
     s.set_defaults(fn=cmd_snap)
+
     j = sub.add_parser("judge", help="Gemini nghe/xem file (mp3/wav/mp4) và chấm; --ref <file> để so A/B với mẫu chuẩn")
     j.add_argument("file")
     j.add_argument("--ref")
     j.add_argument("--note", help="ghi chú thêm cho Gemini (ví dụ: tập trung vào giọng đọc)")
     j.set_defaults(fn=cmd_judge)
+
     bn = sub.add_parser("bench", help="build + Gemini chấm phần hình nhiều template so với video Trạm AI (cần GEMINI_API_KEY)")
     bn.add_argument("--templates", required=True, help="danh sách template, phẩy ngăn cách")
     bn.add_argument("--project", help="project.json dùng chung (mặc định projects/showcase-story/project.json)")
@@ -347,10 +532,12 @@ def main(argv: list[str] | None = None) -> int:
     bn.add_argument("--judge-model", help="model Gemini chấm hình; được ghi vào báo cáo")
     bn.add_argument("--pause", type=float, default=20.0, help="giây chờ giữa hai lần chấm (hạn mức)")
     bn.set_defaults(fn=cmd_bench)
+
     sh = sub.add_parser("shot", help="chụp toàn trang một website (thử tính năng website trong video)")
     sh.add_argument("url")
     sh.add_argument("--out")
     sh.add_argument("--width", type=int, default=1080)
     sh.set_defaults(fn=cmd_shot)
+
     args = p.parse_args(argv)
     return args.fn(args)

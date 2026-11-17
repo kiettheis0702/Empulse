@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+:root {
+  --bg: #09090b; --ink: #fafafa; --muted: #a1a1aa; --dim: #52525b;
+  --accent: #38bdf8; --accent2: #facc15; --card: rgba(24,24,27,.82); --line: rgba(250,250,250,.12);
+  --vg-sub-color: #fafafa; --vg-sub-accent: #38bdf8; --vg-sub-bottom: 13%; --vg-sub-size: 3.9rem;
+  --vg-sub-weight: 800; --vg-sub-dim: .42;
+}
+body { background: var(--bg); color: var(--ink); }
+.dots {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(250,250,250,.13) 1.2px, transparent 1.3px);
+  background-size: 36px 36px; pointer-events: none;
+}
+.glow {
+  position: absolute; width: 76rem; height: 76rem; left: 16rem; top: 44rem;
+  background: radial-gradient(circle, rgba(56,189,248,.11) 0%, rgba(56,189,248,0) 68%);
+  pointer-events: none;
+}
+.topbar {
+  position: absolute; top: 15.5rem; left: 7rem; right: 7rem;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 2rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); z-index: 4;
+}
+.topbar .kicker { color: var(--accent); display: flex; align-items: center; gap: 1rem; }
+.topbar .kicker::before { content: ''; width: 1rem; height: 1rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.progress-track { position: absolute; top: 20.5rem; left: 7rem; right: 7rem; height: 2px; background: var(--line); z-index: 4; }
+.progress-fill { height: 100%; width: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+
+/* Dedicated diagram band (upper-mid) vs typography/cards band so text never collides with vector geometry */
+.geo-stage {
+  position: absolute; left: 7rem; right: 14rem; top: 23rem; height: 34rem;
+  display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 2;
+}
+.geo-stage svg { width: 100%; height: 100%; overflow: visible; }
+.content {
+  position: absolute; left: 7rem; right: 13.5rem; top: 59rem; bottom: 35rem;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 2.2rem; z-index: 3;
+}
+body.media-mode .geo-stage { display: none; }
+body.media-mode .content { top: 24rem; }
+
+.headline {
+  font-weight: 900; font-size: 6.4rem; line-height: 1.12; letter-spacing: -.025em; margin: 0; color: var(--ink);
+}
+.headline.sm { font-size: 5.4rem; }
+.headline .w { display: inline-block; animation: snapIn .42s cubic-bezier(.7,0,.2,1) both; }
+.headline .w.em, em { color: var(--accent); font-style: normal; }
+.sub { font-size: 3rem; line-height: 1.45; color: var(--muted); margin: 0; animation: snapIn .45s cubic-bezier(.7,0,.2,1) both; }
+
+.list { display: flex; flex-direction: column; gap: 1.6rem; width: 100%; }
+.item {
+  display: flex; align-items: flex-start; gap: 2rem; padding: 2rem 2.4rem;
+  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 1.2rem; font-size: 3.1rem; font-weight: 600; line-height: 1.32;
+  animation: snapIn .4s cubic-bezier(.7,0,.2,1) both; transform-origin: left center;
+}
+.item .idx { font-size: 2.2rem; font-weight: 800; color: var(--accent); min-width: 3.6rem; padding-top: .3rem; }
+.item .body { flex: 1; min-width: 0; }
+.item .subtxt { display: block; font-size: 2.5rem; font-weight: 400; color: var(--muted); margin-top: .5rem; }
+.item .vg-icon { width: 3.4rem; height: 3.4rem; color: var(--accent); flex: 0 0 auto; margin-top: .2rem; }
+
+.media-frame {
+  position: relative; width: 100%; height: 52rem; border-radius: 1.8rem; overflow: hidden;
+  border: 1px solid var(--line); background: #121216; animation: snapIn .5s cubic-bezier(.7,0,.2,1) both;
+}
+.media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: cover; }
+.media-credit { position: absolute; right: 1.6rem; bottom: 1.4rem; font-size: 2rem; color: #e4e4e7; background: rgba(9,9,11,.72); padding: .4rem 1.2rem; border-radius: .8rem; }
+
+.stat-box { padding: 3rem 0; }
+.stat-val { font-size: 12.5rem; font-weight: 900; line-height: 1; color: var(--accent); letter-spacing: -.03em; animation: snapIn .5s cubic-bezier(.7,0,.2,1) both; }
+.stat-lbl { font-size: 4rem; font-weight: 700; color: var(--ink); margin-top: 1.8rem; animation: snapIn .45s both; }
+
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; width: 100%; }
+.cmp-col { padding: 2.2rem; border-radius: 1.4rem; border: 1px solid var(--line); background: var(--card); animation: snapIn .45s both; }
+.cmp-col.right { border-color: rgba(56,189,248,.45); }
+.cmp-head { font-size: 2.9rem; font-weight: 800; color: var(--accent); margin-bottom: 1.4rem; }
+.cmp-col.left .cmp-head { color: var(--muted); }
+.cmp-pt { font-size: 2.5rem; line-height: 1.35; color: var(--ink); padding: .8rem 0; border-top: 1px solid var(--line); }
+.verdict { padding: 1.6rem 2.2rem; border-radius: 1rem; background: rgba(56,189,248,.12); border: 1px solid rgba(56,189,248,.4); font-size: 2.7rem; font-weight: 700; color: var(--accent); animation: snapIn .45s both; }
+
+.cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; width: 100%; }
+.kcard { padding: 2.2rem; border-radius: 1.4rem; border: 1px solid var(--line); background: var(--card); animation: snapIn .45s both; }
+.kcard .kv { font-size: 4.6rem; font-weight: 900; color: var(--accent); line-height: 1.05; margin-top: .8rem; }
+.kcard .kt { font-size: 2.5rem; font-weight: 600; color: var(--muted); margin-top: .6rem; }
+.kcard .vg-icon { width: 3.2rem; height: 3.2rem; color: var(--accent2); }
+
+.quote-box { border-left: 5px solid var(--accent); padding-left: 3rem; }
+.quote-txt { font-size: 4.6rem; font-weight: 700; line-height: 1.28; color: var(--ink); }
+.quote-txt .w { display: inline-block; animation: snapIn .38s cubic-bezier(.7,0,.2,1) both; }
+.quote-aut { font-size: 2.4rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-top: 2rem; animation: snapIn .45s both; }
+
+.cta-pill {
+  display: inline-flex; align-items: center; gap: 1.2rem; align-self: flex-start;
+  margin-top: 1.4rem; padding: 1.8rem 3.6rem; border-radius: 99rem;
+  background: var(--accent); color: #09090b; font-size: 2.9rem; font-weight: 900;
+  letter-spacing: .04em; animation: snapIn .45s cubic-bezier(.7,0,.2,1) both;
+}
+@keyframes snapIn { from { opacity: 0; transform: translateY(2.2rem) scale(.97); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="dots" id="dots"></div>
+<div class="glow"></div>
+<div class="topbar"><span class="kicker" id="kicker"></span><span id="stepno"></span></div>
+<div class="progress-track"><div class="progress-fill" id="prog"></div></div>
+<div class="geo-stage" id="geo"></div>
+<div class="content" id="content"></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  document.getElementById('kicker').textContent = D.kicker || brand.kicker || brand.name || 'INSIGHT';
+  document.getElementById('stepno').textContent = String((P.scene_index || 0) + 1).padStart(2, '0') + ' / ' + String(P.scene_count || 1).padStart(2, '0');
+
+  // Minimalist geometric SVG stage driven continuously by scene & global time
+  const geo = document.getElementById('geo');
+  const svg = VG.svg('svg', { viewBox: '0 0 800 300' });
+  const gMain = VG.svg('g', { stroke: '#fafafa', 'stroke-width': 2.2, fill: 'none' });
+  const rOuter = VG.svg('circle', { cx: 400, cy: 150, r: 108, stroke: 'rgba(250,250,250,.22)', 'stroke-dasharray': '6 8' });
+  const rInner = VG.svg('circle', { cx: 400, cy: 150, r: 66, stroke: '#38bdf8', 'stroke-width': 2.8 });
+  const axisH = VG.svg('line', { x1: 160, y1: 150, x2: 640, y2: 150, stroke: 'rgba(250,250,250,.16)' });
+  const tri = VG.svg('polygon', { points: '400,62 476,194 324,194', stroke: '#fafafa', 'stroke-width': 2.4, fill: 'rgba(56,189,248,.06)' });
+  const sat1 = VG.svg('circle', { cx: 508, cy: 150, r: 9, fill: '#38bdf8', stroke: 'none' });
+  const sat2 = VG.svg('circle', { cx: 334, cy: 150, r: 7, fill: '#facc15', stroke: 'none' });
+  [axisH, rOuter, rInner, tri, sat1, sat2].forEach((n) => gMain.appendChild(n));
+  svg.appendChild(gMain);
+  geo.appendChild(svg);
+  VG.draw(gMain, 0.08, 1.1, { stagger: true, ease: 'ease-out' });
+
+  const prog = document.getElementById('prog');
+  const dots = document.getElementById('dots');
+  VG.addSeek((t) => {
+    const GT = (T.start || 0) + t;
+    const tot = Math.max(0.5, T.total || T.duration);
+    prog.style.transform = `scaleX(${VG.clamp(GT / tot, 0, 1).toFixed(4)})`;
+    dots.style.backgroundPosition = `0 ${(-(GT * 10) % 36).toFixed(2)}px`;
+    const a1 = GT * 0.85, a2 = -GT * 1.3;
+    sat1.setAttribute('cx', (400 + Math.cos(a1) * 108).toFixed(1));
+    sat1.setAttribute('cy', (150 + Math.sin(a1) * 108).toFixed(1));
+    sat2.setAttribute('cx', (400 + Math.cos(a2) * 66).toFixed(1));
+    sat2.setAttribute('cy', (150 + Math.sin(a2) * 66).toFixed(1));
+    const sp = VG.spring(t, { t0: 0.05, stiffness: 150, damping: 20 });
+    tri.setAttribute('transform', `translate(400 150) scale(${(0.75 + 0.25 * sp).toFixed(4)}) rotate(${(GT * 12).toFixed(2)}) translate(-400 -150)`);
+  });
+
+  const c = document.getElementById('content');
+  const add = (el) => { if (el) c.appendChild(el); return el; };
+  const makeTitle = (txt, cls, t0) => {
+    const h = VG.wordSpans($('h1', 'headline ' + (cls || '')), txt || '', { start: t0 == null ? 0.12 : t0, step: 0.045 });
+    VG.twoTone(h, 0.35);
+    return h;
+  };
+  const bgMedia = VG.media || VG.gallery[0] || null;
+
+  switch (S.kind) {
+    case 'hook': {
+      if (bgMedia) {
+        document.body.classList.add('media-mode');
+        const mf = $('div', 'media-frame'); mf.style.height = '44rem';
+        mf.appendChild(VG.mediaEl(bgMedia));
+        if (bgMedia.credit) mf.appendChild($('div', 'media-credit', VG.esc(bgMedia.credit)));
+        add(mf);
+      }
+      add(makeTitle(D.title || P.title, '', 0.12));
+      if (D.subtitle) add(VG.reveal($('p', 'sub', VG.emphasize(D.subtitle)), 0.55));
+      break;
+    }
+    case 'image': {
+      document.body.classList.add('media-mode');
+      if (D.title) add(makeTitle(D.title, 'sm', 0.12));
+      if (bgMedia) {
+        const mf = $('div', 'media-frame');
+        mf.appendChild(VG.mediaEl(bgMedia));
+        if (bgMedia.credit) mf.appendChild($('div', 'media-credit', VG.esc(bgMedia.credit)));
+        add(mf);
+      }
+      if (D.caption) add(VG.reveal($('p', 'sub', VG.emphasize(D.caption)), VG.blockTime(1, 2, 0.7)));
+      break;
+    }
+    case 'points':
+    case 'checklist': {
+      if (D.title) add(makeTitle(D.title, 'sm', 0.1));
+      const pts = (D.points || D.items || []).slice(0, 4);
+      const box = $('div', 'list');
+      const times = VG.stagger(pts.length, 0.45, 0.18);
+      const nodes = pts.map((p, i) => {
+        const row = VG.reveal($('div', 'item'), times[i]);
+        row.appendChild($('span', 'idx', S.kind === 'checklist' ? '✓' : String(i + 1).padStart(2, '0')));
+        row.appendChild($('div', 'body', VG.emphasize(p)));
+        box.appendChild(row);
+        return row;
+      });
+      add(box);
+      VG.spotlight(nodes, times, { dim: 0.38, activeScale: 1.015 });
+      break;
+    }
+    case 'steps':
+    case 'timeline': {
+      if (D.title) add(makeTitle(D.title, 'sm', 0.1));
+      const raw = (D.steps || D.items || []).slice(0, 4);
+      const box = $('div', 'list');
+      const times = VG.stagger(raw.length, 0.45, 0.18);
+      const nodes = raw.map((st, i) => {
+        const row = VG.reveal($('div', 'item'), times[i]);
+        row.appendChild($('span', 'idx', VG.esc(st.label || String(i + 1).padStart(2, '0'))));
+        const main = st.title ? VG.emphasize(st.title) + (st.text ? '<span class="subtxt">' + VG.emphasize(st.text) + '</span>' : '') : VG.emphasize(st.text || '');
+        row.appendChild($('div', 'body', main));
+        if (st.icon) row.appendChild(VG.icon(st.icon));
+        box.appendChild(row);
+        return row;
+      });
+      add(box);
+      VG.spotlight(nodes, times, { dim: 0.38, activeScale: 1.015 });
+      break;
+    }
+    case 'stat': {
+      const box = $('div', 'stat-box');
+      const val = $('div', 'stat-val', VG.esc(D.value || ''));
+      box.appendChild(val);
+      VG.countUp(val, D.value || '', 0.2, 1.3);
+      if (D.label) box.appendChild(VG.reveal($('div', 'stat-lbl', VG.emphasize(D.label)), 0.55));
+      if (D.desc) box.appendChild(VG.reveal($('p', 'sub', VG.emphasize(D.desc)), 0.85));
+      add(box);
+      break;
+    }
+    case 'compare': {
+      if (D.title) add(makeTitle(D.title, 'sm', 0.1));
+      const g = $('div', 'cmp-grid');
+      const L = D.left || {}, R = D.right || {};
+      const cL = VG.reveal($('div', 'cmp-col left'), 0.35);
+      cL.appendChild($('div', 'cmp-head', VG.esc(L.name || 'A')));
+      (L.points || []).slice(0, 3).forEach((p) => cL.appendChild($('div', 'cmp-pt', VG.emphasize(p))));
+      const cR = VG.reveal($('div', 'cmp-col right'), 0.6);
+      cR.appendChild($('div', 'cmp-head', VG.esc(R.name || 'B')));
+      (R.points || []).slice(0, 3).forEach((p) => cR.appendChild($('div', 'cmp-pt', VG.emphasize(p))));
+      g.appendChild(cL); g.appendChild(cR); add(g);
+      if (D.verdict) add(VG.reveal($('div', 'verdict', VG.emphasize(D.verdict)), VG.blockTime(2, 3, 1.1)));
+      break;
+    }
+    case 'cards': {
+      if (D.title) add(makeTitle(D.title, 'sm', 0.1));
+      const g = $('div', 'cards-grid');
+      const items = (D.cards || []).slice(0, 4);
+      const times = VG.stagger(items.length, 0.4, 0.15);
+      items.forEach((cd, i) => {
+        const el = VG.reveal($('div', 'kcard'), times[i]);
+        if (cd.icon) el.appendChild(VG.icon(cd.icon));
+        if (cd.value != null) el.appendChild($('div', 'kv', VG.esc(cd.value)));
+        if (cd.title) el.appendChild($('div', 'kt', VG.esc(cd.title)));
+        g.appendChild(el);
+      });
+      add(g);
+      break;
+    }
+    case 'quote': {
+      const qb = $('div', 'quote-box');
+      qb.appendChild(VG.wordSpans($('div', 'quote-txt'), D.quote || S.narration, { start: 0.2, step: 0.05 }));
+      if (D.author) qb.appendChild(VG.reveal($('div', 'quote-aut', '— ' + VG.esc(D.author)), VG.blockTime(1, 2, 1.1)));
+      add(qb);
+      break;
+    }
+    case 'outro': {
+      add(makeTitle(D.title || brand.name || P.title, '', 0.15));
+      if (D.line) add(VG.reveal($('p', 'sub', VG.emphasize(D.line)), 0.55));
+      if (D.cta) add(VG.reveal($('div', 'cta-pill', VG.esc(D.cta)), VG.blockTime(1, 2, 0.9)));
+      break;
+    }
+    default: {
+      add(makeTitle(D.title || P.title, 'sm', 0.12));
+      add(VG.reveal($('p', 'sub', VG.emphasize(D.desc || D.text || S.narration)), 0.55));
+    }
+  }
+})();
+</script>
+</body>
+</html>

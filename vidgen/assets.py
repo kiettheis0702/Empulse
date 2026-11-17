@@ -1,11 +1,10 @@
-"""Scene media: local files, URLs, Pexels photos/videos, free AI images (Pollinations / Gemini), website screenshots."""
+"""Scene media: local files, URLs, Pexels/Pixabay photos & videos, AI images (Pollinations/Gemini/OpenAI/Higgsfield/fal), AI videos (Higgsfield/fal), website screenshots."""
 from __future__ import annotations
 
 import base64
 import hashlib
 import json
 import mimetypes
-import os
 import shutil
 import time
 import urllib.parse
@@ -17,7 +16,7 @@ from typing import Callable
 from .spec import Project
 from . import env
 
-USER_AGENT = "vidgen/0.2 (+local video renderer)"
+USER_AGENT = "vidgen/0.3 (+local video renderer)"
 PEXELS_PHOTO_URL = "https://api.pexels.com/v1/search"
 PEXELS_VIDEO_URL = "https://api.pexels.com/videos/search"
 POLLINATIONS_URL = "https://image.pollinations.ai/prompt/"
@@ -30,7 +29,7 @@ VIDEO_EXT = {".mp4", ".webm", ".mov", ".m4v"}
 class MediaAsset:
     path: Path
     credit: str | None
-    source: str          # 'path' | 'url' | 'pexels' | 'pexels-video' | 'pollinations' | 'gemini' | 'website'
+    source: str          # 'path' | 'url' | 'pexels' | 'pexels-video' | 'pollinations' | 'gemini' | 'openai' | 'higgsfield' | 'fal' | 'website'
     kind: str = "image"  # 'image' | 'video'
     caption: str | None = None
 
@@ -144,11 +143,22 @@ def pollinations_url(prompt: str, width: int, height: int, seed: int, model: str
 
 def generate_image(prompt: str, width: int, height: int, dest_dir: Path, style: str | None = None,
                    provider: str = "auto", fetch: Fetcher = _http_get, log=print, quality: str = "medium",
-                   seed: int | None = None, transparent: bool = False) -> tuple[Path, str]:
-    """AI image. provider: auto (best available: openai > gemini > pollinations) | free | openai | gemini | pollinations.
+                   seed: int | None = None, transparent: bool = False, model: str | None = None) -> tuple[Path, str]:
+    """AI image. provider: auto (best available: openai > gemini > pollinations) | free | openai | gemini | pollinations | higgsfield | fal.
     transparent=True asks for a PNG with alpha (only OpenAI gpt-image-1 supports it)."""
     full_prompt = f"{prompt}, {style}" if style else prompt
     dest_dir.mkdir(parents=True, exist_ok=True)
+    aspect = "9:16" if height > width else ("16:9" if width > height else "1:1")
+    if provider == "higgsfield":
+        from . import providers
+        compiled = providers.compile_cinema_prompt(prompt, style=style, kind="image")
+        return providers.higgsfield_generate(compiled, dest_dir, kind="image", model=model, aspect=aspect,
+                                             seed=seed, log=log), "higgsfield"
+    if provider == "fal":
+        from . import providers
+        compiled = providers.compile_cinema_prompt(prompt, style=style, kind="image")
+        return providers.fal_generate(compiled, dest_dir, kind="image", model=model, aspect=aspect,
+                                      seed=seed, log=log), "fal"
     gemini_key = env.get("GEMINI_API_KEY")
     openai_key = env.get("OPENAI_API_KEY")
     if provider in ("auto", "best"):
@@ -259,15 +269,57 @@ def resolve_block(block: dict, project: Project, asset_dir: Path, pexels_key: st
         if not path.exists():
             screenshot_website(block["website"], path, width=1080 if portrait else 1440)
         return MediaAsset(path, credit or block["website"], "website", "image", caption)
+    if block.get("video_prompt"):
+        from . import providers
+        vdefaults = getattr(project, "videos", None) or {}
+        prov = (block.get("provider") or vdefaults.get("provider") or "").strip().lower()
+        if prov in ("", "auto"):
+            prov = "higgsfield" if providers.higgsfield_auth_header() else ("fal" if providers.fal_auth_header() else "")
+        if prov not in ("higgsfield", "fal"):
+            log(f"  [{label}] video_prompt cần cấu hình provider 'higgsfield' (HF_KEY) hoặc 'fal' (FAL_KEY); dùng nền fallback")
+            return None
+        kf_raw = block.get("keyframe")
+        keyframe: Path | str | None = None
+        if isinstance(kf_raw, str) and kf_raw.strip():
+            if kf_raw.startswith(("http://", "https://")):
+                keyframe = kf_raw.strip()
+            else:
+                kf_path = Path(kf_raw)
+                if not kf_path.is_absolute():
+                    kf_path = project.root / kf_path
+                if not kf_path.exists():
+                    raise FileNotFoundError(kf_path)
+                keyframe = kf_path
+        compiled = providers.compile_cinema_prompt(
+            block["video_prompt"],
+            style=block.get("style") or vdefaults.get("style"),
+            camera=block.get("camera") or vdefaults.get("camera"),
+            optics=block.get("optics") or vdefaults.get("optics"),
+            aperture=block.get("aperture") or vdefaults.get("aperture"),
+            style_preset=block.get("style_preset") or vdefaults.get("style_preset"),
+            katana_preset=block.get("katana_preset"),
+            soul_id=block.get("soul_id") or vdefaults.get("soul_id"),
+            kind="video",
+            has_keyframe=keyframe is not None,
+        )
+        dur = int(block.get("duration") or vdefaults.get("duration") or 5)
+        seed = block.get("seed", vdefaults.get("seed"))
+        model = block.get("model") or vdefaults.get("model")
+        gen_fn = providers.higgsfield_generate if prov == "higgsfield" else providers.fal_generate
+        vpath = gen_fn(compiled, asset_dir, kind="video", model=model, aspect=project.aspect,
+                       duration=dur, seed=seed, keyframe=keyframe, log=log)
+        return MediaAsset(vpath, credit or f"Video minh hoạ: AI ({prov})", prov, "video", caption)
     if block.get("prompt"):
         w, h = (1080, 1920) if portrait else (1920, 1080)
         if orientation == "square":
             w = h = 1080
         defaults = getattr(project, "images", None) or {}
+        model_val = block.get("model") or defaults.get("model")
+        extra_kw = {"model": model_val} if model_val else {}
         path, src = generate_image(block["prompt"], w, h, asset_dir, style=block.get("style") or defaults.get("style"),
                                    provider=block.get("provider") or defaults.get("provider") or "auto", fetch=fetch, log=log,
                                    quality=block.get("quality") or defaults.get("quality") or "medium",
-                                   seed=block.get("seed", defaults.get("seed")))
+                                   seed=block.get("seed", defaults.get("seed")), **extra_kw)
         return MediaAsset(path, credit or ("Ảnh minh hoạ: AI"), src, "image", caption)
     if block.get("query") or block.get("video_query"):
         pixabay_key = env.get("PIXABAY_API_KEY")

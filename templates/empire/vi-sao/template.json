@@ -1,0 +1,10 @@
+{
+  "name": "empire/vi-sao",
+  "title": "Empire — Vì sao? (hiện tượng quanh ta)",
+  "description": "Series giải thích hiện tượng đời thường bằng một vật thể chuyển động liên tục qua các cảnh: câu hỏi trên ảnh bìa → bạn đoán → cơ chế → con dấu vương miện chốt kiến thức → câu hỏi để comment. Nhận diện Empire (navy/kem, vương miện) khoá trong _kit; hình minh hoạ viết riêng mỗi video ở projects/<slug>/visual.js.",
+  "kinds": ["hook", "predict", "explain", "answer", "image", "outro"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 28
+}

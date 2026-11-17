@@ -1,0 +1,10 @@
+{
+  "name": "empire/thermal-touch",
+  "title": "Empire — Cảm giác và sự dẫn nhiệt",
+  "description": "Mặt cắt đầu ngón tay, nhiệt truyền và lan trong kim loại/gỗ, nhiệt kế và thử nghiệm đá tan. Mô phỏng định tính theo thời gian lời đọc, không phải số đo thí nghiệm.",
+  "kinds": ["hook", "stat", "image", "compare", "points", "outro", "quote"],
+  "lead_in": 0.3,
+  "tail": 0.45,
+  "music_mood": "calm",
+  "subtitle_max_chars": 35
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Empire | Cùng nhiệt độ, sao kim loại lạnh hơn gỗ?",
+  "slug": "empire-thermal-touch",
+  "renderer": "html",
+  "template": "empire/thermal-touch",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {"provider": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+4%", "pitch": "-5Hz", "continuous": true, "pause": 0.7, "master": true, "align": true},
+  "music": {"file": "calm-synth.mp3", "volume": 0.08},
+  "sfx": false,
+  "brand": {"name": "EMPIRE", "kicker": "VÌ SAO? · VẬT LÝ", "source": "OpenStax · Exploratorium · APS"},
+  "scenes": [
+    {"id": "hook", "kind": "hook", "title": "Cùng nhiệt độ…", "subtitle": "Sao kim loại lạnh hơn gỗ?", "narration": "Cùng nhiệt độ, sao kim loại lại cho cảm giác lạnh hơn gỗ? Thử chạm tay vào hai vật trong phòng. Điều khác biệt không nằm ở con số trên nhiệt kế.", "emphasis": ["cùng nhiệt độ", "cảm giác"]},
+    {"id": "equal", "kind": "stat", "title": "Nhiệt kế nói gì?", "value": "25°C", "label": "Nhiệt độ ban đầu của cả hai vật", "desc": "Ví dụ khi đã cân bằng nhiệt với phòng.", "narration": "Để hai vật đủ lâu trong cùng một phòng, tránh nắng và nguồn nhiệt. Khi đã cân bằng nhiệt với môi trường, chúng có thể cùng hai mươi lăm độ C.", "emphasis": ["cân bằng nhiệt", "hai mươi lăm"]},
+    {"id": "metal", "kind": "image", "title": "Nhiệt đang rời tay", "caption": "Da tay ấm hơn vật", "narration": "Da tay đang ấm hơn hai vật. Khi chạm vào, nhiệt truyền từ tay sang vật. Kim loại dẫn nhiệt đi nhanh, khiến vùng da tiếp xúc mất nhiệt nhanh hơn.", "emphasis": ["từ tay sang vật", "mất nhiệt"]},
+    {"id": "wood", "kind": "compare", "title": "Gỗ thì khác", "left": {"name": "KIM LOẠI", "points": ["Dẫn nhiệt nhanh"]}, "right": {"name": "GỖ", "points": ["Dẫn nhiệt chậm hơn"]}, "verdict": "Cùng nhiệt độ ban đầu ≠ cùng cảm giác", "narration": "Gỗ dẫn nhiệt kém hơn. Nhiệt khó lan ra xa khỏi chỗ tiếp xúc, nên vùng đó ấm lên và tay mất nhiệt chậm hơn. Cảm giác khác nhau vì tốc độ truyền nhiệt khác nhau.", "emphasis": ["chậm hơn", "tốc độ truyền nhiệt"]},
+    {"id": "ice", "kind": "points", "title": "Đảo ngược phép thử", "points": ["Hai viên đá giống nhau", "Hai bề mặt cùng nhiệt độ ban đầu"], "narration": "Giờ đặt hai viên đá giống nhau lên hai bề mặt đó. Trong điều kiện tương đương, đá trên kim loại thường tan nhanh hơn. Lần này, nhiệt truyền từ vật vào viên đá lạnh.", "emphasis": ["tan nhanh hơn", "vào viên đá"]},
+    {"id": "outro", "kind": "outro", "title": "Bàn tay ≠ nhiệt kế", "line": "Cảm giác còn phụ thuộc tốc độ truyền nhiệt.", "cta": "Vì sao sàn gạch lạnh hơn thảm?", "narration": "Vậy bàn tay không phải nhiệt kế. Cảm giác nóng lạnh còn phụ thuộc tốc độ truyền nhiệt, chứ không chỉ nhiệt độ của vật. Thử giải thích tiếp: vì sao sàn gạch lạnh hơn thảm?", "emphasis": ["không phải nhiệt kế", "tốc độ truyền nhiệt"]}
+  ],
+  "sources": [
+    {"url": "https://openstax.org/books/college-physics-2e/pages/13-1-temperature", "supports": "Equal temperature does not imply equal tactile sensation; metal and wood at thermal equilibrium."},
+    {"url": "https://www.exploratorium.edu/snacks/cold-metal", "supports": "Heat leaves the warmer hand, spreads quickly in metal; insulating material warms locally."},
+    {"url": "https://www.aps.org/learning-resources/getting-warmer-colder", "supports": "Metal/wood contact and similar ice cubes melting faster on a conducting surface."}
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "empire-edu": {
+    "title": "Empire Giáo Dục TikTok (Mặc định cho kiến thức phổ thông)",
+    "target_lufs": -15.0,
+    "lut": "clean-crisp-edu",
+    "vignette": false,
+    "film_grain": 0.0,
+    "caption_style": "tiktok-pop",
+    "punch_zoom": 1.08,
+    "default_transition": "smoothleft",
+    "transition_duration": 0.22,
+    "sfx_pack": {
+      "hook": "double-hit-hook",
+      "transition": "swipe-organic",
+      "broll": "whoosh-fast",
+      "stat_pop": "pop-hand",
+      "pre_reveal": "riser-short-1s",
+      "reveal": "shimmer-aha",
+      "page": "page-turn-crisp"
+    }
+  },
+  "hormozi-fast": {
+    "title": "Hormozi / High-Retention Talking Head",
+    "target_lufs": -14.0,
+    "lut": "vibrant-tiktok-pop",
+    "vignette": true,
+    "film_grain": 0.06,
+    "caption_style": "hormozi",
+    "punch_zoom": 1.12,
+    "default_transition": "cut",
+    "transition_duration": 0.0,
+    "sfx_pack": {
+      "hook": "bass-impact",
+      "transition": "whip-snap",
+      "broll": "whoosh-fast",
+      "stat_pop": "pop-hand",
+      "pre_reveal": "suckback-vacuum",
+      "reveal": "ding-notification",
+      "page": "card-slide-1"
+    }
+  },
+  "dan-koe-minimal": {
+    "title": "Dan Koe / Minimal Dark Commentary",
+    "target_lufs": -16.0,
+    "lut": "moody-dan-koe",
+    "vignette": true,
+    "film_grain": 0.1,
+    "caption_style": "dan-koe",
+    "punch_zoom": 1.05,
+    "default_transition": "fadeblack",
+    "transition_duration": 0.28,
+    "sfx_pack": {
+      "hook": "soft-hit-heavy",
+      "transition": "whoosh-deep",
+      "broll": "swipe-cinematic",
+      "stat_pop": "snap-glass",
+      "pre_reveal": "reverse-shimmer-swell",
+      "reveal": "reveal-zen",
+      "page": "typing-realistic"
+    }
+  },
+  "vox-explainer": {
+    "title": "Vox / Documentary Explainer",
+    "target_lufs": -16.0,
+    "lut": "kodak-warm-film",
+    "vignette": true,
+    "film_grain": 0.08,
+    "caption_style": "box-pill",
+    "punch_zoom": 1.07,
+    "default_transition": "slideleft",
+    "transition_duration": 0.26,
+    "sfx_pack": {
+      "hook": "thud-dull",
+      "transition": "swipe-cinematic",
+      "broll": "card-place",
+      "stat_pop": "pluck-soft",
+      "pre_reveal": "riser-short-1s",
+      "reveal": "reveal-cinematic",
+      "page": "page-turn-crisp"
+    }
+  },
+  "higgsfield-cinema-hook": {
+    "title": "Higgsfield Mixed-Media & Cinema B-Roll",
+    "target_lufs": -14.0,
+    "lut": "cinema-teal-orange",
+    "vignette": true,
+    "film_grain": 0.12,
+    "caption_style": "karaoke",
+    "punch_zoom": 1.1,
+    "default_transition": "zoomin",
+    "transition_duration": 0.25,
+    "sfx_pack": {
+      "hook": "sub-boom-cinema",
+      "transition": "whoosh-deep",
+      "broll": "whoosh-swish-large",
+      "stat_pop": "snap-glass",
+      "pre_reveal": "riser-cinema-2s",
+      "reveal": "reveal-cinematic",
+      "page": "camera-flash-charge"
+    }
+  }
+}

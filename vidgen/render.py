@@ -1,6 +1,7 @@
 """Deterministic HTML -> MP4 rendering: Playwright drives the installed Chrome, seeks every frame, pipes JPEGs to ffmpeg."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import html as html_parser
 import math
@@ -103,8 +104,23 @@ def launch_browser(playwright):
     raise RenderError(f"no Chromium-based browser found (tried chrome, msedge, bundled). Last error: {last}")
 
 
+class _PageScope:
+    """Compatibility handle returned by _page(): .close() closes only the page so the shared BrowserContext stays warm."""
+
+    def __init__(self, ctx, page):
+        self._ctx = ctx
+        self._page = page
+
+    def close(self) -> None:
+        if not self._page.is_closed():
+            self._page.close()
+
+    def __getattr__(self, name: str):
+        return getattr(self._ctx, name)
+
+
 class Renderer:
-    """Keeps one browser open across scenes. Use as a context manager."""
+    """Keeps one browser and one warm BrowserContext open across scenes. Use as a context manager."""
 
     def __init__(self, width: int, height: int, fps: int, preview: bool = False, log=None):
         self.width, self.height, self.fps, self.preview, self.log = width, height, fps, preview, log
@@ -112,14 +128,20 @@ class Renderer:
         self.fps_eff = min(fps, 12) if preview else fps
         self._pw = None
         self._browser = None
+        self._ctx = None
 
     def __enter__(self):
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
         self._browser = launch_browser(self._pw)
+        self._ctx = self._browser.new_context(viewport={"width": self.width, "height": self.height},
+                                              device_scale_factor=self.scale, locale="vi-VN")
         return self
 
     def __exit__(self, *exc):
+        if self._ctx:
+            self._ctx.close()
+            self._ctx = None
         if self._browser:
             self._browser.close()
         if self._pw:
@@ -130,9 +152,14 @@ class Renderer:
         w, h = int(round(self.width * self.scale)), int(round(self.height * self.scale))
         return w - w % 2, h - h % 2
 
+    def _ensure_ctx(self):
+        if self._ctx is None:
+            self._ctx = self._browser.new_context(viewport={"width": self.width, "height": self.height},
+                                                  device_scale_factor=self.scale, locale="vi-VN")
+        return self._ctx
+
     def _page(self, html: Path):
-        ctx = self._browser.new_context(viewport={"width": self.width, "height": self.height},
-                                        device_scale_factor=self.scale, locale="vi-VN")
+        ctx = self._ensure_ctx()
         page = ctx.new_page()
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -140,10 +167,12 @@ class Renderer:
         try:
             page.wait_for_function("window.__vgReady === true", timeout=READY_TIMEOUT_MS)
         except Exception as exc:  # noqa: BLE001
+            page.close()
             raise RenderError(f"{html.name}: page never became ready ({exc}). JS errors: {errors or 'none'}") from exc
         if errors:
+            page.close()
             raise RenderError(f"{html.name}: JS errors: {errors}")
-        return ctx, page
+        return _PageScope(ctx, page), page
 
     def cache_key(self, html: Path, duration: float) -> str:
         source = html.read_bytes()
@@ -163,7 +192,12 @@ class Renderer:
             return out_mp4
         frames = max(1, int(math.ceil(duration * self.fps_eff - 1e-6)))
         w, h = self.out_size
-        ctx, page = self._page(html)
+        scope, page = self._page(html)
+        cdp = None
+        try:
+            cdp = scope.new_cdp_session(page)
+        except Exception:  # noqa: BLE001
+            cdp = None
         cmd = [ffmpeg.ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
                "-f", "image2pipe", "-framerate", str(self.fps_eff), "-vcodec", "mjpeg", "-i", "-",
                "-vf", f"scale={w}:{h}", *encoder_args(self.preview), "-pix_fmt", "yuv420p", "-r", str(self.fps_eff),
@@ -174,11 +208,20 @@ class Renderer:
             for i in range(frames):
                 t = i / self.fps_eff
                 page.evaluate("t => window.__seek(t)", t)
-                proc.stdin.write(page.screenshot(type="jpeg", quality=88))
+                if cdp is not None:
+                    raw = cdp.send("Page.captureScreenshot", {"format": "jpeg", "quality": 88, "optimizeForSpeed": True})
+                    proc.stdin.write(base64.b64decode(raw["data"]))
+                else:
+                    proc.stdin.write(page.screenshot(type="jpeg", quality=88))
             proc.stdin.close()
             proc.wait()
         finally:
-            ctx.close()
+            if cdp is not None:
+                try:
+                    cdp.detach()
+                except Exception:  # noqa: BLE001
+                    pass
+            scope.close()
         if proc.returncode != 0:
             raise RenderError(f"ffmpeg failed for {html.name}: {proc.stderr.read().decode('utf-8', 'replace')[-800:]}")
         stamp.write_text(key)

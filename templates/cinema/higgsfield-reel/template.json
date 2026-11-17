@@ -1,0 +1,22 @@
+{
+  "name": "cinema/higgsfield-reel",
+  "title": "Higgsfield Cinema Reel (AI Video & Motion Poster)",
+  "description": "Khung dựng dọc chuẩn Cinema Studio / Shorts Studio cho video AI (Higgsfield DoP, Soul Cinema, Kling, Seedance, Veo) hoặc poster chuyển động: camera 2.5D đẩy mượt, quầng sáng halation 35mm, tiêu đề neo gọn vùng trên và thẻ kính HUD trong vùng an toàn TikTok để không che chủ thể trung tâm.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "gallery", "cards", "steps", "compare"],
+  "lead_in": 0.25,
+  "tail": 0.35,
+  "music_mood": "calm",
+  "subtitle_max_chars": 32,
+  "fields": {
+    "hook": "kicker, title, subtitle, image (video_prompt / prompt / video_query)",
+    "points": "title, points[] (2-4 ý ngắn trên dải kính mờ), image",
+    "stat": "value, label, desc, image",
+    "quote": "quote, author, image",
+    "image": "title, caption, image (video AI hoặc poster chủ đạo)",
+    "outro": "title, line, cta, image",
+    "gallery": "title, images[] (2-4 khung hình/clip chuyển mượt)",
+    "cards": "title, cards[{title, value, icon, text}], image",
+    "steps": "title, steps[{title, text, icon}], image",
+    "compare": "title, left{name, points[]}, right{name, points[]}, verdict, image"
+  }
+}

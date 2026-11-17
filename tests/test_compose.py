@@ -61,3 +61,18 @@ def test_missing_marker_raises(tmp_path):
     custom.write_text("<html><body>no marker</body></html>", encoding="utf-8")
     with pytest.raises(compose.ComposeError, match="VIDGEN_HEAD"):
         compose.compose_scene(p, p.scenes[0], make_timing(), None, 2.1, tmp_path / "x.html", custom_html=custom)
+
+
+def test_project_token_and_timeline_are_injected(tmp_path):
+    p = make_project(template="creative", tmp_path=tmp_path)
+    custom = tmp_path / "s1.custom.html"
+    custom.write_text('<html><head><!--VIDGEN_HEAD--></head><body><script src="{{PROJECT}}/visual.js"></script></body></html>',
+                      encoding="utf-8")
+    words = [Word("Một", 0, .4), Word("hai.", .4, .9)]
+    timeline = scene_timeline([("s1", words, .9), ("s2", words, .9)])
+    out = compose.compose_scene(p, p.scenes[0], timeline[0], None, timeline[-1].start + timeline[-1].duration,
+                                tmp_path / "x.html", custom_html=custom, timeline=timeline)
+    html = out.read_text(encoding="utf-8")
+    assert "{{PROJECT}}" not in html
+    assert tmp_path.resolve().as_uri() + "/visual.js" in html
+    assert '"id":"s2","start":' in html.split("window.__TIMELINE=", 1)[1].split(";", 1)[0]
