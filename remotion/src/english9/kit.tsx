@@ -56,7 +56,7 @@ export const Shell: React.FC<{dur: number; children: React.ReactNode; noEnter?: 
   const pout = easeInOut((t - (dur - .35)) / .35);
   const x = (1 - pin) * 140 - pout * 160;
   return <div style={{position: 'absolute', left: SAFE.x, top: SAFE.y, width: SAFE.w, height: SAFE.h,
-    transform: `translateX(${x}px)`, opacity: Math.min(pin, 1 - pout)}}>{children}</div>;
+    transform: `translateX(${x}px) scale(0.95)`, transformOrigin: '0 0', opacity: Math.min(pin, 1 - pout)}}>{children}</div>;
 };
 
 export const Tile: React.FC<{children: React.ReactNode; bg?: string; color?: string; size?: number; p?: number;

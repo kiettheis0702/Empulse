@@ -71,13 +71,13 @@ export const ChapterCard: React.FC<{dur: number; n: string; title: string; sub: 
     clipPath: `circle(${open * 150}% at 50% 45%)`, transform: `translateY(${-leave * 100}%)`}}>
     <div style={{position: 'absolute', inset: -200, transform: `translateX(${(t * 60) % 120}px)`,
       backgroundImage: `repeating-linear-gradient(-45deg, rgba(198,244,50,.07) 0 40px, transparent 40px 120px)`}}/>
-    <div style={{position: 'absolute', left: 500, top: 330, transform: `translateY(${(1 - pop(.15, 10)) * -200}px)`, opacity: clamp(pop(.15) * 2)}}>
+    <div style={{position: 'absolute', left: 448, top: 330, transform: `translateY(${(1 - pop(.15, 10)) * -200}px)`, opacity: clamp(pop(.15) * 2)}}>
       <Crown w={80}/></div>
-    <div style={{position: 'absolute', left: 80, width: 920, top: 470, textAlign: 'center', fontWeight: 900, fontSize: 400, lineHeight: 1,
+    <div style={{position: 'absolute', left: 80, width: 817, top: 470, textAlign: 'center', fontWeight: 900, fontSize: 400, lineHeight: 1,
       color: 'transparent', WebkitTextStroke: `8px ${C.lime}`, transform: `scale(${mix(.6, 1, pop(.05, 10, 150))})`}}>{n}</div>
-    <div style={{position: 'absolute', left: 80, width: 920, top: 930, textAlign: 'center', fontWeight: 900, fontSize: 84, lineHeight: 1.1,
+    <div style={{position: 'absolute', left: 80, width: 817, top: 930, textAlign: 'center', fontWeight: 900, fontSize: 84, lineHeight: 1.1,
       color: C.white, transform: `translateY(${(1 - pop(.25)) * 80}px)`, opacity: clamp(pop(.25) * 2)}}>{title}</div>
-    <div style={{position: 'absolute', left: 80, width: 920, top: 1150, textAlign: 'center', fontWeight: 800, fontSize: 44,
+    <div style={{position: 'absolute', left: 80, width: 817, top: 1150, textAlign: 'center', fontWeight: 800, fontSize: 44,
       color: C.lime, opacity: prog(t, .55, .4)}}>{sub}</div>
   </div>;
 };

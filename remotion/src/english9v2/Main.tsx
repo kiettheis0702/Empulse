@@ -78,7 +78,9 @@ export const English9Quiz: React.FC<{debug?: boolean}> = ({debug}) => {
           <Paper>
             {p.label && <div style={{position: 'absolute', right: 30, bottom: 120, fontFamily: HAND, fontSize: 900, lineHeight: 1,
               color: 'rgba(30,130,75,.08)'}}>{p.label}</div>}
-            <TimeCtx.Provider value={local}><Comp/></TimeCtx.Provider></Paper>
+            {/* fit the 80..940 layout into the repo's TikTok guide (x 76..897) */}
+            <div style={{position: 'absolute', inset: 0, transformOrigin: '80px 250px', transform: 'scale(0.95)'}}>
+              <TimeCtx.Provider value={local}><Comp/></TimeCtx.Provider></div></Paper>
         </div>;
       })}
     </div>

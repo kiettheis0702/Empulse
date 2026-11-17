@@ -24,7 +24,7 @@ export const TIMELINE: Item[] = [
   {id: 'card4', dur: CARD, ch: 4, card: ['04', 'Câu điều kiện loại 1', 'Conditional type 1 · Unit 3']},
   {id: 'cond-formula', dur: 13, ch: 4, C: CondFormula},
   {id: 'cond-notes', dur: 14, ch: 4, C: CondNotes},
-  {id: 'card5', dur: CARD, ch: 5, card: ['05', 'Động từ khuyết thiếu', 'Modal verbs trong câu điều kiện loại 1']},
+  {id: 'card5', dur: CARD, ch: 5, card: ['05', 'Động từ khuyết thiếu', 'Modal verbs · Unit 3']},
   {id: 'modals', dur: 13, ch: 5, C: Modals},
   {id: 'modal-swap', dur: 8, ch: 5, C: ModalSwap},
   {id: 'recap', dur: 12, ch: 6, C: Recap},

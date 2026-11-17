@@ -31,8 +31,8 @@ export const Page1: React.FC = () => {
   return <>
     <Quiz spec={{n: 1, topic: 'Từ để hỏi + to V', before: 'I don’t know', after: 'to do next.',
       options: ['what', 'why', 'that'], correct: 0, wrongNotes: [null, 'bẫy! why không đi với to V', null]}}/>
-    <Sticker name="books" x={720} y={830} w={200} at={2.6} out={Q.reveal}/>
-    <Sticker name="witch" x={600} y={1000} w={320} at={Q.reveal + .5} out={Q.clear} tilt={-4}/>
+    <Sticker name="books" x={745} y={965} w={180} at={2.6} out={Q.reveal}/>
+    <Sticker name="witch" x={660} y={1120} w={260} at={Q.reveal + .5} out={Q.clear} tilt={-4}/>
     <Note at={10.6} x={80} y={540} w={860} rot={-1.5}>
       <Hand size={36} color={C.muted}>Công thức</Hand>
       <div style={{...P, fontWeight: 900, fontSize: 58, marginTop: 6}}>
@@ -63,9 +63,9 @@ export const Page2: React.FC = () => {
   const t = useLocal();
   const pairs: [string, string][] = [['good', 'better'], ['bad', 'worse'], ['much/many', 'more'], ['little', 'less']];
   return <>
-    <Quiz spec={{n: 2, topic: 'So sánh kép: càng… càng…', before: 'The', after: 'you study, the better results you get.',
+    <Quiz spec={{n: 2, topic: 'So sánh kép: càng… càng…', before: 'The', after: 'you study, the better results you get.', size: 54,
       options: ['hard', 'harder', 'hardest'], correct: 1, wrongNotes: [null, null, 'phải là so sánh hơn']}}/>
-    <Sticker name="chibi" x={560} y={1060} w={350} at={2.6} out={Q.clear}/>
+    <Sticker name="chibi" x={720} y={1000} w={230} at={2.6} out={Q.reveal}/>
     <Abs x={80} y={560} w={860} h={300}>
       <div style={{...P, fontSize: 54, lineHeight: 1.9, opacity: prog(t, 10.5, .4)}}>
         <HL p={prog(t, 10.9, .4)} color={C.hlGreen}>The + so sánh hơn</HL> + S + V,<br/>
@@ -103,9 +103,9 @@ export const CARD_START = 10.5, CARD_DUR = 2.0;
 export const Page3: React.FC = () => {
   const t = useLocal();
   return <>
-    <Quiz spec={{n: 3, topic: 'Cụm động từ', before: 'My car', after: 'yesterday.', hint: '(bị hỏng)',
+    <Quiz spec={{n: 3, topic: 'Cụm động từ', before: 'My car', after: 'yesterday.', hint: 'bị hỏng',
       options: ['broke down', 'gave up', 'got up'], correct: 0, wrongNotes: [null, '= từ bỏ', '= thức dậy']}}/>
-    <Sticker name="apple" x={700} y={860} w={220} at={2.6} out={Q.clear}/>
+    <Sticker name="apple" x={745} y={970} w={190} at={2.6} out={Q.reveal}/>
     {t > CARD_START - .5 && <Write at={CARD_START - .4} dur={.5} style={{position: 'absolute', left: 80, top: 550}}>
       <Hand size={40} color={C.red}>Tốc độ: 8 cụm, 16 giây!</Hand></Write>}
     {CARDS.map(([pv, mean, ex], i) => {
@@ -147,7 +147,7 @@ export const Page4: React.FC = () => {
   return <>
     <Quiz spec={{n: 4, topic: 'Câu điều kiện loại 1', before: 'If it', after: ', we will stay at home.',
       options: ['rains', 'will rain', 'rained'], correct: 0, wrongNotes: [null, 'không dùng will sau If', null]}}/>
-    <Sticker name="fairy" x={660} y={850} w={250} at={2.6} out={Q.clear}/>
+    <Sticker name="fairy" x={725} y={980} w={215} at={2.6} out={Q.reveal}/>
     {/* two torn halves that slide together */}
     <Abs x={80} y={545} w={860} h={250} style={{opacity: prog(t, 10.4, .3)}}>
       <div style={{position: 'absolute', left: mix(-40, 0, join), top: 0, width: 860, background: C.noteLime, padding: '14px 24px',
@@ -186,9 +186,9 @@ export const Page5: React.FC = () => {
   const notes: [string, string, string][] = [['can', 'có thể', 'làm được · được phép'], ['must', 'phải', 'bắt buộc'], ['should', 'nên', 'lời khuyên']];
   const swap = t >= 21.0;
   return <>
-    <Quiz spec={{n: 5, topic: 'Động từ khuyết thiếu', before: 'If you’re sick, you', after: 'see a doctor.', hint: '(lời khuyên)',
+    <Quiz spec={{n: 5, topic: 'Động từ khuyết thiếu', before: 'If you’re sick, you', after: 'see a doctor.', hint: 'lời khuyên',
       options: ['should', 'might', 'will'], correct: 0, wrongNotes: [null, '= có lẽ', '= sẽ']}}/>
-    <Sticker name="books" x={700} y={860} w={200} at={2.6} out={Q.clear} flip/>
+    <Sticker name="books" x={745} y={965} w={180} at={2.6} out={Q.reveal} flip/>
     <Abs x={80} y={545} w={860} h={260} style={{opacity: prog(t, 10.4, .3)}}>
       <div style={{display: 'flex', justifyContent: 'space-between'}}><Hand size={36} color={C.muted}>chắc chắn</Hand><Hand size={36} color={C.muted}>ít chắc</Hand></div>
       <Stroke at={10.4} dur={.6} color={C.ink} width={6} w={820} h={40} style={{left: 20, top: 90}}
