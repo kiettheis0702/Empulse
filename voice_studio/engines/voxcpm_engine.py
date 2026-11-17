@@ -37,10 +37,10 @@ def _trim_speech_edges(
     samples: np.ndarray,
     sr: int,
     *,
-    top_db: float = 40.0,
-    pad_head_ms: float = 55.0,
-    pad_tail_ms: float = 95.0,
-    fade_ms: float = 6.0,
+    top_db: float = 48.0,
+    pad_head_ms: float = 70.0,
+    pad_tail_ms: float = 175.0,
+    fade_ms: float = 10.0,
 ) -> np.ndarray:
     if len(samples) == 0:
         return samples
@@ -174,14 +174,16 @@ class VoxCPM2StudioEngine:
 
     @staticmethod
     def _can_cleanly_split_bilingual(spans: list[TextSpan]) -> bool:
-        """Check if mixed Vi/En spans are substantial enough for clean dual-mode splicing."""
-        if len(spans) <= 1 or len(spans) > 5:
+        """Only splice waveforms when there are exactly 2 clauses (e.g. Vietnamese lead-in + >=2-word
+        English phrase at the end/start like `... tại Empire Team!`). Never cut around a single mid-sentence
+        word (`vi -> en -> vi`), because single-pass `bilingual_ref` preserves natural co-articulation."""
+        if len(spans) != 2:
             return False
         for sp in spans:
             words = [w for w in re.split(r"\s+", sp.text.strip()) if re.search(r"[\wÀ-ỹ]", w)]
-            if sp.lang == "vi" and len(words) < 2:
+            if sp.lang == "vi" and len(words) < 3:
                 return False
-            if sp.lang == "en" and len(words) < 1:
+            if sp.lang == "en" and len(words) < 2:
                 return False
         return True
 
@@ -215,27 +217,29 @@ class VoxCPM2StudioEngine:
                     timesteps=timesteps,
                     seed=seed + idx * 7,
                 )
-                seg = _trim_speech_edges(raw, self.sample_rate, pad_head_ms=35.0, pad_tail_ms=50.0, fade_ms=8.0)
+                seg = _trim_speech_edges(raw, self.sample_rate, top_db=46.0, pad_head_ms=45.0, pad_tail_ms=80.0, fade_ms=10.0)
                 rendered.append(("vi", seg))
             else:
-                punct_txt = txt if txt.endswith((".", "!", "?")) else f"{txt}."
-                styled = f"(Native American English pronunciation, {en_style_hint}) {punct_txt}"
+                # Strip exclamation marks on spliced inline English phrases so pitch stays calm & matched to surrounding Vietnamese
+                clean_en = txt.rstrip("!").strip()
+                punct_txt = clean_en if clean_en.endswith((".", "?")) else f"{clean_en}."
+                styled = f"(Calm, steady natural tone matching reference speaker pitch, clear American English) {punct_txt}"
                 raw = self._gen_raw(
                     styled,
                     ref_only_cache,
-                    cfg_value=min(cfg_value, 1.95),
+                    cfg_value=min(cfg_value, 1.68),
                     timesteps=timesteps,
                     seed=seed + idx * 13,
                 )
-                seg = _trim_speech_edges(raw, self.sample_rate, pad_head_ms=30.0, pad_tail_ms=55.0, fade_ms=8.0)
+                seg = _trim_speech_edges(raw, self.sample_rate, top_db=46.0, pad_head_ms=35.0, pad_tail_ms=95.0, fade_ms=10.0)
                 rendered.append(("en", seg))
 
         if not rendered:
             return np.zeros(int(0.2 * self.sample_rate), dtype=np.float32)
 
-        # Match English span RMS to mean Vietnamese span RMS so volume never jumps across languages
+        # Match English span RMS slightly (-0.8 dB) to adjacent Vietnamese so inline English never pops louder
         vi_rms_vals = [_voiced_rms(seg) for lang, seg in rendered if lang == "vi" and len(seg) > 0]
-        target_rms = float(np.mean(vi_rms_vals)) if vi_rms_vals else _voiced_rms(rendered[0][1])
+        target_rms = (float(np.mean(vi_rms_vals)) * 0.91) if vi_rms_vals else _voiced_rms(rendered[0][1])
 
         bridge_gap = np.zeros(int(0.042 * self.sample_rate), dtype=np.float32)  # 42ms natural articulatory gap
         pieces: list[np.ndarray] = []
@@ -291,7 +295,17 @@ class VoxCPM2StudioEngine:
                 en_style_hint=chunk.style_hint,
             )
             mode_used = "voxcpm2:bilingual_splice"
-        elif config.cloning_mode == "controllable" or (has_en and config.bilingual_mode == "unified_ref"):
+        elif has_en and config.bilingual_mode != "continuation_only":
+            # Dense multi-term bilingual clause (e.g. multiple inline English grammar terms):
+            # Reference-only mode preserves speaker timbre while avoiding Vietnamese prompt-text pull on English words.
+            styled = (
+                f"(Clear natural Vietnamese speech with accurate American English pronunciation on English words, steady pace) "
+                f"{chunk.normalized.voxcpm_text}"
+            )
+            raw = self._gen_raw(styled, ref_only_cache, cfg_value=min(cfg, 1.85), timesteps=steps, seed=seed)
+            samples = _trim_speech_edges(raw, self.sample_rate)
+            mode_used = "voxcpm2:bilingual_ref"
+        elif config.cloning_mode == "controllable":
             instr = config.style_instruction.strip() or chunk.style_hint
             styled = f"({instr}) {chunk.normalized.voxcpm_text}" if instr else chunk.normalized.voxcpm_text
             raw = self._gen_raw(styled, ref_only_cache, cfg_value=cfg, timesteps=steps, seed=seed)

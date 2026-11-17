@@ -62,6 +62,15 @@ def test_normalizer_preserves_assimilated_loanwords_and_questions() -> None:
     assert "[cười]" not in res.voxcpm_text
     assert res.voxcpm_text.endswith("?")
 
+    ell = norm.normalize("Cơm vừa chín là... cạch!")
+    assert ell.voxcpm_text == "Cơm vừa chín là... cạch!"
+
+    assert diff_words(
+        "vận tốc năm mươi bốn ki lô mét trên giờ ở hai mươi lăm độ xê với bê bình phương trừ bốn a xê",
+        "vận tốc 54 km trên giờ ở 25 độ C với B bình phương trừ 4AC",
+        expand_asr=True,
+    ) == []
+
 
 def test_chunker_intents_and_scene_splitting() -> None:
     chunker = ProsodicChunker()

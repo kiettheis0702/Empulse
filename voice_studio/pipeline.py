@@ -215,58 +215,92 @@ class VoiceStudioPipeline:
         takes_dir = job_dir / "takes"
         takes_dir.mkdir(parents=True, exist_ok=True)
 
-        # Stage 2: Generate N candidate takes per chunk on selected TTS engine
-        log(f"3/5 Đang tổng hợp giọng bằng engine '{cfg.engine}' ({len(chunks)} câu × {cfg.candidates_per_chunk} ứng viên)...")
-        raw_takes_by_chunk: list[list[CandidateTake]] = []
-        n_cand = max(1, int(cfg.candidates_per_chunk))
+        # Stage 2 & 3: Closed-Loop Self-Healing when VRAM >= 7.2 GiB, else sequential safe mode
+        from .config import check_hardware
 
-        if cfg.engine == "voxcpm2":
-            engine_v = VoxCPM2StudioEngine(lora_path=profile.lora_path)
-            try:
-                engine_v.load()
-                for ch in chunks:
-                    cands: list[CandidateTake] = []
-                    for k in range(n_cand):
-                        seed_k = cfg.base_seed + ch.index * 31 + k * 97
-                        # Slightly vary CFG on candidate #2+ for natural prosodic diversity
-                        base_c = cfg.cfg_scale or ch.recommended_cfg
-                        cfg_k = base_c if k == 0 else round(max(1.45, base_c - 0.12 * ((k % 2) * 2 - 1)), 2)
-                        log(f"  [VoxCPM2] Câu {ch.index + 1}/{len(chunks)} · take {k + 1}/{n_cand}...")
-                        cands.append(engine_v.synthesize_take(ch, profile, cfg, seed=seed_k, cfg_override=cfg_k))
-                    raw_takes_by_chunk.append(cands)
-            finally:
-                engine_v.unload()
-        elif cfg.engine == "vieneu":
-            engine_n = VieNeuV3TurboEngine()
-            try:
-                engine_n.load()
-                for ch in chunks:
-                    cands = []
-                    for k in range(n_cand):
-                        seed_k = cfg.base_seed + ch.index * 31 + k * 97
-                        temp_k = cfg.temperature if k == 0 else min(0.92, cfg.temperature + 0.05 * k)
-                        log(f"  [VieNeu-v3-Turbo] Câu {ch.index + 1}/{len(chunks)} · take {k + 1}/{n_cand}...")
-                        cands.append(engine_n.synthesize_take(ch, profile, cfg, seed=seed_k, temp_override=temp_k))
-                    raw_takes_by_chunk.append(cands)
-            finally:
-                engine_n.unload()
-        else:
-            raise ValueError(f"Engine '{cfg.engine}' không hợp lệ (hỗ trợ 'voxcpm2' | 'vieneu').")
+        hw_now = check_hardware(min_free_ram_gib=3.0)
+        closed_loop = bool(cfg.enable_asr_rerank and hw_now.cuda_available and hw_now.free_vram_gib >= 7.2)
 
-        # Stage 3 & 5 share a single Whisper load for speed & minimal VRAM churn!
         reranker = PronunciationReranker()
         aligner = ChunkForcedAligner()
-        chunk_results: list[ChunkSynthResult] = []
-        take_files: dict[tuple[int, int], str] = {}
+        raw_takes_by_chunk: list[list[CandidateTake]] = []
+        n_cand = max(1, int(cfg.candidates_per_chunk))
+        max_heal_tries = max(n_cand, 4) if closed_loop else n_cand
 
         try:
-            if cfg.enable_asr_rerank:
+            if closed_loop:
+                log(
+                    f"3/5 Chế độ Closed-Loop Self-Healing ({cfg.engine} + Whisper song song, VRAM trống {hw_now.free_vram_gib:.1f} GiB)..."
+                )
+                reranker.load()
+                aligner._asr = reranker._asr
+            else:
+                log(f"3/5 Đang tổng hợp giọng bằng engine '{cfg.engine}' ({len(chunks)} câu × {n_cand} ứng viên)...")
+
+            if cfg.engine == "voxcpm2":
+                engine_v = VoxCPM2StudioEngine(lora_path=profile.lora_path)
+                try:
+                    engine_v.load()
+                    for ch in chunks:
+                        cands: list[CandidateTake] = []
+                        for k in range(max_heal_tries):
+                            if k >= n_cand:
+                                best_so_far = min(t.cer_score for t in cands)
+                                if best_so_far <= 0.015:
+                                    break
+                                log(f"  ↻ [Self-Heal VoxCPM2] Câu {ch.index + 1} còn lệch chữ (CER={best_so_far:.3f}), thử lại seed mới #{k + 1}...")
+                            seed_k = cfg.base_seed + ch.index * 31 + k * 97
+                            base_c = cfg.cfg_scale or ch.recommended_cfg
+                            offsets = (0.0, -0.12, 0.10, -0.20)
+                            cfg_k = round(max(1.45, base_c + offsets[k % len(offsets)]), 2)
+                            log(f"  [VoxCPM2] Câu {ch.index + 1}/{len(chunks)} · take {k + 1}...")
+                            tk = engine_v.synthesize_take(ch, profile, cfg, seed=seed_k, cfg_override=cfg_k)
+                            if closed_loop:
+                                reranker.score_candidates(ch, [tk], use_asr=True)
+                            cands.append(tk)
+                        raw_takes_by_chunk.append(cands)
+                finally:
+                    engine_v.unload()
+            elif cfg.engine == "vieneu":
+                engine_n = VieNeuV3TurboEngine()
+                try:
+                    engine_n.load()
+                    for ch in chunks:
+                        cands = []
+                        for k in range(max_heal_tries):
+                            if k >= n_cand:
+                                best_so_far = min(t.cer_score for t in cands)
+                                if best_so_far <= 0.015:
+                                    break
+                                log(f"  ↻ [Self-Heal VieNeu] Câu {ch.index + 1} còn lệch chữ (CER={best_so_far:.3f}), thử lại seed mới #{k + 1}...")
+                            seed_k = cfg.base_seed + ch.index * 31 + k * 97
+                            temps = (cfg.temperature, max(0.65, cfg.temperature - 0.08), min(0.88, cfg.temperature + 0.06), 0.72)
+                            temp_k = temps[k % len(temps)]
+                            log(f"  [VieNeu-v3-Turbo] Câu {ch.index + 1}/{len(chunks)} · take {k + 1}...")
+                            tk = engine_n.synthesize_take(ch, profile, cfg, seed=seed_k, temp_override=temp_k)
+                            if closed_loop:
+                                reranker.score_candidates(ch, [tk], use_asr=True)
+                            cands.append(tk)
+                        raw_takes_by_chunk.append(cands)
+                finally:
+                    engine_n.unload()
+            else:
+                raise ValueError(f"Engine '{cfg.engine}' không hợp lệ (hỗ trợ 'voxcpm2' | 'vieneu').")
+
+            chunk_results: list[ChunkSynthResult] = []
+            take_files: dict[tuple[int, int], str] = {}
+
+            if cfg.enable_asr_rerank and not closed_loop:
                 log("4/5 Đang kiểm tra phát âm & thanh điệu bằng Whisper-large-v3-turbo...")
                 reranker.load()
-                aligner._asr = reranker._asr  # Reuse loaded Whisper pipeline directly!
+                aligner._asr = reranker._asr
 
             for ch, cands in zip(chunks, raw_takes_by_chunk):
-                ranked = reranker.score_candidates(ch, cands, use_asr=cfg.enable_asr_rerank)
+                ranked = (
+                    sorted(cands, key=lambda t: (t.total_score, -t.cer_score, -t.duration_sec), reverse=True)
+                    if closed_loop
+                    else reranker.score_candidates(ch, cands, use_asr=cfg.enable_asr_rerank)
+                )
                 selected = ranked[0]
                 alts = ranked[1:]
                 cr = ChunkSynthResult(

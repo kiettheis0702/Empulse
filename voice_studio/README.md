@@ -1,5 +1,7 @@
 # 🎙️ ViVoice Studio — Hệ Thống Clone Giọng & TTS Tiếng Việt 48 kHz
 
+> 📖 **Tài liệu hướng dẫn toàn tập (đầy đủ đường dẫn nghe thử, nguồn giọng, Web UI, CLI, mẹo viết kịch bản & Colab LoRA):** Xem tại [`../docs/VOICE-STUDIO-HUONG-DAN.md`](../docs/VOICE-STUDIO-HUONG-DAN.md).
+
 Hệ thống tổng hợp giọng đọc tiếng Việt chuẩn phòng thu **48 kHz / 24-bit** được thiết kế chuyên biệt cho dự án `gen-video`, kết hợp:
 1. **Tầng Tiền xử lý Ngôn ngữ Tiếng Việt & Học thuật (Vbee-inspired + Rust `sea-g2p`)**: Tự động bung số liệu, ngày tháng, đơn vị Vật lý/Hóa học (`km/h`, `m/s²`, `°C`, `m²`), công thức Toán học (`<math>b² - 4ac</math>`, `√`, `Δ`, `π`), từ viết tắt (`THPT`, `SGK`, `TP.HCM`), chia mệnh đề hơi thở tự nhiên và nhận diện cụm Tiếng Anh (`<en>...</en>`).
 2. **Song kiếm hợp bích 2 Engine 48 kHz mạnh nhất**:

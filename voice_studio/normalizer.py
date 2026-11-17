@@ -49,6 +49,15 @@ DEFAULT_VI_ABBREVIATIONS: dict[str, str] = {
     "BCNN": "bội chung nhỏ nhất",
     "HĐH": "hệ điều hành",
     "VD": "ví dụ",
+    # Thuật ngữ & tên riêng Khoa học tự nhiên phổ thông đọc theo chuẩn giáo viên Việt Nam
+    "ferit": "phe rít",
+    "Ferit": "Phe rít",
+    "Curie": "Cu ri",
+    "Newton": "Niu tơn",
+    "Pascal": "Pát can",
+    "Joule": "Giun",
+    "Coulomb": "Cu lông",
+    "Archimedes": "Ác si mét",
 }
 
 # Explicit STEM / Physics / Math symbols that sea-g2p might drop or need exact Vietnamese reading
@@ -116,6 +125,9 @@ ASSIMILATED_LOANWORDS = {
     "hot", "trend", "clip", "view", "like", "share", "comment", "vlog", "blog",
     "game", "gamer", "admin", "group", "page", "post", "tag", "tip", "tips",
     "full", "size", "form", "set", "bill", "ship", "code", "test", "file",
+    "ion", "electron", "proton", "neutron", "photon", "laser", "plasma", "radar",
+    "robot", "virus", "vitamin", "protein", "calo", "axit", "oxit", "vaccine",
+    "watt", "volt", "ampere", "kelvin", "hertz",
 }
 
 # Multi-word or brand/academic English terms that MUST be pronounced in clean English
@@ -372,14 +384,25 @@ class VietnameseTextNormalizer:
         if audited:
             warnings.append(f"Ký tự đặc biệt đã lọc bỏ khi chuẩn hóa: {''.join(audited)}")
 
-        # Build VieNeu string (keeps [cười]/[thở dài] and <en>...</en>; expands numbers & <math>)
-        emo_parts = RE_EMOTION_TAG.split(tagged)
-        emo_tags = RE_EMOTION_TAG.findall(tagged)
+        # Build VieNeu string (keeps [cười]/[thở dài], ellipsis ..., and <en>...</en>; expands numbers & <math>)
+        tagged_ellipsis = re.sub(r"\.\.\.|…", " __ELLIPSIS__ ", tagged)
+        emo_parts = RE_EMOTION_TAG.split(tagged_ellipsis)
+        emo_tags = RE_EMOTION_TAG.findall(tagged_ellipsis)
         norm_parts: list[str] = []
         for idx, part in enumerate(emo_parts):
             if part.strip():
-                norm_p = self._sea.normalize(part, punc_norm=False)
-                norm_p = self._restore_expressive_punctuation_and_case(part, norm_p)
+                # Sub-split by __ELLIPSIS__ so sea-g2p never collapses "..." into a hard period "."
+                sub_ell = part.split("__ELLIPSIS__")
+                norm_sub = [
+                    self._sea.normalize(sp, punc_norm=False).strip()
+                    for sp in sub_ell
+                ]
+                joined_ell = "... ".join(s.rstrip(".") for s in norm_sub if s)
+                if part.rstrip().endswith("__ELLIPSIS__") and not joined_ell.endswith("..."):
+                    joined_ell = joined_ell.rstrip() + "..."
+                norm_p = self._restore_expressive_punctuation_and_case(
+                    part.replace("__ELLIPSIS__", "..."), joined_ell
+                )
                 norm_parts.append(norm_p)
             if idx < len(emo_tags):
                 norm_parts.append(emo_tags[idx])

@@ -94,14 +94,48 @@ class VieNeuV3TurboEngine:
             for name, info in presets.items()
         ]
 
+    def _prepare_optimal_vieneu_ref(self, profile: VoiceProfile) -> Path:
+        """Keep VieNeu v3 Turbo reference strictly in its 4.5–7.2s sweet spot with compact pauses."""
+        cached_ref = profile.dir / "vieneu_ref_48k.wav"
+        if cached_ref.exists():
+            return cached_ref
+
+        wav, sr = sf.read(str(profile.prompt_wav), dtype="float32")
+        if wav.ndim > 1:
+            wav = wav.mean(axis=1)
+        if len(wav) / sr <= 7.5:
+            return Path(profile.prompt_wav)
+
+        # Compact internal silences > 0.25s down to 0.18s and take the cleanest ~6.5s window
+        intervals = librosa.effects.split(wav, top_db=34, frame_length=2048, hop_length=512)
+        pieces: list[np.ndarray] = []
+        acc = 0
+        gap = np.zeros(int(0.18 * sr), dtype=np.float32)
+        for s, e in intervals:
+            seg = wav[max(0, s - int(0.03 * sr)): min(len(wav), e + int(0.05 * sr))]
+            if pieces:
+                pieces.append(gap)
+                acc += len(gap)
+            pieces.append(seg)
+            acc += len(seg)
+            if acc >= int(6.8 * sr):
+                break
+        compact = np.concatenate(pieces) if pieces else wav[: int(6.8 * sr)]
+        fade = min(int(0.008 * sr), len(compact) // 4)
+        if fade > 1:
+            compact[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
+            compact[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+        sf.write(str(cached_ref), compact, sr, subtype="PCM_24")
+        return cached_ref
+
     def _ensure_enrolled(self, profile: VoiceProfile) -> str:
         assert self.tts is not None
         reg_name = f"clone_{profile.voice_id}"
         if reg_name not in self._enrolled_ids:
-            # Our VoiceProfile prompt_wav is already vocal-separated & rumble-filtered
+            opt_ref = self._prepare_optimal_vieneu_ref(profile)
             self.tts.add_voice(
                 reg_name,
-                profile.prompt_wav,
+                opt_ref,
                 denoise=False,
                 use_ref_codes=True,
                 description=profile.display_name,
@@ -146,11 +180,11 @@ class VieNeuV3TurboEngine:
         )
         samples = np.asarray(wav, dtype=np.float32).reshape(-1)
         if len(samples) > 0:
-            _, (s, e) = librosa.effects.trim(samples, top_db=40, frame_length=1024, hop_length=256)
-            s = max(0, int(s) - int(0.04 * self.sample_rate))
-            e = min(len(samples), int(e) + int(0.08 * self.sample_rate))
+            _, (s, e) = librosa.effects.trim(samples, top_db=48, frame_length=1024, hop_length=256)
+            s = max(0, int(s) - int(0.06 * self.sample_rate))
+            e = min(len(samples), int(e) + int(0.16 * self.sample_rate))
             samples = samples[s:e].copy()
-            fade = min(int(0.006 * self.sample_rate), len(samples) // 4)
+            fade = min(int(0.008 * self.sample_rate), len(samples) // 4)
             if fade > 1:
                 samples[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
                 samples[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
