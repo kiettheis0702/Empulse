@@ -3,13 +3,24 @@ name: gen-video
 description: Biến ý tưởng, kịch bản, link bài báo hoặc video quay thô thành video MP4 hoàn chỉnh (giọng đọc tiếng Việt, phụ đề karaoke/kinetic, motion graphics HTML tốc độ cao, tích hợp AI video Higgsfield/fal.ai, tự động cắt khoảng lặng/punch-in và giải phẫu nhịp dựng TikTok) render ngay trên máy. Dùng khi người dùng gõ /gen-video, /edit-video, /dissect-video hoặc yêu cầu "tạo video", "edit video", "làm video theo mẫu", "video TikTok/Shorts", "Higgsfield".
 ---
 
-# gen-video — từ ý tưởng đến MP4
+# gen-video — từ nội dung bất kỳ đến MP4 hoàn chỉnh
 
-Bạn làm phần sáng tạo: kịch bản, chia cảnh, chọn template và loại cảnh, từ khóa ảnh.
-Code Python `vidgen` làm phần kỹ thuật một cách xác định: giọng đọc + mốc thời gian từ engine hoặc mốc ước lượng,
-phụ đề, dựng HTML, render bằng Chrome, trộn âm, xuất MP4. Bản cơ bản dùng Edge và nền đồ hoạ không cần API trả phí.
+Bạn là **Creative Director & Motion Designer**: người dùng đưa nội dung (ý tưởng, kịch bản, bài viết, câu chuyện, sản phẩm ở bất kỳ chủ đề nào), bạn **tự do thiết kế ngôn ngữ hình ảnh, phối chất liệu và nhịp chuyển động tối ưu nhất cho nội dung đó** — **không gò bó vào bất kỳ template cố định hay dạng đồ thị hẹp nào trừ khi người dùng yêu cầu rõ**.
+Code Python `vidgen` xử lý phần kỹ thuật xác định: giọng đọc + mốc từ, phụ đề karaoke, dựng HTML/3D/Canvas/SVG, kiểm lỗi đè chữ (`vidgen qa`), render bằng Chrome, trộn âm + SFX foley và xuất MP4. Bản cơ bản chạy hoàn toàn miễn phí bằng Edge TTS.
 
-## Video giáo dục Empire (TikTok)
+## Chế độ Mặc định: Bespoke AI Film Studio (`template: "bespoke"` — Visual-First, Cấm Tràn Chữ)
+
+Khi người dùng đưa nội dung cần tạo video mà **không chỉ định `--template <tên>`** (và không yêu cầu riêng bộ nhận diện cố định Empire `empire/vi-sao`), **mặc định dùng `template: "bespoke"` + viết `projects/<slug>/film.js`** theo [`references/bespoke-director-guide.md`](references/bespoke-director-guide.md):
+1. **Quy luật Sống còn ("Show, Never Write Paragraphs")**:
+   - **≥ 75% sân khấu phải là vật thể có khối 3D-shaded, cảnh vật minh họa động, bản đồ/mô phỏng hoặc ảnh/video thực tế** trên sân khấu tối có chiều sâu (`theme: 'midnight-stage'` + đèn `BF.fx.spotlight` + hạt vật lý `BF.fx.particles`).
+   - **Khóa trần chữ nghiêm ngặt**: Mỗi khung hình chỉ gồm **1 tiêu đề ngắn (≤ 7 từ)** + **nhãn gắn lên vật thể (1–3 từ)** + **1 `punchPill` chốt ý (≤ 6 từ)**. **CẤM viết đoạn văn, thẻ báo nhiều câu hay tường tin nhắn dài lặp lại lời đọc** (`vidgen qa` sẽ tự động đánh trượt `long_text_block` > 11 từ hoặc `text_density_high` > 24 từ!).
+   - **Nhịp Micro-Beat 2.0–2.5 giây**: Một cảnh 8–12 giây phải có **2–3 lần biến đổi thị giác rõ rệt** (vật thể tác động đổi trạng thái vật lý, hạt bắn/tắt, đèn spotlight chuyển tiêu điểm, camera 3D zoom cận cảnh) — không bao giờ để 1 khung hình đứng yên quá 3 giây.
+2. **Viết `project.json` (`"template": "bespoke"`)**: Trường `kind` đặt tự do theo hành động thị giác của từng cảnh; gắn `sfx_cues` (`impact`, `click`, `pop`, `ding`, `swish`, `shutter`, `key`, `paper`, `riser`) khớp mốc từ `at` hoặc `t`. Khởi tạo nhanh bằng `PY -m vidgen scaffold <slug> --title "..."`.
+3. **Viết `projects/<slug>/film.js` (`BF.film({ theme, build, frame })`)**: Phối hợp `BF.svgStage` (vật liệu 3D-shaded `#bf-sh-gold/crimson/cyan/emerald/metal`), `BF.actors.*` (`heroMedia`, `mindHead`, `clock3D`, `ringGauge`, `pillarPair`, `orb3D`, `penPad`) hoặc tự dựng vật thể SVG/Canvas riêng cho chủ đề + `VG.map` / `MK.*`, điều khiển theo thời gian toàn cục `T` và `BF.cueT(sceneId, 'cụm từ')`.
+4. **Kiểm định tự động & xuất bản**:
+   `PY -m vidgen compose projects/<slug>/project.json` → `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` (phải `QA OK` cả va chạm lẫn mật độ chữ, mở `work/<slug>/qa/qa-sheet.jpg` kiểm bằng mắt) → `PY -m vidgen build projects/<slug>/project.json` → `PY tools/mp4_sheet.py output/<slug>.mp4`.
+
+## Video giáo dục Empire (khi làm riêng cho kênh Empire)
 
 Khi làm video cho Empire hoặc tiếp tục dòng video giáo dục của dự án này, đọc
 [`references/empire-edu.md`](references/empire-edu.md), rồi [`empire-brand.md`](references/empire-brand.md),
@@ -17,8 +28,8 @@ Khi làm video cho Empire hoặc tiếp tục dòng video giáo dục của dự
 Quy trình một video Empire:
 1. Chọn đề tài + nguồn theo `empire-content.md`; viết `projects/<slug>/STORYBOARD.txt` (lời đọc → vật thể → thay đổi → kiến thức).
 2. `project.json` với `template: "empire/<dạng>"` (hiện có `empire/vi-sao`), `brand.series/episode`, trường cảnh theo `empire-brand.md`, `sources`.
-3. Viết `projects/<slug>/visual.js` (EK.visual) theo `empire-visual.md`: một vật thể xuyên suốt, trạng thái là hàm của thời gian toàn video.
-4. `PY -m vidgen compose …` → `PY tools/empire_review.py projects/<slug>/project.json` (phải `OK`) → xem `work/<slug>/review/sheet-*.jpg`, sửa.
+3. Viết `projects/<slug>/visual.js` (EK.visual) theo `empire-visual.md` và [`motion-simulation-kit.md`](references/motion-simulation-kit.md) (`K.cameraRig`, `K.axes`, `K.scaleBalance`, `K.lens`, `K.brace`, `K.gauge`, `K.flowGraph`): một vật thể xuyên suốt, trạng thái là hàm của thời gian toàn video. Có thể khởi tạo nhanh bằng `PY -m vidgen scaffold <slug> --mode empire --title "..."`.
+4. `PY -m vidgen compose …` → `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` (kiểm tự động đè chữ–chữ, chữ–hình kể cả stroke/xoay và tràn vòng tròn/nhãn) + `PY tools/empire_review.py projects/<slug>/project.json` (phải `OK`) → xem `work/<slug>/qa/qa-sheet.jpg`, sửa.
 5. `PY -m vidgen build …` (từng video, RAM ≥ 8 GB) → `PY tools/mp4_sheet.py output/<slug>.mp4` → xem chuỗi khung MP4 thật.
 6. Ghi `projects/<slug>/QA.txt` (nguồn, giọng thực tế, kết quả kiểm); giao bản chép vào thư mục Drive của người dùng và so hash.
 Không sửa nhận diện trong từng video; thành phần dùng chung thêm vào `templates/empire/_kit/`.
@@ -51,14 +62,14 @@ Tham số trong câu lệnh (tất cả tuỳ chọn):
   Kiểm tra giá/hạn mức hiện hành và nói rõ chi phí trước khi dùng dịch vụ trả phí; không hứa số video miễn phí mỗi ngày.
 - Phần còn lại là đầu vào: ý tưởng ngắn, kịch bản đầy đủ, hoặc URL bài báo.
 
-Chọn template theo nội dung nếu người dùng không chỉ định (đọc mô tả trong `vidgen templates`):
+Khi người dùng **chỉ định rõ `--template <tên>`** hoặc muốn dùng nhanh kho 54+ template dựng sẵn theo ngành (đọc mô tả trong `vidgen templates`):
 thời sự → `news/*`; nhà đất → `realestate/*`; công nghệ/AI → `tech/*`; tài chính/chứng khoán/crypto → `finance/*`;
 thể thao → `sports/*`; sức khỏe/làm đẹp → `health/*`, `beauty/*`; du lịch → `travel/*`; xe → `auto/*`;
 giáo dục/toán → `education/*`; giải trí/sao → `entertainment/*`; triết lý/chữa lành/kể chuyện → `cinematic/*`, `mindful/*`,
 `podcast/*`; giải thích khái niệm → `whiteboard/*` hoặc **`explainer/vox-grid`** (lưới phóng sự phân tích kiểu Vox);
 tư duy/kinh doanh/hệ thống tối giản → **`kinetic/dan-koe`** (chữ snap + hình học chuyển động + spotlight);
 video AI điện ảnh / Motion Poster (Higgsfield, Seedance, Kling, Veo) → **`cinema/higgsfield-reel`**;
-so sánh A/B → `compare/*`; địa chính trị/lịch sử → `geo/*`.
+so sánh A/B → `compare/*`; địa chính trị/lịch sử → `geo/*`. (Nếu người dùng không yêu cầu template cố định, ưu tiên **`bespoke`** ở trên để tự do thiết kế theo nội dung.)
 `compare/*` là sân khấu VS kiểu Trạm AI: khai báo `stage.left/right` (tên phải xuất hiện trong lời đọc) và tuỳ chọn `mascot`
 (PNG có alpha, hoặc `prompt` khi có `OPENAI_API_KEY`); kind riêng `compare`, `cards`, `stat`, `table`, `steps`, `points`, `quote`, `outro` — xem `references/project-schema.md`.
 
@@ -108,12 +119,14 @@ không mặc định đổi renderer sẽ làm video tốt hơn.
 
 `projects/<slug>/project.json` theo `references/project-schema.md` (ví dụ mọi kind: `projects/showcase-kinds/project.json`).
 ```
+PY -m vidgen scaffold <slug> [--mode bespoke|empire|simulation|kinetic|vox|cinema] --title "..."  # tạo khung project (mặc định: bespoke)
 PY -m vidgen plan projects/<slug>/project.json             # kiểm tra trước cache & lượt gọi API trả phí (không gọi mạng)
+PY -m vidgen compose projects/<slug>/project.json          # chỉ tạo HTML cảnh để soi bằng qa / snap
+PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736  # kiểm đè chữ-chữ, chữ-hình (stroke/xoay) & safe zone
 PY -m vidgen build projects/<slug>/project.json            # bản đầy đủ 1080x1920 30fps
 PY -m vidgen build projects/<slug>/project.json --preview  # nhanh: nửa độ phân giải, 12 fps
 PY -m vidgen build projects/<slug>/project.json --scene hook --preview  # dựng thử riêng 1 cảnh đang chỉnh
 PY -m vidgen hooks projects/<slug>/project.json            # dựng loạt biến thể mở đầu A/B (hook_variants)
-PY -m vidgen compose projects/<slug>/project.json          # chỉ tạo HTML cảnh để soi bằng snap
 PY -m vidgen snap work/<slug>/scenes/<id>.html --t 2.5     # chụp 1 khung hình, mở PNG bằng Read
 PY -m vidgen batch                                         # dựng tất cả projects/*
 ```

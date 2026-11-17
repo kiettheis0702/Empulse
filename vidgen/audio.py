@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 SAMPLE_RATE = 48000
 MUSIC_EXT = {".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac"}
-SFX_TYPES = ("whoosh", "pop", "click", "tick", "ding", "riser", "impact")
+SFX_TYPES = ("whoosh", "pop", "click", "tick", "ding", "riser", "impact", "key", "shutter", "paper", "swish")
 
 
 def make_whoosh(out_wav: Path, duration: float = 0.6) -> Path:
@@ -43,12 +43,23 @@ SFX_GRAPHS: dict[str, str] = {
               "afade=t=in:st=0:d=0.92:curve=exp,afade=t=out:st=0.92:d=0.08,aresample=48000"),
     "impact": ("aevalsrc='0.55*sin(2*PI*(92*exp(-5.5*t)+40)*t)*exp(-6.2*t)':d=0.55:s=48000,"
                "lowpass=f=320,afade=t=in:d=0.006,afade=t=out:st=0.30:d=0.25"),
+    "key": ("aevalsrc='0.34*sin(2*PI*2200*t)*exp(-95*t)+0.18*sin(2*PI*4200*t)*exp(-140*t)':d=0.045:s=48000,"
+            "afade=t=out:st=0.02:d=0.025"),
+    "shutter": ("anoisesrc=d=0.09:color=white:seed=19:amplitude=0.45,highpass=f=1200,lowpass=f=7500,"
+                "afade=t=in:d=0.003,afade=t=out:st=0.03:d=0.06,aresample=48000"),
+    "paper": ("anoisesrc=d=0.22:color=pink:seed=23:amplitude=0.40,highpass=f=900,lowpass=f=5200,"
+              "afade=t=in:d=0.02,afade=t=out:st=0.09:d=0.13,aresample=48000"),
+    "swish": ("anoisesrc=d=0.26:color=pink:seed=31:amplitude=0.48,highpass=f=420,lowpass=f=3600,"
+              "afade=t=in:d=0.07,afade=t=out:st=0.10:d=0.16,aresample=48000"),
 }
 
 
 def make_sfx(kind: str, out_dir: Path) -> Path:
-    """Synthesize a royalty-free broadcast micro-SFX (`whoosh`, `pop`, `click`, `tick`, `ding`, `riser`, `impact`)."""
+    """Resolve a 48kHz studio CC0 SFX if available, else synthesize a royalty-free fallback WAV."""
     k = kind.strip().lower()
+    studio = _lookup_studio_sfx(k)
+    if studio is not None:
+        return studio[0]
     if k == "whoosh":
         out = out_dir / "whoosh.wav"
         return out if out.is_file() else make_whoosh(out)
@@ -80,25 +91,81 @@ def _phrase_time(timing: SceneTiming, phrase: str) -> float | None:
     return None
 
 
+def _lookup_studio_sfx(kind_or_id: str) -> tuple[Path, float] | None:
+    """Resolve an ID or alias against the 73-sound 48kHz Stereo CC0 library (`assets/sfx/manifest.json`)."""
+    try:
+        from edit_studio.catalog import AssetCatalog
+        entry = AssetCatalog().get_sfx(kind_or_id)
+        if entry and entry.path.is_file():
+            return entry.path, entry.default_gain
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
 def resolve_sfx_events(project: "Project", timeline: list[SceneTiming], adir: Path) -> list[tuple[Path, float, float]]:
-    """Build (wav_path, global_time_sec, gain) list from project.sfx ('rich' or bool) and per-scene sfx_cues."""
+    """Build (wav_path, global_time_sec, gain) list from project.sfx ('studio', 'rich', or bool) and per-scene sfx_cues."""
     events: list[tuple[Path, float, float]] = []
-    if project.sfx:
-        whoosh = make_sfx("whoosh", adir)
+    total_end = timeline[-1].start + timeline[-1].duration if timeline else 0.0
+
+    if project.sfx is True or project.sfx == "studio":
+        trans = _lookup_studio_sfx("swipe-organic") or (make_sfx("whoosh", adir), 0.35)
         for t in timeline[1:]:
-            events.append((whoosh, t.start, 0.35))
-    if project.sfx == "rich":
+            events.append((trans[0], max(0.0, t.start - 0.08), round(trans[1] * 0.9, 3)))
         for scene, t in zip(project.scenes, timeline):
             if scene.kind == "hook":
-                events.append((make_sfx("impact", adir), max(0.0, t.start + 0.08), 0.25))
-            elif scene.kind == "stat":
-                events.append((make_sfx("pop", adir), t.start + 0.28, 0.28))
-            elif scene.kind in ("answer", "predict") and (scene.data.get("takeaway") or scene.data.get("answer") is not None):
-                events.append((make_sfx("ding", adir), max(t.start + 0.4, t.start + t.duration - 1.1), 0.28))
+                hk = _lookup_studio_sfx("double-hit-hook") or (make_sfx("impact", adir), 0.32)
+                events.append((hk[0], max(0.0, t.start + 0.04), round(hk[1] * 0.85, 3)))
+            elif scene.kind in ("stat", "chart", "score"):
+                st = _lookup_studio_sfx("pop-hand") or (make_sfx("pop", adir), 0.30)
+                events.append((st[0], t.start + 0.26, round(st[1] * 0.85, 3)))
+            elif scene.kind in ("compare", "cards"):
+                cd = _lookup_studio_sfx("card-slide-1")
+                if cd:
+                    events.append((cd[0], t.start + 0.22, round(cd[1] * 0.85, 3)))
+            elif scene.kind in ("explain", "steps", "timeline", "formula"):
+                pg = _lookup_studio_sfx("page-turn-crisp")
+                if pg:
+                    events.append((pg[0], t.start + 0.18, round(pg[1] * 0.80, 3)))
+            elif scene.kind == "predict":
+                qu = _lookup_studio_sfx("question-curious")
+                if qu:
+                    events.append((qu[0], t.start + 0.30, round(qu[1] * 0.85, 3)))
+            elif scene.kind == "answer" or scene.data.get("takeaway"):
+                rs = _lookup_studio_sfx("riser-short-1s")
+                aha = _lookup_studio_sfx("shimmer-aha") or (make_sfx("ding", adir), 0.30)
+                hit_t = max(t.start + 0.45, t.start + min(1.3, t.duration * 0.35))
+                if rs and hit_t - 1.15 >= 0.1:
+                    events.append((rs[0], round(hit_t - 1.15, 3), round(rs[1] * 0.78, 3)))
+                events.append((aha[0], round(min(total_end - 0.1, hit_t), 3), round(aha[1] * 0.90, 3)))
+    else:
+        if project.sfx:
+            whoosh = make_sfx("whoosh", adir)
+            for t in timeline[1:]:
+                events.append((whoosh, t.start, 0.35))
+        if project.sfx == "rich":
+            for scene, t in zip(project.scenes, timeline):
+                if scene.kind == "hook":
+                    events.append((make_sfx("impact", adir), max(0.0, t.start + 0.08), 0.25))
+                elif scene.kind == "stat":
+                    events.append((make_sfx("pop", adir), t.start + 0.28, 0.28))
+                elif scene.kind in ("answer", "predict") and (scene.data.get("takeaway") or scene.data.get("answer") is not None):
+                    events.append((make_sfx("ding", adir), max(t.start + 0.4, t.start + t.duration - 1.1), 0.28))
+
     for scene, t in zip(project.scenes, timeline):
         for cue in getattr(scene, "sfx_cues", None) or []:
             kind = str(cue.get("type", "")).strip().lower()
-            if kind not in SFX_TYPES:
+            if not kind:
+                continue
+            wav_file: Path | None = None
+            default_vol = 0.32
+            if project.sfx == "studio" or kind not in SFX_TYPES:
+                studio_hit = _lookup_studio_sfx(kind)
+                if studio_hit:
+                    wav_file, default_vol = studio_hit
+            if wav_file is None and kind in SFX_TYPES:
+                wav_file = make_sfx(kind, adir)
+            if wav_file is None:
                 continue
             local_t: float | None = None
             if cue.get("t") is not None:
@@ -107,9 +174,9 @@ def resolve_sfx_events(project: "Project", timeline: list[SceneTiming], adir: Pa
                 local_t = _phrase_time(t, str(cue["at"]))
             if local_t is None:
                 local_t = float(cue.get("fallback", 0.2))
-            vol = max(0.02, min(1.0, float(cue.get("volume", 0.32))))
-            global_t = max(0.0, min(timeline[-1].start + timeline[-1].duration - 0.05, t.start + local_t))
-            events.append((make_sfx(kind, adir), global_t, vol))
+            vol = max(0.02, min(1.0, float(cue.get("volume", default_vol))))
+            global_t = max(0.0, min(total_end - 0.05, t.start + local_t))
+            events.append((wav_file, global_t, vol))
     return events
 
 

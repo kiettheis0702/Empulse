@@ -1,0 +1,7 @@
+Project: hieu-ung-zeigarnik-2026
+Mode: Bespoke AI Film Studio v2 (Visual-First Dark Stage, template = "bespoke", projects/hieu-ung-zeigarnik-2026/film.js)
+Source: Bluma Zeigarnik (1927), "Das Behalten erledigter und unerledigter Handlungen", Psychologische Forschung
+Visual Architecture: 9 micro-beats across 39.73s (~1 visual state change every 3-4s), 3D-shaded SVG props + dynamic theatrical spotlight + deterministic canvas particle streams/shockwaves, <= 16 stage words per frame (0 paragraphs).
+Voice: edge / vi-VN-HoaiMyNeural (continuous=true, pause=0.65, alignment=engine, 0 paid API calls; audio decoded & loudness-verified at -18.1 dB mean / -2.2 dB peak; not verified by human ear in CLI environment)
+Layout, Collision & Text-Density QA: vidgen qa --widths 320,360,736 -> QA OK (33/33 states, 0 overlaps, 0 safe-zone issues, max_stage_words <= 24, max_block_words <= 11)
+MP4 Decode Check: tools/mp4_sheet.py -> decode: OK (1080x1920 @ 30fps, 39.733s, H.264 + AAC 48kHz stereo)

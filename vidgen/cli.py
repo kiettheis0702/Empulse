@@ -153,6 +153,37 @@ def cmd_dissect(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_qa(args: argparse.Namespace) -> int:
+    """Run automated safe-zone + text-density + text-text + text-illustration collision QA across timeline & responsive widths."""
+    from .qa import run_qa
+    widths = [int(x) for x in args.widths.split(",") if x.strip()] if args.widths else None
+    fracs = tuple(float(x) for x in args.at.split(",") if x.strip())
+    check_density = False if getattr(args, "allow_dense_text", False) else None
+    try:
+        rep = run_qa(Path(args.project), fracs=fracs, widths=widths, check_shapes=not args.no_shapes, check_density=check_density)
+    except (_errors(), FileNotFoundError) as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    if rep.contact_sheet:
+        print(f"SHEET: {rep.contact_sheet}")
+    for sc in rep.scenes:
+        for iss in sc.issues:
+            print(f"  FAIL [{sc.id}] {iss}")
+    return 0 if rep.ok else 1
+
+
+def cmd_scaffold(args: argparse.Namespace) -> int:
+    """Scaffold a new ready-to-build gen-video project (`empire`, `simulation`, `kinetic`, `vox`, `cinema`)."""
+    from .scaffold import scaffold_project
+    try:
+        pfile = scaffold_project(args.slug, mode=args.mode, title=args.title)
+    except (ValueError, FileExistsError) as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    print(f"ĐÃ TẠO PROJECT: {pfile}\n  - Sửa kịch bản/hình minh họa trong {pfile.parent}\n  - Chạy: .venv\\Scripts\\python -m vidgen compose {pfile} && .venv\\Scripts\\python -m vidgen qa {pfile}")
+    return 0
+
+
 def cmd_batch(args: argparse.Namespace) -> int:
     """Build every projects/*/project.json (or the given directory) in sequence."""
     from .build import build
@@ -431,6 +462,20 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("project")
     pl.add_argument("--json", action="store_true", help="xuất JSON cho agent")
     pl.set_defaults(fn=cmd_plan)
+
+    qa = sub.add_parser("qa", help="kiểm tự động đè chữ-chữ, chữ-hình, mật độ chữ (chống tràn chữ) và vùng an toàn TikTok")
+    qa.add_argument("project")
+    qa.add_argument("--at", default="0.02,0.18,0.42,0.70,0.94", help="tỷ lệ thời gian kiểm trong mỗi cảnh")
+    qa.add_argument("--widths", help="kiểm thêm các chiều rộng responsive (ví dụ: 320,360,736)")
+    qa.add_argument("--no-shapes", action="store_true", help="chỉ kiểm chữ-chữ và khung, bỏ qua chữ-hình")
+    qa.add_argument("--allow-dense-text", action="store_true", help="bỏ qua giới hạn số từ tối đa trên sân khấu (mặc định bật cho bespoke)")
+    qa.set_defaults(fn=cmd_qa)
+
+    sc = sub.add_parser("scaffold", help="khởi tạo nhanh bộ khung project tự làm gen-video mới (mặc định: bespoke tự do)")
+    sc.add_argument("slug", help="tên slug hoặc tiêu đề ngắn")
+    sc.add_argument("--mode", default="bespoke", choices=["bespoke", "empire", "simulation", "kinetic", "vox", "cinema"])
+    sc.add_argument("--title", help="tiêu đề hiển thị")
+    sc.set_defaults(fn=cmd_scaffold)
 
     hk = sub.add_parser("hooks", help="dựng nhiều biến thể mở đầu A/B (hook_variants) tái dùng phần thân")
     hk.add_argument("project")

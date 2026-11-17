@@ -100,13 +100,15 @@ def _media_block(value: Any, where: str) -> dict[str, Any]:
     return value
 
 
-def _parse_scene(item: Any, index: int) -> Scene:
+def _parse_scene(item: Any, index: int, *, allow_free_kinds: bool = False) -> Scene:
     where = f"scenes[{index}]"
     if not isinstance(item, dict):
         raise SpecError(f"{where}: must be an object")
     scene_id = str(item.get("id") or f"s{index + 1}")
-    kind = str(item.get("kind") or "points")
-    if kind not in KINDS:
+    kind = str(item.get("kind") or "points").strip()
+    if not kind:
+        raise SpecError(f"{where}: 'kind' must be a non-empty string")
+    if not allow_free_kinds and kind not in KINDS:
         raise SpecError(f"{where}: unknown kind '{kind}', allowed: {', '.join(KINDS)}")
     narration = _require_str(item, "narration", where)
     image = item.get("image")
@@ -160,19 +162,29 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
     hook_variants = data.get("hook_variants") or []
     if not isinstance(hook_variants, list) or any(not isinstance(hv, dict) for hv in hook_variants):
         raise SpecError("project: 'hook_variants' must be a list of scene objects")
+    template = str(data.get("template") or ("empire/remotion" if renderer == "remotion" else "news/light"))
+    free_kinds = template in ("bespoke", "creative")
     scenes_raw = data.get("scenes")
     if not isinstance(scenes_raw, list) or not scenes_raw:
         raise SpecError("project: 'scenes' must be a non-empty list")
-    scenes = [_parse_scene(item, i) for i, item in enumerate(scenes_raw)]
+    scenes = [_parse_scene(item, i, allow_free_kinds=free_kinds) for i, item in enumerate(scenes_raw)]
     ids = [s.id for s in scenes]
     if len(set(ids)) != len(ids):
         raise SpecError("project: scene ids must be unique")
     sfx_raw = data.get("sfx", True)
-    sfx_val: bool | str = "rich" if sfx_raw == "rich" else bool(sfx_raw)
+    if isinstance(sfx_raw, bool):
+        sfx_val: bool | str = sfx_raw
+    elif isinstance(sfx_raw, str):
+        sfx_str = sfx_raw.strip().lower()
+        sfx_val = False if sfx_str in ("false", "none", "off", "0", "") else (
+            sfx_str if sfx_str in ("rich", "studio") else True
+        )
+    else:
+        sfx_val = bool(sfx_raw)
     return Project(
         title=title,
         slug=str(data.get("slug") or slugify(title)),
-        template=str(data.get("template") or ("empire/remotion" if renderer == "remotion" else "news/light")),
+        template=template,
         aspect=aspect, width=width, height=height, fps=fps,
         voice=voice, music=music, sfx=sfx_val,
         brand=dict(data.get("brand") or {}),

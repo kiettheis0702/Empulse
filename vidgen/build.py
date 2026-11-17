@@ -135,7 +135,8 @@ def prepare(project_path: Path, log=print) -> Prepared:
         scene_htmls[scene.id] = compose.compose_scene(
             project, scene, timing, media.get(scene.id), total, work / "scenes" / f"{scene.id}.html",
             custom_html=custom if project.template == compose.CREATIVE else None,
-            gallery=gallery.get(scene.id), warn=warn, mascot=mascot, timeline=timeline)
+            gallery=gallery.get(scene.id), warn=warn, mascot=mascot, timeline=timeline,
+            all_media=media, all_gallery=gallery)
         log(f"  {scene_htmls[scene.id]}")
     prepared = Prepared(project, meta, work, timeline, total, voice, media, gallery, scene_htmls, warnings)
     if project.renderer == "remotion":

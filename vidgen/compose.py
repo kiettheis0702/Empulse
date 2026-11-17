@@ -75,10 +75,14 @@ def media_dict(m: MediaAsset | None) -> dict[str, Any] | None:
 
 def head_block(project: Project, scene: Scene, timing: SceneTiming, media: MediaAsset | None,
                total: float, gallery: list[MediaAsset] | None = None, mascot: dict[str, Path] | None = None,
-               timeline: list[SceneTiming] | None = None) -> str:
+               timeline: list[SceneTiming] | None = None,
+               all_media: dict[str, MediaAsset | None] | None = None,
+               all_gallery: dict[str, list[MediaAsset]] | None = None) -> str:
     fonts_url = (SHARED_DIR / "fonts").as_uri()
     base_css = (SHARED_DIR / "base.css").read_text(encoding="utf-8").replace("{{FONTS}}", fonts_url)
     runtime = (SHARED_DIR / "runtime.js").read_text(encoding="utf-8").replace(SHARED_TOKEN, SHARED_DIR.as_uri())
+    motion_kit_path = SHARED_DIR / "motion-kit.js"
+    motion_kit = ("\n" + motion_kit_path.read_text(encoding="utf-8")) if motion_kit_path.is_file() else ""
     proj = {"title": project.title, "slug": project.slug, "template": project.template, "aspect": project.aspect,
             "brand": project.brand, "scene_count": len(project.scenes),
             "stage": getattr(project, "stage", None) or {},
@@ -89,14 +93,38 @@ def head_block(project: Project, scene: Scene, timing: SceneTiming, media: Media
     m = media_dict(media)
     img = m if (m and m["kind"] == "image") else None
     render = {"width": project.width, "height": project.height, "fps": project.fps}
-    # every scene sees the whole video's scene boundaries, so one object can move continuously across cuts
-    scenes_tl = [{"id": t.id, "start": t.start, "duration": t.duration} for t in (timeline or [timing])]
+    # every scene sees the whole video's scene boundaries and full scene data (`__ALL_SCENES`),
+    # so `bespoke` (`film.js`) can choreograph seamless cross-scene 3D cameras, UI flows & transitions
+    tl_list = timeline or [timing]
+    tl_map = {t.id: t for t in tl_list}
+    scenes_tl = [{"id": t.id, "start": t.start, "duration": t.duration} for t in tl_list]
+    all_scenes = []
+    for idx, s_item in enumerate(project.scenes):
+        st = tl_map.get(s_item.id)
+        s_media = all_media.get(s_item.id) if all_media is not None else (media if s_item.id == scene.id else None)
+        s_gal = all_gallery.get(s_item.id) if all_gallery is not None else (gallery if s_item.id == scene.id else None)
+        all_scenes.append({
+            "index": idx,
+            "id": s_item.id,
+            "kind": s_item.kind,
+            "narration": s_item.narration,
+            "data": s_item.data,
+            "emphasis": s_item.emphasis,
+            "start": st.start if st else 0.0,
+            "duration": st.duration if st else 0.0,
+            "end": round((st.start + st.duration) if st else 0.0, 4),
+            "voice_offset": st.voice_offset if st else 0.0,
+            "voice_duration": st.voice_duration if st else 0.0,
+            "words": [asdict(w) for w in st.words] if st else [],
+            "media": media_dict(s_media),
+            "gallery": [media_dict(g) for g in (s_gal or [])],
+        })
     data = (f"<script>window.__PROJECT={_json_script(proj)};window.__SCENE={_json_script(sc)};"
             f"window.__TIMING={_json_script(timing_dict(timing, timing.start, total))};"
-            f"window.__TIMELINE={_json_script(scenes_tl)};"
+            f"window.__TIMELINE={_json_script(scenes_tl)};window.__ALL_SCENES={_json_script(all_scenes)};"
             f"window.__MEDIA={_json_script(m)};window.__GALLERY={_json_script([media_dict(g) for g in (gallery or [])])};"
             f"window.__IMAGE={_json_script(img)};window.__RENDER={_json_script(render)};</script>")
-    return f"<style>\n{base_css}\n</style>\n{data}\n<script>\n{runtime}\n</script>"
+    return f"<style>\n{base_css}\n</style>\n{data}\n<script>\n{runtime}{motion_kit}\n</script>"
 
 
 def theme_style(project: Project) -> str:
@@ -113,7 +141,9 @@ def theme_style(project: Project) -> str:
 def compose_scene(project: Project, scene: Scene, timing: SceneTiming, image: MediaAsset | None,
                   total: float, out_html: Path, custom_html: Path | None = None,
                   gallery: list[MediaAsset] | None = None, warn=None, mascot: dict[str, Path] | None = None,
-                  timeline: list[SceneTiming] | None = None) -> Path:
+                  timeline: list[SceneTiming] | None = None,
+                  all_media: dict[str, MediaAsset | None] | None = None,
+                  all_gallery: dict[str, list[MediaAsset]] | None = None) -> Path:
     """Write the scene HTML. For template 'creative', `custom_html` (written by the agent) is required."""
     if project.template == CREATIVE:
         if custom_html is None or not custom_html.exists():
@@ -123,11 +153,18 @@ def compose_scene(project: Project, scene: Scene, timing: SceneTiming, image: Me
         source = (template_dir(project.template) / "template.html").read_text(encoding="utf-8")
         meta = load_meta(project.template)
         kinds = meta.get("kinds") or []
-        if kinds and scene.kind not in kinds and warn:
+        if kinds and not meta.get("free_kinds") and scene.kind not in kinds and warn:
             warn(f"  [{scene.id}] template {project.template} không khai báo kind '{scene.kind}'; sẽ dùng bố cục mặc định")
     if HEAD_MARKER not in source:
         raise ComposeError(f"template for scene '{scene.id}' is missing the {HEAD_MARKER} marker in <head>")
-    html = source.replace(HEAD_MARKER, head_block(project, scene, timing, image, total, gallery, mascot, timeline), 1)
+    html = source.replace(
+        HEAD_MARKER,
+        head_block(project, scene, timing, image, total, gallery, mascot, timeline, all_media=all_media, all_gallery=all_gallery),
+        1,
+    )
+    film_js = project.root / "film.js"
+    film_tag = f'<script src="{film_js.resolve().as_uri()}"></script>' if film_js.is_file() else ""
+    html = html.replace("<!--BESPOKE_FILM_SCRIPT-->", film_tag)
     html = html.replace(SHARED_TOKEN, SHARED_DIR.as_uri()).replace(PROJECT_TOKEN, project.root.resolve().as_uri())
     theme = theme_style(project)
     if theme:

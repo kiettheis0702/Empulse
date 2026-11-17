@@ -146,11 +146,24 @@
     o = Object.assign({ w: 300, h: 76, fill: EK.C.card, stroke: EK.C.gold, size: 32, color: EK.C.ink, weight: 800, r: 18 }, o || {});
     const g = EK.g(o.parent);
     EK.place(g, x, y);
-    EK.s('rect', { x: -o.w / 2, y: -o.h / 2, width: o.w, height: o.h, rx: o.r, fill: o.fill, stroke: o.stroke, 'stroke-width': 4 }, g);
+    EK.s('rect', { x: -o.w / 2, y: -o.h / 2, width: o.w, height: o.h, rx: o.r, fill: o.fill, stroke: o.stroke, 'stroke-width': 4, 'data-vg-bg': '1' }, g);
     const t = EK.text(0, o.size * 0.36, str, { size: o.size, color: o.color, weight: o.weight, parent: g });
     g.label = t;
     return g;
   };
+  /* ---------- 2026 simulation & diagram primitives (delegated to window.MK) ---------- */
+  if (window.MK) {
+    EK.spring = MK.spring;
+    EK.pulse = MK.pulse;
+    EK.cameraRig = (opts) => MK.cameraRig(stage, opts);
+    EK.axes = (opts, parent) => MK.axes(parent || stage, Object.assign({ textColor: EK.C.ink, axisColor: EK.C.muted }, opts || {}));
+    EK.brace = (x1, y1, x2, y2, label, opts, parent) => MK.brace(parent || stage, x1, y1, x2, y2, label, Object.assign({ color: EK.C.gold, textColor: EK.C.ink }, opts || {}));
+    EK.geoAngle = (vx, vy, ax, ay, bx, by, opts, parent) => MK.geoAngle(parent || stage, vx, vy, ax, ay, bx, by, Object.assign({ color: EK.C.teal }, opts || {}));
+    EK.lens = (opts, parent) => MK.lens(parent || stage, Object.assign({ stroke: EK.C.gold, fill: EK.C.card }, opts || {}));
+    EK.gauge = (opts, parent) => MK.gauge(parent || stage, Object.assign({ color: EK.C.gold, textColor: EK.C.ink }, opts || {}));
+    EK.scaleBalance = (opts, parent) => MK.scaleBalance(parent || stage, Object.assign({ color: EK.C.gold }, opts || {}));
+    EK.flowGraph = (nodes, edges, opts, parent) => MK.flowGraph(parent || stage, nodes, edges, Object.assign({ cardBg: EK.C.card, stroke: EK.C.gold, textColor: EK.C.ink }, opts || {}));
+  }
 
   /* ---------- chrome ---------- */
   const el = (tag, cls, html, parent) => { const e = VG.el(tag, cls, html); (parent || document.body).appendChild(e); return e; };

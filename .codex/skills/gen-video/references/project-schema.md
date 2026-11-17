@@ -5,7 +5,7 @@
   "title": "Loop Engineering là gì?",          // bắt buộc. Dùng làm tiêu đề mặc định và slug
   "slug": "loop-engineering",                  // tuỳ chọn, mặc định slug hoá từ title
   "renderer": "html",                         // mặc định html; remotion dùng template empire/remotion (xem docs/REMOTION.md)
-  "template": "news/light",                    // xem `python -m vidgen templates`; "creative" = tự viết HTML
+  "template": "bespoke",                       // "bespoke" (mặc định mở: AI tự đạo diễn qua projects/<slug>/film.js, kind tự do); "creative" = tự viết HTML; hoặc xem `python -m vidgen templates`
   "aspect": "9:16",                            // 9:16 (1080x1920) | 16:9 (1920x1080) | 1:1
   "fps": 30,
   "voice": { "provider": "auto", "name": "auto", "rate": "+4%", "pitch": "-5Hz", "continuous": true, "pause": 0.7, "master": true },
@@ -14,7 +14,7 @@
                                                // master = chuẩn hoá -16 LUFS, EQ bass 200 Hz +1,5 dB / treble 9 kHz -2 dB, compressor
                                                // một lượt tổng hợp khi thành công ngay; retry/fallback có thể tạo thêm request. Xem voice thực tế trong build.json.
   "music": { "file": "auto", "volume": 0.32, "mood": null },
-  "sfx": true,                                 // true (whoosh chuyển cảnh) | "rich" (thêm impact/pop/ding theo loại cảnh) | false
+  "sfx": "rich",                               // true (whoosh chuyển cảnh) | "rich" | "studio" | false; từng cảnh hỗ trợ sfx_cues: [{"type": "whoosh|pop|click|tick|ding|riser|impact|key|shutter|paper|swish", "at": "cụm từ"}]
   "images": { "provider": "auto", "style": "editorial photo, warm light", "quality": "medium", "seed": null },
                                                // mặc định cho mọi image.prompt: provider auto (openai > gemini > pollinations) | free | openai | gemini | higgsfield | fal
   "videos": { "provider": null, "model": "dop", "camera": "dolly_in", "optics": "35mm_anamorphic", "duration": 5 },

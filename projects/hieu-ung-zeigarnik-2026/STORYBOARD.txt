@@ -1,0 +1,13 @@
+# STORYBOARD — Hiệu ứng Zeigarnik (Visual-First Dark Stage — 9 Micro-Beats, ≤ 17 từ/khung)
+
+| Cảnh / Pha | Mốc thời gian & Cụm từ | Vật thể Trung tâm (3D-Shaded Hero Object) | Biến đổi Vật lý & Camera | Nhãn chốt (`punchPill`) |
+|---|---|---|---|---|
+| `hook` Pha A | `0.0s` — "làm xong là quên ngay" | Đầu người `mindHead` + 3 quả cầu xanh `✓` | 3 quả cầu xanh bay lên rồi tan biến nhẹ nhàng | `Việc đã xong → Tự xóa` |
+| `hook` Pha B | `"bỏ dở"` — "xoay vòng ám ảnh cả đêm" | Vòng lặp đỏ mở `!` trong não + Đồng hồ 2h sáng `clock3D` | Vòng đỏ bùng cháy quay tít, tia lửa bắn quanh, kim đồng hồ rung, camera zoom `1.16×` | `1 việc bỏ dở → Chiếm trọn não` |
+| `vienna` Pha A | `6.4s` — "bàn chưa thanh toán" | Khay bạc + Tách cà phê sứ bốc khói + Hóa đơn vàng `?` | Làn khói uốn lượn, dòng hạt vàng truyền thẳng từ hóa đơn lên cầu trí nhớ | `Chưa tính tiền → Nhớ vanh vách` |
+| `vienna` Pha B | `"trả tiền"` — "vừa trả tiền" | Đồng xu vàng 3D rơi xuống khay | Đồng xu nảy spring + nổ vòng sóng, hóa đơn đổi nhãn `✓`, dòng hạt tắt phụt | `Vừa trả tiền → Xóa sạch ngay` |
+| `vienna` Pha C | `"gần gấp đôi"` | Cặp cột 3D phát sáng `pillarPair` (`1.0×` vs `≈ 2.0×`) | Cột đỏ–vàng vọt cao gấp đôi cột xám kèm tàn lửa bay lên | `Nhớ chi tiết gấp gần 2 lần` |
+| `apps` Pha A | `19.8s` — "lúc gay cấn nhất" | Màn hình phim + Thanh thời gian phanh gấp ở `99%` | Thanh đỏ lao vọt tới `99%` rồi khựng lại, biểu tượng dừng nhấp nháy căng thẳng | `Cắt đúng đỉnh cao trào!` |
+| `apps` Pha B | `"tám mươi lăm"` | Vòng đo neon khổng lồ `ringGauge` `85%` | Vòng sáng quét lên `85%`, khe hở `15%` nhấp nháy đỏ tạo lực hút | `Thiếu 15% → Não không chịu yên` |
+| `takeaway` Pha A | `29.7s` — "trước khi đi ngủ" | Đầu người vòng đỏ phía trên + Sổ vàng `penPad` phía dưới | Vòng đỏ vẫn quay nhanh chờ tín hiệu giải phóng | `Đừng cố làm hết trong đêm` |
+| `takeaway` Pha B | `"ghi ra giấy"` | Bút máy 3D lướt viết 1 vạch mực + tích xanh `✓` | Nổ shockwave ngọc lục bảo, vòng hở trong não khép kín thành vòng xanh `✓` êm dịu | `Ghi 1 dòng → Giải phóng tâm trí` |

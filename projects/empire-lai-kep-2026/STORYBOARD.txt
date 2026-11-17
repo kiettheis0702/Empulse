@@ -1,0 +1,17 @@
+# STORYBOARD — 100 triệu nhận ngay hay 1.000 đồng nhân đôi 20 ngày? (Toán: Lũy thừa & Cấp số nhân)
+
+Toán học kiểm chứng:
+- Phương án A: Nhận một lần 100.000.000 đồng.
+- Phương án B: Ngày 1 = 1.000 đồng; mỗi ngày tiếp theo gấp đôi ngày liền trước: u_n = 1.000 * 2^(n - 1).
+  - Ngày 10: u_10 = 1.000 * 2^9 = 512.000 đồng.
+  - Ngày 17: u_17 = 1.000 * 2^16 = 65.536.000 đồng (~65,5 triệu).
+  - Ngày 18: u_18 = 1.000 * 2^17 = 131.072.000 đồng (vượt mốc 100 triệu).
+  - Ngày 20: u_20 = 1.000 * 2^19 = 524.288.000 đồng (~524,3 triệu đồng riêng ngày thứ 20).
+
+| Cảnh | Lời đọc (cụm mốc) | Vật thể đang thấy | Thay đổi nhìn được | Kiến thức rút ra |
+|---|---|---|---|---|
+| hook | "một nghìn đồng" | Cân đòn hai đĩa: trái là thỏi 100 triệu, phải là đồng 1.000đ | Cân nghiêng hẳn sang bên 100 triệu | Trực giác dễ đánh giá thấp tốc độ nhân đôi |
+| predict | "nhân đôi" | Cân đòn + 2 lựa chọn A/B | Khi chốt đáp án, đĩa phải nặng dần rồi kéo nghiêng ngược cán cân | Lựa chọn nhân đôi thắng áp đảo ở chặng cuối |
+| explain | "ngày thứ mười" | Chuyển sang hệ trục Ngày 1..20 (triệu đồng) | Đường cong 2^(n-1) bò sát trục ngang suốt 14 ngày đầu | Hàm mũ tăng rất âm thầm ở giai đoạn đầu |
+| answer | "năm trăm hai mươi tư" | Đồ thị vọt thẳng đứng + thước đo brace 3 ngày cuối | Camera zoom nhẹ vào đoạn bứt phá từ ngày 17 lên 524,3 triệu + con dấu vương miện | Lũy thừa cơ số 2: u_n = u_1 * 2^(n-1) |
+| outro | "bình luận" | Toàn cảnh đường cong hoàn chỉnh | Camera thu về cân đối + nút Follow EMPIRE | Gợi mở vận dụng cấp số nhân thực tế |
