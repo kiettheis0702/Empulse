@@ -25,8 +25,8 @@ XFADE_TRANSITIONS = (
     "dissolve", "circleopen", "pixelize",
 )
 
-CAPTION_STYLES = ("tiktok-pop", "hormozi", "dan-koe", "karaoke", "box-pill", "empire-clean")
-BROLL_MODES = ("fullscreen", "pip_card")
+CAPTION_STYLES = ("tiktok-pop", "hormozi", "dan-koe", "karaoke", "box-pill", "empire-clean", "neon-glow")
+BROLL_MODES = ("fullscreen", "pip_card", "split_top")
 
 _SILENCE_START = re.compile(r"silence_start:\s*([0-9.+-]+)")
 _SILENCE_END = re.compile(r"silence_end:\s*([0-9.+-]+)")
@@ -51,6 +51,7 @@ class ClipSegment:
     motion: str = "static"  # static | push_in | pull_out
     transition: str = "cut"
     transition_duration: float = 0.0
+    focus_x: float = 0.5  # 0.0 (left) .. 0.5 (center) .. 1.0 (right) for 16:9 -> 9:16 subject framing
     role: str = "body"  # hook | body | reveal | outro
     note: str = ""
 
@@ -114,6 +115,7 @@ class EditProject:
     vignette: bool = False
     film_grain: float = 0.0
     progress_bar: bool = False
+    hook_behind_text: str = ""  # Viral 'Text-Behind-Person' giant headline on opening 2.4s hook
     caption_style: str = "tiktok-pop"
     target_lufs: float = -15.0
     music_path: str = ""
@@ -200,6 +202,7 @@ class EditProject:
             vignette=bool(data.get("vignette", False)),
             film_grain=float(data.get("film_grain", 0.0)),
             progress_bar=bool(data.get("progress_bar", False)),
+            hook_behind_text=str(data.get("hook_behind_text", "")),
             caption_style=str(data.get("caption_style", "tiktok-pop")),
             target_lufs=float(data.get("target_lufs", -15.0)),
             music_path=str(data.get("music_path", "")),
@@ -393,6 +396,41 @@ def choreograph_sfx(project: EditProject, catalog: AssetCatalog | None = None) -
     return cues
 
 
+def remap_captions_to_edited_timeline(captions: list[CaptionCue], project: EditProject) -> list[CaptionCue]:
+    """Map source-timeline SRT cues onto the edited output timeline (`out_t = src_t - seg.start + seg_out_start`).
+    Automatically leaves captions untouched if they already fit inside `edited_duration`."""
+    if not captions or len(project.segments) <= 1:
+        return captions
+    ed_dur = project.edited_duration
+    max_cap_t = max(c.t1 for c in captions)
+    # Only remap when source was shortened by >0.35s AND SRT clearly addresses the original un-cut timeline
+    if project.original_duration - ed_dur < 0.35 or max_cap_t <= ed_dur + 0.15:
+        return captions
+
+    starts = project.segment_timeline_starts()
+
+    def map_t(src_t: float) -> float | None:
+        for i, seg in enumerate(project.segments):
+            if seg.start - 0.08 <= src_t <= seg.end + 0.08:
+                clamped = max(seg.start, min(seg.end, src_t))
+                return round(starts[i] + (clamped - seg.start), 3)
+        return None
+
+    remapped: list[CaptionCue] = []
+    for cue in captions:
+        new_words: list[WordSpan] = []
+        for w in cue.words:
+            mid = 0.5 * (w.t0 + w.t1)
+            mt = map_t(mid)
+            if mt is None:
+                continue
+            half = 0.5 * max(0.04, w.t1 - w.t0)
+            new_words.append(WordSpan(text=w.text, t0=round(max(0.0, mt - half), 3), t1=round(min(ed_dur, mt + half), 3)))
+        if new_words:
+            remapped.append(CaptionCue(t0=new_words[0].t0, t1=new_words[-1].t1, words=new_words))
+    return remapped
+
+
 def build_edit_project(
     input_video: Path,
     *,
@@ -473,6 +511,8 @@ def build_edit_project(
         segments=segments,
         captions=captions,
     )
+    if captions:
+        proj.captions = remap_captions_to_edited_timeline(captions, proj)
     if auto_sfx:
         proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
     return proj
@@ -547,4 +587,128 @@ def build_beat_montage_project(
         segments=segments,
     )
     proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
+    return proj
+
+
+def from_vidgen_project(
+    project_or_slug: str | Path,
+    *,
+    profile: str = "empire-edu",
+    xfade_transition: str = "cut",
+    xfade_duration: float = 0.0,
+    burn_captions: bool = False,
+    catalog: AssetCatalog | None = None,
+) -> EditProject:
+    """Bridge a built `vidgen` project (`projects/<slug>/project.json` or `<slug>`) into a multi-track `EditProject`:
+    - Remuxes `work/<slug>/video/all.mp4` + clean `work/<slug>/audio/voice.wav` (when available) so Music & Studio SFX stay on separate editable stems!
+    - Slices Track V1 cleanly along every `vidgen` scene (`s1`, `s2`, `s3`...) with exact `kind` -> `role` mapping (`hook`, `answer` -> `reveal`, `outro`).
+    - Loads `output/<slug>.srt` onto the editable Subtitle track (without double-burning onto HTML scenes unless `burn_captions=True`).
+    - Choreographs 48 kHz Stereo Studio SFX across scene boundaries, stats, pages, and reveals.
+    """
+    cat = catalog or AssetCatalog(ROOT)
+    prof = cat.get_profile(profile)
+
+    raw_arg = Path(project_or_slug)
+    if raw_arg.is_file() and raw_arg.suffix.lower() == ".json":
+        pdata = json.loads(raw_arg.read_text(encoding="utf-8"))
+        slug = str(pdata.get("slug") or raw_arg.parent.name)
+        scene_kinds = {str(s.get("id") or f"s{i+1}"): str(s.get("kind") or "points")
+                       for i, s in enumerate(pdata.get("scenes") or [])}
+        title = str(pdata.get("title") or slug)
+    else:
+        slug = raw_arg.stem if raw_arg.suffix.lower() == ".mp4" else str(project_or_slug).strip("/\\")
+        pjson = ROOT / "projects" / slug / "project.json"
+        if pjson.is_file():
+            pdata = json.loads(pjson.read_text(encoding="utf-8"))
+            scene_kinds = {str(s.get("id") or f"s{i+1}"): str(s.get("kind") or "points")
+                           for i, s in enumerate(pdata.get("scenes") or [])}
+            title = str(pdata.get("title") or slug)
+        else:
+            pdata = {}
+            scene_kinds = {}
+            title = slug
+
+    work_dir = ROOT / "work" / slug
+    build_json = work_dir / "build.json"
+    silent_all = work_dir / "video" / "all.mp4"
+    if not silent_all.is_file():
+        silent_all = work_dir / "video-preview" / "all.mp4"
+    clean_voice = work_dir / "audio" / "voice.wav"
+    out_mp4 = ROOT / "output" / f"{slug}.mp4"
+    if not out_mp4.is_file():
+        out_mp4 = ROOT / "output" / f"{slug}.preview.mp4"
+
+    # Prefer clean stem (`silent_all` + `clean_voice`) so Music & SFX are 100% separate in CapCut / re-render!
+    if silent_all.is_file() and clean_voice.is_file():
+        clean_stem = work_dir / "clean_voice_stem.mp4"
+        if not clean_stem.is_file() or clean_stem.stat().st_mtime < max(silent_all.stat().st_mtime, clean_voice.stat().st_mtime):
+            subprocess.run([
+                ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
+                "-i", str(silent_all), "-i", str(clean_voice),
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", str(clean_stem),
+            ], check=True)
+        src_video = clean_stem
+    elif out_mp4.is_file():
+        src_video = out_mp4
+    else:
+        raise FileNotFoundError(f"Chưa thấy bản build cho '{slug}' (hãy chạy `python -m vidgen build` trước)")
+
+    meta = probe_media(src_video)
+    dur = meta["duration"]
+
+    binfo = json.loads(build_json.read_text(encoding="utf-8")) if build_json.is_file() else {}
+    b_scenes = binfo.get("scenes") or []
+    segments: list[ClipSegment] = []
+    if b_scenes:
+        for i, sc in enumerate(b_scenes, 1):
+            sid = str(sc.get("id", f"s{i}"))
+            st = float(sc.get("start", 0.0))
+            en = min(dur, round(st + float(sc.get("duration", 2.0)), 4))
+            kind = scene_kinds.get(sid, "body")
+            role = "hook" if (i == 1 or kind == "hook") else (
+                "reveal" if kind in ("answer", "stat") and i >= len(b_scenes) - 1 else (
+                    "outro" if kind == "outro" else "body"
+                )
+            )
+            tr = xfade_transition if (xfade_transition != "cut" and i < len(b_scenes)) else "cut"
+            td = xfade_duration if tr != "cut" else 0.0
+            segments.append(ClipSegment(
+                index=i, start=round(st, 4), end=en,
+                zoom=1.0, motion="static",
+                transition=tr, transition_duration=td,
+                role=role, note=f"{sid} ({kind})",
+            ))
+    else:
+        segments.append(ClipSegment(index=1, start=0.0, end=round(dur, 4), role="hook"))
+
+    srt_file = ROOT / "output" / f"{slug}.srt"
+    captions = parse_srt_to_captions(srt_file.read_text(encoding="utf-8")) if srt_file.is_file() else []
+    music_used = str(binfo.get("music") or "")
+
+    proj = EditProject(
+        title=title,
+        source=str(src_video.resolve()),
+        profile=profile,
+        aspect=str(pdata.get("aspect") or "9:16"),
+        reframe="keep",
+        width=meta["width"],
+        height=meta["height"],
+        fps=meta["fps"],
+        has_audio=meta["has_audio"],
+        original_duration=dur,
+        lut=str(prof.get("lut", "clean-crisp-edu")),
+        vignette=bool(prof.get("vignette", False)),
+        film_grain=float(prof.get("film_grain", 0.0)),
+        progress_bar=False,
+        caption_style=str(prof.get("caption_style", "empire-clean")),
+        target_lufs=float(prof.get("target_lufs", -15.0)),
+        music_path=music_used if clean_voice.is_file() else "",
+        music_volume=float((pdata.get("music") or {}).get("volume", 0.26)),
+        segments=segments,
+        captions=captions if burn_captions else [],
+    )
+    proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
+    # Keep captions populated for NLE export even when burn_captions=False during MP4 re-render
+    if not burn_captions and captions:
+        proj._nle_captions = captions  # type: ignore[attr-defined]
     return proj
