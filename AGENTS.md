@@ -23,6 +23,8 @@ Tóm tắt kỹ thuật:
 
 ## Empire video: chuyển động là phần chính
 
+- Phản hồi 18/11/2026: “chọn thì kèm link nghe thử giọng”. Khi đề xuất giọng cho video, kèm link nghe thử đúng giọng/phiên bản; ưu tiên file audio mẫu chính thức mở trực tiếp. Nếu chỉ có thư viện giọng, ghi rõ tên cần tìm và cách bấm nghe; không dùng link bài giới thiệu thay cho mẫu nghe và không gán mẫu bản cũ cho bản 2.0.
+
 - Phản hồi 25/10/2026, preview sinh nhật: người dùng làm rõ “không bắt buộc phải empire team”, “điều chỉnh sao cho đẹp là chính”, “chỉ cần logo hoặc empire là đủ biết”. Giữ dấu hiệu nhận diện nhưng linh hoạt dùng riêng vương miện, chữ EMPIRE hoặc logo đầy đủ tùy bố cục; không bắt buộc cả vương miện và EMPIRE TEAM. Ưu tiên nhận diện nhỏ gọn, không chạm tiêu đề/hình ở khung hẹp. Khi dùng vương miện, lấy đúng hình gốc/vector trong kit; có thể dùng viewBox để chỉ hiển thị biểu tượng.
 
 - Từ 23/10/2026 video Empire dùng kit nhận diện `templates/empire/_kit/` + template theo dạng (`empire/vi-sao`) + `projects/<slug>/visual.js` riêng từng video. Quy trình 6 bước trong skill `gen-video` (mục Video giáo dục Empire); tài liệu `references/empire-brand.md`, `empire-visual.md`, `empire-content.md`. Kiểm bằng `tools/empire_review.py` (khung HTML, vùng an toàn TikTok, lỗi JS/cue) và `tools/mp4_sheet.py` (giải mã MP4 thật). Bộ này chờ người dùng duyệt; giọng chọn qua `output/final/empire-voice-ab/index.html`.

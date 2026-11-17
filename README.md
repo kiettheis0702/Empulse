@@ -1,12 +1,13 @@
 # gen-video — từ ý tưởng đến video MP4 có giọng đọc, ngay trên máy bạn
 
 Plugin/skill cho Claude Code (chạy được cả với Cursor, Codex, Gemini CLI): bạn đưa **ý tưởng, kịch bản
-hoặc link bài báo**, nhận về **video dọc 9:16** có giọng đọc tiếng Việt, phụ đề karaoke, motion graphics theo
-kho template đa lĩnh vực, ảnh/video nền tự động, nhạc nền và tiếng chuyển cảnh. Không cần API trả phí,
-không cần biết dựng video.
+hoặc link bài báo ở bất kỳ chủ đề nào**, AI đóng vai trò **Creative Director** tự do thiết kế ngôn ngữ hình ảnh
+(**Bespoke AI Film Studio** — không bị gò bó vào khuôn template trừ khi yêu cầu), phối hợp camera 3D, giao diện UI,
+collage báo chí/giấy xé, chữ động kinetic, bản đồ, đồ thị/mô phỏng, giọng đọc tiếng Việt, nhạc nền và SFX foley để xuất **video dọc 9:16** hoàn chỉnh. Không cần API trả phí, không cần biết dựng video.
 
 ```
-/gen-video --template news/light "5 thói quen buổi sáng giúp bạn tỉnh táo cả ngày"
+/gen-video "Vì sao chúng ta nhớ việc làm dở hơn việc đã xong? Hiệu ứng Zeigarnik"   # Mặc định Bespoke: AI tự đạo diễn từ A-Z
+/gen-video --template news/light "5 thói quen buổi sáng giúp bạn tỉnh táo cả ngày"  # Hoặc chỉ định rõ 1 trong 55+ template
 /gen-video --template kinetic/dan-koe "3 quy luật tư duy hệ thống cho người làm AI"
 /gen-video --template explainer/vox-grid https://vnexpress.net/bai-viet-chung-khoan...
 /gen-video --template cinema/higgsfield-reel "Vì sao đế giày sợi carbon giúp phá kỷ lục?"
@@ -14,9 +15,13 @@ không cần biết dựng video.
 /dissect-video output/reference.mp4                           # giải phẫu nhịp dựng video mẫu -> Beat Sheet
 ```
 
-## Bản nâng cấp AI Video & Auto-Edit 2026 (v0.3)
+## Bản nâng cấp Bespoke AI Film Core & Auto-Edit 2026 (v0.4)
 
-Xem [báo cáo nghiên cứu sâu xu hướng TikTok · Claude Skills · Higgsfield](docs/NGHIEN-CUU-AI-VIDEO-2026.md) và [danh mục 8 skills làm video](docs/VIDEO-SKILLS.md):
+Xem [báo cáo nghiên cứu sâu xu hướng TikTok · HyperFrames · Jitter · Claude Skills · Higgsfield](docs/NGHIEN-CUU-AI-VIDEO-2026.md) và [danh mục skills làm video](docs/VIDEO-SKILLS.md):
+- **Bespoke AI Film Studio (`template: "bespoke"` + `window.BF` — Không gò bó Template, Mở cho Mọi Chủ đề)**:
+  - Đưa toàn bộ cảnh vào một không gian phim liên tục `window.__ALL_SCENES` (`T = 0 .. total`), cho phép AI viết `projects/<slug>/film.js` với `kind` beat tự do, camera phối cảnh 3D (`BF.world3D` + độ sâu trường ảnh DoF) và chuyển cảnh xuyên ranh giới (`whip`, `flash`, `shutter`, `zoom-in`, `iris`) mượt mà mà vẫn giữ render cache từng đoạn.
+  - Thư viện đạo diễn đa chất liệu `templates/_shared/bespoke-engine.js` (`window.BF`): 6 theme mỹ thuật thủ tục (`dark-glass`, `editorial-paper`, `zine-collage`, `cinema-noir`, `swiss-grid`, `cyber-terminal`), bộ UI số (`browser`, `phone`, `searchBar` gõ trực tiếp, `chat` nảy spring, `codeWindow`, `newsCard` quét bút dạ quang, `metricCard`, con trỏ `cursor` click tạo sóng), bộ cắt dán (`polaroid`, `tornNote`, `sticker`), chữ động (`slam`, `maskLines`, `formatCounter`), `<canvas>` thủ tục và nối liền với `VG.map`, `VG.lineChart`, `MK.*`.
+  - Kiểm định va chạm tự động (`vidgen qa --widths 320,360,736`) kiểm đè chữ–chữ, chữ–hình (kể cả độ dày nét vẽ stroke và góc xoay) và vùng an toàn TikTok trước khi render.
 - **Render HTML tốc độ cao**: tua đồng bộ không trễ VSync + giao thức CDP `optimizeForSpeed` + giữ `BrowserContext` ấm xuyên các cảnh, kèm cờ `--scene <id>` để dựng thử riêng từng cảnh.
 - **Tự động Edit Video Thô kiểu TikTok (`vidgen edit`)**: cắt khoảng lặng có đệm hơi thở (`silencedetect`), xuất/nhận `edit-plan.json`, tự động punch-in che jump-cut, đóng khung dọc `9:16` (`cover`/`blur`), chèn B-roll đè hình giữ tiếng gốc, chuẩn hoá `-16 LUFS` và burn 5 kiểu phụ đề động (`tiktok-pop`, `karaoke`, `dan-koe`, `hormozi`, `box-pill`).
 - **Giải phẫu Nhịp dựng Video Mẫu (`vidgen dissect`)**: dò điểm cắt cảnh (`scdet`), đo cuts/phút, trích bảng màu + `beat-sheet.jpg` + `EDIT-ANATOMY.md` + khung `project.json`.
@@ -168,6 +173,8 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 
 | Lệnh | Ý nghĩa |
 |---|---|
+| `vidgen scaffold <slug> --mode empire\|simulation\|...` | khởi tạo bộ khung project tự làm gen-video mới (kèm `STORYBOARD.txt` và `visual.js` / `stage.js`) |
+| `vidgen qa <project.json> [--widths 320,360,736]` | kiểm tự động đè chữ–chữ, chữ–hình (tính cả độ dày stroke & xoay) và vùng an toàn TikTok |
 | `vidgen plan <project.json>` | kiểm tra trước cache và mọi lượt gọi TTS / ảnh AI / video AI trả phí (không gọi mạng) |
 | `vidgen edit <video.mp4>` | tự động cắt khoảng lặng, punch-in, đóng khung 9:16, chèn B-roll và burn phụ đề động TikTok |
 | `vidgen dissect <video.mp4>` | phân tích nhịp dựng video mẫu thành `beat-sheet.jpg` + `EDIT-ANATOMY.md` + khung `project.json` |

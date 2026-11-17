@@ -107,3 +107,53 @@ Qua rà soát danh mục `zhuyansen/awesome-claude-video-skills`, `heygen-com/hy
    - Bổ sung 3 template mới: `kinetic/dan-koe`, `explainer/vox-grid`, `cinema/higgsfield-reel`, cùng các hàm chuyển động mới trong `runtime.js` (`VG.spring`, `VG.camera`, `VG.spotlight`, `VG.smooth`, `VG.expoOut`, `VG.snapEase`).
 7. **Cập nhật & Đồng bộ Bộ Skills (`skills/` ↔ `.claude/skills/` ↔ `.codex/skills/`)**:
    - Cập nhật `skills/gen-video/`, `skills/video/`, bổ sung skill chuyên sâu `skills/higgsfield/` và các slash commands `/edit-video`, `/dissect-video`, đồng bộ đầy đủ sang cả `.claude/skills/` và `.codex/skills/`.
+
+---
+
+## 4. Nghiên cứu Sâu Bộ Lõi Gen-Video Tự do Không Gò Bó Template (Open-Ended Bespoke AI Film Core)
+
+### 4.1 Điểm nghẽn của thế hệ tool cũ (Template cứng & Đồ thị Manim hẹp)
+- **Template cứng theo ngành**: Ép mọi chủ đề vào 5–6 khung thẻ cố định (`hook`, `points`, `stat`, `outro`), mỗi cảnh reset lại DOM từ đầu nên video giống chuỗi slide đứng yên hơn là một bộ phim liền mạch.
+- **Đóng khung kiểu Manim**: Chỉ mạnh khi vẽ hệ trục toán học/vật lý; hoàn toàn thiếu chất liệu thị giác đời thực cho **90% chủ đề còn lại trên TikTok/Reels/Shorts** (công nghệ/AI/SaaS, tâm lý/kể chuyện, báo chí điều tra, lịch sử/địa chính trị, văn hóa đại chúng, thương hiệu/marketing).
+
+### 4.2 Giải phẫu các Engine AI Motion Không Gò Bó hàng đầu 2026
+1. **HeyGen HyperFrames (`heygen-com/hyperframes`)**:
+   - Coi trình duyệt HTML/CSS/SVG/Canvas là **timeline đa lớp liên tục** thay vì các trang rời rạc; mọi clip/layer định nghĩa vòng đời `[start .. end]` trên cùng một trục thời gian toàn cục `T`, render xác định từng khung hình qua CDP.
+2. **Jitter / Hera / Claude Motion Skills**:
+   - Không bắt người dùng chọn template trước: AI đóng vai **Art Director**, chọn bảng màu + chất liệu nền (giấy báo editorial, zine halftone, kính tối aurora, swiss grid, terminal) phù hợp linh hồn chủ đề, phối hợp **Kinetic Typography** (slam spring, line-mask reveal, bút dạ quang quét chữ) với **chuyển cảnh năng lượng cao** (whip-pan, camera flash, shutter snap, zoom-through).
+3. **Ngôn ngữ Thị giác Đa chất liệu (Mixed-Media & UI Storytelling) thống trị TikTok/Reels 2026**:
+   - **UI & Digital Mockups sống động**: Thanh tìm kiếm gõ từng ký tự trực tiếp, con trỏ chuột bay vào bấm tạo vòng sóng ripple, cửa sổ trình duyệt/điện thoại, luồng hội thoại chat đối đáp nảy theo giọng đọc, cửa sổ code/terminal.
+   - **Editorial & Zine Collage**: Bài báo cắt dán quét bút dạ quang vàng đúng cụm từ đang đọc, ảnh/video khung Polaroid dán băng keo giấy, mảnh giấy xé răng cưa (`tornNote`), nhãn dán die-cut (`sticker`) bật nảy.
+   - **3D CSS Perspective Camera (`perspective` + trục `Z` + Depth-of-Field)**: Đặt các mặt phẳng ở độ sâu `Z` khác nhau và bay camera mượt mà xuyên qua các beat, tự làm mờ hậu cảnh lệch nét (`DoF blur`).
+
+### 4.3 Kiến trúc `Bespoke AI Film Core` đã xây dựng cho `gen-video`
+1. **`window.__ALL_SCENES` trong `vidgen/compose.py` + `kind` tự do trong `vidgen/spec.py`**:
+   - Khi `"template": "bespoke"`, AI đặt tên `kind` hoàn toàn tự do theo beat kịch bản.
+   - Mọi phân đoạn đều nhận đầy đủ dữ liệu, mốc từ (`words`) và `media` của **toàn bộ các cảnh trong phim** qua `window.__ALL_SCENES`. Nhờ `T = VG.timing.start + t` liên tục tuyệt đối qua điểm cắt FFmpeg, một file `projects/<slug>/film.js` duy nhất điều khiển camera 3D và hiệu ứng chuyển cảnh mượt qua mọi ranh giới cảnh mà vẫn giữ nguyên render cache từng đoạn!
+2. **Thư viện Đạo diễn Mở `templates/_shared/bespoke-engine.js` (`window.BF`) + `bespoke.css`**:
+   - **6 hệ mỹ thuật & chất liệu nền thủ tục offline (`BF.THEMES`)**: `'dark-glass'`, `'editorial-paper'`, `'zine-collage'`, `'cinema-noir'`, `'swiss-grid'`, `'cyber-terminal'`.
+   - **Sân khấu 3D & Canvas thủ tục**: `BF.world3D` (bay camera `(x,y,z,rx,ry,rz,dof)`), `BF.canvasLayer` (hạt/sóng âm/tia sáng theo `T`), `BF.beat` & `BF.transitions` (`whip`, `flash`, `shutter`, `zoom-in`, `iris`).
+   - **Kinetic Type + UI Mockups + Collage**: `BF.type` (`kicker`, `slam`, `maskLines`, `formatCounter`), `BF.ui` (`browser`, `phone`, `searchBar`, `chat`, `codeWindow`, `newsCard`, `metricCard`, `cursor`), `BF.collage` (`polaroid`, `tornNote`, `sticker`), đồng bộ mốc từ toàn cục bằng `BF.cueT(sceneId, 'cụm từ')` và kết hợp trực tiếp với `VG.map`, `VG.lineChart`, `MK.*`.
+   - **11 SFX Foley không bản quyền (`vidgen/audio.py`)**: Bổ sung `key` (gõ phím), `shutter` (chụp màn trập), `paper` (xé/lật giấy), `swish` (lướt whip-pan) bên cạnh `whoosh`, `pop`, `click`, `tick`, `ding`, `riser`, `impact`.
+   - **Cổng kiểm định va chạm đa độ phân giải (`vidgen qa --widths 320,360,736`)**: Mọi đơn vị quy đổi qua `BF.r(px)` (`rem` theo `--vg-scale`), đảm bảo chữ–chữ, chữ–hình và vùng an toàn TikTok chuẩn xác trên mọi khung hình.
+
+---
+
+## 5. Thực chiến Video Triệu View & Khắc phục Triệt để Lỗi "Đa phần là Chữ" (Visual-First v2)
+
+### 5.1 Đối chiếu thực nghiệm các video viral trong nước & quốc tế
+Qua giải phẫu khung hình thực tế của các video triệu view trên TikTok Việt Nam (`BaiLearn` 1,1 triệu views — *16 nên dằn hay rút?*, `Aurora` — *Thể tích con chó gỗ xà cừ*, các bản `Suez` và `Kim loại vs Gỗ`) cùng các kênh Shorts hàng đầu quốc tế (**Zack D. Films**, **Kurzgesagt**, **Fern**, **MagnatesMedia**, **Cleo Abram**):
+1. **Quy tắc Sân khấu Tối + 1 Vật thể Trung tâm Phát sáng (`Dark Stage + Glowing Hero Object`)**:
+   - Nền tối sâu có lưới mảnh (`#060913`), đèn `spotlight` hướng mắt vào **1 vật thể/cảnh vật có khối 3D-shaded hoặc ảnh/footage thật** chiếm ≥ 75% diện tích khung hình.
+2. **Trần chữ cực thấp (Chống quá tải nhận thức)**:
+   - Khi tai người xem đã nghe voice và mắt dưới có phụ đề karaoke, phần sân khấu chỉ dùng **1 tiêu đề ngắn (≤ 7 từ)** + **nhãn vật thể (1–3 từ)** + **1 `punchPill` chốt ý (≤ 6 từ)** (tổng **8–18 từ/khung**, không bao giờ vượt 24 từ). Mọi đoạn văn, thẻ báo nhiều câu hoặc tường chat đều làm người xem lướt bỏ.
+3. **Nhịp biến đổi Micro-Beat 2,0–2,5 giây**:
+   - Một cảnh 10–13 giây bắt buộc tách thành **2–3 pha biến đổi vật lý** (ví dụ: khay cà phê bốc khói truyền tia hạt vàng → đồng xu rơi đổi hóa đơn sang `✓` tắt tia sáng → vọt lên 2 cột 3D đối chiếu `1.0×` vs `≈ 2.0×`).
+
+### 5.2 Ba chốt chặn kỹ thuật đã nâng cấp thẳng vào Lõi
+1. **Cổng Chặn Quá Tải Chữ trong `vidgen/qa.py` (`long_text_block` & `text_density_high`)**:
+   - Tự động đánh `FAIL` mọi cảnh `bespoke` có khối chữ `> 11` từ hoặc tổng chữ trên sân khấu `> 24` từ (trừ khi bật `--allow-dense-text`), triệt tiêu tận gốc thói quen nhồi chữ của LLM.
+2. **Bộ Vật thể 3D-Shaded, Đèn Spotlight & Hạt Vật lý trong `bespoke-engine.js`**:
+   - Bổ sung theme mặc định `'midnight-stage'`, `BF.fx.spotlight`, `BF.fx.particles` (`orbit`, `stream`, `embers`, shockwave `burstT`), `BF.svgStage` (shared `<defs>` cấp `document.body` tránh lỗi mất filter/gradient khi ẩn beat), `BF.actors` (`heroMedia`, `mindHead`, `clock3D`, `ringGauge`, `pillarPair`, `orb3D`, `penPad`) và `BF.hud` (`punchPill`, `callout`).
+3. **Mở màn tức thì ở Frame `0.00s` (`enter: 'cut'`)**:
+   - Đảm bảo khung hình đầu tiên (`t = 0.00s`) luôn hiện rõ vật thể trung tâm làm thumbnail giữ chân người lướt.
