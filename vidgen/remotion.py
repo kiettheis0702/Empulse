@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 from .render import RenderError
 from .spec import Project, SpecError
+from .voice_markup import strip_voice_markup
 
 if TYPE_CHECKING:
     from .build import Prepared
@@ -62,7 +63,7 @@ def validate_project(project: Project) -> None:
             cues = scene.data.get("motionCues", {})
             if not isinstance(cues, dict):
                 raise SpecError(f"buoyancy-film: {scene.id}: motionCues must be an object")
-            narration = " ".join(re.findall(r"\w+", scene.narration.casefold()))
+            narration = " ".join(re.findall(r"\w+", strip_voice_markup(scene.narration).casefold()))
             for key in required:
                 phrase = cues.get(key)
                 if not isinstance(phrase, str) or not phrase.strip():
@@ -129,7 +130,7 @@ def write_payload(prep: Prepared) -> Path:
         frames = max(1, round(timing.duration * project.fps))
         media = prep.media.get(scene.id)
         scenes.append({
-            "id": scene.id, "kind": scene.kind, "narration": scene.narration, "data": scene.data,
+            "id": scene.id, "kind": scene.kind, "narration": strip_voice_markup(scene.narration), "data": scene.data,
             "emphasis": scene.emphasis, "from": start_frame, "durationInFrames": frames,
             "timing": asdict(timing),
             "media": {"src": stage_asset(media.path, public), "kind": media.kind} if media else None,

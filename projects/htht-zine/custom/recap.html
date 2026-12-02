@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .ck { position: absolute; left: 4rem; margin: 0; display: flex; align-items: center; gap: 2.4rem; font: 900 5rem/1 'Be Vietnam Pro'; white-space: nowrap; }
+  .ck i { width: 6.4rem; height: 6.4rem; border: .5rem solid var(--ink); border-radius: 1rem; flex: none; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('Tổng kết', 0);
+  Z.head('Nhớ chắc <span class="acc">5 điều</span>', { t: 0.05 });
+  const p = Z.paper({ left: 6, top: 34, width: 60, height: 80, r: -1, seed: 91 });
+  const items = ['Cách dùng', 'Công thức', 'Since & For', 'Dấu hiệu', 'Lỗi sai'];
+  const times = [Z.T('cách dùng', 0.12), Z.T('công thức', 0.25), Z.T('since', 0.38), Z.T('for', 0.45) + 0.3, Z.T('lỗi sai', 0.62)];
+  items.forEach((s, i) => {
+    Z.h('p', 'ck', '<i></i>' + s, { top: 5 + i * 15 }, p.inner);
+    const tick = Z.svg(9.5, 37.6 + i * 15, 9, 8, '<path d="M8 40 L32 66 L84 6" fill="none" stroke="#E0287A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>');
+    Z.draw(Z.bg(tick), times[i] + 0.1, 0.3);
+  });
+  Z.tape(28, 32.4, 16, 4, 0.1);
+  Z.sticker('mai-test10.png', { left: 64, top: 74, width: 30, r: 6, t: 0.4, wobble: true });
+  Z.pill('làm bài thật tốt!', { left: 8, top: 120, r: -3, t: Math.min(Z.T('thật tốt', 0.85), VG.duration - 1.6), bg: 'var(--pink)', size: 4.4 });
+</script>
+</body>
+</html>

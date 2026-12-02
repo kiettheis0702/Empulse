@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('04 · Dấu hiệu', 0);
+  Z.head('Gặp là <span class="acc">nhận ra ngay</span>', { t: 0.05 });
+  const tB = Z.T('dấu hiệu nhận biết', 0.1);
+  const p = Z.paper({ left: 5, top: 40, width: 90, height: 82, r: 0, seed: 71, t: tB });
+  p.querySelector('.fill').style.backgroundImage = 'repeating-linear-gradient(transparent 0 15.2rem, #BCD6F0 15.2rem 15.5rem)';
+  p.querySelector('.fill').style.backgroundPosition = '0 2rem';
+  Z.tape(42, 38.4, 16, -3, tB + 0.2);
+  const rows = [['already', 'đã… rồi'], ['just', 'vừa mới'], ['yet', 'chưa'], ['ever', 'đã từng'], ['never', 'chưa bao giờ']];
+  rows.forEach(([en, vi], i) => {
+    const t = Z.T(en, 0.25 + i * 0.14);
+    const top = 45 + i * 15.2;
+    Z.dymo(en, { left: 9, top, r: (i % 2 ? 1.5 : -1.5), t, size: 3.8 });
+    const v = Z.h('p', 'z-row-vi', vi, { left: 52, top: top + 1 }); Z.a(v, 'z-rise', t + 0.25, 0.3);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+Instruments: dan_tranh, glockenspiel, marimba, harp, vibraphone_bowed, vibraphone, shaker, woodblock, hand_chimes, frame_drum, tubular_bells
+Samples (CC0): Versilian Community Sample Library (Versilian Studios)
+Scored with the Lemo-Opuscar sampler (MIT), https://github.com/lemomo-ai/lemo-opuscar

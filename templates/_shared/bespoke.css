@@ -158,6 +158,7 @@
   text-transform: uppercase;
 }
 .bf-slam {
+  font-family: var(--bf-font-head, var(--bf-font-sans));
   font-weight: 900;
   line-height: 1.12;
   letter-spacing: -0.02em;
@@ -186,6 +187,88 @@
   line-height: 1.18;
   will-change: transform, opacity;
 }
+/* Scramble / decode lock-in (real glyph keeps the width, the cycling glyph is painted over it) */
+.bf-scramble {
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  color: var(--bf-ink);
+}
+.bf-scr-word { display: inline-block; white-space: nowrap; }
+.bf-scr-word.is-accent { color: var(--bf-accent); }
+.bf-scr-word.is-accent2 { color: var(--bf-accent3, var(--bf-accent2)); }
+.bf-scr-ch { position: relative; display: inline-block; }
+.bf-scr-ch.is-scr { color: transparent; }
+.bf-scr-ch.is-scr::after {
+  content: attr(data-g);
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--bf-muted, currentColor);
+  opacity: 0.85;
+}
+
+/* 3D word drum */
+.bf-drum { perspective: 140rem; color: var(--bf-ink); }
+.bf-drum-lead { font-weight: 700; color: var(--bf-muted); margin-bottom: 0.4em; }
+.bf-drum-cyl { position: absolute; left: 0; right: 0; top: 0; height: 0; transform-style: preserve-3d; }
+.bf-drum-item {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  font-weight: 900;
+  line-height: 1.05;
+  white-space: nowrap;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* Flip-stack word cards */
+.bf-flip { perspective: 160rem; }
+.bf-flip-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform-origin: 50% 0%;
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.bf-flip-shade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+
+/* Headline + hand-drawn brush mark */
+.bf-markhead { line-height: 1.14; letter-spacing: -0.02em; color: var(--bf-ink); }
+.bf-mark-row { position: relative; }
+.bf-mark-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.16em 0.03em 0.1em;
+  margin: -0.16em -0.03em -0.1em;
+}
+.bf-mark-word { display: inline-block; will-change: transform, opacity; }
+.bf-mark-w { position: relative; display: inline-block; isolation: isolate; }
+.bf-mark-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.bf-mark-w.is-marker .bf-mark-svg, .bf-mark-w.is-circle .bf-mark-svg, .bf-mark-w.is-box .bf-mark-svg { z-index: -1; }
+.bf-mark-w.is-under .bf-mark-word, .bf-mark-w.is-box .bf-mark-word, .bf-mark-w.is-circle .bf-mark-word { color: var(--bf-ink); }
+
+/* Spring-drop letters */
+.bf-drop-line { line-height: 1.05; letter-spacing: -0.03em; color: var(--bf-ink); }
+.bf-drop-word { display: inline-block; white-space: nowrap; }
+.bf-drop-word.is-accent { color: var(--bf-accent); }
+.bf-drop-word.is-accent2 { color: var(--bf-accent3, var(--bf-accent2)); }
+.bf-drop-ch { display: inline-block; transform-origin: 50% 100%; will-change: transform, opacity; }
+.bf-drop-sub { margin-top: 0.5em; font-weight: 600; color: var(--bf-muted); }
+
+.bf-drum-item .is-accent, .bf-flip-card .is-accent { color: var(--bf-accent); }
+.bf-flip-card .is-accent2, .bf-drum-item .is-accent2 { color: var(--bf-accent3, var(--bf-accent2)); }
+.bf-flip-card.is-acc-card .is-accent, .bf-flip-card.is-acc-card .is-accent2 { color: inherit; }
+
 .bf-hl {
   position: relative;
   display: inline-block;
@@ -586,10 +669,11 @@
   justify-content: center;
   padding: 1.25rem 3.2rem;
   border-radius: 1.8rem;
-  background: rgba(15, 23, 42, 0.88);
+  background: var(--bf-pill-bg, var(--bf-surface));
   border: 0.24rem solid var(--bf-accent2);
-  box-shadow: 0 1.2rem 3.6rem rgba(0, 0, 0, 0.48), 0 0 2.4rem rgba(250, 204, 21, 0.18);
+  box-shadow: var(--bf-shadow);
   color: var(--bf-accent2);
+  font-family: var(--bf-font-head, var(--bf-font-sans));
   font-size: 3.05rem;
   font-weight: 800;
   letter-spacing: 0.01em;

@@ -12,34 +12,34 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 STUDIO_DATA_ROOT = Path(os.environ.get("VOICE_STUDIO_ROOT", r"D:\AI\VoiceStudio"))
 
 CACHE_DIR = STUDIO_DATA_ROOT / "cache"
+TAKES_CACHE_DIR = CACHE_DIR / "takes"
 HF_CACHE_DIR = CACHE_DIR / "huggingface"
 TORCH_CACHE_DIR = CACHE_DIR / "torch"
 NUMBA_CACHE_DIR = CACHE_DIR / "numba"
 TEMP_DIR = STUDIO_DATA_ROOT / "temp"
 MODELS_DIR = STUDIO_DATA_ROOT / "models"
+MMS_TORCH_HUB_DIR = MODELS_DIR / "torch_hub"
 VOICES_DIR = STUDIO_DATA_ROOT / "voices"
 LORAS_DIR = STUDIO_DATA_ROOT / "loras"
 OUTPUTS_DIR = STUDIO_DATA_ROOT / "outputs"
+SOURCES_DIR = STUDIO_DATA_ROOT / "sources"
+WHEELS_DIR = STUDIO_DATA_ROOT / "wheels"
 
-# Reuse already-downloaded heavy checkpoints on this workstation when available
+# All model, torch hub, and reference defaults live strictly under STUDIO_DATA_ROOT (env-overridable).
 EXISTING_VOXCPM2_DIR = Path(
-    os.environ.get(
-        "VOXCPM2_MODEL_DIR",
-        r"C:\Users\ADMIN\Documents\Codex\2026-11-16\https-github-com-openbmb-voxcpm-git\outputs\VoxCPM\pretrained_models\VoxCPM2",
-    )
+    os.environ.get("VOXCPM2_MODEL_DIR", str(MODELS_DIR / "VoxCPM2"))
 )
 EXISTING_WHISPER_DIR = Path(
-    os.environ.get(
-        "WHISPER_MODEL_DIR",
-        r"D:\AI\OmniVoice\models\whisper-large-v3-turbo",
-    )
+    os.environ.get("WHISPER_MODEL_DIR", str(MODELS_DIR / "whisper-large-v3-turbo"))
 )
-EXISTING_TORCH_CACHE = Path(r"D:\AI\VoxCPM\cache\torch")
+EXISTING_TORCH_CACHE = Path(
+    os.environ.get("VOICE_STUDIO_TORCH_CACHE", str(TORCH_CACHE_DIR))
+)
 EXISTING_EMPIRE_REF_WAV = Path(
-    r"C:\Users\ADMIN\Documents\Codex\2026-11-16\https-github-com-openbmb-voxcpm-git\outputs\empire-reference.wav"
+    os.environ.get("EMPIRE_REF_WAV", str(SOURCES_DIR / "empire" / "empire-reference.wav"))
 )
 EXISTING_EMPIRE_REF_TXT = Path(
-    r"C:\Users\ADMIN\Documents\Codex\2026-11-16\https-github-com-openbmb-voxcpm-git\outputs\empire-reference-transcript.txt"
+    os.environ.get("EMPIRE_REF_TXT", str(SOURCES_DIR / "empire" / "empire-reference-transcript.txt"))
 )
 
 
@@ -48,6 +48,7 @@ def bootstrap_env() -> None:
     for d in (
         STUDIO_DATA_ROOT,
         CACHE_DIR,
+        TAKES_CACHE_DIR,
         HF_CACHE_DIR,
         TORCH_CACHE_DIR,
         NUMBA_CACHE_DIR,
@@ -57,7 +58,10 @@ def bootstrap_env() -> None:
         LORAS_DIR,
         OUTPUTS_DIR,
     ):
-        d.mkdir(parents=True, exist_ok=True)
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
 
     # Prefer the existing torch hub cache if it already has HDemucs downloaded
     torch_home = EXISTING_TORCH_CACHE if EXISTING_TORCH_CACHE.exists() else TORCH_CACHE_DIR
@@ -175,3 +179,148 @@ def resolve_whisper_path() -> str:
     if local_copy.exists() and (local_copy / "model.safetensors").exists():
         return str(local_copy)
     return "openai/whisper-large-v3-turbo"
+
+
+def _is_inside(child: Path, parent: Path) -> bool:
+    try:
+        child.resolve().relative_to(parent.resolve())
+        return True
+    except Exception:
+        return False
+
+
+def audit_external_dependencies(root: Path | None = None) -> list[str]:
+    """Return warnings for any models, caches, or editable packages living outside `STUDIO_DATA_ROOT`."""
+    import importlib.metadata
+    import json
+    from urllib.parse import unquote, urlparse
+
+    base = (root or Path(os.environ.get("VOICE_STUDIO_ROOT", str(STUDIO_DATA_ROOT)))).resolve()
+    warnings: list[str] = []
+
+    vox_p = resolve_voxcpm2_path()
+    if "/" in vox_p and not Path(vox_p).exists():
+        warnings.append(f"Model VoxCPM2 chưa có bản local trong '{base / 'models' / 'VoxCPM2'}' (đang trỏ '{vox_p}').")
+    elif not _is_inside(Path(vox_p), base):
+        warnings.append(f"Model VoxCPM2 nằm ngoài STUDIO_DATA_ROOT: {vox_p}")
+
+    wh_p = resolve_whisper_path()
+    if "/" in wh_p and not Path(wh_p).exists():
+        warnings.append(
+            f"Model Whisper chưa có bản local trong '{base / 'models' / 'whisper-large-v3-turbo'}' (đang trỏ '{wh_p}')."
+        )
+    elif not _is_inside(Path(wh_p), base):
+        warnings.append(f"Model Whisper nằm ngoài STUDIO_DATA_ROOT: {wh_p}")
+
+    torch_home = Path(os.environ.get("TORCH_HOME") or str(EXISTING_TORCH_CACHE))
+    if not _is_inside(torch_home, base):
+        warnings.append(f"TORCH_HOME (cache HDemucs) nằm ngoài STUDIO_DATA_ROOT: {torch_home}")
+
+    if EXISTING_EMPIRE_REF_WAV.exists() and not _is_inside(EXISTING_EMPIRE_REF_WAV, base):
+        warnings.append(f"Giọng mẫu Empire nằm ngoài STUDIO_DATA_ROOT: {EXISTING_EMPIRE_REF_WAV}")
+
+    for pkg_name in ("voxcpm", "vieneu"):
+        try:
+            dist = importlib.metadata.distribution(pkg_name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+        raw_du = dist.read_text("direct_url.json")
+        if raw_du:
+            try:
+                du = json.loads(raw_du)
+                url_s = str(du.get("url") or "")
+                editable = bool((du.get("dir_info") or {}).get("editable"))
+                if url_s.startswith("file:"):
+                    parsed = urlparse(url_s)
+                    local_str = unquote(parsed.path or "").lstrip("/")
+                    if len(local_str) >= 2 and local_str[1] != ":" and parsed.netloc:
+                        local_str = f"{parsed.netloc}/{local_str}"
+                    pkg_src = Path(local_str)
+                    if editable and not _is_inside(pkg_src, base) and not _is_inside(pkg_src, REPO_ROOT):
+                        warnings.append(f"Gói '{pkg_name}' đang cài editable ngoài STUDIO_DATA_ROOT: {pkg_src}")
+                    elif not _is_inside(pkg_src, base) and not _is_inside(pkg_src, REPO_ROOT):
+                        warnings.append(f"Gói '{pkg_name}' cài từ đường dẫn ngoài STUDIO_DATA_ROOT: {pkg_src}")
+            except Exception:
+                pass
+    return warnings
+
+
+def clean_temp_dir(older_than_hours: float = 24.0, temp_dir: Path | None = None) -> dict:
+    """Remove transient `pytest*`, `vidgen_tts_*`, `vidgen_sc_*`, `upload_*`, `vieneu_ref_*` items older than cutoff."""
+    import shutil
+    import time
+
+    tdir = temp_dir or Path(os.environ.get("VOICE_STUDIO_ROOT", str(STUDIO_DATA_ROOT))) / "temp"
+    if not tdir.exists():
+        return {"temp_dir": str(tdir), "removed_entries": 0, "freed_mb": 0.0}
+
+    cutoff = time.time() - (older_than_hours * 3600.0)
+    prefixes = ("pytest", "vidgen_tts_", "vidgen_sc_", "upload_", "vieneu_ref_")
+    removed = 0
+    freed_bytes = 0
+    for entry in list(tdir.iterdir()):
+        if not entry.name.startswith(prefixes):
+            continue
+        try:
+            st = entry.stat()
+            if older_than_hours > 0 and st.st_mtime > cutoff:
+                continue
+            if entry.is_dir():
+                size = sum(f.stat().st_size for f in entry.rglob("*") if f.is_file())
+                shutil.rmtree(entry, ignore_errors=False)
+            else:
+                size = st.st_size
+                entry.unlink()
+            removed += 1
+            freed_bytes += size
+        except OSError:
+            continue
+    return {
+        "temp_dir": str(tdir),
+        "removed_entries": removed,
+        "freed_mb": round(freed_bytes / (1024 ** 2), 2),
+    }
+
+
+def prune_takes_cache(
+    *,
+    older_than_days: float = 30.0,
+    dry_run: bool = False,
+    cache_dir: Path | None = None,
+) -> dict:
+    """Inspect or prune per-sentence synthesized takes in `D:\\AI\\VoiceStudio\\cache\\takes`."""
+    import time
+
+    cdir = cache_dir or (
+        Path(os.environ.get("VOICE_STUDIO_TAKES_CACHE") or (Path(os.environ.get("VOICE_STUDIO_ROOT", str(STUDIO_DATA_ROOT))) / "cache" / "takes"))
+    )
+    if not cdir.exists():
+        return {"cache_dir": str(cdir), "total_takes": 0, "total_mb": 0.0, "removed_takes": 0, "freed_mb": 0.0}
+
+    cutoff = time.time() - (older_than_days * 86400.0)
+    wavs = sorted(cdir.glob("*.wav"))
+    total_bytes = sum(f.stat().st_size for f in cdir.glob("*") if f.is_file())
+    removed = 0
+    freed = 0
+    for w in wavs:
+        try:
+            st = w.stat()
+        except OSError:
+            continue
+        if older_than_days > 0 and st.st_mtime > cutoff:
+            continue
+        meta = w.with_suffix(".json")
+        pair_bytes = st.st_size + (meta.stat().st_size if meta.exists() else 0)
+        if not dry_run:
+            w.unlink(missing_ok=True)
+            meta.unlink(missing_ok=True)
+        removed += 1
+        freed += pair_bytes
+    return {
+        "cache_dir": str(cdir),
+        "total_takes": len(wavs),
+        "total_mb": round(total_bytes / (1024 ** 2), 2),
+        "removed_takes": removed,
+        "freed_mb": round(freed / (1024 ** 2), 2),
+        "dry_run": dry_run,
+    }

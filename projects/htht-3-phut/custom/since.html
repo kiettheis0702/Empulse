@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .big { position: absolute; left: 8rem; top: 30rem; margin: 0; font: 900 11rem/1 'Be Vietnam Pro'; letter-spacing: -.03em; }
+  .big .s { color: var(--since); } .big .f { color: var(--for); } .big .h { color: var(--muted); font-size: 6rem; }
+  .moc { position: absolute; font: 900 3rem/1 'Be Vietnam Pro'; color: #fff; background: var(--since); border-radius: 1rem; padding: 1rem 1.6rem; white-space: nowrap; }
+  .rule { position: absolute; left: 8rem; top: 88rem; margin: 0; font: 900 5rem/1.1 'Be Vietnam Pro'; }
+  .rule .s { color: var(--since); }
+  .warn { position: absolute; left: 8rem; top: 45rem; margin: 0; font: 700 3.4rem/1.2 'Be Vietnam Pro'; color: var(--bad); }
+</style>
+</head>
+<body>
+<script>
+  K.init(3);
+  K.strip(3);
+  K.tag('Ga 03 · Since & For', 0);
+  const big = K.h('h1', 'big', '<span class="s">since</span> <span class="h">hay</span> <span class="f">for</span>?');
+  K.a(big, 'k-rise', 0.1, 0.5);
+  const w = K.h('p', 'warn', '⚠ Hai từ rất dễ nhầm khi làm bài'); K.a(w, 'k-fade', K.T('Đây là hai từ', 0.25), 0.4);
+
+  const tS = K.T('Since đi với mốc', 0.5);
+  K.out(w, tS);
+  const tl = K.timeline({ y: 700, x0: 100, x1: 860, t: tS - 0.2 });
+  const px = 360;
+  K.path(`M ${px} 700 V 590`, { stroke: '#9B3BFF', w: 10, t: tS + 0.2, dur: 0.3 });
+  K.s('circle', { cx: px, cy: 700, r: 26, fill: '#9B3BFF' }, null, tS + 0.2, 'k-pop');
+  const moc = K.h('div', 'moc', 'MỐC', { left: px / 10 - 5.5, top: 52.5 }); K.a(moc, 'k-pop', tS + 0.4, 0.4);
+  K.path(`M ${px + 40} 650 H 800`, { stroke: '#9B3BFF', w: 8, dash: '4 22', t: tS + 0.7 });
+  K.s('path', { d: 'M 778 632 L 806 650 L 778 668', fill: 'none', stroke: '#9B3BFF', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, null, tS + 0.9, 'k-fade');
+  const ex = [['twenty twenty', 'since 2020'], ['Monday', 'since Monday'], ['last year', 'since last year']];
+  ex.forEach(([k, txt], i) => {
+    K.chip(txt, 8 + (i % 2) * 40, 100 + Math.floor(i / 2) * 11, K.T(k, 0.65 + i * 0.1), { fill: true, color: 'var(--since)', size: 4 });
+  });
+  const rule = K.h('p', 'rule', '<span class="s">since</span> + mốc thời gian'); K.a(rule, 'k-rise', tS + 0.3, 0.45);
+</script>
+</body>
+</html>

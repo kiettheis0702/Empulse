@@ -34,18 +34,24 @@ def detect_capcut_drafts_dir() -> Path | None:
     if not local_app:
         return None
     cand = Path(local_app) / "CapCut" / "User Data" / "Projects" / "com.lveditor.draft"
-    return cand if cand.is_dir() else None
+    try:
+        return cand if cand.is_dir() else None
+    except OSError:
+        return None
 
 
 def detect_capcut_app_version() -> str:
     local_app = os.environ.get("LOCALAPPDATA")
     if local_app:
         apps_dir = Path(local_app) / "CapCut" / "Apps"
-        if apps_dir.is_dir():
-            vers = sorted([d.name for d in apps_dir.iterdir() if d.is_dir() and d.name[0].isdigit()])
-            if vers:
-                parts = vers[-1].split(".")
-                return ".".join(parts[:3]) if len(parts) >= 3 else vers[-1]
+        try:
+            if apps_dir.is_dir():
+                vers = sorted([d.name for d in apps_dir.iterdir() if d.is_dir() and d.name[0].isdigit()])
+                if vers:
+                    parts = vers[-1].split(".")
+                    return ".".join(parts[:3]) if len(parts) >= 3 else vers[-1]
+        except OSError:
+            pass
     return "8.0.0"
 
 
@@ -268,7 +274,7 @@ def export_capcut_draft(
                 "material_id": mid,
                 "render_index": 1,
                 "reverse": False,
-                "source_timerange": {"duration": _us(br.duration), "start": 0},
+                "source_timerange": {"duration": _us(br.duration), "start": _us(float(getattr(br, "in_point", 0.0) or 0.0))},
                 "speed": 1.0,
                 "target_timerange": {"duration": _us(br.duration), "start": _us(br.timeline_start)},
                 "track_render_index": 1,
@@ -598,7 +604,7 @@ def export_fcpxml(project: EditProject, out_file: Path, *, catalog: AssetCatalog
                 first_clip_el, "asset-clip",
                 name=f"Broll-{br.index}", lane="1", ref=brid,
                 offset=_rational_sec(first_src_start + br.timeline_start, fps_i),
-                start="0s", duration=_rational_sec(br.duration, fps_i),
+                start=_rational_sec(float(getattr(br, "in_point", 0.0) or 0.0), fps_i), duration=_rational_sec(br.duration, fps_i),
             )
         for idx, cue in enumerate(project.sfx_cues, 1):
             entry = cat.get_sfx(cue.sfx_id)

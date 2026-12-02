@@ -1,0 +1,43 @@
+/* Zine / sticker-collage kit — green-led palette for Mai Tiếng Anh. 1rem = 10px. */
+:root {
+  --g: #22A05A; --g2: #17804A; --mint: #CDF3D9; --ink: #0F2E1C; --cream: #FFF8E6;
+  --lime: #C8F25C; --pink: #FF6FAE; --yellow: #FFD84D; --tape: rgba(255, 226, 140, .86);
+  --vg-sub-color: #0F2E1C; --vg-sub-accent: #E0287A; --vg-sub-bg: #FFF8E6; --vg-sub-size: 4.3rem;
+  --vg-sub-weight: 800; --vg-sub-shadow: none; --vg-sub-bottom: 11.5%; --vg-sub-dim: .5; --vg-sub-radius: 1.4rem;
+}
+body { background: var(--g); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; }
+.vg-cue { border: .4rem solid var(--ink); box-shadow: 0 .8rem 1.6rem rgba(15, 46, 28, .35); }
+
+#z-root { position: absolute; inset: 0; }
+.z-bg { position: absolute; inset: 0; background:
+  radial-gradient(rgba(255,255,255,.10) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+  radial-gradient(120% 70% at 20% 0%, #2DB868 0%, var(--g) 45%, var(--g2) 100%); }
+.z-layer { position: absolute; inset: 0; }
+.z-abs { position: absolute; }
+
+.z-paper { position: absolute; filter: drop-shadow(0 1.4rem 1.6rem rgba(10, 40, 22, .35)); }
+.z-paper > .fill { position: absolute; inset: 0; background: var(--pc, var(--cream)); }
+.z-tape { position: absolute; height: 4.4rem; background: var(--tape); mix-blend-mode: multiply;
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 20% 0, 30% 8%, 100% 0, 96% 50%, 100% 100%, 88% 92%, 80% 100%, 70% 90%, 0 100%, 4% 50%); }
+.z-sticker { position: absolute; display: block;
+  filter: drop-shadow(.7rem 0 0 #fff) drop-shadow(-.7rem 0 0 #fff) drop-shadow(0 .7rem 0 #fff) drop-shadow(0 -.7rem 0 #fff)
+          drop-shadow(0 1.4rem 1.4rem rgba(10, 40, 22, .35)); }
+.z-photo { position: absolute; background: #fff; padding: 1.6rem; border-radius: 2rem; box-shadow: 0 1.4rem 2.2rem rgba(10, 40, 22, .35); }
+.z-photo img { display: block; width: 100%; border-radius: 1rem; }
+.z-pill { position: absolute; white-space: nowrap; font: 900 3.6rem/1 'Be Vietnam Pro'; padding: 1.3rem 2.4rem; border-radius: 99rem; border: .45rem solid var(--ink); background: var(--lime); }
+.z-label { position: absolute; display: grid; place-items: center; font: 900 6.4rem/1 'Be Vietnam Pro'; border: .5rem solid var(--ink); background: #fff;
+  box-shadow: 0 1.2rem 1.6rem rgba(10, 40, 22, .3); }
+.z-hand { font-family: 'Pangolin', 'Patrick Hand', sans-serif; }
+.z-serif { font-family: 'Playfair Display', serif; font-style: italic; }
+.z-mk { background: linear-gradient(100deg, transparent 1%, var(--mk, var(--pink)) 3%, var(--mk, var(--pink)) 97%, transparent 99%) no-repeat 0 78% / 0% 46%; padding: 0 .12em; }
+@keyframes z-mark { to { background-size: 100% 46%; } }
+
+@keyframes z-pop { 0% { opacity: 0; transform: rotate(var(--r, 0deg)) scale(.4); } 60% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1.08); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1); } }
+@keyframes z-slap { 0% { opacity: 0; transform: rotate(calc(var(--r, 0deg) - 8deg)) scale(1.45); } 70% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(.97); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1); } }
+@keyframes z-drop { 0% { opacity: 0; transform: translateY(-22rem) rotate(calc(var(--r, 0deg) + 14deg)); } 70% { opacity: 1; transform: translateY(1.2rem) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes z-rise { 0% { opacity: 0; transform: translateY(6rem) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes z-peel { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes z-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes z-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.7) rotate(25deg); } }
+@keyframes z-wobble { 0%, 100% { transform: rotate(var(--r, 0deg)); } 50% { transform: rotate(calc(var(--r, 0deg) + 2.5deg)); } }
+@keyframes z-out { to { opacity: 0; transform: rotate(var(--r, 0deg)) translateY(-4rem) scale(.9); } }

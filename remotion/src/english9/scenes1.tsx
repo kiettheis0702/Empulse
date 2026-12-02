@@ -21,7 +21,7 @@ const Slot: React.FC<{p: number; children: React.ReactNode; bg: string; color?: 
 export const Hook: React.FC<SceneProps> = ({dur}) => {
   const {t} = useT();
   const pop = usePop();
-  const lines: [string, string, number][] = [['ÔN TRỌN', C.ink, .25], ['NGỮ PHÁP', C.ink, .5], ['GIỮA KỲ', C.green, .75]];
+  const lines: [string, string, number][] = [['ÔN TRỌN', C.ink, .25], ['NGỮ PHÁP', C.ink, .5], ['CUỐI KỲ', C.green, .75]];
   const chips = ['Từ để hỏi + to V', 'So sánh kép', 'Cụm động từ', 'Câu điều kiện loại 1', 'Động từ khuyết thiếu'];
   return <Shell dur={dur} noEnter>
     <Box y={-4} style={{display: 'flex', alignItems: 'center', gap: 16}}>
@@ -32,7 +32,9 @@ export const Hook: React.FC<SceneProps> = ({dur}) => {
       const p = pop(at, 9, 200);
       return <Box key={s} y={80 + i * 150} style={{fontWeight: 900, fontSize: 130, lineHeight: 1.15, color: col, letterSpacing: -2,
         transform: `scale(${mix(1.6, 1, clamp(p))})`, transformOrigin: '0 50%', opacity: clamp(p * 2)}}>
-        {i === 2 ? <Mark p={prog(t, 1.2, .5)} color={C.lime}>{s}</Mark> : s}
+        {i === 2 ? <><Mark p={prog(t, 1.2, .5)} color={C.lime}>{s}</Mark>
+          <span style={{display: 'inline-block', marginLeft: 18, fontSize: 56, letterSpacing: 0, color: C.ink, verticalAlign: 'middle',
+            transform: `scale(${pop(1.35, 9, 220)}) rotate(-4deg)`, opacity: clamp(pop(1.35) * 2)}}>(PHẦN 1)</span></> : s}
       </Box>;
     })}
     <Box y={560} style={{fontWeight: 800, fontSize: 46, color: C.deep, opacity: prog(t, 1.4, .4)}}>
@@ -57,7 +59,7 @@ export const Hook: React.FC<SceneProps> = ({dur}) => {
         }).join(' ')}/>
       </svg>
     </Box>
-    <Sticker name="score" x={540} y={580} w={320} start={1.0} tilt={4}/>
+    <Sticker name="score-cuoiky" x={540} y={580} w={320} start={1.0} tilt={4}/>
   </Shell>;
 };
 

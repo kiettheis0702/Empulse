@@ -1,10 +1,10 @@
-# Bespoke AI Film Studio (`template: "bespoke"`) — Cẩm nang Đạo diễn Visual-First (Thực chiến Viral TikTok/Shorts)
+# Bespoke AI Film Studio (`template: "bespoke"`) — Cẩm nang Lõi Đạo diễn Mở Đa Thể Loại & Đa Phong Cách
 
-> **4 Quy luật Sống còn rút từ các Video Triệu View thực chiến (`BaiLearn` 1.1M views, `Aurora` 3D, `Suez`, `Kim loại vs Gỗ`, Zack D. Films, Kurzgesagt, Fern, MagnatesMedia):**
-> 1. **Show, Never Write Paragraphs (Cấm nhồi chữ):** Mắt người xem không thể vừa nghe voice, vừa đọc phụ đề dưới, vừa đọc thêm các hộp văn bản trên màn hình. **Cổng `vidgen qa` sẽ tự động `FAIL` nếu có bất kỳ khối nào > 11 từ (`long_text_block`) hoặc tổng chữ trên sân khấu > 24 từ (`text_density_high`).**
-> 2. **Dark Stage + 1 Glowing Hero Object (≥ 75% diện tích):** Mặc định dùng nền tối sâu có lưới mảnh (`theme: 'midnight-stage'`) + đèn sân khấu động (`BF.fx.spotlight`) + trường hạt vật lý (`BF.fx.particles`) làm nổi bật **một vật thể/cảnh vật có khối 3D-shaded hoặc ảnh/footage thật** ở chính giữa khung hình.
-> 3. **Nhịp Micro-Beat 2.0–2.5 giây (Không có khung hình chết):** Một cảnh dài 8–12 giây **bắt buộc chia làm 2–3 pha biến đổi thị giác liên tiếp** (ví dụ: Pha A hiện vật thể đang hoạt động → Pha B sự kiện tác động làm đổi trạng thái vật lý → Pha C zoom cận cảnh hoặc bật cột đối chiếu). Tuyệt đối không để một hình đứng yên quá 3 giây.
-> 4. **Chữ chỉ là Dấu nhấn Thị giác:** Mỗi khung hình chỉ gồm: 1 tiêu đề ngắn phía trên (**≤ 7 từ**), nhãn gắn trực tiếp lên vật thể (**1–3 từ**), và 1 `BF.hud.punchPill` phát sáng phía dưới (**≤ 6 từ**).
+> **Tách bạch rõ "Phần Lõi Bất Biến" và "Phong Cách Linh Hoạt":**
+> - **PHẦN LÕI (Áp dụng cho 100% video):** Không nhồi đoạn văn cạnh tranh với phụ đề (`vidgen qa` khóa trần `≤ 24` từ/khung, `≤ 11` từ/khối), hình ảnh/vật thể/footage chiếm ≥ 75% sân khấu, nhịp biến đổi mỗi 2.0–2.5 giây (`Micro-Beats`), khung `0.00s` rõ ngay lập tức, chuyển động là hàm thuần theo thời gian toàn cục `T`.
+> - **PHONG CÁCH MỸ THUẬT (Thay đổi hoàn toàn theo từng nội dung hoặc theo yêu cầu của người dùng — TUYỆT ĐỐI KHÔNG đóng khung vào 1 style duy nhất!):**
+>   1. **Nếu người dùng ĐƯA STYLE MONG MUỐN** (gửi video mẫu `.mp4`, ảnh mẫu, link hoặc mô tả kiểu *"tối giản sáng kiểu Apple"*, *"phim tài liệu ấm"*, *"pastel vẽ tay"*, *"cyberpunk"*, ...): dùng `vidgen dissect <video.mp4>` / đọc ảnh mẫu để rút đúng bảng màu hex, font, chất liệu nền, ánh sáng và tốc độ cắt rồi cấu hình trực tiếp vào `BF.film({ theme: { ... } })` + `BF.shader(...)`.
+>   2. **Nếu người dùng CHỈ ĐƯA NỘI DUNG (không nói gì về style)**: AI tự phân tích thể loại & cảm xúc để thiết kế phong cách riêng phù hợp nhất (nền sáng tối giản, điện ảnh ấm B-roll, báo chí giấy kem, cắt dán zine, pastel gần gũi, hay sân khấu tối tương phản cao). **Không bao giờ bê nguyên 1 style cố định hay các bản duyệt cũ của dự án áp cho mọi chủ đề.**
 
 ---
 
@@ -63,7 +63,50 @@ BF.film({
 - `F.actors.penPad(st, { x, y })` → `.update(writeP, checkP)`: Sổ ghi chú tối giản (dùng thanh mực thị giác thay cho câu chữ!) + bút máy lướt viết & đánh dấu tích xanh.
 - `F.hud.callout(st, { x, y, tx, ty, text, color, w })`: Đường chỉ giải phẫu 1–3 từ gắn thẳng vào bộ phận vật thể.
 - `F.hud.punchPill(parent)` → `.set(T, 'Tối đa 5 từ đắt giá', tPop, '#facc15')`.
+- `F.actors.backdropMedia(parent, { media, zoomFrom: 1.0, zoomTo: 1.12, filter, scrim })` → `.update(T, t0, dur)`: Ảnh/video B-roll toàn màn hình hoặc nửa màn hình kèm Ken Burns và lớp phủ tăng độ đọc.
+- `F.shader('ten-mau', { type: 'radial'|'linear', stops: ['#...', '#...', '#...'] })`: Tự sinh vật liệu/gradient bất kỳ theo đúng bảng màu người dùng yêu cầu (trả về `'url(#bf-sh-ten-mau)'`).
+- `BF.THEMES` có sẵn để tham khảo nhanh (`apple-clean`, `warm-cinema`, `pastel-play`, `editorial-paper`, `zine-collage`, `swiss-grid`, `dark-glass`, `midnight-stage`, `cyber-terminal`), **hoặc truyền thẳng object style tùy biến hoàn toàn**:
+  ```js
+  BF.film({
+    theme: {
+      bg: '#fbf7f0', surface: 'rgba(255,255,255,0.9)', surfaceSolid: '#ffffff',
+      ink: '#1c1917', muted: '#78716c', accent: '#b45309', accent2: '#0f766e', accent3: '#be123c',
+      border: 'rgba(28,25,23,0.12)', subColor: '#1c1917', subAccent: '#b45309',
+      subShadow: '0 2px 10px rgba(251,247,240,0.95)', fontHead: 'serif', // 'sans' | 'serif' | 'hand' | 'mono'
+      layers: [], customCss: '/* CSS riêng theo mẫu người dùng đưa */',
+    },
+    ...
+  });
+  ```
+- `F.fx.particles` hỗ trợ đủ `'orbit'`, `'embers'`, `'stream'`, `'bokeh'` (hạt nắng/đèn mờ điện ảnh), `'rain'` và vòng nổ `burstT`.
 - Khi cần UI số tối giản (`F.ui.phone`, `F.ui.browser`, `F.ui.cursor`), **đặt vật thể đồ họa/biểu tượng/thanh tiến độ vào bên trong màn hình**, tuyệt đối không nhồi đoạn hội thoại dài!
+
+### 3.4 Motion Kit: Nét Tự Vẽ & Chữ Động Nâng Cao (logo sting, showreel motion graphic)
+Mọi helper đều trả về `.update(T)` và là **hàm thuần của `T`** (gọi trong `frame()`); mốc thời gian lấy từ `F.S(id)` / `F.cueT(id, 'cụm từ')` để khớp lời đọc. Đánh dấu chữ nhấn bằng `*từ*` (accent) hoặc `~từ~` (accent3).
+- `F.fx.drawPath(st, { d, t0, dur, width, stroke, dot: { r }, fill, fillAt })`: nét SVG tự vẽ (`pathLength=1`, dashoffset 1→0), chấm dẫn đầu chạy theo ngòi bút, rồi tô đầy sau khi khép nét. Dùng cho **logo sting** ("một chấm đỏ chạy thành logo"), sơ đồ, mũi tên, đường đi trên bản đồ.
+- `F.type.drop(el, 'EMPIRE', { t0, size, stagger, from: 'drop'|'rise', sub })`: từng chữ cái rơi lò xo co giãn (squash & stretch); hợp với tên thương hiệu và tiêu đề phần ("PHẦN 2").
+- `F.type.scramble(el, 'Mở khoá *AI*', { t0, preroll, lockDur, rate, shakeAt })`: ký tự nhảy loạn rồi khoá dần từ trái sang phải mà dòng không bị nhảy độ rộng; hợp với mở khoá, tiết lộ, chủ đề công nghệ.
+- `F.type.drum(el, ['nhanh hơn', 'rẻ hơn', '*cuốn hơn*'], { lead: 'Video của bạn sẽ', times })`: trụ chữ 3D xoay tới từng từ đúng mốc; hợp với danh sách 2–4 lợi ích.
+- `F.type.flipstack(el, ['Ý tưởng', 'Kịch bản', '*Video*'], { times, card: { bg, ink, radius } })`: mỗi từ là một thẻ lật xuống chồng lên nhau, thẻ cũ lùi về sau và tối dần; thẻ cuối dùng màu accent (`theme.onAccent` = màu chữ trên accent).
+- `F.type.mark(el, ['Không cần', '*phần mềm* dựng'], { style: 'under'|'marker'|'strike'|'box'|'circle', markAt })`: các từ trồi lên từ mặt nạ, sau đó nét cọ vẽ tay vẽ vào từ được đánh dấu và rung nhẹ 8 lần/giây (boil) khi giữ khung. Dùng `strike` cho ý "không phải X".
+- Mặc định bề rộng `868` (= `BF.SAFE.w`), không vượt vùng nút bấm bên phải của TikTok. `vidgen qa` tính cả cụm `drop`, `flipstack`, trụ `drum` là một khối chữ, nên chữ cái chồng nhau trong lúc chuyển động không bị báo lỗi.
+
+### 3.5 Brief Motion theo Giây (cách viết đề bài cho logo sting / clip ra mắt)
+Trước khi code một cảnh motion thuần (không có lời đọc dày), viết brief trong `STORYBOARD.txt` theo 5 khối:
+```
+BRAND  : sản phẩm là gì, cảm giác (vd: điềm tĩnh, thông minh, cao cấp)
+LOGO   : hình dáng & nét (vd: một nét liền màu đỏ, nét đều, nhỏ vẫn đọc được)
+IDEA   : chuyển động kể chuyện gì; logo phải ĐƯỢC TẠO RA từ chính chuyển động, KHÔNG fade/scale logo vào
+TIMING : 0–1s chấm đỏ xuất hiện · 1–3s vẽ nét đi rồi vòng lại · 3–4.5s khép thành logo · 4.5–6s giữ yên + tagline
+LOOK   : nền #F2EFE9 · logo #15140F · accent #E5432D — không thêm màu nào khác; font tagline
+```
+Luật: mỗi clip motion 3–6s chỉ nói một ý; giữa các clip dùng cắt cứng; khung cuối giữ yên ≥ 0.8s; khoá cứng bảng màu tối đa 3 mã hex.
+
+### 3.6 Luật Render (rút từ lỗi thật của HTML-to-video)
+- Chuyển động phải là **hàm thuần của `T`**: không dùng `requestAnimationFrame`, `setTimeout`, `Math.random()` hay biến cộng dồn qua từng frame. Renderer có thể tua tới tua lui; ngẫu nhiên thì dùng hàm băm theo `(i, floor(T * rate))`.
+- SVG: đổi kích thước bằng thuộc tính (`r`, `d`, `width`) hoặc `transform` trên `<g>`; không dựa vào `transform-origin` trên phần tử SVG lẻ.
+- Đo layout (offsetWidth) chỉ để dựng hình theo kích thước chữ, không dùng làm trạng thái tích luỹ.
+- Hình nền hoặc nét trang trí nằm dưới chữ phải gắn `data-vg-bg="1"` (drawPath và mark tự gắn).
 
 ---
 
@@ -71,6 +114,6 @@ BF.film({
 
 1. Chia mỗi cảnh thành **2–3 micro-beats** trong `STORYBOARD.txt` (ghi rõ tại giây nào vật thể đổi trạng thái gì, camera zoom đi đâu).
 2. `PY -m vidgen compose projects/<slug>/project.json`
-3. `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` → **bắt buộc `QA OK`** (cả 0 đè chữ–hình lẫn đạt chuẩn mật độ chữ `≤ 24` từ/khung, `≤ 11` từ/khối).
+3. `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` → **bắt buộc `QA OK`** (cả 0 đè chữ–hình lẫn đạt chuẩn mật độ chữ `≤ 24` từ/khung, `≤ 11` từ/khối). Xử lý cả các dòng `WARN read_too_short` (chữ chưa kịp đọc đã biến mất), xem `lemo-library.md` §3. Muốn nhạc nền bám đúng mốc cảnh hoặc mượn ngữ pháp hình của một phong cách phim (phấn bảng, sketchnote, máy hiện sóng…), cũng đọc `lemo-library.md`.
 4. Đọc `work/<slug>/qa/qa-sheet.jpg` bằng mắt: kiểm xem **hình khối/vật thể đã chiếm sân khấu chưa, có khung nào bị trống hoặc đứng yên quá 3 giây không**.
 5. `PY -m vidgen build projects/<slug>/project.json` → `PY tools/mp4_sheet.py output/<slug>.mp4` → xem sheet MP4 giải mã thật trước khi bàn giao.

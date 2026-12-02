@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .bar { position: absolute; left: 30rem; width: 52.5rem; top: 77rem; height: 6rem; border-radius: 3rem; background: var(--c1);
+    transform-origin: left center; }
+  .yrs { position: absolute; left: 30rem; width: 56rem; top: 53.5rem; text-align: center; font: 900 4.4rem/1 'Be Vietnam Pro'; color: var(--c1); margin: 0; }
+  .yrs small { font: 700 2.8rem/1 'Be Vietnam Pro'; color: var(--muted); }
+  .lab { position: absolute; font: 800 3rem/1 'Be Vietnam Pro'; color: var(--muted); margin: 0; white-space: nowrap; }
+</style>
+</head>
+<body>
+<script>
+  K.init(1);
+  K.strip(1);
+  K.tag('Ga 01 · Trường hợp 3', 0);
+  K.head('Bắt đầu trong quá khứ — <span class="acc">kéo dài đến nay</span>', 0.15);
+
+  const tl = K.timeline({ y: 800, x0: 100, x1: 860, t: 0.4 });
+  const tStart = K.T('bắt đầu', 0.15), tLong = K.T('kéo dài', 0.3);
+  // start flag
+  K.s('circle', { cx: 300, cy: 800, r: 24, fill: '#2F5BFF' }, null, tStart, 'k-pop');
+  K.icon('flag', 28.7, 67, 8, 'var(--c1)', tStart + 0.05, 'k-drop');
+  const lS = K.h('p', 'lab', 'bắt đầu', { left: 26, top: 87 }); K.a(lS, 'k-fade', tStart + 0.2, 0.4);
+  // the action stretches all the way to NOW
+  const bar = K.h('div', 'bar');
+  K.a(bar, 'k-grow', tLong, 1.3, 'cubic-bezier(.6,0,.2,1)');
+  bar.style.opacity = '.9';
+  // bracket + duration
+  K.path('M 300 624 V 600 H 860 V 624', { stroke: '#2F5BFF', w: 7, t: tLong + 1.1, dur: 0.6, cap: 'round' });
+  const tEx = K.T('Ví dụ', 0.5), tFive = K.T('for five years', 0.68);
+  const yrs = K.h('p', 'yrs', '5 năm <small>(five years)</small>'); K.a(yrs, 'k-pop', tFive, 0.45, 'cubic-bezier(.2,.9,.3,1.3)');
+
+  const c = K.card({ top: 96, lbl: 'Ví dụ', t: tEx + 0.1, tVi: K.T('Tôi đã học', 0.82),
+    en: 'I <span class="mk" data-t="' + (tEx + 0.7) + '">have studied</span> English <span class="ul" data-t="' + tFive + '" style="--ul:var(--c1)">for five years</span>.',
+    vi: 'Tôi đã học tiếng Anh được 5 năm (và vẫn đang học).' });
+  K.mark(c);
+</script>
+</body>
+</html>

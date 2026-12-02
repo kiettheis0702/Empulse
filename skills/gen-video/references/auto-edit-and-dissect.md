@@ -74,4 +74,11 @@ Kết quả xuất vào `work/dissect-<slug>/`:
    - **Signature Moves** rút gọn + bảng Beat Sheet chi tiết + **khung `project.json` gợi ý** khớp sẵn thời lượng từng nhịp và màu chủ đạo trích từ video.
 3. **`beat-sheet.json`**: Dữ liệu máy đọc phục vụ script tự động hóa.
 
+### Giải phẫu sâu khi video mẫu là motion graphic (không chỉ cắt cảnh)
+`scdet` chỉ bắt được cắt cứng. Video motion liền mạch (logo sting, UI launch, showreel) thường ra rất ít beat, nên cần trích frame dày ở từng đoạn rồi tự đọc ảnh:
+```powershell
+ffmpeg -ss <bắt đầu> -t <độ dài> -i <video> -vf "fps=3,scale=480:-1,tile=3x4" -frames:v 1 work/dissect-<slug>/dense/<đoạn>.jpg
+```
+Với mỗi đoạn, ghi vào `EDIT-ANATOMY.md` một bảng edit log: `start–end | lớp (nền / chữ / hình / UI) | thứ nhìn thấy (màu hex ước lượng, font, cỡ so với khung) | cách VÀO (kiểu, hướng, thời lượng, easing, blur, scale %) | khi GIỮ (trôi, camera, 3D) | cách RA / chuyển cảnh | SFX`. Cột cuối ghép mỗi hiệu ứng với helper có sẵn (`F.fx.drawPath`, `F.type.drop/scramble/drum/flipstack/mark`, `F.world3D`, `F.ui.*`), hoặc ghi `NEW: <thứ cần xây>`. Không bịa số; giá trị ước lượng thì ghi `(est.)`.
+
 > **Nguyên tắc bản quyền**: Chỉ trích xuất **ngữ pháp dựng** (tốc độ cắt, nhịp độ, vị trí đặt chữ, màu cảm hứng), tuyệt đối dùng kịch bản mới, giọng đọc mới và hình ảnh/âm thanh hợp lệ của dự án.

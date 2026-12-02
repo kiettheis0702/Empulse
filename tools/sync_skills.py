@@ -23,9 +23,9 @@ def _sync_tree(src: Path, dst: Path) -> int:
     if dst.exists():
         shutil.rmtree(dst)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(src, dst)
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     for f in src.rglob("*"):
-        if f.is_file():
+        if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
             rel = f.relative_to(src)
             target = dst / rel
             if not target.is_file() or _sha256(f) != _sha256(target):
@@ -39,8 +39,13 @@ def main() -> int:
     cmds_src = ROOT / "commands"
     skill_dirs = sorted(p for p in skills_src.iterdir() if p.is_dir())
     total_files = 0
+    target_roots = (
+        ROOT / ".claude" / "skills",
+        ROOT / ".codex" / "skills",
+        ROOT / ".agents" / "skills",
+    )
     for sdir in skill_dirs:
-        for target_root in (ROOT / ".claude" / "skills", ROOT / ".codex" / "skills"):
+        for target_root in target_roots:
             total_files += _sync_tree(sdir, target_root / sdir.name)
     if cmds_src.is_dir():
         claude_cmds = ROOT / ".claude" / "commands"
@@ -51,7 +56,7 @@ def main() -> int:
             if _sha256(cmd_file) != _sha256(dst):
                 raise RuntimeError(f"Hash mismatch: {cmd_file} -> {dst}")
             total_files += 1
-    print(f"Synced {len(skill_dirs)} skills + commands ({total_files} verified files) -> .claude/ & .codex/ OK")
+    print(f"Synced {len(skill_dirs)} skills + commands ({total_files} verified files) -> .claude/, .codex/ & .agents/ OK")
     return 0
 
 

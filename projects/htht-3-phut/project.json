@@ -1,0 +1,289 @@
+{
+  "title": "3 phút tổng ôn thì Hiện tại hoàn thành",
+  "slug": "htht-3-phut",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "co-mai-lora-d",
+    "model": "voxcpm2",
+    "style": "edu-clear",
+    "rate": "+10%",
+    "pause": 0.6
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.07
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "MAI TIẾNG ANH",
+    "kicker": "TỔNG ÔN NGỮ PHÁP",
+    "source": "Kịch bản: sheet VIDEO 1 · HTHT"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Ba phút tổng ôn tất tần tật về thì hiện tại hoàn thành! Thì này thường xuyên xuất hiện trong các bài kiểm tra, nhưng nhiều bạn vẫn dễ nhầm công thức, cách dùng <en>have</en> với <en>has</en>, và <en>since</en> với <en>for</en>. Vậy làm sao để nắm chắc kiến thức này? Cùng chị Mai tổng ôn trong ba phút nhé!",
+      "emphasis": [
+        "hiện tại hoàn thành",
+        "ba phút"
+      ],
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "nhầm công thức"
+        },
+        {
+          "type": "pop",
+          "at": "Cùng chị Mai"
+        }
+      ]
+    },
+    {
+      "id": "map",
+      "kind": "steps",
+      "narration": "Thứ nhất, các em cần nắm chắc cách dùng của thì hiện tại hoàn thành. Thì này được sử dụng trong ba trường hợp chính.",
+      "emphasis": [
+        "cách dùng",
+        "ba trường hợp"
+      ]
+    },
+    {
+      "id": "th1",
+      "kind": "timeline",
+      "narration": "Trường hợp một: diễn tả hành động đã xảy ra trong quá khứ, nhưng không nói rõ thời điểm. Ví dụ như câu <en>I have visited Da Nang twice.</en> Tôi đã đến Đà Nẵng hai lần.",
+      "emphasis": [
+        "không nói rõ thời điểm"
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "Ví dụ"
+        }
+      ]
+    },
+    {
+      "id": "th2",
+      "kind": "timeline",
+      "narration": "Trường hợp hai: diễn tả hành động đã xảy ra và để lại kết quả ở hiện tại. Ví dụ như câu <en>She has lost her key.</en> Cô ấy đã làm mất chìa khóa, và hiện tại vẫn chưa tìm thấy.",
+      "emphasis": [
+        "kết quả ở hiện tại"
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "Ví dụ"
+        }
+      ]
+    },
+    {
+      "id": "th3",
+      "kind": "timeline",
+      "narration": "Trường hợp ba: diễn tả hành động bắt đầu trong quá khứ và kéo dài đến hiện tại. Ví dụ như câu <en>I have studied English for five years.</en> Tôi đã học tiếng Anh được năm năm.",
+      "emphasis": [
+        "kéo dài đến hiện tại"
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "Ví dụ"
+        }
+      ]
+    },
+    {
+      "id": "formula",
+      "kind": "formula",
+      "narration": "Thứ hai, các em phải ghi nhớ công thức nhé! Câu khẳng định: chủ ngữ, cộng <en>have</en>, hoặc <en>has</en>, rồi cộng động từ cột ba. Câu phủ định thì thêm <en>not</en> ngay sau <en>have, has</en>. Còn câu nghi vấn thì đưa <en>have</en> hoặc <en>has</en> lên trước chủ ngữ.",
+      "emphasis": [
+        "công thức",
+        "cột ba"
+      ],
+      "sfx_cues": [
+        {
+          "type": "click",
+          "at": "phủ định"
+        },
+        {
+          "type": "swish",
+          "at": "nghi vấn"
+        }
+      ]
+    },
+    {
+      "id": "havehas",
+      "kind": "compare",
+      "narration": "Các em lưu ý: chúng ta dùng <en>have</en> cho các ngôi <en>I, you, we, they</en>. Còn dùng <en>has</en> cho các ngôi <en>he, she, it</en>.",
+      "emphasis": [
+        "have",
+        "has"
+      ],
+      "sfx_cues": [
+        {
+          "type": "ding",
+          "at": "Còn ngôi"
+        }
+      ]
+    },
+    {
+      "id": "examples",
+      "kind": "points",
+      "narration": "Ví dụ câu khẳng định: <en>She has finished her homework.</en> Câu phủ định là: <en>She hasn't finished her homework.</en> Còn câu hỏi là: <en>Has she finished her homework?</en> Đặc biệt, sau <en>have</en> hoặc <en>has</en>, động từ phải ở dạng cột ba nhé!",
+      "emphasis": [
+        "cột ba"
+      ],
+      "sfx_cues": [
+        {
+          "type": "click",
+          "at": "Câu phủ định"
+        },
+        {
+          "type": "click",
+          "at": "Còn câu hỏi"
+        },
+        {
+          "type": "ding",
+          "at": "Đặc biệt"
+        }
+      ]
+    },
+    {
+      "id": "since",
+      "kind": "timeline",
+      "narration": "Thứ ba, các em cần phân biệt <en>since</en> và <en>for</en>. Đây là hai từ rất dễ nhầm lẫn khi làm bài tập. <en>Since</en> đi với mốc thời gian, ví dụ như <en>since twenty twenty, since Monday, since last year.</en>",
+      "emphasis": [
+        "mốc thời gian"
+      ]
+    },
+    {
+      "id": "for",
+      "kind": "timeline",
+      "narration": "Còn <en>for</en> đi với khoảng thời gian, như là <en>for two years, for three days, for a long time.</en> Các em chỉ cần nhớ: <en>since</en> là bắt đầu từ khi nào, còn <en>for</en> là kéo dài bao lâu nhé!",
+      "emphasis": [
+        "khoảng thời gian",
+        "từ khi nào",
+        "bao lâu"
+      ],
+      "sfx_cues": [
+        {
+          "type": "ding",
+          "at": "chỉ cần nhớ"
+        }
+      ]
+    },
+    {
+      "id": "sig1",
+      "kind": "table",
+      "narration": "Thứ tư, đừng quên những dấu hiệu nhận biết. Gặp từ <en>already</en> nghĩa là đã rồi. Gặp từ <en>just</en> nghĩa là vừa mới. Gặp từ <en>yet</en> nghĩa là chưa. Từ <en>ever</en> là đã từng, còn <en>never</en> là chưa bao giờ.",
+      "emphasis": [
+        "dấu hiệu nhận biết"
+      ]
+    },
+    {
+      "id": "sig2",
+      "kind": "table",
+      "narration": "Hai từ <en>recently</en> và <en>lately</en> nghĩa là gần đây. Cụm <en>so far</en> và <en>up to now</en> nghĩa là cho đến nay. Ngoài ra còn có <en>since then, for a long time, in the last few days.</en>",
+      "emphasis": [
+        "gần đây",
+        "cho đến nay"
+      ]
+    },
+    {
+      "id": "err1",
+      "kind": "compare",
+      "narration": "Thứ năm, các em cần tránh bốn lỗi sai thường gặp. Lỗi một: nhầm lẫn giữa <en>have</en> và <en>has</en>. Câu <en>She have finished</en> là sai, phải sửa thành <en>She has finished.</en>",
+      "emphasis": [
+        "bốn lỗi sai"
+      ],
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "là sai"
+        },
+        {
+          "type": "ding",
+          "at": "phải sửa"
+        }
+      ]
+    },
+    {
+      "id": "err2",
+      "kind": "compare",
+      "narration": "Lỗi hai: dùng sai dạng động từ. Câu <en>I have went</en> là sai, phải sửa thành <en>I have gone.</en> Lỗi ba: nhầm <en>since</en> và <en>for</en>. <en>Since</en> đi với mốc thời gian, còn <en>for</en> đi với khoảng thời gian.",
+      "emphasis": [
+        "sai dạng động từ"
+      ],
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "là sai"
+        },
+        {
+          "type": "ding",
+          "at": "phải sửa"
+        },
+        {
+          "type": "swish",
+          "at": "Lỗi ba"
+        }
+      ]
+    },
+    {
+      "id": "err3",
+      "kind": "compare",
+      "narration": "Lỗi bốn: dùng hiện tại hoàn thành với thời gian đã kết thúc trong quá khứ. Câu <en>I have visited Da Nang yesterday</en> là sai, phải sửa thành <en>I visited Da Nang yesterday.</en>",
+      "emphasis": [
+        "đã kết thúc"
+      ],
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "là sai"
+        },
+        {
+          "type": "ding",
+          "at": "phải sửa"
+        }
+      ]
+    },
+    {
+      "id": "warn",
+      "kind": "alert",
+      "narration": "Các em nhớ nhé, <en>yesterday, last week, last year, two days ago</en> thường đi với thì quá khứ đơn. Tuy nhiên, các dấu hiệu chỉ mang tính gợi ý. Khi làm bài, các em cần đọc kỹ ngữ cảnh để chọn thì chính xác nhất.",
+      "emphasis": [
+        "quá khứ đơn",
+        "ngữ cảnh"
+      ],
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "at": "thì quá khứ đơn"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "checklist",
+      "narration": "Cuối cùng, hãy ghi nhớ thật chắc cách dùng, công thức, <en>since</en> và <en>for</en>, cùng các lỗi sai thường gặp để làm bài thật tốt nhé!",
+      "emphasis": [
+        "ghi nhớ thật chắc"
+      ]
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Đừng quên lưu video và <en>follow</en> Mai Tiếng Anh, để cùng chị Mai chinh phục ngữ pháp từ cơ bản đến nâng cao!",
+      "emphasis": [
+        "Mai Tiếng Anh"
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "lưu video"
+        }
+      ]
+    }
+  ]
+}

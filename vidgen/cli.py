@@ -160,7 +160,9 @@ def cmd_qa(args: argparse.Namespace) -> int:
     fracs = tuple(float(x) for x in args.at.split(",") if x.strip())
     check_density = False if getattr(args, "allow_dense_text", False) else None
     try:
-        rep = run_qa(Path(args.project), fracs=fracs, widths=widths, check_shapes=not args.no_shapes, check_density=check_density)
+        rep = run_qa(Path(args.project), fracs=fracs, widths=widths, check_shapes=not args.no_shapes, check_density=check_density,
+                     readtime=not args.no_readtime, read_cps=args.read_cps, read_pad=args.read_pad,
+                     read_min=args.read_min, strict_read=args.strict_read)
     except (_errors(), FileNotFoundError) as exc:
         print(f"LỖI: {exc}", file=sys.stderr)
         return 2
@@ -169,6 +171,8 @@ def cmd_qa(args: argparse.Namespace) -> int:
     for sc in rep.scenes:
         for iss in sc.issues:
             print(f"  FAIL [{sc.id}] {iss}")
+        for w in sc.warnings:
+            print(f"  WARN [{sc.id}] {w}")
     return 0 if rep.ok else 1
 
 
@@ -247,6 +251,56 @@ def cmd_music(args: argparse.Namespace) -> int:
         print(f"  {synth_music(kind, out_dir)}")
     print("Nhạc mẫu đã tạo. Thay bằng nhạc CC0 chất lượng cao khi có (xem assets/music/README.md).")
     return 0
+
+
+def cmd_lemo(args: argparse.Namespace) -> int:
+    """External Lemo-Opuscar library: style index, sampled-instrument scoring, sample-pack downloads."""
+    from . import lemo
+    try:
+        if args.action == "setup":
+            print(f"LEMO: {lemo.setup()}")
+            return 0
+        if args.action == "where":
+            lib = lemo.find_library(required=False)
+            print(lib if lib else f"chưa có (mặc định sẽ clone vào {lemo.default_home()})")
+            return 0 if lib else 1
+        if args.action == "styles":
+            rows = lemo.list_styles(query=" ".join(args.args) or None)
+            if args.json:
+                print(json.dumps(rows, ensure_ascii=False, indent=2))
+            else:
+                for d in rows:
+                    flag = " ✦cần-ảnh-AI" if d.get("needs") else ""
+                    print(f"  {d['slug']:24} {d.get('category_en', ''):24} {', '.join(d.get('uses', []))}{flag}")
+                print(f"{len(rows)} style · đọc: <lib>/styles/<slug>/STYLE.md")
+            return 0
+        if args.action == "instruments":
+            rows = lemo.list_instruments(family=args.family)
+            if args.json:
+                print(json.dumps(rows, ensure_ascii=False, indent=2))
+            else:
+                for r in rows:
+                    print(f"  {'✓' if r['installed'] else '·'} {r['name']:18} {r['pack']:10} {r['licence']:9} {r['desc']}")
+            return 0
+        if args.action == "fetch":
+            if not args.args:
+                print(f"cần tên gói: {', '.join(lemo.INSTRUMENT_LIBS)} (hoặc all)", file=sys.stderr)
+                return 2
+            names = list(lemo.INSTRUMENT_LIBS) if args.args == ["all"] else args.args
+            lemo.fetch_instruments(names)
+            return 0
+        if args.action == "score":
+            if len(args.args) != 1:
+                print("vidgen lemo score <score.json> [-o music.wav]", file=sys.stderr)
+                return 2
+            src = Path(args.args[0])
+            out = Path(args.out) if args.out else src.with_suffix(".wav")
+            lemo.render_score(src, out, fetch=not args.no_fetch)
+            return 0
+    except (lemo.LemoError, FileNotFoundError, ValueError, KeyError, RuntimeError) as exc:
+        print(f"LỖI: {exc}", file=sys.stderr)
+        return 2
+    return 2
 
 
 def cmd_templates(_: argparse.Namespace) -> int:
@@ -445,6 +499,13 @@ def cmd_shot(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_ui(args: argparse.Namespace) -> int:
+    """Mở giao diện Web Studio Hub tích hợp cả 3 phân hệ (vidgen + voice_studio + edit_studio)."""
+    from studio_hub.server import run_hub_server
+    run_hub_server(host=args.host, port=args.port, open_browser=not args.no_browser)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
     p = argparse.ArgumentParser(prog="vidgen", description="idea/script/raw-video -> voice-over & edited TikTok video")
@@ -469,6 +530,11 @@ def main(argv: list[str] | None = None) -> int:
     qa.add_argument("--widths", help="kiểm thêm các chiều rộng responsive (ví dụ: 320,360,736)")
     qa.add_argument("--no-shapes", action="store_true", help="chỉ kiểm chữ-chữ và khung, bỏ qua chữ-hình")
     qa.add_argument("--allow-dense-text", action="store_true", help="bỏ qua giới hạn số từ tối đa trên sân khấu (mặc định bật cho bespoke)")
+    qa.add_argument("--no-readtime", action="store_true", help="bỏ kiểm thời gian đọc chữ (chữ biến mất trước khi kịp đọc)")
+    qa.add_argument("--strict-read", action="store_true", help="coi chữ hiện quá ngắn là FAIL thay vì WARN")
+    qa.add_argument("--read-cps", type=float, default=15.0, help="tốc độ đọc, ký tự/giây (mặc định 15)")
+    qa.add_argument("--read-pad", type=float, default=0.5, help="giây cộng thêm cho mỗi khối chữ (mặc định 0.5)")
+    qa.add_argument("--read-min", type=float, default=0.8, help="thời gian hiện tối thiểu, giây (mặc định 0.8)")
     qa.set_defaults(fn=cmd_qa)
 
     sc = sub.add_parser("scaffold", help="khởi tạo nhanh bộ khung project tự làm gen-video mới (mặc định: bespoke tự do)")
@@ -533,6 +599,15 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--mood")
     m.set_defaults(fn=cmd_music)
 
+    lm = sub.add_parser("lemo", help="thư viện Lemo-Opuscar ngoài repo: setup | where | styles | instruments | fetch | score")
+    lm.add_argument("action", choices=["setup", "where", "styles", "instruments", "fetch", "score"])
+    lm.add_argument("args", nargs="*", help="styles: từ khoá lọc; fetch: tên gói (vcsl, vsco2ce, freepats, karoryfer, salamander); score: score.json")
+    lm.add_argument("-o", "--out", help="score: file WAV đầu ra (mặc định cạnh score.json)")
+    lm.add_argument("--family", help="instruments: strings|woodwinds|brass|percussion|keyboards|plucked|folk")
+    lm.add_argument("--no-fetch", action="store_true", help="score: không tự tải gói mẫu còn thiếu")
+    lm.add_argument("--json", action="store_true")
+    lm.set_defaults(fn=cmd_lemo)
+
     sub.add_parser("templates", help="liệt kê template").set_defaults(fn=cmd_templates)
     sub.add_parser("voices", help="liệt kê giọng đọc / provider").set_defaults(fn=cmd_voices)
 
@@ -583,6 +658,12 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--out")
     sh.add_argument("--width", type=int, default=1080)
     sh.set_defaults(fn=cmd_shot)
+
+    ui = sub.add_parser("ui", help="mở giao diện Web Studio Hub tích hợp cả 3 phân hệ (Gen Video + Voice + Edit)")
+    ui.add_argument("--host", default="127.0.0.1")
+    ui.add_argument("--port", type=int, default=8888)
+    ui.add_argument("--no-browser", action="store_true")
+    ui.set_defaults(fn=cmd_ui)
 
     args = p.parse_args(argv)
     return args.fn(args)

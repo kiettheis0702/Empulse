@@ -7,4 +7,6 @@ dependencies = ["edge-tts>=7.3.1", "playwright>=1.50"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# No fixed --basetemp: concurrent sessions sharing one basetemp wipe each other's tmp files.
+# tests/conftest.py points pytest's numbered per-run temp dirs at work/pytest-tmp instead.
 markers = ["integration: needs network, Chrome or ffmpeg"]

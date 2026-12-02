@@ -11,9 +11,11 @@ Khi người dùng muốn tạo hoặc biên tập video (`/gen-video`, `/edit-v
   - Dựng từ kịch bản: `python -m vidgen build projects/<slug>/project.json` (`--preview`, `--scene <id>`, `--dry-run`)
   - Kiểm tra kế hoạch cache & chi phí API (không gọi mạng): `python -m vidgen plan projects/<slug>/project.json`
   - Dựng loạt biến thể mở đầu A/B: `python -m vidgen hooks projects/<slug>/project.json`
-  - Tự động edit video quay thô (cắt khoảng lặng, punch-in, 9:16, phụ đề động): `python -m vidgen edit <video.mp4>`
+  - Tự động edit & đạo diễn hậu kỳ video quay thô hoặc URL (`fetch` TikTok/Shorts/YouTube, auto-sub Whisper GPU chống ảo giác + đọc soát `sub --script`, đảo Hook phi tuyến, `auto_focus` bám mặt `16:9->9:16`, `--hook-behind`, B-roll `split_top` giữ mặt, thẻ `callouts`, bộ Heavy-VFX `vfx_cues` [`freeze_cutout`, `hud_track`, `counter_card`, `impact_shake`, `rgb_glitch`], biến tốc `speed_ramp`, `reframe: "scrapbook"`, `katana` clone nhịp video mẫu, LUT `.cube`, 73 SFX 48kHz, đối chiếu `compare` A/B, Live Web Studio & xuất nháp CapCut v9.6): đọc `skills/edit-video/SKILL.md` và chạy `python -m edit_studio`
   - Giải phẫu nhịp dựng video mẫu thành Beat Sheet: `python -m vidgen dissect <video.mp4>`
+  - Tạo giọng đọc & Clone giọng 48 kHz Offline (`ViVoice Studio` trên `D:\AI\VoiceStudio` — `ngoc-huyen-2-0`, `empire-nam`, `hf-*`, `vbee-*`, `vieneu-*`): đọc `docs/VOICE-STUDIO-HUONG-DAN.md` và mục Voice trong `AGENTS.md`. Dùng `.\voice_studio\vs.ps1 speak|project` cho kịch bản thường, và **bắt buộc dùng `.\voice_studio\vs.ps1 dub <cues.json>`** (`--audit-only` trước khi chạy GPU; mẫu tại `projects/english9-motion/mai_motion_cues.json`) khi lồng tiếng cho video đã cố định mốc thời gian để khóa khớp từng khung hình, tăng tốc TikTok `1.15x` WSOLA và tự động ducking SFX chuẩn `-14 LUFS` Stereo.
 - Schema: `skills/gen-video/references/project-schema.md`. Nghiên cứu xu hướng 2026: `docs/NGHIEN-CUU-AI-VIDEO-2026.md`.
-- Sửa skill trong `skills/` và command trong `commands/`, sau đó chạy `python tools/sync_skills.py` để đồng bộ sang `.claude/` và `.codex/`.
+- Khi thiết kế, nâng cấp hoặc kiểm duyệt giao diện Web / Frontend (`studio_hub/`, `edit_studio/studio_server.py`, các trang HTML showcase/review): đọc và làm theo `skills/impeccable/SKILL.md`, `skills/ui-ux-pro-max/SKILL.md` và `skills/web-design-guidelines/SKILL.md`.
+- Sửa skill trong `skills/` và command trong `commands/`, sau đó chạy `python tools/sync_skills.py` để đồng bộ sang `.claude/`, `.codex/` và `.agents/`.
 - Test nhanh: `python -m pytest -q -m "not integration"`.
 - `work/` và `output/` là file sinh ra, không sửa tay. Không commit `work/`.

@@ -14,24 +14,25 @@ import torch
 from accelerate import init_empty_weights
 from safetensors.torch import load_file
 from transformers import LlamaTokenizerFast
-from voxcpm.model.utils import get_dtype
-from voxcpm.model.voxcpm2 import LoRAConfig, VoxCPM2Model, VoxCPMConfig
-from voxcpm.modules.audiovae import AudioVAEV2
 
 
 def low_memory_voxcpm2_from_local(
-    cls: type[VoxCPM2Model],
+    cls,
     path: str | os.PathLike[str],
     optimize: bool = False,
     training: bool = False,
     device: str | None = None,
-    lora_config: LoRAConfig | None = None,
-) -> VoxCPM2Model:
+    lora_config=None,
+):
     if training:
         # Delegate training initialization to upstream implementation
-        return VoxCPM2Model.__wrapped_from_local__(  # type: ignore[attr-defined]
+        return cls.__wrapped_from_local__(  # type: ignore[attr-defined]
             path, optimize=optimize, training=training, device=device, lora_config=lora_config
         )
+
+    from voxcpm.model.utils import get_dtype
+    from voxcpm.model.voxcpm2 import VoxCPMConfig
+    from voxcpm.modules.audiovae import AudioVAEV2
 
     ckpt_dir = Path(path)
     config = VoxCPMConfig.model_validate_json((ckpt_dir / "config.json").read_text(encoding="utf-8"))

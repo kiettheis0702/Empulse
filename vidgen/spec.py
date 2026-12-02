@@ -24,7 +24,8 @@ KINDS = CORE_KINDS + EXTRA_KINDS
 # Reference-inspired defaults do not identify the voice used in third-party videos.
 # name "auto" resolves per provider; rate/pitch support is provider-specific (see tts.py).
 DEFAULT_VOICE = {"provider": "auto", "name": "auto", "rate": "+4%", "pitch": "-5Hz",
-                 "continuous": True, "pause": 0.7, "master": True}
+                 "continuous": True, "pause": 0.7, "master": "auto"}
+STUDIO_VOICE_PROVIDERS = ("studio", "voxcpm2", "vieneu")
 DEFAULT_MUSIC = {"file": "auto", "volume": 0.32, "mood": None}   # gain applied to a bed normalised to -18 LUFS (~-22 dB under voice)
 DEFAULT_IMAGES = {"provider": "auto", "style": None, "quality": "medium", "seed": None}   # defaults for image.prompt blocks
 DEFAULT_VIDEOS = {"provider": None, "model": None, "style": None, "camera": None, "optics": None,
@@ -46,6 +47,8 @@ class Scene:
     images: list[dict[str, Any]] = field(default_factory=list)   # gallery media blocks
     emphasis: list[str] = field(default_factory=list)
     sfx_cues: list[dict[str, Any]] = field(default_factory=list)
+    voice: str | None = None
+    target_duration: float | None = None
 
 
 @dataclass
@@ -71,6 +74,7 @@ class Project:
     mascot: dict[str, Any] = field(default_factory=dict)  # {"poses": {pose: path|url}} or {"prompt": ..., "provider": ...}
     hook_variants: list[dict[str, Any]] = field(default_factory=list)  # alternative opening scenes for A/B hook testing
     renderer: str = "html"
+    voice_user: dict[str, Any] = field(default_factory=dict)           # raw user-declared voice fields before defaults
 
 
 def slugify(text: str, max_len: int = 60) -> str:
@@ -124,10 +128,21 @@ def _parse_scene(item: Any, index: int, *, allow_free_kinds: bool = False) -> Sc
     sfx_cues_raw = item.get("sfx_cues") or []
     if not isinstance(sfx_cues_raw, list) or any(not isinstance(c, dict) or not c.get("type") for c in sfx_cues_raw):
         raise SpecError(f"{where}: 'sfx_cues' must be a list of objects with 'type' (e.g. {{\"type\": \"ding\", \"at\": \"...\"}})")
-    reserved = {"id", "kind", "narration", "image", "images", "emphasis", "sfx_cues"}
+    sc_voice_raw = item.get("voice")
+    if sc_voice_raw is not None and (not isinstance(sc_voice_raw, str) or not sc_voice_raw.strip()):
+        raise SpecError(f"{where}: 'voice' must be a non-empty string when provided")
+    sc_voice = sc_voice_raw.strip() if isinstance(sc_voice_raw, str) else None
+    td_raw = item.get("target_duration")
+    sc_target_dur: float | None = None
+    if td_raw is not None:
+        if isinstance(td_raw, bool) or not isinstance(td_raw, (int, float)) or float(td_raw) <= 0:
+            raise SpecError(f"{where}: 'target_duration' must be a positive number (seconds)")
+        sc_target_dur = float(td_raw)
+    reserved = {"id", "kind", "narration", "image", "images", "emphasis", "sfx_cues", "voice", "target_duration"}
     data = {k: v for k, v in item.items() if k not in reserved}
     return Scene(id=scene_id, kind=kind, narration=narration, data=data, image=image, images=images,
-                 emphasis=[str(e) for e in emphasis], sfx_cues=[dict(c) for c in sfx_cues_raw])
+                 emphasis=[str(e) for e in emphasis], sfx_cues=[dict(c) for c in sfx_cues_raw],
+                 voice=sc_voice, target_duration=sc_target_dur)
 
 
 def parse_project(data: dict[str, Any], root: Path) -> Project:
@@ -144,7 +159,15 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
     fps = int(data.get("fps") or 30)
     if fps < 1 or fps > 60:
         raise SpecError("project: fps must be between 1 and 60")
-    voice = {**DEFAULT_VOICE, **(data.get("voice") or {})}
+    voice_user = dict(data.get("voice") or {})
+    voice = {**DEFAULT_VOICE, **voice_user}
+    if str(voice.get("provider") or "").strip().lower() in STUDIO_VOICE_PROVIDERS:
+        if "rate" not in voice_user:
+            voice["rate"] = "+0%"
+        if "pitch" not in voice_user:
+            voice["pitch"] = "+0Hz"
+        if "pause" not in voice_user:
+            voice["pause"] = None
     music = {**DEFAULT_MUSIC, **(data.get("music") or {})}
     images = {**DEFAULT_IMAGES, **(data.get("images") or {})}
     videos = {**DEFAULT_VIDEOS, **(data.get("videos") or {})}
@@ -190,6 +213,7 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
         brand=dict(data.get("brand") or {}),
         scenes=scenes, root=root, raw=data, theme=theme, images=images, videos=videos,
         stage=stage, mascot=mascot, hook_variants=[dict(hv) for hv in hook_variants], renderer=renderer,
+        voice_user=voice_user,
     )
 
 

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .sym { position: absolute; width: 9rem; height: 9rem; border-radius: 50%; display: grid; place-items: center; font: 900 6rem/1 'Be Vietnam Pro'; color: var(--ink);
+    border: .5rem solid var(--ink); box-shadow: 0 .8rem 1.2rem rgba(10,40,22,.3); }
+  .rl { position: absolute; margin: 0; font: 400 4.2rem/1 'Pangolin'; color: #fff; white-space: nowrap; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('02 · Công thức', 0);
+  Z.head('Ghép <span class="acc">3 mảnh</span> là xong', { t: 0.05 });
+  const tP = Z.T('Câu khẳng định', 0.12), tH = Z.T('have hoặc has', 0.22), tV = Z.T('động từ cột ba', 0.32);
+  const tN = Z.T('Câu phủ định', 0.45), tNot = Z.T('not', 0.55), tQ = Z.T('câu nghi vấn', 0.72), tSw = Z.T('lên trước', 0.85, -0.4);
+  const lab = (text, left, top, w, bg, t, size) => {
+    const e = Z.h('div', 'z-label', text, { left, top, width: w, height: 12, r: ((left * 7) % 9) - 4 });
+    e.style.background = bg; e.style.fontSize = (size || 4.6) + 'rem';
+    Z.a(e, 'z-slap', t, 0.4, 'cubic-bezier(.2,.9,.3,1.25)');
+    return e;
+  };
+  const row = (sym, label, top, bg, t) => {
+    const s = Z.h('div', 'sym', sym, { left: 4, top: top + 1.5 }); s.style.background = bg; Z.a(s, 'z-pop', t, 0.35);
+    Z.cap(label, 16, top - 5.4, t).className = 'rl';
+  };
+  // (+)
+  row('+', 'khẳng định', 41, '#C8F25C', tP);
+  lab('S', 16, 41, 12, 'var(--cream)', tP + 0.1);
+  lab('have/has', 31, 41, 28, 'var(--lime)', tH, 4.4);
+  lab('V3', 62, 41, 13, 'var(--pink)', tV);
+  Z.pill('V3 = động từ cột 3', { left: 50, top: 54.5, r: 2, t: tV + 0.3, bg: '#FFB8D9', size: 3.4 });
+  // (−)
+  row('−', 'phủ định', 66, '#FFB8D9', tN);
+  lab('S', 16, 66, 12, 'var(--cream)', tN + 0.1);
+  lab('have/has', 31, 66, 28, 'var(--lime)', tN + 0.2, 4.4);
+  lab('not', 62, 66, 14, '#FF8A8A', tNot + 0.1);
+  lab('V3', 79, 66, 13, 'var(--pink)', tN + 0.3);
+  // (?)
+  row('?', 'nghi vấn', 91, '#FFE96B', tQ);
+  lab('have/has', 16, 91, 28, 'var(--lime)', tSw, 4.4);
+  lab('S', 47, 91, 12, 'var(--cream)', tQ + 0.1);
+  lab('V3', 62, 91, 13, 'var(--pink)', tQ + 0.2);
+  lab('?', 78, 91, 9, '#FFE96B', tSw + 0.3);
+  Z.photo('mai-fairy.jpg', { left: 60, top: 110, width: 28, r: 7, t: 0.6 });
+  Z.sparkle(50, 116, 5, '#fff', 1.0);
+</script>
+</body>
+</html>

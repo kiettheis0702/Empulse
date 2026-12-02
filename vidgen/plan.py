@@ -71,21 +71,15 @@ class ProjectPlan:
         return "\n".join(lines)
 
 
-def _join_script(scenes: list[tuple[str, str]]) -> str:
-    parts = []
-    for _, text in scenes:
-        t = text.strip()
-        if t and t[-1] not in ".!?…":
-            t += "."
-        parts.append(t)
-    return " ".join(parts)
+def _join_script(scenes: list[tuple[str, str]], provider: str = "edge", voice: str | None = None) -> str:
+    # Must match tts.synthesize_script exactly (incl. the speaker reset), or the plan reports false cache misses.
+    full, _ = tts.join_script_texts(scenes, provider=provider, default_voice=tts._resolved_voice_name(voice, provider))
+    return full
 
 
 def _tts_cached(cache_dir: Path, text: str, voice: str, rate: str, pitch: str, provider: str,
                 style: str | None, model: str | None) -> bool:
-    resolved = tts.resolve_voice(voice)
-    extra = f"{style or ''}|{model or ''}"
-    key = tts.cache_key(text, resolved, rate, pitch, provider=provider, extra=extra)
+    key = tts.tts_cache_key(text, voice, rate, pitch, provider=provider, style=style, model=model)
     meta_file = cache_dir / f"{key}.json"
     if not meta_file.is_file():
         return False
@@ -110,17 +104,20 @@ def plan_project(project_path: Path | Project, work_root: Path = WORK_ROOT) -> P
             or (prov != "edge" and str(name).startswith("vi-VN-"))
             or (prov == "edge" and name in tts.DEFAULT_NAMES.values() and not str(name).startswith("vi-VN-"))):
         name = tts.DEFAULT_NAMES.get(prov, "auto")
-    rate, pitch = str(v.get("rate", "+0%")), str(v.get("pitch", "+0Hz"))
+    is_studio = prov in tts.STUDIO_PROVIDERS
+    v_user = getattr(project, "voice_user", None) or {}
+    rate = str(v_user["rate"]) if (is_studio and "rate" in v_user) else ("+0%" if is_studio else str(v.get("rate", "+0%")))
+    pitch = "+0Hz" if is_studio else str(v.get("pitch", "+0Hz"))
     style, model = v.get("style"), v.get("model")
     tts_model = str(model or (tts.GEMINI_TTS_MODEL if prov == "gemini" else (tts.OPENAI_TTS_MODEL if prov == "openai" else name)))
     tts_paid = prov in ("openai", "gemini", "fpt")
     continuous = bool(v.get("continuous", True)) and len(project.scenes) > 1
     if continuous:
-        full_text = _join_script([(s.id, s.narration) for s in project.scenes])
+        full_text = _join_script([(s.id, s.narration) for s in project.scenes], provider=prov, voice=name)
         hit = _tts_cached(cache_dir, full_text, name, rate, pitch, prov, style, model)
         plan.actions.append(PlannedAction("tts", "all-scenes", prov, f"{name}/{tts_model}", hit, tts_paid,
                                           f"continuous {len(full_text)} ký tự"))
-        if not hit and prov != "edge" and bool(v.get("align", True)) and bool(env.get("OPENAI_API_KEY")):
+        if not hit and prov not in ("edge", *tts.STUDIO_PROVIDERS) and bool(v.get("align", True)) and bool(env.get("OPENAI_API_KEY")):
             plan.actions.append(PlannedAction("whisper", "all-scenes", "openai", "whisper-1", False, True,
                                               "căn mốc từng từ cho audio mới"))
     else:
@@ -128,7 +125,7 @@ def plan_project(project_path: Path | Project, work_root: Path = WORK_ROOT) -> P
             hit = _tts_cached(cache_dir, sc.narration.strip(), name, rate, pitch, prov, style, model)
             plan.actions.append(PlannedAction("tts", sc.id, prov, f"{name}/{tts_model}", hit, tts_paid,
                                               f"{len(sc.narration)} ký tự"))
-            if not hit and prov != "edge" and bool(v.get("align", True)) and bool(env.get("OPENAI_API_KEY")):
+            if not hit and prov not in ("edge", *tts.STUDIO_PROVIDERS) and bool(v.get("align", True)) and bool(env.get("OPENAI_API_KEY")):
                 plan.actions.append(PlannedAction("whisper", sc.id, "openai", "whisper-1", False, True,
                                                   "căn mốc từng từ"))
 

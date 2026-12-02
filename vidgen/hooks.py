@@ -42,9 +42,13 @@ def build_hook_variants(project_path: Path, preview: bool = False, force: bool =
 
     # Resolve voice provider/name matching prepare()
     v = dict(base_project.voice)
+    v_user = getattr(base_project, "voice_user", None) or {}
     prov = prep.voice[base_project.scenes[0].id].provider or tts.pick_provider(v.get("provider"))
+    is_studio = prov in tts.STUDIO_PROVIDERS
     vname = prep.voice[base_project.scenes[0].id].voice or tts.DEFAULT_NAMES.get(prov, "vi-VN-HoaiMyNeural")
-    tts_kwargs = dict(rate=str(v.get("rate", "+0%")), pitch=str(v.get("pitch", "+0Hz")), log=log, provider=prov,
+    eff_rate = str(v_user["rate"]) if (is_studio and "rate" in v_user) else ("+0%" if is_studio else str(v.get("rate", "+0%")))
+    eff_pitch = "+0Hz" if is_studio else str(v.get("pitch", "+0Hz"))
+    tts_kwargs = dict(rate=eff_rate, pitch=eff_pitch, log=log, provider=prov,
                       style=v.get("style"), model=v.get("model"), align=bool(v.get("align", True)))
 
     meta = prep.meta
@@ -109,8 +113,9 @@ def build_hook_variants(project_path: Path, preview: bool = False, force: bool =
         silent = render.concat_videos(parts, var_dir / "video" / "all.mp4")
 
         adir = var_dir / "audio"
+        do_voice_master = audio.should_master_voice(var_project.voice, voice_map)
         voice_wav = audio.build_voice_track(var_tl, {sid: r.audio for sid, r in voice_map.items()}, var_total,
-                                            adir / "voice.wav", master=bool(var_project.voice.get("master", True)))
+                                            adir / "voice.wav", master=do_voice_master)
         sfx_events = audio.resolve_sfx_events(var_project, var_tl, adir)
         music_choice = var_project.music.get("file", "auto")
         music = audio.pick_music(build_mod.MUSIC_DIR, music_choice,

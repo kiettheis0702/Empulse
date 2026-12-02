@@ -1,3 +1,8 @@
 edge-tts>=7.3.1
 playwright>=1.50
 pytest>=8
+# Optional: `vidgen lemo score` (sampled-instrument music via the external Lemo-Opuscar library)
+numpy
+scipy
+soxr
+soundfile

@@ -127,6 +127,26 @@
       subShadow: '0 2px 14px rgba(0,0,0,0.9)', layers: ['grid', 'scanlines'],
       gridLine: 'rgba(34, 197, 94, 0.08)',
     },
+    'apple-clean': {
+      bg: '#f5f5f7', surface: 'rgba(255, 255, 255, 0.90)', surfaceSolid: '#ffffff',
+      ink: '#1d1d1f', muted: '#6e6e73', accent: '#0071e3', accent2: '#0f172a', accent3: '#e11d48',
+      border: 'rgba(29, 29, 31, 0.10)', subColor: '#1d1d1f', subAccent: '#0071e3',
+      subShadow: '0 2px 12px rgba(255,255,255,0.96)', layers: [],
+    },
+    'warm-cinema': {
+      bg: '#14110f', surface: 'rgba(32, 26, 22, 0.86)', surfaceSolid: '#211b17',
+      ink: '#f5ebe0', muted: '#b09d8c', accent: '#e09f3e', accent2: '#f4a261', accent3: '#e76f51',
+      border: 'rgba(224, 159, 62, 0.25)', subColor: '#f5ebe0', subAccent: '#f4a261',
+      subShadow: '0 2px 18px rgba(0,0,0,0.92)', layers: ['aurora', 'vignette'], fontHead: 'serif',
+      glow1: 'rgba(224, 159, 62, 0.18)', glow2: 'rgba(231, 111, 81, 0.12)', glow3: 'rgba(244, 162, 97, 0.08)',
+    },
+    'pastel-play': {
+      bg: '#fff8f1', surface: 'rgba(255, 255, 255, 0.94)', surfaceSolid: '#ffffff',
+      ink: '#292524', muted: '#78716c', accent: '#ea580c', accent2: '#0d9488', accent3: '#db2777',
+      border: 'rgba(41, 37, 36, 0.14)', subColor: '#292524', subAccent: '#ea580c',
+      subShadow: '0 2px 10px rgba(255,248,241,0.96)', layers: ['halftone'],
+      dotColor: 'rgba(234, 88, 12, 0.09)',
+    },
   };
 
   function placeBox(el, o) {
@@ -160,6 +180,15 @@
     docStyle.setProperty('--vg-sub-accent', cfg.subAccent);
     docStyle.setProperty('--vg-sub-shadow', cfg.subShadow);
     docStyle.setProperty('--vg-sub-bottom', opts.subBottom || '11.5%');
+    if (cfg.pillBg) docStyle.setProperty('--bf-pill-bg', cfg.pillBg);
+    if (cfg.onAccent) docStyle.setProperty('--bf-on-accent', cfg.onAccent);
+    const fontMap = { sans: 'var(--bf-font-sans)', serif: 'var(--bf-font-serif)', hand: 'var(--bf-font-hand)', mono: 'var(--bf-font-mono)' };
+    if (cfg.fontHead) docStyle.setProperty('--bf-font-head', fontMap[cfg.fontHead] || cfg.fontHead);
+    if (cfg.customCss) {
+      const stTag = document.createElement('style');
+      stTag.textContent = cfg.customCss;
+      document.head.appendChild(stTag);
+    }
     if (cfg.gridLine) docStyle.setProperty('--bf-grid-line', cfg.gridLine);
     if (cfg.dotColor) docStyle.setProperty('--bf-dot-color', cfg.dotColor);
     if (cfg.glow1) docStyle.setProperty('--bf-glow1', cfg.glow1);
@@ -495,7 +524,361 @@
       const val = BF.lerp(opts.from, opts.to, p);
       return opts.prefix + VG.fmtNum(val, opts.decimals) + opts.suffix;
     },
+
+    /* Motion-kit type helpers below (scramble / drum / flipstack / mark / drop) re-implement beat ideas described by
+     * ghost-editor (github.com/kurbaitaev/ghost-editor, MIT) as pure functions of T for this engine. */
+
+    /**
+     * Decode / scramble lock-in: glyphs cycle then lock left→right; the line never reflows (real glyph keeps the width).
+     * `F.type.scramble(el, 'Mở *khoá* AI', { x, y, w, size, t0, preroll, lockDur, rate, upper, shakeAt })` → `.update(T)`.
+     */
+    scramble(parent, text, opts) {
+      opts = Object.assign({
+        x: 68, y: 300, w: 868, size: 72, align: 'left', t0: 0, preroll: 0.35, lockDur: 0.7, rate: 18,
+        upper: true, color: null, mono: false, glyphs: null, shakeAt: null, shakeAmp: 10,
+      }, opts || {});
+      const pool = (opts.glyphs || 'ABCDĐEGHIKLMNOPQRSTUVXYĂÂÊÔƠƯ0123456789#%&*+<>/=?').split('');
+      const box = VG.el('div', 'bf-scramble');
+      box.style.position = 'absolute';
+      placeBox(box, { x: opts.x, y: opts.y, w: opts.w });
+      box.style.fontSize = BF.r(opts.size);
+      box.style.textAlign = opts.align;
+      if (opts.color) box.style.color = opts.color;
+      if (opts.mono) box.style.fontFamily = 'var(--bf-font-mono)';
+      const chars = [];
+      splitAccent(text).forEach((seg) => {
+        seg.str.trim().split(/\s+/).filter(Boolean).forEach((word) => {
+          const ws = VG.el('span', 'bf-scr-word' + seg.cls);
+          Array.from(opts.upper ? word.toLocaleUpperCase('vi-VN') : word).forEach((ch) => {
+            const cs = VG.el('span', 'bf-scr-ch');
+            cs.textContent = ch;
+            ws.appendChild(cs);
+            chars.push(cs);
+          });
+          box.appendChild(ws);
+          box.appendChild(document.createTextNode(' '));
+        });
+      });
+      parent.appendChild(box);
+      const n = Math.max(1, chars.length);
+      return {
+        el: box,
+        update(T) {
+          box.style.opacity = BF.at(T, opts.t0, 0.12).toFixed(3);
+          const step = Math.floor(T * opts.rate);
+          chars.forEach((cs, i) => {
+            const lockT = opts.t0 + opts.preroll + (n > 1 ? i / (n - 1) : 1) * opts.lockDur;
+            if (T >= lockT) {
+              if (cs.classList.contains('is-scr')) { cs.classList.remove('is-scr'); cs.removeAttribute('data-g'); }
+            } else {
+              cs.classList.add('is-scr');
+              cs.setAttribute('data-g', pool[((((i + 1) * 73856093) ^ ((step + 7) * 19349663)) >>> 0) % pool.length]);
+            }
+          });
+          if (opts.shakeAt != null && T >= opts.shakeAt) {
+            const amp = opts.shakeAmp * (1 - BF.at(T, opts.shakeAt, 0.35));
+            box.style.transform = `translate3d(${BF.r(Math.sin(T * 95) * amp)}, ${BF.r(Math.cos(T * 71) * amp * 0.4)}, 0)`;
+          } else {
+            box.style.transform = '';
+          }
+        },
+      };
+    },
+
+    /**
+     * 3D word drum: words sit on a cylinder that turns to land each word on its time (`times[i]`, e.g. from `F.cueT`).
+     * `F.type.drum(el, ['nhanh', 'rẻ', '*đẹp*'], { x, y, w, size, times, turn, lead })` → `.update(T)`.
+     */
+    drum(parent, items, opts) {
+      opts = Object.assign({
+        x: 68, y: 760, w: 868, size: 110, times: null, t0: 0, step: 0.6, turn: 0.38, slots: null,
+        spacing: 1.25, align: 'center', color: null, activeColor: 'var(--bf-accent)', lead: null, leadSize: 54,
+        falloff: 6,
+      }, opts || {});
+      items = (items || []).map(String);
+      const N = Math.max(1, items.length);
+      const times = (opts.times && opts.times.length === N) ? opts.times : items.map((_, i) => opts.t0 + i * opts.step);
+      const slots = opts.slots || Math.max(8, 2 * N);
+      const stepRad = (2 * Math.PI) / slots;
+      const radius = (opts.size * opts.spacing) / (2 * Math.sin(stepRad / 2));
+      const leadH = opts.lead ? opts.leadSize * 1.7 : 0;
+      const cylTop = leadH + opts.size * 1.45;
+      const wrap = VG.el('div', 'bf-drum');
+      wrap.style.position = 'absolute';
+      placeBox(wrap, { x: opts.x, y: opts.y, w: opts.w, h: cylTop + opts.size * 1.6 });
+      wrap.style.fontSize = BF.r(opts.size);
+      let leadEl = null;
+      if (opts.lead) {
+        leadEl = VG.el('div', 'bf-drum-lead', VG.esc(opts.lead));
+        leadEl.style.fontSize = BF.r(opts.leadSize);
+        leadEl.style.textAlign = opts.align;
+        wrap.appendChild(leadEl);
+      }
+      const cyl = VG.el('div', 'bf-drum-cyl');
+      cyl.style.top = BF.r(cylTop);
+      wrap.appendChild(cyl);
+      const els = items.map((txt) => {
+        const it = VG.el('div', 'bf-drum-item');
+        it.style.textAlign = opts.align;
+        splitAccent(txt).forEach((seg) => it.appendChild(VG.el('span', seg.cls.trim(), VG.esc(seg.str))));
+        if (opts.color) it.style.color = opts.color;
+        cyl.appendChild(it);
+        return it;
+      });
+      parent.appendChild(wrap);
+      const rRem = BF.r(radius);
+      return {
+        el: wrap,
+        times,
+        update(T) {
+          let f = -1;
+          times.forEach((t) => { f += BF.snap((T - t) / opts.turn); });
+          wrap.style.opacity = BF.at(T, times[0] - opts.turn, opts.turn).toFixed(3);
+          if (leadEl) leadEl.style.opacity = BF.at(T, times[0] - opts.turn, 0.3).toFixed(3);
+          els.forEach((it, i) => {
+            const ang = -(i - f) * stepRad;
+            const vis = Math.cos(ang);
+            it.style.transform = `translate3d(0, -50%, 0) rotateX(${(ang * 180 / Math.PI).toFixed(2)}deg) translateZ(${rRem})`;
+            it.style.opacity = (vis <= 0.05 ? 0 : Math.pow(vis, opts.falloff)).toFixed(3);
+            it.style.color = Math.abs(i - f) < 0.5 ? opts.activeColor : (opts.color || '');
+          });
+          cyl.style.transform = `translateZ(-${rRem})`;
+        },
+      };
+    },
+
+    /**
+     * Flip-stack: one card per word drops (top hinge) onto a messy pile on its time; earlier cards sink back & dim.
+     * `F.type.flipstack(el, ['Ý tưởng', 'Kịch bản', '*Video*'], { x, y, w, size, times, card: { bg, ink, radius } })`.
+     */
+    flipstack(parent, items, opts) {
+      opts = Object.assign({
+        x: 68, y: 700, w: 868, size: 76, times: null, t0: 0, step: 0.55, offset: null,
+        scaleStep: 0.06, dimStep: 0.22, mess: 3.2, lastAccent: true,
+        card: {},
+      }, opts || {});
+      const card = Object.assign({ bg: 'var(--bf-surface-solid, #ffffff)', ink: 'var(--bf-ink, #111111)', radius: 30, pad: 46 }, opts.card || {});
+      items = (items || []).map(String);
+      const N = Math.max(1, items.length);
+      const times = (opts.times && opts.times.length === N) ? opts.times : items.map((_, i) => opts.t0 + i * opts.step);
+      const cardH = opts.size * 1.1 + card.pad * 1.1;
+      const offset = opts.offset == null ? cardH * 0.62 : opts.offset;
+      const wrap = VG.el('div', 'bf-flip');
+      wrap.style.position = 'absolute';
+      placeBox(wrap, { x: opts.x, y: opts.y, w: opts.w, h: cardH * 1.2 + offset * Math.min(4, N - 1) });
+      wrap.style.fontSize = BF.r(opts.size);
+      const cards = items.map((txt, i) => {
+        const isAcc = opts.lastAccent && i === N - 1;
+        const c = VG.el('div', 'bf-flip-card' + (isAcc ? ' is-acc-card' : ''));
+        c.style.background = isAcc ? 'var(--bf-accent)' : card.bg;
+        c.style.color = isAcc ? 'var(--bf-on-accent, #ffffff)' : card.ink;
+        c.style.borderRadius = BF.r(card.radius);
+        c.style.padding = `${BF.r(card.pad * 0.55)} ${BF.r(card.pad)}`;
+        c.style.zIndex = String(10 + i);
+        splitAccent(txt).forEach((seg) => c.appendChild(VG.el('span', seg.cls.trim(), VG.esc(seg.str))));
+        const shade = VG.el('div', 'bf-flip-shade');
+        c.appendChild(shade);
+        wrap.appendChild(c);
+        const rot = ((((i + 3) * 37) % 7) - 3) / 3 * opts.mess;
+        return { c, shade, rot };
+      });
+      parent.appendChild(wrap);
+      return {
+        el: wrap,
+        times,
+        update(T) {
+          cards.forEach(({ c, shade, rot }, i) => {
+            const s = BF.spring(T, times[i], { stiffness: 210, damping: 17 });
+            let depth = 0;
+            for (let j = i + 1; j < N; j++) depth += BF.easeOut((T - times[j]) / 0.35);
+            const flip = (1 - s) * -96;
+            const dy = -depth * offset;
+            const sc = 1 - depth * opts.scaleStep;
+            c.style.opacity = BF.at(T, times[i] - 0.03, 0.08).toFixed(3);
+            c.style.transform = `translate3d(-50%, ${BF.r(dy)}, 0) rotateX(${flip.toFixed(2)}deg) rotate(${(rot * s).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+            shade.style.opacity = Math.min(0.65, depth * opts.dimStep).toFixed(3);
+          });
+        },
+      };
+    },
+
+    /**
+     * Headline with a hand-drawn brush mark on `*marked*` words: 'under' | 'marker' | 'strike' | 'box' | 'circle'.
+     * Words rise from masks, then the mark draws on at `markAt` and "boils" (3 jittered variants) while held.
+     * `F.type.mark(el, ['Video đẹp', 'không cần *phần mềm*'], { x, y, w, size, t0, style: 'under', markAt })`.
+     */
+    mark(parent, lines, opts) {
+      opts = Object.assign({
+        x: 68, y: 300, w: 868, size: 84, gap: 6, t0: 0, stagger: 0.07, style: 'under', markAt: null, markDur: 0.5,
+        color: null, markColor: 'var(--bf-accent)', serif: false, weight: 900, boil: true, align: 'left',
+      }, opts || {});
+      const wrap = VG.el('div', 'bf-markhead');
+      wrap.style.position = 'absolute';
+      placeBox(wrap, { x: opts.x, y: opts.y, w: opts.w });
+      wrap.style.fontSize = BF.r(opts.size);
+      wrap.style.fontWeight = String(opts.weight);
+      wrap.style.textAlign = opts.align;
+      if (opts.color) wrap.style.color = opts.color;
+      if (opts.serif) wrap.style.fontFamily = 'var(--bf-font-serif)';
+      const words = [];
+      const marks = [];
+      (Array.isArray(lines) ? lines : [lines]).forEach((ln, li) => {
+        const row = VG.el('div', 'bf-mark-row');
+        if (li > 0) row.style.marginTop = BF.r(opts.gap);
+        splitAccent(ln).forEach((seg) => {
+          const marked = !!seg.cls;
+          let holder = row;
+          if (marked) {
+            holder = VG.el('span', 'bf-mark-w is-' + opts.style);
+            const svg = document.createElementNS(SVG_NS, 'svg');
+            svg.setAttribute('class', 'bf-mark-svg');
+            const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('fill', 'none');
+            path.setAttribute('stroke', opts.markColor);
+            path.setAttribute('stroke-linecap', 'round');
+            path.setAttribute('stroke-linejoin', 'round');
+            path.setAttribute('pathLength', '1');
+            path.setAttribute('stroke-dasharray', '1 1');
+            path.setAttribute('stroke-dashoffset', '1');
+            path.setAttribute('data-vg-bg', '1');
+            svg.appendChild(path);
+            holder.appendChild(svg);
+            row.appendChild(holder);
+            marks.push({ holder, svg, path, w: 0, h: 0, v: -1 });
+          }
+          const ws = seg.str.trim().split(/\s+/).filter(Boolean);
+          ws.forEach((word, wi) => {
+            const mask = VG.el('span', 'bf-mark-mask');
+            const sp = VG.el('span', 'bf-mark-word', VG.esc(word));
+            mask.appendChild(sp);
+            holder.appendChild(mask);
+            if (!marked || wi < ws.length - 1) holder.appendChild(document.createTextNode(' '));
+            words.push(sp);
+          });
+          if (marked) row.appendChild(document.createTextNode(' '));
+        });
+        wrap.appendChild(row);
+      });
+      parent.appendChild(wrap);
+      const markAt = opts.markAt == null ? opts.t0 + words.length * opts.stagger + 0.3 : opts.markAt;
+      const gen = {
+        under: (w, h, j) => ({ d: `M ${-0.02 * w} ${0.93 * h + j} C ${0.3 * w} ${0.86 * h - j}, ${0.66 * w} ${0.99 * h + j}, ${1.02 * w} ${0.9 * h}`, sw: 0.08 * h }),
+        marker: (w, h, j) => ({ d: `M ${0.2 * h - 0.02 * w} ${0.64 * h + j} L ${w - 0.2 * h + 0.02 * w} ${0.6 * h - j}`, sw: 0.46 * h }),
+        strike: (w, h, j) => ({ d: `M ${-0.04 * w} ${0.58 * h + j} L ${1.04 * w} ${0.5 * h - j}`, sw: 0.08 * h }),
+        box: (w, h, j) => ({ d: `M ${-0.04 * w} ${0.06 * h} L ${1.03 * w} ${0.03 * h + j} L ${1.04 * w} ${0.98 * h} L ${-0.03 * w} ${1.0 * h - j} Z`, sw: 0.05 * h }),
+        circle: (w, h, j) => ({ d: `M ${0.52 * w} ${-0.3 * h} C ${1.1 * w} ${-0.28 * h + j}, ${1.13 * w} ${1.24 * h}, ${0.5 * w} ${1.22 * h} C ${-0.11 * w} ${1.2 * h}, ${-0.12 * w} ${-0.2 * h - j}, ${0.62 * w} ${-0.34 * h}`, sw: 0.06 * h }),
+      };
+      const g = gen[opts.style] || gen.under;
+      return {
+        el: wrap,
+        markAt,
+        update(T) {
+          words.forEach((sp, i) => {
+            const p = BF.expoOut((T - (opts.t0 + i * opts.stagger)) / 0.45);
+            sp.style.opacity = BF.clamp(p * 1.3).toFixed(3);
+            sp.style.transform = `translate3d(0, ${((1 - p) * 105).toFixed(1)}%, 0)`;
+          });
+          const mp = BF.snap((T - markAt) / opts.markDur);
+          const variant = opts.boil ? Math.floor(Math.max(0, T) * 8) % 3 : 0;
+          marks.forEach((m) => {
+            const w = m.holder.offsetWidth, h = m.holder.offsetHeight;
+            if (w !== m.w || h !== m.h || variant !== m.v) {
+              m.w = w; m.h = h; m.v = variant;
+              m.svg.setAttribute('viewBox', `0 0 ${Math.max(1, w)} ${Math.max(1, h)}`);
+              const out = g(w, h, (variant - 1) * h * 0.025);
+              m.path.setAttribute('d', out.d);
+              m.path.setAttribute('stroke-width', out.sw.toFixed(2));
+            }
+            m.path.setAttribute('stroke-dashoffset', (1 - mp).toFixed(4));
+            m.path.setAttribute('opacity', mp <= 0.001 ? '0' : (opts.style === 'marker' ? '0.55' : '1'));
+          });
+        },
+      };
+    },
+
+    /**
+     * Spring-drop letters with squash & stretch (section titles, logo words, "PHẦN 2").
+     * `F.type.drop(el, 'Loop', { x, y, w, size, t0, stagger, from: 'drop'|'rise', sub: 'Ghi chú quay về' })`.
+     */
+    drop(parent, text, opts) {
+      opts = Object.assign({
+        x: 68, y: 700, w: 868, size: 150, t0: 0, stagger: 0.045, from: 'drop', upper: false, color: null,
+        align: 'center', tilt: 14, weight: 900, serif: false, sub: null, subSize: 46, subColor: null,
+        stiffness: 260, damping: 14,
+      }, opts || {});
+      const wrap = VG.el('div', 'bf-drop');
+      wrap.style.position = 'absolute';
+      placeBox(wrap, { x: opts.x, y: opts.y, w: opts.w });
+      wrap.style.textAlign = opts.align;
+      const line = VG.el('div', 'bf-drop-line');
+      line.style.fontSize = BF.r(opts.size);
+      line.style.fontWeight = String(opts.weight);
+      if (opts.color) line.style.color = opts.color;
+      if (opts.serif) line.style.fontFamily = 'var(--bf-font-serif)';
+      const letters = [];
+      splitAccent(text).forEach((seg) => {
+        seg.str.trim().split(/\s+/).filter(Boolean).forEach((word) => {
+          const ws = VG.el('span', 'bf-drop-word' + seg.cls);
+          Array.from(opts.upper ? word.toLocaleUpperCase('vi-VN') : word).forEach((ch) => {
+            const ls = VG.el('span', 'bf-drop-ch');
+            ls.textContent = ch;
+            ws.appendChild(ls);
+            letters.push(ls);
+          });
+          line.appendChild(ws);
+          line.appendChild(document.createTextNode(' '));
+        });
+      });
+      wrap.appendChild(line);
+      let subEl = null;
+      if (opts.sub) {
+        subEl = VG.el('div', 'bf-drop-sub', VG.esc(opts.sub));
+        subEl.style.fontSize = BF.r(opts.subSize);
+        if (opts.subColor) subEl.style.color = opts.subColor;
+        wrap.appendChild(subEl);
+      }
+      parent.appendChild(wrap);
+      const dir = opts.from === 'rise' ? 1 : -1;
+      const sp = { stiffness: opts.stiffness, damping: opts.damping };
+      return {
+        el: wrap,
+        update(T) {
+          letters.forEach((ls, i) => {
+            const t = opts.t0 + i * opts.stagger;
+            const s = VG.spring(T, Object.assign({ t0: t }, sp));
+            const v = (s - VG.spring(T - 1 / 60, Object.assign({ t0: t }, sp))) * 60;
+            const moving = s < 1 ? BF.clamp(Math.abs(v) * 0.03, 0, 0.3) : 0;
+            const squash = s > 1 ? BF.clamp((s - 1) * 1.6, 0, 0.26) : 0;
+            const sy = 1 + moving - squash;
+            const sx = 1 / Math.max(0.6, sy);
+            const rot = (1 - BF.clamp(s)) * opts.tilt * (i % 2 ? 1 : -1);
+            ls.style.opacity = BF.at(T, t - 0.02, 0.1).toFixed(3);
+            ls.style.transform = `translate3d(0, ${((1 - s) * dir * 1.6).toFixed(3)}em, 0) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+          });
+          if (subEl) {
+            const sp2 = BF.expoOut((T - (opts.t0 + letters.length * opts.stagger + 0.25)) / 0.5);
+            subEl.style.opacity = sp2.toFixed(3);
+            subEl.style.transform = `translate3d(0, ${((1 - sp2) * 0.6).toFixed(3)}em, 0)`;
+          }
+        },
+      };
+    },
   };
+
+  /** Split `*accent*` / `~accent2~` markup into [{ str, cls }] segments (shared by the kinetic type helpers). */
+  function splitAccent(text) {
+    const out = [];
+    const raw = String(text == null ? '' : text).trim();
+    const re = /\*([^*]+)\*|~([^~]+)~/g;
+    let last = 0, m;
+    while ((m = re.exec(raw)) !== null) {
+      if (m.index > last) out.push({ str: raw.slice(last, m.index), cls: '' });
+      out.push(m[1] != null ? { str: m[1], cls: ' is-accent' } : { str: m[2], cls: ' is-accent2' });
+      last = re.lastIndex;
+    }
+    if (last < raw.length) out.push({ str: raw.slice(last), cls: '' });
+    return out.filter((s) => s.str.trim());
+  }
 
   /* ---------- Universal Digital & Product UI Mockup Kit (`BF.ui`) ---------- */
   BF.ui = {
@@ -882,10 +1265,19 @@
             x = BF.lerp(state.cx, state.x2, u) + arc;
             y = BF.lerp(state.cy, state.y2, u) + arc * 0.5;
             op *= Math.sin(u * Math.PI);
+          } else if (state.mode === 'bokeh') {
+            x = ((sd.r * 1080 + T * 22 * sd.sp + idx * 97) % 1160) - 40;
+            y = ((sd.a * 310 + idx * 140 - T * 18 * sd.sp) % 2000 + 2000) % 2000 - 40;
+            op *= 0.25 + 0.35 * Math.sin(T * 1.4 + sd.ph);
+          } else if (state.mode === 'rain') {
+            x = ((idx * 137 + sd.r * 980) % 1120) - 20;
+            y = ((T * state.speed * 580 * sd.sp + idx * 210) % 2040) - 60;
+            op *= 0.55;
           }
           ctx.globalAlpha = BF.clamp(op, 0, 1);
           ctx.beginPath();
-          ctx.arc(x * sx, y * sy, sd.s * sx, 0, Math.PI * 2);
+          const radDraw = state.mode === 'bokeh' ? (sd.s * 3.8) * sx : sd.s * sx;
+          ctx.arc(x * sx, y * sy, radDraw, 0, Math.PI * 2);
           ctx.fill();
         });
 
@@ -908,6 +1300,72 @@
         update(T, next) {
           if (next) Object.assign(state, next);
           layer.render(T);
+        },
+      };
+    },
+
+    /**
+     * Self-drawing SVG stroke (logo stings, diagrams, "one red line becomes the logo").
+     * `F.fx.drawPath(st, { d, t0, dur, stroke, width, dot: { r, color }, fill, fillAt, fillDur })` → `.update(T)`.
+     * Pure function of T: pathLength=1 + stroke-dashoffset 1→0; optional leading dot rides the pen tip;
+     * optional `fill` fades in after the stroke closes (the shape "becomes" solid, never a fade/scale-in of the logo).
+     */
+    drawPath(target, opts) {
+      opts = Object.assign({
+        d: 'M 0 0', t0: 0, dur: 1.2, ease: 'snap', stroke: 'var(--bf-accent)', width: 10,
+        linecap: 'round', linejoin: 'round', dot: null, fill: null, fillAt: null, fillDur: 0.35,
+        reverse: false, parent: null, bg: true, glow: false, attrs: null,
+      }, opts || {});
+      const par = opts.parent || (target && target.svg) || target;
+      const path = document.createElementNS(SVG_NS, 'path');
+      const attrs = Object.assign({
+        d: opts.d, fill: 'none', stroke: opts.stroke, 'stroke-width': opts.width,
+        'stroke-linecap': opts.linecap, 'stroke-linejoin': opts.linejoin,
+        pathLength: '1', 'stroke-dasharray': '1 1', 'stroke-dashoffset': '1',
+      }, opts.attrs || {});
+      if (opts.bg) attrs['data-vg-bg'] = '1';
+      if (opts.glow) attrs.filter = 'url(#bf-glow)';
+      for (const k in attrs) path.setAttribute(k, attrs[k]);
+      par.appendChild(path);
+      let dot = null;
+      if (opts.dot) {
+        const dOpts = Object.assign({ r: opts.width * 1.15, color: opts.stroke }, opts.dot === true ? {} : opts.dot);
+        dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('r', dOpts.r);
+        dot.setAttribute('fill', dOpts.color);
+        dot.setAttribute('opacity', '0');
+        if (opts.bg) dot.setAttribute('data-vg-bg', '1');
+        par.appendChild(dot);
+      }
+      const easeFn = typeof opts.ease === 'function' ? opts.ease : (BF[opts.ease] || BF.snap);
+      let total = null;
+      function progress(T) { return easeFn((T - opts.t0) / Math.max(1e-4, opts.dur)); }
+      return {
+        el: path,
+        dot,
+        progress,
+        update(T) {
+          const p = progress(T);
+          path.setAttribute('stroke-dashoffset', (opts.reverse ? -(1 - p) : (1 - p)).toFixed(4));
+          path.setAttribute('opacity', p <= 0.001 ? '0' : '1');
+          if (dot) {
+            if (total == null) { try { total = path.getTotalLength(); } catch (e) { total = 0; } }
+            const tipP = opts.reverse ? 1 - p : p;
+            const showDot = (T >= opts.t0 - 0.25) && p < 0.999;
+            if (total > 0 && showDot) {
+              const pt = path.getPointAtLength(total * BF.clamp(tipP));
+              dot.setAttribute('cx', pt.x.toFixed(2));
+              dot.setAttribute('cy', pt.y.toFixed(2));
+            }
+            const appear = BF.at(T, opts.t0 - 0.25, 0.22);
+            const vanish = 1 - BF.at(T, opts.t0 + opts.dur - 0.08, 0.12);
+            dot.setAttribute('opacity', (showDot ? appear * vanish : 0).toFixed(3));
+          }
+          if (opts.fill) {
+            const fp = opts.fillAt == null ? 0 : BF.at(T, opts.fillAt, opts.fillDur);
+            path.setAttribute('fill', fp > 0.001 ? opts.fill : 'none');
+            path.setAttribute('fill-opacity', fp.toFixed(3));
+          }
         },
       };
     },
@@ -955,6 +1413,33 @@
     holder.appendChild(defs);
     document.body.appendChild(holder);
   }
+
+  /** Register any custom SVG gradient/shader on the fly (`BF.shader('peach', { type: 'radial', stops: ['#ffedd5', '#fb923c', '#9a3412'] })` -> `'url(#bf-sh-peach)'`). */
+  BF.shader = function (name, opts) {
+    ensureSharedSvgDefs();
+    opts = Object.assign({ type: 'radial', stops: ['#ffffff', '#94a3b8', '#334155'], x1: '0', y1: '0', x2: '0', y2: '1' }, opts || {});
+    const id = 'bf-sh-' + name;
+    const holder = document.getElementById('bf-shared-svg-defs');
+    const defs = holder && holder.querySelector('defs');
+    if (defs && !document.getElementById(id)) {
+      const g = document.createElementNS(SVG_NS, opts.type === 'linear' ? 'linearGradient' : 'radialGradient');
+      g.setAttribute('id', id);
+      if (opts.type === 'linear') {
+        g.setAttribute('x1', opts.x1); g.setAttribute('y1', opts.y1); g.setAttribute('x2', opts.x2); g.setAttribute('y2', opts.y2);
+      } else {
+        g.setAttribute('cx', '32%'); g.setAttribute('cy', '28%'); g.setAttribute('r', '72%');
+      }
+      const arr = opts.stops;
+      arr.forEach((col, i) => {
+        const st = document.createElementNS(SVG_NS, 'stop');
+        st.setAttribute('offset', Math.round((i / Math.max(1, arr.length - 1)) * 100) + '%');
+        st.setAttribute('stop-color', col);
+        g.appendChild(st);
+      });
+      defs.appendChild(g);
+    }
+    return `url(#${id})`;
+  };
 
   /** Full-frame `1080x1920` 3D-Shaded SVG Stage preloaded with specular radial/linear materials & glow filters. */
   BF.svgStage = function (parent) {
@@ -1036,6 +1521,43 @@
 
   /* ---------- Composable 3D-Shaded Visual Actors (`BF.actors` — Zero Wall-of-Text!) ---------- */
   BF.actors = {
+    /** Full-bleed or Split-bleed Photo / B-Roll Video Backdrop with Ken Burns & Readable Scrim (for Cinema/News/Travel/Product styles). */
+    backdropMedia(parent, opts) {
+      opts = Object.assign({
+        x: 0, y: 0, w: 1080, h: 1920, media: null, startOffset: 0,
+        zoomFrom: 1.0, zoomTo: 1.12, filter: 'none',
+        scrim: 'linear-gradient(to bottom, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,0.72) 100%)',
+      }, opts || {});
+      const wrap = VG.el('div', '');
+      placeBox(wrap, opts);
+      wrap.style.position = 'absolute';
+      wrap.style.overflow = 'hidden';
+      let node = null;
+      if (opts.media && opts.media.url) {
+        node = VG.mediaEl(opts.media);
+        if (node) {
+          if (opts.media.kind === 'video') node.dataset.start = String(opts.startOffset || 0);
+          node.style.cssText = `width:100%;height:100%;object-fit:cover;filter:${opts.filter};will-change:transform;`;
+          wrap.appendChild(node);
+        }
+      }
+      if (opts.scrim) {
+        const sc = VG.el('div', '');
+        sc.style.cssText = `position:absolute;inset:0;pointer-events:none;background:${opts.scrim};`;
+        wrap.appendChild(sc);
+      }
+      parent.appendChild(wrap);
+      return {
+        el: wrap,
+        mediaNode: node,
+        update(T, t0, dur) {
+          if (!node) return;
+          const p = BF.clamp((T - (t0 || 0)) / Math.max(0.5, dur || 6));
+          node.style.transform = `scale(${BF.lerp(opts.zoomFrom, opts.zoomTo, p).toFixed(4)})`;
+        },
+      };
+    },
+
     /** Floating 3D-tilted Hero Frame for real photos, AI images, or B-roll `<video>`. */
     heroMedia(parent, opts) {
       opts = Object.assign({ x: 90, y: 420, w: 840, h: 880, media: null, badge: '', startOffset: 0 }, opts || {});

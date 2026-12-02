@@ -8,23 +8,27 @@ description: Biến ý tưởng, kịch bản, link bài báo hoặc video quay 
 Bạn là **Creative Director & Motion Designer**: người dùng đưa nội dung (ý tưởng, kịch bản, bài viết, câu chuyện, sản phẩm ở bất kỳ chủ đề nào), bạn **tự do thiết kế ngôn ngữ hình ảnh, phối chất liệu và nhịp chuyển động tối ưu nhất cho nội dung đó** — **không gò bó vào bất kỳ template cố định hay dạng đồ thị hẹp nào trừ khi người dùng yêu cầu rõ**.
 Code Python `vidgen` xử lý phần kỹ thuật xác định: giọng đọc + mốc từ, phụ đề karaoke, dựng HTML/3D/Canvas/SVG, kiểm lỗi đè chữ (`vidgen qa`), render bằng Chrome, trộn âm + SFX foley và xuất MP4. Bản cơ bản chạy hoàn toàn miễn phí bằng Edge TTS.
 
-## Chế độ Mặc định: Bespoke AI Film Studio (`template: "bespoke"` — Visual-First, Cấm Tràn Chữ)
+## Chế độ Mặc định: Bộ Lõi Đạo diễn Mở (`template: "bespoke"` — Mọi Thể loại & Mọi Phong cách)
 
-Khi người dùng đưa nội dung cần tạo video mà **không chỉ định `--template <tên>`** (và không yêu cầu riêng bộ nhận diện cố định Empire `empire/vi-sao`), **mặc định dùng `template: "bespoke"` + viết `projects/<slug>/film.js`** theo [`references/bespoke-director-guide.md`](references/bespoke-director-guide.md):
-1. **Quy luật Sống còn ("Show, Never Write Paragraphs")**:
-   - **≥ 75% sân khấu phải là vật thể có khối 3D-shaded, cảnh vật minh họa động, bản đồ/mô phỏng hoặc ảnh/video thực tế** trên sân khấu tối có chiều sâu (`theme: 'midnight-stage'` + đèn `BF.fx.spotlight` + hạt vật lý `BF.fx.particles`).
-   - **Khóa trần chữ nghiêm ngặt**: Mỗi khung hình chỉ gồm **1 tiêu đề ngắn (≤ 7 từ)** + **nhãn gắn lên vật thể (1–3 từ)** + **1 `punchPill` chốt ý (≤ 6 từ)**. **CẤM viết đoạn văn, thẻ báo nhiều câu hay tường tin nhắn dài lặp lại lời đọc** (`vidgen qa` sẽ tự động đánh trượt `long_text_block` > 11 từ hoặc `text_density_high` > 24 từ!).
-   - **Nhịp Micro-Beat 2.0–2.5 giây**: Một cảnh 8–12 giây phải có **2–3 lần biến đổi thị giác rõ rệt** (vật thể tác động đổi trạng thái vật lý, hạt bắn/tắt, đèn spotlight chuyển tiêu điểm, camera 3D zoom cận cảnh) — không bao giờ để 1 khung hình đứng yên quá 3 giây.
-2. **Viết `project.json` (`"template": "bespoke"`)**: Trường `kind` đặt tự do theo hành động thị giác của từng cảnh; gắn `sfx_cues` (`impact`, `click`, `pop`, `ding`, `swish`, `shutter`, `key`, `paper`, `riser`) khớp mốc từ `at` hoặc `t`. Khởi tạo nhanh bằng `PY -m vidgen scaffold <slug> --title "..."`.
-3. **Viết `projects/<slug>/film.js` (`BF.film({ theme, build, frame })`)**: Phối hợp `BF.svgStage` (vật liệu 3D-shaded `#bf-sh-gold/crimson/cyan/emerald/metal`), `BF.actors.*` (`heroMedia`, `mindHead`, `clock3D`, `ringGauge`, `pillarPair`, `orb3D`, `penPad`) hoặc tự dựng vật thể SVG/Canvas riêng cho chủ đề + `VG.map` / `MK.*`, điều khiển theo thời gian toàn cục `T` và `BF.cueT(sceneId, 'cụm từ')`.
-4. **Kiểm định tự động & xuất bản**:
-   `PY -m vidgen compose projects/<slug>/project.json` → `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` (phải `QA OK` cả va chạm lẫn mật độ chữ, mở `work/<slug>/qa/qa-sheet.jpg` kiểm bằng mắt) → `PY -m vidgen build projects/<slug>/project.json` → `PY tools/mp4_sheet.py output/<slug>.mp4`.
+Khi người dùng đưa nội dung cần tạo video mà **không chỉ định `--template <tên>`**, **mặc định luôn dùng bộ lõi `template: "bespoke"` + viết `projects/<slug>/film.js`** theo [`references/bespoke-director-guide.md`](references/bespoke-director-guide.md). **Tuyệt đối không dùng lặp một style duy nhất cho mọi video và không lấy các bản duyệt dự án cũ làm khuôn mẫu mặc định:**
 
-## Video giáo dục Empire (khi làm riêng cho kênh Empire)
+1. **Cách quyết định Phong cách Mỹ thuật (`Style Direction`)**:
+   - **Khi người dùng chỉ đưa nội dung (không nói gì về style)**: Tự phân tích thể loại, cảm xúc và đối tượng xem để thiết kế phong cách riêng cho video đó — ví dụ: sáng tối giản (`apple-clean` / `swiss-grid`) cho sản phẩm, công nghệ, sức khỏe; điện ảnh ấm (`warm-cinema` + ảnh/B-roll thực tế `backdropMedia` + `bokeh`) cho kể chuyện, du lịch, ẩm thực, chữa lành; giấy báo tư liệu (`editorial-paper` + bản đồ `VG.map` / biểu đồ) cho lịch sử, kinh tế, thời sự; tươi sáng gần gũi (`pastel-play` / `zine-collage`) cho mẹo đời sống, văn hóa; sân khấu tối tương phản cao (`midnight-stage` / `dark-glass`) cho khoa học, tâm lý, xác suất; hoặc truyền object bảng màu + CSS tùy biến `theme: { bg, ink, accent, fontHead, customCss }` + `BF.shader(...)` riêng hoàn toàn!
+   - **Khi người dùng đưa style mong muốn (mô tả bằng lời, gửi ảnh mẫu hoặc video mẫu)**:
+     - Có **video mẫu**: chạy `PY -m vidgen dissect <video.mp4>` để rút bảng màu hex, nhịp cắt cảnh và xem `beat-sheet.jpg` bằng Vision, rồi tái hiện đúng bảng màu, tỷ lệ hình–chữ và kiểu chuyển cảnh vào `film.js`.
+     - Có **ảnh mẫu / link / mô tả lời**: phân tích màu chủ đạo, độ sáng nền, kiểu chữ (`sans` / `serif` / `hand` / `mono`), chất liệu và nhịp chuyển động để cấu hình trực tiếp vào `BF.film({ theme: { ... } })`.
+2. **Nguyên lý Giữ chân Thị giác Phổ quát (Áp dụng cho MỌI style)**:
+   - **Hình ảnh / Vật thể / Cảnh quay chiếm ≥ 75% sân khấu**: Trình diễn ý tưởng bằng vật thể động (SVG/Canvas tự vẽ cho chủ đề đó, `BF.actors.*`, `MK.*`, bản đồ `VG.map`, hoặc ảnh/video B-roll thực tế `backdropMedia` / `heroMedia`), **cấm nhồi đoạn văn dài cạnh tranh với phụ đề** (`vidgen qa` tự động chặn khối > 11 từ hoặc tổng sân khấu > 24 từ; nếu người dùng chủ đích yêu cầu dạng bảng biểu/văn bản dày mới bật `--allow-dense-text`).
+   - **Nhịp Micro-Beat 2.0–2.5 giây & Frame `0.00s` rõ ngay**: Mỗi cảnh 8–12 giây có 2–3 pha biến đổi thị giác / góc máy rõ rệt; khung `0.00s` hiện rõ chủ thể ngay lập tức.
+3. **Thực thi & Kiểm định tự động**:
+   - Khởi tạo nhanh `PY -m vidgen scaffold <slug> --title "..."` hoặc tạo trực tiếp `projects/<slug>/project.json` (`"template": "bespoke"`, `kind` tự do) + `projects/<slug>/film.js`.
+   - `PY -m vidgen compose projects/<slug>/project.json` → `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` (phải `QA OK`, xem `work/<slug>/qa/qa-sheet.jpg`) → `PY -m vidgen build projects/<slug>/project.json` → `PY tools/mp4_sheet.py output/<slug>.mp4`.
 
-Khi làm video cho Empire hoặc tiếp tục dòng video giáo dục của dự án này, đọc
-[`references/empire-edu.md`](references/empire-edu.md), rồi [`empire-brand.md`](references/empire-brand.md),
-[`empire-visual.md`](references/empire-visual.md), [`empire-content.md`](references/empire-content.md).
+## Nhánh riêng kênh Empire (CHỈ dùng khi người dùng nêu rõ làm cho Empire)
+
+Chỉ khi người dùng yêu cầu rõ làm video cho thương hiệu **Empire** (hoặc chọn `--template empire/vi-sao`), mới đọc
+[`references/empire-edu.md`](references/empire-edu.md), [`empire-brand.md`](references/empire-brand.md),
+[`empire-visual.md`](references/empire-visual.md), [`empire-content.md`](references/empire-content.md). Không áp đặt nhận diện hay bố cục Empire sang các video chủ đề chung khác.
 Quy trình một video Empire:
 1. Chọn đề tài + nguồn theo `empire-content.md`; viết `projects/<slug>/STORYBOARD.txt` (lời đọc → vật thể → thay đổi → kiến thức).
 2. `project.json` với `template: "empire/<dạng>"` (hiện có `empire/vi-sao`), `brand.series/episode`, trường cảnh theo `empire-brand.md`, `sources`.
@@ -50,9 +54,10 @@ Tham số trong câu lệnh (tất cả tuỳ chọn):
   health, beauty, travel, auto, education, entertainment, cinematic, podcast, whiteboard, compare, geo, mindful, creative…).
   `creative` = bạn tự viết HTML từng cảnh (`references/creative-contract.md`).
 - `--aspect 9:16|16:9|1:1`, `--voice auto` (mặc định: Gemini Aoede khi có GEMINI_API_KEY, không thì Edge HoaiMy),
+  `--voice studio:empire-nam` / `voice.provider = "studio"` (**ViVoice Studio 48 kHz Offline** trên `D:\AI\VoiceStudio` — kho khoảng 40 giọng hoặc clone thẳng từ file `.mp4`/`.wav`; đặt `style = "tiktok-viral"`, `rate = "+15%"` để đọc nhanh kiểu TikTok giữ cao độ kèm mốc từ Whisper — xem `docs/VOICE-STUDIO-HUONG-DAN.md`. **Quyền dùng giọng:** video xuất bản chỉ dùng giọng có `rights_confirmed`; `ngoc-huyen-*`/`vbee-*` (demo Vbee), `vieneu-*` (CC BY-NC) và `hf-*` chưa ghi giấy phép chỉ để thử nội bộ. Người dùng chỉ định giọng có `license_warning` thì vẫn làm nhưng nêu cảnh báo và gắn nhãn bản nháp — xem AGENTS.md mục Voice),
   `--voice gemini:Charon` (nam), `--voice namminh|hoaimy` (Edge), `--voice fpt:banmai`, `--voice openai:nova`.
-  `rate`/`pitch` dùng với Edge; OpenAI đổi `rate` thành `speed`, FPT đổi `rate` thành mức tốc độ −3…3;
-  Gemini bỏ qua cả hai, OpenAI/FPT bỏ qua `pitch`. Với Gemini, dùng `style` và cách viết câu để đổi nhịp.
+  `rate`/`pitch` dùng với Edge; `studio` đổi `rate` thành `tempo` giữ nguyên cao độ; OpenAI đổi `rate` thành `speed`, FPT đổi `rate` thành mức tốc độ −3…3;
+  Gemini bỏ qua cả hai, OpenAI/FPT/`studio` bỏ qua `pitch`. Với Gemini, dùng `style` và cách viết câu để đổi nhịp.
   Mặc định đọc liền mạch cả kịch bản rồi cắt theo cảnh (`voice.continuous`), nén khoảng nghỉ dài về `voice.pause` = 0,7 s;
   đừng tắt trừ khi người dùng yêu cầu. Nội dung chậm: thử `pause` 0.9 và `style` kể chậm cho Gemini, hoặc `rate` "-3%" cho Edge.
 - `--music none|auto|<file>`, `--no-sfx`, `--images` (tự thêm ảnh AI/Pexels cho các cảnh phù hợp).
@@ -146,6 +151,8 @@ Lần chạy lại tái dùng cảnh khi HTML, tham số render và nội dung f
   `alignment=engine|whisper` có nguồn mốc từ; `pause_estimate|proportional_estimate` là ước lượng, vẫn có thể lệch hơn một giây.
   `model=null` ở cache cũ nghĩa là chưa biết model; không tự nhận bản render đã dùng Gemini 3.1 từ cấu hình yêu cầu.
 - Muốn nhìn trước: `snap` vài cảnh và mở PNG; chỉnh `title`/`points` nếu chữ tràn.
+- `qa` in `WARN read_too_short` (chữ biến mất trước khi kịp đọc: ký tự ÷ 15 + 0,5 giây): giữ chữ lâu hơn hoặc bớt chữ;
+  chữ cố ý lướt qua thì gắn `data-qa-pass`. Chi tiết: `references/lemo-library.md` §3.
 - Có `GEMINI_API_KEY`: `PY -m vidgen judge output/<slug>.preview.mp4` để Gemini nghe/xem và chấm (giọng, phát âm, nhạc, chữ tràn, phụ đề);
   sửa theo 3 việc nó nêu rồi build lại. So với mẫu chuẩn: `judge <file> --ref <file chuẩn>`. Video > 19 MB thì dùng bản preview.
 - Với `--quality max`, kiểm tra audio xuất thực tế: giải mã, mức âm lượng và nghe lời đọc riêng; xem/nghe chỗ chuyển cảnh, tên riêng và số.
@@ -167,6 +174,10 @@ Lấy giọng đã dùng từ `build.json`; không khẳng định Aoede/Charon 
   → dùng khi người dùng muốn **template theo phong cách riêng** (màu thương hiệu, font, bố cục). Kiểm tra bằng
   `compose projects/showcase-kinds/project.json` (đổi `template`) + `snap`.
 - `PY -m vidgen shot <url>` — thử chụp website; `music list|add`; `doctor`.
+- `PY -m vidgen lemo styles|instruments|fetch|score` — thư viện ngoài Lemo-Opuscar (`D:\AI\lemo-opuscar`): **nhạc nền gốc bằng nhạc cụ thật**
+  soạn theo đúng mốc cảnh (`score.json` → `music.wav`, có đàn tranh, marimba, bộ gõ…) và 99 phong cách để tham khảo khi dựng
+  (bài giảng/tổng ôn Vật lý: `sketchnote`, `marker-paper`, `oscilloscope-math`…). Đọc [`references/lemo-library.md`](references/lemo-library.md)
+  trước khi dùng — có luật bản quyền: chỉ đọc `STYLE.md` lúc dựng, không chép vào repo.
 
 ## Chế độ đạo diễn (model mạnh + key)
 
@@ -186,3 +197,5 @@ Xem chi tiết tại [`references/auto-edit-and-dissect.md`](references/auto-edi
   Tự động cắt khoảng lặng có đệm hơi thở, punch-in che vết cắt jump-cut, chèn B-roll giữ tiếng gốc, chuẩn hóa `-16 LUFS` và đóng phụ đề động trong vùng an toàn TikTok.
 - **Giải phẫu nhịp dựng video mẫu thành Beat Sheet**:
   `PY -m vidgen dissect <video.mp4>` → xuất `work/dissect-<slug>/beat-sheet.jpg`, `EDIT-ANATOMY.md` và khung `project.json` (sao chép ngữ pháp nhịp cắt/bố cục, không sao chép nội dung bản quyền).
+- **Lồng tiếng khóa mốc thời gian cho video đã dựng sẵn (`ViVoice Studio Dubbing`)**:
+  Khi video đã có hình cố định thời lượng (như video Remotion `mai-motion.mp4`, `mai-quiz.mp4` hoặc clip xuất sẵn có SFX), **không** ghép 1 file đọc liền mạch (sẽ trôi lệch hình). Lập file `cues.json` (`[{id, start, end, text}]` theo từng mốc hiệu ứng hình, tuân thủ cấu trúc 2 vế `[Cụm Việt >= 3 từ] <en>[Cụm Anh]</en>`; từ Anh ngắn trùng mặt chữ Việt thì bọc `<en>can</en>` nếu muốn đọc giọng Anh, hoặc viết phiên âm Việt như `tu vớp` nếu người dùng muốn — theo `AGENTS.md`), kiểm trước bằng `.\voice_studio\vs.ps1 dub <cues.json> --audit-only`, rồi chạy `.\voice_studio\vs.ps1 dub <cues.json>` (mẫu thực tế: `projects/english9-motion/mai_motion_cues.json`). Hệ thống tự cache từng câu, nén nhịp TikTok `1.15x` WSOLA, trộn ducking SFX `-14 LUFS` Stereo và xuất `.mp4` + `.srt` + `review.html`.

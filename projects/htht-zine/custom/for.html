@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .it { position: absolute; left: 4rem; top: 3.4rem; margin: 0; font: italic 700 9rem/1 'Playfair Display'; color: var(--ink); }
+  .q { position: absolute; left: 4rem; right: 3rem; top: 16rem; margin: 0; font: 900 4.8rem/1.12 'Be Vietnam Pro'; color: var(--ink); }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('03 · Since & For', 0);
+  Z.head('for + <span class="acc">khoảng thời gian</span>', { t: 0.05 });
+  const L = Z.line({ top: 60, t: 0.15 });
+  const tRule = Z.T('chỉ cần nhớ', 0.62);
+  const ex = [['two years', 'for two years', 0.35, 0.93], ['three days', 'for three days', 0.74, 0.93], ['a long time', 'for a long time', 0.04, 0.93]];
+  ex.forEach(([k, label, f0, f1], i) => {
+    const t = Z.T(k, 0.2 + i * 0.12, -0.3);
+    const tEnd = i < 2 ? Z.T(ex[i + 1][0], 0.32 + i * 0.12, -0.35) : tRule;
+    const b = Z.h('div', 'z-bar', '', { left: L.X(f0), top: 57.8, width: L.X(f1) - L.X(f0) });
+    Z.a(b, 'z-grow', t, 0.6, 'cubic-bezier(.6,0,.2,1)');
+    const d = Z.dymo(label, { left: Math.min(L.X(f0), 56), top: 46, r: -2, t: t + 0.35, size: 3.4 });
+    [b, d].forEach((e) => Z.out(e, tEnd));
+  });
+  const ps = Z.paper({ left: 5, top: 78, width: 44, height: 34, r: -2, seed: 61, color: '#CDF3D9', t: Z.T('since là bắt đầu', 0.72) });
+  Z.h('p', 'it', 'since', null, ps.inner); Z.h('p', 'q', 'từ khi nào?', null, ps.inner);
+  const pf = Z.paper({ left: 52, top: 79, width: 43, height: 34, r: 2, seed: 67, color: '#FFC6DF', t: Z.T('còn for là', 0.86) });
+  Z.h('p', 'it', 'for', null, pf.inner); Z.h('p', 'q', 'kéo dài bao lâu?', null, pf.inner);
+  Z.tape(20, 76.4, 14, -5, Z.T('since là bắt đầu', 0.72) + 0.3);
+  Z.tape(66, 77.4, 14, 6, Z.T('còn for là', 0.86) + 0.3);
+</script>
+</body>
+</html>

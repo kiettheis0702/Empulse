@@ -190,6 +190,27 @@ VOICE_MASTER = ("lowshelf=f=200:g=1.5,highshelf=f=9000:g=-2,"
                 "loudnorm=I=-16:TP=-1.5:LRA=11")
 
 
+def should_master_voice(voice_cfg: dict, voice_results: dict) -> bool:
+    """Decide whether `build_voice_track` should run `VOICE_MASTER`.
+
+    `"auto"` (default) skips a second EQ/compressor/loudnorm pass when every scene came from
+    `voice_studio:*` (which already outputs broadcast-mastered 48 kHz audio), while still honoring
+    explicit boolean or string overrides (`true`/`false`).
+    """
+    m = voice_cfg.get("master", "auto")
+    if isinstance(m, str):
+        m_norm = m.strip().lower()
+        if m_norm in ("", "auto"):
+            return not (
+                bool(voice_results)
+                and all(str(getattr(r, "model", "") or "").startswith("voice_studio:") for r in voice_results.values())
+            )
+        return m_norm not in ("false", "0", "no", "off", "none")
+    if m is None:
+        return False
+    return bool(m)
+
+
 def build_voice_track(timeline: list[SceneTiming], voice_files: dict[str, Path], total: float, out_wav: Path,
                       master: bool = True) -> Path:
     """Place each scene's voice file at scene.start + voice_offset on a silent bed of `total` seconds."""
@@ -214,27 +235,30 @@ def build_voice_track(timeline: list[SceneTiming], voice_files: dict[str, Path],
     return out_wav
 
 
-def duck_filter(threshold: float = 0.05, ratio: float = 4.0, attack: int = 60, release: int = 450) -> str:
+def duck_filter(threshold: float = 0.025, ratio: float = 5.5, attack: int = 10, release: int = 260) -> str:
     return f"sidechaincompress=threshold={threshold}:ratio={ratio}:attack={attack}:release={release}"
 
 
 def mix_master(voice_wav: Path, music_path: Path | None, music_volume: float, sfx_wav: Path | None,
                sfx_times: list[float], total: float, out_wav: Path,
                *, sfx_events: list[tuple[Path, float, float]] | None = None) -> Path:
-    """Voice + (music ducked under voice) + SFX hits -> stereo 48 kHz master wav."""
+    """Voice + (music spectrally ducked in 220–5200 Hz speech band under voice) + SFX hits -> stereo 48 kHz master wav."""
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     args: list[str] = ["-i", str(voice_wav)]
-    filters: list[str] = ["[0:a]asplit=2[voice][sc]"]
+    filters: list[str] = [f"[0:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,asplit=2[voice][sc]"]
     mix_labels = ["[voice]"]
     idx = 1
     if music_path is not None and music_volume > 0:
         args += ["-stream_loop", "-1", "-i", str(music_path)]
-        # normalise the bed to -18 LUFS first so `music_volume` means the same for any source file
+        # Phase-coherent 3-band Linkwitz-Riley split: duck ONLY the 220-5200Hz vocal intelligibility band
+        # with fast 10ms attack so sub-bass (<220Hz) and airy highs (>5.2kHz) never pump!
         filters.append(
             f"[{idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,atrim=0:{total:.3f},"
             f"loudnorm=I=-18:TP=-2:LRA=11,volume={music_volume:.3f},"
-            f"afade=t=in:d=1.0,afade=t=out:st={max(0.0, total - 1.5):.3f}:d=1.5[music]")
-        filters.append(f"[music][sc]{duck_filter()}[ducked]")
+            f"afade=t=in:d=1.0,afade=t=out:st={max(0.0, total - 1.5):.3f}:d=1.5,"
+            f"acrossover=split=220 5200:order=4th[m_lo][m_mid][m_hi]")
+        filters.append(f"[m_mid][sc]{duck_filter()}[m_mid_ducked]")
+        filters.append("[m_lo][m_mid_ducked][m_hi]amix=inputs=3:normalize=0:dropout_transition=0[ducked]")
         mix_labels.append("[ducked]")
         idx += 1
     else:

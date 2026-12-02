@@ -9,6 +9,7 @@ from typing import Any
 from .assets import MediaAsset
 from .spec import Project, Scene
 from .timing import SceneTiming
+from .voice_markup import strip_voice_markup
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = ROOT / "templates"
@@ -88,7 +89,7 @@ def head_block(project: Project, scene: Scene, timing: SceneTiming, media: Media
             "stage": getattr(project, "stage", None) or {},
             "mascot": {pose: p.resolve().as_uri() for pose, p in (mascot or {}).items()},
             "scene_index": next(i for i, s in enumerate(project.scenes) if s.id == scene.id)}
-    sc = {"id": scene.id, "kind": scene.kind, "narration": scene.narration, "data": scene.data,
+    sc = {"id": scene.id, "kind": scene.kind, "narration": strip_voice_markup(scene.narration), "data": scene.data,
           "emphasis": scene.emphasis, "image": scene.image, "images": scene.images}
     m = media_dict(media)
     img = m if (m and m["kind"] == "image") else None
@@ -107,7 +108,7 @@ def head_block(project: Project, scene: Scene, timing: SceneTiming, media: Media
             "index": idx,
             "id": s_item.id,
             "kind": s_item.kind,
-            "narration": s_item.narration,
+            "narration": strip_voice_markup(s_item.narration),
             "data": s_item.data,
             "emphasis": s_item.emphasis,
             "start": st.start if st else 0.0,

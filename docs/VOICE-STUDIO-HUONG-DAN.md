@@ -2,6 +2,20 @@
 
 Tài liệu hướng dẫn đầy đủ cách sử dụng hệ thống **ViVoice Studio** (`voice_studio/` + `colab/`), danh sách đường dẫn các bản nghe thử thực tế, nguồn gốc các giọng mẫu, mẹo viết kịch bản để đọc hay nhất và quy trình huấn luyện giọng độc quyền (LoRA) trên Google Colab.
 
+## Bản Đồ Toàn Bộ Tài Liệu `.md` Trong Dự Án (`gen-video` + `ViVoice Studio`)
+
+| Nhóm | File `.md` | Nội dung chính |
+|---|---|---|
+| **Voice mới (48 kHz Local + Clone)** | `docs/VOICE-STUDIO-HUONG-DAN.md` *(File này)* | Hướng dẫn toàn tập sử dụng **ViVoice Studio** (Web UI 5 Tab, CLI `vs.ps1`, Kho Giọng, API `8010`, mẹo viết kịch bản) |
+| **Voice — Báo cáo nâng cấp thị trường 2026** | `docs/BAO-CAO-NANG-CAP-VOICE-STUDIO-2026.md` | Báo cáo tổng hợp 6 nâng cấp `Studio v2.6` + 5 bản vá nền tảng, tác dụng thực tế từng phần, bằng chứng GPU & `66/66` bài test |
+| **Voice — Chiến lược kép Clone 45s & LoRA 15p** | `docs/BAO-CAO-CLONE-VA-TRAIN-VOICE-2-HUONG.md` | Hồ sơ kỹ thuật đối chiếu *Multi-Style Instant Clone* (`45s–2p`) và *Single-Speaker LoRA* (`10–20p`) |
+| **Voice — Giao việc Colab LoRA cho Codex** | `docs/CODEX-TASK-colab-train-lora-voice.md` | Đặc tả tự hành từ A–Z để **Codex** tự setup Google Colab, train LoRA `VoxCPM2` Tiếng Việt & trả kết quả về `D:\AI\VoiceStudio\loras\` |
+| **Voice — Tóm tắt nhanh trong thư mục code** | `voice_studio/README.md` | Quick-start các lệnh chạy nhanh ngay trong thư mục `voice_studio/` |
+| **Voice — Kịch bản thu/xuất mẫu chuẩn LoRA** | `voice_studio/assets/golden_lora_script_120.txt` | Bộ câu cân bằng âm vị phủ kín 6 thanh điệu, Toán/Lý SGK & Song ngữ Anh–Việt để tạo dữ liệu train Speaker LoRA |
+| **Voice cũ (Adapter API của `vidgen`)** | `docs/VOICE-PIPELINE-HIEN-TAI.md` & `docs/VOICE-ALIGNMENT-AUDIT.md` | Tài liệu mô tả luồng TTS qua mạng cũ (`edge`, `gemini`, `openai`, `fpt`) và cơ chế căn từ trong `vidgen/tts.py` |
+| **Tổng quan & Dựng Video (`gen-video`)** | `README.md`, `AGENTS.md`, `skills/gen-video/SKILL.md` | Hướng dẫn tổng thể dự án tạo video MP4, quy tắc kiểm duyệt Empire, Bespoke AI Film Studio & Auto-Edit |
+| **Video nâng cao & Remotion** | `docs/EDIT-VIDEO-ARCHITECTURE-2026.md`, `docs/NGHIEN-CUU-AI-VIDEO-2026.md`, `docs/VIDEO-SKILLS.md`, `docs/REMOTION.md` | Kiến trúc dựng phim AI, giải phẫu nhịp dựng TikTok, danh mục skills và renderer Remotion |
+
 ---
 
 ## 1. Tổng Quan Hệ Thống & Vị Trí Lưu Trữ
@@ -13,7 +27,7 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
   1. **`voxcpm2`** (*OpenBMB VoxCPM2 — 2B tham số*): Đã nâng cấp bộ nạp tiết kiệm RAM + hỗ trợ **LoRA** + tự động chuyển chế độ song ngữ Việt–Anh mượt mà không nhảy tông.
   2. **`vieneu`** (*VieNeu-TTS v3 Turbo — 10.000h Việt–Anh*): Thuần Việt tốc độ cao, hỗ trợ thẻ cảm xúc `[cười]`, `[thở dài]`, `[hắng giọng]`.
 - **Chốt chặn chống ngọng tự động (Closed-Loop Self-Healing):** Dùng `whisper-large-v3-turbo` nghe kiểm lại ngay từng câu vừa sinh; nếu trệch dấu hoặc nuốt chữ sẽ tự động đổi `seed`/`CFG` sinh lại trước khi qua câu mới.
-- **Hậu kỳ & Căn mốc từ cho Video:** Mastering chuẩn phát sóng (`-16 LUFS`, `48 kHz / 24-bit`), xuất `.wav`, `.mp3`, phụ đề `.srt`, cắt file từng cảnh và mảng `words: [{text, t0, t1}]` khớp với `gen-video`.
+- **Hậu kỳ, Spectral Ducking & Căn mốc từ `MMS_FA` CTC (độ phân giải khung `20 ms`) cho Video:** Cân bằng âm lượng từng câu (`±0.35 dB` Voiced RMS), mastering chuẩn phát sóng (`-16 / -14 LUFS`, `48 kHz / 24-bit`), căn mốc từng từ bằng mạng CTC Viterbi **`MMS_FA` độ phân giải khung `20 ms`** (tự bung số liệu `343 m/s`, `20°C`, `THPT`, ghi nhận rõ bộ căn mốc thực chạy trong `manifest.json`), xuất `.wav`, `.mp3`, phụ đề `.srt`, cắt file từng cảnh và trộn nhạc nền **3-Band Linkwitz-Riley Spectral Ducking** trong `vidgen/audio.py` giữ nguyên bass/treble nhạc nền khi giọng đọc vang lên.
 
 ### Sơ đồ thư mục (Không chiếm ổ `C:`)
 
@@ -56,24 +70,47 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
    - Giọng sạch máy tự tách ra: `D:\AI\VoiceStudio\voices\auto-7501238654557275154--a63a7889\prompt_48k.wav`
    - Kết quả đọc câu mới: `D:\AI\VoiceStudio\outputs\test-raw-bgm-clone\voice_48k.mp3`
 
+4. **Bảng đánh giá Clone 3 phiên bản Ngọc Huyền Vbee (`2.0`, `1.0`, `Beta`):**
+   - Mở trang nghe đối chiếu trực tiếp (Gốc Vbee vs `VoxCPM2` vs `VieNeu`): `D:\AI\VoiceStudio\outputs\ngoc-huyen-clone-eval\index.html`
+
+5. **Trung Tâm Nghe Thử Đa Nguồn Tiếng Việt (6 Hệ Sinh Thái · 110+ Mẫu Nghe Trực Tiếp + 8 Bản Demo Clone GPU):**
+   - Mở trực tiếp trên trình duyệt: `D:\AI\VoiceStudio\outputs\voice-library-hub\index.html`
+   - Bao gồm 6 Tab đầy đủ:
+     1. **12 Video Viral TikTok & Shorts đa ngách** (`@tiemtoantuduy` 2.2M, `@bailearn.toan` 1.1M & 489K, `@29education` 512K, `@aiducation.official0` 202K, TikTok Song Ngữ, `KIẾN THỨC THÚ VỊ Official` 5.7M & 1.22M, `Davo's Lingo` 1.25M, `Spiderum` 245K, `Dòng Máu Việt` 134K, `Vật Vờ Studio` 168K) — mỗi thẻ phát đối chiếu cả **Bản Mix gốc** lẫn **Stem giọng sạch 48 kHz tách bằng GPU `HDemucs`**.
+     2. **24 Giọng ElevenLabs Tiếng Việt bản địa** (đủ Bắc – Trung – Nam: `DangTungDuy 2`, `Thắm`, `MC Anh Đức`, `Hung Tran`, `An Nhiên`, `MinhTrung`, `Hai Ly`, `Ninh Đôn`, `Thảo`, `Ngan`, `Jade Đà Nẵng`...) kèm Voice ID & link MP3 Google Storage trực tiếp.
+     3. **Kho 39 Giọng 48 kHz Đã Nạp Sẵn (`D:\AI\VoiceStudio\voices\`)**: gồm **8 giọng kho mở HuggingFace** (`hf-adam-tiktok-vn` từ kho 50h Adam Viral TikTok + 7 giọng đơn sạch từ kho 1000h `dolly-vn`), **14 giọng `VieNeu v3 Turbo` Native**, **10 giọng `Vbee 2.0/Beta`** và bộ giọng Empire.
+     4. **8 Bản Demo Clone Kiểm Chứng GPU** (trên cả kho mở HuggingFace, Vbee 2.0 & VieNeu v3).
+     5. **13 Mẫu Google Gemini 3.8 Flash (`vi-VN`), Multi-Emotion & Microsoft Azure Neural** kèm hướng dẫn mở thư viện FPT.AI / Viettel AI.
+     6. **28 Mẫu S3 Chính Thức Vbee (`2.0 / Beta / 1.0`)**.
+
 ---
 
-### 2.2. Nguồn gốc 10 Giọng Nạp Sẵn trong Kho Giọng (`D:\AI\VoiceStudio\voices\`)
+### 2.2. Kho 39 Giọng 48 kHz Nạp Sẵn (`D:\AI\VoiceStudio\voices\`) & Các Nguồn Ngoài Vbee/VieNeu
 
-| Mã giọng (`--voice`) | Mô tả & Vùng miền | Độ dài mẫu | Nguồn gốc file mẫu | File nghe thử mẫu gốc |
-|---|---|---:|---|---|
-| `ngoc-huyen-2-0` | Nữ · Bắc · **Ngọc Huyền 2.0** (Êm, sâu, kể chuyện/podcast) | `12.8s` | Mẫu chính thức Vbee VIP (`hn_female_ngochuyen_full_24k-st`) | `D:\AI\VoiceStudio\voices\ngoc-huyen-2-0\prompt_48k.wav` |
-| `ngoc-huyen-beta` | Nữ · Bắc · **Ngọc Huyền Beta** (Trẻ trung, review TikTok, song ngữ tốt) | `7.8s` | Mẫu chính thức Vbee Đặc biệt (`hn_female_ngochuyen_full_24k-stl`) | `D:\AI\VoiceStudio\voices\ngoc-huyen-beta\prompt_48k.wav` |
-| `ngoc-huyen-1-0` | Nữ · Bắc · **HN - Ngọc Huyền 1.0** (Tin tức, rõ chữ, nhịp nhanh) | `10.0s` | Mẫu chính thức Vbee Chuẩn (`hn_female_ngochuyen_full_48k-fhg`) | `D:\AI\VoiceStudio\voices\ngoc-huyen-1-0\prompt_48k.wav` |
-| `empire-nam` | Nam · Chuẩn / Trầm ấm, dày giọng | `12.9s` | Bản mẫu Empire đã tách nền hôm 16/11 trên máy bạn | `D:\AI\VoiceStudio\voices\empire-nam\prompt_48k.wav` |
-| `tuyen-nam-bac` | Nam · Miền Bắc · Trầm ấm | `4.2s` | Bộ sample gốc đi kèm gói mã nguồn mở `vieneu` (Apache 2.0) | `D:\AI\VoiceStudio\voices\tuyen-nam-bac\prompt_48k.wav` |
-| `binh-nam-bac` | Nam · Miền Bắc · Trẻ, tự nhiên | `2.4s` | Bộ sample gốc đi kèm gói `vieneu` | `D:\AI\VoiceStudio\voices\binh-nam-bac\prompt_48k.wav` |
-| `ly-nu-bac` | Nữ · Miền Bắc · Sáng, rõ chữ | `3.0s` | Bộ sample gốc đi kèm gói `vieneu` | `D:\AI\VoiceStudio\voices\ly-nu-bac\prompt_48k.wav` |
-| `ngoc-nu-bac` | Nữ · Miền Bắc · Kể chuyện | `3.6s` | Bộ sample gốc đi kèm gói `vieneu` | `D:\AI\VoiceStudio\voices\ngoc-nu-bac\prompt_48k.wav` |
-| `vinh-nam-nam` | Nam · Miền Nam · Tự nhiên | `3.2s` | Bộ sample gốc đi kèm gói `vieneu` | `D:\AI\VoiceStudio\voices\vinh-nam-nam\prompt_48k.wav` |
-| `doan-nu-nam` | Nữ · Miền Nam · Ấm áp | `5.9s` | Bộ sample gốc đi kèm gói `vieneu` | `D:\AI\VoiceStudio\voices\doan-nu-nam\prompt_48k.wav` |
+Gõ `.\voice_studio\vs.ps1 voices` để xem danh sách đầy đủ. Các nhóm chính gồm:
 
-> **Mẹo chất lượng:** Các mẫu demo đi kèm `vieneu` khá ngắn (`2.4s – 5.9s`). Khi làm video chính thức, dùng mẫu giọng dài khoảng **7–13 giây ở chuẩn 48 kHz** (như `empire-nam` hoặc video/ghi âm thật bạn tự đưa vào) sẽ cho âm sắc dày và nhịp điệu giàu cảm xúc nhất trên `VoxCPM2`.
+1. **Nhóm Kho Mở HuggingFace (`hf-*` — 8 giọng đơn chuẩn 48 kHz, sẵn sàng Clone ngay & có kho gốc 50h–1000h để Train LoRA):**
+   - `hf-adam-tiktok-vn`: **Adam Viral TikTok VN** (từ tập dữ liệu mở `Phitran21/Vietnamese-Adam-TTS-50h`, giọng nam Bắc thuyết minh/review phim/giải mã kinh điển trên TikTok).
+   - 7 giọng đơn chuẩn trích lọc từ `dolly-vn/dolly-audio-1000h-vietnamese` (đã lọc 1 câu đơn nguyên vẹn 1 người nói, không ghép lẫn nhiều người): `hf-nam-thuyet-minh` *(Nam Bắc trầm)*, `hf-nam-tin-cay` *(Nam Nam đĩnh đạc)*, `hf-hoc-gia-tram-am` *(Trầm tĩnh kể chuyện)*, `hf-nam-tre-nang-dong`, `hf-nam-than-thien`, `hf-nu-tu-tin` *(Nữ Bắc sắc sảo)*, `hf-nu-em-diu` *(Nữ podcast nhẹ nhàng)*.
+
+2. **Nhóm `VieNeu v3 Turbo` Native Presets (14 giọng tuyển chọn 48 kHz · Bắc / Trung / Nam — chạy native trực tiếp trên `vieneu` và zero-shot dài 9–11s trên `voxcpm2`):**
+   - **Nam Bắc:** `vieneu-adam-bua` *(Trẻ, review TikTok tự nhiên)*, `vieneu-hai-dang` *(Minh Quân Pro · Sáng, giảng bài)*, `vieneu-thien-minh` *(Trầm ấm, kể chuyện)*, `vieneu-thien-tam-duc` *(Sâu lắng, triết lý/chữa lành)*, `vieneu-minh-duc` *(Đĩnh đạc, tin tức/khoa học)*, `vieneu-quoc-tuan` *(Thuyết minh)*.
+   - **Nữ Bắc:** `vieneu-truc-ly` *(Trong trẻo, tự nhiên)*, `vieneu-mai-anh` *(Sắc nét, điểm tin/kiến thức)*, `vieneu-quynh-anh` *(Truyền cảm, kể chuyện)*.
+   - **Miền Trung:** `vieneu-quang-son` *(Nam Trung)*, `vieneu-ngoc-tran` *(Nữ Trung)*.
+   - **Miền Nam:** `vieneu-thuy-dung` *(Nữ Nam rõ chữ)*, `vieneu-thai-son` *(Nam Nam ấm áp)*, `vieneu-my-duyen` *(Nữ Nam đọc truyện/podcast)*.
+   - *(Lưu ý giấy phép gốc `VieNeu`: CC BY-NC 4.0 — phi thương mại & ghi nguồn `pnnbao-ump`).*
+
+3. **Nhóm Mẫu Audition Thế Hệ Mới Vbee `2.0 / Beta` (`24k-st` / `24k-stl` — kèm 28 file gốc + link S3 mở trực tiếp tại `D:\AI\VoiceStudio\sources\vbee\vbee_official_catalog.json`):**
+   - **Nữ Bắc:** `ngoc-huyen-2-0` *(VIP Kể chuyện/Podcast)*, `ngoc-huyen-beta` *(Review TikTok/Song ngữ)*, `ngoc-huyen-1-0` *(Tin tức nhanh)*.
+   - **Nam Bắc:** `vbee-manh-dung-2-0` *(VIP Mạnh Dũng 2.0 · Khoa học/Tài liệu cực ấm)*, `vbee-anh-khoi-beta` *(Trầm sâu 116 Hz · Kể chuyện/Song ngữ)*, `vbee-thanh-long-beta` *(Hội thoại trẻ · Podcast/Song ngữ)*.
+   - **Miền Nam & Miền Trung 2.0:** `vbee-tuong-vy-beta` *(Nữ Nam)*, `vbee-trung-kien-beta` *(Nam Nam)*, `vbee-huong-giang-beta` *(Nữ Huế)*, `vbee-duy-phuong-beta` *(Nam Trung)*.
+   - *(Lưu ý bản quyền: Mẫu demo công khai của Vbee dùng để nghe chọn âm sắc & thử nghiệm nội bộ; khi xuất bản thương mại giọng Vbee cần qua Vbee API chính thức, không nhân bản mẫu ngắn 13–35s để train LoRA).*
+
+4. **Nhóm ElevenLabs Tiếng Việt, Viral TikTok/Shorts & Empire:**
+   - **24 Giọng ElevenLabs Tiếng Việt (`D:\AI\VoiceStudio\sources\elevenlabs_vi\`):** Lưu sẵn MP3 gốc kèm Voice ID (`3VnrjnYrskPMDsapTr8X` *DangTungDuy 2*, `0ggMuQ1r9f9jqBu50nJn` *Thắm*, `XBDAUT8ybuJTTCoOLSUj` *MC Anh Đức*, `DXiwi9uoxet6zAiZXynP` *Hung Tran*, `8PEPqUGgvwN1Fk9KR8jV` *An Nhiên*, `1l0C0QA9c9jN22EmWiB0` *Jade Đà Nẵng*...).
+   - **12 Mẫu Viral TikTok & Shorts đa ngách (`D:\AI\VoiceStudio\sources\tiktok_viral\`):** Kèm cả file gốc lẫn stem giọng 48 kHz đã tách nhạc bằng `HDemucs` để đối chiếu nhịp đọc thực tế.
+   - **Nhóm Giọng Riêng Kênh Empire & Bộ Sample Mở:** `empire-nam` (`12.9s` chuẩn 48 kHz) và 6 sample ngắn v1 (`tuyen-nam-bac`, `binh-nam-bac`, `ly-nu-bac`, `ngoc-nu-bac`, `vinh-nam-nam`, `doan-nu-nam`).
+   - **Lưu ý Pháp lý & Kỹ thuật với Giọng Người Thật trên TikTok:** Không tự ý clone thương mại giọng cá nhân người thật khi chưa có sự đồng ý của chủ giọng. `vieneu-*` là CC BY-NC 4.0 (cấm thương mại), `vbee-*`/`ngoc-huyen-*` là mẫu demo Vbee, `hf-*` phải kiểm giấy phép từng dataset. Video đăng kênh nên dùng giọng host đã đồng ý bằng văn bản (ví dụ `empire-nam`). Hệ thống tự cảnh báo các nguồn này, xem mục 4.6.
 
 ---
 
@@ -97,6 +134,9 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 
 ### Tab 4 — 📦 Đóng Gói Train LoRA (Google Colab)
 - Thả 1 hoặc nhiều file thu âm / video (tổng 5–30 phút của cùng 1 người nói), đặt tên định danh rồi bấm đóng gói $\rightarrow$ Nhận ngay 1 file `.zip` chuẩn hóa sẵn để mang lên Google Colab train LoRA.
+
+### Tab 5 — 📖 Từ Điển Phát Âm Kênh (Hot-Reload Tức Thì)
+- Bảng chỉnh sửa trực quan `Từ gốc / Tên riêng` $\leftrightarrow$ `Cách đọc Tiếng Việt` (ví dụ `Bernoulli -> Béc nu li`, `Zeigarnik -> Dai ga níc`), có nút nạp bộ gợi ý Toán–Lý–Tâm lý mẫu và ô thử nghiệm chuẩn hóa câu `0.01s`. Bấm **Lưu Từ Điển** là áp dụng ngay lập tức cho Tab 1, Tab 3 và API `8010` mà không cần khởi động lại!
 
 ---
 
@@ -131,33 +171,95 @@ Mở PowerShell tại thư mục gốc `c:\Users\ADMIN\Documents\ChatGPT\gen-vid
 
 **Các tuỳ chọn nâng cao của lệnh `speak`:**
 - `--engine voxcpm2` *(mặc định)* hoặc `--engine vieneu`
-- `--candidates 2`: Số bản sinh thử mỗi câu (mặc định `2`; nếu lệch chữ vẫn tự sinh thêm tới 4 lần nhờ Self-Healing)
+- `--preset studio|tiktok-viral|edu-clear|story-podcast`:
+  - `studio`: Chuẩn phát sóng cân bằng (`-16 LUFS`, tốc độ `1.0x`).
+  - `tiktok-viral`: Tối ưu theo công thức âm học kênh triệu view (`-14 LUFS`, nén nghỉ ngắn `0.62x`, đẩy nhẹ nhịp `1.07x` giữ nguyên cao độ, tăng độ nét thoại `3.6 kHz` nổi bật trên loa điện thoại).
+  - `edu-clear`: Rõ chữ cho Toán/Lý/Anh (`-15 LUFS`, `1.02x`, nghỉ `0.80x`).
+  - `story-podcast`: Trầm ấm, thư thái (`-16 LUFS`, `0.98x`, nghỉ `1.15x`).
+- `--tempo 1.0`: Ghi đè tốc độ nói giữ nguyên cao độ (`0.85` đến `1.25`)
+- `--pause-scale 0.45`: Nhân khoảng nghỉ giữa các câu (mặc định `1.0` theo preset). Đo ngày 19/11 trên giọng giảng bài cô Mai: giọng thật nghỉ 0,31–0,46 s, mặc định cho 0,65 s, còn `0.45` cho 0,42 s.
+- `--no-level`: Không san độ to các câu về bằng nhau. Giọng thật chênh 1,1–2,5 dB giữa các câu, còn mặc định chỉ chênh 0,34 dB, nghe đều như máy.
+- `--candidates 2`: Số bản sinh thử mỗi câu (mặc định `2`). Câu nào còn âm tiết sai (kể cả chỉ sai dấu) hoặc lệch màu giọng (ECAPA < 0,55) được tự sinh thêm tới tổng 4 bản, kể cả khi VRAM không đủ chạy song song (khi đó máy luân phiên engine ↔ Whisper). Xem mục 4.6.
 - `--steps 24`: Số bước giải hội tụ âm thanh của VoxCPM2 (`16` = nhanh hơn, `24–30` = chi tiết phòng thu tối đa)
 - `--cfg 1.9`: Ép hệ số bám mẫu cố định (bỏ trống để máy tự điều chỉnh thông minh: câu hỏi `1.6`, câu mở đầu `2.0`, giải thích `1.9`)
 - `--lora "D:\AI\VoiceStudio\loras\ten_lora"`: Gắn thêm bộ trọng số LoRA đã train từ Colab
-- `--no-master`: Giữ âm thanh mộc từ model, tắt bộ lọc EQ / Compressor / `-16 LUFS`
+- `--no-master`: Giữ âm thanh mộc từ model, tắt bộ lọc EQ / Compressor / LUFS
 
-### 4.3. Lưu giọng mới vĩnh viễn vào Kho Giọng (`enroll`)
+### 4.2b. Gọi trực tiếp từ `project.json` của `gen-video` (`vidgen build`)
+Đã tích hợp thẳng adapter `studio` / `voxcpm2` / `vieneu` vào `vidgen/tts.py`! Trong bất kỳ file `projects/<slug>/project.json` nào, chỉ cần khai báo:
+```json
+"voice": {
+  "provider": "studio",
+  "name": "ngoc-huyen-beta",
+  "model": "voxcpm2",
+  "style": "tiktok-viral"
+}
+```
+Khi chạy `.venv\Scripts\python -m vidgen build projects/<slug>/project.json`, hệ thống tự động gọi 48 kHz Voice Studio kèm mốc thời gian từng từ chuẩn Whisper:
+- Server `8010` đang chạy (trả lời `/health`): gửi job cho server và chờ tối đa `VOICE_STUDIO_TIMEOUT` giây (mặc định 3600). Server báo lỗi hoặc quá giờ thì build dừng với thông báo rõ ràng, **không** chạy thêm CLI song song (tránh nạp model lần hai vào cùng GPU 12 GB).
+- Server không chạy: gọi thẳng CLI `python -m voice_studio speak`.
+- Bỏ trống `name` thì dùng `empire-nam` cho cả `voxcpm2` lẫn `vieneu`. Cảnh báo quyền dùng giọng (nếu có) in ra stderr.
+
+### 4.3. Lưu giọng mới & Nâng cấp Multi-Style Instant Clone (`enroll` & `upgrade-voice`)
 ```powershell
-.\voice_studio\vs.ps1 enroll "D:\video_tiktok_mau.mp4" `
+# A. Lưu từ 1 file ngắn hoặc nhiều file (khuyên dùng 45 giây – 2 phút của cùng 1 người để tự tạo Prompt Bank 4 sắc thái + Reference <= 18s giống ElevenLabs IVC!)
+.\voice_studio\vs.ps1 enroll "D:\clip1_hook.mp4" "D:\clip2_hoi_dap.mp4" "D:\clip3_giang_bai.mp4" `
   --name "Host Khoa Học Nữ" `
   --id "host-nu-01" `
   --accent "Bắc" `
+  --min-speaker-sim 0.65 `
   --separate auto
+
+# B. Hoặc nâng cấp một giọng đã có sẵn (như empire-nam) bằng 45s–2 phút câu đọc mới (tự sao lưu backup_prev/ + giữ nguyên transcript đã duyệt + lọc ECAPA >= 0.65!)
+.\voice_studio\vs.ps1 upgrade-voice empire-nam "D:\thu_them_90s.wav" --separate never
 ```
-*(Tham số `--separate`: `auto` tự dò nhạc nền; `always` bắt buộc tách nhạc bằng HDemucs; `never` giữ nguyên nếu bản thu phòng thu đã sạch tuyệt đối).*
+*(Nếu tự thu mới, chỉ cần đọc đúng 6 câu trong kịch bản 90 giây [`voice_studio/assets/instant_clone_script_90s.txt`](../voice_studio/assets/instant_clone_script_90s.txt) là hệ thống tự động tách đủ 4 ngăn ngữ điệu `energetic` / `question` / `calm` / `bilingual` (chuẩn hóa độ lớn âm lượng Voiced RMS đồng nhất giữa các ngăn) + khóa `reference_48k.wav` `<= 18,0s` mà không cần train Colab! Nếu kênh video nguồn có pha trộn TTS hoặc nhiều MC, bắt buộc truyền `--anchor-voice <mau_nguoi_that.wav>`).*
+
+**Quy tắc transcript & Multi-Style Prompt Bank** (VoxCPM2 continuation cần `prompt_text` khớp từng chữ với câu mẫu):
+- `--transcript` chỉ được dùng khi cả file là câu mẫu: một file, dài ≤ 15,5 giây. File dài hơn hoặc nhiều file thì Whisper tự chép lời tối đa **6 đoạn ứng viên sạch nhất**, ưu tiên câu không chứa chữ số/ký hiệu (`46,2%`, `2022`…) rồi câu tiếng Việt thuần (không có từ tiếng Anh hay chữ cái lẻ kiểu "nhóm là UWJ", vì Whisper chép những chỗ này kém ổn định); số nguyên 0–20 đứng riêng được đọc thành chữ kiểu Bắc ("có 2 phương án" → "có hai phương án"). Khi có nhiều nguồn, nguồn mất dải trên 6 kHz (bài giảng mã hoá 32 kbps) không được chọn làm mẫu mồi nếu còn nguồn đủ dải; tên nguồn bị loại ghi ở `extra.acoustics.band_limited_sources`. Sau đó ghép `reference_48k.wav` cắt tại thung lũng lặng và **chặn cứng `<= 18,0 giây`** (`~112` patch ẩn `VoxCPM2`, nằm gọn trong vùng tối ưu chuỗi tham chiếu) rồi phân vào 4 ngăn `extra.prompt_bank` (`calm`, `energetic`, `question`, `bilingual`) dựa trên độ biến thiên cao độ Voiced Semitone MAD (`st_mad`), tốc độ âm tiết và dấu câu (`?` / `!`). Khi đọc kịch bản, từng câu sẽ tự lấy đúng câu mồi khớp sắc thái (`voxcpm2:continuation[energetic]`, `[question]`, `[calm]`, `[bilingual]`).
 
 ### 4.4. Xuất toàn bộ Voice cho Project `gen-video` (`project`)
 ```powershell
 .\voice_studio\vs.ps1 project "projects\empire-visao-02-noi-com\project.json" `
   --voice empire-nam `
-  --engine voxcpm2
+  --engine voxcpm2 `
+  --preset tiktok-viral
 ```
+
+### 4.4b. Lồng Tiếng Khóa Cứng Mốc Khung Hình + Tăng Tốc TikTok + Ducking SFX Cho Video Dựng Sẵn (`dub`)
+Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut — có hoặc không có track SFX sẵn) và muốn lồng giọng khớp **từng mili-giây** với cảnh chuyển động trên màn hình mà không bao giờ trôi nhịp tích lũy:
+
+```powershell
+# 1. Chạy kiểm tự động cấu trúc song ngữ + ngân sách từ/giây trước khi tốn GPU
+.\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --audit-only
+
+# 2. Tổng hợp 48 kHz + tăng tốc giữ nguyên cao độ (WSOLA 1.15x) + tự co giãn từng cue vừa khít [t0, t1]
+#    + chuẩn hóa Stereo Pan-Law (-3 dB = -14.3 LUFS) + tự ducking SFX nền + đóng gói MP4/SRT/review.html
+.\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --voice ngoc-huyen-2-0 --tempo 1.15
+
+# 3. Khi cần sửa lẻ hoặc quay lại seed cho 1–2 câu cụ thể (các câu còn lại lấy thẳng từ chunk_cache SHA-1 trong < 2s)
+.\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --resynth 15_pv1,20_pv6
+```
+- Xem mẫu cấu hình chuẩn 36 mốc khóa thời gian tại [`projects/english9-motion/mai_motion_cues.json`](../projects/english9-motion/mai_motion_cues.json).
+- Nếu 1 mốc thoại dài hơn cửa sổ `[t0, t1 - guard_sec]`, bộ `dub` tự nén nhẹ `atempo` cục bộ (tối đa `max_fit_atempo`, mặc định `1.14x`) và cảnh báo rõ mốc bị tràn nếu vượt ngưỡng để rút gọn câu thay vì đọc đè sang cảnh kế tiếp.
 
 ### 4.5. Chạy bảng đấu A/B giữa 2 Engine trên bất kỳ giọng nào (`ab`)
 ```powershell
 .\voice_studio\vs.ps1 ab --voice empire-nam
 ```
+
+### 4.6. Đọc điểm tự động & cảnh báo quyền dùng giọng
+Điểm tự động chỉ để lọc bớt bản lỗi; tai người nghe là quyết định cuối cùng.
+
+| Chỉ số (`manifest.json` → `chunks[].selected`) | Ý nghĩa |
+|---|---|
+| `syllable_errors` | Số âm tiết Whisper nghe khác kịch bản. Sai dấu (`nồi` → `nội`) tính đủ 1; khác chính tả vùng miền (`trọn`/`chọn`) hoặc chính tả gần âm của Whisper trên từ Tiếng Anh `<en>` (`phrasal`/`phresal`) tính 0,2. Mỗi lỗi trừ 10 điểm, nên 1 lỗi dấu tiếng Việt đã rơi khỏi mức "tốt" (≥ 92). |
+| `timbre_similarity` | Độ giống người nói so với `reference_48k.wav`, đo bằng ECAPA-TDNN (VoxCeleb) chạy CPU. Câu đúng giọng thường đạt 0,6–0,9; hai người khác nhau trung bình khoảng 0,26. Dưới **0,55** bị đánh dấu lệch giọng và tự sinh lại. `null` nghĩa là chưa đo (thiếu checkpoint `speechbrain/spkrec-ecapa-voxceleb`). |
+| `cer_score` | Tỉ lệ lỗi ký tự, chỉ để tham khảo; không còn dùng để chấm. |
+| `qa_summary.needs_review_chunks` | Các câu vẫn dưới chuẩn sau khi tự sửa: phải nghe lại trước khi dùng. |
+| `voice_profile.license_warning` | Cảnh báo nguồn giọng: CC BY-NC (`vieneu-*`), mẫu demo Vbee, giọng bên thứ ba (TikTok/ElevenLabs/Gemini/Azure), dataset HF chưa ghi giấy phép. |
+
+Khi đã có quyền với một giọng (giọng của chính bạn, host đã đồng ý bằng văn bản, đã mua license), thêm `"rights_confirmed": true` vào mục `extra` trong `D:\AI\VoiceStudio\voices\<voice_id>\profile.json` để tắt cảnh báo. Lệnh `doctor` báo rõ trạng thái của cả bộ đo màu giọng (`speaker_similarity`) lẫn bộ gắn watermark 48 kHz (`vieneu_watermark`).
 
 ---
 
@@ -171,10 +273,26 @@ Mở PowerShell tại thư mục gốc `c:\Users\ADMIN\Documents\ChatGPT\gen-vid
    - Các cụm chuyên ngành như `Empire Team`, `phrasal verbs`, `modal verbs` đã được tự động nhận diện.
    - Với câu ví dụ Tiếng Anh bất kỳ (như bài Tiếng Anh 9), bạn nên bọc rõ `<en>...</en>` để máy chắc chắn đọc chuẩn phát âm Anh–Mỹ:
      `Ví dụ ta có câu: <en>She is looking forward to hearing from you.</en>`
-4. **Dấu câu điều khiển cảm xúc:**
-   - Dùng dấu `...` ở chỗ muốn giọng ngắt lửng tạo kịch tính: `Cơm vừa chín là... cạch!`
-   - Dùng dấu `?` ở cuối câu hỏi: máy sẽ tự hạ `CFG` xuống `1.60` để giọng mở cao tự nhiên ở cuối câu thay vì cụp xuống như câu kể.
-   - Trên riêng engine **`vieneu`**, bạn có thể chèn thêm `[cười]`, `[thở dài]`, `[hắng giọng]` ngay trong câu.
+4. **Dấu câu & `[Thẻ Đạo Diễn Inline]` điều khiển tham số diễn xuất từng câu (Cả `voxcpm2` lẫn `vieneu`):**
+   - Dùng dấu `...` ở chỗ muốn giọng ngắt lửng tạo kịch tính, hoặc chèn `[nghỉ 0.8s]` / `[pause 0.6s]` để khóa chính xác khoảng lặng kịch tính mà không bị preset nén mất: `Khoan rút vội... [nghỉ 0.6s] xác suất quắc tới 62% đấy!`
+   - Gắn thẻ diễn xuất ngay trước câu hoặc mệnh đề: `[hào hứng]`, `[nhấn mạnh]` (giữ trần `CFG <= 1.90` bảo toàn nguyên âm mở), `[nói nhỏ]` *(alias tương thích: `[thầm thì]`, hạ `-3 dB` & tốc độ `0.93x`)*, `[trầm lắng]`, `[nhanh]` (trần `<= 1.12x` bảo toàn thanh hỏi/ngã), `[chậm rãi]` — các thẻ này điều khiển tổ hợp `CFG + tốc độ (1 lượt WSOLA) + mức âm lượng cục bộ + chọn ngăn câu mẫu` mà không đọc nhầm tên thẻ thành tiếng.
+   - Trên riêng engine **`vieneu`**, bạn vẫn chèn được thêm `[cười]`, `[thở dài]`, `[hắng giọng]`.
+5. **Kịch bản Hội Thoại Đa Nhân Vật (`Multi-Speaker Podcast / TikTok 2-Host`):**
+   - Khuyên đặt tên riêng rõ ràng cho từng nhân vật (như `Minh`, `Lan`) kèm mã giọng ở đầu dòng; từ lượt thứ 2 chỉ cần gõ lại tên nhân vật:
+     ```text
+     [Minh:empire-nam]: [hào hứng] Đố cậu nhé, đang cầm 16 điểm trong xì dách thì có nên rút thêm không?
+     [Lan:ngoc-huyen-beta]: [nói nhỏ] Khoan rút vội... [nghỉ 0.5s] [nhấn mạnh] xác suất quắc vọt lên tới 62% đấy!
+     [Minh]: [nhanh] Thảo nào cao thủ toàn dừng đúng lúc!
+     [Lan]: [chồng lời 0.14s] Chuẩn luôn đấy!
+     ```
+   - Hệ thống nạp model GPU **1 lần duy nhất**, tự bật/tắt Speaker LoRA riêng cho đúng người nói (`use_lora`), chấm `ECAPA` riêng từng vai, căn nhịp tung hứng `160–240 ms` (hoặc gối lời mượt `[chồng lời]` / `[chồng lời 0.14s]`) và xuất phụ đề `.srt` gắn nhãn nhân vật.
+6. **Khóa cứng thời lượng khớp cảnh (`--target-duration <giây>` & `scenes[].target_duration` trong `project.json`):**
+   - Khi cần lời đọc vừa khít một cảnh video AI đã dựng sẵn (ví dụ `--target-duration 7.5` ở lệnh `speak`, hoặc khai báo `"target_duration": 4.2` ngay trong từng cảnh của `projects/<slug>/project.json` cho cả `vs.ps1 project` lẫn `vidgen build`), hệ thống ưu tiên co giãn đàn hồi nhịp nghỉ trước rồi mới tinh chỉnh `WSOLA` **1 lượt duy nhất** giữ nguyên cao độ (`0.85x – 1.18x`), ghi nhận `duration_fit.status` (`ok` / `overflow` / `underflow`) vào `manifest.json` và hỗ trợ `--strict-duration` để báo lỗi dừng ngay nếu vượt ngưỡng.
+7. **Quy tắc Song Ngữ Việt–Anh chống "Tây nói lơ lớ" (`bilingual_splice` & từ đồng hình):**
+   - **Gom thành cấu trúc 2 vế `[Mệnh đề Việt ≥ 3 từ] + <en>[Cụm/Câu Anh]</en>`** (ví dụ: `Bị ốm dùng <en>come down with: He came down with the flu.</en>`) thay vì kẹp 1–3 từ Việt ngắn giữa hai cụm `<en>...</en>` (`<en>Come down with</en> là bị ốm: <en>He came down with...</en>`). Khi kẹp giữa 2 thẻ `<en>`, model chuyển sang `bilingual_ref` zero-shot khiến cụm Việt ngắn dễ bị kéo âm gió sang tiếng Anh; còn cấu trúc 2 vế kích hoạt **`voxcpm2:bilingual_splice`**, đọc phần Việt bằng `continuation` giữ nguyên 100% 6 thanh điệu và phần Anh bằng `reference` chuẩn Anh–Mỹ cùng màu giọng.
+   - **Bọc rõ các từ Tiếng Anh ngắn trùng âm tiết ASCII tiếng Việt** (`to`, `can`, `may`, `up`, `on`, `in`, `do`): bộ `auto_tag_english` cố ý không tự bọc từ có độ dài ≤ 2 hoặc khớp âm tiết Việt hợp lệ để tránh phá chữ Việt không dấu, nên khi dạy ngữ pháp phải chọn rõ một trong hai cách: bọc `<en>to verb</en>`, `<en>can</en>`, `<en>may</en>` để đọc giọng Anh, hoặc viết thẳng phiên âm Việt không bọc thẻ (`tu vớp`, `U nít một đến ba`; người dùng chọn cách này cho `mai-motion` ngày 18/11/2026).
+   - **Không viết tắt ký hiệu ngữ pháp `S + V`:** Viết rõ thành lời nói tự nhiên `chủ ngữ, động từ` để tránh đọc đánh vần chữ cái.
+   - **Số nguyên và dấu chấm câu bên trong `<en>...</en>` đã được bảo vệ cứng:** Bộ `chunker.py` và `normalizer.py` tự giữ nguyên khối `<en>...</en>` không bị chẻ đôi ở dấu chấm và tự đổi số `0..100` bên trong `<en>` sang chữ Tiếng Anh (`<en>at 6 a.m.</en>` $\rightarrow$ `<en>at six a.m.</en>`). Chạy `.\voice_studio\vs.ps1 dub <cues.json> --audit-only` sẽ tự phát hiện trước mọi câu vi phạm các quy tắc trên.
 
 ### 5.2. Tự thêm từ viết tắt / tên riêng vào từ điển (Không cần sửa code)
 Nếu kênh có tên riêng nước ngoài muốn phiên âm cố định hoặc từ viết tắt mới, bạn chỉ cần tạo file JSON tại `D:\AI\VoiceStudio\custom_lexicon.json` theo mẫu:
@@ -204,7 +322,36 @@ Mọi lần chạy tiếp theo sẽ tự động áp dụng ngay!
 
 Clone tức thì (Zero-shot) chỉ cần 6–12 giây mẫu là đã rất giống, **nhưng** nếu bạn có **10–30 phút** giọng đọc của một giáo viên/host chủ lực và muốn khóa cứng 100% cách nhả chữ, thanh điệu và khẩu âm riêng của người đó:
 
-1. **Bước 1 (Trên máy bạn):** Gom các file video `.mp4` hoặc thu âm `.mp3`/`.wav` của người đó vào một thư mục (ví dụ `D:\GhiAmThaySang\`), rồi chạy:
+### 7.0. Làm sao gom đủ 10–20 phút khi chưa có file nói liền một mạch? (`collect-lora` & `pool-speakers`)
+Mô hình `VoxCPM2` LoRA **không cần** người thật ngồi đọc liền 1 hơi 20 phút — nó học trên **80–180 câu rời dài `3–12s`** của cùng 1 người nói. Bộ thu thập [`voice_studio/collector.py`](../voice_studio/collector.py) giải quyết tự động bằng 3 cách:
+```powershell
+# Cách A: Cắt lát từ 2–3 video bài giảng dài 60 phút của Giáo viên Empire (bỏ 120s đầu, lấy 600s/bài, tự lọc ECAPA loại tiếng học sinh & pha 15% Tiếng Anh chống quên phát âm song ngữ)
+.\voice_studio\vs.ps1 collect-lora "D:\BaiGiang\Unit1.mp4" "D:\BaiGiang\Unit2.mp4" `
+  --name co_mai_english9 --target-minutes 15 --slice-start 120 --slice-duration 600 --separate never
+
+# Cách B: Gom cộng dồn từ 15–25 link/video ngắn cùng 1 host (truyền --anchor-voice để ECAPA >= 0.65 tự loại sạch clip dùng giọng khác/TTS trên cùng kênh, đủ 15 phút tự dừng tải)
+.\voice_studio\vs.ps1 collect-lora danh_sach_url_host.txt `
+  --name host_kenh_v1 --anchor-voice empire-nam --min-speaker-sim 0.65 --target-minutes 15 --english-replay 0.15
+
+# Cách C: Liệt kê & đóng gói tức thì các giọng đơn 8–14+ phút đã lọc sẵn trên ổ D: (chỉ dùng thử nghiệm nội bộ nếu nguồn CC-BY-NC-4.0)
+.\voice_studio\vs.ps1 pool-speakers --min-minutes 8
+.\voice_studio\vs.ps1 collect-lora --from-pool "vi:capybara1812_0036" --name studio_nam_01 --target-minutes 14
+```
+**Cách D (chất lượng cao nhất khi tự thu giọng host nội bộ như `empire-nam`): đọc theo kịch bản.** Đọc lần lượt 70 câu cân bằng âm vị trong [`voice_studio/assets/golden_lora_script_120.txt`](../voice_studio/assets/golden_lora_script_120.txt), khoảng 11 phút. Nghỉ khoảng 1 giây giữa các câu, không cần đọc liền mạch, đọc sai thì đọc lại cả câu. Sau đó truyền đúng file kịch bản đó:
+```powershell
+.\voice_studio\vs.ps1 prepare-lora "D:\ThuAm\empire_nam_kichban.wav" --name empire_nam_lora --script voice_studio\assets\golden_lora_script_120.txt
+```
+Lời train lấy **đúng từ kịch bản**, Whisper chỉ dùng để kiểm câu đó có khớp kịch bản không (chênh tối đa 15% ký tự). Câu đọc lệch hoặc nói ngoài kịch bản bị bỏ. Hai câu đọc dính nhau vẫn được ghép đúng. Lý do: hướng dẫn chính thức của VoxCPM yêu cầu lời phải khớp âm thanh tuyệt đối, và lời lấy từ Whisper luôn có một phần sai. Số câu khớp và số câu bị bỏ được ghi trong `dataset_info.json` (`transcripts`).
+
+**Công thức train (tự áp cho mọi cách A–D, theo hướng dẫn chính thức VoxCPM):**
+- Mỗi câu được cắt lặng đầu ≤ 0,2 s và lặng đuôi ≤ 0,3 s. Lặng đuôi dài là nguyên nhân phổ biến nhất khiến model sau khi train đọc mãi không dừng.
+- Mỗi câu được cân âm lượng về cùng một mức (giọng nói khoảng −22 dBFS, đỉnh ≤ −1 dBFS).
+- 50% câu train có `ref_audio` (khuyến nghị chính thức 30–50%).
+- `learning_rate 1e-4`, `dropout 0.0`, `r = alpha = 32`.
+- Train ngắn, **mỗi epoch lưu một checkpoint**: tối đa 10 epoch, hoặc 6 epoch nếu có warm-start. Không train một mạch 12–18 epoch, vì hướng dẫn chính thức ghi "1–3 epoch thường là đủ, quá khớp xuất hiện rất sớm". Checkpoint tốt nhất được chọn ở Bước 3.
+- Không train trên máy này: đã đo trên RTX 5070 12 GB (18/11/2026), VRAM chạm 11,9 GB và mất khoảng 20 giây cho mỗi câu, tức khoảng 4 giờ cho một lượt train 15 phút giọng. Hãy dùng Colab L4/A100.
+
+1. **Bước 1 (Trên máy bạn — khi đã có sẵn thư mục ghi âm sạch):** Gom các file video `.mp4` hoặc thu âm `.mp3`/`.wav` của người đó vào một thư mục (ví dụ `D:\GhiAmThaySang\`), rồi chạy:
    ```powershell
    .\voice_studio\vs.ps1 prepare-lora "D:\GhiAmThaySang" --name thay_sang_v1
    ```
@@ -213,11 +360,18 @@ Clone tức thì (Zero-shot) chỉ cần 6–12 giây mẫu là đã rất giố
 2. **Bước 2 (Trên Google Colab):**
    - Mở Google Colab, chọn `File -> Upload notebook` và tải lên file `c:\Users\ADMIN\Documents\ChatGPT\gen-video\colab\VoxCPM2_VN_LoRA_Studio.ipynb`.
    - Chọn `Runtime -> Change runtime type -> L4 GPU` (hoặc `A100 GPU`).
-   - Upload file `lora_dataset_thay-sang-v1.zip` lên `/content/lora_dataset.zip` trên Colab và bấm **Run All** (chạy hết 4 ô, mất khoảng 20–35 phút).
-3. **Bước 3 (Nghe thử & Đem về máy):**
-   - Ô cuối cùng trên Colab sẽ phát thử giọng **Trước LoRA vs Sau LoRA** và xuất file `voxcpm2_vn_lora_ready.zip`.
-   - Tải file này về, giải nén vào `D:\AI\VoiceStudio\loras\thay_sang_v1\`.
-   - Khi dùng trên Web UI hoặc CLI, chỉ cần điền đường dẫn `D:\AI\VoiceStudio\loras\thay_sang_v1` vào ô LoRA!
+   - Upload file `lora_dataset_thay-sang-v1.zip` lên `/content/lora_dataset.zip` trên Colab và bấm **Run All** (chạy hết 4 ô). Thời gian chưa đo lại với công thức mới: phần train ngắn hơn trước, nhưng phần chấm lâu hơn vì chấm mỗi epoch một checkpoint.
+3. **Bước 3 (Nghe thử, Khóa cổng QA Đa Seed & Đem về máy):**
+   - Ô 4 trên Colab chấm **từng checkpoint theo epoch**. Ô này bỏ checkpoint sau 1 bước (gần như chưa học gì) và bỏ bản lưu cuối trùng trọng số. Mỗi checkpoint chạy **3 seed (`[42, 107, 211]`)** với các câu `vi_tones`, `vi_stem`, `vi_long` (đoạn dài khoảng 17 s để bắt lỗi đọc không dừng hoặc trôi giọng) và `bilingual_empire`.
+   - **Mốc so giọng là câu thật giữ riêng:** độ giống giọng (ECAPA) đo so với tâm của các câu thật trong `val.jsonl` (không dùng câu mồi, vì clone ngắn vốn chép câu mồi). Mỗi checkpoint có thêm số **"so với clone ngắn"** (`gain_vs_zero_shot`): LoRA chỉ đáng dùng khi số này dương rõ (≥ +0,01) **và** tai nghe thấy hơn.
+   - **Câu song ngữ:** checkpoint chỉ bị chặn khi mắc lỗi tiếng Anh **mà clone ngắn không mắc**. Lỗi clone ngắn vốn đã có với giọng đó (ví dụ "phrasal verbs" bị nghe thành "Friends of Verbs") vẫn được in ra cảnh báo nhưng không chặn. Lý do: quy tắc cũ đòi tuyệt đối nên chặn cả LoRA đã tốt hơn clone ngắn.
+   - **Nghe mù (ô 5):** `voxcpm2_lora_blind_test.zip`. Với mỗi câu thật giữ riêng trong `val.jsonl`, ô này sinh lại đúng câu đó bằng clone ngắn và bằng LoRA, cân âm lượng, rồi xáo A/B/C. Người nghe đoán bản nào là thật và chấm 1–5; bấm nút thì mới hiện đáp án. Đoán đúng gần 33% nghĩa là khó phân biệt clone với giọng thật. `metrics.json` có ECAPA của từng bản so với câu thật cùng lời, CER và tỉ lệ độ dài.
+   - **Trang nghe so sánh:** `voxcpm2_lora_listening_pack.zip`. Giải nén rồi mở `index.html` để nghe clone ngắn và từng checkpoint trên cùng câu, kèm số đo. Hãy chọn bằng tai: hướng dẫn chính thức ghi rõ val loss không phản ánh đúng chất lượng nghe.
+   - **Khóa xuất bản (Fail-Closed):** Chỉ khi vượt qua toàn bộ Hard Regression Gate (`ECAPA`, `CER` chuẩn hóa số liệu, giữ nguyên 100% cụm `Empire Team`, `phrasal verbs`, `look forward to`), notebook mới sinh file `voxcpm2_vn_lora_ready.zip` kèm chữ ký `weights_sha256` trong `training_report.json` (nếu rớt gate sẽ chỉ xuất gói chẩn đoán `voxcpm2_lora_QA_FAILED_diagnostics.zip` không kèm trọng số).
+   - Giải nén `voxcpm2_vn_lora_ready.zip` vào `D:\AI\VoiceStudio\loras\thay_sang_v1\`.
+   - **Tự động nhận diện có kiểm chứng (`is_lora_dir_approved`):** Nếu đặt tên thư mục trùng với `voice_id` (ví dụ `D:\AI\VoiceStudio\loras\empire-nam\`) hoặc đặt gói nền tại `D:\AI\VoiceStudio\loras\vn-bilingual-base\`, mọi lệnh `speak` / `project` / Web UI chỉ tự động nạp khi `training_report.json` xác nhận `gate_passed: true`, khớp `weights_sha256` và **không ghi `beats_zero_shot: false`** (hoặc khi có file `APPROVED` thủ công; trong mọi trường hợp không được có `README-QA-FAILED.txt`). LoRA qua cổng nhưng không hơn clone ngắn sẽ không tự nạp, và log in lý do `no_gain_vs_zero_shot`. Nếu đã nghe và vẫn muốn dùng, tạo file rỗng `APPROVED` trong thư mục LoRA đó. Đặt `VOICE_STUDIO_BASE_LORA=0` để tắt LoRA nền.
+   - **Kiểm tra khi nạp:** Engine tự nạp trọng số LoRA và dừng với lỗi rõ ràng nếu không nạp được tensor nào, có tensor bị bỏ qua, hoặc `lora_config.json` ghi `base_model` khác `openbmb/VoxCPM2`. Số tensor đã nạp được in ra log và ghi vào `manifest.json` (`voice_profile.lora_report`).
+   - **Giao việc tự động cho Codex chạy Colab:** Xem đặc tả chi tiết từ A–Z tại `docs/CODEX-TASK-colab-train-lora-voice.md`.
 
 ---
 

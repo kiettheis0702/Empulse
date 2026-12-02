@@ -13,8 +13,23 @@ import torch
 
 from ..chunker import SpeechChunk
 from ..config import TEMP_DIR, check_hardware, release_gpu_memory
-from ..enroll import VoiceProfile
+from ..enroll import VoiceProfile, select_prompt_for_chunk
 from .base import CandidateTake, SynthesisConfig
+
+
+def vieneu_watermark_status() -> str:
+    """Return real runtime status of Resemble Perth 48 kHz watermarking inside VieNeu."""
+    import warnings
+
+    try:
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="pkg_resources is deprecated", category=UserWarning)
+            import perth
+    except ImportError:
+        return "unavailable (resemble-perth not installed)"
+    if getattr(perth, "PerthImplicitWatermarker", None) is None:
+        return "unavailable (perth lacks PerthImplicitWatermarker — pin setuptools<81)"
+    return "resemble-perth (active)"
 
 
 def _safe_preclean_on_d_drive(
@@ -94,17 +109,18 @@ class VieNeuV3TurboEngine:
             for name, info in presets.items()
         ]
 
-    def _prepare_optimal_vieneu_ref(self, profile: VoiceProfile) -> Path:
+    def _prepare_optimal_vieneu_ref(self, profile: VoiceProfile, src_wav: Path, slot: str = "default") -> Path:
         """Keep VieNeu v3 Turbo reference strictly in its 4.5–7.2s sweet spot with compact pauses."""
-        cached_ref = profile.dir / "vieneu_ref_48k.wav"
+        suffix = "" if slot == "default" else f"_{slot}"
+        cached_ref = profile.dir / f"vieneu_ref{suffix}_48k.wav"
         if cached_ref.exists():
             return cached_ref
 
-        wav, sr = sf.read(str(profile.prompt_wav), dtype="float32")
+        wav, sr = sf.read(str(src_wav), dtype="float32")
         if wav.ndim > 1:
             wav = wav.mean(axis=1)
         if len(wav) / sr <= 7.5:
-            return Path(profile.prompt_wav)
+            return src_wav
 
         # Compact internal silences > 0.25s down to 0.18s and take the cleanest ~6.5s window
         intervals = librosa.effects.split(wav, top_db=34, frame_length=2048, hop_length=512)
@@ -128,22 +144,34 @@ class VieNeuV3TurboEngine:
         sf.write(str(cached_ref), compact, sr, subtype="PCM_24")
         return cached_ref
 
-    def _ensure_enrolled(self, profile: VoiceProfile) -> str:
+    def _ensure_enrolled(self, profile: VoiceProfile, chunk: SpeechChunk | None = None) -> tuple[str, str]:
         assert self.tts is not None
-        reg_name = f"clone_{profile.voice_id}"
+        # Native fast-path: if profile maps to one of VieNeu v3 Turbo's 25 curated studio presets,
+        # use its exact built-in 48kHz speaker_emb + codec tokens without re-encoding loss!
+        native_preset = (profile.extra or {}).get("vieneu_preset")
+        presets = getattr(self.tts, "_preset_voices", {}) or {}
+        if native_preset and native_preset in presets:
+            return str(native_preset), "default"
+
+        slot, p_wav, _ = (
+            select_prompt_for_chunk(profile, chunk)
+            if chunk is not None
+            else ("default", profile.prompt_wav, profile.prompt_text)
+        )
+        reg_name = f"clone_{profile.voice_id}" if slot == "default" else f"clone_{profile.voice_id}_{slot}"
         if reg_name not in self._enrolled_ids:
-            opt_ref = self._prepare_optimal_vieneu_ref(profile)
+            opt_ref = self._prepare_optimal_vieneu_ref(profile, Path(p_wav), slot=slot)
             self.tts.add_voice(
                 reg_name,
                 opt_ref,
                 denoise=False,
                 use_ref_codes=True,
-                description=profile.display_name,
+                description=f"{profile.display_name} ({slot})",
                 gender=profile.gender,
                 save=False,
             )
             self._enrolled_ids.add(reg_name)
-        return reg_name
+        return reg_name, slot
 
     def synthesize_take(
         self,
@@ -156,7 +184,7 @@ class VieNeuV3TurboEngine:
     ) -> CandidateTake:
         self.load()
         assert self.tts is not None
-        reg_name = self._ensure_enrolled(profile)
+        reg_name, slot = self._ensure_enrolled(profile, chunk)
 
         torch.manual_seed(int(seed))
         if torch.cuda.is_available():
@@ -175,7 +203,7 @@ class VieNeuV3TurboEngine:
             temperature=temp,
             top_k=int(config.top_k),
             top_p=float(config.top_p),
-            apply_watermark=False,
+            apply_watermark=bool(config.watermark),
             batch_size=1,
         )
         samples = np.asarray(wav, dtype=np.float32).reshape(-1)
@@ -190,6 +218,7 @@ class VieNeuV3TurboEngine:
                 samples[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
 
         elapsed = time.perf_counter() - t0
+        mode_s = "vieneu:v3turbo" if slot == "default" else f"vieneu:v3turbo[{slot}]"
         return CandidateTake(
             seed=seed,
             cfg_value=round(temp, 2),
@@ -197,5 +226,5 @@ class VieNeuV3TurboEngine:
             sample_rate=self.sample_rate,
             duration_sec=round(len(samples) / self.sample_rate, 3),
             generation_sec=round(elapsed, 3),
-            mode_used="vieneu:v3turbo",
+            mode_used=mode_s,
         )

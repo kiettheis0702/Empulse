@@ -4,25 +4,41 @@ Tài liệu này gom trọn cách dùng **cả 3 phân hệ** đang có trong d�
 
 | Phân hệ | Nhiệm vụ chính | Môi trường chạy | Khi nào dùng? |
 |---|---|---|---|
-| **1. Tạo Video (`vidgen`)** | Biến ý tưởng / kịch bản / link bài báo thành video motion graphics dọc `9:16` (45+ mẫu + chuẩn giáo dục **Empire**), giải phẫu video mẫu, test nhiều Hook mở đầu. | `.venv\Scripts\python -m vidgen ...` | Khi cần **dựng mới phần hình** (sơ đồ động, thẻ thông tin, bản đồ, so sánh, bài giảng Toán/Lý/Anh). |
+| **🌐 Unified Studio Hub (`studio_hub`)** | **Giao diện Web tổng hợp cả 3 phân hệ** tại 1 cổng duy nhất (`http://127.0.0.1:8888`): xem video mẫu, duyệt 57 template + Bespoke 3D, nghe 11 giọng clone 48kHz, thử 73 SFX, 6 LUT màu, đọc thử giọng, chạy kiểm định & đẩy sang CapCut. | Nháy đúp **`run_studio_hub.bat`** *(hoặc `.venv\Scripts\python -m studio_hub --port 8888` / `python -m vidgen ui`)* | **Mở đầu tiên khi muốn nhìn toàn cảnh dự án có gì & bấm thao tác trực quan trên trình duyệt.** |
+| **1. Tạo Video (`vidgen`)** | Biến ý tưởng / kịch bản / link bài báo thành video motion graphics dọc `9:16` (Bespoke 3D + 57 mẫu + chuẩn giáo dục **Empire**), giải phẫu video mẫu, test nhiều Hook mở đầu. | `.venv\Scripts\python -m vidgen ...` | Khi cần **dựng mới phần hình** (sơ đồ động, thẻ thông tin, bản đồ, so sánh, bài giảng Toán/Lý/Anh). |
 | **2. Phòng Thu Giọng (`voice_studio`)** | Clone giọng tiếng Việt 48 kHz / 24-bit từ bất kỳ file video/ghi âm, tự đọc chuẩn công thức Toán–Lý & từ tiếng Anh xen kẽ, lọc câu đọc ngọng tự động. | Nháy đúp `voice_studio\run_studio_ui.bat` *(hoặc `D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio ...`)* | Khi cần **giọng đọc chất lượng cao / giọng clone riêng** thay cho giọng TTS miễn phí mặc định. |
 | **3. Hậu Kỳ & SFX (`edit_studio`)** | Cắt khoảng lặng video thô, chuyển cảnh `xfade`, chèn thẻ nổi B-roll PiP, phủ màu 3D LUT `.cube` + hạt phim 35mm, tự phối **73 tiếng SFX phòng thu**, bắt beat nhạc, và **xuất thẳng nháp đa lớp vào CapCut Desktop v9.6**. | `.venv\Scripts\python -m edit_studio ...` | Khi cần **edit clip quay điện thoại / quay màn hình**, hoặc **đánh bóng hậu kỳ & đẩy sang CapCut** sửa tay 30 giây cuối. |
 
+### 🚀 Mở Nhanh Giao Diện Tổng Hợp Cả 3 Phân Hệ (1 Cổng Duy Nhất)
+Nháy đúp **`run_studio_hub.bat`** ở thư mục gốc dự án, hoặc chạy trên PowerShell:
+```powershell
+.\.venv\Scripts\python -m studio_hub --port 8888
+# (Hoặc gõ tắt: .\.venv\Scripts\python -m vidgen ui --port 8888)
+```
+Trình duyệt sẽ mở `http://127.0.0.1:8888` gom đủ **Tổng quan năng lực**, **Bàn Gen Video**, **Phòng Thu Giọng 48kHz**, **Bàn Hậu Kỳ + 73 SFX + CapCut**, kèm nút bật nhanh cổng phụ `:7865` (Gradio) và `:8765` (Live Timeline 2 chiều).
+
 ---
 
-## Cách 1: Dùng Nhanh Nhất Qua AI Agent (Claude Code / Codex / Antigravity)
+## Cách 1: Dùng Nhanh Nhất Qua AI Agent — KHÔNG Cần Nhớ Lệnh Hay Hiệu Ứng!
 
-Khi mở thư mục dự án này bằng AI Agent, bạn chỉ cần gõ yêu cầu bằng tiếng Việt — hệ thống đã cài sẵn các bộ kỹ năng trong `skills/`, `.claude/skills/` và `.codex/skills/`:
+Bạn **không cần thuộc bất kỳ tên hiệu ứng hay câu lệnh code nào**. Cứ mở dự án bằng AI (Claude Code / Codex / Antigravity) — hệ thống đã ghi cứng quy trình **Đạo diễn Tự động (Autopilot)** vào `AGENTS.md`, `CLAUDE.md` và `skills/edit-video/SKILL.md`:
 
-- **Tạo video giáo dục Empire (mặc định dự án)**:
-  > *"Làm video Empire dạng vì sao từ chủ đề: Vì sao chạm vào sắt thấy lạnh hơn gỗ dù cùng nhiệt độ phòng? Duyệt preview trước khi render bản đầy đủ."*
-- **Tạo video nhanh từ link bài báo hoặc ý tưởng**:
-  > *"/gen-video --template news/light https://vnexpress.net/..."*
-  > *"/gen-video --template explainer/vox-grid 3 sai lầm khi học từ vựng tiếng Anh"*
-- **Hậu kỳ một video quay sẵn cho xịn hơn + thêm SFX & màu điện ảnh**:
-  > *"Dùng skill edit-video hậu kỳ file `D:\clip-quay-tho.mp4` theo profile `hormozi-fast`, kiểm tra vùng an toàn TikTok và đẩy thêm một bản nháp vào CapCut Desktop cho tôi."*
-- **Học nhịp dựng của một video TikTok triệu view**:
-  > *"Giải phẫu nhịp dựng của file `output/video-mau.mp4` ra Beat Sheet rồi áp nhịp cắt đó để làm video mới về chủ đề ..."*
+### A. Mặc định nhàn nhất: Chỉ đưa file và bảo "Edit"
+> *"Edit cho tôi video `D:\clip.mp4`"* (hoặc gõ `/edit-video D:\clip.mp4`)
+
+→ AI sẽ **tự động làm hết từ A–Z** mà không hỏi vặn vẹo:
+1. Tự trích ảnh xem mặt khung hình (`mosaic`) + tự nghe tiếng Việt tạo phụ đề từng chữ bằng GPU (`Whisper-v3-Turbo`).
+2. Tự đoán thể loại nội dung để chọn bộ màu LUT `.cube` + kiểu chữ nhảy phù hợp nhất.
+3. Tự kiểm tra 2.4 giây đầu: nếu thấy người thật ngồi nói, tự rút tiêu đề đắt nhất nhét **SAU LƯNG người nói** (`--hook-behind`); nếu quay ngang thì tự bám khung vào mặt người nói.
+4. Tự cắt bỏ khoảng lặng, phối kho **73 SFX phòng thu 48kHz**, tự mở ảnh `.safezone.jpg` kiểm vùng an toàn TikTok rồi giao cho bạn file `.mp4` + trang `.review.html`.
+
+### B. Khi bạn muốn "gọi món thêm" bằng lời nói bình thường (Thực đơn 5 câu ngắn)
+Nếu xem xong muốn đổi theo ý thích riêng, bạn chỉ cần nhắn tự nhiên bằng tiếng Việt:
+- *"Đổi sang kiểu **chữ phát sáng** giúp tôi"* → AI bật `neon-glow`.
+- *"Đặt chữ **[TIÊU ĐỀ]** nằm **sau lưng người nói** ở đầu video"* → AI chạy tách nền `--hook-behind`.
+- *"Mở **bàn dựng trên web** để tôi tự kéo nghe thử SFX"* → AI bật `edit_studio studio` (`http://127.0.0.1:8765`).
+- *"Đẩy bản này **vào CapCut** để tôi chỉnh tay thêm"* → AI chạy `export --format capcut --install-capcut`.
+- *"Làm video mới từ bài báo / chủ đề ..."* → AI tự chuyển sang bộ `gen-video` + `voice_studio`.
 
 > **Nguyên tắc an toàn chi phí**: Mặc định toàn bộ lệnh đều chạy miễn phí trên máy. Mọi tính năng gọi API trả phí (Higgsfield, fal.ai, OpenAI, Gemini trả phí) đều phải dừng ở bước báo cáo kế hoạch (`plan` / `broll-plan` = `0đ`) chờ bạn duyệt rõ rồi mới chạy.
 
@@ -60,6 +76,9 @@ D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio speak --voice empire-
 
 # Sinh trọn bộ giọng đọc + chia cảnh + phụ đề SRT cho 1 project video
 D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio project projects/empire-visao-01-kim-loai-go/project.json --voice empire-nam
+
+# Lồng tiếng khóa cứng từng mốc khung hình + tăng tốc TikTok (1.15x) + ducking SFX (-14.3 LUFS) cho video đã dựng sẵn
+.\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --voice ngoc-huyen-2-0 --tempo 1.15
 ```
 
 ---

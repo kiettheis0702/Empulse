@@ -364,8 +364,8 @@ export const Outro: React.FC<SceneProps> = ({dur, noEnter}) => {
     </Box>
     <Sticker name="grad" x={180} y={330} w={500} start={.3} bob={.6}/>
     <Box y={1010} w={860} style={{display: 'flex', justifyContent: 'center'}}>
-      <Tile size={46} bg={C.lime} color={C.ink} p={pop(1.0)} style={{border: `4px solid ${C.ink}`, gap: 14}}>
-        <Crown w={52}/>Follow để ôn tiếp nhé!</Tile>
+      <Tile size={40} bg={C.lime} color={C.ink} p={pop(1.0)} style={{border: `4px solid ${C.ink}`, gap: 12}}>
+        <Crown w={46}/>Follow để đón chờ phần 2 nhé!</Tile>
     </Box>
   </Shell>;
 };

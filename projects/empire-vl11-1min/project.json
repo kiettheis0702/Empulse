@@ -1,0 +1,49 @@
+{
+  "title": "Empire | 12 công thức Vật lý 11 kèm 12 cái bẫy — bản xem thử 1 phút",
+  "slug": "empire-vl11-1min",
+  "renderer": "html",
+  "template": "bespoke",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "empire-nam",
+    "style": "edu-clear",
+    "rate": "+12%",
+    "continuous": true,
+    "pause": 0.4,
+    "master": true,
+    "align": true
+  },
+  "music": { "file": "calm-synth.mp3", "volume": 0.06 },
+  "sfx": false,
+  "brand": { "name": "EMPIRE" },
+  "scenes": [
+    {
+      "id": "hook", "kind": "cover-12-bay",
+      "title": "12 công thức Vật lý 11 kèm 12 cái bẫy",
+      "narration": "Mười hai công thức Vật lý mười một thi cuối kì một, mỗi công thức kèm một cái bẫy hay làm mất điểm. Lưu video lại để ôn trước giờ thi."
+    },
+    {
+      "id": "f01", "kind": "formula-trap",
+      "title": "Phương trình li độ",
+      "narration": "Phần một, dao động. Công thức một: ích bằng a cốt, ô mê ga tê cộng phi. A là biên độ, luôn dương. Phi là pha ban đầu. Cái bẫy: gặp ích bằng trừ a cốt ô mê ga tê thì biên độ vẫn là a, còn pha ban đầu là pi."
+    },
+    {
+      "id": "f02", "kind": "formula-trap",
+      "title": "Chu kì, tần số",
+      "narration": "Công thức hai: ô mê ga bằng hai pi trên tê, bằng hai pi ép, và ép bằng một trên tê. Cái bẫy: ô mê ga đo bằng ra đi an trên giây, ép đo bằng héc. Đừng thay ô mê ga vào chỗ của ép."
+    },
+    {
+      "id": "f03", "kind": "formula-trap",
+      "title": "Vận tốc, gia tốc",
+      "narration": "Công thức ba: vận tốc lớn nhất bằng ô mê ga a, đạt ở vị trí cân bằng. Gia tốc bằng trừ ô mê ga bình phương ích, luôn hướng về vị trí cân bằng. Cái bẫy: ở biên vận tốc bằng không, nhưng gia tốc lại lớn nhất."
+    }
+  ],
+  "sources": [
+    {
+      "url": "SGK Vật lí 11 (KNTT / CTST / Cánh Diều) — Chương Dao động",
+      "supports": "x = A cos(ωt + φ), A > 0; ω = 2π/T = 2πf; v_max = ωA tại VTCB; a = −ω²x, |a| max ở biên."
+    }
+  ]
+}

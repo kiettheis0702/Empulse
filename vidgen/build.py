@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import assets, audio, compose, render, tts
-from .spec import Project, load_project
+from .spec import DEFAULT_VOICE, Project, load_project
 from .subtitles import to_srt
 from .timing import SceneTiming, scene_timeline, total_duration
 
@@ -77,15 +77,40 @@ def prepare(project_path: Path, log=print) -> Prepared:
     log(f"[1/6] Giọng đọc ({provider}: {name}) cho {len(project.scenes)} cảnh")
     voice: dict[str, tts.TTSResult] = {}
 
+    v_user = getattr(project, "voice_user", None) or {}
+
     def run_provider(prov: str, vname: str) -> dict[str, tts.TTSResult]:
-        kwargs = dict(rate=str(v.get("rate", "+0%")), pitch=str(v.get("pitch", "+0Hz")), log=log, provider=prov,
+        is_studio = prov in tts.STUDIO_PROVIDERS
+        if is_studio:
+            eff_rate = str(v_user["rate"]) if "rate" in v_user else "+0%"
+            eff_pitch = "+0Hz"
+            eff_pause = v_user["pause"] if "pause" in v_user else None
+        else:
+            orig_is_studio = str(v.get("provider") or "").strip().lower() in tts.STUDIO_PROVIDERS
+            eff_rate = str(v_user.get("rate", DEFAULT_VOICE["rate"] if orig_is_studio else v.get("rate", "+0%")))
+            eff_pitch = str(v_user.get("pitch", DEFAULT_VOICE["pitch"] if orig_is_studio else v.get("pitch", "+0Hz")))
+            eff_pause = v_user.get("pause", DEFAULT_VOICE["pause"] if orig_is_studio else v.get("pause", 0.7))
+        kwargs = dict(rate=eff_rate, pitch=eff_pitch, log=log, provider=prov,
                       style=v.get("style"), model=v.get("model"), align=bool(v.get("align", True)))
+        if is_studio and any(
+            getattr(s, "voice", None) or getattr(s, "target_duration", None) for s in project.scenes
+        ):
+            log("  chế độ theo cảnh ViVoice Studio (hỗ trợ scenes[].voice & scenes[].target_duration)")
+            return tts.synthesize_studio_scenes(
+                [(s.id, s.narration, getattr(s, "voice", None), getattr(s, "target_duration", None)) for s in project.scenes],
+                vname,
+                WORK_ROOT / "_tts-cache",
+                rate=eff_rate,
+                style=v.get("style"),
+                model=v.get("model"),
+                provider=prov,
+                log=log,
+            )
         out: dict[str, tts.TTSResult] = {}
         if bool(v.get("continuous", True)) and len(project.scenes) > 1:
             # one pass for the whole script: natural intonation across scenes, one API request per video
-            pause = v.get("pause", 0.7)
             out = tts.synthesize_script([(s.id, s.narration) for s in project.scenes], vname, WORK_ROOT / "_tts-cache",
-                                        pause=float(pause) if pause else None, **kwargs)
+                                        pause=float(eff_pause) if eff_pause else None, **kwargs)
             log("  đọc liền mạch cả kịch bản rồi cắt theo cảnh")
         for scene in project.scenes:
             if scene.id not in out:
@@ -112,6 +137,22 @@ def prepare(project_path: Path, log=print) -> Prepared:
         lead_in, tail = max(0.1, lead_in * 0.2), max(0.1, tail * 0.2)
     timeline = scene_timeline([(s.id, voice[s.id].words, voice[s.id].duration, voice[s.id].envelope) for s in project.scenes],
                               lead_in=lead_in, tail=tail, max_chars=int(meta.get("subtitle_max_chars", 30)))
+    if any(getattr(s, "target_duration", None) for s in project.scenes):
+        cur_start = 0.0
+        for sc_obj, t_obj in zip(project.scenes, timeline):
+            t_obj.start = round(cur_start, 4)
+            td_val = getattr(sc_obj, "target_duration", None)
+            if td_val is not None:
+                shift = t_obj.voice_offset
+                for w_obj in t_obj.words:
+                    w_obj.t0 = round(max(0.0, w_obj.t0 - shift), 3)
+                    w_obj.t1 = round(max(0.01, w_obj.t1 - shift), 3)
+                for c_obj in t_obj.cues:
+                    c_obj.t0 = round(max(0.0, c_obj.t0 - shift), 3)
+                    c_obj.t1 = round(max(0.01, c_obj.t1 - shift), 3)
+                t_obj.voice_offset = 0.0
+                t_obj.duration = round(max(float(td_val), t_obj.voice_duration), 4)
+            cur_start += t_obj.duration
     _frame_align(timeline, project.fps)
     total = total_duration(timeline)
     log(f"[2/6] Timeline: {total:.2f}s")
@@ -205,8 +246,9 @@ def build(project_path: Path, preview: bool = False, force: bool = False, log=pr
     log("[6/6] Âm thanh: voice + nhạc + SFX")
     adir = work / "audio"
     voice_name = f"voice-{'-'.join(t.id for t in active_tl)}.wav" if only_scenes else "voice.wav"
+    do_voice_master = audio.should_master_voice(project.voice, prep.voice)
     voice_wav = audio.build_voice_track(active_tl, {sid: r.audio for sid, r in prep.voice.items()}, active_total,
-                                        adir / voice_name, master=bool(project.voice.get("master", True)))
+                                        adir / voice_name, master=do_voice_master)
     if only_scenes:
         sfx_events = []
     else:

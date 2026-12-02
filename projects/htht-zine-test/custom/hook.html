@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .ttl { position: absolute; left: 5rem; top: 15rem; margin: 0; font-size: 11rem; line-height: .95; color: var(--g2); letter-spacing: -.02em; }
+  .vi { position: absolute; left: 5rem; right: 4rem; top: 31rem; margin: 0; font: 900 6.2rem/1.08 'Be Vietnam Pro'; letter-spacing: -.02em; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  // frame 0: the torn title page is already there
+  const p = Z.paper({ left: 6, top: 20, width: 92, height: 50, r: -2, seed: 3 });
+  const pill = Z.h('div', 'z-pill', '3 PHÚT TỔNG ÔN', { left: 5, top: 4, r: -4 }, p.inner);
+  Z.h('h1', 'ttl z-serif', 'Present Perfect', null, p.inner);
+  const vi = Z.h('p', 'vi', 'Thì Hiện tại <span class="z-mk">hoàn thành</span>', null, p.inner);
+  Z.mark(vi, Z.T('hoàn thành', 0.45));
+  Z.tape(9, 18.6, 17, -12, 0.05);
+  Z.tape(79, 19.2, 16, 9, 0.12);
+
+  // chị Mai slaps on as a die-cut sticker
+  const tMai = Z.T('chị Mai', 0.7);
+  Z.sticker('mai-books.png', { left: 60, top: 64, width: 34, r: 6, t: 0.35, wobble: true });
+  Z.pill('cùng chị Mai', { left: 8, top: 92, r: -6, bg: 'var(--pink)', t: tMai, size: 4.6 });
+  const arrow = Z.svg(42, 101, 22, 12, '<path d="M20 30 C 90 120, 170 120, 240 40 M210 40 L240 40 L236 72" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>');
+  Z.draw(arrow, tMai + 0.3, 0.5);
+  Z.sparkle(8, 76, 7, '#FFD84D', 0.5);
+  Z.sparkle(54, 72, 5, '#fff', 0.7);
+  Z.sparkle(88, 56, 4, '#FF6FAE', 0.9);
+</script>
+</body>
+</html>

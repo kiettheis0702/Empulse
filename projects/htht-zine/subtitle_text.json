@@ -1,0 +1,302 @@
+[
+  {
+    "id": "01_hook_1",
+    "start": 0.17,
+    "end": 3.11,
+    "display": "Ba phút tổng ôn tất tần tật về thì hiện tại hoàn thành!"
+  },
+  {
+    "id": "02_hook_2",
+    "start": 3.19,
+    "end": 9.22,
+    "display": "Thì này thường xuyên xuất hiện trong các bài kiểm tra, nhưng nhiều bạn vẫn dễ nhầm công thức, cách dùng have với has, và since với for."
+  },
+  {
+    "id": "03_hook_3",
+    "start": 9.3,
+    "end": 11.57,
+    "display": "Vậy làm sao để nắm chắc kiến thức này?"
+  },
+  {
+    "id": "04_hook_4",
+    "start": 11.65,
+    "end": 14.18,
+    "display": "Cùng chị Mai tổng ôn trong ba phút nhé!"
+  },
+  {
+    "id": "05_map_1",
+    "start": 14.26,
+    "end": 17.45,
+    "display": "Thứ nhất, các em cần nắm chắc cách dùng của thì hiện tại hoàn thành."
+  },
+  {
+    "id": "06_map_2",
+    "start": 17.53,
+    "end": 20.05,
+    "display": "Thì này được sử dụng trong ba trường hợp chính."
+  },
+  {
+    "id": "07_th1_1",
+    "start": 20.13,
+    "end": 24.43,
+    "display": "Trường hợp một: diễn tả hành động đã xảy ra trong quá khứ, nhưng không nói rõ thời điểm."
+  },
+  {
+    "id": "08_th1_2",
+    "start": 24.51,
+    "end": 26.56,
+    "display": "Ví dụ như câu I have visited Da Nang twice."
+  },
+  {
+    "id": "09_th1_3",
+    "start": 26.64,
+    "end": 28.57,
+    "display": "Tôi đã đến Đà Nẵng hai lần."
+  },
+  {
+    "id": "10_th2_1",
+    "start": 28.65,
+    "end": 32.22,
+    "display": "Trường hợp hai: diễn tả hành động đã xảy ra và để lại kết quả ở hiện tại."
+  },
+  {
+    "id": "11_th2_2",
+    "start": 32.3,
+    "end": 34.23,
+    "display": "Ví dụ như câu She has lost her key."
+  },
+  {
+    "id": "12_th2_3",
+    "start": 34.31,
+    "end": 37.72,
+    "display": "Cô ấy đã làm mất chìa khóa, và hiện tại vẫn chưa tìm thấy."
+  },
+  {
+    "id": "13_th3_1",
+    "start": 37.8,
+    "end": 41.39,
+    "display": "Trường hợp ba: diễn tả hành động bắt đầu trong quá khứ và kéo dài đến hiện tại."
+  },
+  {
+    "id": "14_th3_2",
+    "start": 41.47,
+    "end": 44.21,
+    "display": "Ví dụ như câu I have studied English for five years."
+  },
+  {
+    "id": "15_th3_3",
+    "start": 44.29,
+    "end": 46.64,
+    "display": "Tôi đã học tiếng Anh được năm năm."
+  },
+  {
+    "id": "16_formula_1",
+    "start": 46.72,
+    "end": 48.79,
+    "display": "Thứ hai, các em phải ghi nhớ công thức nhé!"
+  },
+  {
+    "id": "17_formula_2",
+    "start": 48.87,
+    "end": 52.03,
+    "display": "Câu khẳng định: chủ ngữ, cộng have, hoặc has, rồi cộng động từ cột ba."
+  },
+  {
+    "id": "18_formula_3",
+    "start": 52.11,
+    "end": 55.5,
+    "display": "Câu phủ định thì thêm not ngay sau have, has."
+  },
+  {
+    "id": "19_formula_4",
+    "start": 55.58,
+    "end": 58.88,
+    "display": "Còn câu nghi vấn thì đưa have hoặc has lên trước chủ ngữ."
+  },
+  {
+    "id": "20_havehas_1",
+    "start": 58.96,
+    "end": 63.25,
+    "display": "Các em lưu ý: chúng ta dùng have cho các ngôi I, you, we, they."
+  },
+  {
+    "id": "21_havehas_2",
+    "start": 63.33,
+    "end": 66.13,
+    "display": "Còn dùng has cho các ngôi he, she, it."
+  },
+  {
+    "id": "22_examples_1",
+    "start": 66.21,
+    "end": 68.72,
+    "display": "Ví dụ câu khẳng định: She has finished her homework."
+  },
+  {
+    "id": "23_examples_2",
+    "start": 68.8,
+    "end": 70.63,
+    "display": "Câu phủ định là: She hasn't finished her homework."
+  },
+  {
+    "id": "24_examples_3",
+    "start": 70.71,
+    "end": 73.29,
+    "display": "Còn câu hỏi là: Has she finished her homework?"
+  },
+  {
+    "id": "25_examples_4",
+    "start": 73.37,
+    "end": 76.81,
+    "display": "Đặc biệt, sau have hoặc has, động từ phải ở dạng cột ba nhé!"
+  },
+  {
+    "id": "26_since_1",
+    "start": 76.89,
+    "end": 79.61,
+    "display": "Thứ ba, các em cần phân biệt since và for."
+  },
+  {
+    "id": "27_since_2",
+    "start": 79.69,
+    "end": 81.98,
+    "display": "Đây là hai từ rất dễ nhầm lẫn khi làm bài tập."
+  },
+  {
+    "id": "28_since_3",
+    "start": 82.06,
+    "end": 87.27,
+    "display": "Since đi với mốc thời gian, ví dụ như since 2020, since Monday, since last year."
+  },
+  {
+    "id": "29_for_1",
+    "start": 87.35,
+    "end": 92.13,
+    "display": "Còn for đi với khoảng thời gian, như là for two years, for three days, for a long time."
+  },
+  {
+    "id": "30_for_2",
+    "start": 92.21,
+    "end": 97.01,
+    "display": "Các em chỉ cần nhớ: since là bắt đầu từ khi nào, còn for là kéo dài bao lâu nhé!"
+  },
+  {
+    "id": "31_sig1_1",
+    "start": 97.09,
+    "end": 99.53,
+    "display": "Thứ tư, đừng quên những dấu hiệu nhận biết."
+  },
+  {
+    "id": "32_sig1_2",
+    "start": 99.61,
+    "end": 103.04,
+    "display": "Gặp từ already nghĩa là đã rồi. Gặp từ just nghĩa là vừa mới."
+  },
+  {
+    "id": "33_sig1_4",
+    "start": 103.12,
+    "end": 107.57,
+    "display": "Gặp từ yet nghĩa là chưa. Từ ever là đã từng, còn never là chưa bao giờ."
+  },
+  {
+    "id": "34_sig2_1",
+    "start": 107.65,
+    "end": 110.31,
+    "display": "Hai từ recently và lately nghĩa là gần đây."
+  },
+  {
+    "id": "35_sig2_2",
+    "start": 110.39,
+    "end": 112.79,
+    "display": "Cụm so far và up to now nghĩa là cho đến nay."
+  },
+  {
+    "id": "36_sig2_3",
+    "start": 112.87,
+    "end": 116.87,
+    "display": "Ngoài ra còn có since then, for a long time, in the last few days."
+  },
+  {
+    "id": "37_err1_1",
+    "start": 116.95,
+    "end": 119.49,
+    "display": "Thứ năm, các em cần tránh bốn lỗi sai thường gặp."
+  },
+  {
+    "id": "38_err1_2",
+    "start": 119.57,
+    "end": 121.98,
+    "display": "Lỗi một: nhầm lẫn giữa have và has."
+  },
+  {
+    "id": "39_err1_3",
+    "start": 122.06,
+    "end": 125.7,
+    "display": "Câu She have finished là sai, phải sửa thành She has finished."
+  },
+  {
+    "id": "40_err2_1",
+    "start": 125.78,
+    "end": 128.0,
+    "display": "Lỗi hai: dùng sai dạng động từ."
+  },
+  {
+    "id": "41_err2_2",
+    "start": 128.08,
+    "end": 131.54,
+    "display": "Câu I have went là sai, phải sửa thành I have gone."
+  },
+  {
+    "id": "42_err2_3",
+    "start": 131.62,
+    "end": 133.09,
+    "display": "Lỗi ba: nhầm since và for."
+  },
+  {
+    "id": "43_err2_4",
+    "start": 133.17,
+    "end": 136.8,
+    "display": "Since đi với mốc thời gian, còn for đi với khoảng thời gian."
+  },
+  {
+    "id": "44_err3_1",
+    "start": 136.88,
+    "end": 140.62,
+    "display": "Lỗi bốn: dùng hiện tại hoàn thành với thời gian đã kết thúc trong quá khứ."
+  },
+  {
+    "id": "45_err3_2",
+    "start": 140.7,
+    "end": 145.66,
+    "display": "Câu I have visited Da Nang yesterday là sai, phải sửa thành I visited Da Nang yesterday."
+  },
+  {
+    "id": "46_warn_1",
+    "start": 145.74,
+    "end": 151.36,
+    "display": "Các em nhớ nhé, yesterday, last week, last year, two days ago thường đi với thì quá khứ đơn."
+  },
+  {
+    "id": "47_warn_2",
+    "start": 151.44,
+    "end": 154.25,
+    "display": "Tuy nhiên, các dấu hiệu chỉ mang tính gợi ý."
+  },
+  {
+    "id": "48_warn_3",
+    "start": 154.33,
+    "end": 157.82,
+    "display": "Khi làm bài, các em cần đọc kỹ ngữ cảnh để chọn thì chính xác nhất."
+  },
+  {
+    "id": "49_recap_1",
+    "start": 157.9,
+    "end": 164.0,
+    "display": "Cuối cùng, hãy ghi nhớ thật chắc cách dùng, công thức, since và for, cùng các lỗi sai thường gặp để làm bài thật tốt nhé!"
+  },
+  {
+    "id": "50_outro_1",
+    "start": 164.08,
+    "end": 168.18,
+    "display": "Đừng quên lưu video và follow Mai Tiếng Anh, để cùng chị Mai chinh phục ngữ pháp từ cơ bản đến nâng cao!"
+  }
+]

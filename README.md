@@ -86,6 +86,11 @@ Sau build, `work/<slug>/build.json` ghi `voice_requested` và giọng thực t�
 Edge trả mốc từ; các provider khác dùng Whisper khi có cấu hình, hoặc ước lượng từ khoảng lặng và dấu câu.
 Xem [phép đo căn từ ngoại tuyến](docs/VOICE-ALIGNMENT-AUDIT.md) để biết cách đo và giới hạn.
 
+**Hệ thống Clone Giọng & TTS Tiếng Việt 48 kHz Offline (`ViVoice Studio`):**
+- Hỗ trợ clone 1 chạm từ bất kỳ file audio/video nào (tự tách nhạc nền bằng GPU `HDemucs`, chuẩn hóa công thức Toán/Lý `sea-g2p`, bảo vệ thẻ song ngữ `<en>...</en>` & `<math>...</math>`, chạy song song `VoxCPM2` 2B + `VieNeu-TTS v3 Turbo` kèm tự chữa lỗi phát âm bằng `Whisper-large-v3-turbo`), lưu trữ trên `D:\AI\VoiceStudio`.
+- Tích hợp lệnh `.\voice_studio\vs.ps1 dub <cues.json>` để lồng tiếng khóa cứng từng mốc khung hình cho video dựng sẵn (kiểm lỗi song ngữ `--audit-only`, tăng tốc WSOLA giữ nguyên cao độ giọng, cache từng câu theo SHA-1, cân bằng Stereo Pan-Law `-14.3 LUFS` và tự động ducking SFX nền).
+- Xem [Hướng dẫn toàn tập ViVoice Studio](docs/VOICE-STUDIO-HUONG-DAN.md), [Quick-start `voice_studio`](voice_studio/README.md) và [Đặc tả giao Codex train LoRA trên Google Colab](docs/CODEX-TASK-colab-train-lora-voice.md).
+
 ### Dùng với Claude Code
 
 - Mở thư mục này trong Claude Code và gõ `/gen-video ...` (command và skill nằm trong `.claude/` và `skills/`).
@@ -173,6 +178,7 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 
 | Lệnh | Ý nghĩa |
 |---|---|
+| `vidgen ui [--port 8888]` *(hoặc `python -m studio_hub` / `run_studio_hub.bat`)* | mở **Unified Studio Hub** trên trình duyệt (`http://127.0.0.1:8888`) cho cả 3 mảng: Gen Video, Phòng Thu Giọng 48kHz & Hậu Kỳ Edit Studio |
 | `vidgen scaffold <slug> --mode empire\|simulation\|...` | khởi tạo bộ khung project tự làm gen-video mới (kèm `STORYBOARD.txt` và `visual.js` / `stage.js`) |
 | `vidgen qa <project.json> [--widths 320,360,736]` | kiểm tự động đè chữ–chữ, chữ–hình (tính cả độ dày stroke & xoay) và vùng an toàn TikTok |
 | `vidgen plan <project.json>` | kiểm tra trước cache và mọi lượt gọi TTS / ảnh AI / video AI trả phí (không gọi mạng) |

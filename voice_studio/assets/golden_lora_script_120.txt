@@ -1,0 +1,79 @@
+# Bộ kịch bản chuẩn 100 câu cân bằng âm vị Tiếng Việt + Toán/Lý + Song ngữ Anh–Việt (Dùng để thu âm hoặc xuất mẫu Train Speaker LoRA ~10–12 phút)
+
+## Phần 1: Cân bằng 6 thanh điệu & Phụ âm đầu/cuối khó (tr/ch, s/x, r/d/gi, hỏi/ngã, -p/-t/-c/-ch/-nh/-ng)
+001. Bầu trời buổi trưa trong trẻo đến lạ thường, chỉ có vài đám mây trắng nhẹ trôi lững lờ phía chân trời xa.
+002. Bạn đã bao giờ tự hỏi vì sao nước biển lại mặn, còn nước mưa rơi xuống từ những đám mây lại hoàn toàn ngọt lành chưa?
+003. Những chiếc lá bàng đỏ rực khẽ chao nghiêng trong gió thu, rồi đáp nhẹ xuống mặt đường lát gạch sạch bóng.
+004. Trong căn phòng nhỏ ấm áp, ánh đèn vàng dịu nhẹ chiếu lên những trang sách mở rộng đầy ắp kiến thức mới mẻ.
+005. Sự kiên trì không phải là chạy thật nhanh trong một khoảnh khắc, mà là bền bỉ bước tiếp ngay cả khi tưởng chừng muốn bỏ cuộc.
+006. Giữa trưa hè oi ả, tiếng ve sầu râm ran trên vòm phượng vĩ gợi nhớ biết bao kỷ niệm tuổi học trò trong sáng.
+007. Mỗi thử thách xuất hiện trên hành trình trưởng thành đều ẩn chứa một bài học quý giá dành cho người biết quan sát.
+008. Hạt giống nằm sâu dưới lớp đất ẩm, âm thầm nảy mầm và vươn thẳng lên đón lấy tia nắng ban mai rực rỡ.
+009. Chẳng cần những lời hứa hẹn hoa mỹ, chính hành động cụ thể mỗi ngày mới tạo nên sự bứt phá thật sự vững chắc.
+010. Khi giữ được tâm thế bình tĩnh trước câu hỏi khó, bộ não sẽ tự động kết nối các dữ kiện một cách mạch lạc và sắc bén.
+011. Con thuyền thép khổng lồ nặng hàng chục nghìn tấn vẫn nổi vững vàng giữa đại dương mênh mông nhờ lực đẩy của nước.
+012. Một thói quen nhỏ lặp lại đều đặn suốt ba mươi ngày có thể thay đổi hoàn toàn hiệu suất học tập của cả năm học.
+013. Hãy thử đặt tay lên mặt bàn gỗ rồi chạm sang thanh kim loại bên cạnh, vì sao kim loại lại cho cảm giác lạnh buốt hơn hẳn?
+014. Thực chất cả hai vật đều đang ở cùng một nhiệt độ phòng, nhưng kim loại dẫn nhiệt nhanh gấp hàng chục lần so với gỗ.
+015. Khi tay bạn chạm vào thanh sắt, nhiệt lượng từ da truyền sang sắt cực nhanh khiến các dây thần kinh báo tín hiệu lạnh.
+016. Hiện tượng khúc xạ ánh sáng giải thích vì sao chiếc đũa đặt nghiêng trong cốc nước trong suốt lại trông như bị gãy khúc.
+017. Tiếng vang trong hang động rộng lớn thực ra là sóng âm phản xạ ngược trở lại tai người nghe sau một khoảng trễ ngắn.
+018. Nhờ có lực ma sát nghỉ giữa đế giày và mặt đường, chúng ta mới có thể bước đi vững chãi mà không bị trượt ngã.
+019. Nước sôi ở một trăm độ xê trong điều kiện áp suất tiêu chuẩn, nhưng trên đỉnh núi cao nước lại sôi ở nhiệt độ thấp hơn.
+020. Áp suất khí quyển giảm dần theo độ cao, khiến các phân tử nước dễ dàng thoát khỏi bề mặt chất lỏng để hóa hơi sớm hơn.
+021. Nam châm vĩnh cửu luôn có hai cực bắc và nam, các cực cùng tên thì đẩy nhau còn hai cực khác tên luôn hút chặt lấy nhau.
+022. Dưới đáy nồi cơm điện cơ học có một đĩa từ đặc biệt sẽ tự động mất từ tính ngay khi nhiệt độ vượt qua ngưỡng nhất định.
+023. Nhờ cơ chế vật lý thông minh ấy, lò xo bật công tắc sang chế độ ủ ấm đúng khoảnh khắc hạt gạo vừa cạn sạch nước.
+024. Dòng điện xoay chiều trong mạng điện sinh hoạt gia đình tại Việt Nam có hiệu điện thế hiệu dụng hai trăm hai mươi vôn.
+025. Khi ánh sáng trắng đi qua lăng kính thủy tinh, nó tách thành dải bảy màu liên tục từ đỏ, cam, vàng, lục, lam, chàm đến tím.
+
+## Phần 2: Lối dẫn chuyện cuốn hút, câu hỏi mở, nhịp nhấn nhá TikTok / Podcast Giáo dục
+026. Nghe thì có vẻ vô lý... nhưng đây hoàn toàn là sự thật đã được toán học chứng minh chặt chẽ!
+027. Trong một lớp học chỉ có hai mươi ba học sinh, xác suất để có ít nhất hai bạn trùng ngày sinh nhật lớn hơn năm mươi phần trăm!
+028. Khoan đã, một năm có tới ba trăm sáu mươi lăm ngày cơ mà? Làm sao chỉ hai mươi ba người lại dễ trùng nhau đến thế?
+029. Sai lầm của trực giác nằm ở chỗ chúng ta hay tự so sánh ngày sinh của mình với hai mươi hai người còn lại trong phòng.
+030. Nhưng thực tế, bất kỳ hai bạn nào trùng nhau cũng đều tính là đúng, tức là có tới hai trăm năm mươi ba cặp để so sánh!
+031. Thay vì tính trực tiếp vô cùng rắc rối, các nhà toán học dùng một mẹo cực gọn: tính xác suất để không một ai trùng ai cả.
+032. Chỉ cần lấy một trừ đi tích xác suất khác ngày sinh của từng người nối tiếp nhau, đáp số hiện ra ngay trước mắt!
+033. Đây chính là vẻ đẹp của tư duy ngược trong xác suất thống kê: khi đi đường thẳng quá khó, hãy thử lật ngược bài toán lại!
+034. Bạn nghĩ sao nếu mình nói một tờ giấy mỏng gấp đôi bốn mươi hai lần có thể chạm tới tận Mặt Trăng?
+035. Hàm số mũ tăng trưởng chậm ở những bước đầu tiên, nhưng một khi đã bùng nổ thì vượt xa mọi hình dung thông thường của con người.
+036. Đừng bao giờ đánh giá thấp sức mạnh của lãi kép, dù là trong bài toán tài chính hay trong hành trình tích lũy tri thức mỗi ngày.
+037. Câu hỏi nhanh dành cho bạn: nếu thả một viên bi sắt và một chiếc lông vũ trong buồng chân không, vật nào sẽ chạm đáy trước?
+038. Câu trả lời khiến nhiều người bất ngờ: cả hai rơi chạm đáy cùng một lúc vì không còn sức cản của không khí!
+039. Hãy để lại bình luận phía dưới xem bạn đã đoán đúng ngay từ giây đầu tiên hay chưa nhé!
+040. Bí quyết giải nhanh dạng bài hàm số này không nằm ở việc học thuộc lòng công thức, mà nằm ở cách đọc đồ thị trong ba giây!
+
+## Phần 3: Toán học, Vật lý, Hóa học & Số liệu chuẩn sách giáo khoa phổ thông
+041. Xét phương trình bậc hai một ẩn có dạng a ích bình phương cộng bê ích cộng xê bằng không, với hệ số a khác không.
+042. Khi biệt thức đen ta bằng bê bình phương trừ bốn a xê lớn hơn không, phương trình luôn có hai nghiệm thực phân biệt.
+043. Nếu biệt thức đen ta bằng đúng không, phương trình có nghiệm kép bằng trừ bê chia hai a.
+044. Theo định lý Vi ét, tổng hai nghiệm bằng trừ bê phần a và tích hai nghiệm bằng xê phần a.
+045. Trong tam giác vuông, bình phương cạnh huyền luôn bằng tổng bình phương hai cạnh góc vuông theo định lý Pi ta go.
+046. Diện tích hình tròn bán kính rờ được tính bằng công thức pi nhân rờ bình phương, với số pi xấp xỉ ba phẩy mười bốn.
+047. Một chiếc ô tô chuyển động thẳng đều với vận tốc năm mươi tư ki lô mét trên giờ, tương đương mười lăm mét trên giây.
+048. Gia tốc trọng trường tại mặt đất thường được lấy xấp xỉ bằng chín phẩy tám mét trên giây bình phương trong các bài tập cơ bản.
+049. Khối lượng riêng của nước nguyên chất ở bốn độ xê đạt giá trị lớn nhất là một nghìn ki lô gam trên mét khối.
+050. Bởi vậy băng đá có khối lượng riêng nhỏ hơn nước lỏng nên luôn nổi lên trên mặt hồ vào mùa đông lạnh giá.
+051. Theo định luật Ôm, cường độ dòng điện chạy qua dây dẫn tỉ lệ thuận với hiệu điện thế và tỉ lệ nghịch với điện trở của dây.
+052. Phản ứng trung hòa giữa dung dịch a xít mạnh và ba dơ mạnh luôn tạo ra muối và nước kèm theo hiện tượng tỏa nhiệt.
+053. Độ pê hát bằng bảy biểu thị môi trường trung tính, nhỏ hơn bảy là môi trường a xít và lớn hơn bảy là môi trường kiềm.
+054. Tốc độ ánh sáng trong chân không đạt xấp xỉ ba trăm nghìn ki lô mét trên giây, giới hạn tốc độ nhanh nhất trong vũ trụ.
+055. Chu kỳ dao động của con lắc đơn tỉ lệ thuận với căn bậc hai chiều dài dây treo và không phụ thuộc vào khối lượng vật nặng.
+
+## Phần 4: Song ngữ Anh–Việt tự nhiên (Chuẩn hóa khẩu hình Code-Switching cho Giáo dục & Review)
+056. Chào mừng tất cả các bạn học sinh đã quay trở lại với chuỗi bài giảng ôn luyện đặc biệt của Empire Team!
+057. Trong chuyên đề ngữ pháp hôm nay, chúng ta sẽ làm chủ toàn bộ nhóm phrasal verbs thường gặp nhất trong đề thi tuyển sinh vào lớp mười.
+058. Cụm từ look forward to luôn đi kèm với một danh từ hoặc động từ thêm đuôi ing, mang nghĩa là háo hức mong chờ điều gì đó.
+059. Ví dụ ta có câu hoàn chỉnh: She is really looking forward to meeting her new classmates next Monday.
+060. Tiếp theo, đừng nhầm lẫn giữa look after có nghĩa là chăm sóc với look for có nghĩa là tìm kiếm một vật bị thất lạc nhé!
+061. Khi gặp một từ mới trong bài đọc hiểu reading comprehension, hãy thử đoán nghĩa dựa vào ngữ cảnh trước khi tra từ điển.
+062. Nhóm động từ khuyết thiếu modal verbs như must, should, may, might luôn đi trực tiếp với động từ nguyên mẫu không có to.
+063. Nếu muốn diễn tả một suy đoán có căn cứ chắc chắn ở hiện tại, bạn hãy dùng must be, chẳng hạn: He must be very tired after the long flight.
+064. Ngược lại, cấu trúc should have done dùng để diễn tả sự tiếc nuối về một việc lẽ ra nên làm trong quá khứ nhưng đã không làm.
+065. Đối với thì hiện tại hoàn thành present perfect, dấu hiệu nhận biết quen thuộc là các từ since, for, already, yet và recently.
+066. Hãy chú ý cách phát âm âm cuối trong tiếng Anh, bởi chỉ cần bỏ sót âm s hoặc ed là nghĩa của câu đã thay đổi hoàn toàn.
+067. Ở phần mệnh đề quan hệ relative clauses, đại từ who thay thế cho danh từ chỉ người còn which thay thế cho sự vật hoặc sự việc.
+068. Câu điều kiện loại hai second conditional dùng để giả định một tình huống không có thật ở hiện tại: If I were you, I would start reviewing right now.
+069. Một bộ phim hay không nhất thiết phải mở đầu quá ồn ào, nhưng cú plot twist ở mười phút cuối chắc chắn sẽ khiến bạn nổi da gà!
+070. Đừng quên bấm lưu video này lại và kiểm tra phần bài tập thực hành worksheet ở dưới phần mô tả để nắm chắc trọn điểm mười nhé!

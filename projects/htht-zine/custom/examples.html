@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .strip { position: absolute; left: 5rem; right: 7rem; height: 12rem; background: #fff; box-shadow: 0 1rem 1.4rem rgba(10,40,22,.3); display: flex; align-items: center; gap: 2rem; padding: 0 2.4rem; }
+  .strip i { font-style: normal; flex: none; width: 7rem; height: 7rem; border-radius: 50%; display: grid; place-items: center; font: 900 4.6rem/1 'Be Vietnam Pro'; border: .45rem solid var(--ink); }
+  .strip p { margin: 0; font: 800 4.2rem/1 'Be Vietnam Pro'; white-space: nowrap; letter-spacing: -.01em; }
+  .v3 { border-bottom: .55rem solid var(--g); }
+  .rule { font: 900 6.4rem/1.1 'Be Vietnam Pro'; }
+  .rule b { color: #C2185B; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('02 · Ví dụ', 0);
+  Z.head('Một câu, <span class="acc">ba dạng</span>', { t: 0.05 });
+  const tP = Z.T('Ví dụ câu khẳng định', 0.02, 0.2), tN = Z.T('Câu phủ định', 0.3), tQ = Z.T('Còn câu hỏi', 0.55), tR = Z.T('Đặc biệt', 0.78);
+  const lines = [
+    ['+', '#C8F25C', 'She <span class="z-mk">has</span> <span class="v3">finished</span> her homework.', tP, 35],
+    ['−', '#FFB8D9', 'She <span class="z-mk">hasn\'t</span> <span class="v3">finished</span> her homework.', tN, 50],
+    ['?', '#FFE96B', '<span class="z-mk">Has</span> she <span class="v3">finished</span> her homework?', tQ, 65],
+  ];
+  lines.forEach(([s, c, html, t, top], k) => {
+    const e = Z.h('div', 'strip', '<i style="background:' + c + '">' + s + '</i><p>' + html + '</p>', { top, r: [-1.5, 1, -0.8][k] });
+    Z.a(e, 'z-slap', t, 0.4, 'cubic-bezier(.2,.9,.3,1.2)');
+    Z.mark(e, t + 0.5);
+  });
+  Z.note('<div class="rule">have / has + <b>V3</b></div>', { left: 5, top: 86, width: 62, r: -2, t: tR + 0.1 });
+  [['finish → finished', -3], ['go → gone', 2], ['see → seen', -2]].forEach(([s, r], i) => Z.dymo(s, { left: 6 + (i === 2 ? 30 : 0), top: 106 + (i === 0 ? 0 : 12), r, t: tR + 0.6 + i * 0.2, size: 3.2 }));
+  Z.sticker('mai-chibi-desk.png', { left: 66, top: 100, width: 28, r: 5, t: tR + 0.3, wobble: true });
+</script>
+</body>
+</html>

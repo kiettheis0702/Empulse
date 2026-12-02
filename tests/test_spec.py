@@ -23,7 +23,7 @@ def test_defaults_filled():
     assert p.slug == "tuoi-24-cua-hoa-hau-thanh-thuy"
     assert (p.width, p.height, p.fps) == (1080, 1920, 30)
     assert p.voice["provider"] == "auto" and p.voice["name"] == "auto"
-    assert p.voice["continuous"] is True and p.voice["master"] is True and p.voice["pause"] == 0.7
+    assert p.voice["continuous"] is True and p.voice["master"] == "auto" and p.voice["pause"] == 0.7
     assert p.template == "news/light"
     assert p.scenes[0].id == "s1"
     assert p.sfx is True
@@ -73,3 +73,15 @@ def test_load_project_ok(tmp_path):
     f.write_text(json.dumps(minimal(), ensure_ascii=False), encoding="utf-8")
     p = load_project(f)
     assert p.root == tmp_path
+
+
+def test_studio_voice_defaults_do_not_inherit_edge_rate_or_pause():
+    p_default = parse_project(minimal(voice={"provider": "studio"}), Path("."))
+    assert p_default.voice_user == {"provider": "studio"}
+    assert p_default.voice["rate"] == "+0%"
+    assert p_default.voice["pitch"] == "+0Hz"
+    assert p_default.voice["pause"] is None
+
+    p_custom = parse_project(minimal(voice={"provider": "studio", "rate": "+10%", "pause": 0.8}), Path("."))
+    assert p_custom.voice["rate"] == "+10%"
+    assert p_custom.voice["pause"] == 0.8

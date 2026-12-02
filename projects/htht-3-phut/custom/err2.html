@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .cnt { position: absolute; right: 9rem; top: 24rem; font: 900 3rem/1 'Be Vietnam Pro'; color: var(--bad); }
+  .lz { position: absolute; left: 7rem; margin: 0; font: 900 4.4rem/1.15 'Be Vietnam Pro'; }
+  .lz b { color: #fff; background: var(--bad); border-radius: .9rem; padding: .1em .4em; margin-right: .3em; }
+  .x { color: var(--bad); }
+  .note { position: absolute; left: 7rem; margin: 0; font: 800 3.4rem/1.2 'Be Vietnam Pro'; color: var(--muted); }
+  .note b { color: var(--good); }
+  .vt { position: absolute; left: 7rem; top: 99rem; display: flex; gap: 1.2rem; align-items: center; }
+  .vt span { font: 800 3.8rem/1 'Be Vietnam Pro'; padding: 1.2rem 1.8rem; border-radius: 1.2rem; background: #fff; border: .45rem solid var(--ink); }
+  .vt span.on { background: var(--good); color: #fff; }
+  .vt i { font: 800 2.4rem/1 'Be Vietnam Pro'; font-style: normal; color: var(--muted); display: block; margin-top: .6rem; text-align: center; }
+  .rc { position: absolute; top: 58rem; width: 41rem; border: .55rem solid var(--ink); border-radius: 2.6rem; background: #fff; box-shadow: 1.2rem 1.2rem 0 var(--ink); box-sizing: border-box; padding: 3rem; }
+  .rc h3 { margin: 0; font: 900 6.4rem/1 'Be Vietnam Pro'; }
+  .rc p { margin: 2rem 0 0; font: 900 4.2rem/1.15 'Be Vietnam Pro'; color: var(--ink); }
+</style>
+</head>
+<body>
+<script>
+  K.init(5);
+  K.strip(5);
+  K.tag('Ga 05 · Lỗi sai', 0);
+  const tGood = K.T('phải sửa', 0.35), t3 = K.T('Lỗi ba', 0.55);
+  const g2 = [];
+  const lz = K.h('p', 'lz', '<b>Lỗi 2</b>Sai dạng động từ', { top: 31 }); K.a(lz, 'k-slideL', 0, 0.4); g2.push(lz);
+  const f = K.fix({ top: 43, gap: 24, tBad: 0.4, tSai: K.T('là sai', 0.25), tGood,
+    bad: 'I have <span class="x">went</span>.', good: 'I have <span class="ok">gone</span>.' });
+  g2.push(f.b, f.g, ...document.querySelectorAll('.k-stamp'));
+  const vt = K.h('div', 'vt', '<div><span>go</span><i>V1</i></div><div><span>went</span><i>V2</i></div><div><span class="on">gone</span><i>V3 ✓</i></div>');
+  K.a(vt, 'k-rise', tGood + 0.8, 0.4); g2.push(vt);
+  g2.forEach((e) => K.out(e, t3 - 0.1));
+
+  // Lỗi 3
+  const lz3 = K.h('p', 'lz', '<b>Lỗi 3</b>Nhầm since / for', { top: 42 }); K.a(lz3, 'k-slideL', t3 + 0.1, 0.4);
+  const rs = K.h('div', 'rc', '<h3 style="color:var(--since)">since</h3><p>+ mốc thời gian</p><p style="color:var(--muted);font-size:3.4rem">since 2020</p>', { left: 7 });
+  const rf = K.h('div', 'rc', '<h3 style="color:var(--for)">for</h3><p>+ khoảng thời gian</p><p style="color:var(--muted);font-size:3.4rem">for two years</p>', { left: 54 });
+  K.a(rs, 'k-rise', K.T('Since đi với', 0.75), 0.45);
+  K.a(rf, 'k-rise', K.T('còn for đi với', 0.88), 0.45);
+</script>
+</body>
+</html>

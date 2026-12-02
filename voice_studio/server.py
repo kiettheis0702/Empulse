@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import shutil
+import threading
+import time
+from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
-from typing import Literal
+from typing import Iterator, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
@@ -13,7 +16,7 @@ from pydantic import BaseModel
 from .config import TEMP_DIR
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles
-from .pipeline import VoiceStudioPipeline
+from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
 
 app = FastAPI(
     title="ViVoice Studio API",
@@ -22,6 +25,23 @@ app = FastAPI(
 )
 
 _pipeline = VoiceStudioPipeline()
+_GPU_LOCK = threading.Lock()
+_STATUS_LOCK = threading.Lock()
+_CURRENT_JOB: dict | None = None
+
+
+@contextmanager
+def _gpu_job(job_label: str) -> Iterator[None]:
+    """Serialize all GPU-bound synthesis and enrollment jobs on a single 12 GB GPU."""
+    global _CURRENT_JOB
+    with _GPU_LOCK:
+        with _STATUS_LOCK:
+            _CURRENT_JOB = {"job": job_label, "started_at": round(time.time(), 3)}
+        try:
+            yield
+        finally:
+            with _STATUS_LOCK:
+                _CURRENT_JOB = None
 
 
 class OpenAISpeechRequest(BaseModel):
@@ -36,8 +56,13 @@ class OpenAISpeechRequest(BaseModel):
 class StudioSynthesizeRequest(BaseModel):
     voice: str = "empire-nam"
     text: str | None = None
-    scenes: list[tuple[str, str]] | None = None
+    scenes: list[tuple[str, str]] | list[tuple[str, str, str | None]] | None = None
+    scene_target_durations: dict[str, float] | None = None
     engine: Literal["voxcpm2", "vieneu"] = "voxcpm2"
+    style_preset: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] = "studio"
+    tempo: float = 1.0
+    target_duration_sec: float | None = None
+    strict_duration: bool = False
     candidates_per_chunk: int = 2
     enable_asr_rerank: bool = True
     bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] = "auto_switch"
@@ -47,6 +72,18 @@ class StudioSynthesizeRequest(BaseModel):
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "engines": ["voxcpm2", "vieneu"]}
+
+
+@app.get("/v1/status")
+def server_status() -> dict:
+    with _STATUS_LOCK:
+        cur = dict(_CURRENT_JOB) if _CURRENT_JOB is not None else None
+    return {
+        "busy": cur is not None,
+        "job": cur["job"] if cur else None,
+        "started_at": cur["started_at"] if cur else None,
+        "elapsed_sec": round(time.time() - cur["started_at"], 2) if cur else 0.0,
+    }
 
 
 @app.get("/v1/voices")
@@ -68,25 +105,28 @@ def get_voices() -> dict:
 
 
 @app.post("/v1/voices/enroll")
-async def api_enroll_voice(
+def api_enroll_voice(
     file: UploadFile = File(...),
     display_name: str = Form("Custom Voice"),
     transcript: str = Form(""),
     accent: str = Form("Bắc"),
     separate_vocals: Literal["auto", "always", "never"] = Form("auto"),
 ) -> dict:
-    suffix = Path(file.filename or "sample.wav").suffix or ".wav"
-    tmp_in = TEMP_DIR / f"upload_{ file.filename or 'voice' }{suffix}"
+    # Keep only the basename: an uploaded filename like "..\x.wav" must not escape TEMP_DIR.
+    safe_name = Path(file.filename or "voice.wav").name or "voice.wav"
+    TEMP_DIR.mkdir(parents=True, exist_ok=True)
+    tmp_in = TEMP_DIR / f"upload_{int(time.time() * 1000)}_{safe_name}"
     with tmp_in.open("wb") as out_f:
         shutil.copyfileobj(file.file, out_f)
     try:
-        prof = enroll_voice(
-            tmp_in,
-            display_name=display_name,
-            transcript=transcript.strip() or None,
-            accent=accent,
-            separate_vocals=separate_vocals,
-        )
+        with _gpu_job(f"enroll:{display_name}"):
+            prof = enroll_voice(
+                tmp_in,
+                display_name=display_name,
+                transcript=transcript.strip() or None,
+                accent=accent,
+                separate_vocals=separate_vocals,
+            )
         return asdict(prof)
     finally:
         tmp_in.unlink(missing_ok=True)
@@ -97,15 +137,25 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     engine_name: Literal["voxcpm2", "vieneu"] = (
         "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
     )
+    raw_instr = (req.instructions or "").strip()
+    is_preset = raw_instr in ("studio", "tiktok-viral", "edu-clear", "story-podcast")
+    preset_val: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] = (
+        raw_instr if is_preset else "studio"  # type: ignore[assignment]
+    )
+    style_instr = "" if is_preset else raw_instr
+    clamped_tempo = float(max(0.5, min(2.0, req.speed)))
     cfg = SynthesisConfig(
         engine=engine_name,
-        style_instruction=req.instructions or "",
-        cloning_mode="controllable" if req.instructions else "auto",
+        style_preset=preset_val,
+        tempo=clamped_tempo,
+        style_instruction=style_instr,
+        cloning_mode="controllable" if style_instr else "auto",
         candidates_per_chunk=1,
         enable_asr_rerank=False,
     )
     try:
-        res = _pipeline.synthesize(voice=req.voice, text=req.input, config=cfg)
+        with _gpu_job(f"speech:{engine_name}:{req.voice}"):
+            res = _pipeline.synthesize(voice=req.voice, text=req.input, config=cfg)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -118,25 +168,39 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
     cfg = SynthesisConfig(
         engine=req.engine,
+        style_preset=req.style_preset,
+        tempo=req.tempo,
+        target_duration_sec=req.target_duration_sec,
+        strict_duration=req.strict_duration,
         bilingual_mode=req.bilingual_mode,
         candidates_per_chunk=req.candidates_per_chunk,
         enable_asr_rerank=req.enable_asr_rerank,
     )
     try:
-        res = _pipeline.synthesize(
-            voice=req.voice,
-            text=req.text,
-            scenes=req.scenes,
-            config=cfg,
-            lora_path=req.lora_path,
-        )
+        with _gpu_job(f"synthesize:{req.engine}:{req.voice}"):
+            res = _pipeline.synthesize(
+                voice=req.voice,
+                text=req.text,
+                scenes=req.scenes,
+                scene_target_durations=req.scene_target_durations,
+                config=cfg,
+                lora_path=req.lora_path,
+            )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    v_fp = None
+    try:
+        from .enroll import VoiceProfile
+        v_fp = profile_cache_fingerprint(VoiceProfile.load(res.voice_id))
+    except Exception:
+        v_fp = None
 
     return {
         "job_dir": str(res.job_dir),
         "engine": res.engine,
         "voice_id": res.voice_id,
+        "voice_fingerprint": v_fp,
         "wav_path": str(res.wav_path),
         "mp3_path": str(res.mp3_path) if res.mp3_path else None,
         "srt_path": str(res.srt_path),
@@ -144,6 +208,8 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
         "duration_sec": res.duration_sec,
         "mean_score": res.mean_score,
         "mean_cer": res.mean_cer,
+        "needs_review_chunks": res.needs_review,
+        "license_warning": res.license_warning,
         "words": [asdict(w) for w in res.words],
         "scenes": res.scene_outputs,
     }

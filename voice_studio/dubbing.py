@@ -1,0 +1,863 @@
+"""Cue-Locked Video Dubbing, Bilingual Pre-Flight Linter & Auto-Ducked SFX Mixer (`voice_studio dub`).
+
+Guarantees frame-accurate synchronization, native Vietnamese tone preservation (`bilingual_splice`),
+pitch-preserving TikTok tempo (`1.15x` WSOLA), `-14 LUFS` stereo pan-law mastering, and smooth
+envelope SFX ducking for any pre-rendered video (Remotion, CapCut, screen-recording, or silent MP4).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import time
+from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
+from typing import Callable
+
+import numpy as np
+import soundfile as sf
+
+from .align import AlignedWord, ChunkForcedAligner, export_srt
+from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
+from .config import OUTPUTS_DIR, TEMP_DIR, check_hardware, release_gpu_memory
+from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
+from .enroll import find_ffmpeg
+from .mastering import (
+    ChunkSpanTiming,
+    _apply_pitch_preserving_tempo,
+    _make_room_pause,
+    export_mp3_192k,
+    master_wav_broadcast,
+)
+from .normalizer import RE_EN_TAG, VietnameseTextNormalizer
+from .qa import PronunciationReranker, rank_key, take_needs_retry
+from .rights import license_warning
+from .speaker import get_speaker_encoder
+
+SR = 48000
+
+# chunk_cache layout version: bump when synthesis inputs that are not part of the key change meaning.
+DUB_CACHE_VERSION = "2"
+
+
+def _mtime_ns(path: str | Path | None) -> int:
+    if not path:
+        return 0
+    try:
+        return Path(path).stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
+def _voice_fingerprint(profile) -> str:
+    """Changes whenever the cloned voice's conditioning audio/text or LoRA changes.
+
+    Deliberately ignores profile.json itself, so metadata edits such as `rights_confirmed` do not
+    force a whole video to be re-voiced.
+    """
+    parts = [
+        profile.voice_id,
+        str(_mtime_ns(profile.prompt_wav)),
+        str(_mtime_ns(profile.reference_wav)),
+        (profile.prompt_text or "").strip(),
+        str(profile.lora_path or ""),
+    ]
+    bank = (getattr(profile, "extra", None) or {}).get("prompt_bank") or {}
+    for slot in sorted(bank):
+        entry = bank.get(slot) or {}
+        parts.append(f"{slot}:{_mtime_ns(entry.get('wav'))}:{entry.get('text', '')}")
+    if profile.lora_path:
+        lp = Path(profile.lora_path)
+        parts.append(str(_mtime_ns(lp / "lora_weights.safetensors" if lp.is_dir() else lp)))
+    return hashlib.sha1("|".join(parts).encode("utf-8")).hexdigest()[:12]
+
+
+def _qa_version() -> str:
+    """Fingerprint of the scoring code: cached takes are re-scored when it changes."""
+    from . import qa as _qa
+
+    try:
+        return hashlib.sha1(Path(_qa.__file__).read_bytes()).hexdigest()[:10]
+    except OSError:
+        return "unknown"
+
+
+def _load_cached_take(c_wav: Path, c_meta: Path) -> tuple[CandidateTake, dict]:
+    meta = json.loads(c_meta.read_text(encoding="utf-8"))
+    samples, sr = sf.read(str(c_wav), dtype="float32")
+    if samples.ndim > 1:
+        samples = samples.mean(axis=1)
+    take = CandidateTake(
+        seed=int(meta.get("seed", 42)),
+        cfg_value=float(meta.get("cfg_value", 1.9)),
+        samples=samples.astype(np.float32),
+        sample_rate=int(sr),
+        duration_sec=round(len(samples) / sr, 3),
+        generation_sec=0.0,
+        mode_used=str(meta.get("mode_used", "cached")),
+        asr_text=str(meta.get("asr_text", "")),
+        cer_score=float(meta.get("cer_score", 0.0)),
+        syllable_errors=float(meta.get("syllable_errors", 0.0)),
+        timbre_similarity=meta.get("timbre_similarity"),
+        total_score=float(meta.get("total_score", 100.0)),
+        qa_notes=list(meta.get("qa_notes") or []),
+    )
+    return take, meta
+
+
+@dataclass
+class CueEntry:
+    id: str
+    start: float
+    end: float
+    text: str
+
+
+@dataclass
+class CueAuditReport:
+    ok: bool
+    cues_count: int
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    cue_forecasts: list[dict] = field(default_factory=list)
+
+
+def _probe_media_duration(path: Path) -> float:
+    ffmpeg = find_ffmpeg()
+    ffprobe = str(Path(ffmpeg).with_name("ffprobe.exe" if ffmpeg.lower().endswith(".exe") else "ffprobe"))
+    if not Path(ffprobe).exists():
+        ffprobe = "ffprobe"
+    proc = subprocess.run(
+        [ffprobe, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise RuntimeError(f"Không đọc được thời lượng video '{path}': {proc.stderr[:200]}")
+    return float(proc.stdout.strip())
+
+
+def integrated_lufs(path: Path) -> float:
+    ffmpeg = find_ffmpeg()
+    r = subprocess.run(
+        [ffmpeg, "-hide_banner", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    summary = r.stderr[r.stderr.rindex("Summary"):]
+    return float(summary.split("I:")[1].split("LUFS")[0])
+
+
+def parse_dub_spec(spec_path: str | Path) -> tuple[dict, list[CueEntry]]:
+    p = Path(spec_path).resolve()
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    cues_raw = raw.get("cues") or []
+    if not cues_raw:
+        raise ValueError(f"File cấu hình '{p}' không có danh sách 'cues'.")
+    cues: list[CueEntry] = []
+    for idx, item in enumerate(cues_raw):
+        if isinstance(item, (list, tuple)) and len(item) >= 4:
+            cid, s, e, txt = str(item[0]), float(item[1]), float(item[2]), str(item[3])
+        elif isinstance(item, dict):
+            cid = str(item.get("id") or f"cue_{idx + 1:02d}")
+            s = float(item["start"])
+            e = float(item["end"])
+            txt = str(item["text"])
+        else:
+            raise ValueError(f"Cue #{idx + 1} không hợp lệ: {item}")
+        cues.append(CueEntry(id=cid.strip(), start=s, end=e, text=txt.strip()))
+    return raw, cues
+
+
+def audit_cues(
+    cues: list[CueEntry],
+    *,
+    base_tempo: float = 1.15,
+    video_duration_sec: float | None = None,
+) -> CueAuditReport:
+    """Pre-flight timing & bilingual phonetic linter (catches drift, truncation & 'Tây nói lơ lớ' traps before GPU)."""
+    norm = VietnameseTextNormalizer()
+    errors: list[str] = []
+    warnings: list[str] = []
+    forecasts: list[dict] = []
+
+    prev_end = 0.0
+    seen_ids: set[str] = set()
+    base_syl_per_sec = 4.25 * float(base_tempo)
+
+    for idx, cue in enumerate(cues):
+        if cue.id in seen_ids:
+            errors.append(f"[{cue.id}] Trùng mã cue_id '{cue.id}'.")
+        seen_ids.add(cue.id)
+
+        if cue.end <= cue.start + 0.20:
+            errors.append(f"[{cue.id}] Cửa sổ thời gian quá hẹp hoặc âm ({cue.start:.2f}..{cue.end:.2f}s).")
+        if idx > 0 and cue.start < prev_end + 0.04:
+            errors.append(
+                f"[{cue.id}] Chồng lấp mốc trước ({cue.start:.2f}s < {prev_end:.2f}s + 0.04s nghỉ tối thiểu)."
+            )
+        if video_duration_sec is not None and cue.end > video_duration_sec:
+            errors.append(f"[{cue.id}] Mốc kết thúc {cue.end:.2f}s vượt quá thời lượng video {video_duration_sec:.2f}s.")
+        prev_end = cue.end
+
+        # Strip <en> blocks temporarily to check untagged Vietnamese text for raw grammar notation / homographs
+        outside_en = RE_EN_TAG.sub(" __EN__ ", cue.text)
+        if re.search(r"\bS\s*\+\s*V\b", outside_en):
+            warnings.append(
+                f"[{cue.id}] Có ký hiệu 'S + V' chưa viết thành lời ('chủ ngữ, động từ') -> TTS dễ đánh vần sai."
+            )
+        if re.search(r"\bto\s+(?:V|verb)\b", outside_en, flags=re.IGNORECASE):
+            warnings.append(
+                f"[{cue.id}] Cụm 'to V / to verb' chưa bọc <en>to verb</en> -> chữ 'to' sẽ bị đọc thành tiếng Việt 'to lớn'."
+            )
+
+        res = norm.normalize(cue.text, auto_en=True)
+        # Detect English-opening sandwich (<en>...</en> + 1-3 Vi words + >=3-word <en>...</en>) that pulls Vietnamese tones
+        if len(res.spans) >= 3 and res.spans[0].lang == "en" and res.spans[1].lang == "vi" and res.spans[2].lang == "en":
+            mid_words = [w for w in res.spans[1].text.split() if re.search(r"[\wÀ-ỹ]", w)]
+            en2_words = [w for w in res.spans[2].text.split() if re.search(r"[A-Za-z]", w)]
+            if 1 <= len(mid_words) <= 3 and len(en2_words) >= 3:
+                warnings.append(
+                    f"[{cue.id}] Mở câu bằng Tiếng Anh rồi kẹp cụm Việt ngắn '{res.spans[1].text.strip()}' trước câu Tiếng Anh dài dễ bị kéo giọng lơ lớ. "
+                    f"Khuyên đổi sang cấu trúc 2 vế '[Cụm Việt >= 3 từ] <en>[Cụm Anh]</en>' để kích hoạt bilingual_splice."
+                )
+
+        syl = _estimate_syllables(res.voxcpm_text)
+        win_sec = round(cue.end - cue.start, 2)
+        est_sec = round(syl / max(base_syl_per_sec, 1.0), 2)
+        ratio = round(est_sec / max(win_sec, 0.1), 2)
+        if ratio > 1.12:
+            warnings.append(
+                f"[{cue.id}] Kịch bản hơi dài so với khung hình ({syl} âm tiết ~ {est_sec:.2f}s > cửa sổ {win_sec:.2f}s ở {base_tempo:.2f}x) -> nên rút gọn 2–4 từ."
+            )
+        forecasts.append(
+            {
+                "id": cue.id,
+                "window": [cue.start, cue.end],
+                "window_sec": win_sec,
+                "syllables": syl,
+                "est_sec_at_base_tempo": est_sec,
+                "fill_ratio": ratio,
+                "spans_langs": [s.lang for s in res.spans],
+                "normalized": res.voxcpm_text,
+            }
+        )
+
+    return CueAuditReport(
+        ok=len(errors) == 0,
+        cues_count=len(cues),
+        errors=errors,
+        warnings=warnings,
+        cue_forecasts=forecasts,
+    )
+
+
+def mix_voice_and_sfx(
+    voice_wav: Path,
+    sfx_wav: Path | None,
+    out_mix_wav: Path,
+    *,
+    total_duration_sec: float,
+    sfx_gain_db: float = 2.5,
+    duck_amount: float = 0.45,
+) -> dict:
+    """Mix mastered 48kHz mono voice (-3 dB equal-power pan -> -14.2 LUFS stereo) with optional ducked stereo SFX."""
+    v_mono, v_sr = sf.read(str(voice_wav), dtype="float32")
+    if v_sr != SR:
+        import librosa
+
+        v_mono = librosa.resample(v_mono, orig_sr=v_sr, target_sr=SR, res_type="soxr_vhq")
+    if v_mono.ndim > 1:
+        v_mono = v_mono.mean(axis=1)
+
+    total_n = int(round(total_duration_sec * SR))
+    if len(v_mono) < total_n:
+        v_mono = np.pad(v_mono, (0, total_n - len(v_mono)))
+    else:
+        v_mono = v_mono[:total_n]
+
+    # -3.0 dB equal-power center pan law so mono -14 LUFS voice maps cleanly to -14 LUFS stereo
+    voice_stereo = np.repeat((v_mono * 0.708)[:, None], 2, axis=1)
+
+    if sfx_wav and sfx_wav.is_file():
+        sfx, s_sr = sf.read(str(sfx_wav), dtype="float32")
+        if s_sr != SR:
+            import librosa
+
+            sfx = librosa.resample(sfx.T, orig_sr=s_sr, target_sr=SR, res_type="soxr_vhq").T
+        if sfx.ndim == 1:
+            sfx = np.repeat(sfx[:, None], 2, axis=1)
+        if len(sfx) < total_n:
+            sfx = np.pad(sfx, ((0, total_n - len(sfx)), (0, 0)))
+        else:
+            sfx = sfx[:total_n]
+
+        hop = int(0.010 * SR)
+        n_frames = (total_n + hop - 1) // hop
+        env = np.zeros(n_frames, dtype=np.float32)
+        for i in range(n_frames):
+            seg = v_mono[i * hop : min(total_n, (i + 1) * hop)]
+            env[i] = float(np.sqrt(np.mean(seg * seg))) if len(seg) else 0.0
+
+        smooth = np.zeros_like(env)
+        cur = 0.0
+        for i, val in enumerate(env):
+            active = 1.0 if val > 0.016 else 0.0
+            cur = cur + (0.35 if active > cur else 0.06) * (active - cur)
+            smooth[i] = cur
+
+        duck_curve = np.interp(
+            np.arange(total_n, dtype=np.float32),
+            np.arange(n_frames, dtype=np.float32) * hop,
+            1.0 - float(np.clip(duck_amount, 0.0, 0.85)) * smooth,
+        ).astype(np.float32)
+
+        sfx_gain = float(10.0 ** (float(sfx_gain_db) / 20.0))
+        mix = voice_stereo + sfx * (sfx_gain * duck_curve[:, None])
+    else:
+        mix = voice_stereo
+
+    peak = float(np.max(np.abs(mix)))
+    if peak > 0.89:
+        over = np.abs(mix) > 0.84
+        mix[over] = np.sign(mix[over]) * (0.84 + 0.07 * np.tanh((np.abs(mix[over]) - 0.84) / 0.07))
+        peak2 = float(np.max(np.abs(mix)))
+        if peak2 > 0.92:
+            mix *= 0.92 / peak2
+
+    out_mix_wav.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(str(out_mix_wav), mix, SR, subtype="PCM_16")
+    lufs = integrated_lufs(out_mix_wav)
+    return {
+        "mix_wav": str(out_mix_wav),
+        "integrated_lufs": round(lufs, 2),
+        "peak_linear": round(float(np.max(np.abs(mix))), 4),
+    }
+
+
+def dub_video_from_spec(
+    spec_path: str | Path,
+    *,
+    voice_override: str | None = None,
+    tempo_override: float | None = None,
+    resynth_cues: set[str] | None = None,
+    max_takes: int = 6,
+    audit_only: bool = False,
+    progress_cb: Callable[[str], None] | None = None,
+) -> dict:
+    """End-to-end cue-locked video dubbing + incremental cache + auto-ducked SFX muxing."""
+    log = progress_cb or (lambda m: None)
+    spec_file = Path(spec_path).resolve()
+    spec_dir = spec_file.parent
+    raw, cues = parse_dub_spec(spec_file)
+
+    def _resolve_p(val: str | None) -> Path | None:
+        if not val:
+            return None
+        p = Path(val)
+        return p.resolve() if p.is_absolute() else (spec_dir / p).resolve()
+
+    video_path = _resolve_p(raw.get("video"))
+    video_dur = _probe_media_duration(video_path) if (video_path and video_path.is_file()) else raw.get("duration_sec")
+    base_tempo = float(tempo_override or raw.get("base_tempo") or 1.15)
+    max_tempo = float(raw.get("max_tempo") or 1.35)
+    style_preset = str(raw.get("style_preset") or "tiktok-viral")
+    engine_name = str(raw.get("engine") or "voxcpm2")
+    voice_id = str(voice_override or raw.get("voice") or "ngoc-huyen-2-0")
+
+    audit = audit_cues(cues, base_tempo=base_tempo, video_duration_sec=float(video_dur) if video_dur else None)
+    for w in audit.warnings:
+        log(f"  ⚠ [Audit] {w}")
+    if not audit.ok:
+        raise ValueError("Lỗi cấu hình mốc thời gian:\n  - " + "\n  - ".join(audit.errors))
+    if audit_only:
+        return asdict(audit)
+
+    if not video_path or not video_path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy video nguồn: {video_path}")
+    assert video_dur is not None
+    total_video_sec = float(video_dur)
+
+    from .pipeline import _make_engine, _synth_take, _write_review_html, resolve_or_enroll_voice
+
+    t_begin = time.perf_counter()
+    job_slug = str(raw.get("job_name") or f"dub-{video_path.stem}-{voice_id}")
+    job_dir = _resolve_p(raw.get("job_dir")) or (OUTPUTS_DIR / job_slug)
+    takes_dir = job_dir / "takes"
+    cache_dir = job_dir / "chunk_cache"
+    takes_dir.mkdir(parents=True, exist_ok=True)
+    cache_dir.mkdir(parents=True, exist_ok=True)
+
+    force_cues = set(resynth_cues or ())
+    profile = resolve_or_enroll_voice(voice_id)
+    rights_note = license_warning(profile)
+    if rights_note:
+        log(f"  ⚠ [Quyền dùng giọng] {rights_note}")
+
+    chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
+    cue_chunks_map: dict[str, list[SpeechChunk]] = {}
+    all_chunks: list[SpeechChunk] = []
+    for cue in cues:
+        sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
+        for ch in sc_chunks:
+            ch.index = len(all_chunks)
+            all_chunks.append(ch)
+        cue_chunks_map[cue.id] = sc_chunks
+
+    voice_fp = _voice_fingerprint(profile)
+    qa_ver = _qa_version()
+
+    def _sig_legacy(txt: str) -> str:
+        """Pre-v2 key (raw text only): read once for migration, never written again."""
+        key = f"{profile.voice_id}|{engine_name}|{style_preset}|{profile.lora_path or ''}|{txt.strip()}"
+        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+
+    def _sig(ch: SpeechChunk) -> str:
+        """Everything that changes the synthesized audio: voice audio/LoRA, spoken (lexicon-normalized) text,
+        director tags (raw text), engine and preset."""
+        spoken = ch.normalized.vieneu_text if engine_name == "vieneu" else ch.normalized.voxcpm_text
+        key = "|".join([
+            f"v{DUB_CACHE_VERSION}", profile.voice_id, engine_name, style_preset, str(profile.lora_path or ""),
+            voice_fp, spoken.strip(), ch.raw_text.strip(),
+        ])
+        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+
+    cached_takes: dict[int, CandidateTake] = {}
+    prev_takes: dict[int, CandidateTake] = {}
+    stale_qa: list[SpeechChunk] = []
+    resynth_seed_bump: dict[int, int] = {}
+    to_synth: list[SpeechChunk] = []
+    adopted_legacy = 0
+    for ch in all_chunks:
+        sig = _sig(ch)
+        c_wav = cache_dir / f"{sig}.wav"
+        c_meta = cache_dir / f"{sig}.json"
+        if not (c_wav.is_file() and c_meta.is_file()):
+            # One-time migration: adopt a pre-v2 entry (an already approved take) under the new key and
+            # remove the legacy files, so later voice/lexicon changes can no longer resurrect it.
+            leg = _sig_legacy(ch.raw_text)
+            l_wav, l_meta = cache_dir / f"{leg}.wav", cache_dir / f"{leg}.json"
+            if l_wav.is_file() and l_meta.is_file():
+                l_wav.replace(c_wav)
+                l_meta.replace(c_meta)
+                adopted_legacy += 1
+
+        cached: tuple[CandidateTake, dict] | None = None
+        if c_wav.is_file() and c_meta.is_file():
+            try:
+                cached = _load_cached_take(c_wav, c_meta)
+            except Exception:
+                cached = None
+
+        if ch.scene_id in force_cues:
+            if cached is not None:
+                prev_takes[ch.index] = cached[0]
+                resynth_seed_bump[ch.index] = int(cached[1].get("seed", 108)) + 613
+            else:
+                resynth_seed_bump[ch.index] = int(time.time()) % 10000 + 500
+            to_synth.append(ch)
+        elif cached is not None:
+            cached_takes[ch.index] = cached[0]
+            if cached[1].get("qa_version") != qa_ver:
+                stale_qa.append(ch)
+        else:
+            to_synth.append(ch)
+
+    if adopted_legacy:
+        log(f"  Nhận lại {adopted_legacy} câu từ cache phiên bản cũ (không đọc lại các câu đã duyệt).")
+    log(f"1/5 Tổng cộng {len(cues)} mốc -> {len(all_chunks)} câu ({len(cached_takes)} cache, {len(to_synth)} sinh mới).")
+    cfg = SynthesisConfig(
+        engine=engine_name,  # type: ignore[arg-type]
+        style_preset=style_preset,  # type: ignore[arg-type]
+        tempo=base_tempo,
+        candidates_per_chunk=2,
+        enable_asr_rerank=True,
+        inference_timesteps=int(raw.get("steps") or 24),
+        base_seed=int(raw.get("base_seed") or 108),
+    )
+
+    reranker = PronunciationReranker()
+    aligner = ChunkForcedAligner()
+    speaker_enc = get_speaker_encoder()
+    ref_emb = None
+    if speaker_enc is not None and Path(profile.reference_wav).exists():
+        r_wav, r_sr = sf.read(str(profile.reference_wav), dtype="float32")
+        ref_emb = speaker_enc.embed(r_wav, int(r_sr))
+
+    takes_by_chunk: dict[int, list[CandidateTake]] = {idx: [tk] for idx, tk in cached_takes.items()}
+
+    try:
+        reranker.load()
+        aligner._asr = reranker._asr
+        if stale_qa:
+            log(f"  Chấm lại QA {len(stale_qa)} câu lấy từ cache vì bộ chấm đã thay đổi...")
+            for ch in stale_qa:
+                reranker.score_candidates(
+                    ch, [cached_takes[ch.index]], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
+                )
+        if to_synth:
+            hw = check_hardware(min_free_ram_gib=3.5)
+            log(f"2/5 Tổng hợp Closed-Loop trên {hw.gpu_name} (VRAM trống {hw.free_vram_gib:.1f} GiB)...")
+            engine = _make_engine(cfg, profile)
+            engine.load()
+            try:
+                for ch in to_synth:
+                    ch_cfg = replace(cfg, base_seed=resynth_seed_bump[ch.index]) if ch.index in resynth_seed_bump else cfg
+                    cands: list[CandidateTake] = []
+                    for k in range(max(1, int(max_takes))):
+                        if k >= 1:
+                            best = max(cands, key=rank_key)
+                            if (
+                                not take_needs_retry(best)
+                                and best.syllable_errors == 0.0
+                                and best.total_score >= 98.0
+                                and (best.timbre_similarity is None or best.timbre_similarity >= 0.58)
+                            ):
+                                break
+                            log(
+                                f"  ↻ [Tự sửa {ch.scene_id}] điểm={best.total_score:.1f}, "
+                                f"lỗi={best.syllable_errors:g}, timbre={best.timbre_similarity} -> seed #{k + 1}"
+                            )
+                        tk = _synth_take(engine, ch_cfg, ch, profile, k, len(all_chunks), log)
+                        reranker.score_candidates(
+                            ch, [tk], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
+                        )
+                        cands.append(tk)
+                    takes_by_chunk[ch.index] = cands
+            finally:
+                engine.unload()
+
+        for stale in takes_dir.glob("chunk_*.wav"):
+            stale.unlink(missing_ok=True)
+
+        chunk_results: list[ChunkSynthResult] = []
+        take_files: dict[tuple[int, int], str] = {}
+        cr_by_index: dict[int, ChunkSynthResult] = {}
+
+        for ch in all_chunks:
+            ranked = sorted(takes_by_chunk[ch.index], key=rank_key, reverse=True)
+            selected = ranked[0]
+            alts = ranked[1:]
+            prev = prev_takes.get(ch.index)
+            if prev is not None:
+                # --resynth asks for a NEW take (often because a listener disliked the old one), so the new
+                # best is used; the previous take stays reachable as an alternative in review.html.
+                alts = alts + [prev]
+                if rank_key(prev) > rank_key(selected):
+                    log(
+                        f"  ⚠ [{ch.scene_id}] bản sinh lại điểm {selected.total_score:.1f} thấp hơn bản cũ "
+                        f"{prev.total_score:.1f}; bản cũ vẫn nằm trong review.html (alt)."
+                    )
+            cr = ChunkSynthResult(
+                chunk_index=ch.index,
+                scene_id=ch.scene_id,
+                raw_text=ch.raw_text,
+                normalized_text=ch.normalized.voxcpm_text,
+                intent=ch.intent,
+                pause_after=ch.pause_after,
+                selected=selected,
+                alternatives=alts,
+            )
+            chunk_results.append(cr)
+            cr_by_index[ch.index] = cr
+
+            sel_path = takes_dir / f"chunk_{ch.index:03d}_best_seed{selected.seed}.wav"
+            sf.write(str(sel_path), selected.samples, selected.sample_rate, subtype="PCM_24")
+            take_files[(ch.index, 0)] = f"takes/{sel_path.name}"
+            for a_idx, alt in enumerate(alts, 1):
+                alt_path = takes_dir / f"chunk_{ch.index:03d}_alt{a_idx}_seed{alt.seed}.wav"
+                sf.write(str(alt_path), alt.samples, alt.sample_rate, subtype="PCM_24")
+                take_files[(ch.index, a_idx)] = f"takes/{alt_path.name}"
+
+            sig = _sig(ch)
+            shutil.copy2(sel_path, cache_dir / f"{sig}.wav")
+            (cache_dir / f"{sig}.json").write_text(
+                json.dumps(
+                    {
+                        "cache_version": DUB_CACHE_VERSION,
+                        "qa_version": qa_ver,
+                        "voice_fingerprint": voice_fp,
+                        "raw_text": ch.raw_text,
+                        "normalized_text": ch.normalized.voxcpm_text,
+                        "mode_used": selected.mode_used,
+                        "seed": selected.seed,
+                        "cfg_value": selected.cfg_value,
+                        "asr_text": selected.asr_text,
+                        "cer_score": selected.cer_score,
+                        "syllable_errors": selected.syllable_errors,
+                        "timbre_similarity": selected.timbre_similarity,
+                        "total_score": selected.total_score,
+                        "qa_notes": selected.qa_notes,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+
+        log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
+        total_samples = int(round(total_video_sec * SR))
+        rng = np.random.default_rng(20261118)
+        room_tpl = np.zeros(SR, dtype=np.float32)
+        if profile.room_tone_wav and Path(profile.room_tone_wav).exists():
+            rt, rt_sr = sf.read(profile.room_tone_wav, dtype="float32")
+            if rt.ndim > 1:
+                rt = rt.mean(axis=1)
+            if rt_sr == SR:
+                room_tpl = rt.astype(np.float32)
+
+        timeline = _make_room_pause(room_tpl, total_samples, rng)
+        chunk_spans: list[ChunkSpanTiming] = []
+        cue_timing_report: list[dict] = []
+        intra_pause_samples = int(round(0.16 * SR))
+
+        for cue_idx, cue in enumerate(cues):
+            crs = [cr_by_index[ch.index] for ch in cue_chunks_map[cue.id]]
+            avail_sec = cue.end - cue.start
+            raw_segs = [cr.selected.samples.astype(np.float32) for cr in crs]
+            base_segs = [_apply_pitch_preserving_tempo(seg, SR, base_tempo) for seg in raw_segs]
+            eff_tempo = base_tempo
+            eff_intra = intra_pause_samples
+            total_cue_sec = (sum(len(s) for s in base_segs) + eff_intra * max(0, len(base_segs) - 1)) / SR
+
+            if total_cue_sec > avail_sec - 0.03:
+                eff_intra = int(round(0.10 * SR))
+                target_sp = max(0.35, (avail_sec - 0.03) - (eff_intra * max(0, len(base_segs) - 1)) / SR)
+                eff_tempo = float(min(max_tempo, max(base_tempo, (sum(len(s) for s in raw_segs) / SR) / target_sp)))
+                base_segs = [_apply_pitch_preserving_tempo(seg, SR, eff_tempo) for seg in raw_segs]
+
+            next_t0 = cues[cue_idx + 1].start if cue_idx + 1 < len(cues) else (total_video_sec - 0.20)
+            max_span_sec = next_t0 - 0.04 - cue.start
+            cur_cue_sec = (sum(len(s) for s in base_segs) + eff_intra * max(0, len(base_segs) - 1)) / SR
+            if cur_cue_sec > max_span_sec:
+                import librosa
+
+                trimmed_raw = [librosa.effects.trim(s, top_db=40)[0] for s in raw_segs]
+                eff_intra = int(round(0.07 * SR))
+                target_sp = max(0.30, max_span_sec - (eff_intra * max(0, len(trimmed_raw) - 1)) / SR)
+                eff_tempo = float(min(max_tempo, max(eff_tempo, (sum(len(s) for s in trimmed_raw) / SR) / target_sp)))
+                base_segs = [_apply_pitch_preserving_tempo(s, SR, eff_tempo) for s in trimmed_raw]
+
+            hard_limit_sample = int(round((next_t0 - 0.03) * SR))
+            cursor = int(round(cue.start * SR))
+            cue_start_s = cursor / SR
+            clipped_samples_total = 0
+            for j, (cr, seg) in enumerate(zip(crs, base_segs)):
+                end_pos = min(total_samples, hard_limit_sample, cursor + len(seg))
+                avail_len = max(0, end_pos - cursor)
+                if len(seg) > avail_len:
+                    clipped_samples_total += len(seg) - avail_len
+                seg_clipped = seg[:avail_len]
+                if len(seg_clipped) > 128:
+                    f_n = min(192, len(seg_clipped) // 4)
+                    seg_clipped = seg_clipped.copy()
+                    seg_clipped[:f_n] *= np.linspace(0.0, 1.0, f_n, dtype=np.float32)
+                    seg_clipped[-f_n:] *= np.linspace(1.0, 0.0, f_n, dtype=np.float32)
+                    timeline[cursor:end_pos] = seg_clipped
+
+                s_sec = round(cursor / SR, 3)
+                e_sec = round(end_pos / SR, 3)
+                is_last = j == len(crs) - 1
+                chunk_spans.append(
+                    ChunkSpanTiming(
+                        chunk_index=cr.chunk_index,
+                        scene_id=cue.id,
+                        raw_text=cr.raw_text,
+                        normalized_text=cr.normalized_text,
+                        start_sec=s_sec,
+                        end_sec=e_sec,
+                        pause_after_sec=round(max(0.05, next_t0 - e_sec) if is_last else (eff_intra / SR), 3),
+                    )
+                )
+                cursor = end_pos
+                if not is_last:
+                    cursor = min(hard_limit_sample, cursor + eff_intra)
+
+            cue_end_s = cursor / SR
+            clipped_ms = round(clipped_samples_total / SR * 1000.0, 1)
+            if clipped_ms > 0:
+                log(
+                    f"  ⚠ [Tràn mốc {cue.id}] Đã nén tới {eff_tempo:.2f}x nhưng vẫn phải cắt đuôi {clipped_ms:.1f} ms "
+                    f"để không đè sang mốc sau -> khuyên rút gọn 2–4 từ."
+                )
+            cue_timing_report.append(
+                {
+                    "cue_id": cue.id,
+                    "window": [round(cue.start, 2), round(cue.end, 2)],
+                    "actual": [round(cue_start_s, 3), round(cue_end_s, 3)],
+                    "tempo_used": round(eff_tempo, 3),
+                    "clipped_ms": clipped_ms,
+                    "script": cue.text,
+                }
+            )
+
+        peak_raw = float(np.max(np.abs(timeline)))
+        if peak_raw > 1e-6:
+            timeline = timeline * min(0.92 / peak_raw, 2.2)
+
+        raw_tl_wav = TEMP_DIR / f"dub_raw_{job_slug}.wav"
+        voice_master_wav = job_dir / "voice_48k.wav"
+        sf.write(str(raw_tl_wav), timeline, SR, subtype="PCM_24")
+        try:
+            master_wav_broadcast(
+                raw_tl_wav,
+                voice_master_wav,
+                sample_rate=SR,
+                expected_samples=total_samples,
+                style_preset=style_preset,
+            )
+        finally:
+            raw_tl_wav.unlink(missing_ok=True)
+        voice_master_mp3 = job_dir / "voice_48k.mp3"
+        export_mp3_192k(voice_master_wav, voice_master_mp3)
+
+        log("4/5 Căn mốc từng từ (Forced Alignment) & xuất phụ đề .srt + review.html...")
+        words: list[AlignedWord] = aligner.align_assembled(voice_master_wav, chunk_spans, use_whisper_words=True)
+    finally:
+        aligner._asr = None
+        reranker.unload()
+        release_gpu_memory()
+
+    out_mp4 = _resolve_p(raw.get("out_mp4")) or video_path.with_name(f"{video_path.stem}-{voice_id}.mp4")
+    srt_out = _resolve_p(raw.get("out_srt")) or out_mp4.with_suffix(".srt")
+    srt_job = export_srt(words, job_dir / "subtitles.srt")
+    srt_out.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(srt_job, srt_out)
+    # word-level timings of the final voice track, for callers that burn their own captions later
+    words_payload = json.dumps(
+        [{"text": w.text, "t0": round(float(w.t0), 3), "t1": round(float(w.t1), 3), "cue": w.scene_id} for w in words],
+        ensure_ascii=False,
+    )
+    (job_dir / "words.json").write_text(words_payload, encoding="utf-8")
+    srt_out.with_suffix(".words.json").write_text(words_payload, encoding="utf-8")
+
+    review_html = job_dir / "review.html"
+    _write_review_html(
+        review_html,
+        title=f"ViVoice Dub · {video_path.name} · {profile.display_name} ({base_tempo:.2f}x)",
+        engine=engine_name,
+        profile=profile,
+        wav_rel=voice_master_wav.name,
+        mp3_rel=voice_master_mp3.name,
+        duration_sec=total_video_sec,
+        chunk_results=chunk_results,
+        take_files=take_files,
+        license_note=rights_note,
+    )
+
+    sfx_wav = _resolve_p(raw.get("sfx_wav"))
+    extracted_sfx: Path | None = None
+    if not sfx_wav and raw.get("use_video_audio_as_sfx"):
+        extracted_sfx = TEMP_DIR / f"dub_vid_sfx_{job_slug}.wav"
+        proc_ex = subprocess.run(
+            [find_ffmpeg(), "-v", "error", "-y", "-i", str(video_path), "-vn", "-ar", str(SR), "-ac", "2", str(extracted_sfx)],
+            capture_output=True,
+        )
+        if proc_ex.returncode == 0 and extracted_sfx.is_file():
+            sfx_wav = extracted_sfx
+
+    log("5/5 Trộn âm chuẩn -14 LUFS Stereo (tự động ducking SFX) & đóng gói MP4...")
+    mix_wav = job_dir / "master_mix_48k.wav"
+    try:
+        mix_info = mix_voice_and_sfx(
+            voice_master_wav,
+            sfx_wav,
+            mix_wav,
+            total_duration_sec=total_video_sec,
+            sfx_gain_db=float(raw.get("sfx_gain_db", 2.5)),
+            duck_amount=float(raw.get("sfx_duck_amount", 0.45)),
+        )
+    finally:
+        if extracted_sfx:
+            extracted_sfx.unlink(missing_ok=True)
+
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    mux_target = out_mp4 if out_mp4.resolve() != video_path.resolve() else TEMP_DIR / f"mux_{out_mp4.name}"
+    subprocess.run(
+        [
+            find_ffmpeg(), "-v", "error", "-y",
+            "-i", str(video_path),
+            "-i", str(mix_wav),
+            "-map", "0:v:0",
+            "-map", "1:a:0",
+            "-c:v", "copy",
+            "-c:a", "aac",
+            "-b:a", "256k",
+            "-ar", str(SR),
+            "-shortest",
+            str(mux_target),
+        ],
+        check=True,
+    )
+    if mux_target != out_mp4:
+        shutil.move(str(mux_target), str(out_mp4))
+
+    mean_score = round(sum(cr.selected.total_score for cr in chunk_results) / max(1, len(chunk_results)), 2)
+    mean_cer = round(sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4)
+    timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
+    needs_review = [cr.chunk_index + 1 for cr in chunk_results if take_needs_retry(cr.selected)]
+
+    chunks_manifest = [
+        {
+            "index_1based": cr.chunk_index + 1,
+            "cue_id": cr.scene_id,
+            "raw_text": cr.raw_text,
+            "normalized_text": cr.normalized_text,
+            "mode_used": cr.selected.mode_used,
+            "seed": cr.selected.seed,
+            "asr_text": cr.selected.asr_text,
+            "cer_score": cr.selected.cer_score,
+            "syllable_errors": cr.selected.syllable_errors,
+            "timbre_similarity": cr.selected.timbre_similarity,
+            "total_score": cr.selected.total_score,
+            "qa_notes": cr.selected.qa_notes,
+            "file": take_files.get((cr.chunk_index, 0), ""),
+        }
+        for cr in chunk_results
+    ]
+    clipped_cues = [c["cue_id"] for c in cue_timing_report if c.get("clipped_ms", 0.0) > 0.0]
+
+    summary = {
+        "status": "ok",
+        "out_mp4": str(out_mp4),
+        "out_srt": str(srt_out),
+        "review_html": str(review_html),
+        "voice_mp3": str(voice_master_mp3),
+        "voice_wav": str(voice_master_wav),
+        "mix_info": mix_info,
+        "cues": len(cues),
+        "chunks": len(chunk_results),
+        "base_tempo": base_tempo,
+        "mean_score": mean_score,
+        "mean_cer": mean_cer,
+        "min_timbre_similarity": min(timbres) if timbres else None,
+        "mean_timbre_similarity": round(sum(timbres) / len(timbres), 4) if timbres else None,
+        "needs_review_chunks_1based": needs_review,
+        "clipped_cues": clipped_cues,
+        "license_warning": rights_note,
+        "cache": {
+            "version": DUB_CACHE_VERSION,
+            "voice_fingerprint": voice_fp,
+            "qa_version": qa_ver,
+            "reused": len(cached_takes),
+            "synthesized": len(to_synth),
+            "adopted_legacy": adopted_legacy,
+            "rescored": len(stale_qa),
+        },
+        "elapsed_sec": round(time.perf_counter() - t_begin, 1),
+    }
+    (job_dir / "manifest.json").write_text(
+        json.dumps(
+            {**summary, "cue_timings": cue_timing_report, "chunk_details": chunks_manifest},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    return summary

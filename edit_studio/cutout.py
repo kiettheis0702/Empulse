@@ -94,11 +94,12 @@ def _draw_behind_headline(base_rgb: Image.Image, headline: str, progress: float 
             break
         font_px -= 4
 
-    # Smooth entrance slide-up in the first 0.25s
+    # Smooth entrance slide-up in the first 0.25s; positioned at y=11.5% so Line 1 sits clear above crown
+    # and Line 2 tucks subtly behind the upper hair for 3D depth while staying 100% legible.
     ease = min(1.0, max(0.0, progress / 0.22))
     ease = 1.0 - (1.0 - ease) ** 3
     alpha = int(round(255 * ease))
-    y_cursor = int(h * 0.16 + (1.0 - ease) * (h * 0.035))
+    y_cursor = int(h * 0.115 + (1.0 - ease) * (h * 0.03))
 
     # Outer soft glow layer
     glow_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))

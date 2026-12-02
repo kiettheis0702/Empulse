@@ -1,0 +1,99 @@
+/* Zine / sticker-collage kit — green-led palette for Mai Tiếng Anh. 1rem = 10px. */
+:root {
+  --g: #1E5B46; --g2: #164A38; --mint: #CDF3D9; --ink: #0F2E1C; --cream: #FFF8E6;
+  --lime: #C8F25C; --pink: #FF6FAE; --yellow: #FFD84D; --tape: rgba(255, 226, 140, .86);
+  --vg-sub-color: #0F2E1C; --vg-sub-accent: #0F2E1C; --vg-sub-bg: #FFF8E6; --vg-sub-size: 4.3rem;
+  --vg-sub-weight: 800; --vg-sub-shadow: none; --vg-sub-bottom: 11.5%; --vg-sub-dim: 1; --vg-sub-radius: 1.4rem;
+}
+body { background: var(--g); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; }
+.vg-cue { border: .4rem solid var(--ink); box-shadow: 0 .8rem 1.6rem rgba(15, 46, 28, .35); }
+
+#z-root { position: absolute; inset: 0; }
+.z-bg { position: absolute; inset: 0; background:
+  radial-gradient(rgba(255,255,255,.08) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+  radial-gradient(120% 70% at 20% 0%, #2B7558 0%, var(--g) 45%, #123D2E 100%); }
+.z-layer { position: absolute; inset: 0; }
+.z-abs { position: absolute; }
+
+.z-paper { position: absolute; filter: drop-shadow(0 1.4rem 1.6rem rgba(10, 40, 22, .35)); }
+.z-paper > .fill { position: absolute; inset: 0; background: var(--pc, var(--cream)); }
+.z-tape { position: absolute; height: 4.4rem; background: var(--tape); mix-blend-mode: multiply;
+  clip-path: polygon(0 8%, 6% 0, 12% 10%, 20% 0, 30% 8%, 100% 0, 96% 50%, 100% 100%, 88% 92%, 80% 100%, 70% 90%, 0 100%, 4% 50%); }
+.z-sticker { position: absolute; display: block;
+  filter: drop-shadow(.7rem 0 0 #fff) drop-shadow(-.7rem 0 0 #fff) drop-shadow(0 .7rem 0 #fff) drop-shadow(0 -.7rem 0 #fff)
+          drop-shadow(0 1.4rem 1.4rem rgba(10, 40, 22, .35)); }
+.z-photo { position: absolute; background: #fff; padding: 1.6rem; border-radius: 2rem; box-shadow: 0 1.4rem 2.2rem rgba(10, 40, 22, .35); }
+.z-photo img { display: block; width: 100%; border-radius: 1rem; }
+.z-pill { position: absolute; white-space: nowrap; font: 900 3.6rem/1 'Be Vietnam Pro'; padding: 1.3rem 2.4rem; border-radius: 99rem; border: .45rem solid var(--ink); background: var(--lime); }
+.z-label { position: absolute; display: grid; place-items: center; font: 900 6.4rem/1 'Be Vietnam Pro'; border: .5rem solid var(--ink); background: #fff;
+  box-shadow: 0 1.2rem 1.6rem rgba(10, 40, 22, .3); }
+.z-hand { font-family: 'Pangolin', 'Patrick Hand', sans-serif; }
+.z-serif { font-family: 'Playfair Display', serif; font-style: italic; }
+.z-mk { background: linear-gradient(100deg, transparent 1%, var(--mk, var(--pink)) 3%, var(--mk, var(--pink)) 97%, transparent 99%) no-repeat 0 78% / 0% 46%; padding: 0 .12em; }
+@keyframes z-mark { to { background-size: 100% 46%; } }
+
+@keyframes z-pop { 0% { opacity: 0; transform: rotate(var(--r, 0deg)) scale(.4); } 60% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1.08); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1); } }
+@keyframes z-slap { 0% { opacity: 0; transform: rotate(calc(var(--r, 0deg) - 8deg)) scale(1.45); } 70% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(.97); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)) scale(1); } }
+@keyframes z-drop { 0% { opacity: 0; transform: translateY(-22rem) rotate(calc(var(--r, 0deg) + 14deg)); } 70% { opacity: 1; transform: translateY(1.2rem) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes z-rise { 0% { opacity: 0; transform: translateY(6rem) rotate(var(--r, 0deg)); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+@keyframes z-peel { 0% { clip-path: inset(0 100% 0 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes z-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes z-twinkle { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.7) rotate(25deg); } }
+@keyframes z-wobble { 0%, 100% { transform: rotate(var(--r, 0deg)); } 50% { transform: rotate(calc(var(--r, 0deg) + 2.5deg)); } }
+@keyframes z-out { to { opacity: 0; transform: rotate(var(--r, 0deg)) translateY(-4rem) scale(.9); } }
+
+/* ---- full-video additions ---- */
+.vg-w.em.said { color: var(--vg-sub-color); }
+.z-tab { position: absolute; left: 6rem; top: 14.5rem; font: 900 2.8rem/1 'Be Vietnam Pro'; letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
+  padding: 1.3rem 2.6rem; background: var(--lime); white-space: nowrap;
+  clip-path: polygon(0 6%, 4% 0, 9% 8%, 100% 0, 97% 50%, 100% 100%, 92% 94%, 86% 100%, 0 100%, 3% 50%); }
+.z-head { position: absolute; left: 6rem; right: 6rem; top: 22.8rem; margin: 0; font: italic 700 7.8rem/1 'Playfair Display'; color: #fff; letter-spacing: -.01em; }
+.z-head .acc { color: var(--lime); }
+.z-card { position: absolute; background: #fff; padding: 3rem 3.6rem 3.4rem; border-radius: 1rem; box-shadow: 0 1.4rem 2.2rem rgba(10, 40, 22, .35); }
+.z-card .lbl { display: block; font: 900 2.4rem/1 'Be Vietnam Pro'; letter-spacing: .2em; color: var(--g2); margin: 0 0 2.6rem; }
+.z-card .en { margin: 0; font: 900 5.6rem/1.18 'Be Vietnam Pro'; letter-spacing: -.01em; }
+.z-card .vi { margin: 1.6rem 0 0; font: 400 4rem/1.2 'Pangolin'; color: #2F5A40; }
+.z-note { position: absolute; padding: 2.6rem 3rem; background: #FFE96B; box-shadow: 0 1.8rem 1.8rem -1.2rem rgba(10, 40, 22, .5); font: 800 3.8rem/1.3 'Be Vietnam Pro'; }
+.z-note b { color: #C2185B; }
+.z-stamp { position: absolute; font: 900 4.6rem/1 'Be Vietnam Pro'; letter-spacing: .08em; padding: 1rem 2.2rem; border: .7rem solid currentColor; border-radius: 1.4rem; background: rgba(255,255,255,.9); }
+.z-stamp.bad { color: #E5383B; } .z-stamp.good { color: #12A150; }
+.z-strike { position: relative; color: #E5383B; }
+.z-strike > .bar { position: absolute; left: -.1em; right: -.1em; top: 50%; height: .7rem; margin-top: -.35rem; background: #E5383B; border-radius: 1rem; transform: scaleX(0); transform-origin: left; }
+@keyframes z-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.z-dymo { position: absolute; white-space: nowrap; background: #141414; color: #fff; font: 800 4.2rem/1 'Be Vietnam Pro'; letter-spacing: .14em; text-transform: uppercase;
+  padding: 1.3rem 2.2rem; border-radius: .6rem; box-shadow: inset 0 .3rem 0 rgba(255,255,255,.14), 0 .9rem 1.2rem rgba(0,0,0,.35); }
+.z-cap { position: absolute; margin: 0; white-space: nowrap; font: 400 4rem/1.1 'Pangolin'; color: #fff; }
+.z-cap.now { color: var(--yellow); }
+.z-big { position: absolute; margin: 0; font: 900 6rem/1.1 'Be Vietnam Pro'; color: #fff; letter-spacing: -.01em; }
+.z-pin { position: absolute; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FF9EC4, #E0287A 60%); box-shadow: 0 .4rem .5rem rgba(0,0,0,.35); }
+@keyframes z-tapein { 0% { opacity: 0; transform: rotate(var(--r, 0deg)) scale(1.3); } 100% { opacity: 1; transform: rotate(var(--r, 0deg)); } }
+.z-bar { position: absolute; height: 4.4rem; background: var(--lime); border-radius: .6rem; transform-origin: left center; box-shadow: 0 .6rem 1rem rgba(10,40,22,.3); }
+.z-row-vi { position: absolute; margin: 0; white-space: nowrap; font: 400 4.6rem/1 'Pangolin'; color: var(--ink); }
+.z-circle { position: absolute; display: grid; place-items: center; border-radius: 50%; background: #fff; border: .5rem solid var(--ink); font: 900 4.2rem/1 'Be Vietnam Pro'; box-shadow: 0 .8rem 1.2rem rgba(10,40,22,.3); }
+.z-big-it { position: absolute; margin: 0; font: italic 700 9rem/1 'Playfair Display'; }
+@keyframes z-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- theme variants (set in zkit.js: Z.THEME) ---- */
+body.z-mid .z-bg { background:
+  radial-gradient(rgba(255,255,255,.09) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+  radial-gradient(120% 70% at 20% 0%, #3FA374 0%, #2E8A60 50%, #247050 100%); }
+
+/* light: like the channel's covers, deep teal only for labels/headlines, content on a light page */
+body.z-light { --tealx: #0B4A4A; }
+body.z-light .z-bg { background:
+  radial-gradient(rgba(11,74,74,.07) 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+  radial-gradient(120% 70% at 20% 0%, #F4FBF6 0%, #E3F3E9 55%, #D2EBDC 100%); }
+body.z-light .z-head { color: var(--tealx); }
+body.z-light .z-head .acc { color: #12935A; }
+body.z-light .z-tab { background: var(--tealx); color: #fff; }
+body.z-light .z-cap, body.z-light .rl, body.z-light .plus, body.z-light .crown span { color: var(--tealx); }
+body.z-light .z-cap.now { color: #D9480F; }
+body.z-light svg path[stroke="#fff"], body.z-light svg path[stroke="rgba(255,255,255,.22)"],
+body.z-light svg circle[stroke="rgba(255,255,255,.22)"] { stroke: rgba(11,74,74,.55); }
+body.z-light .z-sparkle-w path[fill="#fff"] { fill: #12935A; }
+body.z-light .label { background: var(--tealx); }
+body.z-light .t1 { color: var(--tealx); }
+body.z-light .z-head .f { color: var(--tealx); opacity: .55; }
+body.z-light svg path[stroke="#FFD84D"], body.z-light svg ellipse[stroke="#FFD84D"] { stroke: #E09A00; }
+body.z-light { --yellow: #C2410C; }
+body.z-light .num { color: var(--tealx); }

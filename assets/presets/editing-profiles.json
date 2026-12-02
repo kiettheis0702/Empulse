@@ -98,5 +98,66 @@
       "reveal": "reveal-cinematic",
       "page": "camera-flash-charge"
     }
+  },
+  "katana-velocity": {
+    "title": "Katana Velocity / Action / Sport / Car Heavy Edit",
+    "target_lufs": -14.0,
+    "lut": "cinema-teal-orange",
+    "vignette": true,
+    "film_grain": 0.07,
+    "caption_style": "hormozi",
+    "punch_zoom": 1.14,
+    "default_transition": "cut",
+    "transition_duration": 0.0,
+    "sfx_pack": {
+      "hook": "sub-boom-cinema",
+      "transition": "whip-snap",
+      "broll": "whoosh-fast",
+      "stat_pop": "click-mechanical",
+      "pre_reveal": "suckback-vacuum",
+      "reveal": "bass-impact",
+      "page": "glitch-digital"
+    }
+  },
+  "claude-hud-tech": {
+    "title": "Devin Jatho / Iman Gadzhi Programmatic UI & HUD Heavy Edit",
+    "target_lufs": -14.5,
+    "lut": "moody-dan-koe",
+    "vignette": true,
+    "film_grain": 0.04,
+    "caption_style": "neon-glow",
+    "punch_zoom": 1.10,
+    "default_transition": "smoothleft",
+    "transition_duration": 0.20,
+    "sfx_pack": {
+      "hook": "double-hit-hook",
+      "transition": "swipe-studio",
+      "broll": "whoosh-fast",
+      "stat_pop": "snap-glass",
+      "pre_reveal": "sci-fi-powerup",
+      "reveal": "reveal-glass",
+      "page": "typing-burst"
+    }
+  },
+  "scrapbook-paparazzi": {
+    "title": "Y2K Paparazzi Cutout & Mixed-Media Zine Scrapbook",
+    "target_lufs": -15.0,
+    "lut": "kodak-warm-film",
+    "reframe": "scrapbook",
+    "vignette": false,
+    "film_grain": 0.09,
+    "caption_style": "box-pill",
+    "punch_zoom": 1.08,
+    "default_transition": "cut",
+    "transition_duration": 0.0,
+    "sfx_pack": {
+      "hook": "camera-burst-paparazzi",
+      "transition": "page-turn-crisp",
+      "broll": "card-slide-1",
+      "stat_pop": "pop-rubber",
+      "pre_reveal": "tape-stop-brake",
+      "reveal": "camera-shutter",
+      "page": "book-flip-1"
+    }
   }
 }

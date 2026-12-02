@@ -26,6 +26,50 @@ STUDIO_TEMP_ROOT = Path(os.environ.get("VOICE_STUDIO_ROOT", r"D:\AI\VoiceStudio"
 ASR_CACHE_DIR = ROOT / "work" / "_asr-cache"
 
 _CLEAN_WORD = re.compile(r"[^\wÀ-ỹ]+", re.UNICODE)
+_HALLUCINATION_RE = re.compile(
+    r"(hãy\s+subscribe\s+cho\s+kênh\s+ghiền\s+mì\s+gõ(?:\s+để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn)?|"
+    r"để\s+không\s+bỏ\s+lỡ\s+những\s+video\s+hấp\s+dẫn|ghiền\s+mì\s+gõ|lala\s+school|amara\.org|"
+    r"đăng\s+ký\s+kênh\s+để\s+không\s+bỏ\s+lỡ|phụ\s+đề\s+được\s+thực\s+hiện\s+bởi|thank\s+you\s+for\s+watching)",
+    re.IGNORECASE,
+)
+
+
+def clean_asr_words(words: list[WordSpan]) -> list[WordSpan]:
+    """Remove Whisper silence/music hallucinations first, then enforce monotonic timestamps across chunk boundaries."""
+    if not words:
+        return []
+    raw_clean = [w for w in words if w.text.strip()]
+    if not raw_clean:
+        return []
+
+    # 1. Strip exact matched hallucination spans (without spilling into adjacent real speech!)
+    joined = " ".join(w.text for w in raw_clean)
+    if _HALLUCINATION_RE.search(joined):
+        drop_idx: set[int] = set()
+        char_spans: list[tuple[int, int]] = []
+        pos = 0
+        for w in raw_clean:
+            char_spans.append((pos, pos + len(w.text)))
+            pos += len(w.text) + 1
+        for m in _HALLUCINATION_RE.finditer(joined):
+            hs, he = m.span()
+            for idx, (cs, ce) in enumerate(char_spans):
+                if ce > hs and cs < he:
+                    drop_idx.add(idx)
+        raw_clean = [w for i, w in enumerate(raw_clean) if i not in drop_idx]
+
+    # 2. Enforce monotonic progression & cap single-word stretched DTW tails (max 1.2s per word)
+    mono: list[WordSpan] = []
+    max_seen_t1 = 0.0
+    for w in raw_clean:
+        txt = w.text.strip()
+        if mono and w.t0 < max_seen_t1 - 0.25:
+            continue
+        t0 = round(max(max_seen_t1 if (mono and w.t0 < max_seen_t1) else w.t0, 0.0), 3)
+        t1 = round(min(t0 + 1.2, max(t0 + 0.04, w.t1)), 3)
+        mono.append(WordSpan(text=txt, t0=t0, t1=t1))
+        max_seen_t1 = max(max_seen_t1, t1)
+    return mono
 
 
 def have_local_whisper() -> bool:
@@ -141,6 +185,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(sys.argv[1])))
 from voice_studio.config import bootstrap_env, release_gpu_memory, resolve_whisper_path
 bootstrap_env()
+import numpy as np
 import soundfile as sf
 import torch
 from transformers import pipeline
@@ -153,6 +198,32 @@ samples, sr = sf.read(wav_file, dtype="float32")
 if samples.ndim > 1:
     samples = samples.mean(axis=1)
 
+# Pause-valley speech windowing (8s..14s cut at lowest 100ms RMS valley)
+# Avoids fixed chunk_length_s mid-word cuts, stride echo bugs, and 25s hallucination swallow.
+hop = max(1, int(0.05 * sr))
+win = max(1, int(0.10 * sr))
+total_s = len(samples) / float(sr) if sr else 0.0
+segments = []
+if total_s <= 14.5:
+    segments.append((0.0, total_s))
+else:
+    n_frames = max(1, (len(samples) - win) // hop + 1)
+    env = np.array([
+        float(np.sqrt(np.mean(samples[i * hop : i * hop + win] ** 2) + 1e-12))
+        for i in range(n_frames)
+    ])
+    cur_s = 0.0
+    while cur_s < total_s - 0.15:
+        if total_s - cur_s <= 14.5:
+            segments.append((cur_s, total_s))
+            break
+        f0 = min(len(env) - 1, int((cur_s + 8.0) / 0.05))
+        f1 = min(len(env) - 1, int((cur_s + 14.0) / 0.05))
+        best_f = f0 + int(np.argmin(env[f0 : f1 + 1])) if f1 >= f0 else f0
+        cut_s = round(max(cur_s + 4.0, best_f * 0.05), 3)
+        segments.append((cur_s, cut_s))
+        cur_s = cut_s
+
 device = "cuda:0" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if device.startswith("cuda") else torch.float32
 asr = pipeline(
@@ -160,28 +231,64 @@ asr = pipeline(
     model=resolve_whisper_path(),
     dtype=dtype,
     device=device,
-    chunk_length_s=25,
-    stride_length_s=(4, 2),
 )
+tok = asr.tokenizer
+bad_phrases = [
+    "Hãy subscribe", " Hãy subscribe", "subscribe cho kênh", " subscribe cho kênh",
+    "Ghiền Mì Gõ", " Ghiền Mì Gõ", "video hấp dẫn", " video hấp dẫn",
+    "LaLa School", " LaLa School", "Amara.org", " Amara.org",
+]
+bad_words_ids = []
+for bp in bad_phrases:
+    ids = tok.encode(bp, add_special_tokens=False)
+    if ids:
+        bad_words_ids.append(ids)
+
 gen_kw = {"task": "transcribe"}
 if lang and lang != "auto":
     gen_kw["language"] = lang
-res = asr({"array": samples, "sampling_rate": sr}, batch_size=1, return_timestamps="word", generate_kwargs=gen_kw)
+if bad_words_ids:
+    gen_kw["bad_words_ids"] = bad_words_ids
+
 words = []
-for ch in res.get("chunks") or []:
-    txt = str(ch.get("text", "")).strip()
-    ts = ch.get("timestamp") or (None, None)
-    if txt and ts[0] is not None:
-        t0 = round(float(ts[0]), 3)
-        t1 = round(float(ts[1]) if ts[1] is not None else t0 + 0.20, 3)
-        words.append({"text": txt, "t0": t0, "t1": max(t0 + 0.02, t1)})
-Path(out_json).write_text(json.dumps({"text": res.get("text", "").strip(), "words": words}, ensure_ascii=False, indent=2), encoding="utf-8")
+texts = []
+for s0, s1 in segments:
+    seg = samples[int(s0 * sr) : int(s1 * sr)]
+    if len(seg) < int(0.18 * sr) or float(np.sqrt(np.mean(seg * seg))) < 0.0025:
+        continue
+    res = asr({"array": seg, "sampling_rate": sr}, return_timestamps="word", generate_kwargs=gen_kw)
+    t_seg = str(res.get("text", "")).strip()
+    if t_seg:
+        texts.append(t_seg)
+    n_seg = len(seg)
+    for ch in res.get("chunks") or []:
+        txt = str(ch.get("text", "")).strip()
+        ts = ch.get("timestamp") or (None, None)
+        if txt and ts[0] is not None:
+            lt0 = float(ts[0])
+            lt1 = float(ts[1]) if ts[1] is not None else lt0 + 0.20
+            lt1 = max(lt0 + 0.02, lt1)
+            i0 = max(0, min(n_seg - 1, int(lt0 * sr)))
+            i1 = max(i0 + 1, min(n_seg, int((lt1 + 0.12) * sr)))
+            sub = seg[i0:i1]
+            rms = float(np.sqrt(np.mean(sub * sub))) if len(sub) else 0.0
+            if rms < 0.0018:
+                continue
+            words.append({"text": txt, "t0": round(s0 + lt0, 3), "t1": round(s0 + lt1, 3)})
+
+Path(out_json).write_text(json.dumps({"text": " ".join(texts).strip(), "words": words}, ensure_ascii=False, indent=2), encoding="utf-8")
 del asr
 release_gpu_memory()
 """
 
 
-def transcribe_media_words(media_path: Path, *, language: str = "vi", force: bool = False) -> list[WordSpan]:
+def transcribe_media_words(
+    media_path: Path,
+    *,
+    language: str = "vi",
+    force: bool = False,
+    env: dict[str, str] | None = None,
+) -> list[WordSpan]:
     """Extract word-level timestamps from any video/audio file using local GPU `whisper-large-v3-turbo`."""
     media_path = Path(media_path).resolve()
     if not media_path.is_file():
@@ -191,7 +298,7 @@ def transcribe_media_words(media_path: Path, *, language: str = "vi", force: boo
     cache_file = ASR_CACHE_DIR / f"{media_path.stem[:24]}-{fp}-{language}.words.json"
     if cache_file.is_file() and not force:
         raw = json.loads(cache_file.read_text(encoding="utf-8"))
-        return [WordSpan(text=w["text"], t0=float(w["t0"]), t1=float(w["t1"])) for w in raw.get("words", [])]
+        return clean_asr_words([WordSpan(text=w["text"], t0=float(w["t0"]), t1=float(w["t1"])) for w in raw.get("words", [])])
 
     if not have_local_whisper():
         raise RuntimeError(
@@ -205,11 +312,13 @@ def transcribe_media_words(media_path: Path, *, language: str = "vi", force: boo
     try:
         subprocess.run([
             ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
-            "-i", str(media_path), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav_16k),
-        ], check=True)
+            "-i", str(media_path), "-vn",
+            "-af", "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
+            "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav_16k),
+        ], env=env, check=True)
         proc = subprocess.run(
             [str(VOICE_STUDIO_PY), "-c", _WORKER_CODE, str(ROOT), str(wav_16k), language, str(cache_file)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
         )
         if proc.returncode != 0:
             raise RuntimeError(f"Whisper GPU lỗi ({proc.returncode}): {proc.stderr.strip()[:500]}")
@@ -217,7 +326,7 @@ def transcribe_media_words(media_path: Path, *, language: str = "vi", force: boo
         wav_16k.unlink(missing_ok=True)
 
     raw = json.loads(cache_file.read_text(encoding="utf-8"))
-    return [WordSpan(text=w["text"], t0=float(w["t0"]), t1=float(w["t1"])) for w in raw.get("words", [])]
+    return clean_asr_words([WordSpan(text=w["text"], t0=float(w["t0"]), t1=float(w["t1"])) for w in raw.get("words", [])])
 
 
 def generate_subtitles_for_media(
@@ -230,7 +339,7 @@ def generate_subtitles_for_media(
     total_duration: float = 0.0,
     force: bool = False,
 ) -> tuple[list[CaptionCue], Path]:
-    """End-to-end auto-subtitle generator: Video/Audio -> Word-Level ASR -> Optional Script Alignment -> `.srt` + `CaptionCue`s."""
+    """End-to-end auto-subtitle generator: Video/Audio -> Word-Level ASR -> Optional Script Alignment -> `.srt` + `.words.json`."""
     words = transcribe_media_words(media_path, language=language, force=force)
     if script_text and script_text.strip():
         dur = total_duration or (words[-1].t1 if words else 1.0)
@@ -239,4 +348,13 @@ def generate_subtitles_for_media(
     cues = group_words_into_cues(words, max_chars=max_ch)
     srt_dest = Path(out_srt).resolve() if out_srt else media_path.with_suffix(".srt")
     write_srt_from_cues(cues, srt_dest)
+    words_sidecar = srt_dest.with_suffix(".words.json")
+    words_sidecar.write_text(
+        json.dumps(
+            [{"t0": c.t0, "t1": c.t1, "words": [{"text": w.text, "t0": w.t0, "t1": w.t1} for w in c.words]} for c in cues],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     return cues, srt_dest

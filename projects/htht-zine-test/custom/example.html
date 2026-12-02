@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .card { position: absolute; left: 7rem; right: 8rem; top: 21rem; background: #fff; padding: 4rem 4.4rem 5rem; border-radius: 1.2rem;
+    box-shadow: 0 1.6rem 2.4rem rgba(10, 40, 22, .35); }
+  .card small { display: block; font: 900 2.6rem/1 'Be Vietnam Pro'; letter-spacing: .2em; color: var(--g2); margin-bottom: 2.6rem; }
+  .card p { margin: 0; font: 900 8rem/1.08 'Be Vietnam Pro'; letter-spacing: -.02em; }
+  .note { position: absolute; left: 9rem; top: 66rem; margin: 0; font: 400 6rem/1.1 'Pangolin'; color: #fff; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  const card = Z.h('div', 'card', '<small>VÍ DỤ</small><p>She <span class="z-mk">has lost</span><br>her key.</p>', { r: 2 });
+  Z.a(card, 'z-drop', 0, 0.55, 'cubic-bezier(.3,1.3,.4,1)');
+  Z.tape(42, 19, 18, -4, 0.35);
+  Z.mark(card, Z.T('has lost', 0.35));
+
+  const tNo = Z.T('Mất rồi', 0.65);
+  const note = Z.h('p', 'note', 'mất rồi, giờ vẫn chưa thấy!', { r: -3 });
+  Z.a(note, 'z-rise', tNo, 0.4);
+  Z.pill('has + V3', { left: 9, top: 86, r: -6, t: tNo + 0.35, size: 4.8 });
+  Z.sticker('mai-test10.png', { left: 54, top: 80, width: 38, r: 6, t: 0.5, wobble: true });
+  Z.sparkle(12, 98, 6, '#FFD84D', tNo + 0.6);
+  Z.sparkle(50, 100, 4, '#FF6FAE', tNo + 0.8);
+</script>
+</body>
+</html>

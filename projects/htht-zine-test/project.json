@@ -1,0 +1,38 @@
+{
+  "title": "HTHT — thử style cắt dán sticker",
+  "slug": "htht-zine-test",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "co-mai-lora-d",
+    "model": "voxcpm2",
+    "style": "edu-clear",
+    "rate": "+10%",
+    "pause": 0.5
+  },
+  "music": { "file": "calm-synth.mp3", "volume": 0.07 },
+  "sfx": "rich",
+  "brand": { "name": "MAI TIẾNG ANH", "kicker": "TỔNG ÔN NGỮ PHÁP" },
+  "scenes": [
+    {
+      "id": "hook", "kind": "hook",
+      "narration": "Ba phút tổng ôn thì hiện tại hoàn thành cùng chị Mai nè!",
+      "emphasis": ["hiện tại hoàn thành"],
+      "sfx_cues": [{"type": "pop", "at": "chị Mai"}]
+    },
+    {
+      "id": "formula", "kind": "formula",
+      "narration": "Công thức: chủ ngữ, cộng <en>have</en>, hoặc <en>has</en>, rồi cộng động từ cột ba.",
+      "emphasis": ["cột ba"],
+      "sfx_cues": [{"type": "pop", "at": "chủ ngữ"}, {"type": "pop", "at": "hoặc"}, {"type": "pop", "at": "cột ba"}]
+    },
+    {
+      "id": "example", "kind": "points",
+      "narration": "Ví dụ như câu <en>She has lost her key.</en> Mất rồi, giờ vẫn chưa thấy!",
+      "emphasis": ["chưa thấy"],
+      "sfx_cues": [{"type": "swish", "at": "Mất rồi"}]
+    }
+  ]
+}

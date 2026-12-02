@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+  @font-face { font-family: 'STIX Two Text'; font-style: normal; font-weight: 400 700; src: url('{{SHARED}}/fonts/STIXTwoText%5Bwght%5D.ttf') format('truetype'); }
+  @font-face { font-family: 'STIX Two Text'; font-style: italic; font-weight: 400 700; src: url('{{SHARED}}/fonts/STIXTwoText-Italic%5Bwght%5D.ttf') format('truetype'); }
+  body { background-color: #F3EFE6;
+    background-image: linear-gradient(rgba(21,23,28,.05) 2px, transparent 2px), linear-gradient(90deg, rgba(21,23,28,.05) 2px, transparent 2px);
+    background-size: 4rem 4rem; background-position: -0.1rem -0.1rem; }
+  .pf-root { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+<script>window.PF_LOGO = '{{SHARED}}/../../assets/brand/empire/logo-original.png';</script>
+<script src="{{PROJECT}}/physics.js"></script>
+</head>
+<body>
+<script>
+  VG.subtitles = false;
+  const { C, SANS, MATH, el, at, ease, back, clamp } = PF;
+  const S0 = PF.start();
+  const svg = PF.root();
+  const head = PF.header(svg, 1, 12);
+  const osc = PF.osc(svg);
+
+  // topic chip + title
+  const topG = el('g', {}, svg);
+  el('rect', { x: 72, y: 296, width: 176, height: 46, rx: 23, fill: C.teal, 'data-vg-bg': 1 }, topG);
+  el('text', { x: 160, y: 328, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 24, 'letter-spacing': 2.4, fill: '#FFFDF8' }, topG, 'DAO ĐỘNG');
+  el('text', { x: 72, y: 418, 'font-family': SANS, 'font-weight': 900, 'font-size': 64, fill: C.ink }, topG, 'Phương trình');
+  el('text', { x: 72, y: 494, 'font-family': SANS, 'font-weight': 900, 'font-size': 64, fill: C.ink }, topG, 'dao động điều hoà');
+
+  // formula, built term by term with the narration
+  const tm = (p, fb) => PF.time(p, fb);
+  const v0 = VG.voiceStart, v1 = VG.voiceEnd;
+  const R = { x: tm('li độ', v0 + 1.2), eq: tm('bằng', v0 + 1.8), cos: tm('cos', v0 + 2.3), w: tm('ô mê ga', v0 + 2.7), p: tm('cộng', v0 + 3.3) };
+  const H = { A: tm('biên độ', v0 + 4.2), w: tm('tần số góc', v0 + 5.0), p: tm('pha ban đầu', v0 + 5.8) };
+  const parts = [['x', 1, 'x', R.x], [' = ', 0, '', R.eq], ['A', 1, 'A', R.eq], [' cos(', 0, '', R.cos], ['ω', 1, 'w', R.w], ['t', 1, '', R.w + 0.15], [' + ', 0, '', R.p], ['φ', 1, 'p', R.p + 0.12], [')', 0, '', R.p + 0.2]];
+  const hiG = el('g', {}, svg);
+  const fx = el('text', { x: 506, y: 1258, 'text-anchor': 'middle', 'font-family': MATH, 'font-size': 104, fill: C.ink }, svg);
+  const spans = parts.map(([s, it]) => el('tspan', it ? { 'font-style': 'italic' } : {}, fx, s));
+  const COL = { A: C.goldText, w: C.teal, p: C.coral };
+  const TXT = { A: 'biên độ', w: 'tần số góc', p: 'pha ban đầu' };
+  const keys = ['A', 'w', 'p'];
+  const hi = {}, lab = {}, lead = {};
+  keys.forEach((k) => {
+    hi[k] = el('rect', { rx: 16, fill: COL[k], 'fill-opacity': 0.14, opacity: 0, 'data-vg-bg': 1 }, hiG);
+    lead[k] = el('path', { fill: 'none', stroke: COL[k], 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }, svg);
+    lab[k] = el('text', { y: 1354, 'text-anchor': 'middle', 'font-family': SANS, 'font-weight': 800, 'font-size': 34, fill: COL[k], opacity: 0 }, svg, TXT[k]);
+  });
+
+  // graph annotations: one at a time, scrolling with the paper
+  const clip = el('clipPath', { id: 'paper' }, el('defs', {}, svg));
+  el('rect', { x: 196, y: 600, width: PF.OSC.PEN - 196, height: 480 }, clip);
+  const ann = el('g', { 'clip-path': 'url(#paper)' }, svg);
+  const yA = PF.OSC.OY - PF.OSC.AMP;
+  const per = el('g', { opacity: 0 }, ann);
+  const perPath = el('path', { fill: 'none', stroke: C.teal, 'stroke-width': 4, 'stroke-linecap': 'round' }, per);
+  const perL = el('g', { opacity: 0 }, svg);
+  const perTxt = el('text', { y: 654, 'text-anchor': 'middle', 'font-family': MATH, 'font-size': 34, fill: C.teal }, perL);
+  el('tspan', { 'font-style': 'italic' }, perTxt, 'T');
+  el('tspan', {}, perTxt, ' = 2π/');
+  el('tspan', { 'font-style': 'italic' }, perTxt, 'ω');
+  const ph = el('g', { opacity: 0 }, ann);
+  const phDot = el('circle', { r: 11, cy: yA, fill: C.coral, stroke: C.card, 'stroke-width': 4 }, ph);
+  const phL = el('g', { opacity: 0 }, svg);
+  const phTxt = el('text', { y: 654, 'text-anchor': 'middle', 'font-family': MATH, 'font-size': 34, fill: C.coral }, phL);
+  el('tspan', { 'font-style': 'italic' }, phTxt, 't');
+  el('tspan', {}, phTxt, ' = 0 → ');
+  el('tspan', { 'font-style': 'italic' }, phTxt, 'φ');
+  el('tspan', {}, phTxt, ' = 0');
+  const peakBefore = (T) => 2 * Math.floor(T / 2);
+  const tauPer = peakBefore(S0 + H.w), tauPh = peakBefore(S0 + H.p);
+
+  el('text', { x: 200, y: 1102, 'font-family': SANS, 'font-weight': 600, 'font-size': 22, fill: C.muted }, svg, 'Minh hoạ · O: vị trí cân bằng · chọn t = 0 khi vật ở +A');
+  const cap = PF.caption(svg, 1440);
+
+  // char extents of a tspan inside the formula
+  const offs = []; let acc = 0; parts.forEach(([s]) => { offs.push(acc); acc += s.length; });
+  const box = (i) => {
+    const s = parts[i][0]; let a = Infinity, b = -Infinity, top = Infinity, bot = -Infinity;
+    for (let j = 0; j < s.length; j++) {
+      if (s[j] === ' ') continue;
+      const r = fx.getExtentOfChar(offs[i] + j);
+      a = Math.min(a, r.x); b = Math.max(b, r.x + r.width); top = Math.min(top, r.y); bot = Math.max(bot, r.y + r.height);
+    }
+    return { a, b, top, bot, c: (a + b) / 2 };
+  };
+  const KI = { A: 2, w: 4, p: 7 };
+
+  VG.addSeek((t) => {
+    const T = S0 + t;
+    osc.update(T);
+    cap(t);
+    head.fill(ease(at(t, 0.1, 0.8)));
+    head.num.setAttribute('font-size', (64 * (1 + 0.25 * Math.sin(Math.PI * clamp(t / 0.35, 0, 1)))).toFixed(1));
+    const ti = ease(at(t, 0, 0.35));
+    topG.setAttribute('opacity', ti); topG.setAttribute('transform', `translate(0 ${(24 * (1 - ti)).toFixed(1)})`);
+
+    parts.forEach((p, i) => {
+      const r = p[3];
+      spans[i].setAttribute('fill-opacity', ease(at(t, r, r + 0.22)).toFixed(3));
+    });
+    // highlights + labels
+    const on = {};
+    keys.forEach((k) => { on[k] = ease(at(t, H[k], H[k] + 0.3)); });
+    const bx = {}; keys.forEach((k) => { bx[k] = box(KI[k]); });
+    // spread labels so they never touch
+    const xs = keys.map((k) => bx[k].c), ws = keys.map((k) => lab[k].getComputedTextLength());
+    for (let i = 1; i < xs.length; i++) { const need = xs[i - 1] + (ws[i - 1] + ws[i]) / 2 + 26; if (xs[i] < need) xs[i] = need; }
+    const over = xs[xs.length - 1] + ws[ws.length - 1] / 2 - 920; if (over > 0) for (let i = 0; i < xs.length; i++) xs[i] -= over;
+    for (let i = xs.length - 2; i >= 0; i--) { const lim = xs[i + 1] - (ws[i] + ws[i + 1]) / 2 - 26; if (xs[i] > lim) xs[i] = lim; }
+    const lo = 100 + ws[0] / 2; if (xs[0] < lo) { const d = lo - xs[0]; for (let i = 0; i < xs.length; i++) xs[i] += d; }
+    keys.forEach((k, i) => {
+      const b = bx[k], o = on[k], sc = 0.7 + 0.3 * back(at(t, H[k], H[k] + 0.35));
+      const w = (b.b - b.a + 24) * sc, h = (b.bot - b.top + 6) * sc;
+      hi[k].setAttribute('x', (b.c - w / 2).toFixed(1)); hi[k].setAttribute('y', ((b.top + b.bot) / 2 - h / 2).toFixed(1));
+      hi[k].setAttribute('width', w.toFixed(1)); hi[k].setAttribute('height', h.toFixed(1)); hi[k].setAttribute('opacity', o.toFixed(3));
+      spans[KI[k]].setAttribute('fill', o > 0.5 ? COL[k] : C.ink);
+      lab[k].setAttribute('x', xs[i].toFixed(1)); lab[k].setAttribute('opacity', o.toFixed(3));
+      lead[k].setAttribute('d', `M${b.c.toFixed(1)} 1296 L${xs[i].toFixed(1)} 1314`); lead[k].setAttribute('opacity', o.toFixed(3));
+    });
+    // graph: A brace → period bracket → φ marker (each until the next starts)
+    const oA = on.A * (1 - ease(at(t, H.w - 0.1, H.w + 0.2)));
+    osc.brace.setAttribute('opacity', oA.toFixed(3));
+    osc.lab.A.setAttribute('fill', oA > 0.5 ? C.goldText : C.muted);
+    const oW = on.w * (1 - ease(at(t, H.p - 0.1, H.p + 0.2)));
+    per.setAttribute('opacity', oW.toFixed(3));
+    const xa = PF.paperX(tauPer - 2, T), xb = PF.paperX(tauPer, T);
+    perPath.setAttribute('d', `M${xa.toFixed(1)} 690 V676 H${xb.toFixed(1)} V690`);
+    const pw = perTxt.getComputedTextLength() / 2;
+    perTxt.setAttribute('x', clamp((xa + xb) / 2, 204 + pw, 900 - pw).toFixed(1));
+    perL.setAttribute('opacity', (oW * at(xb, 196, 260)).toFixed(3));
+    ph.setAttribute('opacity', on.p.toFixed(3));
+    const xp = PF.paperX(tauPh, T);
+    const qw = phTxt.getComputedTextLength() / 2;
+    phDot.setAttribute('cx', xp.toFixed(1)); phTxt.setAttribute('x', clamp(xp, 204 + qw, 900 - qw).toFixed(1));
+    phL.setAttribute('opacity', (on.p * at(xp, 196, 260)).toFixed(3));
+  });
+</script>
+</body>
+</html>

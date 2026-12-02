@@ -84,7 +84,7 @@ Cấu hình mặc định khi **build project** nằm trong `vidgen/spec.py`:
     "pitch": "-5Hz",
     "continuous": true,
     "pause": 0.7,
-    "master": true
+    "master": "auto"
   }
 }
 ```
@@ -93,18 +93,32 @@ Các trường người dùng khai báo được trộn đè lên mặc định,
 
 | Trường | Mặc định hiệu dụng khi build | Cách sử dụng hiện tại |
 |---|---|---|
-| `provider` | `"auto"` | `auto`, `edge`, `gemini`, `openai`, `fpt`. |
+| `provider` | `"auto"` | `auto`, `edge`, `gemini`, `openai`, `fpt`, `studio`, `voxcpm2`, `vieneu`. |
 | `name` | `"auto"` | Chọn tên giọng mặc định của provider; có thể đặt tên cụ thể. |
 | `rate` | `"+4%"` | Edge nhận nguyên chuỗi; OpenAI đổi sang hệ số speed; FPT đổi sang mức tốc độ; Gemini bỏ qua. |
 | `pitch` | `"-5Hz"` | Chỉ Edge sử dụng. |
 | `continuous` | `true` | Đọc cả bài rồi cắt cảnh nếu có ít nhất hai cảnh. |
 | `pause` | `0.7` giây | Mục tiêu độ dài khoảng lặng sau nén; chỉ áp dụng trong nhánh continuous. `0`, `null` hoặc `false` tắt bước nén. |
-| `master` | `true` | Bật EQ + compressor + loudness normalization cho track voice đã ghép. |
+| `master` | `"auto"` | `"auto"` tự tắt EQ/compressor/loudnorm lần 2 khi mọi cảnh đến từ `voice_studio:*` (đã master 48 kHz sẵn) và bật cho các provider còn lại; có thể ghi đè `true` hoặc `false`. |
 | `align` | `true` nếu không khai báo | Với provider ngoài Edge, thử Whisper rồi căn theo khoảng lặng; `false` dùng nội suy toàn bài. |
 | `style` | Không có | Chỉ dẫn cách đọc cho Gemini/OpenAI. `GEMINI_DEFAULT_STYLE` hiện là `None`. |
 | `model` | Không khai báo | Gemini dùng chuỗi model mặc định/dự phòng; OpenAI dùng model mặc định. Edge/FPT không dùng trường này để gọi dịch vụ. |
 
 `align`, `style`, `model` được đọc ở tầng build/TTS dù không nằm trong dictionary `DEFAULT_VOICE`.
+
+### 3.1. Bảng mặc định riêng khi `voice.provider` là `studio` / `voxcpm2` / `vieneu`
+
+Các mặc định chỉnh cho giọng Edge (`rate: "+4%"`, `pitch: "-5Hz"`, `pause: 0.7`) **không** áp đè lên `ViVoice Studio`, để giữ nguyên nhịp preset và khoảng nghỉ đạo diễn `[nghỉ Xs]`:
+
+| Trường | Mặc định khi `provider` là `studio` / `voxcpm2` / `vieneu` | Hành vi khi người dùng khai báo tường minh trong `project.json` |
+|---|---|---|
+| `name` | `"empire-nam"` | Dùng `voice_id` trong kho `D:\AI\VoiceStudio\voices\` (hoặc đường dẫn file audio/video mẫu). |
+| `rate` | `"+0%"` (`tempo = 1.0`, để `style_preset` tự quyết định tốc độ) | Đổi sang `tempo = 1.0 + phần_trăm / 100` (ví dụ `"+10%"` -> `tempo = 1.10`). |
+| `pitch` | `"+0Hz"` (bỏ qua) | Bỏ qua (giọng studio giữ cao độ tự nhiên của người nói). |
+| `pause` | `null` (tắt `compress_pauses` để bảo toàn `[nghỉ 1.0s]` & hơi thở phòng thu) | Nếu khai báo số dương (ví dụ `0.8`), bật nén khoảng lặng > `pause`. |
+| `style` | `"studio"` | Chọn preset hậu kỳ & nhịp cắt: `"studio"`, `"tiktok-viral"`, `"edu-clear"`, `"story-podcast"`. |
+| `master` | `"auto"` (tự tắt nén kép lần 2 ở `vidgen` vì `voice_studio` đã master 48 kHz) | Ghi đè `true` hoặc `false`. |
+| Thẻ đạo diễn & hội thoại | Giữ nguyên gửi sang `voice_studio`, tự động **gỡ sạch** khỏi phụ đề/HTML/SRT của `vidgen` | Với provider khác studio (`edge`, `gemini`, `openai`, `fpt`), thẻ `[hào hứng]`, `[nghỉ 1.0s]`, `[Nam:id]:` được gỡ trước khi gửi TTS và ghi cảnh báo một lần. |
 
 **Khác biệt giữa build và gọi hàm/lệnh thử giọng:** `synthesize()` mặc định provider Edge, rate `+0%`, pitch `+0Hz`; `synthesize_script()` mặc định pause `0.42`. Build truyền cấu hình project vào nên mặc định thực tế của video vẫn là `+4%`, `-5Hz`, pause `0.7`.
 

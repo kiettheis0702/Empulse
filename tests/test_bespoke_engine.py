@@ -70,6 +70,68 @@ def test_foley_sfx_synthesis(tmp_path: Path):
         assert wav.is_file() and wav.stat().st_size > 1000
 
 
+MOTION_KIT_FILM = """BF.film({
+  theme: 'editorial-paper',
+  build(F, stg) {
+    const st = F.svgStage(stg.root);
+    const line = F.fx.drawPath(st, { d: 'M 300 860 L 340 620 L 440 760 L 540 560 L 640 760 L 740 620 L 780 860 Z',
+      t0: 0.1, dur: 0.8, width: 14, dot: { r: 18 }, fill: '#dc2626', fillAt: 1.0 });
+    const drop = F.type.drop(stg.root, 'EMPIRE', { y: 960, size: 120, t0: 0.4, sub: 'Tự đạo diễn' });
+    const scr = F.type.scramble(stg.root, 'Mở khoá *AI*', { y: 180, size: 84, t0: 0.05, shakeAt: 1.0 });
+    const drum = F.type.drum(stg.root, ['nhanh', 'rẻ', '*cuốn*'], { y: 1180, size: 80, lead: 'Video sẽ', times: [0.6, 1.2, 1.8] });
+    return { line, drop, scr, drum };
+  },
+  frame(F, s, T) { s.line.update(T); s.drop.update(T); s.scr.update(T); s.drum.update(T); },
+});"""
+
+MOTION_KIT_FILM_2 = """BF.film({
+  theme: 'editorial-paper',
+  build(F, stg) {
+    const mk = F.type.mark(stg.root, ['Không cần', '*phần mềm* dựng'], { y: 200, size: 88, style: 'circle', markAt: 0.5 });
+    const fl = F.type.flipstack(stg.root, ['Ý tưởng', 'Kịch bản', '*Video*'], { y: 760, size: 76, times: [0.4, 0.9, 1.4] });
+    return { mk, fl };
+  },
+  frame(F, s, T) { s.mk.update(T); s.fl.update(T); },
+});"""
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("film", [MOTION_KIT_FILM, MOTION_KIT_FILM_2], ids=["draw-drop-scramble-drum", "mark-flipstack"])
+def test_motion_kit_helpers_pass_qa_and_are_pure_functions_of_time(tmp_path: Path, film: str):
+    proj_dir = tmp_path / "mk"
+    proj_dir.mkdir()
+    (proj_dir / "film.js").write_text(film, encoding="utf-8")
+    pfile = proj_dir / "project.json"
+    pfile.write_text('{"title":"MK","slug":"mk","template":"bespoke","scenes":[{"id":"s1","kind":"kit","narration":"Bộ chuyển động mới."}]}', encoding="utf-8")
+    proj = load_project(pfile)
+    tl = scene_timeline([("s1", fallback_words("Bộ chuyển động mới.", 3.0), 3.0)])
+    work_root = tmp_path / "work"
+    html = compose.compose_scene(proj, proj.scenes[0], tl[0], None, 3.0, work_root / "mk" / "scenes" / "s1.html", timeline=tl)
+
+    rep = qa.run_qa(pfile, fracs=(0.1, 0.35, 0.6, 0.95), widths=[320, 360, 736], work_root=work_root, log=lambda *_: None)
+    assert rep.ok, [s.issues for s in rep.scenes if s.issues]
+
+    # Seeking away and back must reproduce the exact same frame state (no hidden per-frame accumulation).
+    from playwright.sync_api import sync_playwright
+    from vidgen import render as vrender
+    probe = """() => Array.from(document.querySelectorAll(
+      '.bf-scr-ch, .bf-drum-item, .bf-flip-card, .bf-mark-word, .bf-drop-ch, path[pathLength]'
+    )).map((e) => [e.getAttribute('style') || '', e.getAttribute('stroke-dashoffset') || '', e.getAttribute('data-g') || '', e.getAttribute('d') || ''].join('|'))"""
+    with sync_playwright() as pw:
+        browser = vrender.launch_browser(pw)
+        page = browser.new_page(viewport={"width": 1080, "height": 1920})
+        page.goto(html.resolve().as_uri())
+        page.wait_for_function("window.__vgReady === true", timeout=60_000)
+        page.evaluate("t => window.__seek(t)", 0.73)
+        first = page.evaluate(probe)
+        page.evaluate("t => window.__seek(t)", 2.4)
+        page.evaluate("t => window.__seek(t)", 0.05)
+        page.evaluate("t => window.__seek(t)", 0.73)
+        again = page.evaluate(probe)
+        browser.close()
+    assert first and first == again
+
+
 @pytest.mark.integration
 def test_bespoke_film_and_responsive_qa_pass(tmp_path: Path):
     pfile = scaffold.scaffold_project("bespoke-qa-check", mode="bespoke", title="Đạo diễn AI tự do", projects_root=tmp_path)

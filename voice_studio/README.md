@@ -7,7 +7,7 @@ Hệ thống tổng hợp giọng đọc tiếng Việt chuẩn phòng thu **48 
 2. **Song kiếm hợp bích 2 Engine 48 kHz mạnh nhất**:
    - **`voxcpm2` (`openbmb/VoxCPM2` 2B Enhanced)**: Kiến trúc *tokenizer-free* giữ trọn độ dày màu giọng và hơi thở; tích hợp **Auto-Bilingual Mode Switch** (câu Tiếng Việt chạy *Continuation* giữ chuẩn 6 thanh điệu, cụm Tiếng Anh tự chuyển sang *Controllable Reference* đọc chuẩn Anh–Mỹ với cùng âm sắc người nói rồi nối pha mượt mà) + hỗ trợ nạp **Speaker LoRA**.
    - **`vieneu` (`pnnbao-ump/VieNeu-TTS-v3-Turbo`)**: Train từ gốc trên 10.000 giờ dữ liệu Việt–Anh, hỗ trợ thẻ cảm xúc `[cười]`, `[thở dài]`, tốc độ sinh cực nhanh.
-3. **Chốt chặn Chống Ngọng Tự Động (Best-of-N Reranker)**: Sinh nhiều ứng viên mỗi câu và đối chiếu lại bằng `whisper-large-v3-turbo` local để loại bỏ các bản đọc trệch dấu/âm cuối.
+3. **Chốt chặn Chống Ngọng Tự Động (Best-of-N Reranker)**: Sinh nhiều ứng viên mỗi câu, đối chiếu từng âm tiết bằng `whisper-large-v3-turbo` local (sai một dấu cũng trừ đủ một âm tiết) và đo độ giống người nói bằng ECAPA-TDNN (`voice_studio/speaker.py`). Câu nào còn lỗi hoặc lệch giọng được tự sinh lại tới 4 bản. Chi tiết ngưỡng và cảnh báo quyền dùng giọng: mục 4.6 của [hướng dẫn](../docs/VOICE-STUDIO-HUONG-DAN.md).
 4. **Forced Alignment cấp độ từ & Mastering -16 LUFS**: Xuất sẵn `.wav` (48kHz/24-bit), `.mp3` (192kbps), `.srt`, các file cắt cảnh và mảng `words: [{text, t0, t1}]` tương thích `gen-video`.
 
 > **Lưu trữ an toàn:** Toàn bộ môi trường `.venv`, model cache, hồ sơ giọng và file xuất đều nằm tại **`D:\AI\VoiceStudio`**, giữ trống ổ `C:` và tách biệt hoàn toàn với luồng render video.
@@ -49,6 +49,10 @@ D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio project projects/empi
 
 # 5. Chạy bảng đấu A/B trực tiếp giữa VoxCPM2 Studio và VieNeu-TTS v3 Turbo trên 3 bài test khó
 D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio ab --voice empire-nam
+
+# 6. Lồng tiếng khóa cứng từng mốc hình + tăng tốc TikTok (WSOLA 1.15x) + ducking SFX (-14.3 LUFS) cho video dựng sẵn
+.\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --audit-only
+.\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --voice ngoc-huyen-2-0 --tempo 1.15
 ```
 
 ---

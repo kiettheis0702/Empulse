@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  /* frame 0 doubles as the cover: everything that matters sits inside the 3:4 grid crop (y 24–168rem) */
+  .crown { position: absolute; left: 0; right: 0; top: 24.5rem; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+  .crown span { font: 900 2.8rem/1 'Be Vietnam Pro'; letter-spacing: .28em; color: #fff; padding-left: .28em; }
+  .label { position: absolute; left: 4.5rem; top: 4.5rem; padding: 1.4rem 3rem; border-radius: 99rem; background: var(--g); color: #fff;
+    font: 900 5rem/1 'Be Vietnam Pro'; letter-spacing: .02em; transform: rotate(-2deg); }
+  .t1 { position: absolute; left: 4.5rem; right: 3rem; top: 15.5rem; margin: 0; font: 900 9rem/1.02 'Be Vietnam Pro'; letter-spacing: -.03em; color: var(--g); }
+  .t1 .hl { background: linear-gradient(transparent 55%, var(--lime) 55%, var(--lime) 92%, transparent 92%); padding: 0 .1em; }
+  .t2 { position: absolute; left: 4.8rem; top: 37.5rem; margin: 0; font: italic 700 5.2rem/1 'Playfair Display'; color: #2F5A40; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  // brand mark: the Empire crown, visible and centred
+  Z.h('div', 'crown', '<svg viewBox="0 0 130 90" style="width:15rem;height:10.4rem"><path d="M8 80 L16 22 L44 50 L65 8 L86 50 L114 22 L122 80 Z" fill="#FFD84D" stroke="#0F2E1C" stroke-width="5" stroke-linejoin="round"/><circle cx="16" cy="20" r="7" fill="#FFD84D" stroke="#0F2E1C" stroke-width="4"/><circle cx="65" cy="7" r="7" fill="#FFD84D" stroke="#0F2E1C" stroke-width="4"/><circle cx="114" cy="20" r="7" fill="#FFD84D" stroke="#0F2E1C" stroke-width="4"/></svg><span>EMPIRE TEAM</span>');
+  // the cover card (static at frame 0)
+  const p = Z.paper({ left: 5, top: 41, width: 91, height: 48, r: -1.5, seed: 3 });
+  Z.h('div', 'label', 'TỔNG ÔN 3 PHÚT', null, p.inner);
+  Z.h('h1', 't1', 'Thì Hiện tại<br><span class="hl">hoàn thành</span>', null, p.inner);
+  Z.h('p', 't2', 'Present Perfect', null, p.inner);
+  Z.tape(9, 39.6, 16, -10);
+  Z.tape(78, 40.2, 15, 8);
+  Z.dymo('2K12', { left: 76, top: 34, r: 6, size: 4.6, bg: '#E5383B' });
+  // chị Mai, big and real, from frame 0
+  Z.sticker('mai-books.png', { left: 60, top: 78, width: 31, r: 6, wobble: true });
+
+  // the three classic traps, as sticky notes
+  const t1 = Z.T('nhầm công thức', 0.4), t2 = Z.T('have với has', 0.5), t3 = Z.T('since với for', 0.58);
+  const n1 = Z.note('Công thức <b>?</b>', { left: 5, top: 92, width: 42, r: -5, t: t1 });
+  const n2 = Z.note('have hay <b>has?</b>', { left: 9, top: 108, width: 44, r: 4, t: t2, bg: '#FFB8D9' });
+  const n3 = Z.note('since hay <b>for?</b>', { left: 4, top: 124, width: 46, r: -3, t: t3, bg: '#CDF3D9' });
+  const tGo = Z.T('Cùng chị Mai', 0.85);
+  [n1, n2, n3].forEach((n) => Z.out(n, tGo - 0.25));
+  Z.pill('cùng chị Mai · 3 phút', { left: 5, top: 104, r: -5, bg: 'var(--pink)', t: tGo, size: 4.6 });
+  const arrow = Z.svg(29, 114, 26, 14, '<path d="M20 30 C 90 120, 170 120, 240 40 M210 40 L240 40 L236 72" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>');
+  Z.draw(Z.bg(arrow), tGo + 0.3, 0.5);
+  Z.sparkle(52, 90, 6, '#FFD84D', 0.6);
+  Z.sparkle(92, 70, 4, '#FF6FAE', 0.9);
+</script>
+</body>
+</html>

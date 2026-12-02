@@ -1,0 +1,10 @@
+{
+  "name": "empire/on-thi",
+  "title": "Empire — Ôn thi (tổng hợp trọng tâm theo chương)",
+  "description": "Dạng tổng hợp kiến thức ôn thi: mỗi chủ đề là một mô phỏng chạy liên tục + công thức dựng dần theo lời đọc, ký hiệu được tô màu và gắn tên đúng lúc nói. Nhận diện Empire (navy/kem, vương miện, poster khung đầu) khoá trong _kit; hình và công thức viết riêng mỗi video ở projects/<slug>/visual.js.",
+  "kinds": ["hook", "explain", "answer", "image", "outro"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "calm",
+  "subtitle_max_chars": 28
+}

@@ -52,12 +52,24 @@ class ClipSegment:
     transition: str = "cut"
     transition_duration: float = 0.0
     focus_x: float = 0.5  # 0.0 (left) .. 0.5 (center) .. 1.0 (right) for 16:9 -> 9:16 subject framing
+    speed: float = 1.0    # 0.25 .. 4.0 playback speed
+    speed_ramp: str = "none"  # none | fast_in_slow | slow_in_fast
     role: str = "body"  # hook | body | reveal | outro
     note: str = ""
 
     @property
-    def duration(self) -> float:
+    def raw_duration(self) -> float:
         return round(max(0.0, self.end - self.start), 4)
+
+    @property
+    def duration(self) -> float:
+        raw = max(0.0, self.end - self.start)
+        if self.speed_ramp == "fast_in_slow":
+            return round(raw * (0.45 / 2.4 + 0.55 / 0.55), 4)
+        if self.speed_ramp == "slow_in_fast":
+            return round(raw * (0.50 / 0.6 + 0.50 / 2.5), 4)
+        spd = max(0.25, min(4.0, float(self.speed or 1.0)))
+        return round(raw / spd, 4)
 
 
 @dataclass
@@ -66,10 +78,36 @@ class BrollOverlay:
     timeline_start: float
     duration: float
     path: str
-    mode: str = "fullscreen"  # fullscreen | pip_card
+    mode: str = "fullscreen"  # fullscreen | pip_card | split_top
     flash_in: bool = False
+    in_point: float = 0.0
     label: str = ""
     ai_prompt: str = ""
+
+
+@dataclass
+class CalloutOverlay:
+    """Animated graphic card / chapter badge / stat pop overlaid in the TikTok safe zone."""
+    index: int
+    timeline_start: float
+    duration: float = 2.6
+    title: str = ""
+    subtitle: str = ""
+    style: str = "glass-gold"  # glass-gold | alert-red | clean-pill | emerald-win
+    position: str = "top"      # top | upper-left
+
+
+@dataclass
+class VfxCue:
+    """Heavy-edit visual effect window (`freeze_cutout | hud_track | counter_card | impact_shake | rgb_glitch`)."""
+    index: int
+    effect: str
+    time: float
+    duration: float = 1.0
+    title: str = ""
+    subtitle: str = ""
+    accent: str = "cyan"
+    intensity: float = 1.0
 
 
 @dataclass
@@ -123,6 +161,8 @@ class EditProject:
     music_drop_window: tuple[float, float] | None = None
     segments: list[ClipSegment] = field(default_factory=list)
     brolls: list[BrollOverlay] = field(default_factory=list)
+    callouts: list[CalloutOverlay] = field(default_factory=list)
+    vfx_cues: list[VfxCue] = field(default_factory=list)
     sfx_cues: list[SfxCue] = field(default_factory=list)
     captions: list[CaptionCue] = field(default_factory=list)
 
@@ -171,10 +211,32 @@ class EditProject:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "EditProject":
-        segs = [ClipSegment(**{k: v for k, v in s.items() if k in ClipSegment.__dataclass_fields__})
-                for s in data.get("segments", [])]
-        brolls = [BrollOverlay(**{k: v for k, v in b.items() if k in BrollOverlay.__dataclass_fields__})
-                  for b in data.get("brolls", [])]
+        segs = []
+        for idx_s, s in enumerate(data.get("segments", [])):
+            sd = {k: v for k, v in s.items() if k in ClipSegment.__dataclass_fields__}
+            sd.setdefault("index", idx_s)
+            segs.append(ClipSegment(**sd))
+        brolls = []
+        for idx_b, b in enumerate(data.get("brolls", [])):
+            bd = {k: v for k, v in b.items() if k in BrollOverlay.__dataclass_fields__}
+            if "path" not in bd and "source" in b:
+                bd["path"] = str(b["source"])
+            if "in_point" not in bd and "start" in b:
+                bd["in_point"] = float(b["start"])
+            bd.setdefault("index", idx_b)
+            brolls.append(BrollOverlay(**bd))
+        callouts = []
+        for idx_c, c in enumerate(data.get("callouts", [])):
+            cd = {k: v for k, v in c.items() if k in CalloutOverlay.__dataclass_fields__}
+            cd.setdefault("index", idx_c)
+            callouts.append(CalloutOverlay(**cd))
+        vfx_cues = []
+        for idx_v, vc in enumerate(data.get("vfx_cues", [])):
+            vd = {k: v for k, v in vc.items() if k in VfxCue.__dataclass_fields__}
+            if "time" not in vd and "timeline_start" in vc:
+                vd["time"] = float(vc["timeline_start"])
+            vd.setdefault("index", idx_v)
+            vfx_cues.append(VfxCue(**vd))
         sfxs = [SfxCue(**{k: v for k, v in x.items() if k in SfxCue.__dataclass_fields__})
                 for x in data.get("sfx_cues", [])]
         caps = [
@@ -210,6 +272,8 @@ class EditProject:
             music_drop_window=drop_tuple,
             segments=segs,
             brolls=brolls,
+            callouts=callouts,
+            vfx_cues=vfx_cues,
             sfx_cues=sfxs,
             captions=caps,
         )
@@ -321,6 +385,66 @@ def parse_srt_to_captions(srt_text: str) -> list[CaptionCue]:
     return cues
 
 
+def load_captions_from_file(srt_path: Path) -> list[CaptionCue]:
+    """Load exact Whisper word-level timestamps from `<srt>.words.json` sidecar if available, else parse `.srt`."""
+    srt_path = Path(srt_path)
+    sidecar = srt_path.with_suffix(".words.json")
+    if sidecar.is_file():
+        try:
+            raw = json.loads(sidecar.read_text(encoding="utf-8"))
+            if isinstance(raw, list) and raw:
+                return [
+                    CaptionCue(
+                        t0=float(c["t0"]),
+                        t1=float(c["t1"]),
+                        words=[WordSpan(text=str(w["text"]), t0=float(w["t0"]), t1=float(w["t1"])) for w in c.get("words", [])],
+                    )
+                    for c in raw
+                    if c.get("words")
+                ]
+        except Exception:  # noqa: BLE001
+            pass
+    return parse_srt_to_captions(srt_path.read_text(encoding="utf-8"))
+
+
+def detect_subject_focus_x(video_path: Path, timestamp: float, default: float = 0.5) -> float:
+    """Estimate horizontal subject centroid (`0.15..0.85`) via local `u2netp.onnx` saliency mask for smart 16:9->9:16 framing."""
+    try:
+        import tempfile
+        import numpy as np
+        from PIL import Image
+        from . import cutout
+        if not cutout.have_cutout_model():
+            return default
+        with tempfile.TemporaryDirectory() as td:
+            fp = Path(td) / "probe.jpg"
+            subprocess.run(
+                [ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
+                 "-ss", f"{max(0.0, timestamp):.3f}", "-i", str(video_path), "-frames:v", "1", "-vf", "scale=320:-1", str(fp)],
+                check=True,
+            )
+            if not fp.is_file():
+                return default
+            mask = cutout.predict_foreground_mask(Image.open(fp).convert("RGB"))
+            arr = np.asarray(mask, dtype=np.float32)
+            col_weights = arr.mean(axis=0)
+            total = float(col_weights.sum())
+            if total < 5.0 * arr.shape[1]:
+                return default
+            xs = np.linspace(0.0, 1.0, len(col_weights), dtype=np.float32)
+            cx = float((col_weights * xs).sum() / total)
+            src_ar = float(arr.shape[1]) / max(1.0, float(arr.shape[0]))
+            dst_ar = 9.0 / 16.0
+            if src_ar > dst_ar * 1.05:
+                win_frac = dst_ar / src_ar
+                fx = (cx - 0.5 * win_frac) / max(0.05, 1.0 - win_frac)
+            else:
+                fx = cx
+            return round(max(0.0, min(1.0, fx)), 3)
+    except Exception:  # noqa: BLE001
+        return default
+
+
 def choreograph_sfx(project: EditProject, catalog: AssetCatalog | None = None) -> list[SfxCue]:
     """Auto-design layered studio SFX cues tailored to the timeline's cuts, B-rolls, numbers, and reveals."""
     cat = catalog or AssetCatalog(ROOT)
@@ -377,6 +501,35 @@ def choreograph_sfx(project: EditProject, catalog: AssetCatalog | None = None) -
         else:
             add_cue("broll", max(0.0, br.timeline_start - 0.08), f"B-roll entry #{br.index} ({br.mode})", gain_mult=0.90)
 
+    # 3B. Graphic Callout Card pops
+    for co in getattr(project, "callouts", []) or []:
+        sfx_key = "impact" if co.style == "alert-red" else "card-place"
+        if all(abs(c.time - co.timeline_start) > 0.28 for c in cues):
+            add_cue(sfx_key, max(0.0, co.timeline_start - 0.04), f"Callout card #{co.index}: '{co.title[:22]}'", gain_mult=0.84)
+
+    # 3C. Heavy-Edit VFX Cues (`freeze_cutout`, `hud_track`, `counter_card`, `impact_shake`, `rgb_glitch`) & Speed-Ramps
+    for i_s, seg in enumerate(project.segments):
+        if getattr(seg, "speed_ramp", "none") == "fast_in_slow":
+            drop_t = starts[i_s] + seg.raw_duration * (0.45 / 2.4)
+            add_cue("whip-snap", max(0.0, starts[i_s] + 0.02), f"Speed-ramp whip #{i_s + 1}", gain_mult=0.88)
+            add_cue("bass-impact", max(0.0, drop_t - 0.02), f"Speed-ramp slow-mo drop #{i_s + 1}", gain_mult=0.92)
+    for vc in getattr(project, "vfx_cues", []) or []:
+        if vc.effect == "freeze_cutout":
+            add_cue("tape-stop-brake", max(0.0, vc.time - 0.14), f"Freeze cutout brake #{vc.index}", gain_mult=0.82)
+            add_cue("camera-burst-paparazzi", vc.time, f"Paparazzi cutout pop #{vc.index}", gain_mult=0.95)
+            add_cue("whip-snap", min(total_dur - 0.05, vc.time + vc.duration - 0.04), f"Unfreeze snap #{vc.index}", gain_mult=0.80)
+        elif vc.effect == "hud_track":
+            add_cue("sci-fi-powerup", max(0.0, vc.time - 0.03), f"HUD reticle lock #{vc.index}", gain_mult=0.86)
+            add_cue("typing-burst", min(total_dur - 0.05, vc.time + 0.18), f"HUD telemetry stream #{vc.index}", gain_mult=0.72)
+        elif vc.effect == "counter_card":
+            add_cue("snap-glass", vc.time, f"Frosted counter enter #{vc.index}", gain_mult=0.85)
+            end_chime = "cash-register-coins" if ("$" in vc.subtitle or "%" in vc.subtitle) else "confirm-bright"
+            add_cue(end_chime, min(total_dur - 0.08, vc.time + vc.duration * 0.62), f"Counter target hit #{vc.index}", gain_mult=0.82)
+        elif vc.effect == "impact_shake":
+            add_cue("sub-boom-cinema", max(0.0, vc.time - 0.02), f"Impact camera shake #{vc.index}", gain_mult=0.94)
+        elif vc.effect == "rgb_glitch":
+            add_cue("glitch-digital", vc.time, f"RGB chromatic glitch #{vc.index}", gain_mult=0.88)
+
     # 4. Caption emphasis pops (numbers / % / key questions) with >= 2.4s cooldown
     last_pop = 0.8
     for cap in project.captions:
@@ -396,38 +549,55 @@ def choreograph_sfx(project: EditProject, catalog: AssetCatalog | None = None) -
     return cues
 
 
-def remap_captions_to_edited_timeline(captions: list[CaptionCue], project: EditProject) -> list[CaptionCue]:
+def remap_captions_to_edited_timeline(
+    captions: list[CaptionCue],
+    project: EditProject,
+    *,
+    force_remap: bool = False,
+) -> list[CaptionCue]:
     """Map source-timeline SRT cues onto the edited output timeline (`out_t = src_t - seg.start + seg_out_start`).
-    Automatically leaves captions untouched if they already fit inside `edited_duration`."""
-    if not captions or len(project.segments) <= 1:
+    Supports non-linear story reordering (`segments` in any narrative order), single-segment trims, and `xfade` overlaps,
+    while splitting cues cleanly at segment cut boundaries so captions never bleed across cuts."""
+    if not captions or not project.segments:
         return captions
     ed_dur = project.edited_duration
     max_cap_t = max(c.t1 for c in captions)
-    # Only remap when source was shortened by >0.35s AND SRT clearly addresses the original un-cut timeline
-    if project.original_duration - ed_dur < 0.35 or max_cap_t <= ed_dur + 0.15:
+    non_linear = any(
+        project.segments[i].start < project.segments[i - 1].end - 0.5
+        for i in range(1, len(project.segments))
+    )
+    leading_trim = project.segments[0].start > 0.35
+    needs_remap = (
+        force_remap
+        or non_linear
+        or leading_trim
+        or (project.original_duration - ed_dur >= 0.35 and max_cap_t > ed_dur + 0.15)
+    )
+    if not needs_remap:
         return captions
 
     starts = project.segment_timeline_starts()
-
-    def map_t(src_t: float) -> float | None:
-        for i, seg in enumerate(project.segments):
-            if seg.start - 0.08 <= src_t <= seg.end + 0.08:
-                clamped = max(seg.start, min(seg.end, src_t))
-                return round(starts[i] + (clamped - seg.start), 3)
-        return None
-
     remapped: list[CaptionCue] = []
-    for cue in captions:
-        new_words: list[WordSpan] = []
-        for w in cue.words:
-            mid = 0.5 * (w.t0 + w.t1)
-            mt = map_t(mid)
-            if mt is None:
-                continue
-            half = 0.5 * max(0.04, w.t1 - w.t0)
-            new_words.append(WordSpan(text=w.text, t0=round(max(0.0, mt - half), 3), t1=round(min(ed_dur, mt + half), 3)))
-        if new_words:
-            remapped.append(CaptionCue(t0=new_words[0].t0, t1=new_words[-1].t1, words=new_words))
+    for i, seg in enumerate(project.segments):
+        s_out0 = starts[i]
+        s_out1 = min(ed_dur, s_out0 + seg.duration)
+        t_scale = seg.duration / max(0.01, seg.raw_duration)
+        seg_cues: list[CaptionCue] = []
+        for cue in captions:
+            c_words: list[WordSpan] = []
+            for w in cue.words:
+                mid = 0.5 * (w.t0 + w.t1)
+                if seg.start - 0.04 <= mid <= seg.end + 0.04:
+                    nt0 = round(max(s_out0, s_out0 + (w.t0 - seg.start) * t_scale), 3)
+                    nt1 = round(min(s_out1, max(nt0 + 0.04, s_out0 + (w.t1 - seg.start) * t_scale)), 3)
+                    if nt1 > nt0 + 0.015:
+                        c_words.append(WordSpan(text=w.text, t0=nt0, t1=nt1))
+            if c_words:
+                seg_cues.append(CaptionCue(t0=c_words[0].t0, t1=max(c_words[0].t0 + 0.08, c_words[-1].t1), words=c_words))
+        for idx_c, c in enumerate(seg_cues):
+            nxt_t0 = seg_cues[idx_c + 1].t0 if idx_c + 1 < len(seg_cues) else s_out1
+            c.t1 = round(min(s_out1, min(c.t1 + 0.08, max(c.t0 + 0.06, nxt_t0 - 0.02))), 3)
+        remapped.extend(seg_cues)
     return remapped
 
 
@@ -445,6 +615,7 @@ def build_edit_project(
     music_path: str = "",
     progress_bar: bool = False,
     auto_sfx: bool = True,
+    auto_focus: bool = True,
     catalog: AssetCatalog | None = None,
 ) -> EditProject:
     src = Path(input_video).resolve()
@@ -465,15 +636,18 @@ def build_edit_project(
     else:
         spans = [(0.0, round(dur, 3))]
 
+    eff_reframe = str(prof.get("reframe", reframe)) if reframe == "cover" else reframe
     punch_zoom = float(prof.get("punch_zoom", 1.08))
     segments: list[ClipSegment] = []
     n_spans = len(spans)
+    is_landscape_to_vert = meta["width"] > meta["height"] * 1.1 and aspect == "9:16" and eff_reframe in ("cover", "scrapbook")
     for i, (st, en) in enumerate(spans, 1):
         role = "hook" if i == 1 else ("outro" if i == n_spans and n_spans >= 3 else ("reveal" if i == n_spans - 1 and n_spans >= 4 else "body"))
         zoom = round(punch_zoom, 3) if (n_spans > 1 and i % 2 == 0) else 1.0
-        motion = "push_in" if role in ("hook", "reveal") else "static"
+        motion = "push_in" if (role in ("hook", "reveal") or (en - st) >= 3.2) else "static"
         # Use smooth xfade only on major topic shifts (every 2nd/3rd cut) so jump-cuts stay crisp
         use_xfade = trans_name != "cut" and i < n_spans and (en - st) >= 1.4 and (i == 1 or i % 2 == 1)
+        fx = detect_subject_focus_x(src, 0.5 * (st + en)) if (auto_focus and is_landscape_to_vert and i <= 16) else 0.5
         segments.append(ClipSegment(
             index=i,
             start=st,
@@ -482,20 +656,21 @@ def build_edit_project(
             motion=motion,
             transition=trans_name if use_xfade else "cut",
             transition_duration=trans_dur if use_xfade else 0.0,
+            focus_x=fx,
             role=role,
         ))
 
-    tw, th = (meta["width"] - meta["width"] % 2, meta["height"] - meta["height"] % 2) if reframe == "keep" else ASPECT_SIZES.get(aspect, (1080, 1920))
+    tw, th = (meta["width"] - meta["width"] % 2, meta["height"] - meta["height"] % 2) if eff_reframe == "keep" else ASPECT_SIZES.get(aspect, (1080, 1920))
     captions: list[CaptionCue] = []
     if srt_path and Path(srt_path).is_file():
-        captions = parse_srt_to_captions(Path(srt_path).read_text(encoding="utf-8"))
+        captions = load_captions_from_file(Path(srt_path))
 
     proj = EditProject(
         title=src.stem,
         source=str(src),
         profile=profile,
         aspect=aspect,
-        reframe=reframe,
+        reframe=eff_reframe,
         width=tw,
         height=th,
         fps=meta["fps"],

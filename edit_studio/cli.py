@@ -7,7 +7,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import ai_broll, broll_library, cutout, exporters, renderer, studio_server, subtitles_asr, timeline
+from . import ai_broll, broll_library, cutout, exporters, fetcher, heavy_vfx, renderer, shorts, studio_server, subtitles_asr, timeline
 from .catalog import ROOT, AssetCatalog
 
 
@@ -29,7 +29,24 @@ def _slug(text: str) -> str:
 def _load_or_build_project(args: argparse.Namespace, cat: AssetCatalog) -> timeline.EditProject:
     src = Path(args.input)
     if src.suffix.lower() == ".json":
-        return timeline.EditProject.from_dict(json.loads(src.read_text(encoding="utf-8")))
+        raw_dict = json.loads(src.read_text(encoding="utf-8"))
+        proj = timeline.EditProject.from_dict(raw_dict)
+        if raw_dict.get("auto_focus") and proj.source and Path(proj.source).is_file():
+            vpath = Path(proj.source)
+            for seg in proj.segments:
+                if abs(seg.focus_x - 0.5) < 1e-4:
+                    seg.focus_x = timeline.detect_subject_focus_x(vpath, 0.5 * (seg.start + seg.end), default=0.5)
+        srt_override = getattr(args, "srt", None) or raw_dict.get("source_srt")
+        if srt_override and (getattr(args, "srt", None) or not proj.captions):
+            sp = Path(srt_override)
+            if not sp.is_absolute() and not sp.is_file():
+                sp = (src.parent / sp).resolve()
+            if sp.is_file():
+                raw_caps = timeline.load_captions_from_file(sp)
+                proj.captions = timeline.remap_captions_to_edited_timeline(raw_caps, proj, force_remap=True)
+        if not proj.sfx_cues and not getattr(args, "no_sfx", False):
+            proj.sfx_cues = timeline.choreograph_sfx(proj, catalog=cat)
+        return proj
     srt = Path(args.srt) if getattr(args, "srt", None) else src.with_suffix(".srt")
     script_arg = getattr(args, "script", None)
     script_txt: str | None = None
@@ -244,6 +261,209 @@ def cmd_studio(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_fetch(args: argparse.Namespace) -> int:
+    out_p = Path(args.out) if args.out else (ROOT / "work" / "fetched" / "source_clip.mp4")
+    mp4, meta = fetcher.fetch_video(
+        args.url, out_p, start=args.start, duration=args.duration, max_height=args.max_height,
+    )
+    print(f"ĐÃ TẢI VIDEO: {mp4} ({meta['width']}x{meta['height']}, {meta['duration']:.2f}s) — {meta.get('title')}")
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    out_p = Path(args.out) if args.out else (ROOT / "output" / f"{_slug(Path(args.right).stem)}-compare-ab.mp4")
+    res = fetcher.render_ab_comparison(
+        Path(args.left), Path(args.right), out_p,
+        left_label=args.left_label, right_label=args.right_label, audio_from=args.audio,
+    )
+    print(f"VIDEO SO SÁNH A/B: {res}")
+    return 0
+
+
+def cmd_katana(args: argparse.Namespace) -> int:
+    cat = AssetCatalog(ROOT)
+    proj = heavy_vfx.clone_katana_reference_edit(
+        Path(args.reference),
+        [Path(c) for c in args.clips],
+        profile=args.profile,
+        aspect=args.aspect,
+        music_path=args.music or "",
+        max_duration=args.duration or 0.0,
+        catalog=cat,
+    )
+    slug = _slug(proj.title)
+    work_dir = Path(args.work_dir) if args.work_dir else (ROOT / "work" / f"katana-{slug}")
+    work_dir.mkdir(parents=True, exist_ok=True)
+    pjson = work_dir / "edit-project.json"
+    pjson.write_text(json.dumps(proj.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+    out_mp4 = Path(args.out) if args.out else (ROOT / "output" / f"{slug}{'.preview' if args.preview else ''}.mp4")
+    mp4, qa = renderer.render_project(proj, out_mp4, work_dir, preview=args.preview, qa_sheet=args.qa_sheet, catalog=cat)
+    print(f"KATANA CLONE MP4 ({len(proj.segments)} nhịp cắt, {len(proj.vfx_cues)} Heavy-VFX): {mp4}" + (f"\nSAFE-ZONE QA: {qa}" if qa else ""))
+    return 0
+
+
+def _print_shorts_session_summary(sess: dict) -> None:
+    print(
+        f"PHIÊN SHORTS: {sess['slug']} | Nguồn: {sess.get('source_rel')} ({sess.get('source_duration', 0):.1f}s) "
+        f"| Transcript: {sess.get('transcript_method')} ({sess.get('sentence_count', 0)} câu, cache={sess.get('transcript_reused_from_cache')})"
+    )
+    for d in sess.get("diagnostics") or []:
+        print(f"  [{d.get('level', 'info').upper()}] {d.get('message')}")
+    for c in sess.get("clips") or []:
+        rev = c.get("latest_ready_revision_id") or "-"
+        print(
+            f"  - {c['clip_id']} [{c.get('review_status')}] {c.get('start_tc')} -> {c.get('end_tc')} ({c.get('duration')}s) "
+            f"| {c.get('framing_mode')} | rev={rev} | {c.get('title')}"
+        )
+        if c.get("reason"):
+            print(f"      Lý do: {c['reason']}")
+        for w in (c.get("warnings") or []) + (c.get("context", {}).get("boundary_warnings") or []):
+            print(f"      Cảnh báo: {w}")
+
+
+def cmd_shorts(args: argparse.Namespace) -> int:
+    mgr = shorts.ShortsManager(
+        work_root=Path(args.work_root) if getattr(args, "work_root", None) else None,
+    )
+    act = args.shorts_cmd
+    if act == "list":
+        rows = mgr.list_sessions()
+        if getattr(args, "json", False):
+            print(json.dumps(rows, ensure_ascii=False, indent=2))
+            return 0
+        for r in rows:
+            print(f"{r['slug']:32s}  {r['source_duration']:6.1f}s  clips={r['clip_count']} (duyệt={r['approved_count']}, xuất={r['rendered_count']})  [{r['transcript_method']}]")
+        return 0
+
+    if act == "ingest":
+        script_txt = None
+        if args.script:
+            sp = Path(args.script)
+            script_txt = sp.read_text(encoding="utf-8") if sp.is_file() else args.script
+        sess = mgr.ingest_source(
+            video_path=args.video,
+            url=args.url,
+            fetch_start=args.fetch_start,
+            fetch_duration=args.fetch_duration,
+            srt_path=args.srt,
+            words_json_path=args.words_json,
+            script_text=script_txt,
+            language=args.lang,
+            topic_query=args.topic or "",
+            min_duration=args.min_duration,
+            max_duration=args.max_duration,
+            max_candidates=args.max_candidates,
+            profile=args.profile,
+            session_slug=args.slug,
+            force_reindex=args.force,
+        )
+        if args.json:
+            print(json.dumps(sess, ensure_ascii=False, indent=2))
+        else:
+            _print_shorts_session_summary(sess)
+        return 0
+
+    if act == "show":
+        sess = mgr.get_session(args.slug)
+        if args.json:
+            print(json.dumps(sess, ensure_ascii=False, indent=2))
+        else:
+            _print_shorts_session_summary(sess)
+        return 0
+
+    if act == "search":
+        sess = mgr.requery_candidates(
+            args.slug,
+            topic_query=args.topic or "",
+            min_duration=args.min_duration,
+            max_duration=args.max_duration,
+            max_candidates=args.max_candidates,
+        )
+        _print_shorts_session_summary(sess)
+        return 0
+
+    if act == "script":
+        sp = Path(args.script)
+        script_txt = sp.read_text(encoding="utf-8") if sp.is_file() else args.script
+        sess = mgr.apply_script_correction(args.slug, script_txt, clip_id=args.clip_id)
+        _print_shorts_session_summary(sess)
+        return 0
+
+    if act == "clip-add":
+        sess = mgr.add_manual_clip(
+            args.slug,
+            start=args.start,
+            end=args.end,
+            title=args.title or "",
+            framing_mode=args.framing,
+            profile=args.profile,
+        )
+        _print_shorts_session_summary(sess)
+        return 0
+
+    if act == "clip-update":
+        patch: dict = {}
+        if args.title is not None:
+            patch["title"] = args.title
+        if args.status is not None:
+            patch["review_status"] = args.status
+        if args.start is not None:
+            patch["start"] = args.start
+        if args.end is not None:
+            patch["end"] = args.end
+        if args.framing is not None:
+            patch["framing_mode"] = args.framing
+        if args.focus_x is not None:
+            patch["focus_x"] = args.focus_x
+        if args.board_focus_x is not None:
+            patch["board_focus_x"] = args.board_focus_x
+        if args.angle_split is not None:
+            patch["angle_split_sec"] = args.angle_split
+        if args.focus_x_after is not None:
+            patch["focus_x_after"] = args.focus_x_after
+        sess = mgr.update_clip(args.slug, args.clip_id, patch)
+        _print_shorts_session_summary(sess)
+        return 0
+
+    if act == "framing":
+        sess = mgr.preview_clip_framing(args.slug, args.clip_id)
+        clip = next(c for c in sess["clips"] if c["clip_id"] == args.clip_id)
+        print(f"NHÁP KHUNG 9:16 ({args.clip_id}): {clip.get('framing_preview_rel')} | probe={clip.get('framing_probe')}")
+        return 0
+
+    if act == "render":
+        sess0 = mgr.get_session(args.slug)
+        target_ids = list(args.clip_ids or [])
+        if not target_ids and args.approved:
+            target_ids = [c["clip_id"] for c in (sess0.get("clips") or []) if c.get("review_status") == "approved"]
+        if not target_ids:
+            raise SystemExit("Hãy chỉ định ít nhất 1 `clip_id` hoặc bật `--approved`.")
+        failures = 0
+        for cid in target_ids:
+            try:
+                sess = mgr.render_clip_sync(args.slug, cid, preview=args.preview)
+                clip = next(c for c in sess["clips"] if c["clip_id"] == cid)
+                rev_id = clip.get("latest_ready_revision_id")
+                rev = next((r for r in (clip.get("revisions") or []) if r["revision_id"] == rev_id), {})
+                print(f"[OK] {cid} ({rev_id}): MP4={rev.get('mp4_rel')} | SRT={rev.get('srt_rel')} | QA={rev.get('safezone_rel')}")
+            except Exception as exc:  # noqa: BLE001
+                failures += 1
+                print(f"[LỖI] {cid}: {exc}", file=sys.stderr)
+        return 1 if failures else 0
+
+    if act == "export":
+        res = mgr.export_clip_timeline(
+            args.slug,
+            args.clip_id,
+            fmt=args.format,
+            install_capcut=args.install_capcut,
+        )
+        print(f"ĐÃ XUẤT TIMELINE ({args.format.upper()}): {res['path']}")
+        return 0
+
+    return 1
+
+
 def cmd_doctor(_: argparse.Namespace) -> int:
     cat = AssetCatalog(ROOT)
     ff_ok = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
@@ -277,9 +497,9 @@ def main(argv: list[str] | None = None) -> int:
 
     def _common_proj_args(sp: argparse.ArgumentParser) -> None:
         sp.add_argument("input", help="file video (.mp4/.mov) hoặc file edit-project.json")
-        sp.add_argument("--profile", default="empire-edu", help="empire-edu | hormozi-fast | dan-koe-minimal | vox-explainer | higgsfield-cinema-hook")
+        sp.add_argument("--profile", default="empire-edu", help="empire-edu | hormozi-fast | dan-koe-minimal | vox-explainer | higgsfield-cinema-hook | katana-velocity | claude-hud-tech | scrapbook-paparazzi")
         sp.add_argument("--aspect", default="9:16", choices=["9:16", "16:9", "1:1"])
-        sp.add_argument("--reframe", default="cover", choices=["cover", "blur", "keep"])
+        sp.add_argument("--reframe", default="cover", choices=["cover", "blur", "scrapbook", "keep"])
         sp.add_argument("--srt", help="file .srt phụ đề có sẵn")
         sp.add_argument("--auto-sub", action="store_true", help="tự nghe giọng nói trong video bằng Whisper GPU Offline (0đ) để tạo phụ đề từng chữ")
         sp.add_argument("--script", help="văn bản lời chuẩn (.txt hoặc chuỗi) để giữ đúng 100%% chính tả tên riêng khi căn phụ đề")
@@ -369,6 +589,130 @@ def main(argv: list[str] | None = None) -> int:
     s_stu.add_argument("--port", type=int, default=8765)
     s_stu.add_argument("--no-browser", action="store_true")
     s_stu.set_defaults(fn=cmd_studio)
+
+    s_fet = sub.add_parser("fetch", help="tải trực tiếp video từ TikTok / YouTube Shorts / link web (hỗ trợ cắt đoạn --start/--duration)")
+    s_fet.add_argument("url", help="URL video nguồn")
+    s_fet.add_argument("--start", type=float, help="giây bắt đầu cắt (tuỳ chọn)")
+    s_fet.add_argument("--duration", type=float, help="độ dài đoạn cắt tính bằng giây (tuỳ chọn)")
+    s_fet.add_argument("--max-height", type=int, default=1080)
+    s_fet.add_argument("--out", help="file .mp4 đầu ra")
+    s_fet.set_defaults(fn=cmd_fetch)
+
+    s_cmp = sub.add_parser("compare", help="ghép video So Sánh A/B song song (Bản Gốc/Creator vs Bản Edit Studio AI)")
+    s_cmp.add_argument("left", help="video bên trái (bản gốc hoặc bản creator)")
+    s_cmp.add_argument("right", help="video bên phải (bản đã edit)")
+    s_cmp.add_argument("--left-label", default="BẢN CREATOR / GỐC")
+    s_cmp.add_argument("--right-label", default="EDIT STUDIO AI")
+    s_cmp.add_argument("--audio", default="right", choices=["left", "right"])
+    s_cmp.add_argument("--out", help="file .mp4 đầu ra")
+    s_cmp.set_defaults(fn=cmd_compare)
+
+    s_kat = sub.add_parser("katana", help="clone 1:1 nhịp cắt, speed-ramp & cú dậm VFX từ 1 video TikTok viral mẫu sang các clip của bạn (0đ offline)")
+    s_kat.add_argument("reference", help="video TikTok/Shorts viral dùng làm khuôn nhịp cắt")
+    s_kat.add_argument("clips", nargs="+", help="1 hoặc nhiều file video nguồn của bạn")
+    s_kat.add_argument("--profile", default="katana-velocity")
+    s_kat.add_argument("--aspect", default="9:16", choices=["9:16", "16:9", "1:1"])
+    s_kat.add_argument("--music", help="nhạc nền tuỳ chọn")
+    s_kat.add_argument("--duration", type=float, default=0.0, help="giới hạn độ dài tối đa (giây, 0 = bằng video mẫu)")
+    s_kat.add_argument("--work-dir")
+    s_kat.add_argument("--out")
+    s_kat.add_argument("--preview", action="store_true")
+    s_kat.add_argument("--qa-sheet", action="store_true")
+    s_kat.set_defaults(fn=cmd_katana)
+
+    s_sh = sub.add_parser("shorts", help="cắt Video dài -> Shorts (bóc transcript 1 lần, gợi ý 3–5 đoạn 30–60s, duyệt ngữ cảnh, giữ bảng & xuất độc lập)")
+    s_sh.add_argument("--work-root", help="thư mục work gốc tuỳ chỉnh")
+    sh_sub = s_sh.add_subparsers(dest="shorts_cmd", required=True)
+
+    sh_ls = sh_sub.add_parser("list", help="liệt kê các phiên Video dài -> Shorts")
+    sh_ls.add_argument("--json", action="store_true")
+    sh_ls.set_defaults(fn=cmd_shorts)
+
+    sh_in = sh_sub.add_parser("ingest", help="nạp video dài (hoặc tải URL), lập chỉ mục transcript 1 lần và gợi ý các đoạn Shorts")
+    sh_in.add_argument("video", nargs="?", help="đường dẫn file MP4 nguồn trên máy")
+    sh_in.add_argument("--url", help="URL tải đoạn nguồn (tuỳ chọn)")
+    sh_in.add_argument("--fetch-start", type=float, help="mốc bắt đầu tải trên URL (giây)")
+    sh_in.add_argument("--fetch-duration", type=float, help="độ dài đoạn tải trên URL (giây)")
+    sh_in.add_argument("--srt", help="file .srt có sẵn (nếu không chạy Whisper)")
+    sh_in.add_argument("--words-json", help="file .words.json mốc từng chữ có sẵn")
+    sh_in.add_argument("--script", help="văn bản lời chuẩn để ép chính tả từ mượn/tên riêng")
+    sh_in.add_argument("--lang", default="vi")
+    sh_in.add_argument("--topic", help="từ khoá/chủ đề ưu tiên tìm đoạn")
+    sh_in.add_argument("--min-duration", type=float, default=30.0)
+    sh_in.add_argument("--max-duration", type=float, default=60.0)
+    sh_in.add_argument("--max-candidates", type=int, default=5)
+    sh_in.add_argument("--profile", default="empire-edu")
+    sh_in.add_argument("--slug", help="mã phiên tuỳ chọn")
+    sh_in.add_argument("--force", action="store_true", help="ép bóc lại transcript thay vì dùng cache")
+    sh_in.add_argument("--json", action="store_true")
+    sh_in.set_defaults(fn=cmd_shorts)
+
+    sh_show = sh_sub.add_parser("show", help="xem chi tiết phiên Shorts & các ứng viên")
+    sh_show.add_argument("slug")
+    sh_show.add_argument("--json", action="store_true")
+    sh_show.set_defaults(fn=cmd_shorts)
+
+    sh_sea = sh_sub.add_parser("search", help="đổi chủ đề/thời lượng để xếp hạng lại ứng viên ngay trên transcript đã cache (0s)")
+    sh_sea.add_argument("slug")
+    sh_sea.add_argument("--topic", default="")
+    sh_sea.add_argument("--min-duration", type=float, default=30.0)
+    sh_sea.add_argument("--max-duration", type=float, default=60.0)
+    sh_sea.add_argument("--max-candidates", type=int, default=5)
+    sh_sea.set_defaults(fn=cmd_shorts)
+
+    sh_scr = sh_sub.add_parser("script", help="ép chính tả/từ mượn lên transcript đã cache mà không chạy lại Whisper")
+    sh_scr.add_argument("slug")
+    sh_scr.add_argument("--script", required=True, help="chuỗi văn bản hoặc đường dẫn file .txt")
+    sh_scr.add_argument("--clip-id", help="chỉ áp dụng cho 1 clip cụ thể")
+    sh_scr.set_defaults(fn=cmd_shorts)
+
+    sh_add = sh_sub.add_parser("clip-add", help="thêm đoạn cắt theo mốc thủ công")
+    sh_add.add_argument("slug")
+    sh_add.add_argument("--start", type=float, required=True)
+    sh_add.add_argument("--end", type=float, required=True)
+    sh_add.add_argument("--title", default="")
+    sh_add.add_argument("--framing", default="auto_focus", choices=list(shorts.FRAMING_MODES))
+    sh_add.add_argument("--profile")
+    sh_add.set_defaults(fn=cmd_shorts)
+
+    sh_upd = sh_sub.add_parser("clip-update", help="sửa mốc vào/ra, trạng thái duyệt hoặc khung crop 9:16 của clip")
+    sh_upd.add_argument("slug")
+    sh_upd.add_argument("clip_id")
+    sh_upd.add_argument("--title")
+    sh_upd.add_argument("--status", choices=["suggested", "approved", "rejected"])
+    sh_upd.add_argument("--start", type=float)
+    sh_upd.add_argument("--end", type=float)
+    sh_upd.add_argument("--framing", choices=list(shorts.FRAMING_MODES))
+    sh_upd.add_argument("--focus-x", type=float)
+    sh_upd.add_argument("--board-focus-x", type=float)
+    sh_upd.add_argument("--angle-split", type=float)
+    sh_upd.add_argument("--focus-x-after", type=float)
+    sh_upd.set_defaults(fn=cmd_shorts)
+
+    sh_frm = sh_sub.add_parser("framing", help="tạo ảnh nháp 3 khung dọc 9:16 (đầu/giữa/cuối) để kiểm crop mặt & bảng trước khi xuất")
+    sh_frm.add_argument("slug")
+    sh_frm.add_argument("clip_id")
+    sh_frm.set_defaults(fn=cmd_shorts)
+
+    sh_ren = sh_sub.add_parser("render", help="render độc lập 1 hoặc nhiều clip Shorts ra MP4 9:16 + .srt + .safezone.jpg")
+    sh_ren.add_argument("slug")
+    sh_ren.add_argument("clip_ids", nargs="*")
+    sh_ren.add_argument("--approved", action="store_true", help="xuất toàn bộ các clip đang ở trạng thái approved")
+    sh_ren.add_argument("--preview", action="store_true")
+    sh_ren.set_defaults(fn=cmd_shorts)
+
+    sh_exp = sh_sub.add_parser("export", help="xuất timeline đa lớp của 1 clip sang CapCut v9 / DaVinci FCPXML / Premiere XML")
+    sh_exp.add_argument("slug")
+    sh_exp.add_argument("clip_id")
+    sh_exp.add_argument("--format", default="fcpxml", choices=["capcut", "fcpxml", "xml"])
+    sh_exp.add_argument("--install-capcut", action="store_true")
+    sh_exp.set_defaults(fn=cmd_shorts)
+
+    s_hub = sub.add_parser("hub", help="mở giao diện Unified Studio Hub tích hợp cả 3 phân hệ (Gen Video + Voice + Edit)")
+    s_hub.add_argument("--host", default="127.0.0.1")
+    s_hub.add_argument("--port", type=int, default=8888)
+    s_hub.add_argument("--no-browser", action="store_true")
+    s_hub.set_defaults(fn=lambda a: (__import__("studio_hub.server", fromlist=["run_hub_server"]).run_hub_server(host=a.host, port=a.port, open_browser=not a.no_browser) or 0))
 
     ns = p.parse_args(argv)
     return ns.fn(ns)

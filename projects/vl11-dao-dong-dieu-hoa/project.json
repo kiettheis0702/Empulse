@@ -1,0 +1,50 @@
+{
+  "title": "Tổng ôn Vật lý 11 — Dao động điều hoà",
+  "slug": "vl11-dao-dong-dieu-hoa",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "empire-nam",
+    "style": "edu-clear",
+    "rate": "+8%",
+    "continuous": true,
+    "pause": 0.6,
+    "master": true
+  },
+  "music": {
+    "file": "projects/vl11-dao-dong-dieu-hoa/music.wav",
+    "volume": 0.3
+  },
+  "sfx": true,
+  "scenes": [
+    {
+      "id": "trang",
+      "kind": "page",
+      "narration": "Ôn cấp tốc dao động điều hoà. Cả chương gói trong một phương trình: ích bằng a cô sin, ô mê ga tê cộng phi. a là biên độ, ô mê ga là tần số góc, phi là pha ban đầu. Giờ nhìn nó chuyển động nhé.",
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "phương trình"
+        }
+      ]
+    },
+    {
+      "id": "vecto",
+      "kind": "scope",
+      "narration": "Mẹo nhớ: vectơ quay. Một điểm chạy đều trên vòng tròn, bóng của nó trên trục chính là vật dao động. Qua vị trí cân bằng, vật chạy nhanh nhất. Ra tới biên, vật dừng lại, gia tốc lớn nhất."
+    },
+    {
+      "id": "baimau",
+      "kind": "worked",
+      "narration": "Thử ngay: biên độ năm xăng ti mét, ô mê ga bằng bốn ra đi an trên giây. Tốc độ cực đại bằng ô mê ga nhân a, bằng hai mươi xăng ti mét trên giây. Lưu trang này lại, ôn nhanh trước giờ kiểm tra nhé!",
+      "sfx_cues": [
+        {
+          "type": "ding",
+          "at": "hai mươi"
+        }
+      ]
+    }
+  ]
+}

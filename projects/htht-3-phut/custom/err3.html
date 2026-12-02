@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .cnt { position: absolute; right: 9rem; top: 24rem; font: 900 3rem/1 'Be Vietnam Pro'; color: var(--bad); }
+  .lz { position: absolute; left: 7rem; margin: 0; font: 900 4.4rem/1.15 'Be Vietnam Pro'; }
+  .lz b { color: #fff; background: var(--bad); border-radius: .9rem; padding: .1em .4em; margin-right: .3em; }
+  .x { color: var(--bad); }
+  .note { position: absolute; left: 7rem; margin: 0; font: 800 3.4rem/1.2 'Be Vietnam Pro'; color: var(--muted); }
+  .note b { color: var(--good); }
+  .ring { position: absolute; border: .7rem solid var(--bad); border-radius: 50%; }
+  .tagq { position: absolute; font: 900 3.2rem/1 'Be Vietnam Pro'; color: #fff; background: var(--c1); border-radius: 1rem; padding: 1rem 1.6rem; white-space: nowrap; }
+  .yd { position: relative; }
+</style>
+</head>
+<body>
+<script>
+  K.init(5);
+  K.strip(5);
+  K.tag('Ga 05 · Lỗi sai', 0);
+  const lz = K.h('p', 'lz', '<b>Lỗi 4</b>Dùng với thời gian đã qua', { top: 31 }); K.a(lz, 'k-slideL', 0, 0.4);
+  const tSai = K.T('là sai', 0.55), tGood = K.T('phải sửa', 0.7);
+  const f = K.fix({ top: 45, gap: 30, tBad: 0.5, tSai, tGood,
+    bad: 'I <span class="x">have visited</span> Da Nang <span class="yd ul" style="--ul:var(--bad)">yesterday</span>.',
+    good: 'I <span class="ok">visited</span> Da Nang yesterday.' });
+  f.b.querySelector('.yd').dataset.t = tSai + 0.3;
+  K.mark(f.b);
+  const q = K.h('div', 'tagq', 'Quá khứ đơn', { left: 7, top: 110 }); K.a(q, 'k-pop', tGood + 0.9, 0.4);
+</script>
+</body>
+</html>

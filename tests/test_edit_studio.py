@@ -259,3 +259,125 @@ def test_neon_glow_cutout_text_behind_person_and_live_studio_state(tmp_path: Pat
 
     out_mp4, _ = render_project(proj, tmp_path / "behind_glow.mp4", tmp_path / "bgwork", preview=True, log=lambda *_: None)
     assert out_mp4.is_file() and out_mp4.stat().st_size > 4_000
+
+
+@needs_ffmpeg
+def test_anti_hallucination_word_sidecar_callouts_and_ab_compare(tmp_path: Path):
+    from edit_studio import CalloutOverlay, clean_asr_words, load_captions_from_file, render_ab_comparison
+    from edit_studio.timeline import WordSpan
+
+    # 1. Whisper hallucination & non-monotonic chunk-stride echo filter
+    dirty = [
+        WordSpan("Đúng", 0.10, 0.40),
+        WordSpan("vậy.", 0.42, 0.80),
+        WordSpan("vậy.", 0.30, 0.75),  # chunk-stride regressed duplicate -> must be dropped
+        WordSpan("Hãy", 1.20, 1.40),
+        WordSpan("subscribe", 1.42, 1.75),
+        WordSpan("cho", 1.76, 1.90),
+        WordSpan("kênh", 1.92, 2.10),
+        WordSpan("Ghiền", 2.12, 2.35),
+        WordSpan("Mì", 2.36, 2.50),
+        WordSpan("Gõ", 2.51, 2.70),
+    ]
+    cleaned = clean_asr_words(dirty)
+    assert [w.text for w in cleaned] == ["Đúng", "vậy."]
+
+    # 2. Exact word-level `.words.json` sidecar preservation
+    srt_p = tmp_path / "sample.srt"
+    srt_p.write_text("1\n00:00:00,100 --> 00:00:00,800\nĐúng vậy.\n", encoding="utf-8")
+    srt_p.with_suffix(".words.json").write_text(
+        json.dumps([{"t0": 0.1, "t1": 0.8, "words": [{"text": "Đúng", "t0": 0.11, "t1": 0.23}, {"text": "vậy.", "t0": 0.25, "t1": 0.79}]}]),
+        encoding="utf-8",
+    )
+    loaded_cues = load_captions_from_file(srt_p)
+    assert abs(loaded_cues[0].words[0].t1 - 0.23) < 0.005  # Exact sidecar timing preserved!
+
+    # 3. CalloutOverlay rendering + dynamic push_in + A/B side-by-side comparison video
+    clip_a = tmp_path / "a.mp4"
+    clip_b = tmp_path / "b.mp4"
+    for p, col in ((clip_a, "0x1e293b"), (clip_b, "0x0f766e")):
+        subprocess.run([
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+            "-f", "lavfi", "-i", f"color=c={col}:s=360x640:r=15:d=1.8",
+            "-f", "lavfi", "-i", "sine=f=440:d=1.8",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(p),
+        ], check=True)
+
+    proj = build_edit_project(clip_a, cut_silence=False, srt_path=srt_p)
+    proj.segments[0].motion = "push_in"
+    proj.callouts.append(CalloutOverlay(index=1, timeline_start=0.2, duration=1.2, title="SỰ CỐ SẬP ĐIỆN", subtitle="Tình huống thật", style="alert-red"))
+    edited_mp4, _ = render_project(proj, tmp_path / "edited.mp4", tmp_path / "ework", preview=True, log=lambda *_: None)
+    assert edited_mp4.is_file()
+
+    ab_mp4 = render_ab_comparison(clip_b, edited_mp4, tmp_path / "compare_ab.mp4")
+    assert ab_mp4.is_file() and ab_mp4.stat().st_size > 4_000
+
+    # 4. Non-linear story reordering (`remap_captions_to_edited_timeline` out-of-order segments) + `source`/`start` aliases
+    from edit_studio.timeline import CaptionCue, EditProject, remap_captions_to_edited_timeline
+
+    reordered = EditProject.from_dict({
+        "title": "Non-Linear Hook First",
+        "source": str(clip_a),
+        "original_duration": 10.0,
+        "segments": [
+            {"start": 5.0, "end": 6.5, "role": "hook"},
+            {"start": 1.0, "end": 2.5, "role": "body"},
+        ],
+        "brolls": [
+            {"source": str(clip_b), "timeline_start": 0.4, "duration": 1.0, "start": 0.2, "mode": "pip_card"},
+        ],
+    })
+    assert reordered.brolls[0].path == str(clip_b) and abs(reordered.brolls[0].in_point - 0.2) < 1e-4
+    src_caps = [
+        CaptionCue(1.1, 2.3, [WordSpan("Phần", 1.1, 1.6), WordSpan("thân", 1.7, 2.3)]),
+        CaptionCue(5.1, 6.3, [WordSpan("Câu", 5.1, 5.6), WordSpan("hook!", 5.7, 6.3)]),
+    ]
+    mapped = remap_captions_to_edited_timeline(src_caps, reordered)
+    assert len(mapped) == 2
+    assert mapped[0].text == "Câu hook!" and mapped[0].t0 < 0.3
+    assert mapped[1].text == "Phần thân" and mapped[1].t0 >= 1.5
+
+
+@needs_ffmpeg
+def test_heavy_vfx_velocity_scrapbook_and_katana_clone(tmp_path: Path):
+    from edit_studio import VfxCue, clone_katana_reference_edit
+
+    # Create a 4.0s multi-cut reference video (cuts at 1.2s and 2.6s) + a 5.0s raw clip
+    ref_mp4 = tmp_path / "viral_ref.mp4"
+    raw_mp4 = tmp_path / "my_action.mp4"
+    subprocess.run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", "color=c=0x0f172a:s=360x640:r=15:d=1.2",
+        "-f", "lavfi", "-i", "color=c=0xf43f5e:s=360x640:r=15:d=1.4",
+        "-f", "lavfi", "-i", "color=c=0x38bdf8:s=360x640:r=15:d=1.4",
+        "-f", "lavfi", "-i", "sine=f=220:d=4.0",
+        "-filter_complex", "[0:v][1:v][2:v]concat=n=3:v=1:a=0[v]",
+        "-map", "[v]", "-map", "3:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(ref_mp4),
+    ], check=True)
+    subprocess.run([
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+        "-f", "lavfi", "-i", "testsrc2=s=640x360:r=15:d=5.0",
+        "-f", "lavfi", "-i", "sine=f=330:d=5.0",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(raw_mp4),
+    ], check=True)
+
+    # 1. Katana Reference Edit Cloner extracts cuts & builds velocity/VFX project
+    kproj = clone_katana_reference_edit(ref_mp4, [raw_mp4], profile="katana-velocity")
+    assert len(kproj.segments) >= 3
+    assert len(kproj.vfx_cues) >= 1
+
+    # 2. Render Scrapbook + Speed-Ramp + all 5 Heavy-VFX cue types
+    kproj.reframe = "scrapbook"
+    kproj.segments[0].speed_ramp = "fast_in_slow"
+    kproj.vfx_cues = [
+        VfxCue(0, "freeze_cutout", 0.15, 0.50, title="POP OUT", subtitle="STICKER", accent="cyan"),
+        VfxCue(1, "hud_track", 0.70, 0.55, title="TARGET", subtitle="312 KM/H", accent="amber"),
+        VfxCue(2, "counter_card", 1.35, 0.55, title="REVENUE", subtitle="$125,000", accent="emerald"),
+        VfxCue(3, "impact_shake", 2.00, 0.35, intensity=1.1),
+        VfxCue(4, "rgb_glitch", 2.45, 0.35, intensity=1.1),
+    ]
+    out_mp4, _ = render_project(kproj, tmp_path / "heavy_out.mp4", tmp_path / "hwork", preview=True, log=lambda *_: None)
+    assert out_mp4.is_file() and out_mp4.stat().st_size > 8_000
+
+
+

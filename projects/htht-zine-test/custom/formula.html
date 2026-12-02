@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .ttl { position: absolute; left: 7rem; top: 17rem; margin: 0; font-size: 11rem; line-height: 1; color: #fff; }
+  .plus { position: absolute; top: 41rem; font: 400 8rem/1 'Pangolin'; color: #fff; }
+  .rule { position: absolute; left: 4rem; right: 3rem; top: 4.2rem; margin: 0; font: 800 4rem/1.45 'Be Vietnam Pro'; }
+  .rule b { color: var(--g2); }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  const ttl = Z.h('h1', 'ttl z-serif', 'công thức', { r: -3 });
+  Z.a(ttl, 'z-pop', 0, 0.35);
+  const ul = Z.svg(8, 32, 42, 5, '<path d="M10 30 C 100 5, 200 50, 300 20 S 380 10, 410 25" fill="none" stroke="#C8F25C" stroke-width="10" stroke-linecap="round"/>');
+  Z.draw(ul, 0.25, 0.5);
+
+  const tS = Z.T('chủ ngữ', 0.18), tH = Z.T('have', 0.35), tV = Z.T('động từ cột ba', 0.7);
+  const lab = (text, o, t) => {
+    const e = Z.h('div', 'z-label', text, { left: o.left, top: 36, width: o.w, height: 20, r: o.r });
+    e.style.background = o.bg; if (o.size) e.style.fontSize = o.size + 'rem';
+    Z.a(e, 'z-slap', t, 0.45, 'cubic-bezier(.2,.9,.3,1.25)');
+    Z.tape(o.left + o.w / 2 - 6, 34, 12, o.r * 2, t + 0.25);
+    return e;
+  };
+  lab('S', { left: 5, w: 19, r: -5, bg: 'var(--cream)' }, tS);
+  const p1 = Z.h('div', 'plus', '+', { left: 25.4 }); Z.a(p1, 'z-pop', tS + 0.3, 0.3);
+  lab('have/has', { left: 32, w: 39, r: 3, bg: 'var(--lime)', size: 5.4 }, tH);
+  const p2 = Z.h('div', 'plus', '+', { left: 72.4 }); Z.a(p2, 'z-pop', tH + 0.3, 0.3);
+  lab('V3', { left: 79, w: 19, r: -4, bg: 'var(--pink)' }, tV);
+  Z.sparkle(90, 30, 5, '#FFD84D', tV + 0.3);
+
+  // who takes have / has — on a torn mint note
+  const tNote = Z.T('hoặc', 0.45, 0.2);
+  const note = Z.paper({ left: 6, top: 65, width: 58, height: 25, r: 2, color: '#CDF3D9', seed: 11, t: tNote });
+  Z.h('p', 'rule', 'I · you · we · they → <b>have</b><br>he · she · it → <b>has</b>', null, note.inner);
+  Z.tape(28, 63.4, 14, -6, tNote + 0.3);
+
+  // fairy chị Mai points her wand at the formula
+  Z.photo('mai-fairy.jpg', { left: 56, top: 94, width: 36, r: 7, t: tH + 0.2 });
+  Z.sparkle(46, 100, 6, '#fff', tH + 0.6);
+</script>
+</body>
+</html>

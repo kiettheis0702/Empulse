@@ -1,0 +1,178 @@
+"""Regression tests for `voice_studio.dubbing` chunk_cache correctness.
+
+The cache must be invalidated when anything that changes the audio changes (voice profile audio,
+pronunciation lexicon -> normalized text), legacy entries must be adopted exactly once so already
+approved takes are not re-voiced on upgrade, `--resynth` must keep the previous take reachable,
+and cached takes must be re-scored when the QA logic changes.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import subprocess
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+
+from voice_studio.engines.base import CandidateTake
+
+SR = 48000
+CUES = [
+    {"id": "c1", "start": 0.15, "end": 2.00, "text": "Phần một: từ để hỏi cộng <en>to verb</en>!"},
+    {"id": "c2", "start": 2.15, "end": 4.25, "text": "Bị ốm dùng <en>come down with: He came down with the flu.</en>"},
+]
+
+
+def _setup(tmp_path: Path, monkeypatch) -> dict:
+    import voice_studio.dubbing as db
+    import voice_studio.normalizer as nm
+    import voice_studio.pipeline as pl
+    from voice_studio.enroll import VoiceProfile, find_ffmpeg
+
+    vid_path = tmp_path / "source.mp4"
+    subprocess.run(
+        [find_ffmpeg(), "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=160x120:r=30:d=4.5",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(vid_path)],
+        check=True,
+    )
+    sfx_path = tmp_path / "sfx.wav"
+    t = np.linspace(0.0, 4.5, int(4.5 * SR), endpoint=False, dtype=np.float32)
+    sf.write(str(sfx_path), np.stack([0.03 * np.sin(2 * np.pi * 330 * t)] * 2, axis=1), SR, subtype="PCM_16")
+
+    v_dir = tmp_path / "voice_prof"
+    v_dir.mkdir()
+    ref_wav = v_dir / "ref.wav"
+    tv = np.linspace(0.0, 1.2, int(1.2 * SR), endpoint=False, dtype=np.float32)
+    wave = (0.28 * np.sin(2 * np.pi * 210 * tv) + 0.1 * np.sin(2 * np.pi * 420 * tv)).astype(np.float32)
+    sf.write(str(ref_wav), wave, SR, subtype="PCM_24")
+    prof = VoiceProfile(
+        voice_id="test-dub-voice", display_name="Test", gender="female", accent="Bắc", source_file=str(ref_wav),
+        created_at="2026-11-18T00:00:00", sample_rate=SR, prompt_wav=str(ref_wav), prompt_duration_sec=1.2,
+        prompt_text="Xin chào.", raw_transcript="Xin chào.", reference_wav=str(ref_wav),
+        reference_duration_sec=1.2, room_tone_wav="", vocal_separated=False, bgm_ratio=0.0, snr_db=35.0,
+    )
+
+    state: dict = {"synth": [], "scored": 0, "ref_wav": ref_wav, "job_dir": tmp_path / "job", "wave": wave}
+
+    class FakeEngine:
+        def load(self) -> None:
+            pass
+
+        def unload(self) -> None:
+            pass
+
+        def synthesize_take(self, ch, profile, cfg, *, seed, cfg_override=None, temp_override=None):
+            state["synth"].append((ch.scene_id, seed))
+            return CandidateTake(seed=seed, cfg_value=1.8, samples=wave.copy(), sample_rate=SR,
+                                 duration_sec=1.2, generation_sec=0.01, mode_used="voxcpm2:bilingual_splice")
+
+    class FakeReranker:
+        _asr = None
+
+        def load(self) -> None:
+            pass
+
+        def unload(self) -> None:
+            pass
+
+        def score_candidates(self, ch, takes, *, use_asr=True, ref_embedding=None, speaker_encoder=None):
+            state["scored"] += len(takes)
+            for tk in takes:
+                tk.asr_text, tk.cer_score, tk.syllable_errors = ch.normalized.voxcpm_text, 0.0, 0.0
+                tk.timbre_similarity, tk.total_score, tk.qa_notes = 0.75, 100.0, []
+            return takes
+
+    lexicon = tmp_path / "custom_lexicon.json"
+    monkeypatch.setattr(nm, "DEFAULT_CUSTOM_LEXICON_PATH", lexicon)  # older normalizer builds
+    monkeypatch.setenv("VOICE_STUDIO_LEXICON", str(lexicon))       # current per-channel lexicon override
+    monkeypatch.setattr(pl, "resolve_or_enroll_voice", lambda v, **kw: prof)
+    monkeypatch.setattr(pl, "_make_engine", lambda cfg, p: FakeEngine())
+    monkeypatch.setattr(db, "PronunciationReranker", FakeReranker)
+    monkeypatch.setattr(db, "get_speaker_encoder", lambda: None)
+    monkeypatch.setattr(db, "check_hardware", lambda **kw: type("HW", (), {"gpu_name": "CPU", "free_vram_gib": 12.0})())
+
+    spec = tmp_path / "cues.json"
+    spec.write_text(json.dumps({
+        "video": str(vid_path), "sfx_wav": str(sfx_path), "out_mp4": str(tmp_path / "out.mp4"),
+        "out_srt": str(tmp_path / "out.srt"), "job_dir": str(state["job_dir"]), "voice": "test-dub-voice",
+        "base_tempo": 1.15, "cues": CUES,
+    }, ensure_ascii=False), encoding="utf-8")
+    state.update(db=db, spec=spec, lexicon=lexicon)
+    return state
+
+
+def _rewrite(path: Path, samples: np.ndarray) -> None:
+    sf.write(str(path), samples, SR, subtype="PCM_24")
+
+
+def test_cache_invalidates_when_voice_profile_audio_changes(tmp_path, monkeypatch) -> None:
+    st = _setup(tmp_path, monkeypatch)
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert len(st["synth"]) == 2
+
+    _rewrite(st["ref_wav"], st["wave"] * 0.9)  # re-enrolled / upgraded voice
+    st["synth"].clear()
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert sorted(c for c, _ in st["synth"]) == ["c1", "c2"]
+
+
+def test_cache_invalidates_when_lexicon_changes_normalized_text(tmp_path, monkeypatch) -> None:
+    st = _setup(tmp_path, monkeypatch)
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+
+    st["lexicon"].write_text(json.dumps({"hỏi": "hỏi han"}, ensure_ascii=False), encoding="utf-8")
+    st["synth"].clear()
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert [c for c, _ in st["synth"]] == ["c1"]  # only the cue whose spoken text changed
+
+
+def test_legacy_cache_entries_are_adopted_once(tmp_path, monkeypatch) -> None:
+    from voice_studio.chunker import ProsodicChunker
+
+    st = _setup(tmp_path, monkeypatch)
+    cache_dir = st["job_dir"] / "chunk_cache"
+    cache_dir.mkdir(parents=True)
+    chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
+    for cue in CUES:
+        for ch in chunker.chunk_text(cue["text"], scene_id=cue["id"], auto_en=True, paragraph_pause=0.20):
+            legacy = hashlib.sha1(f"test-dub-voice|voxcpm2|tiktok-viral||{ch.raw_text.strip()}".encode()).hexdigest()[:12]
+            _rewrite(cache_dir / f"{legacy}.wav", st["wave"])
+            (cache_dir / f"{legacy}.json").write_text(json.dumps({"raw_text": ch.raw_text, "seed": 777}), encoding="utf-8")
+
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert st["synth"] == []  # approved legacy takes reused, not re-voiced
+
+    _rewrite(st["ref_wav"], st["wave"] * 0.9)
+    st["synth"].clear()
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert sorted(c for c, _ in st["synth"]) == ["c1", "c2"]  # legacy entries are not adopted a second time
+
+
+def test_resynth_keeps_previous_take_as_alternative(tmp_path, monkeypatch) -> None:
+    st = _setup(tmp_path, monkeypatch)
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    old_c1_seed = st["synth"][0][1]
+
+    st["synth"].clear()
+    st["db"].dub_video_from_spec(st["spec"], resynth_cues={"c1"}, max_takes=1)
+    assert [c for c, _ in st["synth"]] == ["c1"]
+    takes = {p.name for p in (st["job_dir"] / "takes").glob("chunk_000_*.wav")}
+    assert any(name.startswith("chunk_000_best_") and f"seed{old_c1_seed}" not in name for name in takes)
+    assert f"chunk_000_alt1_seed{old_c1_seed}.wav" in takes  # previous take still reachable in review.html
+
+
+def test_cached_takes_are_rescored_when_qa_logic_changes(tmp_path, monkeypatch) -> None:
+    st = _setup(tmp_path, monkeypatch)
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+
+    for meta in (st["job_dir"] / "chunk_cache").glob("*.json"):
+        data = json.loads(meta.read_text(encoding="utf-8"))
+        data["qa_version"] = "older-qa"
+        meta.write_text(json.dumps(data), encoding="utf-8")
+
+    st["synth"].clear()
+    st["scored"] = 0
+    st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert st["synth"] == []
+    assert st["scored"] == 2
