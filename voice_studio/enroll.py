@@ -1144,6 +1144,8 @@ def select_prompt_for_chunk(profile: VoiceProfile, chunk) -> tuple[str, str, str
     else:
         order = ("calm",)
 
+    if forced := getattr(chunk, "prompt_style", None):
+        order = (forced,)
     for slot in order:
         entry = bank.get(slot)
         if not isinstance(entry, dict):

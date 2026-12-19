@@ -25,7 +25,9 @@ def test_resolve_voice_alias():
 ])
 def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monkeypatch, name, key):
     monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    from vidgen.voice_card import VoiceCard, Tuning, save_card
     vid = "vieneu-" + key
+    save_card(tmp_path / "voices", VoiceCard(vid, aliases=[key], tuning=Tuning(engine="vieneu")))
     assert tts._studio_target(name, "studio", None) == ("vieneu", vid)
     assert tts._studio_target(name, "studio", "voxcpm2") == ("voxcpm2", vid)
     assert tts._studio_target(name, "voxcpm2", None) == ("voxcpm2", vid)
@@ -33,7 +35,7 @@ def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monk
     assert tts._resolved_voice_name(name, "edge") == name
     old = tts._studio_fingerprint("Xin chào", name)
     profile = tmp_path / "voices" / vid / "profile.json"
-    profile.parent.mkdir(parents=True)
+    profile.parent.mkdir(parents=True, exist_ok=True)
     profile.write_text("{}")
     assert old != tts._studio_fingerprint("Xin chào", name)
     assert tts._studio_fingerprint("Xin chào", name) == tts._studio_fingerprint("Xin chào", vid)
@@ -49,6 +51,8 @@ def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monk
 ])
 def test_vbee_names_use_voxcpm_and_track_prompt_bank(tmp_path, monkeypatch, name, vid):
     monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    from vidgen.voice_card import VoiceCard, save_card
+    save_card(tmp_path / "voices", VoiceCard(vid, aliases=[vid[5:]]))
     assert tts._studio_target(name, "studio", None) == ("voxcpm2", vid)
     assert tts._studio_target(name, "studio", "vieneu") == ("vieneu", vid)
     assert tts._resolved_voice_name(name, "studio") == vid
@@ -61,6 +65,7 @@ def test_vbee_names_use_voxcpm_and_track_prompt_bank(tmp_path, monkeypatch, name
 
 def test_studio_shortcuts_do_not_change_existing_ids_or_files(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
     (tmp_path / "Hai Dang").write_text("audio")
     for name in ("Adam", "hf-adam-tiktok-vn", "vieneu-hai-dang", "Hai Dang", "Hải Đăng.wav"):
         assert tts._studio_target(name, "studio", None) == ("voxcpm2", name)
@@ -573,3 +578,20 @@ def test_studio_cli_run_keeps_qa_report_and_flags_needs_review(tmp_path, monkeyp
     logs.clear()
     again = tts.synthesize("Xin chào.", "empire-nam", cache, provider="studio", log=logs.append)
     assert again.cached and any("cần nghe lại" in m for m in logs)    # still surfaced on cached builds
+
+
+def test_tuning_change_busts_vidgen_fingerprint(tmp_path, monkeypatch):
+    from vidgen.voice_card import VoiceCard, save_card
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    c = VoiceCard("v")
+    path = save_card(tmp_path / "voices", c)
+    before = tts._studio_fingerprint("x", "v")
+    c.tuning.steps = 28
+    save_card(tmp_path / "voices", c)
+    after = tts._studio_fingerprint("x", "v")
+    assert before != after
+    c.bench["a"] = 10
+    save_card(tmp_path / "voices", c)
+    assert tts._studio_fingerprint("x", "v") == after
+    path.with_name("lexicon.json").write_text("{}")
+    assert tts._studio_fingerprint("x", "v") != after

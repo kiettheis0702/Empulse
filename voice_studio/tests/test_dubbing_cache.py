@@ -106,7 +106,7 @@ def _rewrite(path: Path, samples: np.ndarray) -> None:
     sf.write(str(path), samples, SR, subtype="PCM_24")
 
 
-def test_dub_voice_shortcut_keeps_explicit_timing_and_engine(tmp_path, monkeypatch):
+def test_dub_voice_shortcut_keeps_explicit_timing_and_engine(named_cards, tmp_path, monkeypatch):
     from dataclasses import replace
     import voice_studio.pipeline as pl
 

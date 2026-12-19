@@ -89,7 +89,7 @@ def test_old_scores_only_reused_for_vietnamese(tmp_path):
         assert take is not None and take._qa_cached == (not bilingual)
 
 
-def test_replay_opt_out_switch_and_lora(monkeypatch, tmp_path):
+def test_replay_opt_out_switch_and_lora(named_cards, monkeypatch, tmp_path):
     import torch
     from types import SimpleNamespace
     from voice_studio.engines.voxcpm_engine import VoxCPM2StudioEngine, _EstimatorReplay
@@ -711,7 +711,7 @@ def _fake_speak_result(tmp_path, config, voice):
     ("Thanh Long Beta", "vbee-thanh-long-beta", "voxcpm2"),
     ("hf-adam-tiktok-vn", "hf-adam-tiktok-vn", "voxcpm2"),
 ])
-def test_cli_voice_shortcuts(tmp_path, monkeypatch, name, profile_id, engine):
+def test_cli_voice_shortcuts(named_cards, tmp_path, monkeypatch, name, profile_id, engine):
     import voice_studio.cli as cli
     import voice_studio.enroll as enroll
 
@@ -744,7 +744,7 @@ def test_cli_voice_shortcuts(tmp_path, monkeypatch, name, profile_id, engine):
     ("Quoc Huy Pro", "vbee-quoc-huy-pro", "voxcpm2"),
     ("Thanh Long Beta", "vbee-thanh-long-beta", "voxcpm2"),
 ])
-def test_server_voice_names(tmp_path, monkeypatch, name, vid, engine):
+def test_server_voice_names(named_cards, tmp_path, monkeypatch, name, vid, engine):
     from voice_studio import server
     monkeypatch.setattr(server, "VOICES_DIR", tmp_path)
     calls = []
@@ -763,7 +763,7 @@ def test_server_voice_names(tmp_path, monkeypatch, name, vid, engine):
 
 
 @pytest.mark.parametrize("vid", ["vieneu-adam-bua", "vieneu-hai-dang", "vbee-quoc-huy-pro", "vbee-thanh-long-beta", "own-mic"])
-def test_named_voices_never_replay_residual_speech_between_sentences(tmp_path, vid):
+def test_named_voices_never_replay_residual_speech_between_sentences(named_cards, tmp_path, vid):
     from voice_studio.engines.base import ChunkSynthResult
     from voice_studio.mastering import assemble_and_master
 
@@ -818,13 +818,14 @@ def test_overlapping_jobs_with_same_output_name_use_independent_temp_files(tmp_p
 
 
 @pytest.mark.parametrize("vid, preset", [("vieneu-adam-bua", "Adam bựa"), ("vieneu-hai-dang", "Hải Đăng")])
-def test_named_presets_never_silently_switch_or_clone(vid, preset):
+def test_named_presets_never_silently_switch_or_clone(named_cards, vid, preset):
     from types import SimpleNamespace
     from voice_studio.engines.vieneu_engine import VieNeuV3TurboEngine
 
     engine = VieNeuV3TurboEngine()
     engine.tts = SimpleNamespace(_preset_voices={preset: {}, "Adam": {}})
     profile = _profile(voice_id=vid, extra={"vieneu_preset": preset})
+    profile.save()
     assert engine._ensure_enrolled(profile) == (preset, "default")
     del engine.tts._preset_voices[preset]
     with pytest.raises(ValueError, match=preset):

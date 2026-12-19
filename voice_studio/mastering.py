@@ -10,7 +10,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 
-from vidgen.studio_voices import NATIVE_PRESETS, VBEE_PROFILES
+from vidgen.voice_card import load_card
 
 from .config import TEMP_DIR
 from .engines.base import ChunkSynthResult
@@ -46,7 +46,7 @@ class AssembledAudio:
 
 def _room_template(profile: VoiceProfile, sr: int) -> np.ndarray:
     """Never loop residual syllables or music from synthetic references in gaps or under a dub."""
-    if profile.voice_id in NATIVE_PRESETS or profile.voice_id in VBEE_PROFILES or not profile.room_tone_wav:
+    if not profile.room_tone_wav or not load_card(profile.dir.parent, profile.voice_id).tuning.room_tone:
         return np.empty(0, dtype=np.float32)
     try:
         audio, rate = sf.read(profile.room_tone_wav, dtype="float32")

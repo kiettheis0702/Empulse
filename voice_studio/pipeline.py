@@ -351,6 +351,7 @@ def _take_cache_key(
         spans_s,
         ch.intent,
         ch.style_hint,
+        *([f"prompt={cfg.prompt_style}"] if cfg.prompt_style else []),
         cfg.cloning_mode,
         cfg.bilingual_mode,
         str(getattr(cfg, "bilingual_min_en_words", 3)),
@@ -567,6 +568,7 @@ class VoiceStudioPipeline:
         for ch in chunks:
             if not ch.voice_id or ch.voice_id == profile.voice_id:
                 ch.voice_id = profile.voice_id
+                ch.prompt_style = cfg.prompt_style
                 continue
             if ch.voice_id not in profiles_by_id:
                 sub_prof = resolve_or_enroll_voice(ch.voice_id)

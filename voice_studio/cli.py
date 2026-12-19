@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from vidgen.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
+from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine, studio_shortcut
 
 from .config import VOICES_DIR, audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
 from .engines.base import SynthesisConfig
@@ -50,6 +50,9 @@ def main(argv: list[str] | None = None) -> int:
         description="ViVoice Studio — Hệ thống Clone Giọng & Tổng Hợp Tiếng Việt 48 kHz",
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
+
+    from . import bank_cli
+    bank_cli.register(sub)
 
     # doctor
     p_doc = sub.add_parser("doctor", help="Kiểm tra GPU, VRAM, RAM, dung lượng ổ đĩa, đường dẫn ngoài & dọn thư mục tạm")
@@ -94,8 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     p_sp.add_argument("--text", default=None, help="Chuỗi văn bản cần đọc")
     p_sp.add_argument("--script-file", type=Path, default=None, help="Đọc văn bản từ file .txt")
     p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Adam bựa và Hải Đăng dùng VieNeu khi gọi bằng tên. Mã giọng giữ mặc định VoxCPM2.")
-    p_sp.add_argument("--candidates", type=int, default=2, help="Số ứng viên Best-of-N mỗi câu (mặc định: 2)")
-    p_sp.add_argument("--steps", type=int, default=24, help="Số bước diffusion VoxCPM2 (mặc định: 24)")
+    p_sp.add_argument("--candidates", type=int, default=None, help="Số ứng viên Best-of-N mỗi câu (mặc định: 2)")
+    p_sp.add_argument("--steps", type=int, default=None, help="Số bước diffusion VoxCPM2 (mặc định: 24)")
     p_sp.add_argument("--cfg", type=float, default=None, help="Ghi đè hệ số CFG (bỏ trống = tự động theo ngữ điệu câu)")
     p_sp.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], default="studio", help="Preset nhịp cắt & EQ hậu kỳ (tiktok-viral = nhịp nhanh, sáng rõ kiểu kênh triệu view)")
     p_sp.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ (mặc định theo preset)")
@@ -119,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     p_pr.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ")
     p_pr.add_argument("--pause-scale", type=float, help="Ghi đè hệ số nghỉ giữa các câu như lệnh speak")
     p_pr.add_argument("--strict-duration", action="store_true", help="Báo lỗi dừng ngay nếu scenes[].target_duration không đạt")
-    p_pr.add_argument("--candidates", type=int, default=2)
+    p_pr.add_argument("--candidates", type=int, default=None)
     p_pr.add_argument("--out-dir", type=Path, default=None)
 
     # dub
@@ -196,12 +199,17 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--port", type=int, default=8010)
 
     args = parser.parse_args(argv)
+    if args.cmd == "bank":
+        return bank_cli.run(args, VOICES_DIR)
     if args.cmd in ("speak", "project"):
         shortcut = studio_shortcut(args.voice, VOICES_DIR)
         args.voice = shortcut or args.voice
-        args.engine = args.engine or shortcut_engine(shortcut)
+        args.engine = args.engine or shortcut_engine(args.voice, VOICES_DIR)
+        tuning = settings(args.voice, args.engine, VOICES_DIR)
+        if args.candidates is None:
+            args.candidates = tuning.candidates
         if args.pause_scale is None:
-            args.pause_scale = default_pause_scale(args.voice, args.engine, args.preset)
+            args.pause_scale = default_pause_scale(args.voice, args.engine, args.preset, VOICES_DIR)
 
     if args.cmd == "doctor":
         hw = check_hardware(min_free_ram_gib=1.0)
@@ -321,8 +329,9 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("Cần truyền --text hoặc --script-file")
         cfg = SynthesisConfig(
             engine=args.engine,
-            cfg_scale=args.cfg,
-            inference_timesteps=args.steps,
+            cfg_scale=tuning.cfg_scale if args.cfg is None else args.cfg,
+            inference_timesteps=args.steps or tuning.steps,
+            temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
             style_preset=args.preset,
             tempo=args.tempo,
             target_duration_sec=args.target_duration,
@@ -363,6 +372,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "project":
         cfg = SynthesisConfig(
             engine=args.engine,
+            cfg_scale=tuning.cfg_scale, inference_timesteps=tuning.steps,
+            temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
             style_preset=args.preset,
             pause_scale=args.pause_scale,
             tempo=args.tempo,

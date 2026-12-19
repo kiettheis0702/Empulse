@@ -18,7 +18,7 @@ from ..config import check_hardware, release_gpu_memory, resolve_voxcpm2_path
 from ..enroll import VoiceProfile, select_prompt_for_chunk
 from ..normalizer import TextSpan
 from .base import CandidateTake, SynthesisConfig
-from vidgen.studio_voices import VBEE_PROFILES
+from vidgen.voice_card import load_card
 
 try:
     from voxcpm import VoxCPM
@@ -271,7 +271,7 @@ class VoxCPM2StudioEngine:
 
     def _configure_replay(self, profile: VoiceProfile) -> None:
         # Only the two tested local profiles, without adapters or custom model hooks.
-        if (profile.voice_id not in VBEE_PROFILES or self.device != "cuda" or self._has_lora_layers
+        if (load_card(profile.dir.parent, profile.voice_id).tags.get("cuda_graph") is not True or self.device != "cuda" or self._has_lora_layers
                 or os.getenv("VOICE_STUDIO_CUDA_GRAPH", "1") != "1"):
             self._release_replay()
             return

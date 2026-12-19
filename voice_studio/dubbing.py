@@ -20,7 +20,7 @@ from uuid import uuid4
 import numpy as np
 import soundfile as sf
 
-from vidgen.studio_voices import shortcut_engine, studio_shortcut
+from vidgen.studio_voices import settings, shortcut_engine, studio_shortcut
 
 from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
@@ -372,7 +372,8 @@ def dub_video_from_spec(
     voice_id = str(voice_override or raw.get("voice") or "ngoc-huyen-2-0")
     shortcut = studio_shortcut(voice_id, VOICES_DIR)
     voice_id = shortcut or voice_id
-    engine_name = str(raw.get("engine") or shortcut_engine(shortcut))
+    engine_name = str(raw.get("engine") or shortcut_engine(voice_id, VOICES_DIR))
+    tuning = settings(voice_id, engine_name, VOICES_DIR)
     base_tempo = float(tempo_override or raw.get("base_tempo") or (1.0 if shortcut else 1.15))
     max_tempo = float(raw.get("max_tempo") or 1.35)
     style_preset = str(raw.get("style_preset") or ("studio" if shortcut else "tiktok-viral"))
@@ -412,6 +413,7 @@ def dub_video_from_spec(
     for cue in cues:
         sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
         for ch in sc_chunks:
+            ch.prompt_style = tuning.prompt_style
             ch.index = len(all_chunks)
             all_chunks.append(ch)
         cue_chunks_map[cue.id] = sc_chunks
@@ -432,6 +434,10 @@ def dub_video_from_spec(
             f"v{DUB_CACHE_VERSION}", profile.voice_id, engine_name, style_preset, str(profile.lora_path or ""),
             voice_fp, spoken.strip(), ch.raw_text.strip(),
         ])
+        params = (raw.get("steps") or tuning.steps, tuning.cfg_scale, tuning.temperature,
+                  tuning.top_k, tuning.prompt_style, raw.get("base_seed") or 108)
+        if params != (24, None, 0.78, 25, None, 108):
+            key += repr(params)
         return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
 
     cached_takes: dict[int, CandidateTake] = {}
@@ -482,9 +488,10 @@ def dub_video_from_spec(
         engine=engine_name,  # type: ignore[arg-type]
         style_preset=style_preset,  # type: ignore[arg-type]
         tempo=base_tempo,
-        candidates_per_chunk=2,
+        candidates_per_chunk=tuning.candidates,
+        temperature=tuning.temperature, top_k=tuning.top_k, cfg_scale=tuning.cfg_scale, prompt_style=tuning.prompt_style,
         enable_asr_rerank=True,
-        inference_timesteps=int(raw.get("steps") or 24),
+        inference_timesteps=int(raw.get("steps") or tuning.steps),
         base_seed=int(raw.get("base_seed") or 108),
     )
 

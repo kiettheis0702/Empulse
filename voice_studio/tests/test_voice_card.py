@@ -45,3 +45,52 @@ def test_ambiguous_alias_is_not_silently_assigned(tmp_path):
         save_card(tmp_path, VoiceCard(voice_id, aliases=["Đức"]))
     with pytest.warns(UserWarning):
         assert "duc" not in alias_index(tmp_path)
+
+
+from vidgen.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
+
+def test_alias_resolution_precedence(tmp_path):
+    for vid, alias in [("vieneu-adam-bua", "Adam bựa"), ("vieneu-adam", "Adam")]:
+        save_card(tmp_path, VoiceCard(voice_id=vid, aliases=[alias]))
+    assert studio_shortcut("Adam bựa", tmp_path) == "vieneu-adam-bua"
+    assert studio_shortcut("adam", tmp_path) == "vieneu-adam"
+    (tmp_path / "adam").mkdir(); (tmp_path / "adam" / "profile.json").write_text("{}", encoding="utf-8")
+    assert studio_shortcut("Adam", tmp_path) is None          # local profile dir wins
+
+def test_no_card_keeps_todays_defaults(tmp_path):
+    assert shortcut_engine(None, tmp_path) == "voxcpm2"
+    assert default_pause_scale("ngoc-huyen-2-0", "voxcpm2", "studio", tmp_path) == 1.0
+
+def test_pause_scale_only_for_studio_and_matching_engine(tmp_path):
+    c = VoiceCard(voice_id="vbee-quoc-huy-pro"); c.tuning.pause_scale_studio = 0.35
+    save_card(tmp_path, c)
+    assert default_pause_scale("vbee-quoc-huy-pro", "voxcpm2", "studio", tmp_path) == 0.35
+    assert default_pause_scale("vbee-quoc-huy-pro", "voxcpm2", "tiktok-viral", tmp_path) == 1.0
+    assert default_pause_scale("vbee-quoc-huy-pro", "vieneu", "studio", tmp_path) == 1.0
+
+def test_card_bench_update_keeps_take_cache(tmp_path, monkeypatch):
+    from voice_studio.tests.test_clone_quality import _profile
+    from voice_studio.pipeline import profile_cache_fingerprint
+    monkeypatch.setattr("voice_studio.enroll.VOICES_DIR", tmp_path)
+    p = _profile(tmp_path, voice_id="a")
+    p.save()
+    old = profile_cache_fingerprint(p)
+    save_card(tmp_path, VoiceCard("a", bench={"score": 12}))
+    assert old == profile_cache_fingerprint(p)
+
+
+def test_card_settings_reach_cli(tmp_path, monkeypatch):
+    from voice_studio import cli
+    from voice_studio.tests.test_clone_quality import _fake_speak_result
+    c = VoiceCard("custom")
+    c.tuning.steps, c.tuning.cfg_scale, c.tuning.candidates = 28, 1.6, 3
+    save_card(tmp_path, c)
+    monkeypatch.setattr(cli, "VOICES_DIR", tmp_path)
+    seen = []
+    def synth(self, *, voice, config, **kwargs):
+        seen.append((config.inference_timesteps, config.cfg_scale, config.candidates_per_chunk))
+        return _fake_speak_result(tmp_path, config, voice)
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize", synth)
+    for args in [[], ["--steps", "16", "--candidates", "1"]]:
+        cli.main(["speak", "--voice", "custom", "--text", "Thử."] + args)
+    assert seen == [(28, 1.6, 3), (16, 1.6, 1)]

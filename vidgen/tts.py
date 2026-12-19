@@ -23,7 +23,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from . import env, ffmpeg
-from .studio_voices import NATIVE_PRESETS, VBEE_PROFILES, shortcut_engine, studio_shortcut
+from .voice_card import load_card, tuning_fingerprint
+from .studio_voices import shortcut_engine, studio_shortcut
 from .timing import Word, fallback_words
 from .voice_markup import SPEAKER_PREFIX, ensure_terminal_punct, has_voice_markup, strip_voice_markup
 
@@ -101,7 +102,7 @@ class TTSResult:
 
 
 STUDIO_PROVIDERS = ("studio", "voxcpm2", "vieneu")
-STUDIO_FP_VERSION = "1"   # bump when voice_studio synthesis logic changes
+STUDIO_FP_VERSION = "2"   # bump when voice_studio synthesis logic changes
 _WARNED_NON_STUDIO_MARKUP: set[str] = set()
 
 
@@ -128,15 +129,13 @@ def _studio_fingerprint(text: str, voice: str) -> str:
     ids = {studio_shortcut(i, root / "voices") or i for i in ids if i}
     lex_env = env.get("VOICE_STUDIO_LEXICON")
     lex_path = Path(lex_env) if lex_env else (root / "custom_lexicon.json")
-    parts = [STUDIO_FP_VERSION, str(_mtime(lex_path))]
-    if ids.intersection(NATIVE_PRESETS):
-        parts.append("vieneu-clean-pauses-v2")
-    if ids.intersection(VBEE_PROFILES):
-        parts.append("vbee-clean-pauses-v2")
+    parts = [STUDIO_FP_VERSION, str(_mtime(root / "custom_lexicon.json")), str(_mtime(lex_path))]
     for vid in sorted(i for i in ids if i):
         d = root / "voices" / vid
         parts += [
             vid,
+            f"tuning:{tuning_fingerprint(load_card(root / 'voices', vid))}",
+            str(_mtime(d / "lexicon.json")),
             str(_mtime(d / "profile.json")),
             str(_mtime(d / "prompt_48k.wav")),
             str(_mtime(d / "reference_48k.wav")),
@@ -689,8 +688,8 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
 def _studio_target(voice: str, provider: str, model: str | None) -> tuple[str, str]:
     shortcut = studio_shortcut(voice, _studio_root() / "voices")
     native = provider == "vieneu" or "vieneu" in (model or "").lower()
-    if provider == "studio" and not model and shortcut:
-        native = shortcut_engine(shortcut) == "vieneu"
+    if provider == "studio" and not model:
+        native = shortcut_engine(shortcut or voice, _studio_root() / "voices") == "vieneu"
     eng = "vieneu" if native else "voxcpm2"
     return eng, shortcut or voice or DEFAULT_NAMES[eng]
 
@@ -723,7 +722,7 @@ def _studio(
         "engine": eng,
         "style_preset": preset,
         "tempo": tempo,
-        "candidates_per_chunk": 2,
+        "candidates_per_chunk": load_card(_studio_root() / "voices", voice_id).tuning.candidates,
         "enable_asr_rerank": True,
     }).encode("utf-8")
     if _studio_server_up(api_url):
@@ -858,7 +857,7 @@ def synthesize_studio_scenes(
                 "engine": eng,
                 "style_preset": preset,
                 "tempo": tempo,
-                "candidates_per_chunk": 2,
+                "candidates_per_chunk": load_card(_studio_root() / "voices", voice_id).tuning.candidates,
                 "enable_asr_rerank": True,
             }).encode("utf-8")
             req = urllib.request.Request(

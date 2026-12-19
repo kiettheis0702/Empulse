@@ -10,6 +10,7 @@ import numpy as np
 @dataclass
 class SynthesisConfig:
     engine: Literal["voxcpm2", "vieneu"] = "voxcpm2"
+    prompt_style: str | None = None
     # VoxCPM2 controls
     cloning_mode: Literal["auto", "continuation", "controllable"] = "auto"
     bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] = "auto_switch"

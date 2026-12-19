@@ -13,3 +13,22 @@ try:
     os.environ.setdefault("PYTEST_DEBUG_TEMPROOT", str(_TEMP_ROOT))
 except OSError:
     pass  # D: unavailable: fall back to pytest's default temp location
+
+
+import pytest
+
+
+@pytest.fixture
+def named_cards(tmp_path, monkeypatch):
+    from vidgen.voice_card import Tuning, VoiceCard, save_card
+
+    monkeypatch.setattr("voice_studio.enroll.VOICES_DIR", tmp_path)
+    for vid, alias, scale in [
+        ("vbee-quoc-huy-pro", "Quốc Huy Pro", 0.35),
+        ("vbee-thanh-long-beta", "Thanh Long Beta", 0.45),
+        ("vieneu-adam-bua", "Adam bựa", 0.45),
+        ("vieneu-hai-dang", "Hải Đăng", 0.45),
+    ]:
+        tuning = Tuning(engine="vieneu" if vid.startswith("vieneu") else "voxcpm2",
+                        pause_scale_studio=scale, room_tone=False)
+        save_card(tmp_path, VoiceCard(vid, aliases=[alias], tuning=tuning, tags={"cuda_graph": vid.startswith("vbee")}))

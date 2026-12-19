@@ -11,7 +11,7 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from vidgen.studio_voices import NATIVE_PRESETS
+from vidgen.studio_voices import native_vieneu_preset
 
 from ..chunker import SpeechChunk
 from ..config import TEMP_DIR, check_hardware, release_gpu_memory
@@ -156,7 +156,7 @@ class VieNeuV3TurboEngine:
         # use its exact built-in 48kHz speaker_emb + codec tokens without re-encoding loss!
         native_preset = (profile.extra or {}).get("vieneu_preset")
         presets = getattr(self.tts, "_preset_voices", {}) or {}
-        expected = NATIVE_PRESETS.get(profile.voice_id)
+        expected = native_vieneu_preset(profile.voice_id, profile.dir.parent)
         if expected and (native_preset != expected or expected not in presets):
             raise ValueError(
                 f"Cần đúng preset VieNeu '{expected}' cho {profile.voice_id}. "

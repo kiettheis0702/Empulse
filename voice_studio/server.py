@@ -13,7 +13,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from vidgen.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
+from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine, studio_shortcut
 
 from .config import TEMP_DIR, VOICES_DIR
 from .engines.base import SynthesisConfig
@@ -141,7 +141,7 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
         "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
     )
     if "model" not in req.model_fields_set:
-        engine_name = shortcut_engine(shortcut)
+        engine_name = shortcut_engine(shortcut or req.voice, VOICES_DIR)
     raw_instr = (req.instructions or "").strip()
     is_preset = raw_instr in ("studio", "tiktok-viral", "edu-clear", "story-podcast")
     preset_val: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] = (
@@ -149,9 +149,12 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     )
     style_instr = "" if is_preset else raw_instr
     clamped_tempo = float(max(0.5, min(2.0, req.speed)))
+    tuning = settings(shortcut or req.voice, engine_name, VOICES_DIR)
     cfg = SynthesisConfig(
         engine=engine_name,
-        pause_scale=default_pause_scale(shortcut or req.voice, engine_name, preset_val),
+        cfg_scale=tuning.cfg_scale, inference_timesteps=tuning.steps,
+        temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
+        pause_scale=default_pause_scale(shortcut or req.voice, engine_name, preset_val, VOICES_DIR),
         style_preset=preset_val,
         tempo=clamped_tempo,
         style_instruction=style_instr,
@@ -173,16 +176,19 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
 @app.post("/v1/studio/synthesize")
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
     shortcut = studio_shortcut(req.voice, VOICES_DIR)
-    engine = req.engine if "engine" in req.model_fields_set else shortcut_engine(shortcut)
+    engine = req.engine if "engine" in req.model_fields_set else shortcut_engine(shortcut or req.voice, VOICES_DIR)
+    tuning = settings(shortcut or req.voice, engine, VOICES_DIR)
     cfg = SynthesisConfig(
         engine=engine,
-        pause_scale=default_pause_scale(shortcut or req.voice, engine, req.style_preset),
+        cfg_scale=tuning.cfg_scale, inference_timesteps=tuning.steps,
+        temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
+        pause_scale=default_pause_scale(shortcut or req.voice, engine, req.style_preset, VOICES_DIR),
         style_preset=req.style_preset,
         tempo=req.tempo,
         target_duration_sec=req.target_duration_sec,
         strict_duration=req.strict_duration,
         bilingual_mode=req.bilingual_mode,
-        candidates_per_chunk=req.candidates_per_chunk,
+        candidates_per_chunk=req.candidates_per_chunk if "candidates_per_chunk" in req.model_fields_set else tuning.candidates,
         enable_asr_rerank=req.enable_asr_rerank,
     )
     try:

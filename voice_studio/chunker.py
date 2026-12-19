@@ -71,6 +71,7 @@ class SpeechChunk:
     pause_after: float
     syllable_estimate: int
     style_hint: str = ""
+    prompt_style: str | None = None
     voice_id: str | None = None
     speaker_label: str | None = None
     tempo_mul: float = 1.0
