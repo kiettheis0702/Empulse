@@ -634,8 +634,14 @@ class VoiceStudioPipeline:
         def _has_timbre_for(ch: SpeechChunk) -> bool:
             return ref_emb_by_id.get(ch.voice_id or profile.voice_id, ref_emb) is not None
 
+        def rank(take):
+            return rank_key(take, naturalness_rerank=cfg.naturalness_rerank)
+
         def _score(ch: SpeechChunk, takes: list[CandidateTake]) -> None:
             unscored = [t for t in takes if rescore_qa or not getattr(t, "_qa_cached", False)]
+            if cfg.naturalness_rerank:
+                from .qa import score_naturalness
+                score_naturalness(takes)
             if not unscored:
                 return
             if cfg.enable_asr_rerank and reranker._asr is None:
@@ -694,7 +700,7 @@ class VoiceStudioPipeline:
                 for ch, cands in zip(chunks, takes_by_chunk):
                     for k in range(max_takes if closed_loop else n_cand):
                         if k >= n_cand:
-                            best = max(cands, key=rank_key)
+                            best = max(cands, key=rank)
                             if not take_needs_retry(best):
                                 break
                             log(f"  ↻ [Self-Heal] Câu {ch.index + 1}: {_retry_reason(best)} → thử seed mới #{k + 1}...")
@@ -727,7 +733,7 @@ class VoiceStudioPipeline:
                     _score(ch, cands)
 
                 retry_idx = [
-                    i for i, cands in enumerate(takes_by_chunk) if take_needs_retry(max(cands, key=rank_key))
+                    i for i, cands in enumerate(takes_by_chunk) if take_needs_retry(max(cands, key=rank))
                 ]
                 if cfg.enable_asr_rerank and retry_idx and max_takes > n_cand:
                     log(
@@ -766,7 +772,7 @@ class VoiceStudioPipeline:
             take_files: dict[tuple[int, int], str] = {}
 
             for ch, cands in zip(chunks, takes_by_chunk):
-                ranked = sorted(cands, key=rank_key, reverse=True)
+                ranked = sorted(cands, key=rank, reverse=True)
                 selected = ranked[0]
                 alts = ranked[1:]
                 cr = ChunkSynthResult(
@@ -838,6 +844,16 @@ class VoiceStudioPipeline:
                 assembled.chunk_spans,
                 use_whisper_words=cfg.enable_asr_rerank,
             )
+            if cfg.enable_asr_rerank:
+                from .qa import probe_english_spans
+                for ch, cr, span in zip(chunks, chunk_results, assembled.chunk_spans):
+                    if "<en>" not in ch.raw_text.lower():
+                        continue
+                    take = cr.selected
+                    scale = take.duration_sec / max(.001, span.end_sec - span.start_sec)
+                    take.word_times = [((w.t0-span.start_sec)*scale, (w.t1-span.start_sec)*scale)
+                                       for w in words if span.start_sec <= (w.t0+w.t1)/2 < span.end_sec]
+                    probe_english_spans(take, ch, aligner._asr or reranker._asr)
             al_counts = dict(aligner.last_aligner_counts)
             used_parts = [f"{k}={v}" for k, v in al_counts.items() if v > 0]
             if used_parts:
@@ -910,7 +926,7 @@ class VoiceStudioPipeline:
             sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4
         )
         timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
-        needs_review = [cr.chunk_index for cr in chunk_results if take_needs_retry(cr.selected)]
+        needs_review = [cr.chunk_index for cr in chunk_results if take_needs_retry(cr.selected) or cr.selected.needs_review]
         if needs_review:
             log(f"  ⚠ {len(needs_review)} câu vẫn dưới chuẩn sau tự sửa: {[i + 1 for i in needs_review]} — nghe lại trong review.html.")
 
@@ -1000,6 +1016,7 @@ class VoiceStudioPipeline:
                         "en_near_miss": int(getattr(cr.selected, "en_near_miss", 0)),
                         "timbre_similarity": cr.selected.timbre_similarity,
                         "total_score": cr.selected.total_score,
+                        "naturalness": cr.selected.naturalness,
                         "qa_notes": cr.selected.qa_notes,
                         "file": take_files.get((cr.chunk_index, 0)),
                     },
@@ -1007,6 +1024,7 @@ class VoiceStudioPipeline:
                 for cr in chunk_results
             ],
             "words": [asdict(w) for w in words],
+            "chunk_spans": [asdict(sp) for sp in assembled.chunk_spans],
             "scenes": scene_outputs,
         }
         manifest_path = job_dir / "manifest.json"

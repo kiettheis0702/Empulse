@@ -1,6 +1,8 @@
 """Local FastAPI Server (OpenAI-compatible `/v1/audio/speech` + Rich `/v1/studio/synthesize` for `gen-video`)."""
 from __future__ import annotations
 
+import json
+import re
 import shutil
 import threading
 import time
@@ -10,12 +12,14 @@ from pathlib import Path
 from typing import Iterator, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine, studio_shortcut
 
-from .config import TEMP_DIR, VOICES_DIR
+from vidgen.voice_card import load_card, valid_id
+from . import bank
+from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
@@ -228,3 +232,98 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
         "words": [asdict(w) for w in res.words],
         "scenes": res.scene_outputs,
     }
+
+
+# Local review UI. Never mount the outputs tree: it contains blind keys and private manifests.
+class Verdict(BaseModel):
+    verdict: Literal["dat", "can-sua", "loai"]
+    note: str = ""
+    picked: Literal["A", "B", "C"] | None = None
+
+
+def _voice_dir(voice_id):
+    folder = VOICES_DIR / voice_id
+    if (not valid_id(voice_id) or not folder.resolve().is_relative_to(VOICES_DIR.resolve())
+            or not (folder / "profile.json").is_file()):
+        raise HTTPException(404, "Không tìm thấy giọng")
+    return folder
+
+
+def _pack(voice_id):
+    _voice_dir(voice_id)
+    root = (OUTPUTS_DIR / "certify").resolve()
+    directory = root / voice_id / "pack"
+    if directory.resolve() != directory:
+        raise HTTPException(404)
+    return directory
+
+
+@app.get("/bank", response_class=HTMLResponse)
+def bank_page(retired: bool = False):
+    rows = []
+    for row in bank.audit_bank(VOICES_DIR):
+        if row["status"] == "retired" and not retired:
+            continue
+        vid = row["voice_id"]
+        card = load_card(VOICES_DIR, vid)
+        folder = _voice_dir(vid)
+        profile = json.loads((folder / "profile.json").read_text(encoding="utf-8")) if "bad_profile" not in row["problems"] else {}
+        pack = _pack(vid)
+        rows.append(dict(**row, name=(card.aliases or [profile.get("display_name") or vid])[0],
+                         engine=card.tuning.engine, score=card.bench.get("composite"),
+                         confirmed=(profile.get("extra") or {}).get("rights_confirmed") is True,
+                         reference=(folder / "reference_48k.wav").is_file(),
+                         pack=(pack / "items.json").is_file() and (pack / "key.json").is_file(),
+                         last=card.human[-1].get("note", "") if card.human else ""))
+    rows.sort(key=lambda r: (["tested", "certified", "draft", "retired"].index(r["status"]), r["name"]))
+    page = (Path(__file__).parent / "assets/bank.html").read_text(encoding="utf-8")
+    return page.replace("__BANK_ROWS__", json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c"))
+
+
+@app.get("/bank/fonts/{weight}")
+def bank_font(weight: Literal["Regular", "Bold"]):
+    return FileResponse(Path(__file__).resolve().parents[1] / "templates/_shared/fonts" / f"BeVietnamPro-{weight}.ttf")
+
+
+@app.get("/bank/{voice_id}/reference.wav")
+def voice_reference(voice_id: str):
+    folder = _voice_dir(voice_id)
+    path = folder / "reference_48k.wav"
+    if not path.is_file() or path.resolve().parent != folder.resolve():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="audio/wav")
+
+
+@app.get("/bank/{voice_id}/pack/{file}")
+def public_pack_file(voice_id: str, file: str):
+    folder = _pack(voice_id)
+    if file not in ("index.html", "items.json") and not re.fullmatch(r"\d{2}-[ABC]\.wav", file):
+        raise HTTPException(404)
+    path = folder / file
+    if not path.is_file() or path.resolve().parent != folder:
+        raise HTTPException(404)
+    return FileResponse(path)
+
+
+_VERDICT_LOCK = threading.Lock()
+
+
+@app.post("/bank/{voice_id}/verdict")
+def bank_verdict(voice_id: str, body: Verdict):
+    folder = _pack(voice_id)
+    choice = {}
+    with _VERDICT_LOCK:
+        if body.picked:
+            key = folder / "key.json"
+            if not key.is_file() or key.resolve().parent != folder:
+                raise HTTPException(400, "Chưa có gói nghe")
+            options = json.loads(key.read_text(encoding="utf-8"))
+            if body.picked not in options:
+                raise HTTPException(400, "Mẫu không có trong gói nghe")
+            choice = dict(picked=body.picked, choice=options[body.picked],
+                          options={k: v.get("nat_mean") for k, v in options.items()})
+        try:
+            card = bank.record_verdict(VOICES_DIR, voice_id, body.verdict, body.note, **choice)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+    return {"voice_id": voice_id, "status": card.status}

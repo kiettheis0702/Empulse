@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho giọng tiếng Việt · ViVoice Studio</title>
+<style>
+@font-face{font-family:BeVietnamPro;src:url(/bank/fonts/Regular);font-display:swap}
+@font-face{font-family:BeVietnamPro;src:url(/bank/fonts/Bold);font-weight:700;font-display:swap}
+*{box-sizing:border-box;scrollbar-color:#b2bdcc transparent}
+body{margin:0;background:#f3f5f8;font:15px/1.55 BeVietnamPro,Segoe UI,sans-serif;color:#12161d}
+header{background:#12161d;color:white;padding:14px 4vw;display:flex;align-items:center;gap:14px}
+header svg{color:#ff6b52}header a{color:#e9eefb;margin-left:auto;font-size:14px}
+main{max-width:1480px;margin:auto;padding:20px 4vw 48px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0 0 16px}h2{font-size:20px;margin:0}
+a{color:#2546a8;text-underline-offset:3px}p{margin:8px 0;color:#3e4654}
+small,code{font-size:13px;color:#556070;overflow-wrap:anywhere}
+button,select,input,textarea{font:inherit;min-height:40px;max-width:100%;padding:7px 10px;color:inherit;background:white;border:1px solid #b2bdcc;border-radius:4px;caret-color:#b8331a}
+button,select{cursor:pointer}button{font-weight:700;font-size:14px}
+button:hover{background:#e8ecf2;border-color:#12161d}button:disabled{opacity:.55;cursor:wait}
+:focus-visible{outline:2px solid #b8331a;outline-offset:2px}
+::selection{background:#e9eefb}
+form,.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{grid-template-columns:minmax(0,1fr);display:grid;gap:4px;min-width:0;font-size:13px;font-weight:700}
+input,select,textarea{min-width:0;width:100%;font-size:14px;font-weight:400}form label{flex:1 1 105px}
+form label:first-child{flex:2 1 190px}form label:last-child{flex:1 1 150px}
+#count{margin:20px 0 8px;color:#556070;font-size:14px}
+#layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:20px;align-items:start}
+aside,#list{background:white;border:1px solid #d4dbe5;border-radius:6px;min-width:0}
+.row{display:grid;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid #d4dbe5;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;padding:14px 16px;gap:8px;overflow-wrap:anywhere}
+.row:last-child{border:0}.row[aria-pressed=true]{background:#e9eefb}.row[aria-pressed=true] strong{color:#2546a8}
+.row span{font-weight:400;font-size:13px;color:#3e4654}.row strong{display:block;color:#12161d;font-size:15px}
+.row code{font-variant-numeric:tabular-nums;text-align:right}
+aside{position:sticky;top:12px;max-height:calc(100vh - 24px);padding:20px;overflow:auto}
+#details{overflow-wrap:anywhere}#details h2{margin-bottom:4px}audio{width:100%;height:40px;margin:6px 0}
+#review{display:grid;gap:12px}textarea{resize:vertical;width:100%}.actions button:first-child{background:#12161d;color:white}.actions button:first-child:hover{background:#2546a8}
+.actions button:last-child{color:#b91c1c}#message{color:#166534;font-weight:700}#message.error{color:#b91c1c}
+hr{border:0;border-top:1px solid #d4dbe5;margin:18px 0}
+#pack p{margin:12px 0}#empty{padding:20px}
+@media(max-width:880px){#layout{display:block}aside{position:static;max-height:none;margin-top:16px}#list{max-height:38vh;overflow:auto}.row{padding:12px}}
+@media(max-width:560px){h1{font-size:22px}.row{grid-template-columns:1fr auto}.row span:nth-child(2){grid-row:2;grid-column:1/-1}.row code{grid-row:1;grid-column:2}aside{padding:14px}header{font-size:13px}form label{flex-basis:44%!important}form label:first-child{flex-basis:100%!important}input,select,textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<header><svg aria-hidden="true" width="27" height="26" viewBox="0 0 27 26" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 11v4M8 6v14M14 2v22M20 8v10M26 11v4"/></svg><strong>ViVoice Studio</strong><a id="toggle" href="/bank?retired=true">Hiện giọng đã loại</a></header>
+<main>
+<h1>Kho giọng tiếng Việt</h1>
+<form id="filters" role="search">
+<label>Tìm giọng<input type="search" id="q" placeholder="Tên hoặc mã giọng" autocomplete="off"></label>
+<label>Trạng thái<select id="status"><option value="">Tất cả</option></select></label>
+<label>Giọng<select id="gender"><option value="">Tất cả</option></select></label>
+<label>Vùng miền<select id="accent"><option value="">Tất cả</option></select></label>
+<label>Kiểu đọc<select id="style"><option value="">Tất cả</option></select></label>
+<label>Quyền sử dụng<select id="rights"><option value="">Tất cả</option><option value="ok">Có phép thương mại</option><option value="internal">Chỉ nội bộ</option><option value="unknown">Chưa rõ quyền</option></select></label>
+</form>
+<p id="count" aria-live="polite"></p>
+<div id="layout">
+<div id="list" aria-label="Danh sách giọng"></div>
+<aside id="panel" aria-label="Nghe và duyệt giọng">
+<div id="details"></div><div id="pack"></div><hr>
+<div id="review">
+<label id="ballot" hidden>Mẫu nghe tốt nhất<select id="picked"></select></label>
+<label>Ghi chú nghe thử<textarea id="note" rows="2" placeholder="Từ cần sửa hoặc mốc thời gian"></textarea></label>
+<div class="actions"><button data-v="dat">Đạt</button><button data-v="can-sua">Cần sửa</button><button data-v="loai">Loại</button></div>
+<small>Đánh giá chỉ thay đổi trạng thái nghe duyệt. Quyền đăng kênh được kiểm tra riêng.</small>
+</div>
+<p id="message" role="status"></p>
+</aside></div></main>
+<script>
+const rows=__BANK_ROWS__;
+const by=id=>document.getElementById(id);
+const states={tested:"Chờ nghe",certified:"Đã duyệt",draft:"Bản nháp",retired:"Đã loại"};
+const labels={male:"Nam",female:"Nữ",calm:"Nhẹ nhàng",energetic:"Sôi nổi",question:"Hỏi",bilingual:"Song ngữ"};
+const pretty=k=>labels[k]||k||"Chưa rõ";
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replaceAll("đ","d").replaceAll("-"," ");
+const create=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+const source=v=>"/bank/"+encodeURIComponent(v.voice_id);
+const permission=v=>v.internal_only?"internal":v.commercial_ok?"ok":"unknown";
+const all=new URLSearchParams(location.search).get("retired")==="true";
+if(all){by("toggle").href="/bank";by("toggle").textContent="Ẩn giọng đã loại"}
+for(const [key,title] of Object.entries(states))by("status").add(new Option(title,key));
+for(const field of ["gender","accent","style"]){
+ const values=rows.flatMap(r=>field==="style"?r.styles:[r[field]]);
+ for(const key of new Set(values.filter(Boolean)))by(field).add(new Option(pretty(key),key));
+}
+let selected;
+function audio(url,label){
+ const el=document.createElement("audio");el.controls=true;el.preload="metadata";el.src=url;el.setAttribute("aria-label",label);
+ el.onplay=()=>document.querySelectorAll("audio").forEach(other=>{if(other!==el)other.pause()});return el
+}
+async function inspect(r){
+ selected=r;by("note").value="";by("message").textContent="";by("picked").replaceChildren(new Option("Chưa chọn",""));
+ by("ballot").style.display="none";by("pack").replaceChildren();
+ for(const row of by("list").children)row.setAttribute("aria-pressed",String(row.dataset.id===r.voice_id));
+ const details=by("details");
+ details.replaceChildren(create("h2",r.name),create("code",r.voice_id),create("p",states[r.status]+" · "+r.engine+" · "+r.license));
+ details.append(create("p",r.internal_only?"Chỉ dùng nội bộ":r.confirmed&&r.commercial_ok?"Đã xác nhận quyền":"Chưa xác nhận quyền đăng kênh"));
+ if(r.score!=null)details.append(create("p","Điểm tiếng Việt "+r.score.toFixed(2)+"/100"));
+ if(r.reference)details.append(create("small","Mẫu gốc · 48 kHz"),audio(source(r)+"/reference.wav","Mẫu gốc "+r.name));
+ if(r.last)details.append(create("p","Ghi chú lần trước · "+r.last));
+ if(!r.pack){by("pack").append(create("small","Chưa có gói nghe mù."));return}
+ const base=source(r)+"/pack/";
+ by("pack").textContent="Đang tải mẫu nghe…";
+ try{
+  const resp=await fetch(base+"items.json");if(!resp.ok)throw Error();
+  const samples=await resp.json();if(selected!==r)return;
+  by("pack").replaceChildren(create("h2","Nghe so sánh"));
+  for(const key of Object.keys(samples[0].files))by("picked").add(new Option("Mẫu "+key,key));
+  by("ballot").style.display="grid";
+  for(const [i,s] of samples.entries()){
+   by("pack").append(create("p",(i+1)+". "+s.text));
+   for(const [key,file] of Object.entries(s.files))by("pack").append(create("strong",key),audio(base+file,"Câu "+(i+1)+" mẫu "+key));
+  }
+ }catch{if(selected===r)by("pack").textContent="Không tải được gói nghe. Hãy tải lại trang."}
+}
+function render(){
+ const value=id=>by(id).value;
+ const visible=rows.filter(r=>(all||r.status!=="retired")&&slug(r.name+" "+r.voice_id).includes(slug(value("q").trim()))
+ &&["gender","accent","status"].every(k=>!value(k)||value(k)===r[k])
+ &&(!value("style")||r.styles.includes(value("style")))&&(!value("rights")||permission(r)===value("rights")));
+ by("count").textContent=visible.length+" giọng · "+visible.filter(v=>v.status==="tested").length+" chờ nghe";
+ by("list").replaceChildren();by("panel").hidden=!visible.length;
+ for(const r of visible){
+  const btn=create("button","");btn.className="row";btn.dataset.id=r.voice_id;
+  const text=create("span","");text.append(create("strong",r.name),create("small",pretty(r.gender)+" · "+pretty(r.accent)));
+  btn.append(text,create("span",states[r.status]+(r.internal_only?" · Nội bộ":"")),create("code",r.reference_sec.toFixed(1)+" s"));
+  btn.onclick=()=>{if(selected!==r)inspect(r)};btn.setAttribute("aria-pressed",String(selected===r));by("list").append(btn)
+ }
+ if(!visible.includes(selected)){
+  if(visible.length)inspect(visible[0]);else{selected=null;by("details").replaceChildren();by("pack").replaceChildren();const p=create("p","Không có giọng phù hợp. Thử bỏ bớt bộ lọc.");p.id="empty";by("list").append(p)}
+ }
+}
+by("filters").onsubmit=e=>e.preventDefault();by("filters").oninput=render;
+for(const button of document.querySelectorAll("[data-v]"))button.onclick=async()=>{
+ const r=selected,msg=by("message");msg.className="";msg.textContent="Đang lưu…";
+ const body={verdict:button.dataset.v,note:by("note").value,picked:by("picked").value||null};
+ const buttons=document.querySelectorAll("[data-v]");buttons.forEach(b=>b.disabled=true);
+ try{
+  const resp=await fetch(source(r)+"/verdict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!resp.ok)throw Error();r.status=(await resp.json()).status;r.last=body.note;
+  if(r===selected)inspect(r);render();msg.textContent="Đã lưu · "+r.name+" · "+states[r.status]
+ }catch{msg.className="error";msg.textContent="Chưa lưu được. Kiểm tra kết nối rồi thử lại."}
+ finally{buttons.forEach(b=>b.disabled=false)}
+};
+render()
+</script>
+</body></html>

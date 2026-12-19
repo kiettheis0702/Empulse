@@ -1454,3 +1454,42 @@ def test_custom_lexicon_backslash_safety_and_ignore_case(tmp_path, monkeypatch) 
 
 
 
+
+
+def test_rank_key_unchanged_when_flag_off():
+    for x in [0, 1, 2]:
+        t = _take()
+        t.total_score, t.syllable_errors, t.cer_score, t.timbre_similarity = 90, x, .3, .6
+        assert qa.rank_key(t, naturalness_rerank=False) == (90, 0, .6, -x, -.3, -t.duration_sec)
+
+
+def test_naturalness_breaks_tie_within_bucket():
+    a, b = _take(), _take()
+    a.total_score, b.total_score = 99, 100
+    a.naturalness, b.naturalness = 4.2, 3.5
+    assert qa.rank_key(a, naturalness_rerank=True) > qa.rank_key(b, naturalness_rerank=True)
+
+
+def test_naturalness_never_beats_fewer_syllable_errors():
+    a, b = _take(), _take()
+    a.syllable_errors = 1
+    a.naturalness, b.naturalness = 4.5, 3.
+    assert qa.rank_key(a, naturalness_rerank=True) < qa.rank_key(b, naturalness_rerank=True)
+
+
+def test_probe_flags_wrong_english_word():
+    chunk = ProsodicChunker().chunk_text("Mời các em đọc <en>Look at the board.</en>")[0]
+    take = _take(sec=3.)
+    take.word_times = [(i*.3, (i+1)*.3) for i in range(8)]
+    def asr(inp, **kwargs):
+        assert kwargs["generate_kwargs"]["language"] == "en"
+        assert 1 < len(inp["array"]) / inp["sampling_rate"] < 1.6
+        return {"text": "Look at the boat."}
+    before = take.total_score
+    assert "board" in qa.probe_english_spans(take, chunk, asr)
+    assert take.needs_review and take.total_score == before
+
+
+def test_probe_ignores_short_spans():
+    chunk = ProsodicChunker().chunk_text("Đọc từ này <en>should</en>")[0]
+    assert qa.probe_english_spans(_take(), chunk, None) == []

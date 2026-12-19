@@ -284,9 +284,13 @@ def take_needs_retry(take: CandidateTake) -> bool:
     return take.timbre_similarity is not None and take.timbre_similarity < TIMBRE_WARN
 
 
-def rank_key(take: CandidateTake) -> tuple:
+def rank_key(take: CandidateTake, *, naturalness_rerank: bool = False) -> tuple:
     """Sort key (use with reverse=True): best score, zero English near-miss, closest timbre, fewest errors, shortest."""
     timbre = take.timbre_similarity if take.timbre_similarity is not None else 0.0
+    if naturalness_rerank:
+        # Within each bucket a cleaner transcript always wins the MOS tie-break.
+        return (round(take.total_score/5), -take.en_near_miss, -take.syllable_errors,
+                take.naturalness or 0., timbre, -take.cer_score, -take.duration_sec)
     return (
         take.total_score,
         -int(getattr(take, "en_near_miss", 0)),
@@ -385,6 +389,7 @@ class PronunciationReranker:
         use_asr: bool = True,
         ref_embedding: np.ndarray | None = None,
         speaker_encoder=None,
+        naturalness_rerank: bool = False,
     ) -> list[CandidateTake]:
         """Populate QA fields on all takes and return them sorted best-first.
 
@@ -474,4 +479,50 @@ class PronunciationReranker:
             # Total score out of 100: syllable errors (tone errors included) + acoustic/timbre penalties
             take.total_score = round(max(0.0, 100.0 - SYLLABLE_ERROR_POINTS * take.syllable_errors - ac_pen), 2)
 
-        return sorted(takes, key=rank_key, reverse=True)
+        if naturalness_rerank:
+            score_naturalness(takes)
+        return sorted(takes, key=lambda t: rank_key(t, naturalness_rerank=naturalness_rerank), reverse=True)
+
+
+def score_naturalness(takes) -> None:
+    from .naturalness import get_scorer
+    scorer = get_scorer()
+    if scorer.backend in ("utmosv2", "dnsmos"):
+        for take in takes:
+            if take.naturalness is None:
+                take.naturalness = scorer.score(take.samples, take.sample_rate)
+
+
+def probe_english_spans(take: CandidateTake, chunk: SpeechChunk, asr) -> list[str]:
+    """Listen again in English using the selected take's aligned word times. Never adjust Vietnamese scores."""
+    from difflib import SequenceMatcher
+
+    wrong = []
+    raw = re.sub(r"\[[^\]]+\]|</?math>", "", chunk.raw_text, flags=re.I)
+    for match in re.finditer(r"<en>(.*?)</en>", raw, re.I | re.S):
+        expected = normalize_for_compare(match.group(1)).split()
+        if len(expected) < 3:
+            continue
+        start = len(re.sub(r"</?en>", "", raw[:match.start()], flags=re.I).split())
+        last = start + len(match.group(1).split()) - 1
+        if not asr or last >= len(take.word_times):
+            take.needs_review = True
+            take.qa_notes.append("Thiếu mốc từ để kiểm tra đoạn tiếng Anh.")
+            continue
+        a = max(0, round((take.word_times[start][0] - .04) * take.sample_rate))
+        b = round((take.word_times[last][1] + .05) * take.sample_rate)
+        try:
+            response = asr({"array": take.samples[a:b], "sampling_rate": take.sample_rate},
+                           batch_size=1, num_workers=0, return_timestamps=False,
+                           generate_kwargs={"language": "en", "task": "transcribe"})
+            actual = normalize_for_compare(response["text"]).split()
+        except (RuntimeError, ValueError, KeyError) as exc:
+            take.qa_notes.append(f"Không kiểm tra được đoạn tiếng Anh: {exc}")
+            take.needs_review = True
+            continue
+        for tag, i, j, m, n in SequenceMatcher(a=expected, b=actual).get_opcodes():
+            if tag != "equal":
+                wrong.extend(expected[i:j] or actual[m:n])
+                take.qa_notes.append(f"Nghe lại tiếng Anh: {' '.join(expected[i:j])} / ASR: {' '.join(actual[m:n])}")
+                take.needs_review = True
+    return wrong

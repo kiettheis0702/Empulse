@@ -42,3 +42,80 @@ def test_quick_subset_is_stable_and_keeps_tone_items():
     assert len(q) == 20 and q == quick_subset(items)
     assert sum(i.group == "thanh_dieu" for i in q) >= 2
     assert {i.group for i in q} == {i.group for i in items}
+
+
+import pytest
+
+
+def test_composite_formula_exact():
+    from voice_studio.bench import BenchResult, composite_score
+    r = BenchResult("v", vi_err_per_1k=4, nat_mean=3.8, sim_mean=.78, final_fall_mae=.9)
+    assert composite_score(r) == pytest.approx(74)
+    r.en_err_per_1k = 999
+    assert composite_score(r) == pytest.approx(74)
+
+
+def test_missing_naturalness_reweights():
+    from voice_studio.bench import BenchResult, composite_score
+    r = BenchResult("v", vi_err_per_1k=4, sim_mean=.78, final_fall_mae=.9)
+    assert composite_score(r) == pytest.approx(53/.7)
+
+
+def test_composite_ignores_song_ngu_items(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import json
+    import soundfile as sf
+    import numpy as np
+    from voice_studio import bench
+    items = [load_bench_set()[0], load_bench_set()[-1]]
+    def synth(self, *, out_dir, scenes, config, **kw):
+        out_dir.mkdir(exist_ok=True, parents=True)
+        manifest = out_dir / "manifest.json"
+        chunks, media = [], {}
+        for sid, text in scenes:
+            f = out_dir / f"{sid}.wav"
+            sf.write(f, np.sin(np.arange(16000)*.08), 16000)
+            media[sid] = {"audio": str(f)}
+            err = 120 if sid.startswith("sn") else int(config.base_seed == 2)
+            chunks.append(dict(scene_id=sid, normalized_text="hai từ", selected={"syllable_errors":err}))
+        manifest.write_text(json.dumps(dict(chunks=chunks, scenes=media)))
+        return SimpleNamespace(manifest_path=manifest)
+    monkeypatch.setattr(bench.VoiceStudioPipeline, "synthesize", synth)
+    monkeypatch.setattr(bench, "get_scorer", lambda: SimpleNamespace(score_files=lambda paths: [None]*len(paths)))
+    monkeypatch.setattr(bench, "_reference", lambda vid: (None, None, "none", .5))
+    r = bench.run_bench("v", bench.BenchConfig(), items, seeds=(1, 2), out_dir=tmp_path)
+    assert r.vi_err_per_1k == 250 and r.en_err_per_1k == 60000
+    assert r.seed_std["vi_err_per_1k"] == 250
+    assert bench.write_bench_report([r], tmp_path).is_file()
+    assert bench.BenchResult.read(tmp_path / "report.json", 0).seeds == [1,2]
+
+
+def test_bench_writes_card_only_for_full_run_with_card_tuning(tmp_path):
+    from voice_studio import bench
+    from vidgen.voice_card import VoiceCard, save_card, load_card
+    save_card(tmp_path, VoiceCard("v"))
+    r = bench.BenchResult("v", out_dir=tmp_path)
+    assert not bench.save_full_bench(r, tmp_path, quick=True)
+    r.config.steps = 28
+    assert not bench.save_full_bench(r, tmp_path, quick=False)
+    r.config.steps = 24
+    assert bench.save_full_bench(r, tmp_path, quick=False)
+    assert load_card(tmp_path, "v").bench["version"] == "bench-vi-v1"
+
+
+def test_score_external_wavs_matches_internal_scoring(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import numpy as np
+    import soundfile as sf
+    from voice_studio import bench
+    it = load_bench_set()[0]
+    sf.write(tmp_path / f"{it.id}.wav", .4*np.sin(np.arange(32000)*.08), 16000)
+    monkeypatch.setattr(bench.VoiceProfile, "load", lambda vid: SimpleNamespace(dir=tmp_path))
+    monkeypatch.setattr(bench, "_reference", lambda vid: (None, None, "none", .5))
+    monkeypatch.setattr(bench, "get_scorer", lambda: SimpleNamespace(score_files=lambda p:[3.4]))
+    def fake(self, chunk, takes):
+        takes[0].asr_text = it.text
+    monkeypatch.setattr(bench.PronunciationReranker, "score_candidates", fake)
+    r = bench.score_external_wavs("v", tmp_path, [it])
+    assert r.per_item[0]["text"] == it.text and r.nat_mean == 3.4
+    assert r.composite == pytest.approx(bench.composite_score(r))

@@ -199,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--port", type=int, default=8010)
 
     args = parser.parse_args(argv)
-    if args.cmd == "bank":
+    if args.cmd in ("bank", "bench", "certify", "lint-script"):
         return bank_cli.run(args, VOICES_DIR)
     if args.cmd in ("speak", "project"):
         shortcut = studio_shortcut(args.voice, VOICES_DIR)
