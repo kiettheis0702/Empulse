@@ -10,6 +10,14 @@
 
 **Spec:** [docs/KE-HOACH-KHO-GIONG-2027.md](../../KE-HOACH-KHO-GIONG-2027.md) (audit và kế hoạch giai đoạn). Bổ sung của người dùng ngày 19/12/2026: "những cái nào cần thiết mà làm giọng tốt hơn thì cứ làm nhưng nhớ phải tối ưu tốt nhất là cho tiếng Việt, song ngữ là phụ".
 
+## Tiến độ ngày 19/12/2026
+
+Đã triển khai ở nhánh `codex/kho-giong-tieng-viet`. Các bước có chung tệp được gom commit. Dữ liệu thật ở ổ D, test dùng bản sao. Trang duyệt bản mới ở [cổng 8011](http://127.0.0.1:8011/bank). [Kiểm kê 55 giọng và bản nháp](D:/AI/VoiceStudio/outputs/bank-20261219/KHO-GIONG.md).
+
+- Chờ người dùng xác nhận [60 câu](D:/AI/VoiceStudio/outputs/bank-20261219/60-cau.txt) trước các lượt GPU ở Task 9–11, 14 và 15. Chưa đo thời gian certify thật, chưa có kết quả so sánh giữa engine và chưa xác nhận giọng đạt.
+- Task 8 có 33 mẫu đối chiếu. Chỉ dùng mẫu nguồn khi đủ bằng chứng tách biệt. Task 15 đã kiểm giấy phép HF và nạp hai engine. Task 16 thiếu bản thu và giấy đồng ý mới.
+- Các ghi chú lịch sử về 13 file và nhánh gốc giữ ở dưới. Thực tế có 12 file Voice Studio được kế thừa, ngoài ra còn có thay đổi vidgen, test và tài liệu.
+
 ## Global Constraints
 
 - **Tiếng Việt trước.** Điểm tổng hợp và lựa chọn cấu hình chỉ tính các nhóm câu tiếng Việt. Nhóm song ngữ chỉ báo riêng và chỉ dùng để phân xử khi hai cấu hình hoà. Không đổi bất kỳ ngưỡng nào làm giảm độ chặt kiểm tiếng Việt để cứu câu tiếng Anh.
@@ -66,9 +74,9 @@
 
 **Files:** không sửa code.
 
-- [ ] **Step 1:** Báo người dùng rằng nhánh `feat/ai-video-autoedit-empire-edu` có 13 file `voice_studio/` sửa chưa commit. Xin phép commit riêng các thay đổi đó (dùng skill `ship-pr`) hoặc tạo worktree mới từ trạng thái hiện tại. Không bắt đầu Task 1 khi chưa có câu trả lời.
-- [ ] **Step 2:** Chạy `VS_TEST voice_studio/tests`. Kỳ vọng: `125 passed`. Ghi số này làm mốc.
-- [ ] **Step 3:** Sao lưu `D:\AI\VoiceStudio\voices\*\profile.json` vào `D:\AI\VoiceStudio\backups\profiles-20261219\` (chỉ file JSON, giữ cấu trúc thư mục).
+- [x] **Step 1:** Báo người dùng rằng nhánh `feat/ai-video-autoedit-empire-edu` có 13 file `voice_studio/` sửa chưa commit. Xin phép commit riêng các thay đổi đó (dùng skill `ship-pr`) hoặc tạo worktree mới từ trạng thái hiện tại. Không bắt đầu Task 1 khi chưa có câu trả lời.
+- [x] **Step 2:** Chạy `VS_TEST voice_studio/tests`. Kỳ vọng: `125 passed`. Ghi số này làm mốc.
+- [x] **Step 3:** Sao lưu `D:\AI\VoiceStudio\voices\*\profile.json` vào `D:\AI\VoiceStudio\backups\profiles-20261219\` (chỉ file JSON, giữ cấu trúc thư mục).
 
 ### Task 1: Module thẻ giọng `vidgen/voice_card.py`
 
@@ -89,7 +97,7 @@
   - `normalize_alias(name: str) -> str` — chuyển thường, `đ→d`, bỏ dấu (NFD), gộp khoảng trắng/gạch thành `-`; giống khóa của `studio_shortcut` hiện tại.
   - `alias_index(voices_dir: Path) -> dict[str, str]` — `normalize_alias(alias) → voice_id` cho mọi thẻ không ở trạng thái `retired`.
 
-- [ ] **Step 1: Viết test hỏng**
+- [x] **Step 1: Viết test hỏng**
 
 ```python
 def test_load_card_missing_or_corrupt_returns_default(tmp_path):
@@ -120,10 +128,10 @@ def test_alias_index_skips_retired(tmp_path):
     assert alias_index(tmp_path) == {"hai-dang": "a"}
 ```
 
-- [ ] **Step 2:** `VS_TEST voice_studio/tests/test_voice_card.py` → FAIL (`ModuleNotFoundError: vidgen.voice_card`).
-- [ ] **Step 3:** Viết `vidgen/voice_card.py` theo Interfaces. Lồng dataclass khi đọc: dựng `Rights(**known_keys)`, `Tuning(**known_keys)` sau khi lọc khóa theo `dataclasses.fields`.
-- [ ] **Step 4:** `VS_TEST voice_studio/tests/test_voice_card.py` → PASS.
-- [ ] **Step 5:** Commit `feat(voice): thẻ giọng card.json`.
+- [x] **Step 2:** `VS_TEST voice_studio/tests/test_voice_card.py` → FAIL (`ModuleNotFoundError: vidgen.voice_card`).
+- [x] **Step 3:** Viết `vidgen/voice_card.py` theo Interfaces. Lồng dataclass khi đọc: dựng `Rights(**known_keys)`, `Tuning(**known_keys)` sau khi lọc khóa theo `dataclasses.fields`.
+- [x] **Step 4:** `VS_TEST voice_studio/tests/test_voice_card.py` → PASS.
+- [x] **Step 5:** Commit `feat(voice): thẻ giọng card.json`.
 
 ### Task 2: Đưa cấu hình cứng ra khỏi code
 
@@ -143,7 +151,7 @@ def test_alias_index_skips_retired(tmp_path):
 - `mastering._room_template`: bỏ room tone khi `not load_card(...).tuning.room_tone` hoặc không có `room_tone_wav`.
 - `vidgen/tts._studio_fingerprint`: thay hai nhánh `"vieneu-clean-pauses-v2"` / `"vbee-clean-pauses-v2"` bằng `f"tuning:{tuning_fingerprint(card)}"` cho mỗi id; thêm mtime của `voices/<id>/lexicon.json` (Task 4 dùng). Tăng `STUDIO_FP_VERSION`.
 
-- [ ] **Step 1: Viết test hỏng** trong `voice_studio/tests/test_voice_card.py`:
+- [x] **Step 1: Viết test hỏng** trong `voice_studio/tests/test_voice_card.py`:
 
 ```python
 def test_alias_resolution_precedence(tmp_path):
@@ -178,11 +186,11 @@ def test_tuning_change_busts_vidgen_fingerprint(tmp_path, monkeypatch):
     # change card.tuning.steps -> fp2 != fp1 ; change card.bench only -> fp3 == fp2
 ```
 
-- [ ] **Step 2:** Chạy hai bộ test → FAIL.
-- [ ] **Step 3:** Sửa các file theo Interfaces.
-- [ ] **Step 4:** `VS_TEST voice_studio/tests` và lệnh test `vidgen` → PASS, số test `voice_studio` ≥ 125 + test mới.
-- [ ] **Step 5:** `grep -rn "NATIVE_PRESETS\|VBEE_PROFILES" voice_studio vidgen` → không còn kết quả.
-- [ ] **Step 6:** Commit `refactor(voice): đọc cấu hình giọng từ card.json`.
+- [x] **Step 2:** Chạy hai bộ test → FAIL.
+- [x] **Step 3:** Sửa các file theo Interfaces.
+- [x] **Step 4:** `VS_TEST voice_studio/tests` và lệnh test `vidgen` → PASS, số test `voice_studio` ≥ 125 + test mới.
+- [x] **Step 5:** `grep -rn "NATIVE_PRESETS\|VBEE_PROFILES" voice_studio vidgen` → không còn kết quả.
+- [x] **Step 6:** Commit `refactor(voice): đọc cấu hình giọng từ card.json`.
 
 ### Task 3: Di trú kho, audit kho và sửa ghi chú quyền
 
@@ -224,13 +232,13 @@ Quyền khi di trú:
 
 `rights.license_warning(profile)`: nếu có thẻ thì dựa vào `card.rights` (`commercial_ok` → không cảnh báo; `internal_only` → cảnh báo "chỉ thử nội bộ"; `unknown` → cảnh báo "chưa rõ quyền"). Không có thẻ thì giữ logic cũ, nhưng câu cho `vieneu_v3_preset` đổi thành Apache-2.0.
 
-- [ ] **Step 1: Viết test hỏng** `test_migrate_cards_seeds_tuned_voices`, `test_migrate_keeps_existing_card_without_overwrite`, `test_short_v1_sample_is_retired`, `test_rights_vieneu_v3_commercial_except_named_presets`, `test_vbee_demo_internal_only`, `test_record_verdict_status_transitions`, `test_audit_flags_short_reference_and_missing_held_out` (ngưỡng mẫu ngắn: `reference_duration_sec < 8`).
-- [ ] **Step 2:** `VS_TEST voice_studio/tests/test_bank.py` → FAIL.
-- [ ] **Step 3:** Viết `bank.py`, sửa `rights.py`, thêm lệnh CLI.
-- [ ] **Step 4:** `VS_TEST voice_studio/tests` → PASS.
-- [ ] **Step 5:** Chạy thật `.\voice_studio\vs.ps1 bank migrate` rồi `.\voice_studio\vs.ps1 bank audit`. Kỳ vọng: 44 thẻ; 4 `tested`, 6 `retired`, 34 `draft`. Gửi bảng audit cho người dùng.
-- [ ] **Step 6:** Chạy `.\voice_studio\vs.ps1 speak --voice "Quốc Huy Pro" --text "Giữa âm hai và âm năm, số nào lớn hơn?"` và `--voice "Hải Đăng"`. Kỳ vọng: `manifest.json` ghi đúng engine và `pause_scale` như trước di trú (0.35 / 0.45).
-- [ ] **Step 7:** Commit `feat(voice): di trú thẻ giọng, audit kho, sửa ghi chú quyền VieNeu`.
+- [x] **Step 1: Viết test hỏng** `test_migrate_cards_seeds_tuned_voices`, `test_migrate_keeps_existing_card_without_overwrite`, `test_short_v1_sample_is_retired`, `test_rights_vieneu_v3_commercial_except_named_presets`, `test_vbee_demo_internal_only`, `test_record_verdict_status_transitions`, `test_audit_flags_short_reference_and_missing_held_out` (ngưỡng mẫu ngắn: `reference_duration_sec < 8`).
+- [x] **Step 2:** `VS_TEST voice_studio/tests/test_bank.py` → FAIL.
+- [x] **Step 3:** Viết `bank.py`, sửa `rights.py`, thêm lệnh CLI.
+- [x] **Step 4:** `VS_TEST voice_studio/tests` → PASS.
+- [x] **Step 5:** Chạy thật `.\voice_studio\vs.ps1 bank migrate` rồi `.\voice_studio\vs.ps1 bank audit`. Kỳ vọng: 44 thẻ; 4 `tested`, 6 `retired`, 34 `draft`. Gửi bảng audit cho người dùng.
+- [x] **Step 6:** Chạy `.\voice_studio\vs.ps1 speak --voice "Quốc Huy Pro" --text "Giữa âm hai và âm năm, số nào lớn hơn?"` và `--voice "Hải Đăng"`. Kỳ vọng: `manifest.json` ghi đúng engine và `pause_scale` như trước di trú (0.35 / 0.45).
+- [x] **Step 7:** Commit `feat(voice): di trú thẻ giọng, audit kho, sửa ghi chú quyền VieNeu`.
 
 ### Task 4: Từ điển phát âm ba lớp
 
@@ -245,7 +253,7 @@ Quyền khi di trú:
   - `VoiceStudioPipeline.synthesize`: gọi `self.chunker.normalizer.set_voice_lexicon(profile.dir / "lexicon.json")` ngay sau khi phân giải hồ sơ, trước khi chia câu. Hội thoại nhiều giọng: chỉ dùng từ điển của giọng chính (ghi chú trong docstring).
   - `dubbing.py`: normalizer dòng 189 cũng nhận lớp giọng của `voice_id` trong bảng cue.
 
-- [ ] **Step 1: Viết test hỏng**
+- [x] **Step 1: Viết test hỏng**
 
 ```python
 def test_lexicon_layer_order(tmp_path, monkeypatch):
@@ -266,12 +274,12 @@ def test_missing_voice_lexicon_is_noop(...): ...
 
   (Thuộc tính đầu ra cụ thể — `vieneu_text` hay `voxcpm_text` — lấy theo kết quả `normalize` hiện có; giữ cùng một thuộc tính trong cả bốn test.)
 
-- [ ] **Step 2:** `VS_TEST voice_studio/tests/test_lexicon_layers.py` → FAIL.
-- [ ] **Step 3:** Sửa `normalizer.py`, `pipeline.py`, `dubbing.py`.
-- [ ] **Step 4:** `VS_TEST voice_studio/tests` → PASS.
-- [ ] **Step 5:** Chép các mục chung của `projects/empire-62-hinh-hoc/phat-am-1.json`, `-2`, `-3` (ví dụ `"R": "e rờ"`, `"parabol": "pa ra bôn"`) vào `voices/<id>/lexicon.json` của giọng tương ứng (1 → `vbee-quoc-huy-pro`, 2 → `vieneu-hai-dang`, 3 → `vbee-thanh-long-beta`). Giữ nguyên file dự án.
-- [ ] **Step 6:** Ghi thay đổi hành vi `VOICE_STUDIO_LEXICON` vào `docs/VOICE-STUDIO-HUONG-DAN.md` mục 5.2.
-- [ ] **Step 7:** Commit `feat(voice): từ điển phát âm theo giọng`.
+- [x] **Step 2:** `VS_TEST voice_studio/tests/test_lexicon_layers.py` → FAIL.
+- [x] **Step 3:** Sửa `normalizer.py`, `pipeline.py`, `dubbing.py`.
+- [x] **Step 4:** `VS_TEST voice_studio/tests` → PASS.
+- [x] **Step 5:** Chép các mục chung của `projects/empire-62-hinh-hoc/phat-am-1.json`, `-2`, `-3` (ví dụ `"R": "e rờ"`, `"parabol": "pa ra bôn"`) vào `voices/<id>/lexicon.json` của giọng tương ứng (1 → `vbee-quoc-huy-pro`, 2 → `vieneu-hai-dang`, 3 → `vbee-thanh-long-beta`). Giữ nguyên file dự án.
+- [x] **Step 6:** Ghi thay đổi hành vi `VOICE_STUDIO_LEXICON` vào `docs/VOICE-STUDIO-HUONG-DAN.md` mục 5.2.
+- [x] **Step 7:** Commit `feat(voice): từ điển phát âm theo giọng`.
 
 ---
 
@@ -308,7 +316,7 @@ Nhóm và số câu (tổng 60; 54 tiếng Việt):
 
 `bench-vi-v1-long.txt`: một bài liền 220–260 âm tiết (khoảng 90 giây ở 1×), giọng giảng giải, trộn các hiện tượng trên.
 
-- [ ] **Step 1: Viết test hỏng**
+- [x] **Step 1: Viết test hỏng**
 
 ```python
 def test_bench_set_shape():
@@ -330,11 +338,11 @@ def test_song_ngu_has_no_lone_english_word(): ...  # mỗi <en>…</en> có ≥ 
 def test_quick_subset_is_stable_and_keeps_tone_items(): ...
 ```
 
-- [ ] **Step 2:** `VS_TEST voice_studio/tests/test_bench.py` → FAIL.
-- [ ] **Step 3:** Viết câu và `bench_set.py`. Câu do người thực hiện soạn theo bảng trên; tự nhiên như lời đọc video, không phải câu luyện phát âm vô nghĩa.
-- [ ] **Step 4:** Test → PASS.
-- [ ] **Step 5:** Gửi danh sách 60 câu cho người dùng duyệt (một lần, trước khi chạy GPU ở Task 9).
-- [ ] **Step 6:** Commit `feat(voice): bộ câu đo bench-vi-v1`.
+- [x] **Step 2:** `VS_TEST voice_studio/tests/test_bench.py` → FAIL.
+- [x] **Step 3:** Viết câu và `bench_set.py`. Câu do người thực hiện soạn theo bảng trên; tự nhiên như lời đọc video, không phải câu luyện phát âm vô nghĩa.
+- [x] **Step 4:** Test → PASS.
+- [x] **Step 5:** Gửi danh sách 60 câu cho người dùng duyệt (một lần, trước khi chạy GPU ở Task 9).
+- [x] **Step 6:** Commit `feat(voice): bộ câu đo bench-vi-v1`.
 
 ### Task 6: Điểm tự nhiên `voice_studio/naturalness.py`
 
@@ -348,9 +356,9 @@ def test_quick_subset_is_stable_and_keeps_tone_items(): ...
   - `get_scorer() -> NaturalnessScorer` — chọn backend theo thứ tự: UTMOSv2 trong venv chính → UTMOSv2 qua tiến trình con `.venv-score` (`score_files` gọi một lần cho cả lô) → DNSMOS ONNX (`OVRL`, file mô hình tại `D:\AI\VoiceStudio\models\dnsmos\sig_bak_ovr.onnx`) → `none`.
   - Thang điểm trả về: 1–5. `none` trả `None` và bench ghi "không đo".
 
-- [ ] **Step 1: Thử cài.** `uv pip install --dry-run --python D:\AI\VoiceStudio\.venv\Scripts\python.exe "utmosv2 @ git+https://github.com/sarulab-speech/UTMOSv2.git"`. Nếu kết quả có dòng đổi `torch`, `transformers`, `numpy` hoặc `vieneu` → tạo `D:\AI\VoiceStudio\.venv-score` bằng `uv venv` và cài vào đó. Ngược lại cài vào venv chính. Ghi lựa chọn và phiên bản vào `voice_studio/requirements-lock.txt` (mục riêng "scoring").
-- [ ] **Step 2:** Tải trọng số UTMOSv2 về `D:\AI\VoiceStudio\models\utmosv2\`; nếu UTMOSv2 không cài được, tải DNSMOS P.835 ONNX từ repo `microsoft/DNS-Challenge` (`DNSMOS/DNSMOS/sig_bak_ovr.onnx`), kiểm giấy phép repo và ghi vào `requirements-lock.txt`.
-- [ ] **Step 3: Viết test hỏng**
+- [x] **Step 1: Thử cài.** `uv pip install --dry-run --python D:\AI\VoiceStudio\.venv\Scripts\python.exe "utmosv2 @ git+https://github.com/sarulab-speech/UTMOSv2.git"`. Nếu kết quả có dòng đổi `torch`, `transformers`, `numpy` hoặc `vieneu` → tạo `D:\AI\VoiceStudio\.venv-score` bằng `uv venv` và cài vào đó. Ngược lại cài vào venv chính. Ghi lựa chọn và phiên bản vào `voice_studio/requirements-lock.txt` (mục riêng "scoring").
+- [x] **Step 2:** Tải trọng số UTMOSv2 về `D:\AI\VoiceStudio\models\utmosv2\`; nếu UTMOSv2 không cài được, tải DNSMOS P.835 ONNX từ repo `microsoft/DNS-Challenge` (`DNSMOS/DNSMOS/sig_bak_ovr.onnx`), kiểm giấy phép repo và ghi vào `requirements-lock.txt`.
+- [x] **Step 3: Viết test hỏng**
 
 ```python
 def test_none_backend_returns_none(monkeypatch):
@@ -363,9 +371,9 @@ def test_real_backend_orders_clean_above_noisy():
     assert s.score(clean, 48000) > s.score(noisy, 48000) + 0.3
 ```
 
-- [ ] **Step 4:** Chạy test → FAIL, viết module → PASS (`VS_TEST voice_studio/tests/test_naturalness.py`, rồi chạy riêng test integration bằng `-m integration`).
-- [ ] **Step 5:** Ghi chú trong docstring và tài liệu: các mô hình MOS này học chủ yếu trên tiếng Anh/Nhật; chỉ dùng để **so tương đối trong cùng một giọng** (giữa các cấu hình), không xếp hạng giữa các giọng. Sau khi người dùng có ≥ 20 phán quyết, tính tương quan Spearman giữa điểm này và phán quyết (Task 12).
-- [ ] **Step 6:** Commit `feat(voice): điểm tự nhiên dự đoán`.
+- [x] **Step 4:** Chạy test → FAIL, viết module → PASS (`VS_TEST voice_studio/tests/test_naturalness.py`, rồi chạy riêng test integration bằng `-m integration`).
+- [x] **Step 5:** Ghi chú trong docstring và tài liệu: các mô hình MOS này học chủ yếu trên tiếng Anh/Nhật; chỉ dùng để **so tương đối trong cùng một giọng** (giữa các cấu hình), không xếp hạng giữa các giọng. Sau khi người dùng có ≥ 20 phán quyết, tính tương quan Spearman giữa điểm này và phán quyết (Task 12).
+- [x] **Step 6:** Commit `feat(voice): điểm tự nhiên dự đoán`.
 
 ### Task 7: Số đo ngữ điệu tiếng Việt `voice_studio/prosody.py`
 
@@ -385,9 +393,9 @@ def test_real_backend_orders_clean_above_noisy():
 - `final_fall_st` = 12·log2(median F0 300 ms có tiếng đầu tiên của 30% cuối câu / median F0 300 ms có tiếng cuối cùng). Dương nghĩa là rơi giọng cuối câu. Lần cô Mai: giọng thật −0,5 đến +1; bản LoRA D 1,86; zero-shot 2,85.
 - `pause_ratio` = tổng khung lặng (dưới −40 dBFS so với đỉnh) bên trong câu / độ dài câu, không tính đầu và cuối.
 
-- [ ] **Step 1: Viết test hỏng** với tín hiệu tổng hợp: `test_falling_glide_has_positive_final_fall` (sin 200→150 Hz trong 2 giây → `final_fall_st` ≈ 4,98 ± 0,5), `test_flat_tone_has_zero_final_fall` (|giá trị| < 0,3), `test_syl_per_sec`, `test_inter_sentence_pauses_from_spans` (hai đoạn sin cách 0,45 giây lặng → `[0.45 ± 0.02]`).
-- [ ] **Step 2:** FAIL → viết module → `VS_TEST voice_studio/tests/test_prosody.py` PASS.
-- [ ] **Step 3:** Commit `feat(voice): số đo ngữ điệu`.
+- [x] **Step 1: Viết test hỏng** với tín hiệu tổng hợp: `test_falling_glide_has_positive_final_fall` (sin 200→150 Hz trong 2 giây → `final_fall_st` ≈ 4,98 ± 0,5), `test_flat_tone_has_zero_final_fall` (|giá trị| < 0,3), `test_syl_per_sec`, `test_inter_sentence_pauses_from_spans` (hai đoạn sin cách 0,45 giây lặng → `[0.45 ± 0.02]`).
+- [x] **Step 2:** FAIL → viết module → `VS_TEST voice_studio/tests/test_prosody.py` PASS.
+- [x] **Step 3:** Commit `feat(voice): số đo ngữ điệu`.
 
 ### Task 8: ECAPA so đoạn giữ riêng
 
@@ -400,10 +408,10 @@ def test_real_backend_orders_clean_above_noisy():
   - `held_out_paths(profile: VoiceProfile) -> list[Path]` — từ `extra.held_out` (chuỗi hoặc danh sách) cộng mọi `voices/<id>/held_out/*.wav`.
   - `make_held_out(voice_id: str, source: Path, start: float, end: float) -> Path` — cắt đoạn 6–15 giây từ nguồn gốc vào `voices/<id>/held_out/`, từ chối nếu đoạn giao với khoảng đã dùng làm prompt/reference (đọc từ `notes` hoặc `extra.prompt_bank`; không xác định được thì cảnh báo và yêu cầu `--force`).
 
-- [ ] **Step 1:** Test hỏng `test_held_out_paths_reads_extra_and_folder`, `test_make_held_out_rejects_overlap_with_prompt`.
-- [ ] **Step 2:** FAIL → viết → PASS.
-- [ ] **Step 3:** Với giọng có nguồn dài (Vbee demo, `co-mai`, `empire-nam`, `hf-*`), tạo một đoạn giữ riêng mỗi giọng nếu nguồn còn đoạn không dùng. Giọng preset VieNeu: tạo đoạn giữ riêng bằng cách cho chính engine VieNeu đọc một câu khác (ghi `held_out_kind: "native_render"` trong thẻ).
-- [ ] **Step 4:** Commit `feat(voice): đoạn giữ riêng để đo độ giống`.
+- [x] **Step 1:** Test hỏng `test_held_out_paths_reads_extra_and_folder`, `test_make_held_out_rejects_overlap_with_prompt`.
+- [x] **Step 2:** FAIL → viết → PASS.
+- [x] **Step 3:** Với giọng có nguồn dài (Vbee demo, `co-mai`, `empire-nam`, `hf-*`), tạo một đoạn giữ riêng mỗi giọng nếu nguồn còn đoạn không dùng. Giọng preset VieNeu: tạo đoạn giữ riêng bằng cách cho chính engine VieNeu đọc một câu khác (ghi `held_out_kind: "native_render"` trong thẻ).
+- [x] **Step 4:** Commit `feat(voice): đoạn giữ riêng để đo độ giống`.
 
 ### Task 9: Bộ chạy đo `voice_studio/bench.py` và lệnh `bench`
 
@@ -432,7 +440,7 @@ Công thức (chỉ tính câu `vi == True`, trọng số theo `item.weight`):
 - Nhóm `song_ngu` chỉ cho `en_err_per_1k`; không vào `composite`.
 - `seed_std`: độ lệch chuẩn giữa các seed của `vi_err_per_1k`, `nat_mean`, `sim_mean`, `composite`.
 
-- [ ] **Step 1: Viết test hỏng** (không dùng GPU; giả `synthesize` bằng fixture ghi `manifest.json` và WAV giả):
+- [x] **Step 1: Viết test hỏng** (không dùng GPU; giả `synthesize` bằng fixture ghi `manifest.json` và WAV giả):
 
 ```python
 def test_composite_ignores_song_ngu_items(fake_pipeline): ...
@@ -444,11 +452,11 @@ def test_bench_writes_card_only_for_full_run_with_card_tuning(tmp_path, fake_pip
 def test_seed_std_reported(fake_pipeline): ...
 ```
 
-- [ ] **Step 2:** `VS_TEST voice_studio/tests/test_bench.py` → FAIL.
-- [ ] **Step 3:** Viết `bench.py` và lệnh CLI.
-- [ ] **Step 4:** Test → PASS.
+- [x] **Step 2:** `VS_TEST voice_studio/tests/test_bench.py` → FAIL.
+- [x] **Step 3:** Viết `bench.py` và lệnh CLI.
+- [x] **Step 4:** Test → PASS.
 - [ ] **Step 5: Kiểm độ ổn định (A5).** Kiểm RAM ≥ 8 GB, rồi chạy thật `.\voice_studio\vs.ps1 bench "Quốc Huy Pro"` hai lần với seed khác nhau (`--seeds 42,1337` rồi `--seeds 7,99`). Ghi vào báo cáo: chênh `composite` giữa hai lần. Nếu chênh > 3 điểm, tăng mặc định lên 3 seed và ghi lý do.
-- [ ] **Step 6:** Commit `feat(voice): bộ chạy đo bench`.
+- [x] **Step 6:** Commit `feat(voice): bộ chạy đo bench`.
 
 ---
 
@@ -464,10 +472,10 @@ def test_seed_std_reported(fake_pipeline): ...
 - `rank_key` mới: `(total_score_bucket, -en_near_miss, naturalness_or_0, timbre, -syllable_errors, -cer, -duration)` trong đó `total_score_bucket = round(total_score / 5)` **chỉ khi** `naturalness_rerank` bật; tắt thì giữ đúng tuple cũ.
 - Chỉ bật được khi scorer chạy trong venv chính (backend `utmosv2` hoặc `dnsmos` cùng tiến trình). Backend qua tiến trình con thì không bật, để không làm chậm từng câu.
 
-- [ ] **Step 1:** Test hỏng: `test_rank_key_unchanged_when_flag_off` (so tuple với bản cũ trên 3 take giả), `test_naturalness_breaks_tie_within_bucket`, `test_naturalness_never_beats_fewer_syllable_errors` (take có 1 lỗi âm tiết + tự nhiên 4,5 vẫn thua take 0 lỗi + tự nhiên 3,0).
-- [ ] **Step 2:** FAIL → sửa → `VS_TEST voice_studio/tests` PASS.
+- [x] **Step 1:** Test hỏng: `test_rank_key_unchanged_when_flag_off` (so tuple với bản cũ trên 3 take giả), `test_naturalness_breaks_tie_within_bucket`, `test_naturalness_never_beats_fewer_syllable_errors` (take có 1 lỗi âm tiết + tự nhiên 4,5 vẫn thua take 0 lỗi + tự nhiên 3,0).
+- [x] **Step 2:** FAIL → sửa → `VS_TEST voice_studio/tests` PASS.
 - [ ] **Step 3: Cổng quyết định.** Chạy `bench` đủ trên `vbee-quoc-huy-pro`, `vieneu-hai-dang`, `vbee-thanh-long-beta` với cờ tắt rồi bật (cùng seed). Chỉ đổi mặc định của `certify` sang bật nếu `nat_mean` tăng ≥ 0,1 ở ít nhất 2/3 giọng và `vi_err_per_1k` không tăng ở giọng nào. Ghi kết quả vào báo cáo cuối giai đoạn.
-- [ ] **Step 4:** Commit `feat(voice): chọn bản theo độ tự nhiên (tuỳ chọn)`.
+- [x] **Step 4:** Commit `feat(voice): chọn bản theo độ tự nhiên (tuỳ chọn)`.
 
 ### Task 11: Lệnh `certify` và hàng đợi
 
@@ -490,7 +498,7 @@ def test_seed_std_reported(fake_pipeline): ...
   - `certify_queue(status: str = "draft", *, limit: int | None = None, order: list[str] | None = None) -> list[CertifyResult]` — trước mỗi giọng kiểm RAM trống ≥ 8 GB (`check_hardware`), không đủ thì chờ 5 phút rồi kiểm lại, tối đa 6 lần, sau đó dừng hàng đợi và báo. Lỗi một giọng không dừng cả hàng; ghi `out_root/queue-log.jsonl`.
   - CLI: `vs.ps1 certify <voice>`, `vs.ps1 certify --queue draft [--limit N]`.
 
-- [ ] **Step 1: Viết test hỏng** (pipeline giả):
+- [x] **Step 1: Viết test hỏng** (pipeline giả):
 
 ```python
 def test_certify_resume_skips_finished_configs(tmp_path, fake_bench):
@@ -509,11 +517,11 @@ def test_queue_waits_then_stops_on_low_ram(monkeypatch): ...
 def test_queue_continues_after_one_voice_fails(monkeypatch): ...
 ```
 
-- [ ] **Step 2:** `VS_TEST voice_studio/tests/test_certify.py` → FAIL.
-- [ ] **Step 3:** Viết `certify.py` và CLI.
-- [ ] **Step 4:** `VS_TEST voice_studio/tests` → PASS.
+- [x] **Step 2:** `VS_TEST voice_studio/tests/test_certify.py` → FAIL.
+- [x] **Step 3:** Viết `certify.py` và CLI.
+- [x] **Step 4:** `VS_TEST voice_studio/tests` → PASS.
 - [ ] **Step 5: Chạy thật trên ba giọng nam.** `.\voice_studio\vs.ps1 certify "Quốc Huy Pro"`, rồi Hải Đăng, Thanh Long Beta. Ghi thời gian thực mỗi giọng. **Tiêu chí đạt:** cấu hình chọn được có `vi_err_per_1k` không cao hơn và `composite` không thấp hơn cấu hình làm tay hôm 19/12 (chạy `bench` với cấu hình cũ để so).
-- [ ] **Step 6:** Commit `feat(voice): certify và hàng đợi`.
+- [x] **Step 6:** Commit `feat(voice): certify và hàng đợi`.
 
 ### Task 12: Trang kho và nút duyệt
 
@@ -529,10 +537,10 @@ def test_queue_continues_after_one_voice_fails(monkeypatch): ...
 - `bank_calibration(voices_dir) -> dict` — khi có ≥ 20 phán quyết có `picked`: tỉ lệ người dùng chọn bản "thắng" và tương quan Spearman giữa `nat_mean` và lựa chọn.
 - Trang theo `skills/impeccable/SKILL.md` và `skills/web-design-guidelines/SKILL.md` (quy định của dự án cho trang HTML duyệt).
 
-- [ ] **Step 1:** Test hỏng `test_verdict_endpoint_updates_card`, `test_pack_route_blocks_path_traversal`, `test_bank_page_lists_only_non_retired_by_default` (dùng `fastapi.testclient`).
-- [ ] **Step 2:** FAIL → viết → PASS.
-- [ ] **Step 3:** Mở `.\voice_studio\vs.ps1 serve`, vào `http://127.0.0.1:8010/bank`, duyệt thử một phán quyết rồi kiểm `card.json`.
-- [ ] **Step 4:** Commit `feat(voice): trang kho giọng và phán quyết nghe`.
+- [x] **Step 1:** Test hỏng `test_verdict_endpoint_updates_card`, `test_pack_route_blocks_path_traversal`, `test_bank_page_lists_only_non_retired_by_default` (dùng `fastapi.testclient`).
+- [x] **Step 2:** FAIL → viết → PASS.
+- [x] **Step 3:** Mở `.\voice_studio\vs.ps1 serve`, vào `http://127.0.0.1:8010/bank`, duyệt thử một phán quyết rồi kiểm `card.json`.
+- [x] **Step 4:** Commit `feat(voice): trang kho giọng và phán quyết nghe`.
 
 ---
 
@@ -549,10 +557,10 @@ def test_queue_continues_after_one_voice_fails(monkeypatch): ...
 - Danh sách cố định: Xuân Vĩnh, Thanh Bình, Ngọc Linh, Đoan Trang, Thục Đoan, Minh Triết, Đức Trí, Kim Thanh, Adam. Thêm Ngọc Huyền, Phạm Tuyên với `internal_only`. Bí danh "Adam" là giọng Nam, khác `vieneu-adam-bua` và `hf-adam-tiktok-vn` (Review Focus #2).
 - `passage`: dùng chung một đoạn giới thiệu 12–16 giây trong `voice_studio/assets/bench/preset-passage.txt` (không trùng câu nào của `bench-vi-v1`).
 
-- [ ] **Step 1:** Test hỏng `test_import_sets_native_engine_and_rights` (engine VieNeu giả), `test_import_named_presets_internal_only`, `test_import_skips_existing_voice`.
-- [ ] **Step 2:** FAIL → viết → PASS.
-- [ ] **Step 3:** Chạy thật cho 11 tên; `bank audit` → 55 thẻ.
-- [ ] **Step 4:** Commit `feat(voice): nhập preset VieNeu còn thiếu`.
+- [x] **Step 1:** Test hỏng `test_import_sets_native_engine_and_rights` (engine VieNeu giả), `test_import_named_presets_internal_only`, `test_import_skips_existing_voice`.
+- [x] **Step 2:** FAIL → viết → PASS.
+- [x] **Step 3:** Chạy thật cho 11 tên; `bank audit` → 55 thẻ.
+- [x] **Step 4:** Commit `feat(voice): nhập preset VieNeu còn thiếu`.
 
 ### Task 14: Chạy hàng đợi chứng nhận
 
@@ -573,11 +581,11 @@ def test_queue_continues_after_one_voice_fails(monkeypatch): ...
 - Modify: `voice_studio/bench.py` (thêm `score_external_wavs(voice_id, wav_dir, items) -> BenchResult` để chấm WAV sinh bên ngoài bằng cùng công thức)
 - Test: `voice_studio/tests/test_bench.py` (`test_score_external_wavs_matches_internal_scoring`)
 
-- [ ] **Step 1:** Tạo `D:\AI\VoiceStudio\.venv-moss` và `D:\AI\VoiceStudio\.venv-zipvoice` bằng `uv venv`; cài MOSS-TTS v1.5 (bản 4B trước; 8B qua llama.cpp nếu 4B không vừa 12 GB) và ViZipvoice theo README của từng dự án. Ghi phiên bản vào `requirements-lock.txt` mục "spike".
+- [x] **Step 1:** Tạo `D:\AI\VoiceStudio\.venv-moss` và `D:\AI\VoiceStudio\.venv-zipvoice` bằng `uv venv`; cài MOSS-TTS v1.5 (bản 4B trước; 8B qua llama.cpp nếu 4B không vừa 12 GB) và ViZipvoice theo README của từng dự án. Ghi phiên bản vào `requirements-lock.txt` mục "spike".
 - [ ] **Step 2:** Với 3 giọng đại diện có đoạn giữ riêng (`vbee-quoc-huy-pro`, `empire-nam`, một preset VieNeu nữ Bắc), clone bằng cùng `reference_48k.wav` + transcript, sinh 60 câu.
 - [ ] **Step 3:** Chấm bằng `score_external_wavs`; kiểm giấy phép dataset của `hf-*` song song (`Phitran21/Vietnamese-Adam-TTS-50h`, `dolly-vn/dolly-audio-1000h-vietnamese`) và ghi vào thẻ.
 - [ ] **Step 4: Cổng.** Engine mới chỉ được viết adapter chính thức (kế hoạch riêng) nếu `composite` cao hơn VoxCPM2 ở ≥ 2/3 giọng **và** `vi_err_per_1k` không cao hơn ở giọng nào. Ghi kết quả vào `docs/KE-HOACH-KHO-GIONG-2027.md` mục 4.2.
-- [ ] **Step 5:** Commit `chore(voice): spike engine MOSS-TTS, ViZipvoice`.
+- [x] **Step 5:** Commit `chore(voice): spike engine MOSS-TTS, ViZipvoice`.
 
 ### Task 16: Giọng chủ lực có đồng ý (khi người dùng có người đọc)
 
@@ -603,10 +611,10 @@ def test_queue_continues_after_one_voice_fails(monkeypatch): ...
 - `lint_script(voice_id: str, text: str) -> list[str]` — cảnh báo: từ nằm trong `card.known_issues` mà chưa có trong từ điển giọng; số liệu viết tắt chưa có quy tắc (ví dụ ký hiệu toán ngoài `<math>`); từ tiếng Anh đơn lẻ không bọc `<en>`; giọng `internal_only` hoặc `status` khác `certified`.
 - CLI: `vs.ps1 lint-script <voice> <file.txt | project.json>`.
 
-- [ ] **Step 1:** Test hỏng `test_lint_flags_known_issue_word`, `test_lint_passes_when_lexicon_covers_word`, `test_lint_warns_internal_only_voice`.
-- [ ] **Step 2:** FAIL → viết → PASS.
-- [ ] **Step 3:** Thêm bước "chạy `lint-script` trước khi sinh voice" vào `skills/gen-video/SKILL.md` (mục Voice) và `docs/VOICE-STUDIO-HUONG-DAN.md`; chạy `python tools/sync_skills.py`.
-- [ ] **Step 4:** Commit `feat(voice): soát kịch bản theo giọng`.
+- [x] **Step 1:** Test hỏng `test_lint_flags_known_issue_word`, `test_lint_passes_when_lexicon_covers_word`, `test_lint_warns_internal_only_voice`.
+- [x] **Step 2:** FAIL → viết → PASS.
+- [x] **Step 3:** Thêm bước "chạy `lint-script` trước khi sinh voice" vào `skills/gen-video/SKILL.md` (mục Voice) và `docs/VOICE-STUDIO-HUONG-DAN.md`; chạy `python tools/sync_skills.py`.
+- [x] **Step 4:** Commit `feat(voice): soát kịch bản theo giọng`.
 
 ### Task 18: Thăm dò đoạn tiếng Anh (ưu tiên thấp)
 
@@ -619,9 +627,9 @@ Chỉ làm sau khi Task 1–17 xong, vì song ngữ là phụ.
 **Interfaces:**
 - `probe_english_spans(take: CandidateTake, chunk: SpeechChunk, asr) -> list[str]` — cắt từng đoạn `<en>` có ≥ 3 từ theo mốc từ, nghe lại bằng Whisper `language="en"`, trả danh sách từ sai. Chỉ thêm ghi chú và cờ `needs_review`; **không** đổi `total_score` của phần tiếng Việt và không đổi `EN_PHONETIC_WEIGHT`.
 
-- [ ] **Step 1:** Test hỏng với ASR giả: `test_probe_flags_wrong_english_word`, `test_probe_ignores_short_spans`, `test_probe_does_not_change_vietnamese_score`.
-- [ ] **Step 2:** FAIL → viết → PASS.
-- [ ] **Step 3:** Commit `feat(voice): kiểm riêng đoạn tiếng Anh`.
+- [x] **Step 1:** Test hỏng với ASR giả: `test_probe_flags_wrong_english_word`, `test_probe_ignores_short_spans`, `test_probe_does_not_change_vietnamese_score`.
+- [x] **Step 2:** FAIL → viết → PASS.
+- [x] **Step 3:** Commit `feat(voice): kiểm riêng đoạn tiếng Anh`.
 
 ### Task 19: Tài liệu và bàn giao
 
@@ -629,10 +637,10 @@ Chỉ làm sau khi Task 1–17 xong, vì song ngữ là phụ.
 - Modify: `docs/VOICE-STUDIO-HUONG-DAN.md` (mục 2.2 kho giọng: số giọng thật, trạng thái; mục 4: lệnh `bank`, `bench`, `certify`, `lint-script`; mục 4.6: quyền theo thẻ), `docs/KE-HOACH-KHO-GIONG-2027.md` (đánh dấu việc đã xong), `voice_studio/README.md`, `skills/gen-video/SKILL.md`
 - Không sửa `docs/VOICE-BA-GIONG-NAM.md` (báo cáo lịch sử).
 
-- [ ] **Step 1:** Cập nhật tài liệu; `python tools/sync_skills.py`.
-- [ ] **Step 2:** `VS_TEST voice_studio/tests` và lệnh test `vidgen` → PASS; ghi số test.
+- [x] **Step 1:** Cập nhật tài liệu; `python tools/sync_skills.py`.
+- [x] **Step 2:** `VS_TEST voice_studio/tests` và lệnh test `vidgen` → PASS; ghi số test.
 - [ ] **Step 3:** Dùng skill `self-qa-handoff` trước khi báo xong; gửi người dùng: bảng `bank audit`, danh sách giọng `tested` chờ nghe, thời gian `certify` thực tế mỗi giọng, kết quả cổng Task 10 và Task 15.
-- [ ] **Step 4:** Commit `docs(voice): hướng dẫn thẻ giọng, bench, certify`.
+- [x] **Step 4:** Commit `docs(voice): hướng dẫn thẻ giọng, bench, certify`.
 
 ---
 

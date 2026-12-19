@@ -1,12 +1,22 @@
 # Kho giọng ViVoice: audit và kế hoạch mở rộng
 
-**19/12/2026 · Bản đề xuất, chưa sửa code.** Mục tiêu: chạy hàng loạt để mỗi giọng trong kho được tối ưu sẵn. Khi người dùng nói "dùng giọng X cho video Y", hệ thống lấy đúng cấu hình đã chốt của giọng X và cho ra bản đọc ngang hoặc hơn dịch vụ trả phí.
+**19/12/2026 · Đã triển khai công cụ và nhập kho, đang chờ duyệt bộ câu.** Mục tiêu: chạy hàng loạt để mỗi giọng trong kho được tối ưu sẵn. Khi người dùng nói "dùng giọng X cho video Y", hệ thống lấy đúng cấu hình đã chốt của giọng X và cho ra bản đọc ngang hoặc hơn dịch vụ trả phí.
 
 **Bổ sung 19/12/2026:** người dùng chốt tối ưu tiếng Việt trước, song ngữ là phụ. Kế hoạch triển khai từng bước: [docs/superpowers/plans/2026-12-19-kho-giong-tieng-viet.md](superpowers/plans/2026-12-19-kho-giong-tieng-viet.md).
 
 Tài liệu gốc: [tiến độ voice 62 công thức](../projects/empire-62-hinh-hoc/BAO-CAO-TIEN-DO-VOICE.md), [báo cáo ba giọng nam](VOICE-BA-GIONG-NAM.md), [hướng dẫn ViVoice](VOICE-STUDIO-HUONG-DAN.md).
 
-## 1. Trả lời nhanh
+## Tiến độ triển khai 19/12/2026
+
+- [x] Tạo 44 thẻ riêng, thêm 11 preset, giữ nguyên 44 hồ sơ gốc. Đã có 33 mẫu đối chiếu, gồm 25 mẫu VieNeu tự đọc và 8 mẫu từ nguồn. Bốn cấu hình kế thừa chỉ ở trạng thái đã thử.
+- [x] Thẻ, ba lớp từ điển, đo tiếng Việt, báo cáo, lưu và tiếp tục từng cấu hình, trang nghe, soát lời đọc và kiểm tra thêm đoạn Anh. [Hướng dẫn](VOICE-STUDIO-HUONG-DAN.md).
+- [x] Kiểm tra UTMOSv2 trên bản sạch và thêm nhiễu. Sau khi cố định cách lấy đoạn chấm, điểm lần lượt 3,29 và 2,18. Cùng WAV sạch chấm lại cho cùng kết quả. Chỉ so tương đối trong cùng giọng.
+- [ ] Duyệt 60 câu, đo ổn định trên Quốc Huy Pro, kiểm tra cờ MOS và đối chiếu ba giọng với cấu hình cũ. Chưa bật chọn theo MOS mặc định.
+- [ ] Chạy hàng đợi sau khi đạt đối chiếu, nghe và ghi quyết định. Huấn luyện giọng chủ lực cần thu âm và đồng ý của người đọc.
+
+Các mục dưới đây giữ bối cảnh khảo sát trước triển khai. Khi có khác biệt, dùng tài liệu hướng dẫn hiện hành và kế hoạch chi tiết. Thẻ đặt tại `voices/<id>/card.json` để giữ cache của hồ sơ.
+
+## 1. Khảo sát ban đầu
 
 **Quy trình đã có, nhưng chỉ ở mức từng câu.** `voice_studio` đã sinh nhiều bản mỗi câu, chấm bằng Whisper và ECAPA, tự sinh lại câu lỗi, cache theo câu, master 48 kHz và xuất trang duyệt. 125/125 test `voice_studio` đạt (chạy 19/12/2026, không tính test integration).
 
@@ -177,6 +187,8 @@ Tra cứu ngày 19/12/2026 từ trang model Hugging Face, README GitHub và bài
 - VieNeu v4 chỉ có qua API, không mở mã.
 
 ### 4.2. Engine đáng thử
+
+**Kết quả chuẩn bị.** Đã nạp được trọng số MOSS-TTS Local v1.5 4B và ViZipVoice ở hai môi trường riêng. Chưa có kết quả so sánh ba giọng. Chưa thêm engine chính thức. Cần nguồn thu độc lập của Empire Nam cho phép so màu giọng. Thử nghiệm dùng `voice_studio/tools/engine_spike.py` với `--check` để nạp, `--voice` để sinh, rồi `score_external_wavs` trong môi trường chính. Chỉ xem xét khi thắng điểm tổng hợp ít nhất hai giọng và không tăng lỗi tiếng Việt ở cả ba.
 
 | Thứ tự | Model | Giấy phép | Bằng chứng tiếng Việt | Vừa 12 GB? | Đề xuất |
 |---|---|---|---|---|---|

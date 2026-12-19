@@ -82,27 +82,32 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
    - Bao gồm 6 Tab đầy đủ:
      1. **12 Video Viral TikTok & Shorts đa ngách** (`@tiemtoantuduy` 2.2M, `@bailearn.toan` 1.1M & 489K, `@29education` 512K, `@aiducation.official0` 202K, TikTok Song Ngữ, `KIẾN THỨC THÚ VỊ Official` 5.7M & 1.22M, `Davo's Lingo` 1.25M, `Spiderum` 245K, `Dòng Máu Việt` 134K, `Vật Vờ Studio` 168K) — mỗi thẻ phát đối chiếu cả **Bản Mix gốc** lẫn **Stem giọng sạch 48 kHz tách bằng GPU `HDemucs`**.
      2. **24 Giọng ElevenLabs Tiếng Việt bản địa** (đủ Bắc – Trung – Nam: `DangTungDuy 2`, `Thắm`, `MC Anh Đức`, `Hung Tran`, `An Nhiên`, `MinhTrung`, `Hai Ly`, `Ninh Đôn`, `Thảo`, `Ngan`, `Jade Đà Nẵng`...) kèm Voice ID & link MP3 Google Storage trực tiếp.
-     3. **Kho 39 Giọng 48 kHz Đã Nạp Sẵn (`D:\AI\VoiceStudio\voices\`)**: gồm **8 giọng kho mở HuggingFace** (`hf-adam-tiktok-vn` từ kho 50h Adam Viral TikTok + 7 giọng đơn sạch từ kho 1000h `dolly-vn`), **14 giọng `VieNeu v3 Turbo` Native**, **10 giọng `Vbee 2.0/Beta`** và bộ giọng Empire.
+     3. **Kho 55 hồ sơ giọng** · [Mở trang nghe và duyệt](http://127.0.0.1:8010/bank) sau khi chạy `serve`.
      4. **8 Bản Demo Clone Kiểm Chứng GPU** (trên cả kho mở HuggingFace, Vbee 2.0 & VieNeu v3).
      5. **13 Mẫu Google Gemini 3.8 Flash (`vi-VN`), Multi-Emotion & Microsoft Azure Neural** kèm hướng dẫn mở thư viện FPT.AI / Viettel AI.
      6. **28 Mẫu S3 Chính Thức Vbee (`2.0 / Beta / 1.0`)**.
 
 ---
 
-### 2.2. Kho 39 Giọng 48 kHz Nạp Sẵn (`D:\AI\VoiceStudio\voices\`) & Các Nguồn Ngoài Vbee/VieNeu
+### 2.2. Kho 55 Giọng 48 kHz Nạp Sẵn (`D:\AI\VoiceStudio\voices\`) & Các Nguồn Ngoài Vbee/VieNeu
 
-Gõ `.\voice_studio\vs.ps1 voices` để xem danh sách đầy đủ. Các nhóm chính gồm:
+Ngày 19/12/2026 kho có 55 hồ sơ. 45 giọng đang nháp, 4 giọng đã thử bằng thiết lập trước đây, 6 mẫu VieNeu v1 dưới 8 giây đã ngừng dùng. Chưa có giọng nào được duyệt theo bộ 60 câu. Bốn giọng chờ nghe là Quốc Huy Pro, Hải Đăng, Thanh Long Beta và Adam bựa. Trạng thái này không đồng nghĩa được đăng kênh.
 
-1. **Nhóm Kho Mở HuggingFace (`hf-*` — 8 giọng đơn chuẩn 48 kHz, sẵn sàng Clone ngay & có kho gốc 50h–1000h để Train LoRA):**
+Thẻ `voices/<id>/card.json` lưu bí danh, trạng thái, cấu hình, nguồn, quyền, điểm đo và ý kiến nghe. Hồ sơ `profile.json` giữ nguyên. Ưu tiên tệp và thư mục hồ sơ có thật, sau đó mới tra bí danh đủ tên. Adam, Adam bựa và `hf-adam-tiktok-vn` là ba giọng riêng. Khi không có thẻ, mặc định là VoxCPM2, hai ứng viên, mức nghỉ 1,0 và nền phòng thu nếu có. Thẻ hỏng sinh cảnh báo. Đổi điểm hoặc nhận xét giữ cache, đổi cấu hình hoặc từ điển làm mới âm thanh cuối.
+
+Các nhóm chính gồm
+
+1. **Hugging Face, 8 giọng chỉ thử nội bộ.** [Dolly](https://huggingface.co/datasets/dolly-vn/dolly-audio-1000h-vietnamese) giới hạn nghiên cứu phi thương mại. [Adam](https://huggingface.co/datasets/Phitran21/Vietnamese-Adam-TTS-50h) ghi CC BY 4.0, còn phải xác minh quyền của nguồn tổng hợp.
    - `hf-adam-tiktok-vn`: **Adam Viral TikTok VN** (từ tập dữ liệu mở `Phitran21/Vietnamese-Adam-TTS-50h`, giọng nam Bắc thuyết minh/review phim/giải mã kinh điển trên TikTok).
    - 7 giọng đơn chuẩn trích lọc từ `dolly-vn/dolly-audio-1000h-vietnamese` (đã lọc 1 câu đơn nguyên vẹn 1 người nói, không ghép lẫn nhiều người): `hf-nam-thuyet-minh` *(Nam Bắc trầm)*, `hf-nam-tin-cay` *(Nam Nam đĩnh đạc)*, `hf-hoc-gia-tram-am` *(Trầm tĩnh kể chuyện)*, `hf-nam-tre-nang-dong`, `hf-nam-than-thien`, `hf-nu-tu-tin` *(Nữ Bắc sắc sảo)*, `hf-nu-em-diu` *(Nữ podcast nhẹ nhàng)*.
 
-2. **Nhóm `VieNeu v3 Turbo` Native Presets (14 giọng tuyển chọn 48 kHz · Bắc / Trung / Nam — chạy native trực tiếp trên `vieneu` và zero-shot dài 9–11s trên `voxcpm2`):**
+2. **VieNeu v3 Turbo, 25 preset 48 kHz.**
    - **Nam Bắc:** `vieneu-adam-bua` *(Trẻ, review TikTok tự nhiên)*, `vieneu-hai-dang` *(Minh Quân Pro · Sáng, giảng bài)*, `vieneu-thien-minh` *(Trầm ấm, kể chuyện)*, `vieneu-thien-tam-duc` *(Sâu lắng, triết lý/chữa lành)*, `vieneu-minh-duc` *(Đĩnh đạc, tin tức/khoa học)*, `vieneu-quoc-tuan` *(Thuyết minh)*.
    - **Nữ Bắc:** `vieneu-truc-ly` *(Trong trẻo, tự nhiên)*, `vieneu-mai-anh` *(Sắc nét, điểm tin/kiến thức)*, `vieneu-quynh-anh` *(Truyền cảm, kể chuyện)*.
    - **Miền Trung:** `vieneu-quang-son` *(Nam Trung)*, `vieneu-ngoc-tran` *(Nữ Trung)*.
    - **Miền Nam:** `vieneu-thuy-dung` *(Nữ Nam rõ chữ)*, `vieneu-thai-son` *(Nam Nam ấm áp)*, `vieneu-my-duyen` *(Nữ Nam đọc truyện/podcast)*.
-   - *(Lưu ý giấy phép gốc `VieNeu`: CC BY-NC 4.0 — phi thương mại & ghi nguồn `pnnbao-ump`).*
+   - Mới nhập Xuân Vĩnh, Thanh Bình, Ngọc Linh, Đoan Trang, Thục Đoan, Minh Triết, Đức Trí, Kim Thanh, Adam, Ngọc Huyền và Phạm Tuyên. Hai giọng cuối chỉ thử nội bộ.
+   - [Trang model VieNeu v3 Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo) ghi Apache-2.0. Giữ ghi công pnnbao-ump và kiểm tra quyền người đọc trước khi xuất bản. Các mẫu cũ v1 không kế thừa giấy phép v3.
 
 3. **Nhóm Mẫu Audition Thế Hệ Mới Vbee `2.0 / Beta` (`24k-st` / `24k-stl` — kèm 28 file gốc + link S3 mở trực tiếp tại `D:\AI\VoiceStudio\sources\vbee\vbee_official_catalog.json`):**
    - **Nữ Bắc:** `ngoc-huyen-2-0` *(VIP Kể chuyện/Podcast)*, `ngoc-huyen-beta` *(Review TikTok/Song ngữ)*, `ngoc-huyen-1-0` *(Tin tức nhanh)*.
@@ -156,6 +161,35 @@ Mở PowerShell tại thư mục gốc `c:\Users\ADMIN\Documents\ChatGPT\gen-vid
 # Liệt kê mọi giọng đang có trong Kho Giọng
 .\voice_studio\vs.ps1 voices
 ```
+
+#### Thao tác với kho và đo giọng
+
+Từ thư mục gốc của nhánh có kho giọng, chạy bằng PowerShell.
+
+```powershell
+.\voice_studio\vs.ps1 bank audit
+.\voice_studio\vs.ps1 bank audit --json
+.\voice_studio\vs.ps1 serve
+.\voice_studio\vs.ps1 lint-script "Hải Đăng" projects\hieu-ung-zeigarnik-2026\project.json
+```
+
+Mở [trang kho mặc định](http://127.0.0.1:8010/bank). Trong lần bàn giao này dùng [cổng 8011](http://127.0.0.1:8011/bank) với lệnh `serve --port 8011`. Nếu dùng máy chủ này từ vidgen, đặt `$env:VOICE_STUDIO_URL='http://127.0.0.1:8011'` trong phiên làm việc. Chọn giọng để nghe mẫu gốc. Khi gói nghe mù đã có, nghe cả tám cặp. Nhãn A/B cố định trong một gói. Chọn mẫu yêu thích để lưu nhận xét. Nút **Đạt** xác nhận cấu hình đang lưu trên thẻ. Nếu thích bản khác, chọn **Cần sửa** và ghi lý do để so lại trước khi chốt. **Loại** ẩn giọng khỏi danh sách mặc định và tra cứu bí danh, vẫn giữ hồ sơ. Chỉ người đã nghe mới ghi phán quyết. Có thể dùng `bank verdict <id> dat|can-sua|loai --note "..."`. Quyền sử dụng là điều kiện độc lập.
+
+`bank migrate` chỉ bổ sung thẻ thiếu. `--overwrite` đặt lại cả thẻ kể cả phán quyết, chỉ dùng sau khi sao lưu. `bank import-presets` bỏ qua giọng đã có. `bank hold-out <id> <file.wav> --start 20 --end 30` cắt đoạn đối chiếu 6–15 giây. Chỉ dùng `--force` sau khi kiểm tra nguồn thiếu mốc, không dùng một đoạn đã làm mẫu. Mốc do VieNeu tự đọc mang nhãn `native_render`.
+
+Sau khi duyệt [60 câu](../voice_studio/assets/bench/bench-vi-v1.json), chạy lần lượt trên GPU cục bộ.
+
+```powershell
+.\voice_studio\vs.ps1 bench "Quốc Huy Pro" --quick
+.\voice_studio\vs.ps1 bench "Quốc Huy Pro" --seeds 42,1337
+.\voice_studio\vs.ps1 bench "Quốc Huy Pro" --seeds 7,99
+.\voice_studio\vs.ps1 certify "Quốc Huy Pro"
+.\voice_studio\vs.ps1 certify --queue draft --limit 12
+```
+
+- `bench` ghi `report.json` và `index.html` dưới `outputs/bench`. Chỉ lượt đủ đúng cấu hình mới cập nhật thẻ. 54 câu Việt quyết định điểm. Sáu câu song ngữ báo riêng. MOS dự đoán chỉ để so cấu hình trong cùng giọng. Chưa bật mặc định `--naturalness-rerank`. Dùng `--engine`, `--steps`, `--cfg`, `--pause-scale` nếu muốn đo biến thể.
+- `certify` dò 20 câu rồi đo đủ hai cấu hình. Lệnh lưu sau từng cấu hình và tự tiếp tục khi chạy lại. `--no-resume` bỏ qua điểm cũ. Đặt mẫu ngoài cùng lời tại `outputs/certify/<id>/baseline/<mã-câu>.wav` nếu có. Mỗi gói nằm tại `pack/<pack_id>`. Đáp án lưu riêng, không phục vụ trên web. Lệnh chỉ đặt trạng thái đã thử, không tự duyệt.
+- `--queue` ghi `outputs/certify/queue-log.jsonl`, chờ tối đa 6 lần × 5 phút khi RAM trống dưới 8 GiB. Giọng vượt 10 lỗi trên 1.000 âm tiết Việt bị chuyển sang ngừng dùng trong hàng đợi. Chạy vào giờ máy rảnh, theo dõi dung lượng ổ D. Lệnh không đặt lịch tự động.
 
 ### 4.2. Đọc văn bản ra file âm thanh (`speak`)
 ```powershell
@@ -261,9 +295,9 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 | `timbre_similarity` | Độ giống người nói so với `reference_48k.wav`, đo bằng ECAPA-TDNN (VoxCeleb) chạy CPU. Câu đúng giọng thường đạt 0,6–0,9; hai người khác nhau trung bình khoảng 0,26. Dưới **0,55** bị đánh dấu lệch giọng và tự sinh lại. `null` nghĩa là chưa đo (thiếu checkpoint `speechbrain/spkrec-ecapa-voxceleb`). |
 | `cer_score` | Tỉ lệ lỗi ký tự, chỉ để tham khảo; không còn dùng để chấm. |
 | `qa_summary.needs_review_chunks` | Các câu vẫn dưới chuẩn sau khi tự sửa: phải nghe lại trước khi dùng. |
-| `voice_profile.license_warning` | Cảnh báo nguồn giọng: CC BY-NC (`vieneu-*`), mẫu demo Vbee, giọng bên thứ ba (TikTok/ElevenLabs/Gemini/Azure), dataset HF chưa ghi giấy phép. |
+| `voice_profile.license_warning` | Xem `card.rights`, kiểm tra nguồn và xác nhận đồng ý trước khi đăng kênh. |
 
-Khi đã có quyền với một giọng (giọng của chính bạn, host đã đồng ý bằng văn bản, đã mua license), thêm `"rights_confirmed": true` vào mục `extra` trong `D:\AI\VoiceStudio\voices\<voice_id>\profile.json` để tắt cảnh báo. Lệnh `doctor` báo rõ trạng thái của cả bộ đo màu giọng (`speaker_similarity`) lẫn bộ gắn watermark 48 kHz (`vieneu_watermark`).
+Chỉ dùng công khai khi có bằng chứng và `extra.rights_confirmed: true`. Với thẻ hiện có, kiểm tra thêm `commercial_ok`, `internal_only`, `consent_file` và điều khoản nguồn. Không sửa cờ để vượt cảnh báo. Giữ bản nháp cho tới khi đã nghe duyệt.
 
 ---
 
@@ -299,6 +333,8 @@ Khi đã có quyền với một giọng (giọng của chính bạn, host đã 
    - **Số nguyên và dấu chấm câu bên trong `<en>...</en>` đã được bảo vệ cứng:** Bộ `chunker.py` và `normalizer.py` tự giữ nguyên khối `<en>...</en>` không bị chẻ đôi ở dấu chấm và tự đổi số `0..100` bên trong `<en>` sang chữ Tiếng Anh (`<en>at 6 a.m.</en>` $\rightarrow$ `<en>at six a.m.</en>`). Chạy `.\voice_studio\vs.ps1 dub <cues.json> --audit-only` sẽ tự phát hiện trước mọi câu vi phạm các quy tắc trên.
 
 ### 5.2. Tự thêm từ viết tắt / tên riêng vào từ điển (Không cần sửa code)
+Thứ tự từ điển là `custom_lexicon.json` của kênh, `voices/<id>/lexicon.json` của giọng chính, rồi tệp dự án từ `VOICE_STUDIO_LEXICON`. Khóa trùng lấy giá trị lớp sau. Khi có biến dự án, `vidgen` dùng CLI cục bộ để đúng từ điển cho từng video. Chạy `lint-script` trước khi sinh giọng. Với tệp JSON, lệnh kiểm tra `scenes[].narration`.
+
 Nếu kênh có tên riêng nước ngoài muốn phiên âm cố định hoặc từ viết tắt mới, bạn chỉ cần tạo file JSON tại `D:\AI\VoiceStudio\custom_lexicon.json` theo mẫu:
 
 ```json
