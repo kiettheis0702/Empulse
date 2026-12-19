@@ -177,3 +177,27 @@ def test_dataset_slug_tiktok_is_not_a_tiktok_source(tmp_path):
     p.write_text(json.dumps(d))
     bank.migrate_cards(tmp_path)
     assert load_card(tmp_path, vid).rights.license == "CC-BY-4.0"
+
+
+def test_stale_pack_cannot_change_card(client, tmp_path):
+    card = load_card(tmp_path, "v")
+    card.bench = {"pack_id": "ab12"}
+    save_card(tmp_path, card)
+    response = client.post("/bank/v/verdict", json=dict(verdict="dat", picked="A", pack_id="aa11"))
+    assert response.status_code == 409
+    assert not load_card(tmp_path, "v").human
+
+
+def test_gpu_lock_serializes_processes_but_not_audit(tmp_path, monkeypatch):
+    from filelock import FileLock, Timeout
+    import voice_studio.config as config
+    monkeypatch.setattr(config, "TEMP_DIR", tmp_path)
+    with config.studio_gpu_lock():
+        with pytest.raises(Timeout):
+            FileLock(str(tmp_path / "synthesis.lock"), timeout=0).acquire()
+
+
+def test_bank_migration_keeps_demo_source_url(tmp_path):
+    profile(tmp_path, "vbee-a", source_type="vbee_official_demo", official_demo_url="https://example.test/source")
+    bank.migrate_cards(tmp_path)
+    assert load_card(tmp_path, "vbee-a").rights.source_url == "https://example.test/source"

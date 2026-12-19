@@ -199,6 +199,18 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--port", type=int, default=8010)
 
     args = parser.parse_args(argv)
+    uses_gpu = (args.cmd in {"speak", "project", "bench", "certify", "enroll", "upgrade-voice", "ab"}
+                or (args.cmd == "dub" and not args.audit_only)
+                or (args.cmd == "bank" and args.action == "import-presets"))
+    if uses_gpu:
+        from .config import studio_gpu_lock
+        with studio_gpu_lock():
+            return _dispatch(args, parser)
+    return _dispatch(args, parser)
+
+
+def _dispatch(args, parser):
+    from . import bank_cli
     if args.cmd in ("bank", "bench", "certify", "lint-script"):
         return bank_cli.run(args, VOICES_DIR)
     if args.cmd in ("speak", "project"):

@@ -1,5 +1,6 @@
 """Voice bank commands, shared by the PowerShell launcher and python -m voice_studio."""
 import json
+from pathlib import Path
 
 from . import bank
 
@@ -7,7 +8,7 @@ from . import bank
 def register(sub):
     lint = sub.add_parser("lint-script", help="Soát lời đọc theo giọng trước khi chạy GPU")
     lint.add_argument("voice")
-    lint.add_argument("script", type=bank.Path)
+    lint.add_argument("script", type=Path)
     cert = sub.add_parser("certify", help="Tìm cấu hình và tạo gói nghe mù")
     target = cert.add_mutually_exclusive_group(required=True)
     target.add_argument("voice", nargs="?")
@@ -23,14 +24,14 @@ def register(sub):
     bench.add_argument("--pause-scale", type=float)
     bench.add_argument("--seeds", default="42,1337")
     bench.add_argument("--naturalness-rerank", action="store_true")
-    bench.add_argument("--out-dir", type=bank.Path)
+    bench.add_argument("--out-dir", type=Path)
     cmds = sub.add_parser("bank", help="Quản lý kho giọng").add_subparsers(dest="action", required=True)
     cmds.add_parser("migrate").add_argument("--overwrite", action="store_true")
     cmds.add_parser("audit").add_argument("--json", action="store_true")
     cmds.add_parser("import-presets")
     hold = cmds.add_parser("hold-out")
     hold.add_argument("voice")
-    hold.add_argument("source", type=bank.Path)
+    hold.add_argument("source", type=Path)
     hold.add_argument("--start", required=True, type=float)
     hold.add_argument("--end", required=True, type=float)
     hold.add_argument("--force", action="store_true")
@@ -49,7 +50,7 @@ def run(args, root):
         result = bank.lint_script(args.voice, text)
     elif args.cmd == "certify":
         from .certify import certify_queue, certify_voice
-        runs = (certify_queue(args.queue, limit=args.limit) if args.queue else
+        runs = (certify_queue(args.queue, limit=args.limit, resume=not args.no_resume) if args.queue else
                 [certify_voice(args.voice, resume=not args.no_resume)])
         result = [{"voice_id": r.voice_id, "elapsed_sec": r.elapsed_sec, "score": r.winner.composite} for r in runs]
     elif args.cmd == "bench":

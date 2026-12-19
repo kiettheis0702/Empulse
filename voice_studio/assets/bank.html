@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
 <title>Kho giọng tiếng Việt · ViVoice Studio</title>
 <style>
 @font-face{font-family:BeVietnamPro;src:url(/bank/fonts/Regular);font-display:swap}
@@ -62,7 +63,7 @@ hr{border:0;border-top:1px solid #d4dbe5;margin:18px 0}
 <label id="ballot" hidden>Mẫu nghe tốt nhất<select id="picked"></select></label>
 <label>Ghi chú nghe thử<textarea id="note" rows="2" placeholder="Từ cần sửa hoặc mốc thời gian"></textarea></label>
 <div class="actions"><button data-v="dat">Đạt</button><button data-v="can-sua">Cần sửa</button><button data-v="loai">Loại</button></div>
-<small>Đánh giá chỉ thay đổi trạng thái nghe duyệt. Quyền đăng kênh được kiểm tra riêng.</small>
+<small>“Đạt” duyệt cấu hình hiện tại. Lựa chọn A/B chỉ ghi nhận sở thích. Quyền đăng kênh được kiểm tra riêng.</small>
 </div>
 <p id="message" role="status"></p>
 </aside></div></main>
@@ -98,18 +99,18 @@ async function inspect(r){
  if(r.score!=null)details.append(create("p","Điểm tiếng Việt "+r.score.toFixed(2)+"/100"));
  if(r.reference)details.append(create("small","Mẫu gốc · 48 kHz"),audio(source(r)+"/reference.wav","Mẫu gốc "+r.name));
  if(r.last)details.append(create("p","Ghi chú lần trước · "+r.last));
- if(!r.pack){by("pack").append(create("small","Chưa có gói nghe mù."));return}
- const base=source(r)+"/pack/";
+ if(!r.pack){by("pack").append(create("small","Chưa có gói nghe mù. Mẫu gốc chỉ dùng để đối chiếu giọng."));return}
+ const base=source(r)+"/pack/", version=r.pack_id?"?version="+r.pack_id:"";
  by("pack").textContent="Đang tải mẫu nghe…";
  try{
-  const resp=await fetch(base+"items.json");if(!resp.ok)throw Error();
+  const resp=await fetch(base+"items.json"+version);if(!resp.ok)throw Error();
   const samples=await resp.json();if(selected!==r)return;
   by("pack").replaceChildren(create("h2","Nghe so sánh"));
   for(const key of Object.keys(samples[0].files))by("picked").add(new Option("Mẫu "+key,key));
   by("ballot").style.display="grid";
   for(const [i,s] of samples.entries()){
    by("pack").append(create("p",(i+1)+". "+s.text));
-   for(const [key,file] of Object.entries(s.files))by("pack").append(create("strong",key),audio(base+file,"Câu "+(i+1)+" mẫu "+key));
+   for(const [key,file] of Object.entries(s.files))by("pack").append(create("strong",key),audio(base+file+version,"Câu "+(i+1)+" mẫu "+key));
   }
  }catch{if(selected===r)by("pack").textContent="Không tải được gói nghe. Hãy tải lại trang."}
 }
@@ -133,10 +134,11 @@ function render(){
 by("filters").onsubmit=e=>e.preventDefault();by("filters").oninput=render;
 for(const button of document.querySelectorAll("[data-v]"))button.onclick=async()=>{
  const r=selected,msg=by("message");msg.className="";msg.textContent="Đang lưu…";
- const body={verdict:button.dataset.v,note:by("note").value,picked:by("picked").value||null};
+ const body={pack_id:r.pack_id,verdict:button.dataset.v,note:by("note").value,picked:by("picked").value||null};
  const buttons=document.querySelectorAll("[data-v]");buttons.forEach(b=>b.disabled=true);
  try{
   const resp=await fetch(source(r)+"/verdict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(resp.status===409){msg.className="error";msg.textContent="Gói nghe đã đổi. Tải lại trang trước khi duyệt.";return}
   if(!resp.ok)throw Error();r.status=(await resp.json()).status;r.last=body.note;
   if(r===selected)inspect(r);render();msg.textContent="Đã lưu · "+r.name+" · "+states[r.status]
  }catch{msg.className="error";msg.textContent="Chưa lưu được. Kiểm tra kết nối rồi thử lại."}

@@ -115,4 +115,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from filelock import FileLock
+    with FileLock(str(ROOT / "temp/synthesis.lock")):
+        main()

@@ -36,3 +36,10 @@ def test_missing_voice_lexicon_is_noop(tmp_path):
     before = n.normalize("Lớp 9", auto_en=False).vieneu_text.lower()
     n.set_voice_lexicon(tmp_path / "missing")
     assert n.normalize("Lớp 9", auto_en=False).vieneu_text.lower() == before
+
+
+def test_vietnamese_grouped_millions_and_versions():
+    n = VietnameseTextNormalizer()
+    out = n.normalize("Số 1.234.567 có mấy chữ số?", auto_en=False).voxcpm_text
+    assert "triệu" in out and "nghìn" in out and "chấm" not in out
+    assert "chấm" in n.normalize("Phiên bản 3.12.4", auto_en=False).voxcpm_text

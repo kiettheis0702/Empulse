@@ -19,7 +19,7 @@ from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine,
 
 from vidgen.voice_card import load_card, valid_id
 from . import bank
-from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
+from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR, studio_gpu_lock
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
@@ -40,7 +40,7 @@ _CURRENT_JOB: dict | None = None
 def _gpu_job(job_label: str) -> Iterator[None]:
     """Serialize all GPU-bound synthesis and enrollment jobs on a single 12 GB GPU."""
     global _CURRENT_JOB
-    with _GPU_LOCK:
+    with _GPU_LOCK, studio_gpu_lock():
         with _STATUS_LOCK:
             _CURRENT_JOB = {"job": job_label, "started_at": round(time.time(), 3)}
         try:
@@ -239,6 +239,7 @@ class Verdict(BaseModel):
     verdict: Literal["dat", "can-sua", "loai"]
     note: str = ""
     picked: Literal["A", "B", "C"] | None = None
+    pack_id: str | None = None
 
 
 def _voice_dir(voice_id):
@@ -249,10 +250,14 @@ def _voice_dir(voice_id):
     return folder
 
 
-def _pack(voice_id):
+def _pack(voice_id, pack_id=None):
     _voice_dir(voice_id)
     root = (OUTPUTS_DIR / "certify").resolve()
     directory = root / voice_id / "pack"
+    if pack_id:
+        if not isinstance(pack_id, str) or not re.fullmatch(r"[a-f0-9]+", pack_id):
+            raise HTTPException(404)
+        directory /= pack_id
     if directory.resolve() != directory:
         raise HTTPException(404)
     return directory
@@ -268,12 +273,13 @@ def bank_page(retired: bool = False):
         card = load_card(VOICES_DIR, vid)
         folder = _voice_dir(vid)
         profile = json.loads((folder / "profile.json").read_text(encoding="utf-8")) if "bad_profile" not in row["problems"] else {}
-        pack = _pack(vid)
+        pack_id = card.bench.get("pack_id")
+        pack = _pack(vid, pack_id)
         rows.append(dict(**row, name=(card.aliases or [profile.get("display_name") or vid])[0],
                          engine=card.tuning.engine, score=card.bench.get("composite"),
                          confirmed=(profile.get("extra") or {}).get("rights_confirmed") is True,
                          reference=(folder / "reference_48k.wav").is_file(),
-                         pack=(pack / "items.json").is_file() and (pack / "key.json").is_file(),
+                         pack_id=pack_id, pack=(pack / "items.json").is_file() and (pack / "key.json").is_file(),
                          last=card.human[-1].get("note", "") if card.human else ""))
     rows.sort(key=lambda r: (["tested", "certified", "draft", "retired"].index(r["status"]), r["name"]))
     page = (Path(__file__).parent / "assets/bank.html").read_text(encoding="utf-8")
@@ -295,8 +301,12 @@ def voice_reference(voice_id: str):
 
 
 @app.get("/bank/{voice_id}/pack/{file}")
-def public_pack_file(voice_id: str, file: str):
-    folder = _pack(voice_id)
+def public_pack_file(voice_id: str, file: str, version: str | None = None):
+    _voice_dir(voice_id)
+    current = load_card(VOICES_DIR, voice_id).bench.get("pack_id")
+    if version and version != current:
+        raise HTTPException(409, "Gói nghe đã đổi. Tải lại trang.")
+    folder = _pack(voice_id, current)
     if file not in ("index.html", "items.json") and not re.fullmatch(r"\d{2}-[ABC]\.wav", file):
         raise HTTPException(404)
     path = folder / file
@@ -310,9 +320,13 @@ _VERDICT_LOCK = threading.Lock()
 
 @app.post("/bank/{voice_id}/verdict")
 def bank_verdict(voice_id: str, body: Verdict):
-    folder = _pack(voice_id)
+    _voice_dir(voice_id)
     choice = {}
     with _VERDICT_LOCK:
+        current = load_card(VOICES_DIR, voice_id).bench.get("pack_id")
+        if current != body.pack_id:
+            raise HTTPException(409, "Gói nghe đã đổi. Tải lại trang.")
+        folder = _pack(voice_id, current)
         if body.picked:
             key = folder / "key.json"
             if not key.is_file() or key.resolve().parent != folder:
@@ -320,7 +334,7 @@ def bank_verdict(voice_id: str, body: Verdict):
             options = json.loads(key.read_text(encoding="utf-8"))
             if body.picked not in options:
                 raise HTTPException(400, "Mẫu không có trong gói nghe")
-            choice = dict(picked=body.picked, choice=options[body.picked],
+            choice = dict(pack_id=current, picked=body.picked, choice=options[body.picked],
                           options={k: v.get("nat_mean") for k, v in options.items()})
         try:
             card = bank.record_verdict(VOICES_DIR, voice_id, body.verdict, body.note, **choice)

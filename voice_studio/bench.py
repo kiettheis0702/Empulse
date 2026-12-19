@@ -247,7 +247,8 @@ def save_full_bench(result, root, *, quick):
     card = load_card(root, result.voice_id, strict=True)
     if quick or result.config != BenchConfig.from_tuning(card.tuning):
         return False
-    card.bench = result.summary()
+    card.bench = {**{k: v for k, v in card.bench.items() if k in ("pack_id", "chosen_pause_scale")},
+                  **result.summary()}
     save_card(root, card)
     return True
 

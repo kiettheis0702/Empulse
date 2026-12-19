@@ -1,5 +1,6 @@
-import re
 import unicodedata
+
+import pytest
 from collections import Counter
 
 from voice_studio.chunker import ProsodicChunker
@@ -43,8 +44,6 @@ def test_quick_subset_is_stable_and_keeps_tone_items():
     assert sum(i.group == "thanh_dieu" for i in q) >= 2
     assert {i.group for i in q} == {i.group for i in items}
 
-
-import pytest
 
 
 def test_composite_formula_exact():
@@ -119,3 +118,12 @@ def test_score_external_wavs_matches_internal_scoring(tmp_path, monkeypatch):
     r = bench.score_external_wavs("v", tmp_path, [it])
     assert r.per_item[0]["text"] == it.text and r.nat_mean == 3.4
     assert r.composite == pytest.approx(bench.composite_score(r))
+
+
+def test_bench_keeps_current_listening_pack(tmp_path):
+    from voice_studio import bench
+    from vidgen.voice_card import VoiceCard, save_card, load_card
+    save_card(tmp_path, VoiceCard("v", bench={"pack_id":"abcd"}))
+    r = bench.BenchResult("v", out_dir=tmp_path)
+    bench.save_full_bench(r, tmp_path, quick=False)
+    assert load_card(tmp_path, "v").bench["pack_id"] == "abcd"

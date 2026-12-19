@@ -4,7 +4,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import random
+from uuid import uuid4
 import re
 import statistics
 import subprocess
@@ -78,7 +80,7 @@ def write_blind_pack(voice_id, winner, runner_up, out_dir):
         if r is not None:
             rows = {x["id"]: x for x in reversed(r.per_item)}
             variants.append((role, {k: Path(rows[k]["wav"]) for k in ids}, asdict(r.config), r.nat_mean))
-    external = out_dir.parent / "baseline"
+    external = out_dir.parent.parent / "baseline" if out_dir.parent.name == "pack" else out_dir.parent / "baseline"
     if all((external / f"{k}.wav").is_file() for k in ids):
         variants.append(("external", {k: external / f"{k}.wav" for k in ids}, {}, None))
     random.Random(voice_id).shuffle(variants)
@@ -113,10 +115,26 @@ def _input_key(folder, seeds):
     h = hashlib.sha256(repr(tuple(seeds)).encode())
     paths = [ASSETS / "bench-vi-v1.json", folder / "profile.json", folder / "lexicon.json",
              STUDIO_DATA_ROOT / "custom_lexicon.json", *sorted(folder.rglob("*.wav"))]
+    from .naturalness import get_scorer, UTMOS, DNSMOS
+    from .pipeline import TAKE_SYNTH_VERSION, TAKE_QA_VERSION
+    if project := os.getenv("VOICE_STUDIO_LEXICON"):
+        paths.append(Path(project).resolve())
+    extra = json.loads((folder / "profile.json").read_text(encoding="utf-8")).get("extra") or {}
+    from .bank import _held_out
+    paths.extend(_held_out(folder, extra))
+    paths.extend([UTMOS, DNSMOS])
+    card = load_card(folder.parent, folder.name, strict=True)
+    h.update(repr((get_scorer().backend, card.tuning.room_tone, TAKE_SYNTH_VERSION, TAKE_QA_VERSION)).encode())
     for path in paths:
         if path.is_file():
             h.update(f"{path}:{path.stat().st_mtime_ns}:{path.stat().st_size}".encode())
     return h.hexdigest()
+
+
+def _complete(result, items, seeds):
+    expected = Counter((item.id, seed) for item in items for seed in seeds)
+    actual = Counter((row["id"], row["seed"]) for row in result.per_item)
+    return actual == expected and all(Path(r["wav"]).is_file() for r in result.per_item)
 
 
 def certify_voice(voice_id, *, out_root=OUTPUTS_DIR / "certify", seeds=(42, 1337), resume=True):
@@ -136,12 +154,14 @@ def certify_voice(voice_id, *, out_root=OUTPUTS_DIR / "certify", seeds=(42, 1337
             try:
                 result = BenchResult.read(path)
                 if (result.voice_id == vid and result.config == cfg and result.seeds == list(seeds)
-                        and all(Path(r["wav"]).is_file() for r in result.per_item)):
+                        and _complete(result, subset, seeds)):
                     return result
             except (ValueError, KeyError, TypeError, OSError):
                 pass
         stamp.unlink(missing_ok=True)
         r = run_bench(vid, cfg, subset, seeds=seeds, out_dir=path.with_suffix(""))
+        if not _complete(r, subset, seeds):
+            raise RuntimeError(f"Kết quả chưa đủ cho {path.stem}")
         atomic_json(path, r.data())
         stamp.write_text(fingerprint, encoding="ascii")
         return r
@@ -155,8 +175,10 @@ def certify_voice(voice_id, *, out_root=OUTPUTS_DIR / "certify", seeds=(42, 1337
     winner, second = pick_winner(full)
     comparison = next(r for r in full if r is not winner)
     pause = choose_pause_scale(winner, vid)
-    report = write_bench_report(full, root)
-    write_blind_pack(vid, winner, comparison, root / "pack")
+    pack_id = uuid4().hex
+    dest = root / "pack" / pack_id
+    write_blind_pack(vid, winner, comparison, dest)
+    report = write_bench_report(full, root / "reports" / pack_id)
     errors = Counter()
     for row in winner.per_item:
         if row["vi"]:
@@ -167,7 +189,7 @@ def certify_voice(voice_id, *, out_root=OUTPUTS_DIR / "certify", seeds=(42, 1337
     original.tuning = Tuning(engine=t.engine, steps=t.steps, cfg_scale=t.cfg_scale, temperature=t.temperature,
                              top_k=t.top_k, candidates=t.candidates, prompt_style=t.prompt_style,
                              pause_scale_studio=pause, room_tone=original.tuning.room_tone)
-    original.bench = {**winner.summary(), "report": str(report), "chosen_pause_scale": pause}
+    original.bench = {**winner.summary(), "pack_id": pack_id, "report": str(report), "chosen_pause_scale": pause}
     original.known_issues = list(dict.fromkeys(original.known_issues + [w for w, count in errors.items() if count >= 2]))
     original.status = "tested"
     elapsed = time.perf_counter() - start
@@ -176,7 +198,7 @@ def certify_voice(voice_id, *, out_root=OUTPUTS_DIR / "certify", seeds=(42, 1337
     return CertifyResult(vid, winner, second, elapsed)
 
 
-def certify_queue(status="draft", *, limit=None, order=None, out_root=OUTPUTS_DIR / "certify"):
+def certify_queue(status="draft", *, limit=None, order=None, resume=True, out_root=OUTPUTS_DIR / "certify"):
     out_root.mkdir(parents=True, exist_ok=True)
     def log(vid, **entries):
         with (out_root / "queue-log.jsonl").open("a", encoding="utf-8") as f:
@@ -203,7 +225,7 @@ def certify_queue(status="draft", *, limit=None, order=None, out_root=OUTPUTS_DI
                 return done
             time.sleep(300)
         try:
-            result = certify_voice(vid, out_root=out_root)
+            result = certify_voice(vid, out_root=out_root, resume=resume)
             card = load_card(VOICES_DIR, vid, strict=True)
             if result.winner.vi_err_per_1k > 10:
                 card.status = "retired"

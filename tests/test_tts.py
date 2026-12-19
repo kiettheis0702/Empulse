@@ -574,6 +574,13 @@ def test_studio_cli_run_keeps_qa_report_and_flags_needs_review(tmp_path, monkeyp
     assert meta["studio_report"]["needs_review"] == [2]               # 1-based for humans
     assert meta["studio_report"]["review_html"].endswith("review.html")
     assert any("cần nghe lại" in m for m in logs)
+    from vidgen.voice_card import VoiceCard, save_card
+    card = VoiceCard("empire-nam")
+    card.rights.internal_only = True
+    save_card(studio_root / "voices", card)
+    logs.clear()
+    assert tts.synthesize("Xin chào.", "empire-nam", cache, provider="studio", log=logs.append).cached
+    assert any("nội bộ" in m for m in logs)
 
     logs.clear()
     again = tts.synthesize("Xin chào.", "empire-nam", cache, provider="studio", log=logs.append)
@@ -595,3 +602,21 @@ def test_tuning_change_busts_vidgen_fingerprint(tmp_path, monkeypatch):
     assert tts._studio_fingerprint("x", "v") == after
     path.with_name("lexicon.json").write_text("{}")
     assert tts._studio_fingerprint("x", "v") != after
+
+
+def test_project_lexicon_bypasses_unaware_server(tmp_path, monkeypatch):
+    import subprocess
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "override.json").write_text("{}")
+    monkeypatch.setenv("VOICE_STUDIO_LEXICON", "override.json")
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    monkeypatch.setenv("VOICE_STUDIO_PYTHON", str(tmp_path / "override.json"))
+    monkeypatch.setattr(tts, "_studio_server_up", lambda url: pytest.fail("Server has no project dictionary"))
+    def run(cmd, **kw):
+        assert kw["env"]["VOICE_STUDIO_LEXICON"] == str(tmp_path / "override.json")
+        out = tts.Path(cmd[cmd.index("--out-dir")+1])
+        (out / "voice_48k.wav").write_bytes(b"RIFF")
+        (out / "manifest.json").write_text("{}")
+        return subprocess.CompletedProcess(cmd,0,"","")
+    monkeypatch.setattr(tts.subprocess, "run",run)
+    assert tts._studio("Thử.", "a", "+0%", None, None)[0] == b"RIFF"

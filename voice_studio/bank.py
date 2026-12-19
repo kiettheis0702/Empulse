@@ -34,7 +34,7 @@ def _seed(p: dict, vid: str) -> VoiceCard:
     source = str(p.get("source_file", "")).lower().replace("\\", "/")
     kind = x.get("source_type") or x.get("source_ecosystem")
     preset = x.get("vieneu_preset", "")
-    url = x.get("repo_url", "")
+    url = x.get("repo_url") or x.get("official_demo_url") or ""
     rights = Rights(source_url=url)
     card = VoiceCard(vid, rights=rights)
     if vid.startswith(("vbee-", "ngoc-huyen-")) or "/vbee/" in source or kind == "vbee_official_demo":

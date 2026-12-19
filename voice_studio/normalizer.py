@@ -526,7 +526,8 @@ class VietnameseTextNormalizer:
         # Multi-dot version strings (3.12.4 -> 3 chấm 12 chấm 4)
         out = re.sub(
             r"\b(\d+(?:\.\d+){2,})\b",
-            lambda m: " chấm ".join(m.group(1).split(".")),
+            lambda m: (m.group(1) if re.fullmatch(r"\d{1,3}(?:\.\d{3}){2,}", m.group(1))
+                       else " chấm ".join(m.group(1).split("."))),
             out,
         )
 

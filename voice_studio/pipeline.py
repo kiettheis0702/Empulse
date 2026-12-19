@@ -853,6 +853,10 @@ class VoiceStudioPipeline:
                     scale = take.duration_sec / max(.001, span.end_sec - span.start_sec)
                     take.word_times = [((w.t0-span.start_sec)*scale, (w.t1-span.start_sec)*scale)
                                        for w in words if span.start_sec <= (w.t0+w.t1)/2 < span.end_sec]
+                    if not any(len(x.split()) >= 3 for x in re.findall(r"<en>(.*?)</en>", ch.raw_text, re.I)):
+                        continue
+                    if aligner._asr is None and reranker._asr is None:
+                        reranker.load()
                     probe_english_spans(take, ch, aligner._asr or reranker._asr)
             al_counts = dict(aligner.last_aligner_counts)
             used_parts = [f"{k}={v}" for k, v in al_counts.items() if v > 0]

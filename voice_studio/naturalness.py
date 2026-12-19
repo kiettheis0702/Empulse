@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
-import os
+import random
 import warnings
 from functools import lru_cache
 from pathlib import Path
@@ -32,13 +32,20 @@ class NaturalnessScorer:
             import utmosv2
             # Keep the GPU free for TTS. Loading the model must not reseed synthesis.
             state = np.random.get_state()
+            py_state = random.getstate()
             try:
                 with torch.random.fork_rng(devices=[]), torch.inference_mode():
                     if self.model is None:
                         self.model = utmosv2.create_model(checkpoint_path=UTMOS, device="cpu").eval()
+                    # UTMOS crops its input randomly even at inference. Paired
+                    # configurations must be compared with identical crop draws.
+                    np.random.seed(42)
+                    random.seed(42)
+                    torch.random.default_generator.manual_seed(42)
                     value = self.model.predict(data=y, sr=sr, device="cpu", num_workers=0, verbose=False)
             finally:
                 np.random.set_state(state)
+                random.setstate(py_state)
         elif self.backend == "dnsmos":
             import librosa
             import onnxruntime as ort

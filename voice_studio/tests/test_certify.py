@@ -1,4 +1,3 @@
-from dataclasses import replace
 import json
 
 import numpy as np
@@ -41,13 +40,23 @@ def root(tmp_path, monkeypatch):
     return root
 
 
+def fake_result(vid, cfg, items, *, seeds, out_dir):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sample = out_dir / "fake.wav"
+    sf.write(sample, np.ones(400), 16000)
+    rows = [dict(id=i.id, group=i.group, text=i.text, seed=seed, wav=str(sample), vi=i.vi,
+                 notes=[], gap=None, errors=0, naturalness=None, final_fall_st=0)
+            for i in items for seed in seeds]
+    return BenchResult(vid, cfg, list(seeds), rows, out_dir=out_dir)
+
+
 def test_certify_resume_skips_finished_configs(tmp_path, root, monkeypatch):
     calls = []
     def run(vid, cfg, items, *, seeds, out_dir):
         if len(calls) == 3:
             raise RuntimeError("interrupted")
         calls.append(len(items))
-        return BenchResult(vid, cfg, list(seeds), out_dir=out_dir)
+        return fake_result(vid, cfg, items, seeds=seeds, out_dir=out_dir)
     monkeypatch.setattr(c, "run_bench", run)
     monkeypatch.setattr(c, "write_blind_pack", lambda *a: None)
     old = (root / "v/card.json").read_bytes()
@@ -57,7 +66,7 @@ def test_certify_resume_skips_finished_configs(tmp_path, root, monkeypatch):
     assert len(list((tmp_path / "v/grid").glob("*.json"))) == 3
     def finish(vid, cfg, items, *, seeds, out_dir):
         calls.append(len(items))
-        return BenchResult(vid, cfg, list(seeds), out_dir=out_dir)
+        return fake_result(vid, cfg, items, seeds=seeds, out_dir=out_dir)
     monkeypatch.setattr(c, "run_bench", finish)
     c.certify_voice("v", out_root=tmp_path)
     assert calls.count(20) == 9 and calls.count(60) == 2
@@ -101,3 +110,27 @@ def test_queue_continues_after_one_voice_fails(root, tmp_path, monkeypatch):
     monkeypatch.setattr(c, "certify_voice", run)
     assert len(c.certify_queue(out_root=tmp_path, order=["v","x"])) == 1
     assert calls == ["v","x"]
+
+
+def test_resuming_rejects_incomplete_rows_and_new_dictionary(root, tmp_path, monkeypatch):
+    p = tmp_path / "lex.json"
+    old = c._input_key(root / "v", (42, 1337))
+    p.write_text('{"ABC":"abc"}')
+    monkeypatch.setenv("VOICE_STUDIO_LEXICON", str(p))
+    assert c._input_key(root / "v", (42, 1337)) != old
+    assert not c._complete(BenchResult("v"), c.load_bench_set(), (42, 1337))
+
+
+def test_failed_pack_keeps_old_files(root, tmp_path, monkeypatch):
+    pack = tmp_path / "v/pack"
+    pack.mkdir(parents=True)
+    (pack / "key.json").write_text("original")
+    def fail(vid, one, two, dest):
+        dest.mkdir(exist_ok=True, parents=True)
+        (dest / "key.json").write_text("broken")
+        raise RuntimeError("cannot save")
+    monkeypatch.setattr(c, "write_blind_pack", fail)
+    monkeypatch.setattr(c, "run_bench", fake_result)
+    with pytest.raises(RuntimeError):
+        c.certify_voice("v", out_root=tmp_path)
+    assert (pack / "key.json").read_text()=="original"

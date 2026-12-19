@@ -324,3 +324,9 @@ def prune_takes_cache(
         "freed_mb": round(freed / (1024 ** 2), 2),
         "dry_run": dry_run,
     }
+
+
+def studio_gpu_lock():
+    """Coordinate local CLI and HTTP synthesis even across separate Python processes."""
+    from filelock import FileLock
+    return FileLock(str(TEMP_DIR / "synthesis.lock"))

@@ -1,7 +1,7 @@
 """Voice-rights guard: surface known licence/provenance limits of a cloned voice before it is published.
 
-Heuristic by design — it only recognises sources this workstation is known to hold (VieNeu CC BY-NC
-presets, Vbee demo previews, third-party TikTok/ElevenLabs/Gemini/Azure clips, HF datasets without a
+Heuristic by design — it only recognises sources this workstation is known to hold (legacy VieNeu CC BY-NC
+samples, Vbee demo previews, third-party TikTok/ElevenLabs/Gemini/Azure clips, HF datasets without a
 recorded licence). A voice whose owner has agreed (own host recording, bought licence, written consent)
 is cleared by setting `"rights_confirmed": true` in the profile's `extra` block.
 """
