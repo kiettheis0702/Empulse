@@ -184,9 +184,12 @@ def audit_cues(
     *,
     base_tempo: float = 1.15,
     video_duration_sec: float | None = None,
+    voice_id: str | None = None,
 ) -> CueAuditReport:
     """Pre-flight timing & bilingual phonetic linter (catches drift, truncation & 'Tây nói lơ lớ' traps before GPU)."""
     norm = VietnameseTextNormalizer()
+    if voice_id:
+        norm.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
     errors: list[str] = []
     warnings: list[str] = []
     forecasts: list[dict] = []
@@ -378,7 +381,7 @@ def dub_video_from_spec(
     max_tempo = float(raw.get("max_tempo") or 1.35)
     style_preset = str(raw.get("style_preset") or ("studio" if shortcut else "tiktok-viral"))
 
-    audit = audit_cues(cues, base_tempo=base_tempo, video_duration_sec=float(video_dur) if video_dur else None)
+    audit = audit_cues(cues, voice_id=voice_id, base_tempo=base_tempo, video_duration_sec=float(video_dur) if video_dur else None)
     for w in audit.warnings:
         log(f"  ⚠ [Audit] {w}")
     if not audit.ok:
@@ -408,6 +411,7 @@ def dub_video_from_spec(
         log(f"  ⚠ [Quyền dùng giọng] {rights_note}")
 
     chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
+    chunker.normalizer.set_voice_lexicon(VOICES_DIR / profile.voice_id / "lexicon.json")
     cue_chunks_map: dict[str, list[SpeechChunk]] = {}
     all_chunks: list[SpeechChunk] = []
     for cue in cues:

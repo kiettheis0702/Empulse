@@ -444,32 +444,40 @@ class VietnameseTextNormalizer:
     def __init__(self, custom_lexicon_path: Path | None = None) -> None:
         self._sea = SeaNormalizer(lang="vi")
         self._explicit_lex_path = Path(custom_lexicon_path) if custom_lexicon_path else None
-        self._lexicon_path = self._explicit_lex_path or _default_lexicon_path()
-        self._lexicon_mtime_ns: int = -1
-        self._lexicon_case_flags: dict[str, bool] = {}
-        self.abbreviations = dict(DEFAULT_VI_ABBREVIATIONS)
+        self._voice_lexicon: Path | None = None
+        self._lexicon_signature = None
+        self._refresh_lexicon_if_changed()
+
+    def set_voice_lexicon(self, path: Path | None) -> None:
+        self._voice_lexicon = path
         self._refresh_lexicon_if_changed()
 
     def _refresh_lexicon_if_changed(self) -> None:
-        """Hot-reload `custom_lexicon.json` whenever its path or `mtime_ns` changes."""
-        cur_path = self._explicit_lex_path or _default_lexicon_path()
-        try:
-            cur_mtime = cur_path.stat().st_mtime_ns if cur_path.exists() else 0
-        except OSError:
-            cur_mtime = 0
-        if cur_path == self._lexicon_path and cur_mtime == self._lexicon_mtime_ns:
+        channel = STUDIO_DATA_ROOT / "custom_lexicon.json"
+        project = self._explicit_lex_path or _default_lexicon_path()
+        paths = [channel]
+        if self._voice_lexicon:
+            paths.append(self._voice_lexicon)
+        if project.absolute() != channel.absolute():
+            paths.append(project)
+        signature = []
+        for path in paths:
+            try:
+                signature.append((path, path.stat().st_mtime_ns))
+            except OSError:
+                signature.append((path, None))
+        if signature == self._lexicon_signature:
             return
         merged = dict(DEFAULT_VI_ABBREVIATIONS)
-        case_flags: dict[str, bool] = {}
-        if cur_mtime > 0:
-            for k, (txt_s, ic) in load_custom_lexicon_specs(cur_path).items():
-                merged[k] = txt_s
-                if ic:
-                    case_flags[k] = True
+        flags = {}
+        for path, mtime in signature:
+            if mtime is not None:
+                for key, (spoken, ic) in load_custom_lexicon_specs(path).items():
+                    merged[key] = spoken
+                    flags[key] = ic
         self.abbreviations = merged
-        self._lexicon_case_flags = case_flags
-        self._lexicon_path = cur_path
-        self._lexicon_mtime_ns = cur_mtime
+        self._lexicon_case_flags = flags
+        self._lexicon_signature = signature
 
     def _expand_abbreviations_and_stem(self, text: str) -> str:
         out = unicodedata.normalize("NFC", text)

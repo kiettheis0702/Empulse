@@ -544,6 +544,8 @@ class VoiceStudioPipeline:
 
         log("1/5 Đang nạp / chuẩn hóa hồ sơ giọng clone...")
         profile = resolve_or_enroll_voice(voice, transcript=voice_transcript, lora_path=lora_path)
+        # Dialogue shares the primary voice's lexicon, reset on every request.
+        self.chunker.normalizer.set_voice_lexicon(profile.dir / "lexicon.json")
         if (profile.extra or {}).get("prompt_text_review"):
             log("  ⚠ prompt_text của giọng này có chữ số/ký hiệu: nghe prompt_48k.wav và sửa prompt_text.txt nếu đọc khác.")
         if profile.lora_path:
