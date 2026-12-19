@@ -11,6 +11,8 @@ import numpy as np
 import soundfile as sf
 import torch
 
+from vidgen.studio_voices import NATIVE_PRESETS
+
 from ..chunker import SpeechChunk
 from ..config import TEMP_DIR, check_hardware, release_gpu_memory
 from ..enroll import VoiceProfile, select_prompt_for_chunk
@@ -79,7 +81,11 @@ class VieNeuV3TurboEngine:
         dev = self.device
         if dev == "auto":
             dev = "cuda" if torch.cuda.is_available() else "cpu"
-        self.tts = Vieneu(mode="v3turbo", device=dev)
+        # Offline CPU runs can reuse the existing PyTorch weights when ONNX is not cached.
+        opts = {}
+        if dev == "cpu" and os.getenv("VOICE_STUDIO_VIENEU_CPU_BACKEND") == "pytorch":
+            opts["backend"] = "pytorch"
+        self.tts = Vieneu(mode="v3turbo", device=dev, **opts)
         self.sample_rate = int(getattr(self.tts, "sample_rate", 48000))
 
     def unload(self) -> None:
@@ -150,6 +156,12 @@ class VieNeuV3TurboEngine:
         # use its exact built-in 48kHz speaker_emb + codec tokens without re-encoding loss!
         native_preset = (profile.extra or {}).get("vieneu_preset")
         presets = getattr(self.tts, "_preset_voices", {}) or {}
+        expected = NATIVE_PRESETS.get(profile.voice_id)
+        if expected and (native_preset != expected or expected not in presets):
+            raise ValueError(
+                f"Cần đúng preset VieNeu '{expected}' cho {profile.voice_id}. "
+                "Kiểm tra extra.vieneu_preset và phiên bản vieneu trong requirements-lock.txt."
+            )
         if native_preset and native_preset in presets:
             return str(native_preset), "default"
 

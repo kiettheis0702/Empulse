@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -16,6 +18,7 @@ from ..config import check_hardware, release_gpu_memory, resolve_voxcpm2_path
 from ..enroll import VoiceProfile, select_prompt_for_chunk
 from ..normalizer import TextSpan
 from .base import CandidateTake, SynthesisConfig
+from vidgen.studio_voices import VBEE_PROFILES
 
 try:
     from voxcpm import VoxCPM
@@ -61,6 +64,59 @@ def _trim_speech_edges(
     return out
 
 
+class _EstimatorReplay:
+    """Replay only the fixed-shape denoiser. Noise, CFG and stopping stay in VoxCPM2."""
+
+    def __init__(self, forward):
+        self.forward = forward
+        self.graph = None
+        self.disabled = False
+        self.calls = 0
+
+    def _capture(self, args):
+        stream = torch.cuda.Stream(device=args[0].device)
+        stream.wait_stream(torch.cuda.current_stream())
+        with torch.cuda.stream(stream):
+            self.buffers = [x.clone() for x in args]
+            for _ in range(3):
+                self.forward(*self.buffers)
+        torch.cuda.current_stream().wait_stream(stream)
+        graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(graph, stream=stream, capture_error_mode="thread_local"):
+            self.output = self.forward(*self.buffers)
+        self.graph = graph
+
+    def __call__(self, *args, **kwargs):
+        if (self.disabled or kwargs or not args or not torch.is_inference_mode_enabled()
+                or not all(torch.is_tensor(x) and x.is_cuda for x in args)):
+            return self.forward(*args, **kwargs)
+        try:
+            if self.graph is None:
+                self._capture(args)
+            if len(args) != len(self.buffers) or any(
+                a.shape != b.shape or a.dtype != b.dtype or a.device != b.device
+                for a, b in zip(args, self.buffers)
+            ):
+                return self.forward(*args)
+            for buf, value in zip(self.buffers, args):
+                buf.copy_(value)
+            self.graph.replay()
+            if self.calls < 6:
+                expected = self.forward(*args)
+                if not torch.equal(self.output, expected):
+                    self.disabled = True
+                    self.graph = None
+                    warnings.warn("VoxCPM2 CUDA graph mismatch, reverting to eager inference.")
+                    return expected
+            self.calls += 1
+            return self.output.clone()
+        except RuntimeError as exc:
+            self.disabled = True
+            self.graph = None
+            warnings.warn(f"VoxCPM2 CUDA graph unavailable, reverting to eager inference: {exc}")
+            return self.forward(*args)
+
+
 class VoxCPM2StudioEngine:
     """High-fidelity 48 kHz VoxCPM2 engine tailored for Vietnamese & Bilingual Speech."""
 
@@ -81,6 +137,7 @@ class VoxCPM2StudioEngine:
         self._loaded_lora_cfg_dict: dict | None = None
         self._loaded_lora_weights_path: str | None = None
         self._lora_enabled: bool = False
+        self._replay: _EstimatorReplay | None = None
 
     @staticmethod
     def _parse_lora_config(lora_path_str: str) -> tuple[Path, Any, dict]:
@@ -194,6 +251,7 @@ class VoxCPM2StudioEngine:
         self._apply_lora_weights(str(lp))
 
     def unload(self) -> None:
+        self._release_replay()
         self._prompt_caches.clear()
         self._has_lora_layers = False
         self._loaded_lora_cfg_dict = None
@@ -203,6 +261,30 @@ class VoxCPM2StudioEngine:
             del self.model
             self.model = None
         release_gpu_memory()
+
+    def _release_replay(self) -> None:
+        if self._replay is not None:
+            estimator = self.model.tts_model.feat_decoder.estimator
+            if estimator.forward is self._replay:
+                del estimator.forward
+            self._replay = None
+
+    def _configure_replay(self, profile: VoiceProfile) -> None:
+        # Only the two tested local profiles, without adapters or custom model hooks.
+        if (profile.voice_id not in VBEE_PROFILES or self.device != "cuda" or self._has_lora_layers
+                or os.getenv("VOICE_STUDIO_CUDA_GRAPH", "1") != "1"):
+            self._release_replay()
+            return
+        if self._replay is not None:
+            return
+        decoder = getattr(self.model.tts_model, "feat_decoder", None)
+        estimator = getattr(decoder, "estimator", None)
+        if estimator is None or estimator.training or "forward" in vars(estimator):
+            return
+        if torch.cuda.mem_get_info()[0] < 768 * 1024**2:
+            return
+        self._replay = _EstimatorReplay(estimator.forward)
+        estimator.forward = self._replay
 
     def _get_caches(
         self,
@@ -418,6 +500,7 @@ class VoxCPM2StudioEngine:
         cfg_override: float | None = None,
     ) -> CandidateTake:
         self.load()
+        self._configure_replay(profile)
         full_cache, ref_only_cache, slot = self._get_caches(profile, chunk)
         slot_suffix = f"[{slot}]" if slot != "default" else ""
         cfg = float(cfg_override if cfg_override is not None else (config.cfg_scale or chunk.recommended_cfg))

@@ -75,6 +75,110 @@ def test_missing_syllable_counts_as_an_error() -> None:
     assert errs == pytest.approx(1.0)
 
 
+def test_old_scores_only_reused_for_vietnamese(tmp_path):
+    from voice_studio.pipeline import _load_cached_take, _save_cached_take
+
+    _save_cached_take(tmp_path, "take", _take(), qa_scored=True, use_asr=True, has_timbre=True)
+    path = tmp_path / "take.json"
+    item = json.loads(path.read_text(encoding="utf-8"))
+    item["qa_version"] = "1"
+    path.write_text(json.dumps(item), encoding="utf-8")
+    for bilingual in (False, True):
+        take = _load_cached_take(tmp_path, "take", allow_qa=True, use_asr=True, has_timbre=True,
+                                 bilingual=bilingual)
+        assert take is not None and take._qa_cached == (not bilingual)
+
+
+def test_replay_opt_out_switch_and_lora(monkeypatch, tmp_path):
+    import torch
+    from types import SimpleNamespace
+    from voice_studio.engines.voxcpm_engine import VoxCPM2StudioEngine, _EstimatorReplay
+
+    estimator = torch.nn.Identity().eval()
+    eng = VoxCPM2StudioEngine(model_path=str(tmp_path))
+    eng.device = "cuda"
+    eng.model = SimpleNamespace(tts_model=SimpleNamespace(feat_decoder=SimpleNamespace(estimator=estimator)))
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda: (2**30, 2**32))
+    monkeypatch.setenv("VOICE_STUDIO_CUDA_GRAPH", "1")
+    profile = _profile(voice_id="vbee-quoc-huy-pro")
+    eng._configure_replay(profile)
+    assert isinstance(estimator.forward, _EstimatorReplay)
+    t = torch.ones(2)
+    assert estimator(t) is t  # ordinary CPU tensors still pass through
+    eng._configure_replay(_profile(voice_id="ngoc-huyen-2-0"))
+    assert "forward" not in vars(estimator)
+    eng._configure_replay(profile)
+    assert isinstance(estimator.forward, _EstimatorReplay)
+    eng._has_lora_layers = True
+    eng._configure_replay(profile)
+    assert "forward" not in vars(estimator)
+    eng._has_lora_layers = False
+    monkeypatch.setenv("VOICE_STUDIO_CUDA_GRAPH", "0")
+    eng._configure_replay(profile)
+    assert "forward" not in vars(estimator)
+
+
+def test_bilingual_sentence_boundary_preserves_inner_punctuation_and_intent():
+    script = (
+        "Hỏi giờ thế này <en>Is it six a.m. already?</en> "
+        "Trả lời thế này <en>Yes. It is.</en> "
+        "Bây giờ ta cùng thử nhé."
+    )
+    chunks = ProsodicChunker().chunk_text(script)
+    assert [c.raw_text for c in chunks] == [
+        "Hỏi giờ thế này <en>Is it six a.m. already?</en>",
+        "Trả lời thế này <en>Yes. It is.</en>",
+        "Bây giờ ta cùng thử nhé.",
+    ]
+    assert chunks[0].intent == "question"
+    assert not chunks[-1].normalized.has_english
+    assert len(ProsodicChunker().chunk_text("Hãy nghe <en>Go!</en> rồi làm theo.")) == 1
+
+
+@pytest.mark.parametrize("vi,en,valid", [(40, 40, True), (40, 14, False), (14, 40, False)])
+def test_mixed_language_numbers_keep_value_and_raw_asr(vi, en, valid):
+    chunk = ProsodicChunker().chunk_text(
+        "Để nói bốn mươi phút, hãy đọc <en>It takes about forty minutes.</en>"
+    )[0]
+    transcript = f"Để nói {vi} phút, hãy đọc It takes about {en} minutes."
+    rr = qa.PronunciationReranker()
+    rr._asr = lambda inp, **kw: {"text": transcript}
+    [take] = rr.score_candidates(chunk, [_take(sec=3.5)])
+    assert take.asr_text == transcript
+    assert (take.syllable_errors == 0) == valid
+    assert (take.cer_score == 0) == valid
+    assert qa.take_needs_retry(take) != valid
+
+
+@pytest.mark.parametrize("pair,ok", [("14 and 40", True), ("40 and 14", False), ("14 and 14", False)])
+def test_english_number_pair_with_vietnamese_intro(pair, ok):
+    chunk = ProsodicChunker().chunk_text("Đọc cặp số này <en>Fourteen and forty.</en>")[0]
+    rr = qa.PronunciationReranker()
+    rr._asr = lambda *_a, **_kw: {"text": "Đọc cặp số này " + pair}
+    [take] = rr.score_candidates(chunk, [_take()])
+    assert (take.syllable_errors == 0) == ok
+    assert qa.take_needs_retry(take) != ok
+
+
+@pytest.mark.parametrize("gap,amplitude,retry", [(0.34, 0.2, True), (0.15, 0.2, False), (0.34, 0.002, False)])
+def test_bilingual_isolated_tail_is_reviewed_without_cutting(gap, amplitude, retry):
+    chunk = ProsodicChunker().chunk_text("Bạn hãy thử hỏi <en>How many bottles do we need?</en>")[0]
+    rr = qa.PronunciationReranker()
+    rr._asr = lambda *_args, **_kw: {"text": "Bạn hãy thử hỏi How many bottles do we need?"}
+    take = _take()
+    take.mode_used = "voxcpm2:bilingual_splice[energetic]"
+    take.samples = np.concatenate([_tone(3.5), np.zeros(round(SR * gap)), _tone(0.30, amp=amplitude)])
+    take.duration_sec = len(take.samples) / SR
+    original = take.samples.copy()
+    rr.score_candidates(chunk, [take])
+    assert qa.take_needs_retry(take) == retry
+    np.testing.assert_array_equal(take.samples, original)
+    assert take.syllable_errors == 0
+    take.mode_used = "voxcpm2:continuation"
+    rr.score_candidates(chunk, [take])
+    assert not qa.take_needs_retry(take)
+
+
 def test_single_tone_error_is_not_graded_good() -> None:
     chunk = ProsodicChunker().chunk_text("Nồi cơm điện tự nhảy sang Ủ.")[0]
     rr = qa.PronunciationReranker()
@@ -598,6 +702,136 @@ def _fake_speak_result(tmp_path, config, voice):
         manifest_path=tmp_path / "m.json", review_html_path=tmp_path / "r.html",
         duration_sec=0.05, mean_score=100.0, mean_cer=0.0, words=[], chunk_results=[], scene_outputs={},
     )
+
+
+@pytest.mark.parametrize("name, profile_id, engine", [
+    ("Adam bựa", "vieneu-adam-bua", "vieneu"),
+    ("Hai Dang", "vieneu-hai-dang", "vieneu"),
+    ("Quốc Huy Pro", "vbee-quoc-huy-pro", "voxcpm2"),
+    ("Thanh Long Beta", "vbee-thanh-long-beta", "voxcpm2"),
+    ("hf-adam-tiktok-vn", "hf-adam-tiktok-vn", "voxcpm2"),
+])
+def test_cli_voice_shortcuts(tmp_path, monkeypatch, name, profile_id, engine):
+    import voice_studio.cli as cli
+    import voice_studio.enroll as enroll
+
+    monkeypatch.setattr(cli, "VOICES_DIR", tmp_path)
+    monkeypatch.setattr(enroll, "VOICES_DIR", tmp_path)
+    _profile(voice_id=profile_id).save()
+    assert VoiceProfile.load(name).voice_id == profile_id
+    calls = []
+
+    def fake(self, *args, voice, config, **kwargs):
+        calls.append((voice, config.engine, config.pause_scale))
+        return _fake_speak_result(tmp_path, config, voice)
+
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize", fake)
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize_project", fake)
+    assert cli.main(["speak", "--voice", name, "--text", "Thử giọng."]) == 0
+    assert cli.main(["project", "test.json", "--voice", name, "--engine", "voxcpm2"]) == 0
+    assert cli.main(["project", "test.json", "--voice", name]) == 0
+    assert cli.main(["speak", "--voice", name, "--text", "Thử giọng.", "--pause-scale", "1"]) == 0
+    vox_pause = {"vbee-quoc-huy-pro": 0.35, "vbee-thanh-long-beta": 0.45}.get(profile_id, 1.0)
+    pause = 0.45 if engine == "vieneu" else vox_pause
+    assert calls == [
+        (profile_id, engine, pause), (profile_id, "voxcpm2", vox_pause),
+        (profile_id, engine, pause), (profile_id, engine, 1.0),
+    ]
+
+
+@pytest.mark.parametrize("name,vid,engine", [
+    ("Hải Đăng", "vieneu-hai-dang", "vieneu"),
+    ("Quoc Huy Pro", "vbee-quoc-huy-pro", "voxcpm2"),
+    ("Thanh Long Beta", "vbee-thanh-long-beta", "voxcpm2"),
+])
+def test_server_voice_names(tmp_path, monkeypatch, name, vid, engine):
+    from voice_studio import server
+    monkeypatch.setattr(server, "VOICES_DIR", tmp_path)
+    calls = []
+
+    def fake(*, voice, config, **kwargs):
+        calls.append((voice, config.engine, config.pause_scale))
+        return _fake_speak_result(tmp_path, config, voice)
+
+    monkeypatch.setattr(server._pipeline, "synthesize", fake)
+    server.studio_synthesize(server.StudioSynthesizeRequest(voice=name, text="Thử."))
+    server.openai_compatible_speech(server.OpenAISpeechRequest(voice=name, input="Thử."))
+    other = "voxcpm2" if engine == "vieneu" else "vieneu"
+    server.studio_synthesize(server.StudioSynthesizeRequest(voice=name, text="Thử.", engine=other))
+    server.openai_compatible_speech(server.OpenAISpeechRequest(voice=name, input="Thử.", model=other))
+    assert calls == [(vid, engine, 0.35 if vid == "vbee-quoc-huy-pro" else 0.45)] * 2 + [(vid, other, 1.0)] * 2
+
+
+@pytest.mark.parametrize("vid", ["vieneu-adam-bua", "vieneu-hai-dang", "vbee-quoc-huy-pro", "vbee-thanh-long-beta", "own-mic"])
+def test_named_voices_never_replay_residual_speech_between_sentences(tmp_path, vid):
+    from voice_studio.engines.base import ChunkSynthResult
+    from voice_studio.mastering import assemble_and_master
+
+    profile = _profile(tmp_path, voice_id=vid)
+    sf.write(profile.room_tone_wav, 0.02 * _tone(1.0), SR)
+    chunks = [
+        ChunkSynthResult(i, None, "Câu thử.", "Câu thử.", "neutral", 0.42, _take(sec=0.5),
+                         voice_id=vid, explicit_pause_after=(i == 0))
+        for i in range(2)
+    ]
+    result = assemble_and_master(chunks, profile, tmp_path / "out.wav", pause_scale=0.45,
+                                 master_audio=False, also_mp3=False)
+    y, sr = sf.read(result.wav_path)
+    a, b = result.chunk_spans
+    gap = y[round(a.end_sec * sr):round(b.start_sec * sr)]
+    assert len(gap) == round(sr * 0.42)  # keep explicit timings
+    if vid == "own-mic":
+        assert np.max(np.abs(gap)) > 0.001
+    else:
+        assert not np.any(gap)
+
+
+def test_overlapping_jobs_with_same_output_name_use_independent_temp_files(tmp_path, monkeypatch):
+    from voice_studio import mastering
+    from voice_studio.engines.base import ChunkSynthResult
+
+    work = tmp_path / "temp"
+    work.mkdir()
+    monkeypatch.setattr(mastering, "TEMP_DIR", work)
+    original = mastering.subprocess.run
+    paths = []
+
+    def render(name, duration):
+        item = ChunkSynthResult(0, None, name, name, "neutral", 0.4, _take(sec=duration))
+        return mastering.assemble_and_master(
+            [item], _profile(), tmp_path / name / "voice_48k.wav", also_mp3=False,
+        )
+
+    def interleave(cmd, **kwargs):
+        # Reproduce a second job mastering while the first job's raw WAV is live.
+        paths.append((cmd[cmd.index("-i") + 1], cmd[-1]))
+        if len(paths) == 1:
+            inner = render("second", 0.85)
+            assert inner.duration_sec == pytest.approx(1.03, abs=0.001)
+        return original(cmd, **kwargs)
+
+    monkeypatch.setattr(mastering.subprocess, "run", interleave)
+    outer = render("first", 0.55)
+    assert outer.duration_sec == pytest.approx(0.73, abs=0.001)
+    assert len({p for pair in paths for p in pair}) == 4
+    assert not list(work.glob("*.wav"))
+
+
+@pytest.mark.parametrize("vid, preset", [("vieneu-adam-bua", "Adam bựa"), ("vieneu-hai-dang", "Hải Đăng")])
+def test_named_presets_never_silently_switch_or_clone(vid, preset):
+    from types import SimpleNamespace
+    from voice_studio.engines.vieneu_engine import VieNeuV3TurboEngine
+
+    engine = VieNeuV3TurboEngine()
+    engine.tts = SimpleNamespace(_preset_voices={preset: {}, "Adam": {}})
+    profile = _profile(voice_id=vid, extra={"vieneu_preset": preset})
+    assert engine._ensure_enrolled(profile) == (preset, "default")
+    del engine.tts._preset_voices[preset]
+    with pytest.raises(ValueError, match=preset):
+        engine._ensure_enrolled(profile)
+    profile.extra["vieneu_preset"] = "Adam"
+    with pytest.raises(ValueError, match=preset):
+        engine._ensure_enrolled(profile)
 
 
 def test_cli_speak_forwards_pause_scale_and_no_level(tmp_path, monkeypatch):

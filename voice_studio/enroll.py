@@ -35,6 +35,8 @@ import numpy as np
 import scipy.signal as spsig
 import soundfile as sf
 
+from vidgen.studio_voices import studio_shortcut
+
 from .config import (
     EXISTING_EMPIRE_REF_TXT,
     EXISTING_EMPIRE_REF_WAV,
@@ -113,7 +115,7 @@ class VoiceProfile:
         if p.is_dir() and (p / "profile.json").exists():
             data = json.loads((p / "profile.json").read_text(encoding="utf-8"))
             return cls(**data)
-        vid = slugify_voice_id(str(voice_id_or_path))
+        vid = studio_shortcut(voice_id_or_path, VOICES_DIR) or slugify_voice_id(str(voice_id_or_path))
         candidate = VOICES_DIR / vid / "profile.json"
         if candidate.exists():
             data = json.loads(candidate.read_text(encoding="utf-8"))

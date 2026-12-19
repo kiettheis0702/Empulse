@@ -19,6 +19,53 @@ def test_resolve_voice_alias():
     assert tts.resolve_voice("vi-VN-HoaiMyNeural") == "vi-VN-HoaiMyNeural"
 
 
+@pytest.mark.parametrize("name, key", [
+    ("Adam bựa", "adam-bua"), (" ADAM  BUA ", "adam-bua"),
+    ("Hải Đăng", "hai-dang"), ("hai-dang", "hai-dang"),
+])
+def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monkeypatch, name, key):
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    vid = "vieneu-" + key
+    assert tts._studio_target(name, "studio", None) == ("vieneu", vid)
+    assert tts._studio_target(name, "studio", "voxcpm2") == ("voxcpm2", vid)
+    assert tts._studio_target(name, "voxcpm2", None) == ("voxcpm2", vid)
+    assert tts._resolved_voice_name(name, "studio") == vid
+    assert tts._resolved_voice_name(name, "edge") == name
+    old = tts._studio_fingerprint("Xin chào", name)
+    profile = tmp_path / "voices" / vid / "profile.json"
+    profile.parent.mkdir(parents=True)
+    profile.write_text("{}")
+    assert old != tts._studio_fingerprint("Xin chào", name)
+    assert tts._studio_fingerprint("Xin chào", name) == tts._studio_fingerprint("Xin chào", vid)
+    custom = tmp_path / "voices" / key / "profile.json"
+    custom.parent.mkdir()
+    custom.write_text("{}")
+    assert tts._studio_target(name, "studio", None) == ("voxcpm2", name)
+
+
+@pytest.mark.parametrize("name, vid", [
+    ("Quốc Huy Pro", "vbee-quoc-huy-pro"), ("quoc-huy-pro", "vbee-quoc-huy-pro"),
+    ("Thanh Long Beta", "vbee-thanh-long-beta"), ("THANH  LONG BETA", "vbee-thanh-long-beta"),
+])
+def test_vbee_names_use_voxcpm_and_track_prompt_bank(tmp_path, monkeypatch, name, vid):
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    assert tts._studio_target(name, "studio", None) == ("voxcpm2", vid)
+    assert tts._studio_target(name, "studio", "vieneu") == ("vieneu", vid)
+    assert tts._resolved_voice_name(name, "studio") == vid
+    before = tts._studio_fingerprint("Thử", name)
+    prompts = tmp_path / "voices" / vid / "prompts"
+    prompts.mkdir(parents=True)
+    (prompts / "energetic_48k.wav").write_bytes(b"sample")
+    assert before != tts._studio_fingerprint("Thử", name)
+
+
+def test_studio_shortcuts_do_not_change_existing_ids_or_files(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "Hai Dang").write_text("audio")
+    for name in ("Adam", "hf-adam-tiktok-vn", "vieneu-hai-dang", "Hai Dang", "Hải Đăng.wav"):
+        assert tts._studio_target(name, "studio", None) == ("voxcpm2", name)
+
+
 def test_align_keeps_punctuation():
     tokens = "Xin chào, các bạn.".split()
     bounds = [Word("Xin", 0.0, 0.2), Word("chào", 0.2, 0.5), Word("các", 0.6, 0.8), Word("bạn", 0.8, 1.1)]

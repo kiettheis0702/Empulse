@@ -7,7 +7,9 @@ import re
 import sys
 from pathlib import Path
 
-from .config import audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
+from vidgen.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
+
+from .config import VOICES_DIR, audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles, upgrade_voice_profile
 from .lora_prep import build_lora_dataset
@@ -88,10 +90,10 @@ def main(argv: list[str] | None = None) -> int:
 
     # speak
     p_sp = sub.add_parser("speak", help="Tổng hợp giọng đọc từ văn bản với bất kỳ giọng clone / file mẫu nào")
-    p_sp.add_argument("--voice", default="empire-nam", help="ID giọng đã lưu HOẶC đường dẫn trực tiếp tới file audio/video mẫu")
+    p_sp.add_argument("--voice", default="empire-nam", help="Tên đầy đủ (Quốc Huy Pro, Hải Đăng, Thanh Long Beta), ID giọng hoặc đường dẫn mẫu")
     p_sp.add_argument("--text", default=None, help="Chuỗi văn bản cần đọc")
     p_sp.add_argument("--script-file", type=Path, default=None, help="Đọc văn bản từ file .txt")
-    p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], default="voxcpm2", help="Chọn engine TTS (mặc định: voxcpm2)")
+    p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Adam bựa và Hải Đăng dùng VieNeu khi gọi bằng tên. Mã giọng giữ mặc định VoxCPM2.")
     p_sp.add_argument("--candidates", type=int, default=2, help="Số ứng viên Best-of-N mỗi câu (mặc định: 2)")
     p_sp.add_argument("--steps", type=int, default=24, help="Số bước diffusion VoxCPM2 (mặc định: 24)")
     p_sp.add_argument("--cfg", type=float, default=None, help="Ghi đè hệ số CFG (bỏ trống = tự động theo ngữ điệu câu)")
@@ -99,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sp.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ (mặc định theo preset)")
     p_sp.add_argument("--target-duration", type=float, default=None, help="Khóa cứng tổng thời lượng đầu ra theo giây (co giãn đàn hồi nhịp nghỉ + atempo)")
     p_sp.add_argument("--strict-duration", action="store_true", help="Báo lỗi dừng ngay nếu --target-duration bị vượt hoặc thiếu (overflow/underflow)")
-    p_sp.add_argument("--pause-scale", type=float, default=1.0, help="Nhân khoảng nghỉ giữa các câu (0.45 ≈ nhịp giảng bài thật của cô Mai; mặc định 1.0 = theo preset)")
+    p_sp.add_argument("--pause-scale", type=float, help="Nhân khoảng nghỉ giữa các câu. Studio mặc định 0.45 cho Adam bựa và Hải Đăng trên VieNeu. Trên VoxCPM2, Quốc Huy Pro dùng 0.35 và Thanh Long Beta dùng 0.45.")
     p_sp.add_argument("--no-level", action="store_true", help="Không san độ to các câu về bằng nhau (giữ lên xuống tự nhiên)")
     p_sp.add_argument("--bilingual", choices=["auto_switch", "unified_ref", "continuation_only"], default="auto_switch")
     p_sp.add_argument("--bilingual-min-en-words", type=int, default=3, help="Số từ tiếng Anh tối thiểu để chuyển cả câu sang bilingual_ref (mặc định: 3)")
@@ -112,9 +114,10 @@ def main(argv: list[str] | None = None) -> int:
     p_pr = sub.add_parser("project", help="Xuất trọn bộ voice + cắt cảnh + word timestamps cho project.json của gen-video")
     p_pr.add_argument("project_json", type=Path, help="Đường dẫn tới projects/<slug>/project.json")
     p_pr.add_argument("--voice", default="empire-nam", help="ID giọng hoặc đường dẫn file mẫu")
-    p_pr.add_argument("--engine", choices=["voxcpm2", "vieneu"], default="voxcpm2")
+    p_pr.add_argument("--engine", choices=["voxcpm2", "vieneu"])
     p_pr.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], default="studio", help="Preset nhịp cắt & EQ hậu kỳ")
     p_pr.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ")
+    p_pr.add_argument("--pause-scale", type=float, help="Ghi đè hệ số nghỉ giữa các câu như lệnh speak")
     p_pr.add_argument("--strict-duration", action="store_true", help="Báo lỗi dừng ngay nếu scenes[].target_duration không đạt")
     p_pr.add_argument("--candidates", type=int, default=2)
     p_pr.add_argument("--out-dir", type=Path, default=None)
@@ -193,6 +196,12 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--port", type=int, default=8010)
 
     args = parser.parse_args(argv)
+    if args.cmd in ("speak", "project"):
+        shortcut = studio_shortcut(args.voice, VOICES_DIR)
+        args.voice = shortcut or args.voice
+        args.engine = args.engine or shortcut_engine(shortcut)
+        if args.pause_scale is None:
+            args.pause_scale = default_pause_scale(args.voice, args.engine, args.preset)
 
     if args.cmd == "doctor":
         hw = check_hardware(min_free_ram_gib=1.0)
@@ -355,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = SynthesisConfig(
             engine=args.engine,
             style_preset=args.preset,
+            pause_scale=args.pause_scale,
             tempo=args.tempo,
             strict_duration=bool(args.strict_duration),
             candidates_per_chunk=args.candidates,

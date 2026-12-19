@@ -45,6 +45,10 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 
 ## 2. Đường Dẫn Nghe Thử Có Sẵn & Nguồn Gốc Các Giọng Chuẩn
 
+**Gọi giọng nam bằng tên** — [Adam bựa và Hải Đăng](VOICE-ADAM-HAI-DANG.md). Có thể viết không dấu. Dùng đúng tên đầy đủ để tránh nhầm với Adam miền Nam hoặc `hf-adam-tiktok-vn`.
+
+**Bộ ba giọng giảng bài** — [Quốc Huy Pro, Hải Đăng và Thanh Long Beta](VOICE-BA-GIONG-NAM.md). Có bản nghe mù hai bài, mẫu gốc, cấu hình từng giọng và kết quả kiểm tra.
+
 ### 2.1. Các bản Demo đã gen sẵn trên máy (Mở nghe đối chiếu ngay)
 
 1. **Bảng đấu A/B 3 bài test khó (`VoxCPM2 Studio` vs `VieNeu v3 Turbo` trên giọng `empire-nam`):**

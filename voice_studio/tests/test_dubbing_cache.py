@@ -106,6 +106,48 @@ def _rewrite(path: Path, samples: np.ndarray) -> None:
     sf.write(str(path), samples, SR, subtype="PCM_24")
 
 
+def test_dub_voice_shortcut_keeps_explicit_timing_and_engine(tmp_path, monkeypatch):
+    from dataclasses import replace
+    import voice_studio.pipeline as pl
+
+    st = _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(st["db"], "VOICES_DIR", tmp_path)
+    voices, engines = [], []
+    resolve, make = pl.resolve_or_enroll_voice, pl._make_engine
+
+    def load_voice(voice):
+        voices.append(voice)
+        # Each nickname must have its own cache identity, just like a real profile.
+        return replace(resolve(voice), voice_id=voice)
+
+    def make_engine(cfg, profile):
+        engines.append((cfg.engine, cfg.style_preset))
+        return make(cfg, profile)
+
+    monkeypatch.setattr(pl, "resolve_or_enroll_voice", load_voice)
+    monkeypatch.setattr(pl, "_make_engine", make_engine)
+    spec = json.loads(st["spec"].read_text(encoding="utf-8"))
+    del spec["base_tempo"]
+    spec["voice"] = "Hải Đăng"
+    st["spec"].write_text(json.dumps(spec), encoding="utf-8")
+    res = st["db"].dub_video_from_spec(st["spec"], max_takes=1)
+    assert res["base_tempo"] == 1.0
+    spec.update(engine="voxcpm2", style_preset="edu-clear", base_tempo=1.08)
+    st["spec"].write_text(json.dumps(spec), encoding="utf-8")
+    res = st["db"].dub_video_from_spec(st["spec"], voice_override="Adam bua", max_takes=1)
+    assert res["base_tempo"] == 1.08
+    assert voices == ["vieneu-hai-dang", "vieneu-adam-bua"]
+    assert engines == [("vieneu", "studio"), ("voxcpm2", "edu-clear")]
+    for field in ("engine", "style_preset", "base_tempo"):
+        spec.pop(field)
+    st["spec"].write_text(json.dumps(spec), encoding="utf-8")
+    for name in ("Quốc Huy Pro", "Thanh Long Beta"):
+        res = st["db"].dub_video_from_spec(st["spec"], voice_override=name, max_takes=1)
+        assert res["base_tempo"] == 1.0
+    assert voices[-2:] == ["vbee-quoc-huy-pro", "vbee-thanh-long-beta"]
+    assert engines[-2:] == [("voxcpm2", "studio")] * 2
+
+
 def test_cache_invalidates_when_voice_profile_audio_changes(tmp_path, monkeypatch) -> None:
     st = _setup(tmp_path, monkeypatch)
     st["db"].dub_video_from_spec(st["spec"], max_takes=1)

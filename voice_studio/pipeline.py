@@ -42,7 +42,7 @@ VieNeuV3TurboEngine = None
 # Total takes per chunk (first pass + self-heal retries) when ASR verification is on.
 MAX_TAKES_PER_CHUNK = 4
 TAKE_SYNTH_VERSION = "1"   # bump when synthesis logic changes (invalidates cached WAVs)
-TAKE_QA_VERSION = "1"      # bump when QA scoring logic changes (rescores cached WAVs without GPU TTS)
+TAKE_QA_VERSION = "4"      # English numbers and isolated speech tails, rescore without re-synthesis
 
 
 @dataclass
@@ -259,7 +259,7 @@ def profile_cache_fingerprint(profile: VoiceProfile) -> str:
         str(_mtime_ns(Path(profile.reference_wav))) if profile.reference_wav else "0",
     ]
     try:
-        for bw in sorted(profile.dir.glob("prompt_*_48k.wav")):
+        for bw in sorted([*profile.dir.glob("prompt_*_48k.wav"), *(profile.dir / "prompts").glob("*_48k.wav")]):
             parts.append(f"{bw.name}:{_mtime_ns(bw)}")
     except OSError:
         pass
@@ -370,6 +370,7 @@ def _load_cached_take(
     allow_qa: bool,
     use_asr: bool,
     has_timbre: bool,
+    bilingual: bool = True,
 ) -> CandidateTake | None:
     wav_p = cache_dir / f"{key}.wav"
     json_p = cache_dir / f"{key}.json"
@@ -390,10 +391,15 @@ def _load_cached_take(
             mode_used=str(meta.get("mode_used") or "cached"),
         )
         tk._cache_key = key  # type: ignore[attr-defined]
+        # Revisions 2–4 only changed English spans. Keep Vietnamese scores intact.
+        version = meta.get("qa_version")
+        compatible = version == TAKE_QA_VERSION or (
+            TAKE_QA_VERSION == "4" and not bilingual and version in ("1", "2", "3")
+        )
         if (
             allow_qa
             and meta.get("qa_scored")
-            and meta.get("qa_version") == TAKE_QA_VERSION
+            and compatible
             and bool(meta.get("qa_use_asr")) == bool(use_asr)
             and bool(meta.get("qa_has_timbre")) == bool(has_timbre)
         ):
@@ -484,6 +490,7 @@ def _synth_take(
             allow_qa=allow_cached_qa,
             use_asr=cfg.enable_asr_rerank,
             has_timbre=has_timbre,
+            bilingual=ch.normalized.has_english,
         )
         if hit is not None:
             log(f"  [Cache]{spk_tag} Câu {ch.index + 1}/{n_chunks} · take {k + 1} (trúng cache)")

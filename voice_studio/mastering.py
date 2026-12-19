@@ -4,10 +4,13 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from uuid import uuid4
 
 import librosa
 import numpy as np
 import soundfile as sf
+
+from vidgen.studio_voices import NATIVE_PRESETS, VBEE_PROFILES
 
 from .config import TEMP_DIR
 from .engines.base import ChunkSynthResult
@@ -39,6 +42,19 @@ class AssembledAudio:
     chunk_spans: list[ChunkSpanTiming]
     duration_fit: dict | None = None
     scene_duration_fits: dict[str, dict] | None = None
+
+
+def _room_template(profile: VoiceProfile, sr: int) -> np.ndarray:
+    """Never loop residual syllables or music from synthetic references in gaps or under a dub."""
+    if profile.voice_id in NATIVE_PRESETS or profile.voice_id in VBEE_PROFILES or not profile.room_tone_wav:
+        return np.empty(0, dtype=np.float32)
+    try:
+        audio, rate = sf.read(profile.room_tone_wav, dtype="float32")
+        if rate == sr:
+            return audio.mean(axis=1) if audio.ndim > 1 else audio
+    except (OSError, RuntimeError, ValueError):
+        pass
+    return np.empty(0, dtype=np.float32)
 
 
 def _make_room_pause(room_template: np.ndarray, length_samples: int, rng: np.random.Generator) -> np.ndarray:
@@ -154,8 +170,9 @@ def _apply_pitch_preserving_tempo(samples: np.ndarray, sr: int, tempo: float) ->
     if abs(t - 1.0) < 0.010 or len(samples) < int(0.15 * sr):
         return samples
     ffmpeg = find_ffmpeg()
-    tmp_in = TEMP_DIR / f"tempo_in_{id(samples)}.wav"
-    tmp_out = TEMP_DIR / f"tempo_out_{id(samples)}.wav"
+    token = uuid4().hex
+    tmp_in = TEMP_DIR / f"tempo_in_{token}.wav"
+    tmp_out = TEMP_DIR / f"tempo_out_{token}.wav"
     sf.write(str(tmp_in), samples, sr, subtype="PCM_24")
     try:
         proc = subprocess.run(
@@ -190,7 +207,8 @@ def master_wav_broadcast(
     ffmpeg = find_ffmpeg()
     preset_cfg = STYLE_PRESET_DEFAULTS.get(style_preset, STYLE_PRESET_DEFAULTS["studio"])
     af_chain = f"{preset_cfg['af_chain']},aresample={sample_rate}"
-    tmp_master = TEMP_DIR / f"master_{out_wav.stem}.wav"
+    # Concurrent jobs all export voice_48k.wav in separate folders but share TEMP_DIR.
+    tmp_master = TEMP_DIR / f"master_{uuid4().hex}.wav"
     cmd = [
         ffmpeg,
         "-v", "error",
@@ -202,11 +220,10 @@ def master_wav_broadcast(
         "-c:a", "pcm_s24le",
         str(tmp_master),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
-    if proc.returncode != 0 or not tmp_master.exists():
-        raise RuntimeError(f"FFmpeg mastering thất bại: {proc.stderr[:300]}")
-
     try:
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode != 0 or not tmp_master.exists():
+            raise RuntimeError(f"FFmpeg mastering thất bại: {proc.stderr[:300]}")
         samples, sr = sf.read(str(tmp_master), dtype="float32")
         if samples.ndim > 1:
             samples = samples.mean(axis=1)
@@ -294,16 +311,7 @@ def assemble_and_master(
     eff_pause_scale = float(pause_scale) * (float(preset_cfg["pause_scale"]) if pause_scale == 1.0 else 1.0)
     eff_tempo = float(tempo) if abs(float(tempo) - 1.0) >= 0.01 else float(preset_cfg["tempo"])
 
-    room_tpl = np.zeros(sr, dtype=np.float32)
-    if profile.room_tone_wav and Path(profile.room_tone_wav).exists():
-        try:
-            rt, rt_sr = sf.read(profile.room_tone_wav, dtype="float32")
-            if rt.ndim > 1:
-                rt = rt.mean(axis=1)
-            if rt_sr == sr:
-                room_tpl = rt.astype(np.float32)
-        except Exception:
-            pass
+    room_tpl = _room_template(profile, sr)
 
     lead_sec = 0.04 if style_preset == "tiktok-viral" else 0.06
     raw_segs: list[np.ndarray] = []
@@ -574,11 +582,10 @@ def assemble_and_master(
         gain = min(0.92 / peak_raw, 2.2)
         full = full * gain
 
-    raw_out = TEMP_DIR / f"raw_assembled_{out_wav.stem}.wav"
-    sf.write(str(raw_out), full, sr, subtype="PCM_24")
-
+    raw_out = TEMP_DIR / f"raw_assembled_{uuid4().hex}.wav"
     try:
         if master_audio and len(chunk_results) > 0:
+            sf.write(str(raw_out), full, sr, subtype="PCM_24")
             master_wav_broadcast(
                 raw_out,
                 out_wav,

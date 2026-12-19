@@ -13,7 +13,9 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from .config import TEMP_DIR
+from vidgen.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
+
+from .config import TEMP_DIR, VOICES_DIR
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
@@ -134,9 +136,12 @@ def api_enroll_voice(
 
 @app.post("/v1/audio/speech")
 def openai_compatible_speech(req: OpenAISpeechRequest):
+    shortcut = studio_shortcut(req.voice, VOICES_DIR)
     engine_name: Literal["voxcpm2", "vieneu"] = (
         "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
     )
+    if "model" not in req.model_fields_set:
+        engine_name = shortcut_engine(shortcut)
     raw_instr = (req.instructions or "").strip()
     is_preset = raw_instr in ("studio", "tiktok-viral", "edu-clear", "story-podcast")
     preset_val: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] = (
@@ -146,6 +151,7 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     clamped_tempo = float(max(0.5, min(2.0, req.speed)))
     cfg = SynthesisConfig(
         engine=engine_name,
+        pause_scale=default_pause_scale(shortcut or req.voice, engine_name, preset_val),
         style_preset=preset_val,
         tempo=clamped_tempo,
         style_instruction=style_instr,
@@ -155,7 +161,7 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     )
     try:
         with _gpu_job(f"speech:{engine_name}:{req.voice}"):
-            res = _pipeline.synthesize(voice=req.voice, text=req.input, config=cfg)
+            res = _pipeline.synthesize(voice=shortcut or req.voice, text=req.input, config=cfg)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -166,8 +172,11 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
 
 @app.post("/v1/studio/synthesize")
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
+    shortcut = studio_shortcut(req.voice, VOICES_DIR)
+    engine = req.engine if "engine" in req.model_fields_set else shortcut_engine(shortcut)
     cfg = SynthesisConfig(
-        engine=req.engine,
+        engine=engine,
+        pause_scale=default_pause_scale(shortcut or req.voice, engine, req.style_preset),
         style_preset=req.style_preset,
         tempo=req.tempo,
         target_duration_sec=req.target_duration_sec,
@@ -177,9 +186,9 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
         enable_asr_rerank=req.enable_asr_rerank,
     )
     try:
-        with _gpu_job(f"synthesize:{req.engine}:{req.voice}"):
+        with _gpu_job(f"synthesize:{engine}:{req.voice}"):
             res = _pipeline.synthesize(
-                voice=req.voice,
+                voice=shortcut or req.voice,
                 text=req.text,
                 scenes=req.scenes,
                 scene_target_durations=req.scene_target_durations,

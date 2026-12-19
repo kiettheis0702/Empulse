@@ -23,6 +23,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from . import env, ffmpeg
+from .studio_voices import NATIVE_PRESETS, VBEE_PROFILES, shortcut_engine, studio_shortcut
 from .timing import Word, fallback_words
 from .voice_markup import SPEAKER_PREFIX, ensure_terminal_punct, has_voice_markup, strip_voice_markup
 
@@ -124,9 +125,14 @@ def _studio_fingerprint(text: str, voice: str) -> str:
         flags=re.IGNORECASE,
     )
     ids = {voice} | {(a or b) for a, b in spk_matches if (a or b)}
+    ids = {studio_shortcut(i, root / "voices") or i for i in ids if i}
     lex_env = env.get("VOICE_STUDIO_LEXICON")
     lex_path = Path(lex_env) if lex_env else (root / "custom_lexicon.json")
     parts = [STUDIO_FP_VERSION, str(_mtime(lex_path))]
+    if ids.intersection(NATIVE_PRESETS):
+        parts.append("vieneu-clean-pauses-v2")
+    if ids.intersection(VBEE_PROFILES):
+        parts.append("vbee-clean-pauses-v2")
     for vid in sorted(i for i in ids if i):
         d = root / "voices" / vid
         parts += [
@@ -136,7 +142,7 @@ def _studio_fingerprint(text: str, voice: str) -> str:
             str(_mtime(d / "reference_48k.wav")),
         ]
         try:
-            for bank_wav in sorted(d.glob("prompt_*_48k.wav")):
+            for bank_wav in sorted([*d.glob("prompt_*_48k.wav"), *(d / "prompts").glob("*_48k.wav")]):
                 parts.append(f"{bank_wav.name}:{_mtime(bank_wav)}")
         except OSError:
             pass
@@ -680,6 +686,15 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
         print(msg, file=sys.stderr)
 
 
+def _studio_target(voice: str, provider: str, model: str | None) -> tuple[str, str]:
+    shortcut = studio_shortcut(voice, _studio_root() / "voices")
+    native = provider == "vieneu" or "vieneu" in (model or "").lower()
+    if provider == "studio" and not model and shortcut:
+        native = shortcut_engine(shortcut) == "vieneu"
+    eng = "vieneu" if native else "voxcpm2"
+    return eng, shortcut or voice or DEFAULT_NAMES[eng]
+
+
 def _studio(
     text: str,
     voice: str,
@@ -696,10 +711,9 @@ def _studio(
     When the server is up, its errors and timeouts are raised as-is: falling back to the CLI would load
     a second copy of the models onto the same 12 GB GPU while the server is still working.
     """
-    eng = "vieneu" if (provider == "vieneu" or (model and "vieneu" in model.lower())) else "voxcpm2"
+    eng, voice_id = _studio_target(voice, provider, model)
     preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
     tempo = _rate_to_speed(rate)
-    voice_id = voice or DEFAULT_NAMES[eng]
 
     # 1. Use the local ViVoice Studio daemon when it is running on 127.0.0.1:8010
     api_url = (env.get("VOICE_STUDIO_URL") or "http://127.0.0.1:8010").rstrip("/")
@@ -821,10 +835,9 @@ def synthesize_studio_scenes(
     log=None,
 ) -> dict[str, TTSResult]:
     """Synthesize multi-scene scripts with per-scene `voice` & `target_duration` via ViVoice Studio."""
-    eng = "vieneu" if (provider == "vieneu" or (model and "vieneu" in model.lower())) else "voxcpm2"
+    eng, voice_id = _studio_target(voice, provider, model)
     preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
     tempo = _rate_to_speed(rate)
-    voice_id = voice or DEFAULT_NAMES[eng]
     out_dir.mkdir(parents=True, exist_ok=True)
 
     sc_tuples = [(sid, nar, sc_v) for sid, nar, sc_v, _ in scenes_spec]
@@ -1017,6 +1030,8 @@ def _resolved_voice_name(voice: str | None, provider: str) -> str:
     prov = pick_provider(provider)
     if not voice or str(voice).lower() in ("auto", "default"):
         return DEFAULT_NAMES.get(prov, "")
+    if prov in STUDIO_PROVIDERS:
+        return studio_shortcut(voice, _studio_root() / "voices") or str(voice)
     return str(voice)
 
 

@@ -15,19 +15,23 @@ import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Callable
+from uuid import uuid4
 
 import numpy as np
 import soundfile as sf
 
+from vidgen.studio_voices import shortcut_engine, studio_shortcut
+
 from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
-from .config import OUTPUTS_DIR, TEMP_DIR, check_hardware, release_gpu_memory
+from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
 from .enroll import find_ffmpeg
 from .mastering import (
     ChunkSpanTiming,
     _apply_pitch_preserving_tempo,
     _make_room_pause,
+    _room_template,
     export_mp3_192k,
     master_wav_broadcast,
 )
@@ -365,11 +369,13 @@ def dub_video_from_spec(
 
     video_path = _resolve_p(raw.get("video"))
     video_dur = _probe_media_duration(video_path) if (video_path and video_path.is_file()) else raw.get("duration_sec")
-    base_tempo = float(tempo_override or raw.get("base_tempo") or 1.15)
-    max_tempo = float(raw.get("max_tempo") or 1.35)
-    style_preset = str(raw.get("style_preset") or "tiktok-viral")
-    engine_name = str(raw.get("engine") or "voxcpm2")
     voice_id = str(voice_override or raw.get("voice") or "ngoc-huyen-2-0")
+    shortcut = studio_shortcut(voice_id, VOICES_DIR)
+    voice_id = shortcut or voice_id
+    engine_name = str(raw.get("engine") or shortcut_engine(shortcut))
+    base_tempo = float(tempo_override or raw.get("base_tempo") or (1.0 if shortcut else 1.15))
+    max_tempo = float(raw.get("max_tempo") or 1.35)
+    style_preset = str(raw.get("style_preset") or ("studio" if shortcut else "tiktok-viral"))
 
     audit = audit_cues(cues, base_tempo=base_tempo, video_duration_sec=float(video_dur) if video_dur else None)
     for w in audit.warnings:
@@ -604,14 +610,7 @@ def dub_video_from_spec(
         log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
         total_samples = int(round(total_video_sec * SR))
         rng = np.random.default_rng(20261118)
-        room_tpl = np.zeros(SR, dtype=np.float32)
-        if profile.room_tone_wav and Path(profile.room_tone_wav).exists():
-            rt, rt_sr = sf.read(profile.room_tone_wav, dtype="float32")
-            if rt.ndim > 1:
-                rt = rt.mean(axis=1)
-            if rt_sr == SR:
-                room_tpl = rt.astype(np.float32)
-
+        room_tpl = _room_template(profile, SR)
         timeline = _make_room_pause(room_tpl, total_samples, rng)
         chunk_spans: list[ChunkSpanTiming] = []
         cue_timing_report: list[dict] = []
@@ -701,7 +700,7 @@ def dub_video_from_spec(
         if peak_raw > 1e-6:
             timeline = timeline * min(0.92 / peak_raw, 2.2)
 
-        raw_tl_wav = TEMP_DIR / f"dub_raw_{job_slug}.wav"
+        raw_tl_wav = TEMP_DIR / f"dub_raw_{uuid4().hex}.wav"
         voice_master_wav = job_dir / "voice_48k.wav"
         sf.write(str(raw_tl_wav), timeline, SR, subtype="PCM_24")
         try:

@@ -169,6 +169,49 @@ def normalize_for_compare(text: str, *, expand_asr: bool = False) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _expand_bilingual_digits(transcript: str, chunk: SpeechChunk) -> str:
+    """Disambiguate digits inside English phrases before Vietnamese ASR normalization.
+
+    Keep Whisper's actual numbers. Use the surrounding English text in the same
+    span, including paired numbers joined by "and", "or" or "to".
+    """
+    if not chunk.normalized.has_english or not re.search(r"\d", transcript):
+        return transcript
+    contexts = [
+        normalize_for_compare(span.text).split()
+        for span in chunk.normalized.spans if span.lang == "en"
+    ]
+
+    def number_pair(m: re.Match[str]) -> str:
+        left, joiner, right = m.groups()
+        if not any(joiner.lower() in words[1:-1] for words in contexts):
+            return m.group(0)
+        if any(int(n) > 100 or str(int(n)) != n for n in (left, right)):
+            return m.group(0)
+        tag = f"<en>{left} {joiner} {right}</en>"
+        return _get_asr_normalizer().normalize(tag, auto_en=False).voxcpm_text
+
+    transcript = re.sub(r"(?<![\d.,])\b(\d{1,3})\s+(and|or|to)\s+(\d{1,3})\b(?![.,]\d)",
+                        number_pair, transcript, flags=re.IGNORECASE)
+
+    def expand(m: re.Match[str]) -> str:
+        before, digits, after = m.groups()
+        if int(digits) > 100 or str(int(digits)) != digits:
+            return m.group(0)
+        for words in contexts:
+            if any(w == before.lower() and after.lower() in words[i + 2:i + 4] for i, w in enumerate(words)):
+                spoken = _get_asr_normalizer().normalize(f"<en>{digits}</en>", auto_en=False).voxcpm_text
+                return f"{before} {spoken}"
+        return m.group(0)
+
+    # The following word can also be the start of the next match.
+    return re.sub(
+        r"\b([a-zA-Z]+)\s+(\d{1,3})(?=\s+([a-zA-Z]+)\b)",
+        expand,
+        transcript,
+    )
+
+
 def diff_words(expected: str, actual: str, *, expand_asr: bool = False) -> list[str]:
     """Return concrete word-by-word mismatches for transparent QA reporting."""
     exp_toks = normalize_for_compare(expected).split()
@@ -252,6 +295,27 @@ def rank_key(take: CandidateTake) -> tuple:
         -take.cer_score,
         -take.duration_sec,
     )
+
+
+def _isolated_splice_tail(take: CandidateTake) -> float | None:
+    """Locate a short voiced island after the English line. Never strip audio here."""
+    if not take.mode_used.startswith("voxcpm2:bilingual_splice"):
+        return None
+    hop = max(1, take.sample_rate // 100)
+    samples = take.samples[-2 * take.sample_rate:]
+    frames = samples[:len(samples) // hop * hop].reshape(-1, hop)
+    if len(frames) < 60:
+        return None
+    levels = np.sqrt(np.mean(frames ** 2, axis=1))
+    active = np.flatnonzero(levels > max(0.006, float(levels.max()) * 0.045))
+    breaks = np.flatnonzero(np.diff(active) >= 31)
+    if not len(breaks):
+        return None
+    tail = active[breaks[-1] + 1:]
+    # A separate burst at speech level after >=300 ms silence can escape Whisper.
+    if 10 <= tail[-1] - tail[0] + 1 <= 42 and len(tail) >= 8 and levels[tail].max() > levels.max() * 0.22:
+        return (len(take.samples) - len(samples) + int(tail[0]) * hop) / take.sample_rate
+    return None
 
 
 def evaluate_acoustics(take: CandidateTake, expected_syllables: int) -> tuple[float, list[str]]:
@@ -340,6 +404,12 @@ class PronunciationReranker:
 
         for take in takes:
             ac_pen, ac_notes = evaluate_acoustics(take, chunk.syllable_estimate)
+            spans = chunk.normalized.spans
+            if spans and spans[-1].lang == "en" and len(spans[-1].text.split()) >= 4:
+                tail = _isolated_splice_tail(take)
+                if tail is not None:
+                    ac_pen += 10.0
+                    ac_notes.append(f"Nghi có tiếng thừa sau câu tiếng Anh ở giây {tail:.2f}, cần nghe lại")
             take.timbre_similarity = None
             if ref_embedding is not None and speaker_encoder is not None and len(take.samples) > 0:
                 try:
@@ -371,7 +441,8 @@ class PronunciationReranker:
                     generate_kwargs=gen_kw,
                 )
                 take.asr_text = str(res.get("text", "")).strip()
-                act_norm = normalize_for_compare(take.asr_text, expand_asr=True)
+                spoken_asr = _expand_bilingual_digits(take.asr_text, chunk)
+                act_norm = normalize_for_compare(spoken_asr, expand_asr=True)
                 act_toks = act_norm.split()
 
                 # Relax ONLY pure regional homophone spellings ('trọn' vs 'chọn', 'giây' vs 'dây')
@@ -391,7 +462,7 @@ class PronunciationReranker:
                 take.cer_score = round(cer, 4)
                 syl_err, mismatches, en_nm = _syllable_errors_detail(
                     expected,
-                    take.asr_text,
+                    spoken_asr,
                     expand_asr=True,
                     english_words=en_words if chunk.normalized.has_english else None,
                 )
