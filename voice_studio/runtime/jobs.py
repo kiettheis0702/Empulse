@@ -1,4 +1,4 @@
-"""Durable FIFO for speak jobs. Never hold a SQLite transaction while waiting for the GPU."""
+"""Durable FIFO for local jobs (see ``kinds.py``). Never hold a SQLite transaction while waiting for the GPU."""
 from __future__ import annotations
 
 import json
@@ -10,12 +10,10 @@ from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from ..config import OUTPUTS_DIR
-from ..ids import history_id
 from . import state_dir
-from .errors import JobCancelled, check_cancelled
+from .errors import JobCancelled
 from .gpu_lock import current_holder, gpu_lock
-from .job_config import build_job_config
+from .kinds import JobContext, get_kind
 
 log = logging.getLogger(__name__)
 _SCHEMA_VERSION = 1
@@ -76,7 +74,7 @@ class JobStore:
             holder = current_holder()
             for row in db.execute("SELECT job_id,owner_pid FROM jobs WHERE state='running'").fetchall():
                 pid = row["owner_pid"]
-                if holder and pid == holder["pid"] and holder["label"] == f"speak:{row['job_id']}":
+                if holder and pid == holder["pid"] and holder["label"].endswith(f":{row['job_id']}"):
                     continue
                 db.execute("""UPDATE jobs SET state='interrupted', stage=NULL, finished_at=?,
                               error='Máy chủ đã dừng khi đang xử lý.' WHERE job_id=?""",
@@ -177,11 +175,20 @@ class JobWorker:
             try:
                 job_id = self.store.pending()
                 if job_id:
+                    kind = get_kind(self.store.get(job_id)["kind"])
+                    if kind is None:
+                        if self.store.claim(job_id):
+                            self.store.finish(job_id, "failed", error="Loại công việc không còn được hỗ trợ.")
+                        continue
+                    if not kind.needs_gpu:
+                        if self.store.claim(job_id):
+                            self._execute(job_id, kind)
+                        continue
                     # Keep the head queued (and immediately cancellable) until the lock is ours.
-                    with gpu_lock(f"speak:{job_id}", on_wait=log.warning,
+                    with gpu_lock(f"{kind.name}:{job_id}", on_wait=log.warning,
                                   cancel_check=lambda: self.stopping.is_set() or self.store.pending() != job_id):
                         if self.store.claim(job_id):
-                            self._speak(job_id)
+                            self._execute(job_id, kind)
                     continue
             except JobCancelled:
                 continue
@@ -189,33 +196,26 @@ class JobWorker:
                 log.exception("Không thể xử lý hàng công việc.")
             self.stopping.wait(0.3)
 
-    def _speak(self, job_id):
+    def _execute(self, job_id, kind):
         store = self.store
 
         def cancelled():
             return self.stopping.is_set() or store.cancelled(job_id)
 
         try:
-            request = store.get(job_id)["request"]
-            voice, config, resolved = build_job_config(request["voice"], request["overrides"])
-            store.configure(job_id, resolved)
-            check_cancelled(cancelled)
-            res = self.pipeline.synthesize(
-                voice=voice, text=request["text"], config=config, job_name=f"speak-{job_id}",
-                cancel_check=cancelled, progress_event=lambda event: store.progress(job_id, event),
+            ctx = JobContext(
+                job_id=job_id, request=store.get(job_id)["request"], pipeline=self.pipeline,
+                cancelled=cancelled, progress=lambda event: store.progress(job_id, event),
+                configure=lambda resolved: store.configure(job_id, resolved),
             )
-            result = {
-                "history_id": history_id(res.job_dir / "manifest.json", OUTPUTS_DIR),
-                "duration_sec": res.duration_sec,
-                "needs_review_count": len(res.needs_review),
-            }
+            result = kind.run(ctx)
         except JobCancelled:
             if self.stopping.is_set() and not store.cancelled(job_id):
                 store.finish(job_id, "interrupted", error="Máy chủ đã dừng khi đang xử lý.")
             else:
                 store.finish(job_id, "cancelled")
         except Exception:
-            log.exception("Lỗi tạo giọng cho việc %s", job_id)
-            store.finish(job_id, "failed", error="Không thể tạo giọng. Kiểm tra hồ sơ giọng và nhật ký máy chủ.")
+            log.exception("Lỗi khi chạy việc %s (%s)", job_id, kind.name)
+            store.finish(job_id, "failed", error=kind.failure_message)
         else:
             store.finish(job_id, "done", result=result)

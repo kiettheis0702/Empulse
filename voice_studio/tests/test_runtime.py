@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from voice_studio import server
 from voice_studio.ids import history_id
-from voice_studio.runtime import job_config, jobs
+from voice_studio.runtime import job_config, jobs, kind_speak
 from voice_studio.runtime.errors import JobCancelled
 from voice_studio.runtime.gpu_lock import current_holder, gpu_lock
 
@@ -152,7 +152,7 @@ def test_concurrent_submission_has_one_id():
 
 
 def test_api_fifo_cancel_progress_and_history(tmp_path, monkeypatch):
-    monkeypatch.setattr(jobs, "OUTPUTS_DIR", tmp_path)
+    monkeypatch.setattr(kind_speak, "OUTPUTS_DIR", tmp_path)
     monkeypatch.setattr(job_config, "VOICES_DIR", tmp_path)
     started = threading.Event()
     calls = []

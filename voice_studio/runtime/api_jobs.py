@@ -4,34 +4,14 @@ from __future__ import annotations
 import asyncio
 import sqlite3
 from contextlib import asynccontextmanager
-from typing import Literal
 
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, Body, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import ValidationError
 
 from .jobs import JobStore, JobWorker
-
-
-class Overrides(BaseModel):
-    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
-    engine: Literal["voxcpm2", "vieneu"] | None = None
-    style_preset: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] | None = None
-    tempo: float | None = Field(default=None, gt=0)
-    pause_scale: float | None = Field(default=None, ge=0)
-    candidates_per_chunk: int | None = Field(default=None, ge=1)
-    enable_asr_rerank: bool | None = None
-    bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] | None = None
-
-
-class SpeakRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    client_request_id: str = Field(pattern=r"\S")
-    kind: Literal["speak"]
-    voice: str = Field(pattern=r"^[^/\\:]+$")
-    text: str = Field(pattern=r"\S")
-    overrides: Overrides = Field(default_factory=Overrides)
+from .kinds import get_kind, load_kinds
 
 
 class JobsRoute(APIRoute):
@@ -62,13 +42,21 @@ def jobs_router(pipeline) -> APIRouter:
             await asyncio.to_thread(worker.stop)
             del app.state.jobs
 
+    load_kinds()
     router = APIRouter(prefix="/v1/jobs", lifespan=lifespan, route_class=JobsRoute)
 
     @router.post("", status_code=202)
-    def submit(request: Request, body: SpeakRequest):
-        if not body.voice.strip() or body.voice.strip() in (".", ".."):
-            raise HTTPException(422, "Hãy chọn giọng trong kho.")
-        return request.app.state.jobs.enqueue(body.model_dump(exclude_none=True))
+    def submit(request: Request, body: dict = Body(...)):
+        kind = get_kind(body.get("kind") if isinstance(body, dict) else None)
+        if kind is None:
+            raise HTTPException(422, "Loại công việc không được hỗ trợ.")
+        try:
+            parsed = kind.request_model.model_validate(body)
+        except ValidationError as exc:
+            custom = [e["ctx"]["error"] for e in exc.errors() if e.get("type") == "value_error" and "ctx" in e]
+            raise HTTPException(422, str(custom[0]) if custom else
+                                "Yêu cầu không hợp lệ. Kiểm tra mã yêu cầu, giọng, lời đọc và cấu hình.") from exc
+        return request.app.state.jobs.enqueue(parsed.model_dump(exclude_none=True))
 
     @router.get("")
     def list_jobs(request: Request, active: bool = False):

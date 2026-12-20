@@ -1,0 +1,1 @@
+import{j as a}from"./index-B8qHoH7K.js";function n(){return a.jsx("main",{className:"page","aria-label":"Mô hình",children:a.jsx("p",{role:"status",children:"Trang Mô hình đang được làm."})})}export{n as default};

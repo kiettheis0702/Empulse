@@ -1,0 +1,1 @@
+import{j as a}from"./index-B8qHoH7K.js";function e(){return a.jsx("main",{className:"page","aria-label":"Lồng tiếng",children:a.jsx("p",{role:"status",children:"Trang Lồng tiếng đang được làm."})})}export{e as default};

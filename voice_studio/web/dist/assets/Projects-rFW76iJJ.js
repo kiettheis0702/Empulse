@@ -1,0 +1,1 @@
+import{j as a}from"./index-B8qHoH7K.js";function r(){return a.jsx("main",{className:"page","aria-label":"Dự án",children:a.jsx("p",{role:"status",children:"Trang Dự án đang được làm."})})}export{r as default};

@@ -1,0 +1,1 @@
+import{j as a}from"./index-B8qHoH7K.js";function r(){return a.jsx("main",{className:"page","aria-label":"So A/B",children:a.jsx("p",{role:"status",children:"Trang So A/B đang được làm."})})}export{r as default};
