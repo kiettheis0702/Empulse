@@ -22,6 +22,7 @@ from . import bank
 from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR, studio_gpu_lock
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles
+from .library.api import StudioFiles, router as library_router
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
 
 app = FastAPI(
@@ -29,6 +30,9 @@ app = FastAPI(
     description="48 kHz Vietnamese Voice Cloning & TTS Server (VoxCPM2 + VieNeu-TTS v3 Turbo)",
     version="1.0.0",
 )
+
+app.include_router(library_router)
+app.mount("/studio", StudioFiles(Path(__file__).parent / "web/dist"), name="studio")
 
 _pipeline = VoiceStudioPipeline()
 _GPU_LOCK = threading.Lock()

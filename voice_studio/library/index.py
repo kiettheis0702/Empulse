@@ -1,0 +1,309 @@
+"""Disposable history cache. Only the SQLite database is writable."""
+from __future__ import annotations
+
+import json
+import math
+import os
+import sqlite3
+import threading
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ..ids import asset_id, history_id
+from .voices import duration, public, search_key
+
+# Field names used by the pipeline, dubbing and older standalone exports.
+FIELDS = {
+    "wav": ("wav", "voice_wav", "out_wav", "wav_path"),
+    "mp3": ("mp3", "voice_mp3", "out_mp3", "mp3_path"),
+    "srt": ("srt", "out_srt", "srt_path"),
+    "review_html": ("review_html", "review", "review_path"),
+    "mp4": ("mp4", "out_mp4", "mp4_path"),
+}
+SUFFIX = {key: "." + key for key in FIELDS} | {"review_html": ".html"}
+
+
+def _string(*values):
+    return next((v.strip() for v in values if isinstance(v, str) and v.strip() and public(v)), None)
+
+
+def _text(doc):
+    direct = _string(doc.get("text"), doc.get("script"))
+    if direct:
+        return direct
+    for key in ("cue_timings", "cues", "chunks", "chunk_details", "takes"):
+        rows = doc.get(key)
+        if isinstance(rows, list):
+            words = [_string(*(row.get(k) for k in ("raw_text", "text", "script", "raw", "normalized_text")))
+                     if isinstance(row, dict) else _string(row) for row in rows]
+            if any(words):
+                return " ".join(filter(None, words))
+
+
+def _count(doc, *keys):
+    for source in (doc, doc.get("qa_summary") or {}):
+        for key in keys:
+            value = source.get(key)
+            if isinstance(value, list):
+                return len(value)
+            if type(value) is int:
+                return value
+
+
+def _kind(doc):
+    if doc.get("kind") in ("speak", "project", "ab", "dub", "other"):
+        return doc["kind"]
+    if "cue_timings" in doc or ("cues" in doc and "out_mp4" in doc):
+        return "dub"
+    if "takes" in doc or "variants" in doc or "ab_results" in doc:
+        return "ab"
+    if doc.get("project_slug") or doc.get("project") or doc.get("scenes"):
+        return "project"
+    if any(key in doc for key in ("voice_profile", "chunks", "text", "script", "audio")):
+        return "speak"
+    return "other"
+
+
+def _created(value, mtime):
+    try:
+        return datetime.fromisoformat(str(value)).astimezone(timezone.utc).isoformat()
+    except (ValueError, OverflowError, OSError):
+        return datetime.fromtimestamp(mtime, timezone.utc).isoformat()
+
+
+def _metadata(doc, folder):
+    profile = doc.get("voice_profile") or {}
+    config = doc.get("config") or {}
+    audio = doc.get("audio") or {}
+    kind = _kind(doc)
+    slug = _string(doc.get("project_slug"), doc.get("project"))
+    if kind == "project" and not slug and folder.name.startswith("project-"):
+        slug = folder.name[8:]
+    sec = audio.get("duration_sec", doc.get("duration_sec"))
+    chunks = doc.get("chunks")
+    if not isinstance(chunks, list):
+        chunks = doc.get("chunk_details")
+    return dict(
+        kind=kind, text=_text(doc), project_slug=slug,
+        voice_id=_string(doc.get("voice_id"), profile.get("voice_id"), doc.get("voice"), config.get("voice_id")),
+        voice_name=_string(doc.get("voice_name"), profile.get("display_name")),
+        engine=_string(doc.get("engine"), config.get("engine")),
+        duration_sec=sec if type(sec) in (int, float) and math.isfinite(sec) else None,
+        needs_review_count=_count(doc, "needs_review_count", "needs_review_chunks", "needs_review_chunks_1based"),
+        clipped_cue_count=_count(doc, "clipped_cue_count", "clipped_cues"),
+        chunks=public(chunks) if isinstance(chunks, list) else None,
+    )
+
+
+def _stamp(path):
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return None
+
+
+def _invalid_number(value):
+    raise ValueError(value)
+
+
+def _groups(outputs):
+    """Walk parents first. A run with its own snapshots is one history entry."""
+    groups = {}
+    for folder, dirs, files in os.walk(outputs):
+        dirs.sort()
+        if "manifest.json" not in files:
+            continue
+        path = Path(folder) / "manifest.json"
+        if path.resolve() != path or path.parent == outputs:
+            continue
+        owner = next((p for p in path.parents if p in groups), path.parent)
+        groups.setdefault(owner, []).append(path)
+    return groups.values()
+
+
+class Library:
+    def __init__(self, data: Path, projects: Path, db: Path | None = None):
+        self.data = data.resolve()
+        self.outputs = self.data / "outputs"
+        self.projects = projects.resolve()
+        self.db = db or self.data / "state/library.sqlite3"
+        self.lock = threading.Lock()
+
+    def _asset(self, path):
+        # Check again when serving, including after junction/symlink changes.
+        resolved = path.resolve()
+        if not resolved.is_file() or resolved != path:
+            return None
+        if resolved.is_relative_to(self.outputs):
+            return asset_id(resolved, self.data)
+        if resolved.is_relative_to(self.projects):
+            return asset_id(resolved, self.projects, "repo")
+
+    def _files(self, doc, folder, watched):
+        files = {}
+        for kind, names in FIELDS.items():
+            ref = next((src[k] for src in (doc, doc.get("audio"), doc.get("assets"))
+                        if isinstance(src, dict) for k in names if isinstance(src.get(k), str) and src[k]), None)
+            if not ref and kind == "review_html":
+                ref = "review.html"
+            if not ref and kind in ("wav", "mp3") and _kind(doc) == "ab":
+                # Legacy A/B exports list individual takes only. The review page
+                # identifies this paired preview as the master, not any single take.
+                ref = "01-nghe-nhanh" + SUFFIX[kind]
+            if not ref or ref.startswith(("\\\\", "//")) or ".." in Path(ref).parts:
+                continue
+            path = folder / ref
+            if path.suffix.lower() != SUFFIX[kind]:
+                continue
+            # vidgen archives may retain the original temporary path in audio.*.
+            if path.is_relative_to(self.data / "temp"):
+                path = folder / path.name
+            if not (path.is_relative_to(self.outputs) or path.is_relative_to(self.projects)):
+                continue
+            watched[str(path)] = _stamp(path)
+            aid = self._asset(path)
+            if aid:
+                files[kind] = (aid, path)
+        return files
+
+    def _read(self, paths, hid):
+        parent = paths[0]
+        metadata = _metadata({}, parent.parent)
+        files, watched, errors = {}, {}, []
+        status, created, label = "done", None, None
+        for path in paths:
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_invalid_number)
+                fields = _metadata(doc, path.parent)
+                found = self._files(doc, path.parent, watched)
+                if path == parent:
+                    metadata = fields
+                    created = doc.get("created_at")
+                    label = _string(doc.get("job_label"), doc.get("job_name"))
+                    if doc.get("status") == "partial" or doc.get("run_status") == "partial":
+                        status = "partial"
+                elif status != "unreadable":
+                    # Fill absent parent fields only. Never override an existing render.
+                    for key, value in fields.items():
+                        if metadata[key] is None:
+                            metadata[key] = value
+                    if metadata["kind"] == "other":
+                        metadata["kind"] = fields["kind"]
+                for key, value in found.items():
+                    files.setdefault(key, value)
+            except (ValueError, OSError, AttributeError, TypeError, OverflowError, RecursionError):
+                errors.append(f"Không đọc được manifest {history_id(path, self.outputs)}")
+                if path == parent:
+                    status = "unreadable"
+
+        if status != "unreadable":
+            if not ({"wav", "mp3", "mp4"} & files.keys() or
+                    (metadata["kind"] == "ab" and "review_html" in files)):
+                status = "missing_files"
+            elif errors:
+                status = "partial"
+        if metadata["duration_sec"] is None and "wav" in files:
+            metadata["duration_sec"] = duration(files["wav"][1])
+        chunks = metadata.pop("chunks")
+        item = dict(**metadata, history_id=hid, status=status, job_label=label or parent.parent.name,
+                    created_at=_created(created, parent.stat().st_mtime),
+                    text_preview=" ".join((metadata["text"] or "").split())[:180],
+                    assets={k: files[k][0] if k in files else None for k in FIELDS})
+        return item, chunks, files, watched, errors
+
+    def _sync(self, conn):
+        conn.execute("""CREATE TABLE IF NOT EXISTS history (
+            id TEXT PRIMARY KEY, manifest TEXT, stamp TEXT, watched TEXT,
+            item TEXT, chunks TEXT, errors TEXT)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS assets (
+            history TEXT, id TEXT, path TEXT, PRIMARY KEY(id, history))""")
+        old = {row[0]: row[1:] for row in conn.execute("SELECT id,stamp,watched,errors FROM history")}
+        indexed = skipped = 0
+        errors = []
+        for paths in _groups(self.outputs):
+            hid = history_id(paths[0], self.outputs)
+            stamp = json.dumps([(str(p), _stamp(p)) for p in paths])
+            previous = old.pop(hid, None)
+            if previous and previous[0] == stamp and all(
+                _stamp(Path(p)) == t for p, t in json.loads(previous[1]).items()
+            ):
+                skipped += 1
+                errors.extend(json.loads(previous[2]))
+                continue
+            try:
+                item, chunks, files, watched, issues = self._read(paths, hid)
+            except FileNotFoundError:
+                old[hid] = previous
+                continue
+            errors.extend(issues)
+            conn.execute("INSERT OR REPLACE INTO history VALUES (?,?,?,?,?,?,?)",
+                         (hid, str(paths[0]), stamp, json.dumps(watched), json.dumps(item),
+                          json.dumps(chunks), json.dumps(issues)))
+            conn.execute("DELETE FROM assets WHERE history=?", (hid,))
+            conn.executemany("INSERT OR IGNORE INTO assets VALUES (?,?,?)",
+                             [(hid, aid, str(path)) for aid, path in files.values()])
+            indexed += 1
+        for hid in old:
+            conn.execute("DELETE FROM history WHERE id=?", (hid,))
+            conn.execute("DELETE FROM assets WHERE history=?", (hid,))
+        return dict(indexed=indexed, skipped=skipped, errors=errors)
+
+    def sync(self):
+        with self.lock:
+            self.db.parent.mkdir(parents=True, exist_ok=True)
+            with closing(sqlite3.connect(self.db)) as conn, conn:
+                return self._sync(conn)
+
+    def history(self, voice_id="", project="", kind="", q="", cursor="", limit=50, debug=False):
+        self.sync()
+        query = search_key(q)
+        items = []
+        with closing(sqlite3.connect(self.db)) as conn:
+            for raw, path in conn.execute("SELECT item,manifest FROM history"):
+                item = json.loads(raw)
+                if any(val and item[key] != val for key, val in (
+                    ("voice_id", voice_id), ("project_slug", project), ("kind", kind)
+                )):
+                    continue
+                if query and query not in search_key(" ".join(item[k] or "" for k in
+                        ("text", "voice_name", "voice_id", "job_label", "project_slug"))):
+                    continue
+                if debug:
+                    item["debug_path"] = path
+                items.append(item)
+        items.sort(key=lambda i: (i["created_at"], i["history_id"]), reverse=True)
+        start = 0
+        if cursor:
+            start = next((i + 1 for i, row in enumerate(items) if row["history_id"] == cursor), None)
+            if start is None:
+                raise ValueError("Mốc phân trang không hợp lệ")
+        page = items[start:start + limit]
+        next_id = page[-1]["history_id"] if start + limit < len(items) else None
+        return dict(items=page, next_cursor=next_id, total=len(items))
+
+    def detail(self, hid, debug=False):
+        self.sync()
+        with closing(sqlite3.connect(self.db)) as conn:
+            row = conn.execute("SELECT item,chunks,manifest FROM history WHERE id=?", (hid,)).fetchone()
+        if row:
+            item = json.loads(row[0])
+            if row[1] != "null":
+                item["chunks"] = json.loads(row[1])
+            if debug:
+                item["debug_path"] = row[2]
+            return item
+
+    def asset(self, aid):
+        # A saved URL can be opened before the history page, or after an export was removed.
+        for attempt in range(2):
+            if attempt or not self.db.exists():
+                self.sync()
+            with self.lock, closing(sqlite3.connect(self.db)) as conn:
+                row = conn.execute("""SELECT a.path, h.stamp FROM assets a
+                                      JOIN history h ON a.history=h.id WHERE a.id=?""", (aid,)).fetchone()
+            if not row:
+                return None
+            if all(_stamp(Path(p)) == t for p, t in json.loads(row[1])):
+                path = Path(row[0])
+                return path if self._asset(path) == aid else None

@@ -193,6 +193,11 @@ def main(argv: list[str] | None = None) -> int:
     p_ui.add_argument("--host", default="127.0.0.1")
     p_ui.add_argument("--port", type=int, default=7865)
 
+    studio = sub.add_parser("studio", help="Mở ViVoice Studio mới cùng máy chủ API")
+    studio.add_argument("--host", default="127.0.0.1")
+    studio.add_argument("--port", type=int, default=7866)
+    studio.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
+
     # serve
     p_sv = sub.add_parser("serve", help="Chạy HTTP API Server (tương thích OpenAI TTS + gen-video)")
     p_sv.add_argument("--host", default="127.0.0.1")
@@ -549,6 +554,23 @@ def _dispatch(args, parser):
 
         demo = build_ui()
         demo.launch(server_name=args.host, server_port=args.port, inbrowser=True)
+        return 0
+
+    if args.cmd == "studio":
+        import webbrowser
+        import uvicorn
+        from .server import app
+
+        class StudioServer(uvicorn.Server):
+            async def startup(self, sockets=None):
+                await super().startup(sockets)
+                if self.started and not args.no_browser:
+                    host = "127.0.0.1" if args.host == "0.0.0.0" else args.host
+                    if ":" in host:
+                        host = f"[{host}]"
+                    webbrowser.open(f"http://{host}:{args.port}/studio/")
+
+        StudioServer(uvicorn.Config(app, host=args.host, port=args.port, workers=1)).run()
         return 0
 
     if args.cmd == "serve":
