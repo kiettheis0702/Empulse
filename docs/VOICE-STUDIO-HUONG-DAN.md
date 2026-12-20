@@ -324,7 +324,11 @@ So `est_sec_at_base_tempo` với `window_sec`. `fits_at_tempo` kiểm tra ở t�
 | `syllable_errors` | Số âm tiết Whisper nghe khác kịch bản. Sai dấu (`nồi` → `nội`) tính đủ 1; khác chính tả vùng miền (`trọn`/`chọn`) hoặc chính tả gần âm của Whisper trên từ Tiếng Anh `<en>` (`phrasal`/`phresal`) tính 0,2. Mỗi lỗi trừ 10 điểm, nên 1 lỗi dấu tiếng Việt đã rơi khỏi mức "tốt" (≥ 92). |
 | `timbre_similarity` | Độ giống người nói so với `reference_48k.wav`, đo bằng ECAPA-TDNN (VoxCeleb) chạy CPU. Câu đúng giọng thường đạt 0,6–0,9; hai người khác nhau trung bình khoảng 0,26. Dưới **0,55** bị đánh dấu lệch giọng và tự sinh lại. `null` nghĩa là chưa đo (thiếu checkpoint `speechbrain/spkrec-ecapa-voxceleb`). |
 | `cer_score` | Tỉ lệ lỗi ký tự, chỉ để tham khảo; không còn dùng để chấm. |
-| `qa_summary.needs_review_chunks` | Các câu vẫn dưới chuẩn sau khi tự sửa: phải nghe lại trước khi dùng. |
+| `asr_text_raw` / `asr_text_compared` | Bản chép gốc và lời dùng để so sau chuẩn hóa. Ví dụ, khi lời nguồn là “bê nhân hát”, `B x H` được so là “bê nhân hát”. Biến `x` trong `x + 2` vẫn đọc “ích”. |
+| `mismatches` | Mỗi chênh lệch có lời nguồn (`expected`), lời máy nghe (`heard`), quy tắc (`rule`) và mức (`severity`). `critical` ưu tiên nghe vì lệch số, phép toán hoặc đơn vị. `soft` cần đối chiếu, kể cả “trừ”/“chừ”. `info` ghi nhận cách ghi gần âm tiếng Anh. |
+| `asr_unreliable` | Nếu `true`, máy có thể đã tự thêm lời kêu gọi đăng ký kênh. Nghe bản gốc và đoạn liền kề. Hệ thống không tự thử thêm seed dựa trên bản chép này. |
+| `audio_flags` | Mốc `start_sec`–`end_sec` tính từ đầu WAV của từng bản đọc. `detached_onset` là cụm âm đầu tách rời, có thể là hơi thở. `clipping` báo từ hai mẫu liên tiếp đạt −0,1 dBFS, `long_internal_silence` báo nghỉ giữa lời quá 900 ms, `invalid_samples` báo NaN/vô cực. Cờ chỉ hướng dẫn nghe, không cắt âm hay thay đổi điểm. |
+| `qa_summary.needs_review_chunks` | Các câu cần nghe trước khi dùng, kể cả khi điểm cao. Với dub, xem `needs_review_chunks_1based` và các trường trên trong `chunk_details[]`. |
 | `voice_profile.license_warning` | Xem `card.rights`, kiểm tra nguồn và xác nhận đồng ý trước khi đăng kênh. |
 
 Chỉ dùng công khai khi có bằng chứng và `extra.rights_confirmed: true`. Với thẻ hiện có, kiểm tra thêm `commercial_ok`, `internal_only`, `consent_file` và điều khoản nguồn. Không sửa cờ để vượt cảnh báo. Giữ bản nháp cho tới khi đã nghe duyệt.

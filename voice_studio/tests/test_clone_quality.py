@@ -75,18 +75,19 @@ def test_missing_syllable_counts_as_an_error() -> None:
     assert errs == pytest.approx(1.0)
 
 
-def test_old_scores_only_reused_for_vietnamese(tmp_path):
+@pytest.mark.parametrize("old_version", ["1", "4"])
+def test_old_scores_expire_but_audio_is_reused_for_all_languages(tmp_path, old_version):
     from voice_studio.pipeline import _load_cached_take, _save_cached_take
 
     _save_cached_take(tmp_path, "take", _take(), qa_scored=True, use_asr=True, has_timbre=True)
     path = tmp_path / "take.json"
     item = json.loads(path.read_text(encoding="utf-8"))
-    item["qa_version"] = "1"
+    item["qa_version"] = old_version
     path.write_text(json.dumps(item), encoding="utf-8")
     for bilingual in (False, True):
         take = _load_cached_take(tmp_path, "take", allow_qa=True, use_asr=True, has_timbre=True,
                                  bilingual=bilingual)
-        assert take is not None and take._qa_cached == (not bilingual)
+        assert take is not None and not take._qa_cached
 
 
 def test_replay_opt_out_switch_and_lora(named_cards, monkeypatch, tmp_path):
@@ -554,6 +555,10 @@ def test_sequential_mode_regenerates_takes_with_tone_errors(tmp_path, monkeypatc
     sel = manifest["chunks"][0]["selected"]
     assert sel["syllable_errors"] == 0
     assert "timbre_similarity" in sel
+    assert sel["asr_text_raw"] == "Nồi cơm điện tự nhảy sang ủ."
+    assert sel["asr_text_compared"] == "nồi cơm điện tự nhảy sang ủ"
+    assert sel["audio_flags"] == sel["mismatches"] == []
+    assert not sel["asr_unreliable"]
 
 
 # --------------------------------------------------------------------------------------------

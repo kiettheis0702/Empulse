@@ -38,7 +38,9 @@ from .mastering import (
     master_wav_broadcast,
 )
 from .normalizer import RE_EN_TAG, VietnameseTextNormalizer
-from .qa import PronunciationReranker, rank_key, take_needs_retry
+from .qa import (
+    PronunciationReranker, listen_only, qa_details, rank_key, restore_qa_details, take_needs_retry, take_needs_review,
+)
 from .rights import license_warning
 from .speaker import get_speaker_encoder
 
@@ -82,10 +84,11 @@ def _voice_fingerprint(profile) -> str:
 
 def _qa_version() -> str:
     """Fingerprint of the scoring code: cached takes are re-scored when it changes."""
-    from . import qa as _qa
+    from . import audio_flags, qa
 
     try:
-        return hashlib.sha1(Path(_qa.__file__).read_bytes()).hexdigest()[:10]
+        code = b"".join(Path(module.__file__).read_bytes() for module in (qa, audio_flags))
+        return hashlib.sha1(code).hexdigest()[:10]
     except OSError:
         return "unknown"
 
@@ -110,6 +113,7 @@ def _load_cached_take(c_wav: Path, c_meta: Path) -> tuple[CandidateTake, dict]:
         total_score=float(meta.get("total_score", 100.0)),
         qa_notes=list(meta.get("qa_notes") or []),
     )
+    restore_qa_details(take, meta)
     return take, meta
 
 
@@ -698,6 +702,8 @@ def dub_video_from_spec(
                     for k in range(max(1, int(max_takes))):
                         if k >= 1:
                             best = max(cands, key=rank_key)
+                            if listen_only(best):
+                                break
                             if (
                                 not take_needs_retry(best)
                                 and best.syllable_errors == 0.0
@@ -767,6 +773,7 @@ def dub_video_from_spec(
                         "seed": selected.seed,
                         "cfg_value": selected.cfg_value,
                         "asr_text": selected.asr_text,
+                        **qa_details(selected),
                         "cer_score": selected.cer_score,
                         "syllable_errors": selected.syllable_errors,
                         "timbre_similarity": selected.timbre_similarity,
@@ -959,10 +966,10 @@ def dub_video_from_spec(
 
     needs_review = []
     for cr in chunk_results:
-        if take_needs_retry(cr.selected) or cr.selected.needs_review:
+        if take_needs_review(cr.selected):
             needs_review.append(cr.chunk_index + 1)
             review_reasons.append({"cue_id": cr.scene_id, "code": "needs_review_chunk",
-                                   "detail": f"Cần nghe lại đoạn #{cr.chunk_index + 1}."})
+                                   "detail": _chunk_review_detail(cr)})
     clipped_cues = [d["cue_id"] for d in clipped_details]
     export_ok = not clipped_cues
     review_required = bool(review_reasons)
@@ -1046,6 +1053,7 @@ def dub_video_from_spec(
             "mode_used": cr.selected.mode_used,
             "seed": cr.selected.seed,
             "asr_text": cr.selected.asr_text,
+            **qa_details(cr.selected),
             "cer_score": cr.selected.cer_score,
             "syllable_errors": cr.selected.syllable_errors,
             "timbre_similarity": cr.selected.timbre_similarity,
@@ -1140,3 +1148,19 @@ def _save_natural_cue(
                 out.write(pause)
             out.write(seg)
     return wav
+
+
+def _chunk_review_detail(cr: ChunkSynthResult) -> str:
+    """Say why a chunk needs listening, so the reviewer starts with the critical tokens."""
+    take = cr.selected
+    parts = [f"Cần nghe lại đoạn #{cr.chunk_index + 1}"]
+    critical = [m for m in (getattr(take, "mismatches", None) or []) if m.get("severity") == "critical"]
+    if critical:
+        pairs = ", ".join(f"“{m.get('expected')}” → “{m.get('heard')}”" for m in critical[:3])
+        parts.append(f"lệch từ quan trọng {pairs}")
+    if getattr(take, "asr_unreliable", False):
+        parts.append("bản chép máy không tin cậy, nghe đối chiếu thay vì sinh lại")
+    flags = sorted({f.get("code") for f in (getattr(take, "audio_flags", None) or []) if f.get("code")})
+    if flags:
+        parts.append("cờ âm thanh " + ", ".join(flags))
+    return ": ".join(parts[:1]) + (" — " + "; ".join(parts[1:]) if len(parts) > 1 else "") + "."

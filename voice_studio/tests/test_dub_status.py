@@ -48,7 +48,7 @@ def test_fast_tempo_requires_listening_but_exports(job, capsys):
 
 
 def test_qa_review_separate_from_tempo(job, capsys, monkeypatch):
-    monkeypatch.setattr(job["db"], "take_needs_retry", lambda take: True)
+    monkeypatch.setattr(job["db"], "take_needs_review", lambda take: True)
     res, _, err = _run(job, capsys, 0, base_tempo=1.0)
     assert res["status"] == "needs_review" and not res["listen_required_cues"]
     assert res["needs_review_chunks_1based"] == [1, 2]
@@ -122,3 +122,19 @@ def test_assembly_crash_keeps_fresh_takes_in_cache(job, capsys, monkeypatch):
         cli.main(["dub", str(job["spec"]), "--max-takes", "1"])
     cached = sorted((job["job_dir"] / "chunk_cache").glob("*.wav"))
     assert len(cached) == 2 and job["synth"]
+
+
+def test_review_detail_names_critical_tokens_and_flags():
+    from types import SimpleNamespace
+
+    from voice_studio.dubbing import _chunk_review_detail
+
+    take = SimpleNamespace(
+        mismatches=[{"expected": "nhân", "heard": "chia", "severity": "critical"},
+                    {"expected": "trừ", "heard": "chừ", "severity": "soft"}],
+        asr_unreliable=True, audio_flags=[{"code": "detached_onset"}],
+    )
+    text = _chunk_review_detail(SimpleNamespace(chunk_index=4, selected=take))
+    assert text.startswith("Cần nghe lại đoạn #5")
+    assert "“nhân” → “chia”" in text and "chừ" not in text
+    assert "không tin cậy" in text and "detached_onset" in text
