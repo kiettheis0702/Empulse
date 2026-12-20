@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import * as Popover from '@radix-ui/react-popover'
 import {
   api,
@@ -14,6 +14,8 @@ import {
   type Job,
 } from './api'
 import { Listen } from './Player'
+import { go } from './app'
+import { fromHistory } from './api/compare'
 import { describe, type Jobs } from './jobs'
 
 const date = new Intl.DateTimeFormat('vi-VN', {
@@ -24,10 +26,12 @@ const date = new Intl.DateTimeFormat('vi-VN', {
   minute: '2-digit',
 })
 function RecordRow({
+  comparison,
   item,
   reuse,
   voice,
 }: {
+  comparison: { ids: string[]; toggle: (id: string) => void; busy: boolean }
   item: HistoryItem
   reuse: (text: string) => void
   voice?: Voice
@@ -74,6 +78,14 @@ function RecordRow({
         </p>
       </div>
       <div className="options flex items-center">
+        {(assets.wav || assets.mp3) && (
+          <label className="flex size-8 cursor-pointer items-center justify-center" title="Chọn để so A/B">
+            <input type="checkbox" aria-label={'So A/B · ' + title}
+              checked={comparison.ids.includes(item.history_id)}
+              disabled={comparison.busy || (comparison.ids.length >= 2 && !comparison.ids.includes(item.history_id))}
+              onChange={() => comparison.toggle(item.history_id)} />
+          </label>
+        )}
         <button
           onClick={restore}
           disabled={loading || (!text && !item.text_preview)}
@@ -157,6 +169,16 @@ export function HistoryTable({
   reuse: (text: string) => void
 }) {
   const [voice, filter] = useState('')
+  const [ids, select] = useState<string[]>([])
+  const compare = useMutation({ mutationFn: fromHistory })
+  const comparison = {
+    ids,
+    busy: compare.isPending,
+    toggle(id: string) {
+      compare.reset()
+      select(ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
+    },
+  }
   const byId = useMemo(() => new Map(voices.map((v) => [v.voice_id, v])), [voices])
   const history = useInfiniteQuery({
     queryKey: ['history', voice],
@@ -205,6 +227,21 @@ export function HistoryTable({
           <RefreshCw />
         </button>
       </header>
+      {!!ids.length && (
+        <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
+          <button
+            className="primary"
+            disabled={ids.length !== 2 || compare.isPending}
+            onClick={() => compare.mutate(ids, {
+              onSuccess: (session) => go('so-ab', { session: session.session_id }),
+            })}
+          >
+            {compare.isPending ? 'Đang cân độ lớn…' : 'So A/B (' + ids.length + '/2)'}
+          </button>
+          <button disabled={compare.isPending} onClick={() => { select([]); compare.reset() }}>Bỏ chọn</button>
+          {compare.error && <p role="alert" className="warn">{compare.error.message}</p>}
+        </div>
+      )}
       <div className="records overflow-y-auto flex-1 min-h-0" key={voice}>
         {jobs.cancel.error && (
           <p role="alert" className="warn">
@@ -224,9 +261,10 @@ export function HistoryTable({
         ) : !items.length && !extra ? (
           <p>Chưa có bản đọc nào.</p>
         ) : null}
-        {extra && <RecordRow item={extra} reuse={reuse} voice={byId.get(extra.voice_id ?? '')} />}
+        {extra && <RecordRow comparison={comparison} item={extra} reuse={reuse} voice={byId.get(extra.voice_id ?? '')} />}
         {items.map((item) => (
           <RecordRow
+            comparison={comparison}
             key={item.history_id}
             item={item}
             reuse={reuse}

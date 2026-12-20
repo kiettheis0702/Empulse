@@ -4,6 +4,7 @@ import * as Popover from '@radix-ui/react-popover'
 import { useQuery } from '@tanstack/react-query'
 import { api, presets, shortName, type Voice, type Config, type Settings, type Preview } from './api'
 import { Listen } from './Player'
+import { go } from './app'
 import { describe, type Jobs } from './jobs'
 
 function Reading({ voice, text }: { voice: string; text: string }) {
@@ -95,8 +96,16 @@ export function FloatingGenerateBox({
         <strong className="truncate" title={voice?.display_name}>
           {voice ? shortName(voice) : 'Chọn giọng'}
         </strong>
-        <small className="shrink-0">· Tiếng Việt</small>
+        <small className="shrink-0 max-sm:hidden">· Tiếng Việt</small>
         <small className="ml-auto shrink-0">{text.length.toLocaleString('vi-VN')} ký tự</small>
+        <button
+          className="shrink-0 px-2"
+          disabled={!id || !text.trim()}
+          title={!text.trim() ? 'Nhập lời đọc để so A/B' : 'So hai bản cùng lời'}
+          onClick={() => id && go('so-ab', { voice: id })}
+        >
+          So A/B
+        </button>
       </div>
       <textarea
         id="script"
