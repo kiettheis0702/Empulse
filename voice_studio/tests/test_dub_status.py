@@ -111,3 +111,14 @@ def test_multi_chunk_clip_keeps_both_segments_after_tempo_and_gap(job, capsys):
 def test_audit_only_creates_no_output(job, capsys):
     assert cli.main(["dub", str(job["spec"]), "--audit-only"]) == 0
     assert not job["synth"] and not job["job_dir"].exists()
+
+
+def test_assembly_crash_keeps_fresh_takes_in_cache(job, capsys, monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("assembly failed")
+
+    monkeypatch.setattr(job["db"], "_apply_pitch_preserving_tempo", boom)
+    with pytest.raises(RuntimeError, match="assembly failed"):
+        cli.main(["dub", str(job["spec"]), "--max-takes", "1"])
+    cached = sorted((job["job_dir"] / "chunk_cache").glob("*.wav"))
+    assert len(cached) == 2 and job["synth"]

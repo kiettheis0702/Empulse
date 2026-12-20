@@ -579,6 +579,34 @@ def dub_video_from_spec(
             chunk_results.append(cr)
             cr_by_index[ch.index] = cr
 
+            # Cache right after synthesis, in the main job dir: entries are keyed by content (_sig), so they never
+            # touch an approved deliverable, and a crash while assembling must not throw away finished GPU work.
+            sig = _sig(ch)
+            sf.write(str(cache_dir / f"{sig}.wav"), selected.samples, selected.sample_rate, subtype="PCM_24")
+            (cache_dir / f"{sig}.json").write_text(
+                json.dumps(
+                    {
+                        "cache_version": DUB_CACHE_VERSION,
+                        "qa_version": qa_ver,
+                        "voice_fingerprint": voice_fp,
+                        "raw_text": ch.raw_text,
+                        "normalized_text": ch.normalized.voxcpm_text,
+                        "mode_used": selected.mode_used,
+                        "seed": selected.seed,
+                        "cfg_value": selected.cfg_value,
+                        "asr_text": selected.asr_text,
+                        "cer_score": selected.cer_score,
+                        "syllable_errors": selected.syllable_errors,
+                        "timbre_similarity": selected.timbre_similarity,
+                        "total_score": selected.total_score,
+                        "qa_notes": selected.qa_notes,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+
         log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
         total_samples = int(round(total_video_sec * SR))
         rng = np.random.default_rng(20261118)
@@ -665,8 +693,6 @@ def dub_video_from_spec(
                     draft = _draft_for_approved_output(job_dir)
                     if draft is not None:
                         job_dir = draft
-                        cache_dir = draft / "chunk_cache"
-                        cache_dir.mkdir()
                         kept_approved_output = True
                         log(f"  Giữ nguyên bản đã duyệt. Lưu bản nháp tại {job_dir}")
 
@@ -710,32 +736,6 @@ def dub_video_from_spec(
                 alt_path = takes_dir / f"chunk_{ch.index:03d}_alt{a_idx}_seed{alt.seed}.wav"
                 sf.write(str(alt_path), alt.samples, alt.sample_rate, subtype="PCM_24")
                 take_files[(ch.index, a_idx)] = f"takes/{alt_path.name}"
-
-            sig = _sig(ch)
-            shutil.copy2(sel_path, cache_dir / f"{sig}.wav")
-            (cache_dir / f"{sig}.json").write_text(
-                json.dumps(
-                    {
-                        "cache_version": DUB_CACHE_VERSION,
-                        "qa_version": qa_ver,
-                        "voice_fingerprint": voice_fp,
-                        "raw_text": ch.raw_text,
-                        "normalized_text": ch.normalized.voxcpm_text,
-                        "mode_used": selected.mode_used,
-                        "seed": selected.seed,
-                        "cfg_value": selected.cfg_value,
-                        "asr_text": selected.asr_text,
-                        "cer_score": selected.cer_score,
-                        "syllable_errors": selected.syllable_errors,
-                        "timbre_similarity": selected.timbre_similarity,
-                        "total_score": selected.total_score,
-                        "qa_notes": selected.qa_notes,
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                ),
-                encoding="utf-8",
-            )
 
         peak_raw = float(np.max(np.abs(timeline)))
         if peak_raw > 1e-6:
