@@ -279,7 +279,15 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 .\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --resynth 15_pv1,20_pv6
 ```
 - Xem mẫu cấu hình chuẩn 36 mốc khóa thời gian tại [`projects/english9-motion/mai_motion_cues.json`](../projects/english9-motion/mai_motion_cues.json).
-- Nếu 1 mốc thoại dài hơn cửa sổ `[t0, t1 - guard_sec]`, bộ `dub` tự nén nhẹ `atempo` cục bộ (tối đa `max_fit_atempo`, mặc định `1.14x`) và cảnh báo rõ mốc bị tràn nếu vượt ngưỡng để rút gọn câu thay vì đọc đè sang cảnh kế tiếp.
+- Khi câu quá dài, `dub` tăng tốc riêng câu đó đến `max_tempo` (mặc định 1,35×). Trong kết quả CLI và `manifest.json`, `run_status: "completed"` cho biết lệnh đã chạy xong. Kiểm tra thêm `status`, `export_ok` (cùng giá trị với `ok`) và `review_reasons` trước khi dùng bản xuất.
+
+| `status` | `export_ok` | Mã thoát | Cách xử lý |
+|---|---|---|---|
+| `ok` | `true` | 0 | Không có cờ cắt lời, tốc độ hay lỗi đoạn đọc. Vẫn cần người nghe duyệt trước khi đăng. |
+| `needs_review` | `true` | 0 | Đọc cảnh báo ở stderr. Nghe các đoạn bị QA đánh dấu và các mốc trong `listen_required_cues` có tốc độ vượt `listen_tempo_threshold` (mặc định 1,12× trong cấu hình dub). |
+| `clipped` | `false` | 3 | Bản nháp bị cắt lời. Xem số mili giây thiếu và đường dẫn trong `clipped_details`. Nghe cả câu sau tăng tốc, trước khi cắt ở `natural/<cue_id>.wav` (48 kHz), rút 2–4 từ rồi dựng lại. |
+
+Nếu manifest cũ có `human_listening_approved: true` hoặc `approved: true`, lần dựng bị cắt lời sẽ giữ bộ tệp cũ và lưu bản mới trong `job_dir/draft-YYYYmmdd-HHMMSS/` (`kept_approved_output: true`).
 
 ### 4.5. Chạy bảng đấu A/B giữa 2 Engine trên bất kỳ giọng nào (`ab`)
 ```powershell
