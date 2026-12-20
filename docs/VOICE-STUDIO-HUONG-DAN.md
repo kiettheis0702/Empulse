@@ -445,6 +445,20 @@ Khi muốn để `gen-video` hoặc script khác gọi tự động qua HTTP n�
   ```
   Trả về đường dẫn `wav_path`, `srt_path`, mảng mốc từng từ `words` và các file cắt sẵn từng cảnh `scenes`!
 
+### Hàng việc và khóa GPU
+
+CLI, Gradio và API dùng chung khóa `<VOICE_STUDIO_ROOT>/state/gpu.lock`. Chạy các tiến trình cùng phiên bản và cùng thư mục dữ liệu. Xem `GET /v1/status` để biết tiến trình giữ GPU (`gpu_holder`) và số việc chờ (`queue_length`). Hai API tạo giọng đồng bộ ở trên vẫn trả kết quả trực tiếp.
+
+Gửi `POST /v1/jobs` để xếp việc theo thứ tự nhận. Máy chủ trả HTTP 202 cùng `job_id`. Dùng lại cùng `client_request_id` nếu mất kết nối để lấy đúng việc cũ. Đổi mã khi muốn tạo bản mới.
+
+```json
+{"client_request_id":"bai-01-lan-1","kind":"speak","voice":"empire-nam","text":"Xin chào các bạn!","overrides":{}}
+```
+
+- Xem `GET /v1/jobs?active=true` hoặc `GET /v1/jobs/{job_id}`. Khi xong, tra bản đọc bằng `result.history_id`.
+- Gửi `POST /v1/jobs/{job_id}/cancel`. Việc đang chờ bị hủy ngay. Việc đang chạy dừng ở biên câu hoặc trước khi ghép. Nếu đã qua điểm kiểm cuối, việc có thể hoàn thành.
+- Hàng việc lưu tại `state/jobs.sqlite3`. Sau khi khởi động lại, việc chờ tiếp tục theo thứ tự cũ. Việc bị gián đoạn mang trạng thái `interrupted` và cần mã yêu cầu mới để chạy lại.
+
 ---
 
 ## 9. Mẹo Xử Lý Nhanh Khi Cần Đổi Nhấn Nhá 1 Câu Lẻ

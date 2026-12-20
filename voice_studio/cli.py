@@ -200,11 +200,12 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     uses_gpu = (args.cmd in {"speak", "project", "bench", "certify", "enroll", "upgrade-voice", "ab"}
+                or args.cmd in {"prepare-lora", "collect-lora"}
                 or (args.cmd == "dub" and not args.audit_only)
                 or (args.cmd == "bank" and args.action == "import-presets"))
     if uses_gpu:
-        from .config import studio_gpu_lock
-        with studio_gpu_lock():
+        from .runtime.gpu_lock import gpu_lock
+        with gpu_lock(f"CLI {args.cmd}", on_wait=lambda msg: print(msg, file=sys.stderr, flush=True)):
             return _dispatch(args, parser)
     return _dispatch(args, parser)
 

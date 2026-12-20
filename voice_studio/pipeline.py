@@ -28,6 +28,7 @@ from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk
 from .config import LORAS_DIR, OUTPUTS_DIR, STUDIO_DATA_ROOT, VOICES_DIR, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
+from .runtime.errors import check_cancelled, checkpoint
 from .enroll import VoiceProfile, enroll_voice, ensure_default_profiles, find_ffmpeg, slugify_voice_id
 from .mastering import AssembledAudio, assemble_and_master
 from .qa import TIMBRE_WARN, PronunciationReranker, rank_key, take_needs_retry
@@ -535,9 +536,12 @@ class VoiceStudioPipeline:
         use_take_cache: bool = True,
         rescore_qa: bool = False,
         progress_cb: Callable[[str], None] | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+        progress_event: Callable[[dict], None] | None = None,
     ) -> StudioJobResult:
         cfg = config or SynthesisConfig()
         log = progress_cb or (lambda msg: None)
+        check_cancelled(cancel_check)
 
         if not text and not scenes:
             raise ValueError("Cần cung cấp `text` hoặc danh sách `scenes`.")
@@ -568,6 +572,7 @@ class VoiceStudioPipeline:
         if w0:
             rights_list.append(w0)
         for ch in chunks:
+            check_cancelled(cancel_check)
             if not ch.voice_id or ch.voice_id == profile.voice_id:
                 ch.voice_id = profile.voice_id
                 ch.prompt_style = cfg.prompt_style
@@ -704,6 +709,7 @@ class VoiceStudioPipeline:
                             if not take_needs_retry(best):
                                 break
                             log(f"  ↻ [Self-Heal] Câu {ch.index + 1}: {_retry_reason(best)} → thử seed mới #{k + 1}...")
+                        checkpoint(cancel_check, progress_event, "generating", ch.index, len(chunks))
                         tk = _synth_take(
                             engine,
                             cfg,
@@ -719,6 +725,7 @@ class VoiceStudioPipeline:
                             ensure_loaded=_ensure_engine_loaded,
                         )
                         if closed_loop:
+                            checkpoint(cancel_check, progress_event, "checking", ch.index, len(chunks))
                             _score(ch, [tk])
                         cands.append(tk)
             finally:
@@ -730,6 +737,7 @@ class VoiceStudioPipeline:
                 if cfg.enable_asr_rerank:
                     log("4/5 Đang kiểm tra phát âm & thanh điệu bằng Whisper-large-v3-turbo...")
                 for ch, cands in zip(chunks, takes_by_chunk):
+                    checkpoint(cancel_check, progress_event, "checking", ch.index, len(chunks))
                     _score(ch, cands)
 
                 retry_idx = [
@@ -743,7 +751,8 @@ class VoiceStudioPipeline:
                     aligner._asr = None
                     reranker.unload()
                     try:
-                        for i in retry_idx:
+                        for done, i in enumerate(retry_idx):
+                            checkpoint(cancel_check, progress_event, "generating", done, len(retry_idx))
                             for k in range(n_cand, max_takes):
                                 takes_by_chunk[i].append(
                                     _synth_take(
@@ -765,13 +774,15 @@ class VoiceStudioPipeline:
                         if engine_loaded:
                             engine.unload()
                             engine_loaded = False
-                    for i in retry_idx:
+                    for done, i in enumerate(retry_idx):
+                        checkpoint(cancel_check, progress_event, "checking", done, len(retry_idx))
                         _score(chunks[i], takes_by_chunk[i][n_cand:])
 
             chunk_results: list[ChunkSynthResult] = []
             take_files: dict[tuple[int, int], str] = {}
 
             for ch, cands in zip(chunks, takes_by_chunk):
+                check_cancelled(cancel_check)
                 ranked = sorted(cands, key=rank, reverse=True)
                 selected = ranked[0]
                 alts = ranked[1:]
@@ -803,6 +814,7 @@ class VoiceStudioPipeline:
                     sf.write(str(alt_path), alt.samples, alt.sample_rate, subtype="PCM_24")
                     take_files[(ch.index, a_idx)] = f"takes/{alt_path.name}"
 
+            checkpoint(cancel_check, progress_event, "assembling", len(chunks), len(chunks))
             log(f"5/5 Đang ghép nối hơi thở, mastering 48 kHz ({cfg.style_preset}) & căn mốc từng từ...")
             master_wav = job_dir / "voice_48k.wav"
             assembled: AssembledAudio = assemble_and_master(
@@ -847,6 +859,7 @@ class VoiceStudioPipeline:
             if cfg.enable_asr_rerank:
                 from .qa import probe_english_spans
                 for ch, cr, span in zip(chunks, chunk_results, assembled.chunk_spans):
+                    check_cancelled(cancel_check)
                     if "<en>" not in ch.raw_text.lower():
                         continue
                     take = cr.selected

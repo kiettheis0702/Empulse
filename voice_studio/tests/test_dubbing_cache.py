@@ -102,6 +102,21 @@ def _setup(tmp_path: Path, monkeypatch) -> dict:
     return state
 
 
+def test_dub_cancels_between_chunks_before_assembly(tmp_path, monkeypatch):
+    import pytest
+    from voice_studio.runtime.errors import JobCancelled
+
+    st = _setup(tmp_path, monkeypatch)
+    events = []
+    with pytest.raises(JobCancelled):
+        st["db"].dub_video_from_spec(
+            st["spec"], cancel_check=lambda: st["scored"] > 0, progress_event=events.append,
+        )
+    assert len(st["synth"]) == 1
+    assert [event["stage"] for event in events] == ["generating", "checking"]
+    assert not (tmp_path / "out.mp4").exists()
+
+
 def _rewrite(path: Path, samples: np.ndarray) -> None:
     sf.write(str(path), samples, SR, subtype="PCM_24")
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 import threading
@@ -19,10 +20,12 @@ from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine,
 
 from vidgen.voice_card import load_card, valid_id
 from . import bank
-from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR, studio_gpu_lock
+from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
 from .engines.base import SynthesisConfig
 from .enroll import enroll_voice, list_voice_profiles
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
+from .runtime.api_jobs import jobs_router
+from .runtime.gpu_lock import current_holder, gpu_lock
 
 app = FastAPI(
     title="ViVoice Studio API",
@@ -31,7 +34,7 @@ app = FastAPI(
 )
 
 _pipeline = VoiceStudioPipeline()
-_GPU_LOCK = threading.Lock()
+app.include_router(jobs_router(_pipeline))
 _STATUS_LOCK = threading.Lock()
 _CURRENT_JOB: dict | None = None
 
@@ -40,9 +43,10 @@ _CURRENT_JOB: dict | None = None
 def _gpu_job(job_label: str) -> Iterator[None]:
     """Serialize all GPU-bound synthesis and enrollment jobs on a single 12 GB GPU."""
     global _CURRENT_JOB
-    with _GPU_LOCK, studio_gpu_lock():
+    label = job_label.split(":")[0] if re.search(r"[/\\]", job_label) else job_label
+    with gpu_lock(label, on_wait=logging.getLogger(__name__).warning):
         with _STATUS_LOCK:
-            _CURRENT_JOB = {"job": job_label, "started_at": round(time.time(), 3)}
+            _CURRENT_JOB = {"job": label, "started_at": round(time.time(), 3)}
         try:
             yield
         finally:
@@ -84,9 +88,13 @@ def health() -> dict:
 def server_status() -> dict:
     with _STATUS_LOCK:
         cur = dict(_CURRENT_JOB) if _CURRENT_JOB is not None else None
+    holder = current_holder()
+    jobs = getattr(app.state, "jobs", None)
     return {
-        "busy": cur is not None,
-        "job": cur["job"] if cur else None,
+        "gpu_holder": holder,
+        "queue_length": jobs.queue_length() if jobs else 0,
+        "busy": cur is not None or holder is not None,
+        "job": cur["job"] if cur else (holder or {}).get("label"),
         "started_at": cur["started_at"] if cur else None,
         "elapsed_sec": round(time.time() - cur["started_at"], 2) if cur else 0.0,
     }
