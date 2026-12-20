@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AudioLines, Mic, Settings2, X } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
 import { useQuery } from '@tanstack/react-query'
-import { api, presets, type Voice, type Config, type Settings, type Preview } from './api'
+import { api, presets, shortName, type Voice, type Config, type Settings, type Preview } from './api'
 import { Listen } from './Player'
 import { describe, type Jobs } from './jobs'
 
@@ -93,7 +93,7 @@ export function FloatingGenerateBox({
       <div className="flex items-center gap-2">
         <Mic className="accent" />
         <strong className="truncate" title={voice?.display_name}>
-          {voice?.display_name || 'Chọn giọng'}
+          {voice ? shortName(voice) : 'Chọn giọng'}
         </strong>
         <small className="shrink-0">· Tiếng Việt</small>
         <small className="ml-auto shrink-0">{text.length.toLocaleString('vi-VN')} ký tự</small>
@@ -245,7 +245,9 @@ export function FloatingGenerateBox({
               track={{
                 id: audio,
                 source: 'Bản tạo',
-                title: created.voice_name || created.voice_id || created.job_label,
+                title: (voice && voice.voice_id === created.voice_id ? shortName(voice) : created.voice_name) ||
+                  created.voice_id ||
+                  created.job_label,
               }}
               label="bản vừa tạo"
             />

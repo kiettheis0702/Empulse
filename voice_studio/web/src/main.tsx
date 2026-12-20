@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { AudioLines, Library, Sun, Moon, Mic } from 'lucide-react'
@@ -6,7 +6,7 @@ import { ProfileList } from './Profiles'
 import { HistoryTable } from './History'
 import { AudioPlayer, usePlayback } from './Player'
 import { FloatingGenerateBox } from './Composer'
-import { api, type Voice } from './api'
+import { api, rankVoices, type Voice } from './api'
 import { useJobs } from './jobs'
 import './index.css'
 
@@ -19,14 +19,16 @@ const client = new QueryClient({
 function AppFrame() {
   const [light, toggle] = useState(() => localStorage.getItem('viv.theme') === 'light')
   const [history, showHistory] = useState(false)
-  const [chosen, select] = useState(() => sessionStorage.getItem('viv.voice'))
+  const [chosen, select] = useState(
+    () => sessionStorage.getItem('viv.voice') ?? localStorage.getItem('viv.voice'),
+  )
   const [text, write] = useState(() => sessionStorage.getItem('viv.draft') ?? '')
   const track = usePlayback((s) => s.track)
   const library = useQuery({
     queryKey: ['voices'],
     queryFn: () => api<{ voices: Voice[] }>('library/voices?include_retired=true'),
   })
-  const voices = library.data?.voices ?? []
+  const voices = useMemo(() => rankVoices(library.data?.voices ?? []), [library.data])
   const selected =
     voices.find((v) => v.voice_id === chosen) ?? voices.find((v) => v.status !== 'retired')
   const jobs = useJobs()
@@ -98,6 +100,7 @@ function AppFrame() {
               choose={(v) => {
                 select(v.voice_id)
                 sessionStorage.setItem('viv.voice', v.voice_id)
+                localStorage.setItem('viv.voice', v.voice_id)
               }}
               loading={library.isPending}
               error={library.error}

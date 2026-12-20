@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import * as Popover from '@radix-ui/react-popover'
 import {
   api,
   asset,
+  shortName,
   statuses,
   time,
   type HistoryItem,
@@ -22,9 +23,18 @@ const date = new Intl.DateTimeFormat('vi-VN', {
   hour: '2-digit',
   minute: '2-digit',
 })
-function RecordRow({ item, reuse }: { item: HistoryItem; reuse: (text: string) => void }) {
+function RecordRow({
+  item,
+  reuse,
+  voice,
+}: {
+  item: HistoryItem
+  reuse: (text: string) => void
+  voice?: Voice
+}) {
   const { assets, status, voice_name, voice_id, text, created_at, duration_sec } = item
-  const title = voice_name || voice_id || item.project_slug || item.job_label || 'Chưa rõ giọng'
+  const title =
+    (voice && shortName(voice)) || voice_name || voice_id || item.project_slug || item.job_label || 'Chưa rõ giọng'
   const file = assets.mp3 || assets.wav || assets.mp4
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -50,7 +60,7 @@ function RecordRow({ item, reuse }: { item: HistoryItem; reuse: (text: string) =
         </strong>
         <small className={status !== 'done' ? 'warn' : ''}>
           {statuses[status]}
-          {duration_sec != null && ' · ' + time(duration_sec)}
+          {duration_sec != null && ' · ' + time(Math.round(duration_sec))}
         </small>
         <small>{Number.isFinite(Date.parse(created_at)) && date.format(new Date(created_at))}</small>
         {!!item.clipped_cue_count && <small className="warn">{item.clipped_cue_count} câu bị cắt</small>}
@@ -147,6 +157,7 @@ export function HistoryTable({
   reuse: (text: string) => void
 }) {
   const [voice, filter] = useState('')
+  const byId = useMemo(() => new Map(voices.map((v) => [v.voice_id, v])), [voices])
   const history = useInfiniteQuery({
     queryKey: ['history', voice],
     initialPageParam: '',
@@ -181,7 +192,7 @@ export function HistoryTable({
           <option value="">Tất cả giọng</option>
           {voices.map((v) => (
             <option key={v.voice_id} value={v.voice_id}>
-              {v.display_name}
+              {shortName(v)}
             </option>
           ))}
         </select>
@@ -213,9 +224,14 @@ export function HistoryTable({
         ) : !items.length && !extra ? (
           <p>Chưa có bản đọc nào.</p>
         ) : null}
-        {extra && <RecordRow item={extra} reuse={reuse} />}
+        {extra && <RecordRow item={extra} reuse={reuse} voice={byId.get(extra.voice_id ?? '')} />}
         {items.map((item) => (
-          <RecordRow key={item.history_id} item={item} reuse={reuse} />
+          <RecordRow
+            key={item.history_id}
+            item={item}
+            reuse={reuse}
+            voice={byId.get(item.voice_id ?? '')}
+          />
         ))}
         {history.hasNextPage && (
           <button

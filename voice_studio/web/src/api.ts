@@ -150,3 +150,49 @@ export function time(seconds: number) {
   const s = Math.max(0, Math.floor(seconds))
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 }
+
+/** Short human name for cards, composer and player: the display name without its notes "(…)", alternate names
+ * "/ …", engine prefix ("VieNeu · …", "Vbee Beta · …") or description suffix ("Thanh Bình · Nam miền Bắc"), and
+ * without a region tag ("HN", "SG", "Huế"). Aliases are not used: they mix nicknames, slugs and spellings.
+ * Unnamed auto-clones read "Tự clone" plus the end of their ID. */
+export function shortName(v: Pick<Voice, 'voice_id' | 'display_name'>): string {
+  const plain = (v.display_name || v.voice_id).replace(/\s*\([^)]*\)/g, '').trim()
+  if (/^\d{6,}/.test(plain) || v.voice_id.startsWith('auto-')) return 'Tự clone …' + v.voice_id.slice(-6)
+  const parts = plain.split(/\s+·\s+/)
+  const engine = /^(VieNeu|Vbee|VoxCPM\d*|OmniVoice|HF)\b/i
+  let base = parts.length > 1 && engine.test(parts[0]) ? parts[1] : parts[0]
+  base = base.split(' / ')[0].replace(/^(HN|SG|Huế)\s*(-\s*)?/, '').trim()
+  return base || v.voice_id
+}
+/** Card names: shortName, except that voices in use which would share one keep their notes ("Cô Mai (Tiếng Anh 9)"). */
+export function cardNames(voices: Voice[]): Map<string, string> {
+  const count = new Map<string, number>()
+  for (const v of voices) if (v.status !== 'retired') count.set(shortName(v), (count.get(shortName(v)) ?? 0) + 1)
+  return new Map(
+    voices.map((v) => {
+      const name = shortName(v)
+      if (v.status === 'retired' || (count.get(name) ?? 0) < 2) return [v.voice_id, name]
+      const full = v.display_name.replace(/^(VieNeu|Vbee[^·]*|VoxCPM\d*|OmniVoice|HF)\s+·\s+/i, '').trim()
+      return [v.voice_id, full || name]
+    }),
+  )
+}
+export function initials(name: string): string {
+  const words = name.match(/[\p{L}\p{N}]+/gu) ?? []
+  return words
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+}
+const statusRank: Record<Voice['status'], number> = { approved: 0, tested: 1, draft: 2, retired: 3 }
+/** Approved, then tested, then drafts; unnamed auto-clones last; Vietnamese alphabetical inside a group. */
+export function rankVoices(voices: Voice[]): Voice[] {
+  const auto = (v: Voice) => (v.voice_id.startsWith('auto-') ? 1 : 0)
+  return [...voices].sort(
+    (a, b) =>
+      statusRank[a.status] - statusRank[b.status] ||
+      auto(a) - auto(b) ||
+      shortName(a).localeCompare(shortName(b), 'vi'),
+  )
+}

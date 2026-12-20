@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heart, Search, ShieldCheck, ShieldQuestion, Check, SlidersHorizontal } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { matches, rightsLabel, type Voice } from './api'
+import { cardNames, initials, matches, rightsLabel, type Voice } from './api'
 import { Listen } from './Player'
 
 const statusLabels = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
@@ -36,6 +36,7 @@ export function ProfileList({
   const [liked, setLiked] = useState(favorites)
   const [only, setOnly] = useState(false)
   const [retired, include] = useState(false)
+  const names = cardNames(voices)
   const list = voices.filter(
     (v) =>
       (retired || v.status !== 'retired' || q.trim()) &&
@@ -159,31 +160,27 @@ export function ProfileList({
               selectedVoice = id === selected?.voice_id,
               fav = liked.includes(id)
             const sample = v.samples.find((s) => s.kind === 'prompt') ?? v.samples[0]
-            const name = v.display_name || id
-            const initials = name
-              .split(/\s+/)
-              .slice(-2)
-              .map((s) => s[0])
-              .join('')
-              .toUpperCase()
+            const name = names.get(id) ?? id
+            const badge = initials(name)
             const color = Array.from(id).reduce((n, c) => n + c.charCodeAt(0), 0) % 6
             return (
               <article className="voice" key={id} data-selected={selectedVoice}>
                 <button
                   className="selectVoice"
                   aria-pressed={selectedVoice}
-                  title={name}
+                  title={v.display_name || name}
                   onClick={() => choose(v)}
                 >
                   <span className="flex items-center gap-2">
                     <span aria-hidden="true" className={'avatar tint' + color}>
-                      {initials}
+                      {badge}
                     </span>
                     <strong className="line-clamp-2">{name}</strong>
                     {selectedVoice && <Check className="accent" />}
                   </span>
                   <small>
-                    {v.accent || 'Chưa rõ vùng'} · {statusLabels[v.status]}
+                    {v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2'} · {v.accent || 'Chưa rõ vùng'} ·{' '}
+                    {statusLabels[v.status]}
                   </small>
                   <small
                     className="flex items-center gap-1"
