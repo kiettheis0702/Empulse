@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -21,12 +22,13 @@ import numpy as np
 import soundfile as sf
 
 from .align import AlignedWord, ChunkForcedAligner, export_srt
-from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
+from .chunker import ProsodicChunker, SpeechChunk
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult
+from .duration_planner import Calibration, calibrate, count_units, forecast
 from .runtime.errors import check_cancelled, checkpoint
-from .voice_config import build_synthesis_config, resolve_voice
-from .enroll import find_ffmpeg
+from .voice_config import ResolvedVoice, build_synthesis_config, resolve_voice
+from .enroll import VoiceProfile, find_ffmpeg
 from .mastering import (
     ChunkSpanTiming,
     _apply_pitch_preserving_tempo,
@@ -126,6 +128,145 @@ class CueAuditReport:
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     cue_forecasts: list[dict] = field(default_factory=list)
+    plan: list[dict] = field(default_factory=list)
+    plan_summary: dict[str, int] = field(default_factory=dict)
+
+
+@dataclass
+class _DubCache:
+    chunks: dict[str, list[SpeechChunk]]
+    signatures: dict[int, str] = field(default_factory=dict)
+    natural_sec: dict[int, float] = field(default_factory=dict)
+    cached_takes: dict[int, CandidateTake] = field(default_factory=dict)
+    prev_takes: dict[int, CandidateTake] = field(default_factory=dict)
+    stale_qa: list[SpeechChunk] = field(default_factory=list)
+    resynth_seed_bump: dict[int, int] = field(default_factory=dict)
+    to_synth: list[SpeechChunk] = field(default_factory=list)
+    adopted_legacy: int = 0
+
+    def calibration(self) -> Calibration:
+        # A repeated cue can reference the same WAV. Count distinct recordings only.
+        samples = {
+            self.signatures[ch.index]: (ch.normalized.vieneu_text, self.natural_sec[ch.index])
+            for chunks in self.chunks.values() for ch in chunks if ch.index in self.natural_sec
+        }
+        return calibrate(list(samples.values()))
+
+
+def _remix_cues(job_dir: Path, cues: list[CueEntry], tempo: float, mix_fp: str) -> set[str]:
+    """Old manifests only recorded tempo and windows. Compare what is available."""
+    try:
+        previous = json.loads((job_dir / "manifest.json").read_text(encoding="utf-8"))
+        old_fp = previous.get("cache", {}).get("mix_fingerprint", mix_fp)
+        windows = {item["cue_id"]: item["window"] for item in previous.get("cue_timings", [])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+    if previous.get("base_tempo", tempo) != tempo or old_fp != mix_fp:
+        return {cue.id for cue in cues}
+    return {
+        cue.id for cue in cues if cue.id in windows
+        and windows[cue.id] != [round(cue.start, 2), round(cue.end, 2)]
+    }
+
+
+def _read_dub_profile(voice_id: str) -> VoiceProfile | None:
+    """Never provision defaults, enroll audio, or load a model during inspection."""
+    from .pipeline import _auto_discover_lora
+
+    try:
+        profile = VoiceProfile.load(voice_id)
+    except FileNotFoundError:
+        return None
+    profile.lora_path = _auto_discover_lora(profile.voice_id, profile.lora_path)
+    return profile
+
+
+def _prepare_dub_cache(
+    cues: list[CueEntry], cache_dir: Path, profile: VoiceProfile | None, *,
+    voice_id: str, voice_fp: str, qa_ver: str, engine_name: str, style_preset: str,
+    resolved: ResolvedVoice, raw: dict, force_cues: set[str], read_only: bool,
+) -> _DubCache:
+    chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
+    chunker.normalizer.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
+    cue_chunks_map: dict[str, list[SpeechChunk]] = {}
+    all_chunks: list[SpeechChunk] = []
+    for cue in cues:
+        sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
+        for ch in sc_chunks:
+            ch.prompt_style = resolved.prompt_style
+            ch.index = len(all_chunks)
+            all_chunks.append(ch)
+        cue_chunks_map[cue.id] = sc_chunks
+
+    cache = _DubCache(cue_chunks_map)
+    if profile is None:
+        cache.to_synth = all_chunks
+        return cache
+
+    def _sig_legacy(txt: str) -> str:
+        """Pre-v2 key (raw text only): read once for migration, never written again."""
+        key = f"{profile.voice_id}|{engine_name}|{style_preset}|{profile.lora_path or ''}|{txt.strip()}"
+        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+
+    def _sig(ch: SpeechChunk) -> str:
+        """Everything that changes the synthesized audio: voice audio/LoRA, spoken (lexicon-normalized) text,
+        director tags (raw text), engine and preset."""
+        spoken = ch.normalized.vieneu_text if engine_name == "vieneu" else ch.normalized.voxcpm_text
+        key = "|".join([
+            f"v{DUB_CACHE_VERSION}", profile.voice_id, engine_name, style_preset, str(profile.lora_path or ""),
+            voice_fp, spoken.strip(), ch.raw_text.strip(),
+        ])
+        params = (resolved.inference_timesteps, resolved.cfg_scale, resolved.temperature,
+                  resolved.top_k, resolved.prompt_style, raw.get("base_seed") or 108)
+        if params != (24, None, 0.78, 25, None, 108):
+            key += repr(params)
+        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+
+    for ch in all_chunks:
+        sig = cache.signatures[ch.index] = _sig(ch)
+        c_wav = cache_dir / f"{sig}.wav"
+        c_meta = cache_dir / f"{sig}.json"
+        if not (c_wav.is_file() and c_meta.is_file()):
+            # One-time migration: adopt a pre-v2 entry (an already approved take) under the new key and
+            # remove the legacy files, so later voice/lexicon changes can no longer resurrect it.
+            leg = _sig_legacy(ch.raw_text)
+            l_wav, l_meta = cache_dir / f"{leg}.wav", cache_dir / f"{leg}.json"
+            if l_wav.is_file() and l_meta.is_file():
+                if read_only:
+                    c_wav, c_meta = l_wav, l_meta
+                else:
+                    l_wav.replace(c_wav)
+                    l_meta.replace(c_meta)
+                    cache.adopted_legacy += 1
+
+        cached: tuple[CandidateTake, dict] | None = None
+        if c_wav.is_file() and c_meta.is_file():
+            try:
+                cached = _load_cached_take(c_wav, c_meta)
+                if not len(cached[0].samples):
+                    cached = None
+            except Exception:
+                cached = None
+
+        if cached is not None:
+            take = cached[0]
+            cache.natural_sec[ch.index] = len(take.samples) / take.sample_rate
+
+        if ch.scene_id in force_cues or cached is None:
+            cache.to_synth.append(ch)
+            if ch.scene_id in force_cues and not read_only:
+                if cached is not None:
+                    cache.prev_takes[ch.index] = cached[0]
+                    cache.resynth_seed_bump[ch.index] = int(cached[1].get("seed", 108)) + 613
+                else:
+                    cache.resynth_seed_bump[ch.index] = int(time.time()) % 10000 + 500
+            continue
+
+        if not read_only:
+            cache.cached_takes[ch.index] = cached[0]
+        if cached[1].get("qa_version") != qa_ver:
+            cache.stale_qa.append(ch)
+    return cache
 
 
 def _probe_media_duration(path: Path) -> float:
@@ -179,25 +320,54 @@ def parse_dub_spec(spec_path: str | Path) -> tuple[dict, list[CueEntry]]:
     return raw, cues
 
 
-def audit_cues(
-    cues: list[CueEntry],
-    *,
-    base_tempo: float = 1.15,
-    video_duration_sec: float | None = None,
-    voice_id: str | None = None,
-) -> CueAuditReport:
-    """Pre-flight timing & bilingual phonetic linter (catches drift, truncation & 'Tây nói lơ lớ' traps before GPU)."""
-    norm = VietnameseTextNormalizer()
-    if voice_id:
-        norm.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
-    errors: list[str] = []
-    warnings: list[str] = []
-    forecasts: list[dict] = []
+def _cue_plan(
+    cue: CueEntry, text: str, cache: _DubCache, calibration: Calibration, *,
+    base_tempo: float, listen_tempo_threshold: float, stale: bool, forced: bool, remix: bool,
+) -> dict:
+    chunks = cache.chunks.get(cue.id, [])
+    missing = [ch for ch in chunks if ch.index not in cache.natural_sec]
+    measured = bool(chunks) and not missing
+    natural = sum(cache.natural_sec.get(ch.index, 0.0) for ch in chunks)
+    if not measured:
+        # In a partially reusable cue, only predict the missing words.
+        unknown = " ".join(ch.normalized.vieneu_text for ch in missing) if chunks else text
+        natural += forecast(unknown, calibration, 1.0)["forecast_sec"]
 
+    window = cue.end - cue.start
+    # As in the first fitting pass, allow short intra-cue pauses and a 30 ms tail.
+    pauses = 0.10 * max(0, len(chunks) - 1)
+    budget = window - 0.03 - pauses
+    needed = natural / budget if budget > 0 else None
+    if forced:
+        action, reason = "resynth", "Đã yêu cầu đọc lại bằng --resynth."
+    elif not measured:
+        action, reason = "resynth", "Thiếu WAV hợp lệ cho lời, giọng và cấu hình hiện tại."
+    elif stale:
+        action, reason = "rescore", "WAV khớp nhưng phiên bản chấm QA đã thay đổi."
+    elif remix:
+        action, reason = "remix", "WAV và QA khớp, mốc hình hoặc cấu hình trộn đã đổi."
+    else:
+        action, reason = "reuse", "WAV và phiên bản QA đều khớp."
+
+    row = {
+        "cue_id": cue.id, "action": action, "reason": reason, "window_sec": round(window, 6),
+        "measured": measured, "measured_sec" if measured else "forecast_sec": round(natural, 6),
+        "fits_at_tempo": needed is not None and needed <= base_tempo,
+        "needed_tempo": round(needed, 6) if needed is not None else None,
+        "calibrated": calibration.calibrated, "calibration_samples": calibration.sample_count,
+        "method": "wav" if measured else "syllables", "rate_source": calibration.rate_source,
+        "est_sec_at_base_tempo": round(natural / base_tempo + pauses, 2),
+    }
+    if needed is None or needed > listen_tempo_threshold:
+        row.update(action="shorten", cache_action=action,
+                   reason=f"Không vừa mốc ở {listen_tempo_threshold:.2f}×, đề nghị rút lời. {reason}")
+    return row
+
+
+def _window_errors(cues: list[CueEntry], video_duration_sec: float | None) -> list[str]:
+    errors: list[str] = []
     prev_end = 0.0
     seen_ids: set[str] = set()
-    base_syl_per_sec = 4.25 * float(base_tempo)
-
     for idx, cue in enumerate(cues):
         if cue.id in seen_ids:
             errors.append(f"[{cue.id}] Trùng mã cue_id '{cue.id}'.")
@@ -212,7 +382,37 @@ def audit_cues(
         if video_duration_sec is not None and cue.end > video_duration_sec:
             errors.append(f"[{cue.id}] Mốc kết thúc {cue.end:.2f}s vượt quá thời lượng video {video_duration_sec:.2f}s.")
         prev_end = cue.end
+    return errors
 
+
+def audit_cues(
+    cues: list[CueEntry],
+    *,
+    base_tempo: float = 1.15,
+    video_duration_sec: float | None = None,
+    voice_id: str | None = None,
+    cache: _DubCache | None = None,
+    force_cues: set[str] | None = None,
+    remix_cues: set[str] | None = None,
+    listen_tempo_threshold: float = 1.12,
+) -> CueAuditReport:
+    """Pre-flight timing & bilingual phonetic linter (catches drift, truncation & 'Tây nói lơ lớ' traps before GPU)."""
+    if not all(math.isfinite(t) and t > 0 for t in (base_tempo, listen_tempo_threshold)):
+        raise ValueError("Tốc độ đọc và ngưỡng nghe phải là số dương hữu hạn.")
+    norm = VietnameseTextNormalizer()
+    if voice_id:
+        norm.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
+    errors = _window_errors(cues, video_duration_sec)
+    warnings: list[str] = []
+    forecasts: list[dict] = []
+
+    cache = cache or _DubCache({})
+    calibration = cache.calibration()
+    stale_ids = {ch.scene_id for ch in cache.stale_qa}
+    plan = []
+    counts = dict.fromkeys(("reuse", "rescore", "remix", "resynth", "shorten"), 0)
+
+    for cue in cues:
         # Strip <en> blocks temporarily to check untagged Vietnamese text for raw grammar notation / homographs
         outside_en = RE_EN_TAG.sub(" __EN__ ", cue.text)
         if re.search(r"\bS\s*\+\s*V\b", outside_en):
@@ -235,16 +435,22 @@ def audit_cues(
                     f"Khuyên đổi sang cấu trúc 2 vế '[Cụm Việt >= 3 từ] <en>[Cụm Anh]</en>' để kích hoạt bilingual_splice."
                 )
 
-        syl = _estimate_syllables(res.voxcpm_text)
-        win_sec = round(cue.end - cue.start, 2)
-        est_sec = round(syl / max(base_syl_per_sec, 1.0), 2)
+        syl, _ = count_units(res.vieneu_text)
+        row = _cue_plan(
+            cue, res.vieneu_text, cache, calibration, base_tempo=base_tempo,
+            listen_tempo_threshold=listen_tempo_threshold, stale=cue.id in stale_ids,
+            forced=cue.id in (force_cues or ()), remix=cue.id in (remix_cues or ()),
+        )
+        plan.append(row)
+        counts[row["action"]] += 1
+        win_sec = row["window_sec"]
+        est_sec = row["est_sec_at_base_tempo"]
         ratio = round(est_sec / max(win_sec, 0.1), 2)
-        if ratio > 1.12:
-            warnings.append(
-                f"[{cue.id}] Kịch bản hơi dài so với khung hình ({syl} âm tiết ~ {est_sec:.2f}s > cửa sổ {win_sec:.2f}s ở {base_tempo:.2f}x) -> nên rút gọn 2–4 từ."
-            )
+        if row["action"] == "shorten":
+            warnings.append(f"[{cue.id}] {row['reason']}")
         forecasts.append(
             {
+                **row,
                 "id": cue.id,
                 "window": [cue.start, cue.end],
                 "window_sec": win_sec,
@@ -262,6 +468,8 @@ def audit_cues(
         errors=errors,
         warnings=warnings,
         cue_forecasts=forecasts,
+        plan=plan,
+        plan_summary=counts,
     )
 
 
@@ -387,109 +595,65 @@ def dub_video_from_spec(
     max_tempo = float(raw.get("max_tempo") or 1.35)
     style_preset = resolved.dub_preset
 
-    audit = audit_cues(cues, voice_id=voice_id, base_tempo=base_tempo, video_duration_sec=float(video_dur) if video_dur else None)
+    job_slug = str(raw.get("job_name") or f"dub-{(video_path or spec_file).stem}-{voice_id}")
+    job_dir = _resolve_p(raw.get("job_dir")) or (OUTPUTS_DIR / job_slug)
+    cache_dir = job_dir / "chunk_cache"
+    force_cues = set(resynth_cues or ())
+    qa_ver = _qa_version()
+    sfx_source = _resolve_p(raw.get("sfx_wav")) or (video_path if raw.get("use_video_audio_as_sfx") else None)
+    mix_inputs = (max_tempo, str(sfx_source), _mtime_ns(sfx_source), float(raw.get("sfx_gain_db", 2.5)),
+                  float(raw.get("sfx_duck_amount", 0.45)))
+    mix_fp = hashlib.sha1(repr(mix_inputs).encode("utf-8")).hexdigest()[:12]
+
+    # Reject invalid windows before any enrollment or cache migration.
+    duration = float(video_dur) if video_dur else None
+    errors = _window_errors(cues, duration)
+    if errors:
+        raise ValueError("Lỗi cấu hình mốc thời gian:\n  - " + "\n  - ".join(errors))
+
+    t_begin = time.perf_counter()
+    if audit_only:
+        profile = _read_dub_profile(voice_id)
+    else:
+        if not video_path or not video_path.is_file():
+            raise FileNotFoundError(f"Không tìm thấy video nguồn: {video_path}")
+        from .pipeline import resolve_or_enroll_voice
+
+        profile = resolve_or_enroll_voice(voice_id)
+
+    voice_fp = _voice_fingerprint(profile) if profile else ""
+    profile_id = profile.voice_id if profile else voice_id
+    cache = _prepare_dub_cache(
+        cues, cache_dir, profile, voice_id=profile_id, voice_fp=voice_fp, qa_ver=qa_ver,
+        engine_name=engine_name, style_preset=style_preset, resolved=resolved, raw=raw,
+        force_cues=force_cues, read_only=audit_only,
+    )
+    audit = audit_cues(
+        cues, voice_id=profile_id, base_tempo=base_tempo, video_duration_sec=duration,
+        listen_tempo_threshold=float(raw.get("listen_tempo_threshold", 1.12)),
+        cache=cache, remix_cues=_remix_cues(job_dir, cues, base_tempo, mix_fp), force_cues=force_cues,
+    )
     for w in audit.warnings:
         log(f"  ⚠ [Audit] {w}")
-    if not audit.ok:
-        raise ValueError("Lỗi cấu hình mốc thời gian:\n  - " + "\n  - ".join(audit.errors))
     if audit_only:
         return asdict(audit)
 
-    if not video_path or not video_path.is_file():
-        raise FileNotFoundError(f"Không tìm thấy video nguồn: {video_path}")
-    assert video_dur is not None
+    assert video_path and video_dur is not None and profile
     total_video_sec = float(video_dur)
+    from .pipeline import _make_engine, _synth_take, _write_review_html
 
-    from .pipeline import _make_engine, _synth_take, _write_review_html, resolve_or_enroll_voice
-
-    t_begin = time.perf_counter()
-    job_slug = str(raw.get("job_name") or f"dub-{video_path.stem}-{voice_id}")
-    job_dir = _resolve_p(raw.get("job_dir")) or (OUTPUTS_DIR / job_slug)
-    cache_dir = job_dir / "chunk_cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    force_cues = set(resynth_cues or ())
-    profile = resolve_or_enroll_voice(voice_id)
     rights_note = license_warning(profile)
     if rights_note:
         log(f"  ⚠ [Quyền dùng giọng] {rights_note}")
 
-    chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
-    chunker.normalizer.set_voice_lexicon(VOICES_DIR / profile.voice_id / "lexicon.json")
-    cue_chunks_map: dict[str, list[SpeechChunk]] = {}
-    all_chunks: list[SpeechChunk] = []
-    for cue in cues:
-        check_cancelled(cancel_check)
-        sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
-        for ch in sc_chunks:
-            ch.prompt_style = resolved.prompt_style
-            ch.index = len(all_chunks)
-            all_chunks.append(ch)
-        cue_chunks_map[cue.id] = sc_chunks
-
-    voice_fp = _voice_fingerprint(profile)
-    qa_ver = _qa_version()
-
-    def _sig_legacy(txt: str) -> str:
-        """Pre-v2 key (raw text only): read once for migration, never written again."""
-        key = f"{profile.voice_id}|{engine_name}|{style_preset}|{profile.lora_path or ''}|{txt.strip()}"
-        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
-
-    def _sig(ch: SpeechChunk) -> str:
-        """Everything that changes the synthesized audio: voice audio/LoRA, spoken (lexicon-normalized) text,
-        director tags (raw text), engine and preset."""
-        spoken = ch.normalized.vieneu_text if engine_name == "vieneu" else ch.normalized.voxcpm_text
-        key = "|".join([
-            f"v{DUB_CACHE_VERSION}", profile.voice_id, engine_name, style_preset, str(profile.lora_path or ""),
-            voice_fp, spoken.strip(), ch.raw_text.strip(),
-        ])
-        params = (resolved.inference_timesteps, resolved.cfg_scale, resolved.temperature,
-                  resolved.top_k, resolved.prompt_style, raw.get("base_seed") or 108)
-        if params != (24, None, 0.78, 25, None, 108):
-            key += repr(params)
-        return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
-
-    cached_takes: dict[int, CandidateTake] = {}
-    prev_takes: dict[int, CandidateTake] = {}
-    stale_qa: list[SpeechChunk] = []
-    resynth_seed_bump: dict[int, int] = {}
-    to_synth: list[SpeechChunk] = []
-    adopted_legacy = 0
-    for ch in all_chunks:
-        check_cancelled(cancel_check)
-        sig = _sig(ch)
-        c_wav = cache_dir / f"{sig}.wav"
-        c_meta = cache_dir / f"{sig}.json"
-        if not (c_wav.is_file() and c_meta.is_file()):
-            # One-time migration: adopt a pre-v2 entry (an already approved take) under the new key and
-            # remove the legacy files, so later voice/lexicon changes can no longer resurrect it.
-            leg = _sig_legacy(ch.raw_text)
-            l_wav, l_meta = cache_dir / f"{leg}.wav", cache_dir / f"{leg}.json"
-            if l_wav.is_file() and l_meta.is_file():
-                l_wav.replace(c_wav)
-                l_meta.replace(c_meta)
-                adopted_legacy += 1
-
-        cached: tuple[CandidateTake, dict] | None = None
-        if c_wav.is_file() and c_meta.is_file():
-            try:
-                cached = _load_cached_take(c_wav, c_meta)
-            except Exception:
-                cached = None
-
-        if ch.scene_id in force_cues:
-            if cached is not None:
-                prev_takes[ch.index] = cached[0]
-                resynth_seed_bump[ch.index] = int(cached[1].get("seed", 108)) + 613
-            else:
-                resynth_seed_bump[ch.index] = int(time.time()) % 10000 + 500
-            to_synth.append(ch)
-        elif cached is not None:
-            cached_takes[ch.index] = cached[0]
-            if cached[1].get("qa_version") != qa_ver:
-                stale_qa.append(ch)
-        else:
-            to_synth.append(ch)
+    cue_chunks_map = cache.chunks
+    all_chunks = [ch for chunks in cue_chunks_map.values() for ch in chunks]
+    cached_takes, prev_takes = cache.cached_takes, cache.prev_takes
+    stale_qa, to_synth = cache.stale_qa, cache.to_synth
+    resynth_seed_bump = cache.resynth_seed_bump
+    adopted_legacy = cache.adopted_legacy
 
     if adopted_legacy:
         log(f"  Nhận lại {adopted_legacy} câu từ cache phiên bản cũ (không đọc lại các câu đã duyệt).")
@@ -589,7 +753,7 @@ def dub_video_from_spec(
 
             # Cache right after synthesis, in the main job dir: entries are keyed by content (_sig), so they never
             # touch an approved deliverable, and a crash while assembling must not throw away finished GPU work.
-            sig = _sig(ch)
+            sig = cache.signatures[ch.index]
             sf.write(str(cache_dir / f"{sig}.wav"), selected.samples, selected.sample_rate, subtype="PCM_24")
             (cache_dir / f"{sig}.json").write_text(
                 json.dumps(
@@ -920,6 +1084,7 @@ def dub_video_from_spec(
         "license_warning": rights_note,
         "cache": {
             "version": DUB_CACHE_VERSION,
+            "mix_fingerprint": mix_fp,
             "voice_fingerprint": voice_fp,
             "qa_version": qa_ver,
             "reused": len(cached_takes),

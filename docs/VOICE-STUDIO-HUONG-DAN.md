@@ -293,6 +293,24 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 
 Nếu manifest cũ có `human_listening_approved: true` hoặc `approved: true`, lần dựng bị cắt lời sẽ giữ bộ tệp cũ và lưu bản mới trong `job_dir/draft-YYYYmmdd-HHMMSS/` (`kept_approved_output: true`).
 
+#### Đọc kế hoạch `dub --audit-only`
+
+Chạy với cùng tệp cấu hình và các tùy chọn `--voice`, `--tempo`, `--resynth` dự định dùng khi dựng. Lệnh chỉ đọc hồ sơ, cache và mốc hình trên CPU. Lệnh không chạy TTS, Whisper, tạo hồ sơ hay di chuyển cache cũ.
+
+`plan_summary` đếm theo mốc. Mỗi dòng `plan` có `cue_id`, `action` và lý do `reason`.
+
+| `action` | Ý nghĩa |
+|---|---|
+| `reuse` | Dùng lại WAV và điểm QA. |
+| `rescore` | Giữ WAV, chấm lại do phiên bản QA thay đổi. |
+| `remix` | Giữ WAV, ghép lại vì đổi mốc, tốc độ hoặc cấu hình trộn. Manifest cũ chỉ đối chiếu được mốc và tốc độ đã lưu. |
+| `resynth` | Cần đọc lại ít nhất một đoạn do thiếu WAV phù hợp, đổi lời, giọng, model hoặc chọn `--resynth`. |
+| `shorten` | Đề nghị rút lời khi tốc độ cần thiết vượt `listen_tempo_threshold` (mặc định 1,12×). Xem `cache_action` để biết nếu giữ nguyên lời thì cache dùng được đến đâu. |
+
+`measured_sec` là số giây đo trực tiếp trên WAV gốc (`measured=true`). Nếu thiếu WAV, `forecast_sec` cộng thời lượng các đoạn đã đo với dự báo phần thiếu. Cả hai đều ở tốc độ tự nhiên, chưa tính nghỉ giữa đoạn. Từ 5 WAV khác nhau khớp bài hiện tại, chương trình lấy trung vị tốc độ âm tiết và ký tự, dùng âm tiết để dự báo. Dưới 5 mẫu, `calibrated=false` và `rate_source=default_4.25` cho biết mức mặc định 4,25 âm tiết/giây. Tốc độ này không lưu vào hồ sơ giọng. Biên dự phòng p90 chỉ bật khi gọi hàm Python `forecast(..., margin="p90")`.
+
+So `est_sec_at_base_tempo` với `window_sec`. `fits_at_tempo` kiểm tra ở tốc độ đã chọn, còn `needed_tempo` là tốc độ tối thiểu ước tính khi chừa 30 ms cuối mốc và 100 ms giữa hai đoạn. Nếu đặt tốc độ cao hơn ngưỡng nghe, một câu có thể vừa khung và vẫn được khuyên rút lời. Audit giữ nguyên mốc, chữ, số và phép toán. Khi sửa kịch bản, hãy chạy lại audit trước khi tạo giọng.
+
 ### 4.5. Chạy bảng đấu A/B giữa 2 Engine trên bất kỳ giọng nào (`ab`)
 ```powershell
 .\voice_studio\vs.ps1 ab --voice empire-nam

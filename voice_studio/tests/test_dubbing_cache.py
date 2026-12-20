@@ -236,3 +236,109 @@ def test_cached_takes_are_rescored_when_qa_logic_changes(tmp_path, monkeypatch) 
     st["db"].dub_video_from_spec(st["spec"], max_takes=1)
     assert st["synth"] == []
     assert st["scored"] == 2
+
+def test_audit_only_plans_from_natural_cache_without_engine_or_writes(tmp_path, monkeypatch):
+    import voice_studio.pipeline as pl
+    import voice_studio.enroll as enroll
+
+    st = _setup(tmp_path, monkeypatch)
+    db, spec = st["db"], st["spec"]
+    monkeypatch.setattr(enroll, "VOICES_DIR", tmp_path / "voices")
+    monkeypatch.setattr(db, "VOICES_DIR", enroll.VOICES_DIR)
+    monkeypatch.setattr(db, "TEMP_DIR", tmp_path)
+    monkeypatch.setattr(db.ChunkForcedAligner, "align_assembled", lambda *a, **kw: [])
+    pl.resolve_or_enroll_voice("test-dub-voice").save()
+    raw = json.loads(spec.read_text(encoding="utf-8"))
+    raw["cues"] = [
+        dict(id=str(i), start=i * 0.7, end=i * 0.7 + 0.6, text=f"Đọc chữ {word}.")
+        for i, word in enumerate(("một", "hai", "ba", "bốn", "năm", "sáu"))
+    ]
+    spec.write_text(json.dumps(raw), encoding="utf-8")
+    # Use the real cache writer with fake 1.2 s takes, then replace the WAVs
+    # with shorter ones so stale manifest durations cannot masquerade as measurements.
+    db.dub_video_from_spec(spec, max_takes=1)
+    cache = st["job_dir"] / "chunk_cache"
+    for wav in cache.glob("*.wav"):
+        _rewrite(wav, st["wave"][:SR // 2])
+
+    def forbidden(*a, **kw):
+        raise AssertionError("Audit không được tạo hồ sơ hoặc gọi engine/Whisper")
+
+    monkeypatch.setattr(pl, "_make_engine", forbidden)
+    monkeypatch.setattr(pl, "resolve_or_enroll_voice", forbidden)
+    monkeypatch.setattr(db, "PronunciationReranker", forbidden)
+    monkeypatch.setattr(db, "ChunkForcedAligner", forbidden)
+    monkeypatch.setattr(db, "get_speaker_encoder", forbidden)
+
+    def audit(**kwargs):
+        spec.write_text(json.dumps(raw), encoding="utf-8")
+        files = {p: p.stat().st_mtime_ns for p in st["job_dir"].rglob("*")}
+        result = db.dub_video_from_spec(spec, audit_only=True, **kwargs)
+        assert files == {p: p.stat().st_mtime_ns for p in st["job_dir"].rglob("*")}
+        return result
+
+    res = audit()
+    assert res["plan_summary"]["reuse"] == 6
+    assert all(r["measured"] and r["measured_sec"] == 0.5 and r["reason"] for r in res["plan"])
+    assert all(r["fits_at_tempo"] and r["calibrated"] for r in res["plan"])
+    forced = audit(resynth_cues={"2"})["plan"][2]
+    assert forced["action"] == "resynth" and forced["measured_sec"] == 0.5
+    assert audit(tempo_override=1.05)["plan_summary"]["remix"] == 6
+    raw["sfx_gain_db"] = 1.2
+    assert audit()["plan_summary"]["remix"] == 6
+    del raw["sfx_gain_db"]
+    raw["cues"][0]["text"] = "Đọc chữ tám."
+    result = audit()
+    assert [r["action"] for r in result["plan"]] == ["resynth"] + ["reuse"] * 5
+    row = result["plan"][0]
+    assert row["calibrated"] and row["calibration_samples"] == 5
+    assert row["forecast_sec"] == 0.5 and not row["measured"]
+
+    raw["cues"][1]["start"] += 0.05
+    assert audit()["plan"][1]["action"] == "remix"
+    raw["cues"][2]["end"] -= 0.27
+    row = audit()["plan"][2]
+    assert row["action"] == "shorten" and row["cache_action"] == "remix"
+    assert not row["fits_at_tempo"] and row["needed_tempo"] > 1.12
+    assert raw == json.loads(spec.read_text(encoding="utf-8"))
+    raw["listen_tempo_threshold"] = 1.7
+    assert audit()["plan"][2]["action"] == "remix"
+    del raw["listen_tempo_threshold"]
+
+    monkeypatch.setattr(db, "_qa_version", lambda: "new")
+    assert audit()["plan"][3]["action"] == "rescore"
+    raw["engine"] = "vieneu"
+    result = audit()
+    assert not any(r["measured"] or r["calibrated"] for r in result["plan"])
+    assert all(r.get("cache_action", r["action"]) == "resynth" for r in result["plan"])
+
+
+def test_audit_only_does_not_adopt_legacy_or_create_job(tmp_path, monkeypatch):
+    import voice_studio.enroll as enroll
+    import voice_studio.pipeline as pl
+    from voice_studio.chunker import ProsodicChunker
+
+    st = _setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(enroll, "VOICES_DIR", tmp_path / "voices")
+    monkeypatch.setattr(st["db"], "VOICES_DIR", enroll.VOICES_DIR)
+    audit = st["db"].dub_video_from_spec
+    assert audit(st["spec"], audit_only=True)["plan"][0]["action"] == "resynth"
+    assert not st["job_dir"].exists()
+    pl.resolve_or_enroll_voice("test-dub-voice").save()
+    cache = st["job_dir"] / "chunk_cache"
+    cache.mkdir(parents=True)
+    chunk = ProsodicChunker().chunk_text(CUES[0]["text"])[0]
+    leg = hashlib.sha1(f"test-dub-voice|voxcpm2|tiktok-viral||{chunk.raw_text.strip()}".encode()).hexdigest()[:12]
+    _rewrite(cache / f"{leg}.wav", st["wave"])
+    (cache / f"{leg}.json").write_text("{}", encoding="utf-8")
+    row = audit(st["spec"], audit_only=True)["plan"][0]
+    assert row["action"] == "rescore" and row["measured_sec"] == 1.2
+    assert {p.name for p in cache.iterdir()} == {f"{leg}.wav", f"{leg}.json"}
+
+    # Five occurrences of one recording must not trigger calibration.
+    raw = {"job_dir": str(st["job_dir"]), "voice": "test-dub-voice", "cues": [
+        dict(CUES[0], id=str(i), start=i * 3, end=i * 3 + 2) for i in range(5)
+    ]}
+    st["spec"].write_text(json.dumps(raw), encoding="utf-8")
+    plan = audit(st["spec"], audit_only=True)["plan"]
+    assert all(r["measured"] and not r["calibrated"] and r["calibration_samples"] == 1 for r in plan)
