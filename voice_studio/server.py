@@ -22,6 +22,7 @@ from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
 from .api_voice_config import voice_config_router
 from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles
+from .library.api import StudioFiles, router as library_router
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
 from .runtime.api_jobs import jobs_router
 from .runtime.gpu_lock import current_holder, gpu_lock
@@ -33,6 +34,9 @@ app = FastAPI(
 )
 
 app.include_router(voice_config_router(lambda: VOICES_DIR))
+app.include_router(library_router)
+app.mount("/studio", StudioFiles(Path(__file__).parent / "web/dist"), name="studio")
+
 _pipeline = VoiceStudioPipeline()
 app.include_router(jobs_router(_pipeline))
 _STATUS_LOCK = threading.Lock()

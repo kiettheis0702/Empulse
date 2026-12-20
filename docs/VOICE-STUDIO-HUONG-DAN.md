@@ -2,6 +2,12 @@
 
 Tài liệu hướng dẫn đầy đủ cách sử dụng hệ thống **ViVoice Studio** (`voice_studio/` + `colab/`), danh sách đường dẫn các bản nghe thử thực tế, nguồn gốc các giọng mẫu, mẹo viết kịch bản để đọc hay nhất và quy trình huấn luyện giọng độc quyền (LoRA) trên Google Colab.
 
+## Mở ViVoice Studio mới
+
+Chạy `.\voice_studio\vs.ps1 studio` hoặc mở `voice_studio\run_studio_next.bat`. Lệnh `python -m voice_studio studio` chạy giao diện và API trong cùng một tiến trình, mặc định mở [Studio](http://127.0.0.1:7866/studio/) trên máy này. Dùng `--port` để đổi cổng hoặc `--no-browser` để bỏ qua bước mở trình duyệt. Gradio vẫn dùng lệnh `ui` ở cổng 7865.
+
+Studio đọc lịch sử từ các tệp `manifest.json` trong `outputs` và cập nhật chỉ mục khi mở lịch sử. Gọi `POST /v1/library/reindex` để quét lại. Có thể dừng máy chủ rồi xóa riêng `<VOICE_STUDIO_ROOT>/state/library.sqlite3` để dựng lại chỉ mục. Thao tác này giữ nguyên bản thu và manifest gốc.
+
 ## Bản Đồ Toàn Bộ Tài Liệu `.md` Trong Dự Án (`gen-video` + `ViVoice Studio`)
 
 | Nhóm | File `.md` | Nội dung chính |
