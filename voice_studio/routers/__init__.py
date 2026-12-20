@@ -9,6 +9,8 @@ import importlib
 
 # One line per feature module, e.g. "voice_studio.routers.pins".
 ROUTER_MODULES: list[str] = [
+    "voice_studio.routers.tools",
+    "voice_studio.routers.models",
 ]
 
 

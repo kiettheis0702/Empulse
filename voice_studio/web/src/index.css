@@ -550,7 +550,8 @@ footer {
   nav {
     flex-direction: row;
     width: 100%;
-    height: 54px;
+    min-height: 54px;
+    flex-wrap: wrap;
     padding: 4px var(--pad);
     border-right: 0;
     gap: 8px;
@@ -699,10 +700,12 @@ footer {
     grid-row: 2;
   }
 }
-@media (max-width: 340px) {
+@media (max-width: 600px) {
   nav:before {
-    content: 'ViVoice';
+    content: none;
   }
+}
+@media (max-width: 340px) {
   .controls .primary {
     padding: 0 8px;
   }
