@@ -1,0 +1,176 @@
+import { useEffect, useRef, useState } from 'react'
+import { Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react'
+import WaveSurfer from 'wavesurfer.js'
+import { create } from 'zustand'
+import { asset, time } from './api'
+
+export type Track = { id: string; title: string; source: 'Mẫu gốc' | 'Bản tạo' }
+interface Playback {
+  track: Track | null
+  playing: boolean
+  player: Pick<WaveSurfer, 'pause' | 'playPause'> | null
+  select: (track: Track | null) => void
+}
+export const usePlayback = create<Playback>((set, get) => ({
+  track: null,
+  playing: false,
+  player: null,
+  select: (track) => {
+    const current = get()
+    if (
+      track &&
+      track.id === current.track?.id &&
+      track.title === current.track.title &&
+      track.source === current.track.source &&
+      current.player
+    ) {
+      void current.player.playPause().catch(() => set({ playing: false }))
+      return
+    }
+    current.player?.pause()
+    set({ track, player: null, playing: false })
+  },
+}))
+
+export function Listen({ track, label }: { track: Track | null; label: string }) {
+  const playing = usePlayback(
+    (s) =>
+      !!track &&
+      track.id === s.track?.id &&
+      track.source === s.track.source &&
+      track.title === s.track.title &&
+      s.playing,
+  )
+  const action = track ? (playing ? 'Tạm dừng ' : 'Phát ') + label : 'Không có tệp âm thanh'
+  return (
+    <button
+      className="listen"
+      disabled={!track}
+      aria-label={action}
+      title={action}
+      onClick={() => usePlayback.getState().select(track)}
+    >
+      {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+    </button>
+  )
+}
+
+export function AudioPlayer({ track, light }: { track: Track; light: boolean }) {
+  const waveformRef = useRef<HTMLDivElement>(null)
+  const wave = useRef<WaveSurfer | null>(null)
+  const playing = usePlayback((s) => s.playing)
+  const [volume, setVolume] = useState(1)
+  const [loop, setLoop] = useState(false)
+  const [duration, setDuration] = useState(0)
+  const [position, setPosition] = useState(0)
+  const [error, setError] = useState('')
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    let live = true
+    setError('')
+    setReady(false)
+    setDuration(0)
+    setPosition(0)
+    const ws = WaveSurfer.create({
+      container: waveformRef.current!,
+      height: 48,
+      barWidth: 2,
+      barRadius: 2,
+      barGap: 1,
+      normalize: true,
+    })
+    wave.current = ws
+    usePlayback.setState({ player: ws })
+    ws.on('play', () => usePlayback.setState({ playing: true }))
+    ws.on('pause', () => usePlayback.setState({ playing: false }))
+    ws.on('timeupdate', setPosition)
+    ws.on('ready', (seconds) => {
+      if (!live) return
+      setDuration(seconds)
+      setReady(true)
+      void ws.play().catch(() => {
+        if (live) setError('Nhấn phát để nghe.')
+      })
+    })
+    void ws.load(asset(track.id)).catch(() => {
+      if (live) setError('Không mở được tệp âm thanh.')
+    })
+    return () => {
+      live = false
+      ws.destroy()
+      wave.current = null
+    }
+  }, [track])
+  useEffect(() => {
+    wave.current?.setOptions({
+      waveColor: light ? '#a4a29b' : '#77756e',
+      progressColor: light ? '#855800' : '#ebc565',
+    })
+  }, [light, track])
+  useEffect(() => {
+    wave.current?.setVolume(volume)
+  }, [volume, track])
+  useEffect(() => {
+    if (wave.current) wave.current.getMediaElement().loop = loop
+  }, [loop, track])
+  const play = playing ? 'Tạm dừng' : 'Phát'
+  return (
+    <footer aria-label="Trình phát">
+      <button
+        className="primary round"
+        title={play}
+        aria-label={play}
+        disabled={!ready}
+        onClick={() => {
+          setError('')
+          usePlayback.getState().select(track)
+        }}
+      >
+        {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      </button>
+      <div className="wave min-w-0">
+        <div ref={waveformRef} className="w-full select-none" />
+        <input
+          aria-label="Vị trí phát"
+          type="range"
+          min="0"
+          max={duration}
+          step="0.01"
+          value={position}
+          onChange={(e) => wave.current?.setTime(+e.target.value)}
+        />
+      </div>
+      <span className="clock">
+        {time(position)} / {time(duration)}
+      </span>
+      <div className="now min-w-0" aria-live="polite">
+        <strong className="block truncate" title={track.title}>
+          {track.title}
+        </strong>
+        <small>{error || (!ready ? 'Đang tải…' : track.source)}</small>
+      </div>
+      <button aria-label="Lặp lại" title="Lặp lại" aria-pressed={loop} onClick={() => setLoop(!loop)}>
+        <Repeat />
+      </button>
+      <label title="Âm lượng" className="volume flex items-center gap-2">
+        {volume ? <Volume2 /> : <VolumeX />}
+        <input
+          type="range"
+          aria-label="Âm lượng"
+          min="0"
+          max="1"
+          step="0.01"
+          value={volume}
+          onChange={(e) => setVolume(+e.target.value)}
+        />
+      </label>
+      <button
+        title="Đóng trình phát"
+        aria-label="Đóng trình phát"
+        onClick={() => usePlayback.getState().select(null)}
+      >
+        <X />
+      </button>
+    </footer>
+  )
+}

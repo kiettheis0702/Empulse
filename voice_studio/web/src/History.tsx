@@ -1,0 +1,232 @@
+import { useState } from 'react'
+import { Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
+import { useInfiniteQuery } from '@tanstack/react-query'
+import * as Popover from '@radix-ui/react-popover'
+import {
+  api,
+  asset,
+  statuses,
+  time,
+  type HistoryItem,
+  type HistoryPage,
+  type Voice,
+  type Job,
+} from './api'
+import { Listen } from './Player'
+import { describe, type Jobs } from './jobs'
+
+const date = new Intl.DateTimeFormat('vi-VN', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+function RecordRow({ item, reuse }: { item: HistoryItem; reuse: (text: string) => void }) {
+  const { assets, status, voice_name, voice_id, text, created_at, duration_sec } = item
+  const title = voice_name || voice_id || item.project_slug || item.job_label || 'Chưa rõ giọng'
+  const file = assets.mp3 || assets.wav || assets.mp4
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+  async function restore() {
+    if (text) return reuse(text)
+    setLoading(true)
+    try {
+      const full = await api<HistoryItem>('history/' + encodeURIComponent(item.history_id))
+      if (full.text) reuse(full.text)
+      else setError('Bản này không lưu toàn văn.')
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setLoading(false)
+    }
+  }
+  return (
+    <article className="record">
+      <Listen track={file ? { id: file, source: 'Bản tạo', title } : null} label={'bản tạo ' + title} />
+      <div className="info">
+        <strong title={title} className="line-clamp-2">
+          {title}
+        </strong>
+        <small className={status !== 'done' ? 'warn' : ''}>
+          {statuses[status]}
+          {duration_sec != null && ' · ' + time(duration_sec)}
+        </small>
+        <small>{Number.isFinite(Date.parse(created_at)) && date.format(new Date(created_at))}</small>
+        {!!item.clipped_cue_count && <small className="warn">{item.clipped_cue_count} câu bị cắt</small>}
+        {!!item.needs_review_count && (
+          <small className="warn">{item.needs_review_count} câu cần nghe</small>
+        )}
+      </div>
+      <div className="excerpt">
+        <p className="line-clamp-3" title={text || item.text_preview}>
+          {item.text_preview || text || item.job_label || 'Không có lời'}
+        </p>
+      </div>
+      <div className="options flex items-center">
+        <button
+          onClick={restore}
+          disabled={loading || (!text && !item.text_preview)}
+          title="Lấy lại lời"
+          aria-label="Lấy lại lời"
+        >
+          <RotateCcw />
+        </button>
+        {assets.review_html && (
+          <a
+            href={asset(assets.review_html)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Mở bản kiểm tra"
+            aria-label="Mở bản kiểm tra"
+          >
+            <FileSearch />
+          </a>
+        )}
+        {(file || assets.srt) && (
+          <Popover.Root>
+            <Popover.Trigger title="Tải tệp" aria-label="Tải tệp">
+              <Download />
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content
+                className="panel downloads"
+                collisionPadding={12}
+                align="end"
+                aria-label="Tải tệp"
+              >
+                {(['wav', 'mp3', 'srt', 'mp4'] as const).map(
+                  (ext) =>
+                    assets[ext] && (
+                      <a key={ext} download={title + '.' + ext} href={asset(assets[ext])}>
+                        Tải {ext.toUpperCase()}
+                      </a>
+                    ),
+                )}
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>
+        )}
+      </div>
+      {error && (
+        <small className="col-span-full warn" role="alert">
+          {error}
+        </small>
+      )}
+    </article>
+  )
+}
+
+export function JobRow({ job, jobs }: { job: Job; jobs: Jobs }) {
+  const pending = jobs.cancel.variables === job.job_id
+  return (
+    <div className="job flex gap-2 items-center">
+      <div className="flex-1 min-w-0">
+        <strong>{describe(job)}</strong>
+        <p className="truncate">{job.request.text}</p>
+      </div>
+      <button
+        className="tool"
+        title="Hủy sau khi xử lý xong câu hiện tại"
+        disabled={jobs.cancel.isPending || (pending && jobs.cancel.isSuccess)}
+        onClick={() => jobs.cancel.mutate(job.job_id)}
+      >
+        {pending && !jobs.cancel.isError ? 'Đang hủy…' : 'Hủy'}
+      </button>
+    </div>
+  )
+}
+
+export function HistoryTable({
+  voices,
+  jobs,
+  reuse,
+}: {
+  voices: Voice[]
+  jobs: Jobs
+  reuse: (text: string) => void
+}) {
+  const [voice, filter] = useState('')
+  const history = useInfiniteQuery({
+    queryKey: ['history', voice],
+    initialPageParam: '',
+    queryFn: ({ pageParam }) =>
+      api<HistoryPage>(
+        'history?' + new URLSearchParams({ voice_id: voice, cursor: pageParam, limit: '50' }),
+      ),
+    getNextPageParam: (p) => p.next_cursor,
+  })
+  const items = history.data?.pages.flatMap((p) => p.items) ?? []
+  const latest = jobs.last?.result?.history_id
+  const result = jobs.result
+  const extra =
+    result.data &&
+    !items.some((i) => i.history_id === latest) &&
+    (!voice || result.data.voice_id === voice)
+      ? result.data
+      : null
+  return (
+    <>
+      <header className="flex items-center gap-2">
+        <h2 className="flex items-center gap-2">
+          <History />
+          Lịch sử
+        </h2>
+        <select
+          className="ml-auto"
+          aria-label="Lọc lịch sử theo giọng"
+          value={voice}
+          onChange={(e) => filter(e.target.value)}
+        >
+          <option value="">Tất cả giọng</option>
+          {voices.map((v) => (
+            <option key={v.voice_id} value={v.voice_id}>
+              {v.display_name}
+            </option>
+          ))}
+        </select>
+        <button
+          title="Làm mới lịch sử"
+          aria-label="Làm mới lịch sử"
+          disabled={history.isFetching}
+          onClick={() => history.refetch()}
+        >
+          <RefreshCw />
+        </button>
+      </header>
+      <div className="records overflow-y-auto flex-1 min-h-0" key={voice}>
+        {jobs.cancel.error && (
+          <p role="alert" className="warn">
+            {jobs.cancel.error.message}
+          </p>
+        )}
+        {jobs.current && <JobRow job={jobs.current} jobs={jobs} />}
+        {jobs.others.map((job) => (
+          <JobRow key={job.job_id} job={job} jobs={jobs} />
+        ))}
+        {history.isPending ? (
+          <p role="status">Đang tải lịch sử…</p>
+        ) : history.isError ? (
+          <p role="alert">
+            {history.error.message} <button onClick={() => history.refetch()}>Thử lại</button>
+          </p>
+        ) : !items.length && !extra ? (
+          <p>Chưa có bản đọc nào.</p>
+        ) : null}
+        {extra && <RecordRow item={extra} reuse={reuse} />}
+        {items.map((item) => (
+          <RecordRow key={item.history_id} item={item} reuse={reuse} />
+        ))}
+        {history.hasNextPage && (
+          <button
+            className="tool w-full"
+            disabled={history.isFetching}
+            onClick={() => history.fetchNextPage()}
+          >
+            {history.isFetchingNextPage ? 'Đang tải…' : 'Xem thêm'}
+          </button>
+        )}
+      </div>
+    </>
+  )
+}
