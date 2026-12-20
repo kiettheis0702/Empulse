@@ -36,7 +36,9 @@ from .mastering import (
     master_wav_broadcast,
 )
 from .normalizer import RE_EN_TAG, VietnameseTextNormalizer
-from .qa import PronunciationReranker, rank_key, take_needs_retry
+from .qa import (
+    PronunciationReranker, listen_only, qa_details, rank_key, restore_qa_details, take_needs_retry, take_needs_review,
+)
 from .rights import license_warning
 from .speaker import get_speaker_encoder
 
@@ -80,10 +82,11 @@ def _voice_fingerprint(profile) -> str:
 
 def _qa_version() -> str:
     """Fingerprint of the scoring code: cached takes are re-scored when it changes."""
-    from . import qa as _qa
+    from . import audio_flags, qa
 
     try:
-        return hashlib.sha1(Path(_qa.__file__).read_bytes()).hexdigest()[:10]
+        code = b"".join(Path(module.__file__).read_bytes() for module in (qa, audio_flags))
+        return hashlib.sha1(code).hexdigest()[:10]
     except OSError:
         return "unknown"
 
@@ -108,6 +111,7 @@ def _load_cached_take(c_wav: Path, c_meta: Path) -> tuple[CandidateTake, dict]:
         total_score=float(meta.get("total_score", 100.0)),
         qa_notes=list(meta.get("qa_notes") or []),
     )
+    restore_qa_details(take, meta)
     return take, meta
 
 
@@ -530,6 +534,8 @@ def dub_video_from_spec(
                     for k in range(max(1, int(max_takes))):
                         if k >= 1:
                             best = max(cands, key=rank_key)
+                            if listen_only(best):
+                                break
                             if (
                                 not take_needs_retry(best)
                                 and best.syllable_errors == 0.0
@@ -606,6 +612,7 @@ def dub_video_from_spec(
                         "seed": selected.seed,
                         "cfg_value": selected.cfg_value,
                         "asr_text": selected.asr_text,
+                        **qa_details(selected),
                         "cer_score": selected.cer_score,
                         "syllable_errors": selected.syllable_errors,
                         "timbre_similarity": selected.timbre_similarity,
@@ -811,7 +818,7 @@ def dub_video_from_spec(
     mean_score = round(sum(cr.selected.total_score for cr in chunk_results) / max(1, len(chunk_results)), 2)
     mean_cer = round(sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4)
     timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
-    needs_review = [cr.chunk_index + 1 for cr in chunk_results if take_needs_retry(cr.selected)]
+    needs_review = [cr.chunk_index + 1 for cr in chunk_results if take_needs_review(cr.selected)]
 
     chunks_manifest = [
         {
@@ -822,6 +829,7 @@ def dub_video_from_spec(
             "mode_used": cr.selected.mode_used,
             "seed": cr.selected.seed,
             "asr_text": cr.selected.asr_text,
+            **qa_details(cr.selected),
             "cer_score": cr.selected.cer_score,
             "syllable_errors": cr.selected.syllable_errors,
             "timbre_similarity": cr.selected.timbre_similarity,

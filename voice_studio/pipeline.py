@@ -30,7 +30,9 @@ from .config import LORAS_DIR, OUTPUTS_DIR, STUDIO_DATA_ROOT, VOICES_DIR, releas
 from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
 from .enroll import VoiceProfile, enroll_voice, ensure_default_profiles, find_ffmpeg, slugify_voice_id
 from .mastering import AssembledAudio, assemble_and_master
-from .qa import TIMBRE_WARN, PronunciationReranker, rank_key, take_needs_retry
+from .qa import (
+    TIMBRE_WARN, PronunciationReranker, qa_details, rank_key, restore_qa_details, take_needs_retry, take_needs_review,
+)
 from .rights import license_warning
 from .speaker import get_speaker_encoder
 
@@ -42,7 +44,7 @@ VieNeuV3TurboEngine = None
 # Total takes per chunk (first pass + self-heal retries) when ASR verification is on.
 MAX_TAKES_PER_CHUNK = 4
 TAKE_SYNTH_VERSION = "1"   # bump when synthesis logic changes (invalidates cached WAVs)
-TAKE_QA_VERSION = "4"      # English numbers and isolated speech tails, rescore without re-synthesis
+TAKE_QA_VERSION = "5"      # Contextual ASR comparison and time-localized listening flags
 
 
 @dataclass
@@ -163,7 +165,7 @@ def _write_review_html(
         sel = cr.selected
         sel_file = take_files.get((cr.chunk_index, 0), "")
         notes = " · ".join(sel.qa_notes) if sel.qa_notes else "Khớp chữ & âm học tốt"
-        badge_cls = "warn" if take_needs_retry(sel) else "good"
+        badge_cls = "warn" if take_needs_review(sel) else "good"
         if sel.total_score < 78:
             badge_cls = "bad"
 
@@ -392,19 +394,15 @@ def _load_cached_take(
             mode_used=str(meta.get("mode_used") or "cached"),
         )
         tk._cache_key = key  # type: ignore[attr-defined]
-        # Revisions 2–4 only changed English spans. Keep Vietnamese scores intact.
-        version = meta.get("qa_version")
-        compatible = version == TAKE_QA_VERSION or (
-            TAKE_QA_VERSION == "4" and not bilingual and version in ("1", "2", "3")
-        )
         if (
             allow_qa
             and meta.get("qa_scored")
-            and compatible
+            and meta.get("qa_version") == TAKE_QA_VERSION
             and bool(meta.get("qa_use_asr")) == bool(use_asr)
             and bool(meta.get("qa_has_timbre")) == bool(has_timbre)
         ):
             tk.asr_text = str(meta.get("asr_text") or "")
+            restore_qa_details(tk, meta)
             tk.cer_score = float(meta.get("cer_score") or 0.0)
             tk.syllable_errors = float(meta.get("syllable_errors") or 0.0)
             tk.en_near_miss = int(meta.get("en_near_miss") or 0)
@@ -450,6 +448,7 @@ def _save_cached_take(
             "qa_use_asr": bool(use_asr),
             "qa_has_timbre": bool(has_timbre),
             "asr_text": tk.asr_text,
+            **qa_details(tk),
             "cer_score": tk.cer_score,
             "syllable_errors": tk.syllable_errors,
             "en_near_miss": int(getattr(tk, "en_near_miss", 0)),
@@ -930,9 +929,9 @@ class VoiceStudioPipeline:
             sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4
         )
         timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
-        needs_review = [cr.chunk_index for cr in chunk_results if take_needs_retry(cr.selected) or cr.selected.needs_review]
+        needs_review = [cr.chunk_index for cr in chunk_results if take_needs_review(cr.selected)]
         if needs_review:
-            log(f"  ⚠ {len(needs_review)} câu vẫn dưới chuẩn sau tự sửa: {[i + 1 for i in needs_review]} — nghe lại trong review.html.")
+            log(f"  ⚠ {len(needs_review)} câu cần nghe đối chiếu: {[i + 1 for i in needs_review]} — nghe lại trong review.html.")
 
         review_html = job_dir / "review.html"
         _write_review_html(
@@ -1015,6 +1014,7 @@ class VoiceStudioPipeline:
                         "generation_sec": cr.selected.generation_sec,
                         "mode_used": cr.selected.mode_used,
                         "asr_text": cr.selected.asr_text,
+                        **qa_details(cr.selected),
                         "cer_score": cr.selected.cer_score,
                         "syllable_errors": cr.selected.syllable_errors,
                         "en_near_miss": int(getattr(cr.selected, "en_near_miss", 0)),

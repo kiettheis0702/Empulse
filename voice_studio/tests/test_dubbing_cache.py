@@ -218,3 +218,32 @@ def test_cached_takes_are_rescored_when_qa_logic_changes(tmp_path, monkeypatch) 
     st["db"].dub_video_from_spec(st["spec"], max_takes=1)
     assert st["synth"] == []
     assert st["scored"] == 2
+
+
+def test_unreliable_asr_only_requests_listening_and_survives_dub_cache(tmp_path, monkeypatch):
+    from voice_studio import qa
+
+    st = _setup(tmp_path, monkeypatch)
+    transcript = "Hãy đăng ký kênh"
+    st["wave"][:2400] *= 0.1
+    st["wave"][2400:9600] = 0
+
+    class Reranker(qa.PronunciationReranker):
+        def load(self):
+            self._asr = lambda *_args, **_kw: {"text": transcript}
+
+        def unload(self):
+            pass
+
+    monkeypatch.setattr(st["db"], "PronunciationReranker", Reranker)
+    for run in range(2):
+        res = st["db"].dub_video_from_spec(st["spec"], max_takes=3)
+        assert res["cache"]["reused"] == run * 2
+        assert res["needs_review_chunks_1based"] == [1, 2]
+        assert len(st["synth"]) == 2
+        data = json.loads((st["job_dir"] / "manifest.json").read_text(encoding="utf-8"))
+        for detail in data["chunk_details"]:
+            assert detail["asr_text_raw"] == transcript
+            assert detail["asr_text_compared"] == transcript.lower()
+            assert detail["asr_unreliable"] and detail["mismatches"]
+            assert detail["audio_flags"][0]["code"] == "detached_onset"
