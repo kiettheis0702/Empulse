@@ -19,6 +19,23 @@ import pytest
 
 
 @pytest.fixture
+def offline_dub(tmp_path, monkeypatch):
+    """Keep audio intermediates, CLI locks and alignment local to the fake dub."""
+    from voice_studio import config, dubbing, mastering
+    from voice_studio.align import ChunkForcedAligner
+
+    for module in (config, dubbing, mastering):
+        monkeypatch.setattr(module, "TEMP_DIR", tmp_path)
+    monkeypatch.setattr(dubbing, "release_gpu_memory", lambda: None)
+    align = ChunkForcedAligner.align_assembled
+
+    def interpolate(self, wav, spans, **kwargs):
+        return align(self, wav, spans, use_whisper_words=False, use_ctc=False)
+
+    monkeypatch.setattr(ChunkForcedAligner, "align_assembled", interpolate)
+
+
+@pytest.fixture
 def named_cards(tmp_path, monkeypatch):
     from vidgen.voice_card import Tuning, VoiceCard, save_card
 

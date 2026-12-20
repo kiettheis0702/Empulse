@@ -427,7 +427,16 @@ def _dispatch(args, parser):
             progress_cb=lambda m: print(m, flush=True),
         )
         print(json.dumps(res_dub, ensure_ascii=False, indent=2))
-        return 0 if res_dub.get("ok", True) else 1
+        if args.audit_only:
+            return 0 if res_dub.get("ok", True) else 1
+        if res_dub["clipped_cues"]:
+            print(f"Cảnh báo: Bản nháp bị cắt lời ở mốc {', '.join(res_dub['clipped_cues'])}. "
+                  "Hãy rút ngắn lời rồi dựng lại.", file=sys.stderr)
+            return 3
+        if res_dub["review_required"]:
+            ids = dict.fromkeys(r["cue_id"] for r in res_dub["review_reasons"])
+            print(f"Cảnh báo: Cần nghe lại các mốc {', '.join(ids)} trước khi duyệt.", file=sys.stderr)
+        return 0 if res_dub["export_ok"] else 1
 
     if args.cmd == "ab":
         cases = [

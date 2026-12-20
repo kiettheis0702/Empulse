@@ -299,7 +299,7 @@ def test_bilingual_tag_shielding_and_dub_linter() -> None:
     assert rep_ok.warnings == []
 
 
-def test_dub_video_from_spec_cache_resynth_and_stereo_pan_lufs(tmp_path: Path, monkeypatch) -> None:
+def test_dub_video_from_spec_cache_resynth_and_stereo_pan_lufs(tmp_path: Path, monkeypatch, offline_dub) -> None:
     import subprocess
     import voice_studio.dubbing as db
     import voice_studio.pipeline as pl
@@ -421,7 +421,7 @@ def test_dub_video_from_spec_cache_resynth_and_stereo_pan_lufs(tmp_path: Path, m
     )
 
     res1 = db.dub_video_from_spec(spec_file, max_takes=1)
-    assert res1["status"] == "ok"
+    assert res1["export_ok"] and res1["status"] == "needs_review"
     assert out_mp4.is_file() and out_srt.is_file()
     assert len(synth_calls) == 2
     first_c1_seed = synth_calls[0][1]
@@ -430,7 +430,7 @@ def test_dub_video_from_spec_cache_resynth_and_stereo_pan_lufs(tmp_path: Path, m
     # Run 2 with --resynth c1: c2 MUST come from SHA-1 chunk_cache (0 synth calls), while c1 MUST roll a NEW seed!
     synth_calls.clear()
     res2 = db.dub_video_from_spec(spec_file, resynth_cues={"c1"}, max_takes=1)
-    assert res2["status"] == "ok"
+    assert res2["export_ok"] and res2["status"] == "needs_review"
     assert len(synth_calls) == 1
     assert synth_calls[0][0] == "c1"
     assert synth_calls[0][1] != first_c1_seed

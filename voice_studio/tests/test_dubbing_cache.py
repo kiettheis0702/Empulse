@@ -13,9 +13,12 @@ import subprocess
 from pathlib import Path
 
 import numpy as np
+import pytest
 import soundfile as sf
 
 from voice_studio.engines.base import CandidateTake
+
+pytestmark = pytest.mark.usefixtures("offline_dub")
 
 SR = 48000
 CUES = [

@@ -399,9 +399,7 @@ def dub_video_from_spec(
     t_begin = time.perf_counter()
     job_slug = str(raw.get("job_name") or f"dub-{video_path.stem}-{voice_id}")
     job_dir = _resolve_p(raw.get("job_dir")) or (OUTPUTS_DIR / job_slug)
-    takes_dir = job_dir / "takes"
     cache_dir = job_dir / "chunk_cache"
-    takes_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     force_cues = set(resynth_cues or ())
@@ -550,9 +548,6 @@ def dub_video_from_spec(
             finally:
                 engine.unload()
 
-        for stale in takes_dir.glob("chunk_*.wav"):
-            stale.unlink(missing_ok=True)
-
         chunk_results: list[ChunkSynthResult] = []
         take_files: dict[tuple[int, int], str] = {}
         cr_by_index: dict[int, ChunkSynthResult] = {}
@@ -584,40 +579,6 @@ def dub_video_from_spec(
             chunk_results.append(cr)
             cr_by_index[ch.index] = cr
 
-            sel_path = takes_dir / f"chunk_{ch.index:03d}_best_seed{selected.seed}.wav"
-            sf.write(str(sel_path), selected.samples, selected.sample_rate, subtype="PCM_24")
-            take_files[(ch.index, 0)] = f"takes/{sel_path.name}"
-            for a_idx, alt in enumerate(alts, 1):
-                alt_path = takes_dir / f"chunk_{ch.index:03d}_alt{a_idx}_seed{alt.seed}.wav"
-                sf.write(str(alt_path), alt.samples, alt.sample_rate, subtype="PCM_24")
-                take_files[(ch.index, a_idx)] = f"takes/{alt_path.name}"
-
-            sig = _sig(ch)
-            shutil.copy2(sel_path, cache_dir / f"{sig}.wav")
-            (cache_dir / f"{sig}.json").write_text(
-                json.dumps(
-                    {
-                        "cache_version": DUB_CACHE_VERSION,
-                        "qa_version": qa_ver,
-                        "voice_fingerprint": voice_fp,
-                        "raw_text": ch.raw_text,
-                        "normalized_text": ch.normalized.voxcpm_text,
-                        "mode_used": selected.mode_used,
-                        "seed": selected.seed,
-                        "cfg_value": selected.cfg_value,
-                        "asr_text": selected.asr_text,
-                        "cer_score": selected.cer_score,
-                        "syllable_errors": selected.syllable_errors,
-                        "timbre_similarity": selected.timbre_similarity,
-                        "total_score": selected.total_score,
-                        "qa_notes": selected.qa_notes,
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                ),
-                encoding="utf-8",
-            )
-
         log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
         total_samples = int(round(total_video_sec * SR))
         rng = np.random.default_rng(20261118)
@@ -626,6 +587,11 @@ def dub_video_from_spec(
         chunk_spans: list[ChunkSpanTiming] = []
         cue_timing_report: list[dict] = []
         intra_pause_samples = int(round(0.16 * SR))
+        listen_threshold = float(raw.get("listen_tempo_threshold", 1.12))
+        listen_required_cues: list[str] = []
+        review_reasons: list[dict] = []
+        clipped_details: list[dict] = []
+        kept_approved_output = False
 
         for cue_idx, cue in enumerate(cues):
             crs = [cr_by_index[ch.index] for ch in cue_chunks_map[cue.id]]
@@ -690,21 +656,85 @@ def dub_video_from_spec(
                     cursor = min(hard_limit_sample, cursor + eff_intra)
 
             cue_end_s = cursor / SR
-            clipped_ms = round(clipped_samples_total / SR * 1000.0, 1)
-            if clipped_ms > 0:
-                log(
-                    f"  ⚠ [Tràn mốc {cue.id}] Đã nén tới {eff_tempo:.2f}x nhưng vẫn phải cắt đuôi {clipped_ms:.1f} ms "
-                    f"để không đè sang mốc sau -> khuyên rút gọn 2–4 từ."
-                )
+            tempo_used = round(eff_tempo, 3)
+            clipped_ms = 0.0
+            if clipped_samples_total:
+                # Never let rounding hide a cut of just one or two samples.
+                clipped_ms = max(0.1, round(clipped_samples_total / SR * 1000.0, 1))
+                if not clipped_details:
+                    draft = _draft_for_approved_output(job_dir)
+                    if draft is not None:
+                        job_dir = draft
+                        cache_dir = draft / "chunk_cache"
+                        cache_dir.mkdir()
+                        kept_approved_output = True
+                        log(f"  Giữ nguyên bản đã duyệt. Lưu bản nháp tại {job_dir}")
+
+                natural_wav = _save_natural_cue(job_dir, cue.id, base_segs, eff_intra, clipped_details)
+                clipped_details.append({
+                    "cue_id": cue.id, "clipped_ms": clipped_ms,
+                    "tempo_used": tempo_used, "natural_wav": str(natural_wav),
+                })
+                detail = f"Thiếu {clipped_ms:.1f} ms ở tốc độ {tempo_used:g}×. Nên rút gọn 2–4 từ."
+                log(f"  ⚠ [Tràn mốc {cue.id}] {detail}")
+                review_reasons.append({"cue_id": cue.id, "code": "clipped", "detail": detail})
+            if eff_tempo > listen_threshold:
+                listen_required_cues.append(cue.id)
+                review_reasons.append({
+                    "cue_id": cue.id, "code": "tempo_over_listen_threshold",
+                    "detail": f"Tốc độ {eff_tempo:g}× vượt ngưỡng nghe lại {listen_threshold:g}×.",
+                })
             cue_timing_report.append(
                 {
                     "cue_id": cue.id,
                     "window": [round(cue.start, 2), round(cue.end, 2)],
                     "actual": [round(cue_start_s, 3), round(cue_end_s, 3)],
-                    "tempo_used": round(eff_tempo, 3),
+                    "tempo_used": tempo_used,
                     "clipped_ms": clipped_ms,
                     "script": cue.text,
                 }
+            )
+
+        # Only now is the destination known. The approved review page also depends on takes/.
+        takes_dir = job_dir / "takes"
+        takes_dir.mkdir(parents=True, exist_ok=True)
+        for stale in takes_dir.glob("chunk_*.wav"):
+            stale.unlink(missing_ok=True)
+
+        for ch, cr in zip(all_chunks, chunk_results):
+            selected, alts = cr.selected, cr.alternatives
+            sel_path = takes_dir / f"chunk_{ch.index:03d}_best_seed{selected.seed}.wav"
+            sf.write(str(sel_path), selected.samples, selected.sample_rate, subtype="PCM_24")
+            take_files[(ch.index, 0)] = f"takes/{sel_path.name}"
+            for a_idx, alt in enumerate(alts, 1):
+                alt_path = takes_dir / f"chunk_{ch.index:03d}_alt{a_idx}_seed{alt.seed}.wav"
+                sf.write(str(alt_path), alt.samples, alt.sample_rate, subtype="PCM_24")
+                take_files[(ch.index, a_idx)] = f"takes/{alt_path.name}"
+
+            sig = _sig(ch)
+            shutil.copy2(sel_path, cache_dir / f"{sig}.wav")
+            (cache_dir / f"{sig}.json").write_text(
+                json.dumps(
+                    {
+                        "cache_version": DUB_CACHE_VERSION,
+                        "qa_version": qa_ver,
+                        "voice_fingerprint": voice_fp,
+                        "raw_text": ch.raw_text,
+                        "normalized_text": ch.normalized.voxcpm_text,
+                        "mode_used": selected.mode_used,
+                        "seed": selected.seed,
+                        "cfg_value": selected.cfg_value,
+                        "asr_text": selected.asr_text,
+                        "cer_score": selected.cer_score,
+                        "syllable_errors": selected.syllable_errors,
+                        "timbre_similarity": selected.timbre_similarity,
+                        "total_score": selected.total_score,
+                        "qa_notes": selected.qa_notes,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
             )
 
         peak_raw = float(np.max(np.abs(timeline)))
@@ -736,9 +766,13 @@ def dub_video_from_spec(
 
     out_mp4 = _resolve_p(raw.get("out_mp4")) or video_path.with_name(f"{video_path.stem}-{voice_id}.mp4")
     srt_out = _resolve_p(raw.get("out_srt")) or out_mp4.with_suffix(".srt")
+    if kept_approved_output:
+        out_mp4 = job_dir / out_mp4.name
+        srt_out = job_dir / srt_out.name
     srt_job = export_srt(words, job_dir / "subtitles.srt")
     srt_out.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(srt_job, srt_out)
+    if srt_job != srt_out:
+        shutil.copy2(srt_job, srt_out)
     # word-level timings of the final voice track, for callers that burn their own captions later
     words_payload = json.dumps(
         [{"text": w.text, "t0": round(float(w.t0), 3), "t1": round(float(w.t1), 3), "cue": w.scene_id} for w in words],
@@ -747,10 +781,24 @@ def dub_video_from_spec(
     (job_dir / "words.json").write_text(words_payload, encoding="utf-8")
     srt_out.with_suffix(".words.json").write_text(words_payload, encoding="utf-8")
 
+    needs_review = []
+    for cr in chunk_results:
+        if take_needs_retry(cr.selected) or cr.selected.needs_review:
+            needs_review.append(cr.chunk_index + 1)
+            review_reasons.append({"cue_id": cr.scene_id, "code": "needs_review_chunk",
+                                   "detail": f"Cần nghe lại đoạn #{cr.chunk_index + 1}."})
+    clipped_cues = [d["cue_id"] for d in clipped_details]
+    export_ok = not clipped_cues
+    review_required = bool(review_reasons)
     review_html = job_dir / "review.html"
+    title = f"ViVoice Dub · {video_path.name} · {profile.display_name} ({base_tempo:.2f}x)"
+    if not export_ok:
+        title += f" · Bản nháp bị cắt lời ở mốc {', '.join(clipped_cues)}"
+    elif review_required:
+        title += " · Cần nghe lại"
     _write_review_html(
         review_html,
-        title=f"ViVoice Dub · {video_path.name} · {profile.display_name} ({base_tempo:.2f}x)",
+        title=title,
         engine=engine_name,
         profile=profile,
         wav_rel=voice_master_wav.name,
@@ -811,7 +859,6 @@ def dub_video_from_spec(
     mean_score = round(sum(cr.selected.total_score for cr in chunk_results) / max(1, len(chunk_results)), 2)
     mean_cer = round(sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4)
     timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
-    needs_review = [cr.chunk_index + 1 for cr in chunk_results if take_needs_retry(cr.selected)]
 
     chunks_manifest = [
         {
@@ -831,10 +878,17 @@ def dub_video_from_spec(
         }
         for cr in chunk_results
     ]
-    clipped_cues = [c["cue_id"] for c in cue_timing_report if c.get("clipped_ms", 0.0) > 0.0]
-
     summary = {
-        "status": "ok",
+        "status": "clipped" if not export_ok else "needs_review" if review_required else "ok",
+        "run_status": "completed",
+        "export_ok": export_ok,
+        "ok": export_ok,
+        "review_required": review_required,
+        "review_reasons": review_reasons,
+        "clipped_details": clipped_details,
+        "listen_required_cues": listen_required_cues,
+        "listen_tempo_threshold": listen_threshold,
+        "kept_approved_output": kept_approved_output,
         "out_mp4": str(out_mp4),
         "out_srt": str(srt_out),
         "review_html": str(review_html),
@@ -871,3 +925,40 @@ def dub_video_from_spec(
         encoding="utf-8",
     )
     return summary
+
+
+def _draft_for_approved_output(job_dir: Path) -> Path | None:
+    manifest = job_dir / "manifest.json"
+    if not manifest.is_file():
+        return None
+    previous = json.loads(manifest.read_text(encoding="utf-8-sig"))
+    if previous.get("human_listening_approved") is not True and previous.get("approved") is not True:
+        return None
+    draft = job_dir / time.strftime("draft-%Y%m%d-%H%M%S")
+    try:
+        draft.mkdir()
+    except FileExistsError:
+        draft = draft.with_name(f"{draft.name}-{uuid4().hex[:8]}")
+        draft.mkdir()
+    return draft
+
+
+def _save_natural_cue(
+    job_dir: Path, cue_id: str, segments: list[np.ndarray], pause_samples: int, previous: list[dict],
+) -> Path:
+    """Save all tempo-adjusted speech and intra-cue gaps before the timeline cut and fades."""
+    directory = job_dir / "natural"
+    directory.mkdir(exist_ok=True)
+    # An ID is a single filename, never a path. Windows also folds case.
+    name = cue_id
+    if (re.search(r'[<>:"/\\|?*\x00-\x1f]', name) or Path(name + ".wav").is_reserved()
+            or any(d["cue_id"].casefold() == name.casefold() for d in previous)):
+        name = f"cue-{uuid4().hex}"
+    wav = directory / f"{name}.wav"
+    pause = np.zeros(pause_samples, dtype=np.float32)
+    with sf.SoundFile(str(wav), "w", samplerate=SR, channels=1, subtype="PCM_24") as out:
+        for i, seg in enumerate(segments):
+            if i:
+                out.write(pause)
+            out.write(seg)
+    return wav
