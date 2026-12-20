@@ -15,6 +15,7 @@ from pydantic import BaseModel
 # One line per kind module. Order does not matter.
 KIND_MODULES = [
     "voice_studio.runtime.kind_speak",
+    "voice_studio.runtime.kind_project",
 ]
 
 

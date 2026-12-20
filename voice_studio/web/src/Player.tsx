@@ -4,7 +4,7 @@ import WaveSurfer from 'wavesurfer.js'
 import { create } from 'zustand'
 import { asset, time } from './api'
 
-export type Track = { id: string; title: string; source: 'Mẫu gốc' | 'Bản tạo' }
+export type Track = { id: string; title: string; source: 'Mẫu gốc' | 'Bản tạo'; projectSlug?: string }
 interface Playback {
   track: Track | null
   playing: boolean
@@ -92,7 +92,10 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
         if (live) setError('Nhấn phát để nghe.')
       })
     })
-    void ws.load(asset(track.id)).catch(() => {
+    const url = track.projectSlug
+      ? '/v1/projects/' + encodeURIComponent(track.projectSlug) + '/assets/' + encodeURIComponent(track.id)
+      : asset(track.id)
+    void ws.load(url).catch(() => {
       if (live) setError('Không mở được tệp âm thanh.')
     })
     return () => {
