@@ -29,6 +29,10 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 - **Chốt chặn chống ngọng tự động (Closed-Loop Self-Healing):** Dùng `whisper-large-v3-turbo` nghe kiểm lại ngay từng câu vừa sinh; nếu trệch dấu hoặc nuốt chữ sẽ tự động đổi `seed`/`CFG` sinh lại trước khi qua câu mới.
 - **Hậu kỳ, Spectral Ducking & Căn mốc từ `MMS_FA` CTC (độ phân giải khung `20 ms`) cho Video:** Cân bằng âm lượng từng câu (`±0.35 dB` Voiced RMS), mastering chuẩn phát sóng (`-16 / -14 LUFS`, `48 kHz / 24-bit`), căn mốc từng từ bằng mạng CTC Viterbi **`MMS_FA` độ phân giải khung `20 ms`** (tự bung số liệu `343 m/s`, `20°C`, `THPT`, ghi nhận rõ bộ căn mốc thực chạy trong `manifest.json`), xuất `.wav`, `.mp3`, phụ đề `.srt`, cắt file từng cảnh và trộn nhạc nền **3-Band Linkwitz-Riley Spectral Ducking** trong `vidgen/audio.py` giữ nguyên bass/treble nhạc nền khi giọng đọc vang lên.
 
+### Cách chọn cấu hình giọng
+
+Thông số bạn ghi rõ được ưu tiên trước thông số trên thẻ cùng engine, sau đó mới đến mặc định chung. Với `selection=auto` (CLI, dự án, dub và API tổng hợp), tên “Hải Đăng” chọn VieNeu, còn mã đầy đủ `vieneu-hai-dang` giữ VoxCPM2 để tương thích dự án cũ. Muốn dùng mã với VieNeu, ghi rõ `--engine vieneu` hoặc `"engine": "vieneu"` trong tệp dub. Gradio và `GET /v1/voices/{voice_id}/config` mặc định dùng `selection=card`, nên cả hai cách gọi đều chọn VieNeu và hệ số nghỉ 0,45 với preset `studio`. Trường `legacy_id_engine` cho biết engine khi gọi bằng mã ở chế độ `auto`. Bạn có thể chỉnh lại các giá trị trong Gradio trước khi tạo giọng.
+
 ### Sơ đồ thư mục (Không chiếm ổ `C:`)
 
 | Đường dẫn | Vai trò |

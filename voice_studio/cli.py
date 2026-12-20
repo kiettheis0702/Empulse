@@ -7,10 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine, studio_shortcut
-
 from .config import VOICES_DIR, audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
-from .engines.base import SynthesisConfig
+from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles, upgrade_voice_profile
 from .lora_prep import build_lora_dataset
 from .rights import license_warning
@@ -214,14 +212,14 @@ def _dispatch(args, parser):
     if args.cmd in ("bank", "bench", "certify", "lint-script"):
         return bank_cli.run(args, VOICES_DIR)
     if args.cmd in ("speak", "project"):
-        shortcut = studio_shortcut(args.voice, VOICES_DIR)
-        args.voice = shortcut or args.voice
-        args.engine = args.engine or shortcut_engine(args.voice, VOICES_DIR)
-        tuning = settings(args.voice, args.engine, VOICES_DIR)
-        if args.candidates is None:
-            args.candidates = tuning.candidates
-        if args.pause_scale is None:
-            args.pause_scale = default_pause_scale(args.voice, args.engine, args.preset, VOICES_DIR)
+        resolved = resolve_voice(args.voice, voices_dir=VOICES_DIR, overrides={
+            "engine": args.engine, "style_preset": args.preset, "tempo": args.tempo,
+            "candidates_per_chunk": args.candidates, "pause_scale": args.pause_scale,
+            "cfg_scale": getattr(args, "cfg", None),
+            "inference_timesteps": getattr(args, "steps", None) or None,
+            "enable_asr_rerank": not getattr(args, "no_asr", False),
+        })
+        args.voice = resolved.voice_id
 
     if args.cmd == "doctor":
         hw = check_hardware(min_free_ram_gib=1.0)
@@ -339,21 +337,13 @@ def _dispatch(args, parser):
             txt = args.script_file.read_text(encoding="utf-8")
         if not txt:
             parser.error("Cần truyền --text hoặc --script-file")
-        cfg = SynthesisConfig(
-            engine=args.engine,
-            cfg_scale=tuning.cfg_scale if args.cfg is None else args.cfg,
-            inference_timesteps=args.steps or tuning.steps,
-            temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
-            style_preset=args.preset,
-            tempo=args.tempo,
+        cfg = build_synthesis_config(
+            resolved,
             target_duration_sec=args.target_duration,
             strict_duration=bool(args.strict_duration),
             bilingual_mode=args.bilingual,
             bilingual_min_en_words=args.bilingual_min_en_words,
-            candidates_per_chunk=args.candidates,
-            enable_asr_rerank=not args.no_asr,
             master_audio=not args.no_master,
-            pause_scale=args.pause_scale,
             level_chunks=not args.no_level,
         )
         pipe = VoiceStudioPipeline()
@@ -382,17 +372,7 @@ def _dispatch(args, parser):
         return 0
 
     if args.cmd == "project":
-        cfg = SynthesisConfig(
-            engine=args.engine,
-            cfg_scale=tuning.cfg_scale, inference_timesteps=tuning.steps,
-            temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
-            style_preset=args.preset,
-            pause_scale=args.pause_scale,
-            tempo=args.tempo,
-            strict_duration=bool(args.strict_duration),
-            candidates_per_chunk=args.candidates,
-            enable_asr_rerank=True,
-        )
+        cfg = build_synthesis_config(resolved, strict_duration=bool(args.strict_duration))
         pipe = VoiceStudioPipeline()
         res = pipe.synthesize_project(
             args.project_json,

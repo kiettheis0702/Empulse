@@ -141,10 +141,11 @@ def test_alignment_preserves_exact_script_token_count(tmp_path: Path) -> None:
     assert "50m²" in srt_file.read_text(encoding="utf-8")
 
 
-def test_enroll_and_assemble_mastering(tmp_path: Path) -> None:
+def test_enroll_and_assemble_mastering(tmp_path: Path, monkeypatch) -> None:
     ensure_default_profiles()
     profiles = list_voice_profiles()
     assert len(profiles) >= 1
+    monkeypatch.setattr("voice_studio.enroll.VOICES_DIR", tmp_path / "voices")
 
     # Synthetic clean sine speech-like test signal to verify enroll + mastering without GPU
     sr = 48000
@@ -193,10 +194,6 @@ def test_enroll_and_assemble_mastering(tmp_path: Path) -> None:
     assert assembled.sample_rate == 48000
     assert assembled.clipped_samples == 0
     assert "acoustics" in prof.extra and "clone_grade" in prof.extra["acoustics"]
-
-    import shutil
-
-    shutil.rmtree(prof.dir, ignore_errors=True)
 
 
 def test_fastapi_server_and_gradio_ui() -> None:
