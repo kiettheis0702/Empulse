@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from datetime import datetime
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from vidgen.voice_card import (Rights, Tuning, VoiceCard, has_card, load_card,
 
 from .config import SOURCES_DIR, VOICES_DIR
 
+CARD_LOCK = threading.Lock()
 V3_URL = "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo"
 RESTRICTED = {"ngoc-huyen", "pham-tuyen"}
 # Only used to migrate the four legacy profiles. Runtime settings live on each card.
