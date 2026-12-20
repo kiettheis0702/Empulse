@@ -20,12 +20,11 @@ from uuid import uuid4
 import numpy as np
 import soundfile as sf
 
-from vidgen.studio_voices import settings, shortcut_engine, studio_shortcut
-
 from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
-from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
+from .engines.base import CandidateTake, ChunkSynthResult
+from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import find_ffmpeg
 from .mastering import (
     ChunkSpanTiming,
@@ -373,13 +372,16 @@ def dub_video_from_spec(
     video_path = _resolve_p(raw.get("video"))
     video_dur = _probe_media_duration(video_path) if (video_path and video_path.is_file()) else raw.get("duration_sec")
     voice_id = str(voice_override or raw.get("voice") or "ngoc-huyen-2-0")
-    shortcut = studio_shortcut(voice_id, VOICES_DIR)
-    voice_id = shortcut or voice_id
-    engine_name = str(raw.get("engine") or shortcut_engine(voice_id, VOICES_DIR))
-    tuning = settings(voice_id, engine_name, VOICES_DIR)
-    base_tempo = float(tempo_override or raw.get("base_tempo") or (1.0 if shortcut else 1.15))
+    resolved = resolve_voice(voice_id, voices_dir=VOICES_DIR, overrides={
+        "engine": raw.get("engine") or None,
+        "base_tempo_dub": tempo_override or raw.get("base_tempo") or None,
+        "style_preset": raw.get("style_preset") or None,
+        "inference_timesteps": raw.get("steps") or None,
+    })
+    voice_id, engine_name = resolved.voice_id, resolved.engine
+    base_tempo = float(resolved.base_tempo_dub)
     max_tempo = float(raw.get("max_tempo") or 1.35)
-    style_preset = str(raw.get("style_preset") or ("studio" if shortcut else "tiktok-viral"))
+    style_preset = resolved.dub_preset
 
     audit = audit_cues(cues, voice_id=voice_id, base_tempo=base_tempo, video_duration_sec=float(video_dur) if video_dur else None)
     for w in audit.warnings:
@@ -417,7 +419,7 @@ def dub_video_from_spec(
     for cue in cues:
         sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
         for ch in sc_chunks:
-            ch.prompt_style = tuning.prompt_style
+            ch.prompt_style = resolved.prompt_style
             ch.index = len(all_chunks)
             all_chunks.append(ch)
         cue_chunks_map[cue.id] = sc_chunks
@@ -438,8 +440,8 @@ def dub_video_from_spec(
             f"v{DUB_CACHE_VERSION}", profile.voice_id, engine_name, style_preset, str(profile.lora_path or ""),
             voice_fp, spoken.strip(), ch.raw_text.strip(),
         ])
-        params = (raw.get("steps") or tuning.steps, tuning.cfg_scale, tuning.temperature,
-                  tuning.top_k, tuning.prompt_style, raw.get("base_seed") or 108)
+        params = (resolved.inference_timesteps, resolved.cfg_scale, resolved.temperature,
+                  resolved.top_k, resolved.prompt_style, raw.get("base_seed") or 108)
         if params != (24, None, 0.78, 25, None, 108):
             key += repr(params)
         return hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
@@ -488,14 +490,9 @@ def dub_video_from_spec(
     if adopted_legacy:
         log(f"  Nhận lại {adopted_legacy} câu từ cache phiên bản cũ (không đọc lại các câu đã duyệt).")
     log(f"1/5 Tổng cộng {len(cues)} mốc -> {len(all_chunks)} câu ({len(cached_takes)} cache, {len(to_synth)} sinh mới).")
-    cfg = SynthesisConfig(
-        engine=engine_name,  # type: ignore[arg-type]
-        style_preset=style_preset,  # type: ignore[arg-type]
-        tempo=base_tempo,
-        candidates_per_chunk=tuning.candidates,
-        temperature=tuning.temperature, top_k=tuning.top_k, cfg_scale=tuning.cfg_scale, prompt_style=tuning.prompt_style,
-        enable_asr_rerank=True,
-        inference_timesteps=int(raw.get("steps") or tuning.steps),
+    cfg = build_synthesis_config(
+        resolved, style_preset=style_preset, tempo=base_tempo, pause_scale=1.0,
+        inference_timesteps=int(resolved.inference_timesteps),
         base_seed=int(raw.get("base_seed") or 108),
     )
 

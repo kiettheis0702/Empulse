@@ -15,12 +15,11 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
-from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine, studio_shortcut
-
 from vidgen.voice_card import load_card, valid_id
 from . import bank
 from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR, studio_gpu_lock
-from .engines.base import SynthesisConfig
+from .api_voice_config import voice_config_router
+from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
 
@@ -30,6 +29,7 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.include_router(voice_config_router(lambda: VOICES_DIR))
 _pipeline = VoiceStudioPipeline()
 _GPU_LOCK = threading.Lock()
 _STATUS_LOCK = threading.Lock()
@@ -69,6 +69,7 @@ class StudioSynthesizeRequest(BaseModel):
     tempo: float = 1.0
     target_duration_sec: float | None = None
     strict_duration: bool = False
+    pause_scale: float | None = None
     candidates_per_chunk: int = 2
     enable_asr_rerank: bool = True
     bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] = "auto_switch"
@@ -140,12 +141,9 @@ def api_enroll_voice(
 
 @app.post("/v1/audio/speech")
 def openai_compatible_speech(req: OpenAISpeechRequest):
-    shortcut = studio_shortcut(req.voice, VOICES_DIR)
-    engine_name: Literal["voxcpm2", "vieneu"] = (
-        "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
-    )
-    if "model" not in req.model_fields_set:
-        engine_name = shortcut_engine(shortcut or req.voice, VOICES_DIR)
+    engine = None
+    if "model" in req.model_fields_set:
+        engine = "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
     raw_instr = (req.instructions or "").strip()
     is_preset = raw_instr in ("studio", "tiktok-viral", "edu-clear", "story-podcast")
     preset_val: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] = (
@@ -153,22 +151,16 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     )
     style_instr = "" if is_preset else raw_instr
     clamped_tempo = float(max(0.5, min(2.0, req.speed)))
-    tuning = settings(shortcut or req.voice, engine_name, VOICES_DIR)
-    cfg = SynthesisConfig(
-        engine=engine_name,
-        cfg_scale=tuning.cfg_scale, inference_timesteps=tuning.steps,
-        temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
-        pause_scale=default_pause_scale(shortcut or req.voice, engine_name, preset_val, VOICES_DIR),
-        style_preset=preset_val,
-        tempo=clamped_tempo,
-        style_instruction=style_instr,
-        cloning_mode="controllable" if style_instr else "auto",
-        candidates_per_chunk=1,
-        enable_asr_rerank=False,
+    resolved = resolve_voice(req.voice, voices_dir=VOICES_DIR, overrides={
+        "engine": engine, "style_preset": preset_val, "tempo": clamped_tempo,
+        "candidates_per_chunk": 1, "enable_asr_rerank": False,
+    })
+    cfg = build_synthesis_config(
+        resolved, style_instruction=style_instr, cloning_mode="controllable" if style_instr else "auto",
     )
     try:
-        with _gpu_job(f"speech:{engine_name}:{req.voice}"):
-            res = _pipeline.synthesize(voice=shortcut or req.voice, text=req.input, config=cfg)
+        with _gpu_job(f"speech:{resolved.engine}:{req.voice}"):
+            res = _pipeline.synthesize(voice=resolved.voice_id, text=req.input, config=cfg)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -179,26 +171,15 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
 
 @app.post("/v1/studio/synthesize")
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
-    shortcut = studio_shortcut(req.voice, VOICES_DIR)
-    engine = req.engine if "engine" in req.model_fields_set else shortcut_engine(shortcut or req.voice, VOICES_DIR)
-    tuning = settings(shortcut or req.voice, engine, VOICES_DIR)
-    cfg = SynthesisConfig(
-        engine=engine,
-        cfg_scale=tuning.cfg_scale, inference_timesteps=tuning.steps,
-        temperature=tuning.temperature, top_k=tuning.top_k, prompt_style=tuning.prompt_style,
-        pause_scale=default_pause_scale(shortcut or req.voice, engine, req.style_preset, VOICES_DIR),
-        style_preset=req.style_preset,
-        tempo=req.tempo,
-        target_duration_sec=req.target_duration_sec,
-        strict_duration=req.strict_duration,
-        bilingual_mode=req.bilingual_mode,
-        candidates_per_chunk=req.candidates_per_chunk if "candidates_per_chunk" in req.model_fields_set else tuning.candidates,
-        enable_asr_rerank=req.enable_asr_rerank,
+    resolved = resolve_voice(req.voice, voices_dir=VOICES_DIR, overrides=req.model_dump(exclude_unset=True))
+    cfg = build_synthesis_config(
+        resolved, target_duration_sec=req.target_duration_sec,
+        strict_duration=req.strict_duration, bilingual_mode=req.bilingual_mode,
     )
     try:
-        with _gpu_job(f"synthesize:{engine}:{req.voice}"):
+        with _gpu_job(f"synthesize:{resolved.engine}:{req.voice}"):
             res = _pipeline.synthesize(
-                voice=shortcut or req.voice,
+                voice=resolved.voice_id,
                 text=req.text,
                 scenes=req.scenes,
                 scene_target_durations=req.scene_target_durations,

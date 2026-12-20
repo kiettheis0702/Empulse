@@ -6,8 +6,8 @@ from pathlib import Path
 
 import gradio as gr
 
-from .config import REPO_ROOT
-from .engines.base import SynthesisConfig
+from .config import REPO_ROOT, VOICES_DIR
+from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles
 from .lora_prep import build_lora_dataset
 from .normalizer import (
@@ -58,7 +58,30 @@ def _project_choices() -> list[str]:
     return [str(p.relative_to(REPO_ROOT)) for p in sorted(proj_root.glob("*/project.json"))]
 
 
+def _voice_defaults(voice, preset="studio", engine=None):
+    config = resolve_voice(voice or "", voices_dir=VOICES_DIR, selection="card",
+                           overrides={"style_preset": preset, "engine": engine})
+    return config.engine, config.pause_scale, config.candidates_per_chunk
+
+
+def _bind_voice_defaults(voice, preset, engine, pause, candidates):
+    voice.change(_voice_defaults, inputs=[voice, preset], outputs=[engine, pause, candidates])
+    engine.input(lambda v, p, e: _voice_defaults(v, p, e)[1:],
+                 inputs=[voice, preset, engine], outputs=[pause, candidates])
+    preset.input(lambda v, p, e: _voice_defaults(v, p, e)[1],
+                 inputs=[voice, preset, engine], outputs=[pause])
+
+
+def _ui_config(voice, engine, preset, candidates, pause, asr=True):
+    resolved = resolve_voice(voice, voices_dir=VOICES_DIR, selection="card", overrides={
+        "engine": engine, "style_preset": preset, "candidates_per_chunk": int(candidates),
+        "pause_scale": float(pause), "enable_asr_rerank": bool(asr),
+    })
+    return build_synthesis_config(resolved)
+
+
 def build_ui() -> gr.Blocks:
+    default_engine, default_pause, default_candidates = _voice_defaults("empire-nam")
     with gr.Blocks(title="ViVoice Studio — Clone Giọng & TTS Tiếng Việt 48kHz") as demo:
         gr.Markdown(
             """
@@ -107,7 +130,7 @@ def build_ui() -> gr.Blocks:
                                     ("VoxCPM2 Studio 48kHz (Âm sắc sâu + Tự chuyển ngữ Anh–Việt)", "voxcpm2"),
                                     ("VieNeu-TTS v3 Turbo 48kHz (10.000h Thuần Việt + Nhịp nhanh)", "vieneu"),
                                 ],
-                                value="voxcpm2",
+                                value=default_engine,
                                 label="Chọn Engine Tổng Hợp",
                             )
                         with gr.Row():
@@ -122,15 +145,16 @@ def build_ui() -> gr.Blocks:
                                 label="Phong cách Nhịp & Hậu kỳ Âm thanh",
                             )
                             cand_slider = gr.Slider(
-                                minimum=1, maximum=4, step=1, value=2,
+                                minimum=1, maximum=4, step=1, value=default_candidates,
                                 label="Số bản sinh thử mỗi câu (Best-of-N chống ngọng)",
                             )
                             pause_slider = gr.Slider(
-                                minimum=0.6, maximum=1.5, step=0.05, value=1.0,
+                                minimum=0, maximum=1.5, step=0.05, value=default_pause,
                                 label="Hệ số nhịp nghỉ giữa câu",
                             )
                             asr_chk = gr.Checkbox(value=True, label="Bật Whisper kiểm tra dấu & căn mốc từ")
 
+                        _bind_voice_defaults(saved_voice, preset_sel, engine_sel, pause_slider, cand_slider)
                         run_btn = gr.Button("🎙️ Tạo Voice 48 kHz Ngay", variant="primary")
 
                 with gr.Row():
@@ -141,13 +165,7 @@ def build_ui() -> gr.Blocks:
 
                 def _on_quick_speak(v_saved, v_file, v_tx, lora_p, txt, eng, preset_s, n_cand, p_scale, do_asr):
                     target_voice = v_file if v_file else v_saved
-                    cfg = SynthesisConfig(
-                        engine=eng,
-                        style_preset=preset_s,
-                        candidates_per_chunk=int(n_cand),
-                        pause_scale=float(p_scale),
-                        enable_asr_rerank=bool(do_asr),
-                    )
+                    cfg = _ui_config(target_voice, eng, preset_s, n_cand, p_scale, do_asr)
                     res = _pipeline.synthesize(
                         voice=target_voice,
                         text=txt,
@@ -243,7 +261,7 @@ def build_ui() -> gr.Blocks:
                 with gr.Row():
                     proj_dd = gr.Dropdown(choices=_project_choices(), label="Chọn project.json trong repo")
                     proj_voice = gr.Dropdown(choices=_voice_choices(), value="empire-nam", label="Chọn Giọng Clone")
-                    proj_eng = gr.Radio(["voxcpm2", "vieneu"], value="voxcpm2", label="Engine")
+                    proj_eng = gr.Radio(["voxcpm2", "vieneu"], value=default_engine, label="Engine")
                     proj_preset = gr.Dropdown(
                         choices=[
                             ("Phòng thu (-16 LUFS · Studio)", "studio"),
@@ -254,26 +272,26 @@ def build_ui() -> gr.Blocks:
                         value="studio",
                         label="Preset Hậu kỳ",
                     )
+                with gr.Row():
+                    proj_cand = gr.Slider(1, 4, step=1, value=default_candidates, label="Số bản sinh thử mỗi câu")
+                    proj_pause = gr.Slider(0, 1.5, step=0.05, value=default_pause, label="Hệ số nhịp nghỉ giữa câu")
+                _bind_voice_defaults(proj_voice, proj_preset, proj_eng, proj_pause, proj_cand)
                 proj_btn = gr.Button("🚀 Xuất Trọn Bộ Voice + Cắt Cảnh + Mốc Từ Cho Project", variant="primary")
                 proj_audio = gr.Audio(label="Toàn bài đã ghép", type="filepath")
                 proj_out_md = gr.Markdown()
 
-                def _on_proj(p_rel, v_id, eng_s, preset_s="studio"):
+                def _on_proj(p_rel, v_id, eng_s, preset_s, n_cand, p_scale):
                     if not p_rel:
                         raise gr.Error("Hãy chọn một project.json!")
-                    cfg = SynthesisConfig(
-                        engine=eng_s,
-                        style_preset=preset_s,
-                        candidates_per_chunk=2,
-                        enable_asr_rerank=True,
-                    )
+                    cfg = _ui_config(v_id, eng_s, preset_s, n_cand, p_scale)
                     res = _pipeline.synthesize_project(REPO_ROOT / p_rel, voice=v_id, config=cfg)
                     return (
                         str(res.wav_path),
                         f"✅ Đã xuất **{len(res.scene_outputs)} cảnh** tại `{res.job_dir}`\n- Master WAV: `{res.wav_path}`\n- Phụ đề SRT: `{res.srt_path}`\n- Trang nghe duyệt: `{res.review_html_path}`",
                     )
 
-                proj_btn.click(_on_proj, inputs=[proj_dd, proj_voice, proj_eng, proj_preset], outputs=[proj_audio, proj_out_md])
+                proj_btn.click(_on_proj, inputs=[proj_dd, proj_voice, proj_eng, proj_preset, proj_cand, proj_pause],
+                               outputs=[proj_audio, proj_out_md])
 
             # ===============================================================
             # TAB 4: COLAB LORA PACKAGER

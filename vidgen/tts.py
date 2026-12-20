@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import env, ffmpeg
 from .voice_card import has_card, load_card, tuning_fingerprint
-from .studio_voices import shortcut_engine, studio_shortcut
+from .studio_voices import studio_shortcut
 from .timing import Word, fallback_words
 from .voice_markup import SPEAKER_PREFIX, ensure_terminal_punct, has_voice_markup, strip_voice_markup
 
@@ -718,13 +718,20 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
         print(msg, file=sys.stderr)
 
 
+def _studio_config(voice: str, provider: str, model: str | None):
+    # Keep Studio's environment bootstrap out of non-Studio providers.
+    from voice_studio.voice_config import resolve_voice
+
+    engine = None
+    if provider != "studio" or model:
+        engine = "vieneu" if provider == "vieneu" or "vieneu" in (model or "").lower() else "voxcpm2"
+    return resolve_voice(voice or DEFAULT_NAMES[engine or "studio"], voices_dir=_studio_root() / "voices",
+                         overrides={"engine": engine})
+
+
 def _studio_target(voice: str, provider: str, model: str | None) -> tuple[str, str]:
-    shortcut = studio_shortcut(voice, _studio_root() / "voices")
-    native = provider == "vieneu" or "vieneu" in (model or "").lower()
-    if provider == "studio" and not model:
-        native = shortcut_engine(shortcut or voice, _studio_root() / "voices") == "vieneu"
-    eng = "vieneu" if native else "voxcpm2"
-    return eng, shortcut or voice or DEFAULT_NAMES[eng]
+    resolved = _studio_config(voice, provider, model)
+    return resolved.engine, resolved.voice_id
 
 
 def _studio(
@@ -743,7 +750,8 @@ def _studio(
     When the server is up, its errors and timeouts are raised as-is: falling back to the CLI would load
     a second copy of the models onto the same 12 GB GPU while the server is still working.
     """
-    eng, voice_id = _studio_target(voice, provider, model)
+    resolved = _studio_config(voice, provider, model)
+    eng, voice_id = resolved.engine, resolved.voice_id
     preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
     tempo = _rate_to_speed(rate)
 
@@ -755,7 +763,7 @@ def _studio(
         "engine": eng,
         "style_preset": preset,
         "tempo": tempo,
-        "candidates_per_chunk": load_card(_studio_root() / "voices", voice_id).tuning.candidates,
+        "candidates_per_chunk": resolved.candidates_per_chunk,
         "enable_asr_rerank": True,
     }).encode("utf-8")
     if not env.get("VOICE_STUDIO_LEXICON") and _studio_server_up(api_url):
@@ -867,7 +875,8 @@ def synthesize_studio_scenes(
     log=None,
 ) -> dict[str, TTSResult]:
     """Synthesize multi-scene scripts with per-scene `voice` & `target_duration` via ViVoice Studio."""
-    eng, voice_id = _studio_target(voice, provider, model)
+    resolved = _studio_config(voice, provider, model)
+    eng, voice_id = resolved.engine, resolved.voice_id
     preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
     tempo = _rate_to_speed(rate)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -890,7 +899,7 @@ def synthesize_studio_scenes(
                 "engine": eng,
                 "style_preset": preset,
                 "tempo": tempo,
-                "candidates_per_chunk": load_card(_studio_root() / "voices", voice_id).tuning.candidates,
+                "candidates_per_chunk": resolved.candidates_per_chunk,
                 "enable_asr_rerank": True,
             }).encode("utf-8")
             req = urllib.request.Request(
