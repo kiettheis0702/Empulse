@@ -18,6 +18,17 @@ except OSError:
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def isolated_runtime(tmp_path, monkeypatch):
+    """CLI/HTTP tests must never take the live GPU lock or process real queued jobs."""
+    from voice_studio import config, dubbing, enroll, mastering
+
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    monkeypatch.delenv("VOICE_STUDIO_TAKES_CACHE", raising=False)
+    for module in (config, dubbing, enroll, mastering):
+        monkeypatch.setattr(module, "TEMP_DIR", tmp_path)
+
+
 @pytest.fixture
 def offline_dub(tmp_path, monkeypatch):
     """Keep audio intermediates, CLI locks and alignment local to the fake dub."""

@@ -17,6 +17,7 @@ from .normalizer import (
     save_custom_lexicon,
 )
 from .pipeline import VoiceStudioPipeline
+from .runtime.gpu_lock import gpu_lock
 
 _pipeline = VoiceStudioPipeline()
 
@@ -163,6 +164,7 @@ def build_ui() -> gr.Blocks:
                         out_files = gr.File(label="Tải về trọn bộ (WAV 24-bit, MP3 192k, SRT, HTML Review)")
                 out_log = gr.Markdown(label="Báo cáo kiểm tra phát âm từng câu")
 
+                @gpu_lock("Gradio tạo giọng", on_wait=gr.Info)
                 def _on_quick_speak(v_saved, v_file, v_tx, lora_p, txt, eng, preset_s, n_cand, p_scale, do_asr):
                     target_voice = v_file if v_file else v_saved
                     cfg = _ui_config(target_voice, eng, preset_s, n_cand, p_scale, do_asr)
@@ -230,6 +232,7 @@ def build_ui() -> gr.Blocks:
                 en_preview = gr.Audio(label="Đoạn mẫu vàng mặc định đã trích xuất (48 kHz sạch)", type="filepath")
                 en_info = gr.JSON(label="Thông số Hồ sơ giọng & Các ngăn sắc thái (prompt_bank)")
 
+                @gpu_lock("Gradio lưu giọng", on_wait=gr.Info)
                 def _on_enroll(f_obj, name_s, acc_s, sep_s, tx_s):
                     if not f_obj:
                         raise gr.Error("Hãy chọn ít nhất 1 file audio hoặc video trước!")
@@ -280,6 +283,7 @@ def build_ui() -> gr.Blocks:
                 proj_audio = gr.Audio(label="Toàn bài đã ghép", type="filepath")
                 proj_out_md = gr.Markdown()
 
+                @gpu_lock("Gradio đọc dự án", on_wait=gr.Info)
                 def _on_proj(p_rel, v_id, eng_s, preset_s, n_cand, p_scale):
                     if not p_rel:
                         raise gr.Error("Hãy chọn một project.json!")
@@ -308,6 +312,7 @@ def build_ui() -> gr.Blocks:
                 lora_zip_out = gr.File(label="Tải gói Dataset ZIP đưa lên Colab")
                 lora_summary = gr.Markdown()
 
+                @gpu_lock("Gradio chuẩn bị LoRA", on_wait=gr.Info)
                 def _on_prep_lora(files_list, spk_s):
                     if not files_list:
                         raise gr.Error("Hãy tải lên ít nhất 1 file audio/video dài!")

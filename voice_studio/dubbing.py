@@ -24,6 +24,7 @@ from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult
+from .runtime.errors import check_cancelled, checkpoint
 from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import find_ffmpeg
 from .mastering import (
@@ -356,9 +357,12 @@ def dub_video_from_spec(
     max_takes: int = 6,
     audit_only: bool = False,
     progress_cb: Callable[[str], None] | None = None,
+    cancel_check: Callable[[], bool] | None = None,
+    progress_event: Callable[[dict], None] | None = None,
 ) -> dict:
     """End-to-end cue-locked video dubbing + incremental cache + auto-ducked SFX muxing."""
     log = progress_cb or (lambda m: None)
+    check_cancelled(cancel_check)
     spec_file = Path(spec_path).resolve()
     spec_dir = spec_file.parent
     raw, cues = parse_dub_spec(spec_file)
@@ -415,6 +419,7 @@ def dub_video_from_spec(
     cue_chunks_map: dict[str, list[SpeechChunk]] = {}
     all_chunks: list[SpeechChunk] = []
     for cue in cues:
+        check_cancelled(cancel_check)
         sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
         for ch in sc_chunks:
             ch.prompt_style = resolved.prompt_style
@@ -451,6 +456,7 @@ def dub_video_from_spec(
     to_synth: list[SpeechChunk] = []
     adopted_legacy = 0
     for ch in all_chunks:
+        check_cancelled(cancel_check)
         sig = _sig(ch)
         c_wav = cache_dir / f"{sig}.wav"
         c_meta = cache_dir / f"{sig}.json"
@@ -505,21 +511,24 @@ def dub_video_from_spec(
     takes_by_chunk: dict[int, list[CandidateTake]] = {idx: [tk] for idx, tk in cached_takes.items()}
 
     try:
+        check_cancelled(cancel_check)
         reranker.load()
         aligner._asr = reranker._asr
         if stale_qa:
             log(f"  Chấm lại QA {len(stale_qa)} câu lấy từ cache vì bộ chấm đã thay đổi...")
-            for ch in stale_qa:
+            for done, ch in enumerate(stale_qa):
+                checkpoint(cancel_check, progress_event, "checking", done, len(stale_qa))
                 reranker.score_candidates(
                     ch, [cached_takes[ch.index]], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
                 )
         if to_synth:
+            check_cancelled(cancel_check)
             hw = check_hardware(min_free_ram_gib=3.5)
             log(f"2/5 Tổng hợp Closed-Loop trên {hw.gpu_name} (VRAM trống {hw.free_vram_gib:.1f} GiB)...")
             engine = _make_engine(cfg, profile)
             engine.load()
             try:
-                for ch in to_synth:
+                for done, ch in enumerate(to_synth):
                     ch_cfg = replace(cfg, base_seed=resynth_seed_bump[ch.index]) if ch.index in resynth_seed_bump else cfg
                     cands: list[CandidateTake] = []
                     for k in range(max(1, int(max_takes))):
@@ -536,7 +545,9 @@ def dub_video_from_spec(
                                 f"  ↻ [Tự sửa {ch.scene_id}] điểm={best.total_score:.1f}, "
                                 f"lỗi={best.syllable_errors:g}, timbre={best.timbre_similarity} -> seed #{k + 1}"
                             )
+                        checkpoint(cancel_check, progress_event, "generating", done, len(to_synth))
                         tk = _synth_take(engine, ch_cfg, ch, profile, k, len(all_chunks), log)
+                        checkpoint(cancel_check, progress_event, "checking", done, len(to_synth))
                         reranker.score_candidates(
                             ch, [tk], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
                         )
@@ -604,6 +615,9 @@ def dub_video_from_spec(
                 encoding="utf-8",
             )
 
+        checkpoint(cancel_check, progress_event, "assembling", len(all_chunks), len(all_chunks))
+        # Honour a cancel only after every finished take is cached, so the GPU work survives.
+        check_cancelled(cancel_check)
         log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
         total_samples = int(round(total_video_sec * SR))
         rng = np.random.default_rng(20261118)
@@ -619,6 +633,7 @@ def dub_video_from_spec(
         kept_approved_output = False
 
         for cue_idx, cue in enumerate(cues):
+            check_cancelled(cancel_check)
             crs = [cr_by_index[ch.index] for ch in cue_chunks_map[cue.id]]
             avail_sec = cue.end - cue.start
             raw_segs = [cr.selected.samples.astype(np.float32) for cr in crs]
@@ -806,6 +821,7 @@ def dub_video_from_spec(
         license_note=rights_note,
     )
 
+    check_cancelled(cancel_check)
     sfx_wav = _resolve_p(raw.get("sfx_wav"))
     extracted_sfx: Path | None = None
     if not sfx_wav and raw.get("use_video_audio_as_sfx"):

@@ -147,6 +147,7 @@ def test_enroll_and_assemble_mastering(tmp_path: Path, monkeypatch) -> None:
     assert len(profiles) >= 1
     monkeypatch.setattr("voice_studio.enroll.VOICES_DIR", tmp_path / "voices")
 
+    monkeypatch.setattr("voice_studio.enroll.VOICES_DIR", tmp_path / "voices")
     # Synthetic clean sine speech-like test signal to verify enroll + mastering without GPU
     sr = 48000
     t = np.linspace(0, 4.0, int(4.0 * sr), endpoint=False, dtype=np.float32)
@@ -687,6 +688,19 @@ def test_take_cache_crash_recovery_single_sentence_edit_and_vieneu_without_voxcp
     monkeypatch.setattr(pl, "VoxCPM2StudioEngine", CrashAtChunk2Engine)
     cfg = SynthesisConfig(engine="voxcpm2", candidates_per_chunk=1, enable_asr_rerank=False)
     four_sents = "Câu thứ nhất rất rõ. Câu thứ hai tiếp nối. Câu thứ ba bị lỗi. Câu thứ tư kết thúc."
+
+    # Cancellation after one sentence must skip both the next engine call and assembly.
+    from voice_studio.runtime.errors import JobCancelled
+    events = []
+    with pytest.raises(JobCancelled):
+        pl.VoiceStudioPipeline().synthesize(
+            voice="cache-v", text=four_sents, config=cfg, out_dir=tmp_path / "cancel",
+            use_take_cache=False, cancel_check=lambda: bool(called_chunks), progress_event=events.append,
+        )
+    assert called_chunks == [0]
+    assert events == [{"stage": "generating", "done": 0, "total": 4}]
+    assert not (tmp_path / "cancel/manifest.json").exists()
+    called_chunks.clear()
 
     with pytest.raises(RuntimeError, match="Simulated GPU OOM"):
         pl.VoiceStudioPipeline().synthesize(voice="cache-v", text=four_sents, config=cfg, out_dir=tmp_path / "run1")
