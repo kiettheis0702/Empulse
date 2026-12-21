@@ -108,7 +108,7 @@ def _invalid_number(value):
 
 
 def _groups(outputs):
-    """Walk parents first. A run with its own snapshots is one history entry."""
+    """Index each render once. Only legacy archive/take and snapshot folders share an owner."""
     groups = {}
     for folder, dirs, files in os.walk(outputs):
         dirs.sort()
@@ -117,7 +117,18 @@ def _groups(outputs):
         path = Path(folder) / "manifest.json"
         if path.resolve() != path or path.parent == outputs:
             continue
-        owner = next((p for p in path.parents if p in groups), path.parent)
+        # The active manifest is a compatibility alias, not a second render.
+        if "runs" in dirs:
+            try:
+                rid = json.loads(path.read_text("utf-8-sig")).get("run_id")
+                if isinstance(rid, str) and Path(rid).name == rid and (
+                        path.parent / "runs" / rid / "manifest.json").is_file():
+                    continue
+            except (OSError, ValueError, AttributeError, RecursionError):
+                pass
+        owner = path.parent
+        if owner.name in ("take", "snapshot") and owner.parent in groups:
+            owner = owner.parent
         groups.setdefault(owner, []).append(path)
     return groups.values()
 
@@ -181,7 +192,8 @@ class Library:
                     metadata = fields
                     created = doc.get("created_at")
                     label = _string(doc.get("job_label"), doc.get("job_name"))
-                    if doc.get("status") == "partial" or doc.get("run_status") == "partial":
+                    if (doc.get("status") in ("partial", "clipped") or doc.get("run_status") == "partial"
+                            or fields.get("clipped_cue_count") or doc.get("export_ok") is False):
                         status = "partial"
                 elif status != "unreadable":
                     # Fill absent parent fields only. Never override an existing render.
@@ -222,7 +234,11 @@ class Library:
         indexed = skipped = 0
         errors = []
         for paths in _groups(self.outputs):
-            hid = history_id(paths[0], self.outputs)
+            path = paths[0]
+            # Keep favorites and links to a pre-versioning job bound to its original audio.
+            if path.parent.name.startswith("legacy-") and path.parent.parent.name == "runs":
+                path = path.parents[2] / "manifest.json"
+            hid = history_id(path, self.outputs)
             stamp = json.dumps([(str(p), _stamp(p)) for p in paths])
             previous = old.pop(hid, None)
             if previous and previous[0] == stamp and all(
@@ -298,6 +314,21 @@ class Library:
         self.sync()
         with closing(sqlite3.connect(self.db)) as conn:
             row = conn.execute("SELECT item,chunks,manifest FROM history WHERE id=?", (hid,)).fetchone()
+            if not row:
+                # Older callers still compute the ID from the active, top-level manifest.
+                for candidate in conn.execute("SELECT item,chunks,manifest FROM history"):
+                    path = Path(candidate[2])
+                    if path.parent.parent.name != "runs":
+                        continue
+                    active = path.parents[2] / "manifest.json"
+                    if history_id(active, self.outputs) != hid:
+                        continue
+                    try:
+                        if json.loads(active.read_text("utf-8-sig")).get("run_id") == path.parent.name:
+                            row = candidate
+                            break
+                    except (OSError, ValueError, AttributeError):
+                        continue
         if row:
             item = json.loads(row[0])
             if row[1] != "null":

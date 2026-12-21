@@ -82,7 +82,8 @@ def test_clip_saves_full_take_and_protects_approved_files(job, capsys, approval)
             assert Path(res[key]).parent == dest and Path(res[key]).is_file()
         assert Path(res["mix_info"]["mix_wav"]).parent == dest
     else:
-        assert dest == root
+        assert dest == root / "runs" / res["run_id"]
+        assert json.loads((root / "manifest.json").read_text("utf8"))["run_id"] == res["run_id"]
     wav = dest / "natural" / "c1.wav"
     assert res["clipped_details"] == [{"cue_id": "c1", "clipped_ms": 630.0, "tempo_used": 1.0,
                                        "natural_wav": str(wav)}]

@@ -113,6 +113,9 @@ def render(ctx):
             needs_review_count=len(qa["audio_flags"]), license_warning=doc.get("license_warning")
             or (doc.get("voice_profile") or {}).get("license_warning"),
         ))
+        from ..selections import Selections
+        Selections(lib.data).register_take(
+            target, **{k: v for k, v in take.items() if k not in ("assets", "take_id", "text_hash")})
         return public(result)
     except Exception:
         shutil.rmtree(folder, ignore_errors=True)

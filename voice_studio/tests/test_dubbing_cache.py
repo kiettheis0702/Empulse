@@ -36,7 +36,7 @@ def _setup(tmp_path: Path, monkeypatch) -> dict:
     vid_path = tmp_path / "source.mp4"
     subprocess.run(
         [find_ffmpeg(), "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=160x120:r=30:d=4.5",
-         "-c:v", "libx264", "-pix_fmt", "yuv420p", str(vid_path)],
+         "-c:v", "libx264", "-threads", "1", "-pix_fmt", "yuv420p", str(vid_path)],
         check=True,
     )
     sfx_path = tmp_path / "sfx.wav"
@@ -246,7 +246,7 @@ def test_audit_only_plans_from_natural_cache_without_engine_or_writes(tmp_path, 
     monkeypatch.setattr(enroll, "VOICES_DIR", tmp_path / "voices")
     monkeypatch.setattr(db, "VOICES_DIR", enroll.VOICES_DIR)
     monkeypatch.setattr(db, "TEMP_DIR", tmp_path)
-    monkeypatch.setattr(db.ChunkForcedAligner, "align_assembled", lambda *a, **kw: [])
+    # offline_dub interpolates non-empty subtitles without loading a model.
     pl.resolve_or_enroll_voice("test-dub-voice").save()
     raw = json.loads(spec.read_text(encoding="utf-8"))
     raw["cues"] = [

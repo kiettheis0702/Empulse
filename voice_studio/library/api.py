@@ -81,6 +81,9 @@ def asset(asset_id: str):
     if re.fullmatch("a_[a-f0-9]{20}", asset_id):
         path = library.asset(asset_id)
         if not path:
+            from ..selections import Selections
+            path = Selections(library.data).asset(asset_id)
+        if not path:
             path = next((file for p in profiles(library.data)
                          for aid, file, _, _ in sample_files(library.data, p) if aid == asset_id), None)
     if not path or path.suffix.lower() not in MEDIA:

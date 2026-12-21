@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
+import { Heart, Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import * as Popover from '@radix-ui/react-popover'
 import {
@@ -14,6 +14,7 @@ import {
   type Job,
 } from './api'
 import { Listen } from './Player'
+import { useFavorites } from './api/favorites'
 import { go } from './app'
 import { fromHistory } from './api/compare'
 import { describe, type Jobs } from './jobs'
@@ -26,11 +27,13 @@ const date = new Intl.DateTimeFormat('vi-VN', {
   minute: '2-digit',
 })
 function RecordRow({
+  favorites,
   comparison,
   item,
   reuse,
   voice,
 }: {
+  favorites: ReturnType<typeof useFavorites>
   comparison: { ids: string[]; toggle: (id: string) => void; busy: boolean }
   item: HistoryItem
   reuse: (text: string) => void
@@ -39,6 +42,7 @@ function RecordRow({
   const { assets, status, voice_name, voice_id, text, created_at, duration_sec } = item
   const title =
     (voice && shortName(voice)) || voice_name || voice_id || item.project_slug || item.job_label || 'Chưa rõ giọng'
+  const favorite = favorites.list.data?.history_ids.includes(item.history_id)
   const file = assets.mp3 || assets.wav || assets.mp4
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -78,6 +82,15 @@ function RecordRow({
         </p>
       </div>
       <div className="options flex items-center">
+        <button
+          aria-label={'Yêu thích bản đọc · ' + title}
+          title={favorite ? 'Bỏ yêu thích bản đọc' : 'Yêu thích bản đọc'}
+          aria-pressed={favorite}
+          disabled={favorite === undefined || favorites.toggle.isPending}
+          onClick={() => favorites.toggle.mutate(item.history_id)}
+        >
+          <Heart aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
+        </button>
         {(assets.wav || assets.mp3) && (
           <label className="flex size-8 cursor-pointer items-center justify-center" title="Chọn để so A/B">
             <input type="checkbox" aria-label={'So A/B · ' + title}
@@ -170,6 +183,7 @@ export function HistoryTable({
 }) {
   const [voice, filter] = useState('')
   const [ids, select] = useState<string[]>([])
+  const favorites = useFavorites()
   const compare = useMutation({ mutationFn: fromHistory })
   const comparison = {
     ids,
@@ -227,6 +241,13 @@ export function HistoryTable({
           <RefreshCw />
         </button>
       </header>
+      {favorites.list.isError ? (
+        <p className="warn" role="alert">
+          Chưa tải được bản yêu thích. <button onClick={() => favorites.list.refetch()}>Thử lại</button>
+        </p>
+      ) : favorites.toggle.isError && (
+        <p className="warn" role="alert">Chưa lưu được lựa chọn yêu thích. Hãy thử lại.</p>
+      )}
       {!!ids.length && (
         <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
           <button
@@ -261,9 +282,10 @@ export function HistoryTable({
         ) : !items.length && !extra ? (
           <p>Chưa có bản đọc nào.</p>
         ) : null}
-        {extra && <RecordRow comparison={comparison} item={extra} reuse={reuse} voice={byId.get(extra.voice_id ?? '')} />}
+        {extra && <RecordRow favorites={favorites} comparison={comparison} item={extra} reuse={reuse} voice={byId.get(extra.voice_id ?? '')} />}
         {items.map((item) => (
           <RecordRow
+            favorites={favorites}
             comparison={comparison}
             key={item.history_id}
             item={item}

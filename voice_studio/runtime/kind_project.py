@@ -1,6 +1,7 @@
 """Render only changed chunks. Publish by replacing the active manifest last."""
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import asdict
 from typing import Literal
 from uuid import uuid4
@@ -10,6 +11,7 @@ import soundfile as sf
 from pydantic import BaseModel, ConfigDict, Field
 
 from .. import ids, project_plan as pp
+from ..selections.runs import publish
 from ..align import ChunkForcedAligner, export_srt
 from ..mastering import ChunkSpanTiming, STYLE_PRESET_DEFAULTS, _apply_pitch_preserving_tempo, master_wav_broadcast
 from .errors import check_cancelled
@@ -165,8 +167,7 @@ def _assemble(ctx, plan, folder, run):
                            mastered=plan.config.master_audio))
 
 
-def _register(plan, manifest, hid, folder):
-    store = pp.selections()
+def _register(plan, manifest, hid, folder, store):
     if not store:
         return
     slug = plan.view["slug"]
@@ -181,6 +182,7 @@ def _register(plan, manifest, hid, folder):
         scope = dict(project_id=slug, scene_id=item["scene_id"], line_id=item["line_id"])
         store.register_take(wav, run_id=manifest["run_id"], text=item["raw_text"], scope=scope,
                             history_id=hid, engine=manifest["engine"], voice_id=item["style"][0],
+                            cache_key=selected.get("cache_key"),
                             duration_sec=selected["duration_sec"], qa=dict(
                                 needs_review=item["index"] in manifest["qa_summary"]["needs_review_chunks"],
                                 audio_flags=selected.get("audio_flags", []), mismatches=selected.get("mismatches", [])))
@@ -203,19 +205,16 @@ def run_project(ctx: JobContext):
     run.mkdir(parents=True)
     _generate(ctx, plan, run)
     manifest = _assemble(ctx, plan, folder, run)
-    active = folder / "manifest.json"
-    hid = ids.history_id(active, pp.root() / "outputs")
+    hid = ids.history_id(run / "manifest.json", pp.root() / "outputs")
     with pp.WRITE_LOCK:
         if pp.plan(slug, **options).view["plan_id"] != req["plan_id"]:
             raise ValueError("Dự án đã thay đổi trong lúc ghép.")
         check_cancelled(ctx.cancelled)
-        _register(plan, manifest, hid, folder)
-        payload = pp.encode(manifest)
-        pp.atomic(run / "manifest.json", payload)
-        if active.exists():
-            pp.atomic(run / "previous.json", active.read_bytes())
-        check_cancelled(ctx.cancelled)
-        pp.atomic(active, payload)
+        store = pp.selections()
+        with store.transaction() if hasattr(store, "transaction") else nullcontext():
+            _register(plan, manifest, hid, folder, store)
+            check_cancelled(ctx.cancelled)
+            publish(folder, run, manifest, folder_relative=True, cancel_check=ctx.cancelled)
     return dict(history_id=hid, duration_sec=manifest["audio"]["duration_sec"],
                 needs_review_count=len(manifest["qa_summary"]["needs_review_chunks"]))
 

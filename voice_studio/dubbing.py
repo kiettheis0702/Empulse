@@ -646,7 +646,11 @@ def dub_video_from_spec(
     total_video_sec = float(video_dur)
     from .pipeline import _make_engine, _synth_take, _write_review_html
 
+    from .selections import runs
     cache_dir.mkdir(parents=True, exist_ok=True)
+    folder = job_dir
+    job_dir = folder / "runs" / uuid4().hex
+    job_dir.mkdir(parents=True)
 
     rights_note = license_warning(profile)
     if rights_note:
@@ -657,6 +661,12 @@ def dub_video_from_spec(
     cached_takes, prev_takes = cache.cached_takes, cache.prev_takes
     stale_qa, to_synth = cache.stale_qa, cache.to_synth
     resynth_seed_bump = cache.resynth_seed_bump
+    scopes = runs.scopes(raw.get("project_id") or job_slug, all_chunks)
+    pinned = runs.pinned(scopes, all_chunks)
+    if pinned:
+        cached_takes.update(pinned)
+        to_synth = [ch for ch in to_synth if ch.index not in pinned]
+        stale_qa = [ch for ch in stale_qa if ch.index not in pinned]
     adopted_legacy = cache.adopted_legacy
 
     if adopted_legacy:
@@ -759,6 +769,8 @@ def dub_video_from_spec(
 
             # Cache right after synthesis, in the main job dir: entries are keyed by content (_sig), so they never
             # touch an approved deliverable, and a crash while assembling must not throw away finished GPU work.
+            if ch.index in pinned:
+                continue
             sig = cache.signatures[ch.index]
             sf.write(str(cache_dir / f"{sig}.wav"), selected.samples, selected.sample_rate, subtype="PCM_24")
             (cache_dir / f"{sig}.json").write_text(
@@ -873,7 +885,7 @@ def dub_video_from_spec(
                 # Never let rounding hide a cut of just one or two samples.
                 clipped_ms = max(0.1, round(clipped_samples_total / SR * 1000.0, 1))
                 if not clipped_details:
-                    draft = _draft_for_approved_output(job_dir)
+                    draft = _draft_for_approved_output(folder)
                     if draft is not None:
                         job_dir = draft
                         kept_approved_output = True
@@ -907,8 +919,6 @@ def dub_video_from_spec(
         # Only now is the destination known. The approved review page also depends on takes/.
         takes_dir = job_dir / "takes"
         takes_dir.mkdir(parents=True, exist_ok=True)
-        for stale in takes_dir.glob("chunk_*.wav"):
-            stale.unlink(missing_ok=True)
 
         for ch, cr in zip(all_chunks, chunk_results):
             selected, alts = cr.selected, cr.alternatives
@@ -949,13 +959,10 @@ def dub_video_from_spec(
 
     out_mp4 = _resolve_p(raw.get("out_mp4")) or video_path.with_name(f"{video_path.stem}-{voice_id}.mp4")
     srt_out = _resolve_p(raw.get("out_srt")) or out_mp4.with_suffix(".srt")
-    if kept_approved_output:
-        out_mp4 = job_dir / out_mp4.name
-        srt_out = job_dir / srt_out.name
-    srt_job = export_srt(words, job_dir / "subtitles.srt")
-    srt_out.parent.mkdir(parents=True, exist_ok=True)
-    if srt_job != srt_out:
-        shutil.copy2(srt_job, srt_out)
+    target_mp4, target_srt = out_mp4, srt_out
+    out_mp4 = job_dir / "video.mp4"
+    srt_out = job_dir / "subtitles.srt"
+    export_srt(words, job_dir / "subtitles.srt")
     # word-level timings of the final voice track, for callers that burn their own captions later
     words_payload = json.dumps(
         [{"text": w.text, "t0": round(float(w.t0), 3), "t1": round(float(w.t1), 3), "cue": w.scene_id} for w in words],
@@ -1074,8 +1081,13 @@ def dub_video_from_spec(
         "listen_required_cues": listen_required_cues,
         "listen_tempo_threshold": listen_threshold,
         "kept_approved_output": kept_approved_output,
-        "out_mp4": str(out_mp4),
-        "out_srt": str(srt_out),
+        "run_id": job_dir.name,
+        "voice_id": profile_id,
+        "engine": engine_name,
+        "mp4": str(out_mp4),
+        "srt": str(srt_out),
+        "out_mp4": str(out_mp4 if kept_approved_output else target_mp4),
+        "out_srt": str(srt_out if kept_approved_output else target_srt),
         "review_html": str(review_html),
         "voice_mp3": str(voice_master_mp3),
         "voice_wav": str(voice_master_wav),
@@ -1102,14 +1114,19 @@ def dub_video_from_spec(
         },
         "elapsed_sec": round(time.perf_counter() - t_begin, 1),
     }
-    (job_dir / "manifest.json").write_text(
-        json.dumps(
-            {**summary, "cue_timings": cue_timing_report, "chunk_details": chunks_manifest},
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    doc = {**summary, "cue_timings": cue_timing_report, "chunk_details": chunks_manifest}
+    runs.require_files([voice_master_wav, voice_master_mp3, review_html, mix_wav, out_mp4, srt_out,
+                        job_dir / "words.json", *(job_dir / f for f in take_files.values())])
+    check_cancelled(cancel_check)
+    exports = {}
+    if not kept_approved_output:
+        exports = {target_mp4: out_mp4, target_srt: srt_out,
+                   target_srt.with_suffix(".words.json"): job_dir / "words.json"}
+        # Old CLI tools also browse the flat takes directory. Never overwrite an old take.
+        exports.update({folder / ref: job_dir / ref for ref in take_files.values()
+                        if not (folder / ref).exists()})
+    runs.finish(folder, job_dir, doc, chunk_results, take_files, scopes, {i - 1 for i in needs_review},
+                exports, cancel_check=cancel_check)
     return summary
 
 
