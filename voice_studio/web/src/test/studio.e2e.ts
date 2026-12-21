@@ -48,6 +48,8 @@ async function setup(page: Page, offline = false) {
       current = { ...job, request, client_request_id: request.client_request_id }
       return route.fulfill({ status: 202, json: current })
     }
+    if (path === 'jobs/test-job/pause' && current) current.state = 'paused'
+    if (path === 'jobs/test-job/resume' && current) current.state = 'running'
     if (path === 'jobs/test-job/cancel' && current) current.state = 'cancelled'
     if (path.startsWith('jobs/test-job') && current) return json(current)
     return route.fulfill({ status: 404, json: { detail: 'Không tìm thấy' } })
@@ -73,8 +75,7 @@ const shot = (page: Page, name: string) =>
   page.screenshot({ path: join(tmpdir(), 'viv-w7-' + name + '.png') })
 test('phát và đổi bản, bố cục, cuộn, giữ lời và vị trí', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
-  const { calls, errors } = await setup(page)
-  const before = calls.filter((p) => p === 'jobs').length
+  const { sends, errors } = await setup(page)
   await page.locator('textarea').fill('Một ngày mới bắt đầu từ những âm thanh quen thuộc.')
   await sample(page).click()
   await expect(page.locator('footer small')).toHaveText('Mẫu gốc')
@@ -123,7 +124,7 @@ test('phát và đổi bản, bố cục, cuộn, giữ lời và vị trí', as
   await page.waitForFunction(() => document.getAnimations().length === 0)
   await page.locator('.wave canvas').first().waitFor()
   await shot(page, 'light')
-  expect(calls.filter((p) => p === 'jobs')).toHaveLength(before)
+  expect(sends).toHaveLength(0)
   expect(errors).toEqual([])
 })
 test('tìm giọng, quyền, yêu thích và khóa khi chưa có API', async ({ page }) => {
@@ -157,7 +158,7 @@ test('không gửi lại việc khi mất phản hồi trước lúc lưu mã', 
     () => JSON.parse(sessionStorage.getItem('viv.job')!).client_request_id,
   )
   await page.unroute('**/v1/jobs')
-  await page.route('**/v1/jobs?active=true', (route) =>
+  await page.route('**/v1/jobs?active=true*', (route) =>
     route.fulfill({ json: { jobs: [{ ...job, client_request_id: original }] } }),
   )
   await page.reload()
@@ -273,7 +274,11 @@ test('#16 xem cách đọc, tạo theo thẻ, tải lại, hoàn thành và hủ
   await page.getByLabel('Lấy lại lời').first().click()
   await expect(page.locator('textarea')).toHaveValue(records[0].text!)
   await generate(page).click()
-  await page.locator('.job button').first().click()
+  await page.locator('.job').getByRole('button', { name: 'Tạm dừng' }).click()
+  await expect(page.locator('.notice')).toContainText('Đã tạm dừng')
+  await page.locator('.notice').getByRole('button', { name: 'Tiếp tục' }).click()
+  await expect(page.locator('.notice')).toContainText('Đang tạo giọng')
+  await page.locator('.job').getByRole('button', { name: 'Hủy' }).click()
   await expect(page.locator('.notice')).toContainText('Đã hủy')
   expect(sends[0].client_request_id).not.toBe(sends[1].client_request_id)
   expect(errors).toEqual([])

@@ -44,7 +44,7 @@ export const PAGES: PageDef[] = [
   { id: 'hieu-ung', label: 'Hiệu ứng', icon: AudioWaveform, enabled: true, page: lazy(() => import('./pages/Effects')) },
   { id: 'cong-cu', label: 'Công cụ', icon: Wrench, enabled: true, page: lazy(() => import('./pages/Tools')) },
   { id: 'mo-hinh', label: 'Mô hình', icon: Cpu, enabled: true, page: lazy(() => import('./pages/Models')) },
-  { id: 'cai-dat', label: 'Cài đặt', icon: Settings, enabled: false, page: lazy(() => import('./pages/Settings')) },
+  { id: 'cai-dat', label: 'Cài đặt', icon: Settings, enabled: true, page: lazy(() => import('./pages/Settings')) },
   {
     id: 'so-ab',
     label: 'So A/B',

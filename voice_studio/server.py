@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterator, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from vidgen.voice_card import load_card, valid_id
@@ -26,7 +26,7 @@ from .library.api import StudioFiles, router as library_router
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
 from .routers import feature_routers
 from .runtime.api_jobs import jobs_router
-from .runtime.gpu_lock import current_holder, gpu_lock
+from .runtime.gpu_lock import current_holder, gpu_lock, reserve_model
 
 app = FastAPI(
     title="ViVoice Studio API",
@@ -52,6 +52,8 @@ def _gpu_job(job_label: str) -> Iterator[None]:
     global _CURRENT_JOB
     label = job_label.split(":")[0] if re.search(r"[/\\]", job_label) else job_label
     with gpu_lock(label, on_wait=logging.getLogger(__name__).warning):
+        if not reserve_model():
+            raise HTTPException(409, "Tiến trình ViVoice khác đang giữ mô hình. Hãy dùng hàng đợi hoặc gửi đến máy chủ đó.")
         with _STATUS_LOCK:
             _CURRENT_JOB = {"job": label, "started_at": round(time.time(), 3)}
         try:
@@ -85,6 +87,11 @@ class StudioSynthesizeRequest(BaseModel):
     enable_asr_rerank: bool = True
     bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] = "auto_switch"
     lora_path: str | None = None
+
+
+@app.get("/", include_in_schema=False)
+def studio_home():
+    return RedirectResponse("/studio/")
 
 
 @app.get("/health")
@@ -176,8 +183,10 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     try:
         with _gpu_job(f"speech:{resolved.engine}:{req.voice}"):
             res = _pipeline.synthesize(voice=resolved.voice_id, text=req.input, config=cfg)
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail="Không thể tổng hợp giọng. Hãy kiểm tra cấu hình và nhật ký.") from exc
 
     if req.response_format == "mp3" and res.mp3_path and res.mp3_path.exists():
         return FileResponse(str(res.mp3_path), media_type="audio/mpeg", filename="speech.mp3")
@@ -201,8 +210,10 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
                 config=cfg,
                 lora_path=req.lora_path,
             )
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail="Không thể tổng hợp giọng. Hãy kiểm tra cấu hình và nhật ký.") from exc
 
     v_fp = None
     try:

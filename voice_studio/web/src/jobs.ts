@@ -21,11 +21,13 @@ export function restoreTicket(): Ticket | null {
   return null
 }
 
-export const active = (j: Job) => j.state === 'queued' || j.state === 'running'
+export const active = (j: Job) => j.state === 'queued' || j.state === 'running' || j.state === 'paused'
 export function describe(j: Job) {
   const { done, total } = j.progress
+  const stage = j.state === 'running' || j.state === 'queued' ? j.stage : null
   return [
-    active(j) && j.stage ? stages[j.stage] : states[j.state],
+    j.pause_requested ? 'Đang chờ tạm dừng' : stage ? stages[stage] : states[j.state],
+    j.wait_reason,
     active(j) && total != null && total > 0 && [done, total].join('/') + ' câu',
     active(j) && j.queue_position != null && 'Vị trí ' + j.queue_position,
     j.error,
@@ -64,11 +66,11 @@ export function useJobs() {
   const queue = useQuery({
     queryKey: ['queue'],
     queryFn: async () => {
-      const data = await api<{ jobs: Job[] }>('jobs?active=true')
+      const data = await api<{ jobs: Job[] }>('jobs?active=true&recoverable=true')
       if (!Array.isArray(data.jobs)) throw new ApiError('Chưa có hàng đợi.', 0)
       return data.jobs
     },
-    refetchInterval: (q) => (q.state.error ? 5000 : q.state.data?.length ? 1500 : false),
+    refetchInterval: (q) => (q.state.error ? 5000 : q.state.data?.some(active) ? 1500 : 4000),
   })
   const status = useQuery({
     queryKey: ['job', ticket?.client_request_id],
@@ -112,6 +114,18 @@ export function useJobs() {
       queue.refetch()
     },
   })
+  const control = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: 'pause' | 'resume' | 'retry' }) =>
+      api<Job>('jobs/' + encodeURIComponent(id) + '/' + action, {}),
+    onSuccess: (j) => {
+      if (ticket?.client_request_id === j.client_request_id) status.refetch()
+      else if (!locked.current && j.state !== 'paused' && !j.pause_requested) {
+        cache.setQueryData(['job', j.client_request_id], j)
+        remember({ client_request_id: j.client_request_id, job_id: j.job_id })
+      }
+      queue.refetch()
+    },
+  })
   function submit(request: Omit<Submission, 'client_request_id'> | Omit<ProjectSubmission, 'client_request_id'>) {
     if (locked.current || !queue.isSuccess) return
     setLast(undefined)
@@ -127,6 +141,7 @@ export function useJobs() {
   const current = status.data
   return {
     submit,
+    control,
     cancel,
     issue,
     last,

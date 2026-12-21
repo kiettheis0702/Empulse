@@ -52,7 +52,7 @@ class EnrollRequest(BaseModel):
     def check_reservation(db, request):
         vid = request["voice_id"]
         busy = db.execute("""
-            SELECT 1 FROM jobs WHERE state IN ('queued','running') AND client_request_id != ?
+            SELECT 1 FROM jobs WHERE state IN ('queued','running','paused') AND client_request_id != ?
             AND json_extract(request,'$.kind')='enroll' AND json_extract(request,'$.voice_id')=?
         """, (request["client_request_id"], vid)).fetchone()
         if busy or (enroll.VOICES_DIR / vid).exists():

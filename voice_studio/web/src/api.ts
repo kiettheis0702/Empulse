@@ -73,6 +73,7 @@ export interface Submission {
   overrides: Partial<Settings>
 }
 export const stages = {
+  waiting_resources: 'Đang chờ tài nguyên',
   waiting_gpu: 'Đang chờ GPU',
   generating: 'Đang tạo giọng',
   checking: 'Đang kiểm tra',
@@ -80,6 +81,7 @@ export const stages = {
 }
 export const states = {
   queued: 'Đang xếp hàng',
+  paused: 'Đã tạm dừng',
   running: 'Đang xử lý',
   done: 'Đã tạo bản đọc',
   failed: 'Tạo thất bại',
@@ -87,6 +89,9 @@ export const states = {
   interrupted: 'Bị gián đoạn',
 }
 export interface Job {
+  priority?: number
+  pause_requested?: boolean
+  wait_reason?: string | null
   job_id: string
   client_request_id: string
   state: keyof typeof states

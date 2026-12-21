@@ -141,21 +141,31 @@ function RecordRow({
 }
 
 export function JobRow({ job, jobs }: { job: Job; jobs: Jobs }) {
+  const action = job.state === 'paused' ? 'resume' : job.state === 'interrupted' ? 'retry' : 'pause'
   const pending = jobs.cancel.variables === job.job_id
   return (
-    <div className="job flex gap-2 items-center">
-      <div className="flex-1 min-w-0">
+    <div className="job flex flex-wrap gap-2 items-center">
+      <div className="w-full min-w-0">
         <strong>{describe(job)}</strong>
         <p className="truncate">{job.request.text}</p>
       </div>
       <button
         className="tool"
-        title="Hủy sau khi xử lý xong câu hiện tại"
-        disabled={jobs.cancel.isPending || (pending && jobs.cancel.isSuccess)}
-        onClick={() => jobs.cancel.mutate(job.job_id)}
+        disabled={jobs.control.isPending || job.pause_requested || (pending && !jobs.cancel.isError)}
+        onClick={() => jobs.control.mutate({ id: job.job_id, action })}
       >
-        {pending && !jobs.cancel.isError ? 'Đang hủy…' : 'Hủy'}
+        {action === 'resume' ? 'Tiếp tục' : action === 'retry' ? 'Chạy lại' : 'Tạm dừng'}
       </button>
+      {job.state !== 'interrupted' && (
+        <button
+          className="tool"
+          title="Hủy sau khi xử lý xong câu hiện tại"
+          disabled={jobs.cancel.isPending || (pending && jobs.cancel.isSuccess)}
+          onClick={() => jobs.cancel.mutate(job.job_id)}
+        >
+          {pending && !jobs.cancel.isError ? 'Đang hủy…' : 'Hủy'}
+        </button>
+      )}
     </div>
   )
 }
@@ -274,6 +284,7 @@ export function HistoryTable({
         </div>
       )}
       <div className="records overflow-y-auto flex-1 min-h-0" key={JSON.stringify([voice, project])}>
+        {jobs.control.error && <p role="alert" className="warn">{jobs.control.error.message}</p>}
         {jobs.cancel.error && (
           <p role="alert" className="warn">
             {jobs.cancel.error.message}

@@ -287,6 +287,17 @@ export function FloatingGenerateBox({
             />
           )}
           {jobs.result.isError && <button onClick={() => jobs.result.refetch()}>Tải lại kết quả</button>}
+          {jobs.control.error && <span role="alert" className="warn">{jobs.control.error.message}</span>}
+          {current && (
+            <button
+              disabled={jobs.control.isPending || current.pause_requested}
+              onClick={() => jobs.control.mutate({
+                id: current.job_id, action: current.state === 'paused' ? 'resume' : 'pause',
+              })}
+            >
+              {current.state === 'paused' ? 'Tiếp tục' : 'Tạm dừng'}
+            </button>
+          )}
           {jobs.cancel.error && <span className="warn">{jobs.cancel.error.message}</span>}
           {current && (
             <button
