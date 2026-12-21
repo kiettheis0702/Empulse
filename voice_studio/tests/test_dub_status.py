@@ -30,7 +30,7 @@ def _run(job, capsys, expected_exit, **overrides):
     return summary, out, err
 
 
-@pytest.mark.parametrize("tempo,threshold", [(1.12, 1.12), (1.15, 1.16)])
+@pytest.mark.parametrize("tempo,threshold", [(1.12, 1.12), (1.05, 1.08)])
 def test_fits_without_review(job, capsys, tempo, threshold):
     res, _, err = _run(job, capsys, 0, base_tempo=tempo, listen_tempo_threshold=threshold)
     assert res["status"] == "ok" and not res["review_required"]
@@ -86,7 +86,7 @@ def test_clip_saves_full_take_and_protects_approved_files(job, capsys, approval)
         assert json.loads((root / "manifest.json").read_text("utf8"))["run_id"] == res["run_id"]
     wav = dest / "natural" / "c1.wav"
     assert res["clipped_details"] == [{"cue_id": "c1", "clipped_ms": 630.0, "tempo_used": 1.0,
-                                       "natural_wav": str(wav)}]
+                                       "natural_wav": str(wav), "fitted_wav": str(dest / "fitted" / "c1.wav")}]
     assert sf.info(wav).samplerate == SR and sf.info(wav).frames == int(1.2 * SR)
     assert not (dest / "natural" / "c2.wav").exists()
 
@@ -101,6 +101,9 @@ def test_multi_chunk_clip_keeps_both_segments_after_tempo_and_gap(job, capsys):
     detail, = res["clipped_details"]
     assert detail["tempo_used"] == 1.25
     samples, sr = sf.read(detail["natural_wav"])
+    assert len(samples) == 2 * len(job["wave"]) + round(0.07 * sr)
+    assert samples[:len(job["wave"])] == pytest.approx(job["wave"], abs=1e-6)
+    samples, sr = sf.read(detail["fitted_wav"])
     segment = job["db"]._apply_pitch_preserving_tempo(job["wave"], sr, 1.25)
     gap = round(0.07 * sr)
     assert len(samples) == 2 * len(segment) + gap
@@ -139,3 +142,80 @@ def test_review_detail_names_critical_tokens_and_flags():
     assert text.startswith("Cần nghe lại đoạn #5")
     assert "“nhân” → “chia”" in text and "chừ" not in text
     assert "không tin cậy" in text and "detached_onset" in text
+
+
+def test_end_of_film_budget(job, capsys, monkeypatch):
+    from voice_studio.pipeline import resolve_or_enroll_voice
+    db = job["db"]
+    monkeypatch.setattr(db, "_read_dub_profile", resolve_or_enroll_voice)
+    cues = [dict(id="last", start=3.23, end=4.5, text="Xin chào các bạn.")]
+    res, _, _ = _run(job, capsys, 3, cues=cues, base_tempo=1, max_tempo=1)
+    assert res["clipped_details"][0]["clipped_ms"] == 160
+    row, = db.dub_video_from_spec(job["spec"], audit_only=True)["plan"]
+    assert row["measured"] and not row["fits_at_tempo"]
+    assert row["action"] == "shorten" and row["needed_tempo"] > 1.12
+
+
+@pytest.mark.parametrize("text", [" ", "..."])
+def test_empty_cue(job, text):
+    raw = json.loads(job["spec"].read_text(encoding="utf-8"))
+    raw["cues"][1]["text"] = text
+    job["spec"].write_text(json.dumps(raw), encoding="utf-8")
+    for audit in (True, False):
+        with pytest.raises(ValueError, match="c2.*nội dung"):
+            job["db"].dub_video_from_spec(job["spec"], audit_only=audit)
+    assert not job["synth"] and not job["job_dir"].exists()
+
+
+@pytest.mark.parametrize("start,end", [(-1, 1), (float("nan"), 1), (0, float("inf"))])
+def test_invalid_time(start, end):
+    from voice_studio.dubbing import CueEntry, audit_cues
+    assert not audit_cues([CueEntry("a", start, end, "Xin chào")]).ok
+
+
+def test_hard_threshold(job, capsys):
+    res, _, _ = _run(job, capsys, 0, listen_tempo_threshold=1.16)
+    assert res["listen_required_cues"] == ["c1", "c2"]
+    assert res["review_required"] and res["listen_tempo_threshold"] == 1.12
+
+
+def test_history_counts_cues_once(job, capsys):
+    from voice_studio.library.index import _metadata
+    res, _, _ = _run(job, capsys, 0)
+    assert _metadata(res, job["job_dir"])["needs_review_count"] == 2
+    res.update(chunk_details=[dict(index_1based=1, cue_id="c1"), dict(index_1based=2, cue_id="c3")],
+               needs_review_chunks_1based=[1, 2])
+    assert _metadata(res, job["job_dir"])["needs_review_count"] == 3
+    legacy = dict(kind="dub", needs_review_chunks_1based=[1, 2],
+                  chunk_details=[dict(index_1based=n, cue_id="c1") for n in (1, 2)])
+    assert _metadata(legacy, job["job_dir"])["needs_review_count"] == 1
+
+
+@pytest.mark.parametrize("clean", [True, False])
+def test_prefer_short_take_only_if_clean(job, monkeypatch, clean):
+    from voice_studio import pipeline
+    import dataclasses
+
+    cards = pipeline._make_engine(None, None)
+    synth = cards.synthesize_take
+
+    def varied(*a, **kw):
+        full = synth(*a, **kw)
+        samples = full.samples[:SR // 2]
+        return dataclasses.replace(full, samples=samples, duration_sec=0.5) if len(job["synth"]) == 2 else full
+
+    def score(self, ch, takes, **kw):
+        take, = takes
+        take.total_score = 97 if take.duration_sec > 1 else 96
+        take.asr_text = ch.raw_text
+        take.needs_review = not clean and take.duration_sec < 1
+
+    monkeypatch.setattr(cards, "synthesize_take", varied)
+    monkeypatch.setattr(pipeline, "_make_engine", lambda *a: cards)
+    monkeypatch.setattr(job["db"].PronunciationReranker, "score_candidates", score)
+    spec = json.loads(job["spec"].read_text(encoding="utf-8"))
+    spec.update(base_tempo=1, max_tempo=1, cues=[dict(id="last", start=3.55, end=4.25, text="Xin chào.")])
+    job["spec"].write_text(json.dumps(spec), encoding="utf-8")
+    result = job["db"].dub_video_from_spec(job["spec"], max_takes=2)
+    assert len(job["synth"]) == 2 and result["export_ok"] is clean
+    assert result["mean_score"] == (96 if clean else 97)

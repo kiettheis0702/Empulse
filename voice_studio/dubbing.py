@@ -197,6 +197,8 @@ def _prepare_dub_cache(
     all_chunks: list[SpeechChunk] = []
     for cue in cues:
         sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
+        if not sc_chunks or not all(count_units(ch.normalized.vieneu_text)[0] for ch in sc_chunks):
+            raise ValueError(f"[{cue.id}] Không có nội dung đọc sau chuẩn hóa.")
         for ch in sc_chunks:
             ch.prompt_style = resolved.prompt_style
             ch.index = len(all_chunks)
@@ -313,21 +315,34 @@ def parse_dub_spec(spec_path: str | Path) -> tuple[dict, list[CueEntry]]:
     cues: list[CueEntry] = []
     for idx, item in enumerate(cues_raw):
         if isinstance(item, (list, tuple)) and len(item) >= 4:
-            cid, s, e, txt = str(item[0]), float(item[1]), float(item[2]), str(item[3])
+            cid, s, e, txt = str(item[0]), float(item[1]), float(item[2]), item[3]
         elif isinstance(item, dict):
             cid = str(item.get("id") or f"cue_{idx + 1:02d}")
             s = float(item["start"])
             e = float(item["end"])
-            txt = str(item["text"])
+            txt = item["text"]
         else:
             raise ValueError(f"Cue #{idx + 1} không hợp lệ: {item}")
+        if not isinstance(txt, str):
+            raise ValueError(f"[{cid}] Không có nội dung đọc.")
         cues.append(CueEntry(id=cid.strip(), start=s, end=e, text=txt.strip()))
     return raw, cues
 
 
+def _recording_window(cues, index, duration):
+    """Target within the cue and absolute sample boundary before the next cue / film tail."""
+    cue = cues[index]
+    next_t0 = (cues[index + 1].start if index + 1 < len(cues)
+               else duration - 0.20 if duration is not None else cue.end)
+    limit = round((next_t0 - 0.03) * SR)
+    target = min(limit, round((cue.end - 0.03) * SR))
+    return (target - round(cue.start * SR)) / SR, next_t0, limit
+
+
 def _cue_plan(
     cue: CueEntry, text: str, cache: _DubCache, calibration: Calibration, *,
-    base_tempo: float, pause_scale: float, listen_tempo_threshold: float, stale: bool, forced: bool, remix: bool,
+    available_sec: float, base_tempo: float, pause_scale: float, listen_tempo_threshold: float,
+    stale: bool, forced: bool, remix: bool,
 ) -> dict:
     chunks = cache.chunks.get(cue.id, [])
     missing = [ch for ch in chunks if ch.index not in cache.natural_sec]
@@ -341,7 +356,7 @@ def _cue_plan(
     window = cue.end - cue.start
     # As in the first fitting pass, allow short intra-cue pauses and a 30 ms tail.
     pauses = 0.10 * pause_scale * max(0, len(chunks) - 1)
-    budget = window - 0.03 - pauses
+    budget = available_sec - pauses
     needed = natural / budget if budget > 0 else None
     if forced:
         action, reason = "resynth", "Đã yêu cầu đọc lại bằng --resynth."
@@ -356,7 +371,8 @@ def _cue_plan(
 
     row = {
         "cue_id": cue.id, "action": action, "reason": reason, "window_sec": round(window, 6),
-        "measured": measured, "measured_sec" if measured else "forecast_sec": round(natural, 6),
+        "available_sec": round(available_sec, 6), "measured": measured,
+        "measured_sec" if measured else "forecast_sec": round(natural, 6),
         "fits_at_tempo": needed is not None and needed <= base_tempo,
         "needed_tempo": round(needed, 6) if needed is not None else None,
         "calibrated": calibration.calibrated, "calibration_samples": calibration.sample_count,
@@ -371,9 +387,18 @@ def _cue_plan(
 
 def _window_errors(cues: list[CueEntry], video_duration_sec: float | None) -> list[str]:
     errors: list[str] = []
+    if video_duration_sec is not None and (not math.isfinite(video_duration_sec) or video_duration_sec <= 0):
+        errors.append("Thời lượng phim không hợp lệ.")
     prev_end = 0.0
     seen_ids: set[str] = set()
     for idx, cue in enumerate(cues):
+        if not cue.id:
+            errors.append(f"Mốc {idx + 1} thiếu mã.")
+        if not cue.text.strip():
+            errors.append(f"[{cue.id}] Không có nội dung đọc.")
+        if not (math.isfinite(cue.start) and math.isfinite(cue.end) and 0 <= cue.start < cue.end):
+            errors.append(f"[{cue.id}] Mốc phải hữu hạn, bắt đầu không âm và kết thúc sau khi bắt đầu.")
+            continue
         if cue.id in seen_ids:
             errors.append(f"[{cue.id}] Trùng mã cue_id '{cue.id}'.")
         seen_ids.add(cue.id)
@@ -386,6 +411,8 @@ def _window_errors(cues: list[CueEntry], video_duration_sec: float | None) -> li
             )
         if video_duration_sec is not None and cue.end > video_duration_sec:
             errors.append(f"[{cue.id}] Mốc kết thúc {cue.end:.2f}s vượt quá thời lượng video {video_duration_sec:.2f}s.")
+        if idx == len(cues) - 1 and video_duration_sec is not None and cue.start >= video_duration_sec - 0.23:
+            errors.append(f"[{cue.id}] Không còn thời gian đọc sau khi dành khoảng nghỉ cuối phim.")
         prev_end = cue.end
     return errors
 
@@ -415,13 +442,18 @@ def audit_cues(
     warnings: list[str] = []
     forecasts: list[dict] = []
 
+    if not cues:
+        errors.append("Không có mốc cần đọc.")
     cache = cache or _DubCache({})
     calibration = cache.calibration()
     stale_ids = {ch.scene_id for ch in cache.stale_qa}
     plan = []
     counts = dict.fromkeys(("reuse", "rescore", "remix", "resynth", "shorten"), 0)
 
-    for cue in cues:
+    listen_tempo_threshold = min(1.12, listen_tempo_threshold)
+    for index, cue in enumerate(cues):
+        if not all(map(math.isfinite, (cue.start, cue.end))):
+            continue
         # Strip <en> blocks temporarily to check untagged Vietnamese text for raw grammar notation / homographs
         outside_en = RE_EN_TAG.sub(" __EN__ ", cue.text)
         if re.search(r"\bS\s*\+\s*V\b", outside_en):
@@ -445,8 +477,12 @@ def audit_cues(
                 )
 
         syl, _ = count_units(res.vieneu_text)
+        if not syl and cue.text.strip():
+            errors.append(f"[{cue.id}] Không có nội dung đọc sau chuẩn hóa.")
+        available = _recording_window(cues, index, video_duration_sec)[0] if not errors else 0
         row = _cue_plan(
-            cue, res.vieneu_text, cache, calibration, base_tempo=base_tempo, pause_scale=pause_scale,
+            cue, res.vieneu_text, cache, calibration, available_sec=available, base_tempo=base_tempo,
+            pause_scale=pause_scale,
             listen_tempo_threshold=listen_tempo_threshold, stale=cue.id in stale_ids,
             forced=cue.id in (force_cues or ()), remix=cue.id in (remix_cues or ()),
         )
@@ -565,6 +601,33 @@ def mix_voice_and_sfx(
     }
 
 
+def _rank_for_windows(cues, chunks, takes, duration, tempo):
+    """When the top take would overrun, use clean alternatives before speeding up."""
+    ranked = {key: sorted(values, key=rank_key, reverse=True) for key, values in takes.items()}
+    for index, cue in enumerate(cues):
+        groups = [ranked[ch.index] for ch in chunks[cue.id]]
+        available = _recording_window(cues, index, duration)[0] - 0.10 * (len(groups) - 1)
+        excess = sum(g[0].duration_sec for g in groups) - available * tempo
+        for group in groups:
+            if excess <= 0:
+                break
+            best = group[0]
+            shorter = [i for i, t in enumerate(group[1:], 1) if t.duration_sec < best.duration_sec
+                       and not take_needs_review(t) and not t.syllable_errors]
+            if shorter:
+                # Preserve QA rank among fitting options. Otherwise recover as much time as possible.
+                choice = min(shorter, key=lambda i: max(0, excess - best.duration_sec + group[i].duration_sec))
+                group.insert(0, group.pop(choice))
+                excess -= best.duration_sec - group[0].duration_sec
+    return ranked
+
+
+def _cue_progress(chunks):
+    positions = {cid: i for i, cid in enumerate(dict.fromkeys(ch.scene_id for ch in chunks))}
+    for chunk in chunks:
+        yield positions[chunk.scene_id], len(positions), chunk
+
+
 def dub_video_from_spec(
     spec_path: str | Path,
     *,
@@ -574,6 +637,8 @@ def dub_video_from_spec(
     resynth_cues: set[str] | None = None,
     max_takes: int = 6,
     audit_only: bool = False,
+    audio_only: bool = False,
+    verify_mix: bool = False,
     progress_cb: Callable[[str], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
     progress_event: Callable[[dict], None] | None = None,
@@ -621,7 +686,7 @@ def dub_video_from_spec(
     mix_fp = hashlib.sha1(repr(mix_inputs).encode("utf-8")).hexdigest()[:12]
 
     # Reject invalid windows before any enrollment or cache migration.
-    duration = float(video_dur) if video_dur else None
+    duration = float(video_dur) if video_dur is not None else None
     errors = _window_errors(cues, duration)
     if errors:
         raise ValueError("Lỗi cấu hình mốc thời gian:\n  - " + "\n  - ".join(errors))
@@ -630,7 +695,7 @@ def dub_video_from_spec(
     if audit_only:
         profile = _read_dub_profile(voice_id)
     else:
-        if not video_path or not video_path.is_file():
+        if not audio_only and (not video_path or not video_path.is_file()):
             raise FileNotFoundError(f"Không tìm thấy video nguồn: {video_path}")
         from .pipeline import resolve_or_enroll_voice
 
@@ -655,7 +720,9 @@ def dub_video_from_spec(
     if audit_only:
         return asdict(audit)
 
-    assert video_path and video_dur is not None and profile
+    if not audit.ok:
+        raise ValueError("\n".join(audit.errors))
+    assert (video_path or audio_only) and video_dur is not None and profile
     total_video_sec = float(video_dur)
     from .pipeline import _make_engine, _synth_take, _write_review_html
 
@@ -707,8 +774,8 @@ def dub_video_from_spec(
         aligner._asr = reranker._asr
         if stale_qa:
             log(f"  Chấm lại QA {len(stale_qa)} câu lấy từ cache vì bộ chấm đã thay đổi...")
-            for done, ch in enumerate(stale_qa):
-                checkpoint(cancel_check, progress_event, "checking", done, len(stale_qa))
+            for done, total, ch in _cue_progress(stale_qa):
+                checkpoint(cancel_check, progress_event, "checking", done, total)
                 reranker.score_candidates(
                     ch, [cached_takes[ch.index]], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
                 )
@@ -719,7 +786,7 @@ def dub_video_from_spec(
             engine = _make_engine(cfg, profile)
             engine.load()
             try:
-                for done, ch in enumerate(to_synth):
+                for done, total, ch in _cue_progress(to_synth):
                     ch_cfg = replace(cfg, base_seed=resynth_seed_bump[ch.index]) if ch.index in resynth_seed_bump else cfg
                     cands: list[CandidateTake] = []
                     for k in range(max(1, int(max_takes))):
@@ -738,9 +805,9 @@ def dub_video_from_spec(
                                 f"  ↻ [Tự sửa {ch.scene_id}] điểm={best.total_score:.1f}, "
                                 f"lỗi={best.syllable_errors:g}, timbre={best.timbre_similarity} -> seed #{k + 1}"
                             )
-                        checkpoint(cancel_check, progress_event, "generating", done, len(to_synth))
+                        checkpoint(cancel_check, progress_event, "generating", done, total)
                         tk = _synth_take(engine, ch_cfg, ch, profile, k, len(all_chunks), log)
-                        checkpoint(cancel_check, progress_event, "checking", done, len(to_synth))
+                        checkpoint(cancel_check, progress_event, "checking", done, total)
                         reranker.score_candidates(
                             ch, [tk], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
                         )
@@ -753,8 +820,9 @@ def dub_video_from_spec(
         take_files: dict[tuple[int, int], str] = {}
         cr_by_index: dict[int, ChunkSynthResult] = {}
 
+        ranked_takes = _rank_for_windows(cues, cue_chunks_map, takes_by_chunk, total_video_sec, base_tempo)
         for ch in all_chunks:
-            ranked = sorted(takes_by_chunk[ch.index], key=rank_key, reverse=True)
+            ranked = ranked_takes[ch.index]
             selected = ranked[0]
             alts = ranked[1:]
             prev = prev_takes.get(ch.index)
@@ -811,7 +879,7 @@ def dub_video_from_spec(
                 encoding="utf-8",
             )
 
-        checkpoint(cancel_check, progress_event, "assembling", len(all_chunks), len(all_chunks))
+        checkpoint(cancel_check, progress_event, "assembling", 0, len(cues))
         # Honour a cancel only after every finished take is cached, so the GPU work survives.
         check_cancelled(cancel_check)
         log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
@@ -822,30 +890,29 @@ def dub_video_from_spec(
         chunk_spans: list[ChunkSpanTiming] = []
         cue_timing_report: list[dict] = []
         intra_pause_samples = int(round(0.16 * cfg.pause_scale * SR))
-        listen_threshold = float(raw.get("listen_tempo_threshold", 1.12))
+        listen_threshold = min(1.12, float(raw.get("listen_tempo_threshold", 1.12)))
         listen_required_cues: list[str] = []
         review_reasons: list[dict] = []
         clipped_details: list[dict] = []
         kept_approved_output = False
 
         for cue_idx, cue in enumerate(cues):
-            check_cancelled(cancel_check)
+            checkpoint(cancel_check, progress_event, "assembling", cue_idx, len(cues))
             crs = [cr_by_index[ch.index] for ch in cue_chunks_map[cue.id]]
-            avail_sec = cue.end - cue.start
+            avail_sec, next_t0, hard_limit_sample = _recording_window(cues, cue_idx, total_video_sec)
             raw_segs = [cr.selected.samples.astype(np.float32) for cr in crs]
             base_segs = [_apply_pitch_preserving_tempo(seg, SR, base_tempo) for seg in raw_segs]
             eff_tempo = base_tempo
             eff_intra = intra_pause_samples
             total_cue_sec = (sum(len(s) for s in base_segs) + eff_intra * max(0, len(base_segs) - 1)) / SR
 
-            if total_cue_sec > avail_sec - 0.03:
+            if total_cue_sec > avail_sec:
                 eff_intra = int(round(0.10 * cfg.pause_scale * SR))
-                target_sp = max(0.35, (avail_sec - 0.03) - (eff_intra * max(0, len(base_segs) - 1)) / SR)
+                target_sp = max(0.35, avail_sec - (eff_intra * max(0, len(base_segs) - 1)) / SR)
                 eff_tempo = float(min(max_tempo, max(base_tempo, (sum(len(s) for s in raw_segs) / SR) / target_sp)))
                 base_segs = [_apply_pitch_preserving_tempo(seg, SR, eff_tempo) for seg in raw_segs]
 
-            next_t0 = cues[cue_idx + 1].start if cue_idx + 1 < len(cues) else (total_video_sec - 0.20)
-            max_span_sec = next_t0 - 0.04 - cue.start
+            max_span_sec = (hard_limit_sample - round(cue.start * SR)) / SR
             cur_cue_sec = (sum(len(s) for s in base_segs) + eff_intra * max(0, len(base_segs) - 1)) / SR
             if cur_cue_sec > max_span_sec:
                 import librosa
@@ -856,7 +923,6 @@ def dub_video_from_spec(
                 eff_tempo = float(min(max_tempo, max(eff_tempo, (sum(len(s) for s in trimmed_raw) / SR) / target_sp)))
                 base_segs = [_apply_pitch_preserving_tempo(s, SR, eff_tempo) for s in trimmed_raw]
 
-            hard_limit_sample = int(round((next_t0 - 0.03) * SR))
             cursor = int(round(cue.start * SR))
             cue_start_s = cursor / SR
             clipped_samples_total = 0
@@ -904,10 +970,11 @@ def dub_video_from_spec(
                         kept_approved_output = True
                         log(f"  Giữ nguyên bản đã duyệt. Lưu bản nháp tại {job_dir}")
 
-                natural_wav = _save_natural_cue(job_dir, cue.id, base_segs, eff_intra, clipped_details)
+                natural_wav = _save_full_cue(job_dir / "natural", cue.id, raw_segs, eff_intra, clipped_details)
+                fitted_wav = _save_full_cue(job_dir / "fitted", cue.id, base_segs, eff_intra, clipped_details)
                 clipped_details.append({
                     "cue_id": cue.id, "clipped_ms": clipped_ms,
-                    "tempo_used": tempo_used, "natural_wav": str(natural_wav),
+                    "tempo_used": tempo_used, "natural_wav": str(natural_wav), "fitted_wav": str(fitted_wav),
                 })
                 detail = f"Thiếu {clipped_ms:.1f} ms ở tốc độ {tempo_used:g}×. Nên rút gọn 2–4 từ."
                 log(f"  ⚠ [Tràn mốc {cue.id}] {detail}")
@@ -925,6 +992,9 @@ def dub_video_from_spec(
                     "actual": [round(cue_start_s, 3), round(cue_end_s, 3)],
                     "tempo_used": tempo_used,
                     "clipped_ms": clipped_ms,
+                    "spoken": " ".join(cr.normalized_text for cr in crs),
+                    "natural_sec": round((sum(map(len, raw_segs)) + eff_intra * (len(raw_segs) - 1)) / SR, 6),
+                    "fitted_sec": round((sum(map(len, base_segs)) + eff_intra * (len(base_segs) - 1)) / SR, 6),
                     "script": cue.text,
                 }
             )
@@ -970,7 +1040,8 @@ def dub_video_from_spec(
         reranker.unload()
         release_gpu_memory()
 
-    out_mp4 = _resolve_p(raw.get("out_mp4")) or video_path.with_name(f"{video_path.stem}-{voice_id}.mp4")
+    out_mp4 = (_resolve_p(raw.get("out_mp4")) or video_path.with_name(f"{video_path.stem}-{voice_id}.mp4")
+               if video_path else folder / "voice.mp4")
     srt_out = _resolve_p(raw.get("out_srt")) or out_mp4.with_suffix(".srt")
     target_mp4, target_srt = out_mp4, srt_out
     out_mp4 = job_dir / "video.mp4"
@@ -994,7 +1065,7 @@ def dub_video_from_spec(
     export_ok = not clipped_cues
     review_required = bool(review_reasons)
     review_html = job_dir / "review.html"
-    title = f"ViVoice Dub · {video_path.name} · {profile.display_name} ({base_tempo:.2f}x)"
+    title = f"ViVoice Dub · {video_path.name if video_path else 'Giọng riêng'} · {profile.display_name} ({base_tempo:.2f}x)"
     if not export_ok:
         title += f" · Bản nháp bị cắt lời ở mốc {', '.join(clipped_cues)}"
     elif review_required:
@@ -1039,26 +1110,12 @@ def dub_video_from_spec(
         if extracted_sfx:
             extracted_sfx.unlink(missing_ok=True)
 
-    out_mp4.parent.mkdir(parents=True, exist_ok=True)
-    mux_target = out_mp4 if out_mp4.resolve() != video_path.resolve() else TEMP_DIR / f"mux_{out_mp4.name}"
-    subprocess.run(
-        [
-            find_ffmpeg(), "-v", "error", "-y",
-            "-i", str(video_path),
-            "-i", str(mix_wav),
-            "-map", "0:v:0",
-            "-map", "1:a:0",
-            "-c:v", "copy",
-            "-c:a", "aac",
-            "-b:a", "256k",
-            "-ar", str(SR),
-            "-shortest",
-            str(mux_target),
-        ],
-        check=True,
-    )
-    if mux_target != out_mp4:
-        shutil.move(str(mux_target), str(out_mp4))
+    if video_path:
+        _mux(video_path, mix_wav, out_mp4)
+    if verify_mix:
+        _verify_mix(out_mp4 if video_path else mix_wav, cue_timing_report, review_reasons,
+                    cancel_check, progress_event)
+        review_required = bool(review_reasons)
 
     mean_score = round(sum(cr.selected.total_score for cr in chunk_results) / max(1, len(chunk_results)), 2)
     mean_cer = round(sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4)
@@ -1097,9 +1154,10 @@ def dub_video_from_spec(
         "run_id": job_dir.name,
         "voice_id": profile_id,
         "engine": engine_name,
-        "mp4": str(out_mp4),
+        # Without a source video (B7 voice-only dub) there is no MP4 to report or publish.
+        "mp4": str(out_mp4) if video_path else None,
         "srt": str(srt_out),
-        "out_mp4": str(out_mp4 if kept_approved_output else target_mp4),
+        "out_mp4": str(out_mp4 if kept_approved_output else target_mp4) if video_path else None,
         "out_srt": str(srt_out if kept_approved_output else target_srt),
         "review_html": str(review_html),
         "voice_mp3": str(voice_master_mp3),
@@ -1128,19 +1186,43 @@ def dub_video_from_spec(
         "elapsed_sec": round(time.perf_counter() - t_begin, 1),
     }
     doc = {**summary, "cue_timings": cue_timing_report, "chunk_details": chunks_manifest}
-    runs.require_files([voice_master_wav, voice_master_mp3, review_html, mix_wav, out_mp4, srt_out,
-                        job_dir / "words.json", *(job_dir / f for f in take_files.values())])
+    runs.require_files([voice_master_wav, voice_master_mp3, review_html, mix_wav, *([out_mp4] if video_path else []),
+                        srt_out, job_dir / "words.json", *(job_dir / f for f in take_files.values())])
     check_cancelled(cancel_check)
     exports = {}
     if not kept_approved_output:
-        exports = {target_mp4: out_mp4, target_srt: srt_out,
-                   target_srt.with_suffix(".words.json"): job_dir / "words.json"}
+        exports = {target_srt: srt_out, target_srt.with_suffix(".words.json"): job_dir / "words.json"}
+        if video_path:
+            exports[target_mp4] = out_mp4
         # Old CLI tools also browse the flat takes directory. Never overwrite an old take.
         exports.update({folder / ref: job_dir / ref for ref in take_files.values()
                         if not (folder / ref).exists()})
     runs.finish(folder, job_dir, doc, chunk_results, take_files, scopes, {i - 1 for i in needs_review},
                 exports, cancel_check=cancel_check)
     return summary
+
+
+def _mux(video_path, mix_wav, out_mp4):
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    mux_target = out_mp4 if out_mp4.resolve() != video_path.resolve() else TEMP_DIR / f"mux_{out_mp4.name}"
+    subprocess.run(
+        [
+            find_ffmpeg(), "-v", "error", "-y",
+            "-i", str(video_path),
+            "-i", str(mix_wav),
+            "-map", "0:v:0",
+            "-map", "1:a:0",
+            "-c:v", "copy",
+            "-c:a", "aac",
+            "-b:a", "256k",
+            "-ar", str(SR),
+            "-shortest",
+            str(mux_target),
+        ],
+        check=True,
+    )
+    if mux_target != out_mp4:
+        shutil.move(str(mux_target), str(out_mp4))
 
 
 def _draft_for_approved_output(job_dir: Path) -> Path | None:
@@ -1159,11 +1241,10 @@ def _draft_for_approved_output(job_dir: Path) -> Path | None:
     return draft
 
 
-def _save_natural_cue(
-    job_dir: Path, cue_id: str, segments: list[np.ndarray], pause_samples: int, previous: list[dict],
+def _save_full_cue(
+    directory: Path, cue_id: str, segments: list[np.ndarray], pause_samples: int, previous: list[dict],
 ) -> Path:
-    """Save all tempo-adjusted speech and intra-cue gaps before the timeline cut and fades."""
-    directory = job_dir / "natural"
+    """Keep speech and intra-cue gaps before timeline cuts and fades."""
     directory.mkdir(exist_ok=True)
     # An ID is a single filename, never a path. Windows also folds case.
     name = cue_id
@@ -1194,3 +1275,40 @@ def _chunk_review_detail(cr: ChunkSynthResult) -> str:
     if flags:
         parts.append("cờ âm thanh " + ", ".join(flags))
     return ": ".join(parts[:1]) + (" — " + "; ".join(parts[1:]) if len(parts) > 1 else "") + "."
+
+
+def _verify_mix(media, timings, reasons, cancelled, progress):
+    """Decode the exported audio once. Store ASR by actual sample window, never on report GET."""
+    from .qa import syllable_errors
+
+    wav = TEMP_DIR / f"check_{uuid4().hex}.wav"
+    scorer = PronunciationReranker()
+    try:
+        check_cancelled(cancelled)
+        subprocess.run([find_ffmpeg(), "-v", "error", "-i", str(media), "-vn", "-ac", "1",
+                        "-ar", "16000", str(wav)], check=True)
+        scorer.load()
+        with sf.SoundFile(wav) as audio:
+            for i, row in enumerate(timings):
+                checkpoint(cancelled, progress, "checking", i, len(timings))
+                start, end = [round(t * audio.samplerate) for t in row["actual"]]
+                note = None
+                if end > len(audio) or start >= end:
+                    note = "Bản ghép thiếu âm thanh ở mốc đã xuất."
+                elif scorer._asr is None:
+                    note = "Chưa chép được lời bản ghép."
+                else:
+                    audio.seek(start)
+                    samples = audio.read(end - start, dtype="float32")
+                    text = scorer._asr({"array": samples, "sampling_rate": audio.samplerate},
+                                       batch_size=1, num_workers=0,
+                                       generate_kwargs={"task": "transcribe"})["text"]
+                    row["mix_asr"] = text
+                    errors, notes = syllable_errors(row["spoken"], text)
+                    if errors or not text.strip():
+                        note = "Bản ghép khác lời đọc. " + " · ".join(notes)
+                if note:
+                    reasons.append(dict(cue_id=row["cue_id"], code="mix_check", detail=note))
+    finally:
+        wav.unlink(missing_ok=True)
+        scorer.unload()

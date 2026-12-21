@@ -32,7 +32,7 @@ export interface PageDef {
 export const PAGES: PageDef[] = [
   { id: 'tao-giong', label: 'Tạo giọng', icon: Mic, enabled: true, page: Generate },
   { id: 'du-an', label: 'Dự án', icon: Clapperboard, enabled: true, page: lazy(() => import('./pages/Projects')) },
-  { id: 'long-tieng', label: 'Lồng tiếng', icon: Film, enabled: false, page: lazy(() => import('./pages/Dub')) },
+  { id: 'long-tieng', label: 'Lồng tiếng', icon: Film, enabled: true, page: lazy(() => import('./pages/Dub')) },
   {
     id: 'kho-giong',
     label: 'Kho giọng',

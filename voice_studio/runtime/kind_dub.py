@@ -1,0 +1,160 @@
+"""Build a local dub only after checking the confirmed, CPU-only plan again."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Literal
+from uuid import uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .. import dubbing, ids
+from ..library import api
+from ..library.voices import profiles, public
+from ..uploads import upload_path
+from .errors import check_cancelled
+from .kinds import JobContext, JobKind, register
+
+
+class DubInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    voice: str = Field(pattern=r"^[\w-]+$", max_length=128)
+    cues_upload_id: str = Field(pattern=r"^[a-f0-9]{32}\.(json|srt)$")
+    video_upload_id: str | None = Field(None, pattern=r"^[a-f0-9]{32}\.mp4$")
+    resynth_cues: list[str] = Field(default_factory=list)
+
+    @field_validator("resynth_cues", "confirmed_cues", check_fields=False)
+    @classmethod
+    def safe_ids(cls, value):
+        if any(not public(v) for v in value):
+            raise ValueError("Mã câu không hợp lệ.")
+        return value
+
+
+class DubRequest(DubInput):
+    kind: Literal["dub"]
+    client_request_id: str = Field(pattern=r"^[\w.-]+$", max_length=128)
+    plan_id: str = Field(pattern=r"^[a-f0-9]{64}$")
+    confirmed_cues: list[str] = Field(min_length=1)
+
+
+def _seconds(stamp):
+    match = re.fullmatch(r"(\d+):([0-5]\d):([0-5]\d)[,.](\d{3})", stamp)
+    if not match:
+        raise ValueError("Mốc SRT không hợp lệ.")
+    h, m, s, ms = map(int, match.groups())
+    return 3600 * h + 60 * m + s + ms / 1000
+
+
+def _srt(text):
+    for block in re.split(r"\n[ \t]*\n+", text.strip()):
+        lines = block.strip().splitlines()
+        if not lines or not lines[0].isdigit() or len(lines) < 2:
+            raise ValueError("Thiếu số thứ tự hoặc thời gian trong SRT.")
+        start, end = lines[1].split("-->")
+        yield dict(id=lines[0], start=_seconds(start.strip()), end=_seconds(end.strip()),
+                   text=" ".join(lines[2:]))
+
+
+def read_table(path):
+    """Allow only cue fields and safe timing settings, never paths from uploaded JSON."""
+    if path.stat().st_size > 2 * 1024**2:
+        raise ValueError("Bảng mốc quá lớn.")
+    text = path.read_text(encoding="utf-8-sig")
+    raw = list(_srt(text)) if path.suffix == ".srt" else json.loads(text)
+    if isinstance(raw, list):
+        raw = {"cues": raw}
+    spec = {"cues": []}
+    for i, item in enumerate(raw["cues"], 1):
+        if isinstance(item, list):
+            cid, start, end, script = item
+        else:
+            cid, start, end, script = item.get("id", f"cue_{i:02d}"), item["start"], item["end"], item["text"]
+        if not isinstance(script, str) or not public(str(cid).strip()) or public(script) is None:
+            raise ValueError("Mã câu hoặc lời không hợp lệ.")
+        spec["cues"].append(dict(id=str(cid).strip(), start=float(start), end=float(end), text=script))
+    for key in ("base_tempo", "max_tempo", "listen_tempo_threshold"):
+        if key in raw:
+            value = float(raw[key])
+            if not 0 < value <= 2:
+                raise ValueError("Tốc độ không hợp lệ.")
+            spec[key] = value
+    if not spec["cues"]:
+        raise ValueError("Thiếu bảng mốc.")
+    return spec
+
+
+@contextmanager
+def prepare(request):
+    root = api.library.data
+    if not next(profiles(root, request.voice), None):
+        raise ValueError("Không tìm thấy giọng.")
+    table = upload_path(request.cues_upload_id, formats={".srt", ".json"})
+    spec = read_table(table)
+    video = upload_path(request.video_upload_id, formats={".mp4"}) if request.video_upload_id else None
+    if video and not video.is_file():
+        raise FileNotFoundError
+    # Reusing the same source in a new audit must see the same chunk cache.
+    source = video or table
+    with source.open("rb") as stream:
+        key = hashlib.file_digest(stream, "sha256").hexdigest()[:20]
+    folder = root / "outputs" / f"dub-{key}-{request.voice}"
+    if folder.resolve() != folder:
+        raise ValueError("Thư mục không hợp lệ.")
+    if not video:
+        end = spec["cues"][-1]["end"]
+        if not math.isfinite(end) or end > 3600:
+            raise ValueError("Thời lượng không hợp lệ.")
+        spec["duration_sec"] = end + 0.24
+    spec.update(video=str(video) if video else None, voice=request.voice, job_dir=str(folder),
+                out_mp4=str(folder / "dub.mp4"), out_srt=str(folder / "subtitles.srt"))
+    path = table.with_name(f"{uuid4().hex}.tmp")
+    try:
+        path.write_text(json.dumps(spec), encoding="utf-8")
+        yield path
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def inspect_plan(path, request):
+    raw, cues = dubbing.parse_dub_spec(path)
+    forced = set(request.resynth_cues)
+    if forced - {cue.id for cue in cues}:
+        raise ValueError("Mã câu tạo lại không có trong bảng mốc.")
+    plan = dubbing.dub_video_from_spec(path, audit_only=True, resynth_cues=forced)
+    for row, cue in zip(plan["plan"], cues):
+        row.update(text=cue.text, start=cue.start, end=cue.end)
+    payload = [raw, sorted(forced), plan]
+    plan["plan_id"] = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    return plan
+
+
+def run_dub(ctx: JobContext):
+    req = DubRequest.model_validate(ctx.request)
+    check_cancelled(ctx.cancelled)
+    with prepare(req) as path:
+        audit = inspect_plan(path, req)
+        confirmed = [r["cue_id"] for r in audit["plan"]]
+        if not audit["ok"] or req.plan_id != audit["plan_id"] or req.confirmed_cues != confirmed:
+            raise ValueError("Kế hoạch đã thay đổi. Hãy kiểm tra và xác nhận lại.")
+        ctx.configure({"voice": req.voice, "plan_id": req.plan_id})
+        result = dubbing.dub_video_from_spec(
+            path, audio_only=not req.video_upload_id, verify_mix=True, resynth_cues=set(req.resynth_cues),
+            cancel_check=ctx.cancelled, progress_event=ctx.progress,
+        )
+    manifest = Path(result["voice_wav"]).parent / "manifest.json"
+    hid = ids.history_id(manifest, api.library.outputs)
+    item = api.library.detail(hid)
+    if not item or not item["assets"]["wav"]:
+        raise ValueError("Thiếu bản ghi trong thư viện.")
+    return {**{k: result[k] for k in ("status", "run_status", "review_required", "export_ok", "ok",
+                                     "clipped_cues", "listen_required_cues")},
+            **{k: item[k] for k in ("history_id", "duration_sec", "needs_review_count")}}
+
+
+register(JobKind("dub", DubRequest, run_dub, needs_gpu=True,
+                 failure_message="Không thể lồng tiếng. Hãy kiểm tra lại kế hoạch, giọng và tệp nguồn."))
