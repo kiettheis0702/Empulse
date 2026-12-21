@@ -32,11 +32,6 @@
 .project-status button {
   margin-inline-start: 12px;
 }
-@media (max-width: 420px) {
-  .workspace:has(.projects) nav::before {
-    content: 'ViVoice';
-  }
-}
 .project-row {
   padding: 14px 12px;
   text-align: left;
@@ -171,7 +166,9 @@
     min-width: 140px;
   }
   .projects .search {
+    /* Own row on narrow screens; sharing the title row clipped it at 390 px. */
     max-width: 100%;
+    flex: 1 1 100%;
   }
   .project-status {
     flex: none;
