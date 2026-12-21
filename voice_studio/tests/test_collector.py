@@ -521,6 +521,12 @@ def test_upgrade_voice_profile_creates_backup_and_preserves_verified_seed_transc
 
 
 def test_empire_inventory_and_hardened_colab_notebook() -> None:
+    ref_dir = Path("research/english9-2026-11-03/voice-references")
+    inputs = (ref_dir / "video-inventory.json", ref_dir / "sheet-video-links.json")
+    missing = [path.as_posix() for path in inputs if not (REPO_ROOT / path).is_file()]
+    if missing:
+        pytest.skip("untracked Empire research inputs missing: " + ", ".join(missing))
+
     inv = list_empire_internal_sources(REPO_ROOT)
     assert inv["lms_english9"]["lecture_count"] >= 60
     assert inv["google_sheet_english9"]["drive_video_links_count"] >= 20
