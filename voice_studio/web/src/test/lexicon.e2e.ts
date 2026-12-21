@@ -35,7 +35,11 @@ test('từ điển dự án, thử câu, tác động và xác nhận xóa', asy
       return json(entries.pop())
     }
     if (path === 'text/preview') {
-      expect(req.postDataJSON()).toEqual({ voice: voices[0].voice_id, text: 'Sao sáng.', project: 'demo' })
+      expect(req.postDataJSON()).toEqual({
+        voice: voices[0].voice_id,
+        text: 'Sao sáng.',
+        project: 'demo',
+      })
       return json({
         normalized: 'Trăng sáng.',
         chunks: [],
@@ -46,7 +50,10 @@ test('từ điển dự án, thử câu, tác động và xác nhận xóa', asy
   })
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   await page.goto('/studio/#/phat-am')
-  await expect(page.getByRole('navigation').getByLabel('Phát âm')).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('navigation').getByLabel('Phát âm')).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
   await click('Thêm mục từ')
   await page.getByLabel('Từ hoặc cụm từ').fill('Sao')
   await page.getByLabel('Đọc thành').fill('trăng')
@@ -83,3 +90,66 @@ test('từ điển dự án, thử câu, tác động và xác nhận xóa', asy
   await expect(page.getByRole('table')).toHaveCount(0)
   expect(writes).toEqual(['lexicon/impact', 'lexicon', 'text/preview', 'lexicon/abc', 'lexicon/abc'])
 })
+
+test('Phát âm giữ tên giọng dài trong ô và có thao tác thêm ở trạng thái trống', async ({ page }) => {
+  const name = 'Ở Ỗ Ữ ' + 'vieneu-rust-ab-20261220'.repeat(5)
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({ json: { jobs: [], entries: [], voices: [{ ...voices[0], display_name: name }] } }),
+  )
+  await page.setViewportSize({ width: 320, height: 844 })
+  await page.goto('/studio/#/phat-am')
+  await expect(page.locator('main .surface')).toHaveCount(2)
+  await expect(page.locator('section.surface .btn-primary')).toHaveText('Thêm mục từ')
+  await expect(page.getByLabel('Giọng đọc')).toHaveAttribute('title', name)
+  expect(await page.locator('main').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
+})
+
+test('Phát âm có thao tác thử lại khi máy chủ lỗi', async ({ page }) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
+  )
+  await page.goto('/studio/#/phat-am')
+  await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+})
+
+for (const touch of [false, true]) {
+  test(
+    'Thao tác mục từ hiện khi ' + (touch ? 'dùng cảm ứng' : 'di chuột hoặc dùng bàn phím'),
+    async ({ browser }) => {
+      const page = await browser.newPage({
+        hasTouch: touch,
+        viewport: { width: touch ? 320 : 1440, height: 900 },
+        reducedMotion: 'reduce',
+      })
+      try {
+        const entries = ['Sao', 'Ở Ỗ Ữ'].map((pattern) => ({
+          id: pattern,
+          pattern,
+          replacement: 'đọc',
+          scope: 'global',
+          lang: 'any',
+          context: 'any',
+        }))
+        await page.route('**/v1/**', (route) => route.fulfill({ json: { jobs: [], entries, voices } }))
+        await page.goto('/studio/#/phat-am')
+        const edit = page.getByRole('button', { name: 'Sửa Sao' })
+        const remove = page.getByRole('button', { name: 'Xóa Sao' })
+        if (!touch) {
+          await expect(edit).toHaveCSS('opacity', '0')
+          await page.getByText('Sao', { exact: true }).hover()
+          await expect(remove).toHaveCSS('opacity', '1')
+          await page.mouse.move(0, 0)
+          await page.locator('section .btn-primary').focus()
+          await page.keyboard.press('Tab')
+          await expect(edit).toBeFocused()
+          await expect(page.getByRole('button', { name: 'Sửa Ở Ỗ Ữ' })).toHaveCSS('opacity', '0')
+        }
+        await expect(edit).toHaveCSS('opacity', '1')
+        await expect(remove).toHaveCSS('opacity', '1')
+      } finally {
+        await page.close()
+      }
+    },
+  )
+}
