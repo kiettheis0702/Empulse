@@ -22,7 +22,7 @@ Tóm tắt kỹ thuật:
 - Danh sách template (dùng khi được yêu cầu): `python -m vidgen templates`. Kiểm tra môi trường: `python -m vidgen doctor`.
 - Khi cần đọc link bài báo, dùng công cụ web của bạn; chỉ dùng số liệu có trong bài.
 - `work/` và `output/` là file sinh ra, không sửa tay, không commit.
-- Test: `python -m pytest -q -m "not integration"`.
+- `python tools/run_tests.py` chạy lần lượt từng bộ test bằng đúng venv. Thêm `--package <tên>` để chạy một gói. `python -m pytest -q -m "not integration"` vẫn chạy các gói dùng `.venv` của repo.
 - Bản gốc của skill nằm ở `skills/` và `commands/`; `.codex/`, `.claude/` và `.agents/` là bản sao đồng bộ qua `python tools/sync_skills.py`.
 
 ## Quy chuẩn Xử lý Voice 48 kHz (`ViVoice Studio`) & Lồng Tiếng Video TikTok

@@ -18,5 +18,5 @@ Khi người dùng muốn tạo hoặc biên tập video (`/gen-video`, `/edit-v
 - Schema: `skills/gen-video/references/project-schema.md`. Nghiên cứu xu hướng 2026: `docs/NGHIEN-CUU-AI-VIDEO-2026.md`.
 - Khi thiết kế, nâng cấp hoặc kiểm duyệt giao diện Web / Frontend (`studio_hub/`, `edit_studio/studio_server.py`, các trang HTML showcase/review): đọc và làm theo `skills/impeccable/SKILL.md`, `skills/ui-ux-pro-max/SKILL.md` và `skills/web-design-guidelines/SKILL.md`.
 - Sửa skill trong `skills/` và command trong `commands/`, sau đó chạy `python tools/sync_skills.py` để đồng bộ sang `.claude/`, `.codex/` và `.agents/`.
-- Test nhanh: `python -m pytest -q -m "not integration"`.
+- `python tools/run_tests.py` chạy lần lượt từng bộ test bằng đúng venv. Thêm `--package <tên>` để chạy một gói. `python -m pytest -q -m "not integration"` vẫn chạy các gói dùng `.venv` của repo.
 - `work/` và `output/` là file sinh ra, không sửa tay. Không commit `work/`.
