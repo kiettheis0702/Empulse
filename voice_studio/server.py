@@ -1,6 +1,9 @@
 """Local FastAPI Server (OpenAI-compatible `/v1/audio/speech` + Rich `/v1/studio/synthesize` for `gen-video`)."""
 from __future__ import annotations
 
+import json
+import logging
+import re
 import shutil
 import threading
 import time
@@ -10,13 +13,20 @@ from pathlib import Path
 from typing import Iterator, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
-from .config import TEMP_DIR
-from .engines.base import SynthesisConfig
+from voicecard.card import load_card, valid_id
+from . import bank
+from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
+from .api_voice_config import voice_config_router
+from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles
+from .library.api import StudioFiles, router as library_router
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
+from .routers import feature_routers
+from .runtime.api_jobs import jobs_router
+from .runtime.gpu_lock import current_holder, gpu_lock, reserve_model
 
 app = FastAPI(
     title="ViVoice Studio API",
@@ -24,8 +34,14 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.include_router(voice_config_router(lambda: VOICES_DIR))
+app.include_router(library_router)
+for _router in feature_routers():
+    app.include_router(_router)
+app.mount("/studio", StudioFiles(Path(__file__).parent / "web/dist"), name="studio")
+
 _pipeline = VoiceStudioPipeline()
-_GPU_LOCK = threading.Lock()
+app.include_router(jobs_router(_pipeline))
 _STATUS_LOCK = threading.Lock()
 _CURRENT_JOB: dict | None = None
 
@@ -34,9 +50,12 @@ _CURRENT_JOB: dict | None = None
 def _gpu_job(job_label: str) -> Iterator[None]:
     """Serialize all GPU-bound synthesis and enrollment jobs on a single 12 GB GPU."""
     global _CURRENT_JOB
-    with _GPU_LOCK:
+    label = job_label.split(":")[0] if re.search(r"[/\\]", job_label) else job_label
+    with gpu_lock(label, on_wait=logging.getLogger(__name__).warning):
+        if not reserve_model():
+            raise HTTPException(409, "Tiến trình ViVoice khác đang giữ mô hình. Hãy dùng hàng đợi hoặc gửi đến máy chủ đó.")
         with _STATUS_LOCK:
-            _CURRENT_JOB = {"job": job_label, "started_at": round(time.time(), 3)}
+            _CURRENT_JOB = {"job": label, "started_at": round(time.time(), 3)}
         try:
             yield
         finally:
@@ -63,10 +82,16 @@ class StudioSynthesizeRequest(BaseModel):
     tempo: float = 1.0
     target_duration_sec: float | None = None
     strict_duration: bool = False
+    pause_scale: float | None = None
     candidates_per_chunk: int = 2
     enable_asr_rerank: bool = True
     bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] = "auto_switch"
     lora_path: str | None = None
+
+
+@app.get("/", include_in_schema=False)
+def studio_home():
+    return RedirectResponse("/studio/")
 
 
 @app.get("/health")
@@ -78,9 +103,13 @@ def health() -> dict:
 def server_status() -> dict:
     with _STATUS_LOCK:
         cur = dict(_CURRENT_JOB) if _CURRENT_JOB is not None else None
+    holder = current_holder()
+    jobs = getattr(app.state, "jobs", None)
     return {
-        "busy": cur is not None,
-        "job": cur["job"] if cur else None,
+        "gpu_holder": holder,
+        "queue_length": jobs.queue_length() if jobs else 0,
+        "busy": cur is not None or holder is not None,
+        "job": cur["job"] if cur else (holder or {}).get("label"),
         "started_at": cur["started_at"] if cur else None,
         "elapsed_sec": round(time.time() - cur["started_at"], 2) if cur else 0.0,
     }
@@ -134,9 +163,9 @@ def api_enroll_voice(
 
 @app.post("/v1/audio/speech")
 def openai_compatible_speech(req: OpenAISpeechRequest):
-    engine_name: Literal["voxcpm2", "vieneu"] = (
-        "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
-    )
+    engine = None
+    if "model" in req.model_fields_set:
+        engine = "vieneu" if "vieneu" in req.model.lower() else "voxcpm2"
     raw_instr = (req.instructions or "").strip()
     is_preset = raw_instr in ("studio", "tiktok-viral", "edu-clear", "story-podcast")
     preset_val: Literal["studio", "tiktok-viral", "edu-clear", "story-podcast"] = (
@@ -144,20 +173,20 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     )
     style_instr = "" if is_preset else raw_instr
     clamped_tempo = float(max(0.5, min(2.0, req.speed)))
-    cfg = SynthesisConfig(
-        engine=engine_name,
-        style_preset=preset_val,
-        tempo=clamped_tempo,
-        style_instruction=style_instr,
-        cloning_mode="controllable" if style_instr else "auto",
-        candidates_per_chunk=1,
-        enable_asr_rerank=False,
+    resolved = resolve_voice(req.voice, voices_dir=VOICES_DIR, overrides={
+        "engine": engine, "style_preset": preset_val, "tempo": clamped_tempo,
+        "candidates_per_chunk": 1, "enable_asr_rerank": False,
+    })
+    cfg = build_synthesis_config(
+        resolved, style_instruction=style_instr, cloning_mode="controllable" if style_instr else "auto",
     )
     try:
-        with _gpu_job(f"speech:{engine_name}:{req.voice}"):
-            res = _pipeline.synthesize(voice=req.voice, text=req.input, config=cfg)
+        with _gpu_job(f"speech:{resolved.engine}:{req.voice}"):
+            res = _pipeline.synthesize(voice=resolved.voice_id, text=req.input, config=cfg)
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail="Không thể tổng hợp giọng. Hãy kiểm tra cấu hình và nhật ký.") from exc
 
     if req.response_format == "mp3" and res.mp3_path and res.mp3_path.exists():
         return FileResponse(str(res.mp3_path), media_type="audio/mpeg", filename="speech.mp3")
@@ -166,28 +195,25 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
 
 @app.post("/v1/studio/synthesize")
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
-    cfg = SynthesisConfig(
-        engine=req.engine,
-        style_preset=req.style_preset,
-        tempo=req.tempo,
-        target_duration_sec=req.target_duration_sec,
-        strict_duration=req.strict_duration,
-        bilingual_mode=req.bilingual_mode,
-        candidates_per_chunk=req.candidates_per_chunk,
-        enable_asr_rerank=req.enable_asr_rerank,
+    resolved = resolve_voice(req.voice, voices_dir=VOICES_DIR, overrides=req.model_dump(exclude_unset=True))
+    cfg = build_synthesis_config(
+        resolved, target_duration_sec=req.target_duration_sec,
+        strict_duration=req.strict_duration, bilingual_mode=req.bilingual_mode,
     )
     try:
-        with _gpu_job(f"synthesize:{req.engine}:{req.voice}"):
+        with _gpu_job(f"synthesize:{resolved.engine}:{req.voice}"):
             res = _pipeline.synthesize(
-                voice=req.voice,
+                voice=resolved.voice_id,
                 text=req.text,
                 scenes=req.scenes,
                 scene_target_durations=req.scene_target_durations,
                 config=cfg,
                 lora_path=req.lora_path,
             )
+    except HTTPException:
+        raise
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        raise HTTPException(status_code=400, detail="Không thể tổng hợp giọng. Hãy kiểm tra cấu hình và nhật ký.") from exc
 
     v_fp = None
     try:
@@ -213,3 +239,112 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
         "words": [asdict(w) for w in res.words],
         "scenes": res.scene_outputs,
     }
+
+
+# Local review UI. Never mount the outputs tree: it contains blind keys and private manifests.
+class Verdict(BaseModel):
+    verdict: Literal["dat", "can-sua", "loai"]
+    note: str = ""
+    picked: Literal["A", "B", "C"] | None = None
+    pack_id: str | None = None
+
+
+def _voice_dir(voice_id):
+    folder = VOICES_DIR / voice_id
+    if (not valid_id(voice_id) or not folder.resolve().is_relative_to(VOICES_DIR.resolve())
+            or not (folder / "profile.json").is_file()):
+        raise HTTPException(404, "Không tìm thấy giọng")
+    return folder
+
+
+def _pack(voice_id, pack_id=None):
+    _voice_dir(voice_id)
+    root = (OUTPUTS_DIR / "certify").resolve()
+    directory = root / voice_id / "pack"
+    if pack_id:
+        if not isinstance(pack_id, str) or not re.fullmatch(r"[a-f0-9]+", pack_id):
+            raise HTTPException(404)
+        directory /= pack_id
+    if directory.resolve() != directory:
+        raise HTTPException(404)
+    return directory
+
+
+@app.get("/bank", response_class=HTMLResponse)
+def bank_page(retired: bool = False):
+    rows = []
+    for row in bank.audit_bank(VOICES_DIR):
+        if row["status"] == "retired" and not retired:
+            continue
+        vid = row["voice_id"]
+        card = load_card(VOICES_DIR, vid)
+        folder = _voice_dir(vid)
+        profile = json.loads((folder / "profile.json").read_text(encoding="utf-8")) if "bad_profile" not in row["problems"] else {}
+        pack_id = card.bench.get("pack_id")
+        pack = _pack(vid, pack_id)
+        rows.append(dict(**row, name=(card.aliases or [profile.get("display_name") or vid])[0],
+                         engine=card.tuning.engine, score=card.bench.get("composite"),
+                         confirmed=(profile.get("extra") or {}).get("rights_confirmed") is True,
+                         reference=(folder / "reference_48k.wav").is_file(),
+                         pack_id=pack_id, pack=(pack / "items.json").is_file() and (pack / "key.json").is_file(),
+                         last=card.human[-1].get("note", "") if card.human else ""))
+    rows.sort(key=lambda r: (["tested", "certified", "draft", "retired"].index(r["status"]), r["name"]))
+    page = (Path(__file__).parent / "assets/bank.html").read_text(encoding="utf-8")
+    return page.replace("__BANK_ROWS__", json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c"))
+
+
+@app.get("/bank/fonts/{weight}")
+def bank_font(weight: Literal["Regular", "Bold"]):
+    return FileResponse(Path(__file__).resolve().parents[1] / "templates/_shared/fonts" / f"BeVietnamPro-{weight}.ttf")
+
+
+@app.get("/bank/{voice_id}/reference.wav")
+def voice_reference(voice_id: str):
+    folder = _voice_dir(voice_id)
+    path = folder / "reference_48k.wav"
+    if not path.is_file() or path.resolve().parent != folder.resolve():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="audio/wav")
+
+
+@app.get("/bank/{voice_id}/pack/{file}")
+def public_pack_file(voice_id: str, file: str, version: str | None = None):
+    _voice_dir(voice_id)
+    current = load_card(VOICES_DIR, voice_id).bench.get("pack_id")
+    if version and version != current:
+        raise HTTPException(409, "Gói nghe đã đổi. Tải lại trang.")
+    folder = _pack(voice_id, current)
+    if file not in ("index.html", "items.json") and not re.fullmatch(r"\d{2}-[ABC]\.wav", file):
+        raise HTTPException(404)
+    path = folder / file
+    if not path.is_file() or path.resolve().parent != folder:
+        raise HTTPException(404)
+    return FileResponse(path)
+
+
+_VERDICT_LOCK = bank.CARD_LOCK
+
+
+@app.post("/bank/{voice_id}/verdict")
+def bank_verdict(voice_id: str, body: Verdict):
+    _voice_dir(voice_id)
+    choice = {}
+    with _VERDICT_LOCK:
+        current = load_card(VOICES_DIR, voice_id).bench.get("pack_id")
+        if current != body.pack_id:
+            raise HTTPException(409, "Gói nghe đã đổi. Tải lại trang.")
+        folder = _pack(voice_id, current)
+        if body.picked:
+            key = folder / "key.json"
+            if not key.is_file() or key.resolve().parent != folder:
+                raise HTTPException(400, "Chưa có gói nghe")
+            options = json.loads(key.read_text(encoding="utf-8"))
+            if body.picked not in options:
+                raise HTTPException(400, "Mẫu không có trong gói nghe")
+            choice = dict(pack_id=current, picked=body.picked, choice=options[body.picked],
+                          options={k: v.get("nat_mean") for k, v in options.items()})
+        try:
+            card = bank.record_verdict(VOICES_DIR, voice_id, body.verdict, body.note, **choice)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+    return {"voice_id": voice_id, "status": card.status}

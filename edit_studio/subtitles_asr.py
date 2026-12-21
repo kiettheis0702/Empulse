@@ -183,7 +183,7 @@ _WORKER_CODE = r"""
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(sys.argv[1])))
-from voice_studio.config import bootstrap_env, release_gpu_memory, resolve_whisper_path
+from media_common.ml_env import bootstrap_env, release_gpu_memory, resolve_whisper_path
 bootstrap_env()
 import numpy as np
 import soundfile as sf

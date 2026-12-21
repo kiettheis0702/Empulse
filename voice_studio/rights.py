@@ -1,7 +1,7 @@
 """Voice-rights guard: surface known licence/provenance limits of a cloned voice before it is published.
 
-Heuristic by design — it only recognises sources this workstation is known to hold (VieNeu CC BY-NC
-presets, Vbee demo previews, third-party TikTok/ElevenLabs/Gemini/Azure clips, HF datasets without a
+Heuristic by design — it only recognises sources this workstation is known to hold (legacy VieNeu CC BY-NC
+samples, Vbee demo previews, third-party TikTok/ElevenLabs/Gemini/Azure clips, HF datasets without a
 recorded licence). A voice whose owner has agreed (own host recording, bought licence, written consent)
 is cleared by setting `"rights_confirmed": true` in the profile's `extra` block.
 """
@@ -23,6 +23,21 @@ _VIENEU_BUNDLED_MARKERS = ("\\vieneu\\assets\\samples\\", "\\site-packages\\vien
 def license_warning(profile) -> str | None:
     """Return a Vietnamese warning when the profile's source restricts publishing, else None."""
     extra = getattr(profile, "extra", None) or {}
+    from voicecard.card import has_card, load_card, normalize_alias
+    vid = getattr(profile, "voice_id", "")
+    if vid and hasattr(profile, "dir") and has_card(profile.dir.parent, vid):
+        rights = load_card(profile.dir.parent, vid).rights
+        if rights.internal_only:
+            return f"Giọng '{vid}' chỉ thử nội bộ. {rights.note}"
+        if not rights.commercial_ok:
+            return f"Giọng '{vid}' chưa rõ quyền. {rights.note}"
+        if extra.get("rights_confirmed") is not True:
+            return f"Giọng '{vid}' có giấy phép {rights.license}, chưa xác nhận đồng ý đăng kênh. {RIGHTS_HINT}"
+        return None
+    if extra.get("source_type") == "vieneu_v3_preset":
+        if normalize_alias(extra.get("vieneu_preset", "")) in {"pham-tuyen", "ngoc-huyen"}:
+            return "Preset VieNeu v3 chỉ thử nội bộ."
+        return None if extra.get("rights_confirmed") else "VieNeu v3 Turbo (Apache-2.0), chưa xác nhận quyền đăng kênh."
     if extra.get("rights_confirmed") is True:
         return None
     name = getattr(profile, "display_name", "") or getattr(profile, "voice_id", "")

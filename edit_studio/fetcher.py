@@ -1,88 +1,17 @@
 """Social / Web Video Fetcher (`fetch`) & Side-by-Side A/B Comparison Builder (`compare`) for `edit_studio`."""
 from __future__ import annotations
 
-import json
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+from media_common.video import fetch_video, ffmpeg_bin, probe_media
+
 from .catalog import ROOT
-from .timeline import ffmpeg_bin, probe_media
 
 BOLD_FONT_PATH = ROOT / "templates" / "_shared" / "fonts" / "BeVietnamPro-Bold.ttf"
-
-
-def fetch_video(
-    url: str,
-    out_mp4: Path,
-    *,
-    start: float | None = None,
-    duration: float | None = None,
-    max_height: int = 1080,
-) -> tuple[Path, dict[str, Any]]:
-    """Download a video from TikTok / YouTube / Shorts / web URL to an H.264+AAC `.mp4` (with optional `[start, start+duration]` slice)."""
-    import yt_dlp
-
-    out_mp4 = Path(out_mp4).resolve()
-    out_mp4.parent.mkdir(parents=True, exist_ok=True)
-
-    with tempfile.TemporaryDirectory() as td:
-        td_p = Path(td)
-        raw_tpl = str(td_p / "dl.%(ext)s")
-        opts: dict[str, Any] = {
-            "quiet": True,
-            "no_warnings": True,
-            "outtmpl": raw_tpl,
-            "format": f"bestvideo[height<={max_height}][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<={max_height}]+bestaudio/best[height<={max_height}]/best",
-            "merge_output_format": "mp4",
-        }
-        if shutil.which("node"):
-            opts["js_runtimes"] = {"node": {}}
-
-        # Always use yt-dlp's native chunked downloader (25-35 MiB/s; avoids YouTube's 50KB/s throttling on ffmpeg `download_ranges`),
-        # then slice `-ss` / `-t` locally on SSD in <1s!
-        opts["format"] = (
-            f"bestvideo[height<={max_height}][ext=mp4]+bestaudio[ext=m4a]/"
-            f"bestvideo[height<={max_height}]+bestaudio/best[height<={max_height}]/best"
-        )
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-
-        candidates = [p for p in td_p.glob("dl.*") if p.suffix.lower() in (".mp4", ".mkv", ".webm", ".mov")]
-        if not candidates:
-            raise RuntimeError(f"Không tải được file video từ URL: {url}")
-        dl_file = max(candidates, key=lambda p: p.stat().st_size)
-        seek_args: list[str] = []
-        if start is not None and float(start) > 0:
-            seek_args += ["-ss", f"{float(start):.3f}"]
-        trim_args = ["-t", f"{float(duration):.3f}"] if duration is not None else []
-        cmd = [
-            ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
-            *seek_args, "-i", str(dl_file), *trim_args,
-            "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
-            "-movflags", "+faststart", str(out_mp4),
-        ]
-        subprocess.run(cmd, check=True)
-
-    probe = probe_media(out_mp4)
-    meta = {
-        "url": url,
-        "id": info.get("id"),
-        "title": info.get("title"),
-        "uploader": info.get("uploader") or info.get("channel"),
-        "source_duration": info.get("duration"),
-        "slice_start": start,
-        "slice_duration": duration,
-        "output": str(out_mp4),
-        **probe,
-    }
-    out_mp4.with_suffix(".meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
-    return out_mp4, meta
 
 
 def _make_header_banner(width: int, height: int, left_label: str, right_label: str) -> Image.Image:

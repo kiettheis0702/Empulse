@@ -19,6 +19,78 @@ def test_resolve_voice_alias():
     assert tts.resolve_voice("vi-VN-HoaiMyNeural") == "vi-VN-HoaiMyNeural"
 
 
+@pytest.mark.parametrize("name, key", [
+    ("Adam bựa", "adam-bua"), (" ADAM  BUA ", "adam-bua"),
+    ("Hải Đăng", "hai-dang"), ("hai-dang", "hai-dang"),
+])
+def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monkeypatch, name, key):
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    from voicecard.card import VoiceCard, Tuning, save_card
+    vid = "vieneu-" + key
+    save_card(tmp_path / "voices", VoiceCard(vid, aliases=[key], tuning=Tuning(engine="vieneu")))
+    assert tts._studio_target(name, "studio", None) == ("vieneu", vid)
+    assert tts._studio_target(vid, "studio", None) == ("vieneu", vid)
+    assert tts._studio_target(name, "studio", "voxcpm2") == ("voxcpm2", vid)
+    assert tts._studio_target(name, "voxcpm2", None) == ("voxcpm2", vid)
+    assert tts._resolved_voice_name(name, "studio") == vid
+    assert tts._resolved_voice_name(name, "edge") == name
+    old = tts._studio_fingerprint("Xin chào", name)
+    profile = tmp_path / "voices" / vid / "profile.json"
+    profile.parent.mkdir(parents=True, exist_ok=True)
+    profile.write_text("{}")
+    assert old != tts._studio_fingerprint("Xin chào", name)
+    assert tts._studio_fingerprint("Xin chào", name) == tts._studio_fingerprint("Xin chào", vid)
+    custom = tmp_path / "voices" / key / "profile.json"
+    custom.parent.mkdir()
+    custom.write_text("{}")
+    assert tts._studio_target(name, "studio", None) == ("voxcpm2", name)
+
+
+@pytest.mark.parametrize("name, vid", [
+    ("Quốc Huy Pro", "vbee-quoc-huy-pro"), ("quoc-huy-pro", "vbee-quoc-huy-pro"),
+    ("Thanh Long Beta", "vbee-thanh-long-beta"), ("THANH  LONG BETA", "vbee-thanh-long-beta"),
+])
+def test_vbee_names_use_voxcpm_and_track_prompt_bank(tmp_path, monkeypatch, name, vid):
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    from voicecard.card import VoiceCard, save_card
+    save_card(tmp_path / "voices", VoiceCard(vid, aliases=[vid[5:]]))
+    assert tts._studio_target(name, "studio", None) == ("voxcpm2", vid)
+    assert tts._studio_target(name, "studio", "vieneu") == ("vieneu", vid)
+    assert tts._resolved_voice_name(name, "studio") == vid
+    before = tts._studio_fingerprint("Thử", name)
+    prompts = tmp_path / "voices" / vid / "prompts"
+    prompts.mkdir(parents=True)
+    (prompts / "energetic_48k.wav").write_bytes(b"sample")
+    assert before != tts._studio_fingerprint("Thử", name)
+
+
+def test_studio_config_matches_card_for_alias_id_and_override(tmp_path, monkeypatch):
+    from voicecard.card import Tuning, VoiceCard, save_card
+    from voicecard.resolve import resolve_voice
+
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    root = tmp_path / "voices"
+    save_card(root, VoiceCard("v", aliases=["Sao Mai"], tuning=Tuning(
+        engine="vieneu", pause_scale_studio=0.4, candidates=3,
+    )))
+    for name in ("v", "sao-mai"):
+        cfg = tts._studio_config(name, "studio", None)
+        assert cfg == resolve_voice(name, voices_dir=root, selection="card")
+        assert (cfg.voice_id, cfg.engine, cfg.pause_scale, cfg.candidates_per_chunk) == ("v", "vieneu", 0.4, 3)
+        override = tts._studio_config(name, "studio", "voxcpm2")
+        assert tts._studio_config(name, "studio", "auto") == override
+        assert (override.voice_id, override.engine, override.pause_scale, override.candidates_per_chunk) == (
+            "v", "voxcpm2", 1.0, 2)
+
+
+def test_studio_shortcuts_do_not_change_existing_ids_or_files(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    (tmp_path / "Hai Dang").write_text("audio")
+    for name in ("Adam", "hf-adam-tiktok-vn", "vieneu-hai-dang", "Hai Dang", "Hải Đăng.wav"):
+        assert tts._studio_target(name, "studio", None) == ("voxcpm2", name)
+
+
 def test_align_keeps_punctuation():
     tokens = "Xin chào, các bạn.".split()
     bounds = [Word("Xin", 0.0, 0.2), Word("chào", 0.2, 0.5), Word("các", 0.6, 0.8), Word("bạn", 0.8, 1.1)]
@@ -210,10 +282,13 @@ def test_studio_surfaces_voice_license_warning(tmp_path, monkeypatch, capsys):
 
 def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tmp_path, monkeypatch):
     from vidgen import audio as vg_audio, build as vg_build, ffmpeg
+    monkeypatch.setattr(tts, "_edge", lambda *a, **kw: pytest.fail("Unexpected Edge fallback"))
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
 
     if not ffmpeg.have_ffmpeg():
         pytest.skip("ffmpeg not installed")
 
+    requests = []
     w1 = tmp_path / "s1.wav"
     w2 = tmp_path / "s2.wav"
     ffmpeg.run(["-f", "lavfi", "-i", "sine=frequency=220:duration=3.2", "-ar", "48000", "-ac", "1", str(w1)])
@@ -223,6 +298,7 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
         if _url(req).endswith("/health"):
             return _Resp(b'{"status": "ok"}')
         body = json.loads(req.data.decode("utf-8"))
+        requests.append(body)
         assert body["scene_target_durations"] == {"s1": 3.2, "s2": 4.5}
         return _Resp(
             json.dumps({
@@ -244,7 +320,7 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
             "title": "Scene Target Fit",
             "template": "bespoke",
             "fps": 30,
-            "voice": {"provider": "studio", "name": "empire-nam"},
+            "voice": {"provider": "studio", "name": "empire-nam", "engine": "vieneu"},
             "music": {"file": "none"},
             "sfx": False,
             "scenes": [
@@ -255,6 +331,7 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
         encoding="utf-8",
     )
     prep = vg_build.prepare(pj, log=lambda *a: None)
+    assert requests[0]["engine"] == "vieneu"
     assert prep.timeline[0].duration == pytest.approx(3.2, abs=0.04)
     assert prep.timeline[1].duration == pytest.approx(4.5, abs=0.04)
     assert vg_audio.should_master_voice(prep.project.voice, prep.voice) is False
@@ -522,7 +599,49 @@ def test_studio_cli_run_keeps_qa_report_and_flags_needs_review(tmp_path, monkeyp
     assert meta["studio_report"]["needs_review"] == [2]               # 1-based for humans
     assert meta["studio_report"]["review_html"].endswith("review.html")
     assert any("cần nghe lại" in m for m in logs)
+    from voicecard.card import VoiceCard, save_card
+    card = VoiceCard("empire-nam")
+    card.rights.internal_only = True
+    save_card(studio_root / "voices", card)
+    logs.clear()
+    assert tts.synthesize("Xin chào.", "empire-nam", cache, provider="studio", log=logs.append).cached
+    assert any("nội bộ" in m for m in logs)
 
     logs.clear()
     again = tts.synthesize("Xin chào.", "empire-nam", cache, provider="studio", log=logs.append)
     assert again.cached and any("cần nghe lại" in m for m in logs)    # still surfaced on cached builds
+
+
+def test_tuning_change_busts_vidgen_fingerprint(tmp_path, monkeypatch):
+    from voicecard.card import VoiceCard, save_card
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    c = VoiceCard("v")
+    path = save_card(tmp_path / "voices", c)
+    before = tts._studio_fingerprint("x", "v")
+    c.tuning.steps = 28
+    save_card(tmp_path / "voices", c)
+    after = tts._studio_fingerprint("x", "v")
+    assert before != after
+    c.bench["a"] = 10
+    save_card(tmp_path / "voices", c)
+    assert tts._studio_fingerprint("x", "v") == after
+    path.with_name("lexicon.json").write_text("{}")
+    assert tts._studio_fingerprint("x", "v") != after
+
+
+def test_project_lexicon_bypasses_unaware_server(tmp_path, monkeypatch):
+    import subprocess
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "override.json").write_text("{}")
+    monkeypatch.setenv("VOICE_STUDIO_LEXICON", "override.json")
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    monkeypatch.setenv("VOICE_STUDIO_PYTHON", str(tmp_path / "override.json"))
+    monkeypatch.setattr(tts, "_studio_server_up", lambda url: pytest.fail("Server has no project dictionary"))
+    def run(cmd, **kw):
+        assert kw["env"]["VOICE_STUDIO_LEXICON"] == str(tmp_path / "override.json")
+        out = tts.Path(cmd[cmd.index("--out-dir")+1])
+        (out / "voice_48k.wav").write_bytes(b"RIFF")
+        (out / "manifest.json").write_text("{}")
+        return subprocess.CompletedProcess(cmd,0,"","")
+    monkeypatch.setattr(tts.subprocess, "run",run)
+    assert tts._studio("Thử.", "a", "+0%", None, None)[0] == b"RIFF"

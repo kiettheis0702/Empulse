@@ -22,6 +22,10 @@ from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+from voicecard.card import has_card, load_card, tuning_fingerprint
+from voicecard.resolve import resolve_voice as resolve_studio_voice
+from voicecard.studio_voices import studio_shortcut
+
 from . import env, ffmpeg
 from .timing import Word, fallback_words
 from .voice_markup import SPEAKER_PREFIX, ensure_terminal_punct, has_voice_markup, strip_voice_markup
@@ -100,7 +104,7 @@ class TTSResult:
 
 
 STUDIO_PROVIDERS = ("studio", "voxcpm2", "vieneu")
-STUDIO_FP_VERSION = "1"   # bump when voice_studio synthesis logic changes
+STUDIO_FP_VERSION = "3"   # bump when voice_studio synthesis logic changes
 _WARNED_NON_STUDIO_MARKUP: set[str] = set()
 
 
@@ -124,19 +128,22 @@ def _studio_fingerprint(text: str, voice: str) -> str:
         flags=re.IGNORECASE,
     )
     ids = {voice} | {(a or b) for a, b in spk_matches if (a or b)}
+    ids = {studio_shortcut(i, root / "voices") or i for i in ids if i}
     lex_env = env.get("VOICE_STUDIO_LEXICON")
     lex_path = Path(lex_env) if lex_env else (root / "custom_lexicon.json")
-    parts = [STUDIO_FP_VERSION, str(_mtime(lex_path))]
+    parts = [STUDIO_FP_VERSION, str(_mtime(root / "custom_lexicon.json")), str(_mtime(lex_path))]
     for vid in sorted(i for i in ids if i):
         d = root / "voices" / vid
         parts += [
             vid,
+            f"tuning:{tuning_fingerprint(load_card(root / 'voices', vid))}",
+            str(_mtime(d / "lexicon.json")),
             str(_mtime(d / "profile.json")),
             str(_mtime(d / "prompt_48k.wav")),
             str(_mtime(d / "reference_48k.wav")),
         ]
         try:
-            for bank_wav in sorted(d.glob("prompt_*_48k.wav")):
+            for bank_wav in sorted([*d.glob("prompt_*_48k.wav"), *(d / "prompts").glob("*_48k.wav")]):
                 parts.append(f"{bank_wav.name}:{_mtime(bank_wav)}")
         except OSError:
             pass
@@ -669,7 +676,40 @@ def _studio_report_summary(report_dir: Path | None) -> dict | None:
     return None
 
 
+def _studio_job_env():
+    values = os.environ.copy()
+    if path := env.get("VOICE_STUDIO_LEXICON"):
+        values["VOICE_STUDIO_LEXICON"] = str(Path(path).resolve())
+    return values
+
+
+def _cached_voice_warning(voice, previous):
+    root = _studio_root() / "voices"
+    vid = studio_shortcut(voice, root) or voice
+    if not has_card(root, vid):
+        return previous
+    rights = load_card(root, vid).rights
+    if rights.internal_only:
+        return f"{vid} chỉ thử nội bộ. {rights.note}"
+    if not rights.commercial_ok:
+        return f"{vid} chưa rõ quyền dùng thương mại."
+    try:
+        profile = json.loads((root / vid / "profile.json").read_text(encoding="utf-8"))
+        confirmed = (profile.get("extra") or {}).get("rights_confirmed") is True
+    except (ValueError, OSError, AttributeError):
+        confirmed = False
+    if not confirmed:
+        return f"{vid} chưa xác nhận quyền đăng kênh."
+    return previous  # may include secondary speakers
+
+
 def _log_studio_report(summary: dict | None, log=None) -> None:
+    if summary and summary.get("license_warning"):
+        warning = f"[voice_studio] {summary['license_warning']}"
+        if log:
+            log(warning)
+        else:
+            print(warning, file=sys.stderr)
     if not summary or not summary.get("needs_review"):
         return
     msg = (f"  ⚠ [voice_studio] {len(summary['needs_review'])} câu cần nghe lại (chunk {summary['needs_review']}): "
@@ -678,6 +718,21 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
         log(msg)
     else:
         print(msg, file=sys.stderr)
+
+
+def _studio_config(voice: str, provider: str, model: str | None):
+    engine = None
+    if provider != "studio" or model:
+        engine = "vieneu" if provider == "vieneu" or "vieneu" in (model or "").lower() else "voxcpm2"
+    return resolve_studio_voice(
+        voice or DEFAULT_NAMES[engine or "studio"], voices_dir=_studio_root() / "voices",
+        overrides={"engine": engine},
+    )
+
+
+def _studio_target(voice: str, provider: str, model: str | None) -> tuple[str, str]:
+    resolved = _studio_config(voice, provider, model)
+    return resolved.engine, resolved.voice_id
 
 
 def _studio(
@@ -696,10 +751,10 @@ def _studio(
     When the server is up, its errors and timeouts are raised as-is: falling back to the CLI would load
     a second copy of the models onto the same 12 GB GPU while the server is still working.
     """
-    eng = "vieneu" if (provider == "vieneu" or (model and "vieneu" in model.lower())) else "voxcpm2"
+    resolved = _studio_config(voice, provider, model)
+    eng, voice_id = resolved.engine, resolved.voice_id
     preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
     tempo = _rate_to_speed(rate)
-    voice_id = voice or DEFAULT_NAMES[eng]
 
     # 1. Use the local ViVoice Studio daemon when it is running on 127.0.0.1:8010
     api_url = (env.get("VOICE_STUDIO_URL") or "http://127.0.0.1:8010").rstrip("/")
@@ -709,10 +764,10 @@ def _studio(
         "engine": eng,
         "style_preset": preset,
         "tempo": tempo,
-        "candidates_per_chunk": 2,
+        "candidates_per_chunk": resolved.candidates_per_chunk,
         "enable_asr_rerank": True,
     }).encode("utf-8")
-    if _studio_server_up(api_url):
+    if not env.get("VOICE_STUDIO_LEXICON") and _studio_server_up(api_url):
         st_info = _studio_server_status(api_url)
         if st_info and st_info.get("busy"):
             print(
@@ -785,7 +840,7 @@ def _studio(
             "--tempo", f"{tempo:.2f}",
             "--out-dir", str(job_dir),
         ]
-        proc = subprocess.run(cmd, cwd=str(repo_root), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        proc = subprocess.run(cmd, cwd=str(repo_root), env=_studio_job_env(), capture_output=True, text=True, encoding="utf-8", errors="replace")
         wav_p = job_dir / "voice_48k.wav"
         manifest_p = job_dir / "manifest.json"
         if proc.returncode != 0 or not wav_p.exists():
@@ -821,10 +876,10 @@ def synthesize_studio_scenes(
     log=None,
 ) -> dict[str, TTSResult]:
     """Synthesize multi-scene scripts with per-scene `voice` & `target_duration` via ViVoice Studio."""
-    eng = "vieneu" if (provider == "vieneu" or (model and "vieneu" in model.lower())) else "voxcpm2"
+    resolved = _studio_config(voice, provider, model)
+    eng, voice_id = resolved.engine, resolved.voice_id
     preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
     tempo = _rate_to_speed(rate)
-    voice_id = voice or DEFAULT_NAMES[eng]
     out_dir.mkdir(parents=True, exist_ok=True)
 
     sc_tuples = [(sid, nar, sc_v) for sid, nar, sc_v, _ in scenes_spec]
@@ -833,7 +888,7 @@ def synthesize_studio_scenes(
 
     cli_job_dir: Path | None = None
     try:
-        if _studio_server_up(api_url):
+        if not env.get("VOICE_STUDIO_LEXICON") and _studio_server_up(api_url):
             st_info = _studio_server_status(api_url)
             if st_info and st_info.get("busy") and log:
                 log(f"  [voice_studio] server đang bận ({st_info.get('job') or 'GPU job'}), xếp hàng chờ tới lượt...")
@@ -845,7 +900,7 @@ def synthesize_studio_scenes(
                 "engine": eng,
                 "style_preset": preset,
                 "tempo": tempo,
-                "candidates_per_chunk": 2,
+                "candidates_per_chunk": resolved.candidates_per_chunk,
                 "enable_asr_rerank": True,
             }).encode("utf-8")
             req = urllib.request.Request(
@@ -862,6 +917,7 @@ def synthesize_studio_scenes(
                 raise TTSError(f"ViVoice Studio server lỗi: {exc}") from exc
             scenes_map = res_data.get("scenes") or {}
             _log_studio_report({
+                "license_warning": res_data.get("license_warning"),
                 "review_html": res_data.get("review_html_path"),
                 "needs_review": [int(i) + 1 for i in (res_data.get("needs_review_chunks") or [])],
             }, log)
@@ -888,7 +944,7 @@ def synthesize_studio_scenes(
                 "--voice", voice_id, "--engine", eng, "--preset", preset, "--tempo", f"{tempo:.2f}",
                 "--out-dir", str(cli_job_dir),
             ]
-            proc = subprocess.run(cmd, cwd=str(repo_root), capture_output=True, text=True, encoding="utf-8", errors="replace")
+            proc = subprocess.run(cmd, cwd=str(repo_root), env=_studio_job_env(), capture_output=True, text=True, encoding="utf-8", errors="replace")
             manifest_p = cli_job_dir / "manifest.json"
             if proc.returncode != 0 or not manifest_p.exists():
                 raise TTSError(f"ViVoice Studio project lỗi ({proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
@@ -1017,6 +1073,8 @@ def _resolved_voice_name(voice: str | None, provider: str) -> str:
     prov = pick_provider(provider)
     if not voice or str(voice).lower() in ("auto", "default"):
         return DEFAULT_NAMES.get(prov, "")
+    if prov in STUDIO_PROVIDERS:
+        return studio_shortcut(voice, _studio_root() / "voices") or str(voice)
     return str(voice)
 
 
@@ -1142,7 +1200,9 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
                 words = align_by_pauses(clean_text.split(), audio, data["duration"])   # cheap; benefits from aligner updates
                 alignment = "pause_estimate"
             if is_studio:
-                _log_studio_report(data.get("studio_report"), log)
+                summary = dict(data.get("studio_report") or {})
+                summary["license_warning"] = _cached_voice_warning(voice, summary.get("license_warning"))
+                _log_studio_report(summary, log)
             return TTSResult(audio, data["duration"], words, cached=True, boundaries=alignment in ("engine", "whisper"),
                              envelope=data.get("envelope") or envelope(audio), provider=data.get("provider", provider),
                              voice=data.get("voice", voice), model=data.get("model"), alignment=alignment)

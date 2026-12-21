@@ -501,9 +501,11 @@ def cmd_shot(args: argparse.Namespace) -> int:
 
 def cmd_ui(args: argparse.Namespace) -> int:
     """Mở giao diện Web Studio Hub tích hợp cả 3 phân hệ (vidgen + voice_studio + edit_studio)."""
-    from studio_hub.server import run_hub_server
-    run_hub_server(host=args.host, port=args.port, open_browser=not args.no_browser)
-    return 0
+    from media_common.proc import run_tied
+    cmd = [sys.executable, "-m", "studio_hub", "--host", args.host, "--port", str(args.port)]
+    if args.no_browser:
+        cmd.append("--no-browser")
+    return run_tied(cmd, cwd=ROOT)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -660,7 +662,7 @@ def main(argv: list[str] | None = None) -> int:
     sh.add_argument("--width", type=int, default=1080)
     sh.set_defaults(fn=cmd_shot)
 
-    ui = sub.add_parser("ui", help="mở giao diện Web Studio Hub tích hợp cả 3 phân hệ (Gen Video + Voice + Edit)")
+    ui = sub.add_parser("ui", aliases=["hub"], help="mở giao diện Web Studio Hub tích hợp cả 3 phân hệ (Gen Video + Voice + Edit)")
     ui.add_argument("--host", default="127.0.0.1")
     ui.add_argument("--port", type=int, default=8888)
     ui.add_argument("--no-browser", action="store_true")

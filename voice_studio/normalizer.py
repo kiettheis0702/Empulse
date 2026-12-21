@@ -20,6 +20,7 @@ from typing import Literal
 from sea_g2p import Normalizer as SeaNormalizer
 
 from .config import STUDIO_DATA_ROOT
+from . import lexicon
 
 # ---------------------------------------------------------------------------
 # Curated Vietnamese Abbreviations & STEM Symbols
@@ -64,6 +65,24 @@ DEFAULT_VI_ABBREVIATIONS: dict[str, str] = {
     "Coulomb": "Cu lông",
     "Archimedes": "Ác si mét",
 }
+
+# Keep the right operand for chained products. Require whitespace on both
+# sides of a letter x, except for numeric dimensions (2x3). 2x is a variable.
+_ATOM = r"(?:\d+(?:[.,]\d+)?|[a-zA-Zπ][²³₀-₉]?)"
+_PRODUCT = re.compile(
+    rf"((?<!\w){_ATOM}|\))(\s+[xX]\s+|\s*\*\s*)(?={_ATOM}(?!\w)|\()"
+)
+_FORMULA = re.compile(
+    rf"(?<!\w){_ATOM}(?:\s*(?:[=+×*/÷−<>≥≤]|\s[xX]\s|(?<=\d)x(?=\d))\s*{_ATOM})+(?!\w)"
+    r"|\b(?:\d+[a-zA-Z]|[a-zA-Z][²³]|[a-zA-Z]\([a-zA-Z]\))(?!\w)"
+)
+
+
+def normalize_products(text: str) -> str:
+    # Preserve character offsets so rules can still match the original source.
+    text = re.sub(r"(?<=\d)[xX](?=\d)", "×", text)
+    return _PRODUCT.sub(lambda m: m[1] + re.sub(r"[xX*]", "×", m[2]), text)
+
 
 # Explicit STEM / Physics / Math symbols that sea-g2p might drop or need exact Vietnamese reading
 STEM_SYMBOL_MAP: list[tuple[re.Pattern[str], str]] = [
@@ -206,6 +225,11 @@ RE_EMAIL = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+
 RE_URL_DOMAIN = re.compile(
     r"\b(?:(https?)://)?(www\.)?([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:vn|com|edu|org|net|gov|io|ai|app|dev|info|co|me|tv))\b(?:/[^\s.,!?;:)]*)?",
     re.IGNORECASE,
+)
+
+_RULE_BOUNDARY = re.compile(
+    "|".join((r"<(?P<tag>en|math)>(?P<body>.*?)</(?P=tag)>", RE_EMOTION_TAG.pattern,
+              RE_EMAIL.pattern, RE_URL_DOMAIN.pattern)), re.IGNORECASE | re.DOTALL,
 )
 
 _DOMAIN_PART_SPOKEN: dict[str, str] = {
@@ -352,6 +376,7 @@ class NormalizedResult:
     spans: list[TextSpan] = field(default_factory=list)
     has_english: bool = False
     warnings: list[str] = field(default_factory=list)
+    applied: list[dict] = field(default_factory=list)
 
 
 def _default_lexicon_path() -> Path:
@@ -441,35 +466,51 @@ def save_custom_lexicon(entries: dict[str, str | dict], path: Path | None = None
 class VietnameseTextNormalizer:
     """Production normalizer bridging Vbee-style rules, STEM formulas, and sea-g2p."""
 
-    def __init__(self, custom_lexicon_path: Path | None = None) -> None:
+    def __init__(self, custom_lexicon_path: Path | None = None, *, project: str | None = None,
+                 rules: lexicon.Lexicon | None = None, for_asr: bool = False) -> None:
+        self.project = project
+        self.rules = rules
+        self.for_asr = for_asr
         self._sea = SeaNormalizer(lang="vi")
         self._explicit_lex_path = Path(custom_lexicon_path) if custom_lexicon_path else None
-        self._lexicon_path = self._explicit_lex_path or _default_lexicon_path()
-        self._lexicon_mtime_ns: int = -1
-        self._lexicon_case_flags: dict[str, bool] = {}
-        self.abbreviations = dict(DEFAULT_VI_ABBREVIATIONS)
+        self._voice_lexicon: Path | None = None
+        self._lexicon_signature = None
+        self._refresh_lexicon_if_changed()
+
+    def set_voice_lexicon(self, path: Path | None) -> None:
+        self._voice_lexicon = path
         self._refresh_lexicon_if_changed()
 
     def _refresh_lexicon_if_changed(self) -> None:
-        """Hot-reload `custom_lexicon.json` whenever its path or `mtime_ns` changes."""
-        cur_path = self._explicit_lex_path or _default_lexicon_path()
-        try:
-            cur_mtime = cur_path.stat().st_mtime_ns if cur_path.exists() else 0
-        except OSError:
-            cur_mtime = 0
-        if cur_path == self._lexicon_path and cur_mtime == self._lexicon_mtime_ns:
+        if self.for_asr:
+            self.abbreviations = DEFAULT_VI_ABBREVIATIONS
+            self._lexicon_case_flags = {}
+            return
+        channel = STUDIO_DATA_ROOT / "custom_lexicon.json"
+        project = self._explicit_lex_path or _default_lexicon_path()
+        paths = [channel]
+        if self._voice_lexicon:
+            paths.append(self._voice_lexicon)
+        if project.absolute() != channel.absolute():
+            paths.append(project)
+        signature = []
+        for path in paths:
+            try:
+                signature.append((path, path.stat().st_mtime_ns))
+            except OSError:
+                signature.append((path, None))
+        if signature == self._lexicon_signature:
             return
         merged = dict(DEFAULT_VI_ABBREVIATIONS)
-        case_flags: dict[str, bool] = {}
-        if cur_mtime > 0:
-            for k, (txt_s, ic) in load_custom_lexicon_specs(cur_path).items():
-                merged[k] = txt_s
-                if ic:
-                    case_flags[k] = True
+        flags = {}
+        for path, mtime in signature:
+            if mtime is not None:
+                for key, (spoken, ic) in load_custom_lexicon_specs(path).items():
+                    merged[key] = spoken
+                    flags[key] = ic
         self.abbreviations = merged
-        self._lexicon_case_flags = case_flags
-        self._lexicon_path = cur_path
-        self._lexicon_mtime_ns = cur_mtime
+        self._lexicon_case_flags = flags
+        self._lexicon_signature = signature
 
     def _expand_abbreviations_and_stem(self, text: str) -> str:
         out = unicodedata.normalize("NFC", text)
@@ -518,7 +559,8 @@ class VietnameseTextNormalizer:
         # Multi-dot version strings (3.12.4 -> 3 chấm 12 chấm 4)
         out = re.sub(
             r"\b(\d+(?:\.\d+){2,})\b",
-            lambda m: " chấm ".join(m.group(1).split(".")),
+            lambda m: (m.group(1) if re.fullmatch(r"\d{1,3}(?:\.\d{3}){2,}", m.group(1))
+                       else " chấm ".join(m.group(1).split("."))),
             out,
         )
 
@@ -648,7 +690,37 @@ class VietnameseTextNormalizer:
             i += 1
         return "".join(chars)
 
-    def normalize(self, text: str, *, auto_en: bool = True) -> NormalizedResult:
+    def _apply_rules(self, raw: str, voice_id: str | None, applied: list[dict]) -> str:
+        rules = self.rules or lexicon.load()
+        if not rules.entries:
+            return raw
+        if not voice_id and self._voice_lexicon:
+            voice_id = self._voice_lexicon.parent.name
+
+        def replace(text: str, tag: str = "") -> str:
+            formulas = ([(0, len(text))] if tag == "math"
+                        else [m.span() for m in _FORMULA.finditer(text)])
+            return rules.apply(text, source=text if tag == "en" else normalize_products(text),
+                               voice=voice_id, project=self.project,
+                               lang="en" if tag == "en" else "vi", formulas=formulas, applied=applied)
+
+        # Language is explicit at this point. Don't rewrite XML, URLs, or
+        # performance cues, and don't let a pattern cross their boundaries.
+        parts, pos = [], 0
+        for m in _RULE_BOUNDARY.finditer(raw):
+            parts.append(replace(raw[pos:m.start()]))
+            if m.group("tag"):
+                tag = m.group("tag").lower()
+                count = len(applied)
+                body = replace(m.group("body"), tag)
+                # The math parser spells out letters inside spoken replacements.
+                parts.append(body if tag == "math" and len(applied) > count else f"<{tag}>{body}</{tag}>")
+            else:
+                parts.append(m.group())
+            pos = m.end()
+        return "".join(parts) + replace(raw[pos:])
+
+    def normalize(self, text: str, *, auto_en: bool = True, voice_id: str | None = None) -> NormalizedResult:
         """Normalize raw Vietnamese/STEM/Bilingual text into both VieNeu and VoxCPM representations."""
         self._refresh_lexicon_if_changed()
         raw = unicodedata.normalize("NFC", text or "").strip()
@@ -668,7 +740,7 @@ class VietnameseTextNormalizer:
             return f"__ENBLOCK{len(en_saved) - 1}__"
 
         def _save_math(m: re.Match[str]) -> str:
-            math_saved.append(m.group(1).strip())
+            math_saved.append(normalize_products(m.group(1).strip()))
             return f"__MATHBLOCK{len(math_saved) - 1}__"
 
         def _save_email(m: re.Match[str]) -> str:
@@ -679,11 +751,13 @@ class VietnameseTextNormalizer:
             url_saved.append(_format_spoken_url(m))
             return f"__URLSHIELD{len(url_saved) - 1}__"
 
-        masked = RE_EN_TAG.sub(_save_en, raw)
+        applied = []
+        source = raw if self.for_asr else self._apply_rules(raw, voice_id, applied)
+        masked = RE_EN_TAG.sub(_save_en, source)
         masked = RE_MATH_TAG.sub(_save_math, masked)
         masked = RE_EMAIL.sub(_save_email, masked)
         masked = RE_URL_DOMAIN.sub(_save_url, masked)
-        expanded = self._expand_abbreviations_and_stem(masked)
+        expanded = self._expand_abbreviations_and_stem(normalize_products(masked))
         for i, val in enumerate(math_saved):
             expanded = expanded.replace(f"__MATHBLOCK{i}__", f"<math>{val}</math>")
         for i, val in enumerate(en_saved):
@@ -837,4 +911,5 @@ class VietnameseTextNormalizer:
             spans=spans,
             has_english=has_en,
             warnings=warnings,
+            applied=applied,
         )

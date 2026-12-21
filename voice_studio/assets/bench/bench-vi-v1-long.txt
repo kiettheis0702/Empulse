@@ -1,0 +1,7 @@
+Bạn đã bao giờ tự hỏi vì sao chiếc bóng của mình lúc dài, lúc ngắn chưa? Sáng sớm, khi mặt trời vừa nhô lên khỏi mái nhà, bóng của một cái cây có thể vươn qua cả sân trường. Đến gần trưa, cái bóng ấy thu lại, có khi chỉ còn nằm gọn dưới tán lá.
+
+Ta hãy thử đo chiều cao của cây bằng một chiếc thước và một cây gậy thẳng. Đầu tiên, em cắm gậy vuông góc với mặt sân. Nhớ chọn chỗ bằng phẳng, đủ nắng và ở gần gốc cây. Sau đó, nhờ một người bạn đánh dấu đầu bóng của cây trong lúc em đánh dấu đầu bóng của gậy. Làm cùng lúc sẽ giúp ta giảm sai số.
+
+Bây giờ, hãy đo khoảng cách từ chân gậy đến điểm vừa đánh dấu. Giả sử gậy cao một mét, bóng gậy dài nửa mét, còn bóng cây dài sáu mét. Vì các tia nắng gần như song song, hai tam giác vuông mà ta vừa dựng có một góc nhọn bằng nhau. Chúng đồng dạng với nhau. Tỉ số giữa chiều cao và độ dài bóng vì thế cũng bằng nhau.
+
+Gậy cao gấp đôi bóng của nó, vậy cây cao gấp đôi sáu mét, tức là mười hai mét. Lần tới khi ra sân, em hãy thử đo lại vào một giờ khác rồi so sánh hai kết quả nhé.

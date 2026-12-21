@@ -471,6 +471,15 @@ def _load_anchor_embedding(
         tmp_wav.unlink(missing_ok=True)
 
 
+@dataclass(frozen=True)
+class HarvestProgress:
+    """Optional job hooks. Boundaries can raise JobCancelled before the next file or clip."""
+    boundary: Callable[[str, int, int], None] = lambda stage, done, total: None
+    discard: Callable[[str, float], None] = lambda reason, seconds: None
+    fetch_with_progress: Callable[[str, Path], None] | None = None
+    source_label: Callable[[str], str] = lambda source: source
+
+
 def filter_clips_by_speaker(
     clip_entries: list[dict[str, Any]],
     ds_dir: Path,
@@ -480,6 +489,7 @@ def filter_clips_by_speaker(
     min_similarity: float = 0.65,
     allow_unfiltered: bool = False,
     encoder: SpeakerEncoder | None = None,
+    progress: HarvestProgress = HarvestProgress(),
 ) -> tuple[list[dict[str, Any]], SpeakerFilterReport]:
     """Keep only clips matching the target speaker (`anchor_voice`) or dominant speaker medoid.
 
@@ -501,7 +511,8 @@ def filter_clips_by_speaker(
 
     embs: list[np.ndarray] = []
     durations: list[float] = []
-    for item in clip_entries:
+    for i, item in enumerate(clip_entries):
+        progress.boundary("speaker", i, len(clip_entries))
         wav_p = ds_dir / item["audio"]
         y, sr = sf.read(str(wav_p), dtype="float32")
         embs.append(spk_enc.embed(y, sr))
@@ -545,6 +556,7 @@ def filter_clips_by_speaker(
             kept_sims.append(s_float)
         else:
             rejected += 1
+            progress.discard("Khác người nói", float(item.get("duration", 0)))
             (ds_dir / item["audio"]).unlink(missing_ok=True)
 
     if not kept:
@@ -625,6 +637,7 @@ def build_english_replay_records(
     english_replay_ratio: float,
     pool_dir: Path = DEFAULT_POOL_DIR,
     target_sr: int = 48000,
+    progress: HarvestProgress = HarvestProgress(),
 ) -> list[dict[str, Any]]:
     """Copy & pair clean multi-speaker English utterances so monolingual VN LoRAs keep English phonetics.
 
@@ -663,6 +676,7 @@ def build_english_replay_records(
     copied_cache: dict[str, tuple[str, float]] = {}
 
     def _materialize(row: dict[str, Any], idx_tag: str) -> tuple[str, float]:
+        progress.boundary("replay", len(replay_records), desired)
         orig_rel = str(row["audio"])
         if orig_rel in copied_cache:
             return copied_cache[orig_rel]
@@ -825,15 +839,20 @@ def _write_lora_bundle(
     rights_notice: str,
     log: Callable[[str], None],
     transcripts_info: dict[str, Any] | None = None,
+    progress: HarvestProgress = HarvestProgress(),
 ) -> HarvestSummary:
     """Condition clips, split train/val, pair disjoint same-speaker refs, attach English replay, write ZIP."""
     # Trim edge silence + match loudness on every target clip; manifest durations follow the files.
     conditioned: list[dict[str, Any]] = []
-    for it in target_items:
+    for i, it in enumerate(target_items):
+        progress.boundary("conditioning", i, len(target_items))
         new_dur = _condition_wav_file(ds_dir / it["audio"])
         if new_dur < 2.0:  # official: clips < 1 s are unstable; keep a margin
+            progress.discard("Quá ngắn sau khi cắt", float(it["duration"]))
             (ds_dir / it["audio"]).unlink(missing_ok=True)
             continue
+        if it["duration"] > new_dur:
+            progress.discard("Khoảng lặng ở hai đầu", it["duration"] - new_dur)
         conditioned.append({**it, "duration": new_dur})
     target_items = conditioned
 
@@ -857,6 +876,7 @@ def _write_lora_bundle(
 
     en_records = build_english_replay_records(
         ds_dir,
+        progress=progress,
         target_vi_count=len(vi_records),
         english_replay_ratio=english_replay_ratio,
         pool_dir=pool_dir,
@@ -993,7 +1013,9 @@ lora:
     zip_resolved = zip_path.resolve()
     log(f"Đang đóng gói '{zip_path.name}' để upload lên Google Colab...")
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for f in sorted(ds_dir.rglob("*")):
+        files = sorted(ds_dir.rglob("*"))
+        for i, f in enumerate(files):
+            progress.boundary("assembling", i, len(files))
             if f.is_file() and f.resolve() != zip_resolved:
                 zf.write(f, f.relative_to(ds_dir).as_posix())
 
@@ -1028,6 +1050,7 @@ def package_pool_speaker_lora(
     encoder: SpeakerEncoder | None = None,
     progress_cb: Callable[[str], None] | None = None,
     replay_pool_dir: Path | None = None,
+    progress: HarvestProgress = HarvestProgress(),
 ) -> HarvestSummary:
     """Build a ready-to-train 48 kHz Colab LoRA ZIP directly from one speaker in `v2-pool`.
 
@@ -1054,13 +1077,16 @@ def package_pool_speaker_lora(
     raw_items: list[dict[str, Any]] = []
 
     log(f"Đang trích xuất câu sạch của '{pool_speaker_id}' sang 48 kHz PCM_24...")
-    for r in matched:
+    for i, r in enumerate(matched):
+        progress.boundary("pool", i, len(matched))
         tx = str(r.get("text") or "").strip()
         dur = float(r.get("duration", 0.0))
         if not (2.5 <= dur <= 12.8) or len(tx.split()) < 4 or re.search(r"[\d\[\]{}<>_*#]", tx):
+            progress.discard("Độ dài hoặc lời không phù hợp", max(0, dur))
             continue
         src_p = Path(pool_dir) / str(r["audio"])
         if not src_p.is_file():
+            progress.discard("Thiếu tệp trong kho", dur)
             continue
         y, sr0 = sf.read(str(src_p), dtype="float32")
         if y.ndim > 1:
@@ -1087,6 +1113,7 @@ def package_pool_speaker_lora(
         min_similarity=min_speaker_sim,
         allow_unfiltered=allow_unfiltered,
         encoder=encoder,
+        progress=progress,
     )
     repo = str(matched[0].get("source_repo") or "pnnbao-ump/VieNeu-TTS-140h")
     rights_notice = (
@@ -1108,6 +1135,7 @@ def package_pool_speaker_lora(
         pool_dir=Path(replay_pool_dir) if replay_pool_dir is not None else pool_dir,
         warm_start_lora=warm_start_lora,
         speaker_filter=spk_report,
+        progress=progress,
         sources=[stat],
         rights_notice=rights_notice,
         log=log,
@@ -1161,6 +1189,7 @@ def harvest_media_sources(
     progress_cb: Callable[[str], None] | None = None,
     script_path: str | Path | None = None,
     english_clips: Literal["drop", "keep"] = "drop",
+    progress: HarvestProgress = HarvestProgress(),
 ) -> HarvestSummary:
     """Harvest 10–20 minutes of clean single-speaker speech across URLs or long/short media files.
 
@@ -1221,16 +1250,19 @@ def harvest_media_sources(
             log(f"Đã gom đủ {collected_sec / 60.0:.1f} phút giọng thô mục tiêu — dừng tải thêm nguồn mới.")
             break
 
+        progress.boundary("sources", s_idx - 1, len(sources_list))
         tmp_dl: Path | None = None
         tmp_44k = TEMP_DIR / f"harvest_{spk_id}_{s_idx}.wav"
         try:
             if spec.startswith(("http://", "https://")):
                 has_external_url = True
-                from edit_studio.fetcher import fetch_video
-
                 tmp_dl = TEMP_DIR / f"harvest_dl_{spk_id}_{s_idx}.mp4"
                 log(f"[{s_idx}/{len(sources_list)}] Đang tải nguồn URL: {spec} ...")
-                fetch_video(spec, tmp_dl, start=slice_start, duration=slice_duration, max_height=720)
+                if progress.fetch_with_progress:
+                    progress.fetch_with_progress(spec, tmp_dl)
+                else:
+                    from media_common.video import fetch_video
+                    fetch_video(spec, tmp_dl, start=slice_start, duration=slice_duration, max_height=720)
                 media_path = tmp_dl
             else:
                 media_path = Path(spec)
@@ -1250,6 +1282,7 @@ def harvest_media_sources(
             else:
                 _extract_audio_44k_stereo(media_path, tmp_44k)
 
+            progress.boundary("sources", s_idx - 1, len(sources_list))
             is_vid = media_path.suffix.lower() in VIDEO_EXTS
             sep_mode = "always" if (separate_vocals == "auto" and is_vid) else separate_vocals
             mono, raw_sr, _, _ = _separate_vocals_hdemucs(tmp_44k, mode=sep_mode)
@@ -1267,7 +1300,8 @@ def harvest_media_sources(
         src_burst = 0
         src_sec = 0.0
 
-        for s0, e0 in utterances:
+        for i, (s0, e0) in enumerate(utterances):
+            progress.boundary("segments", i, len(utterances))
             raw_seg = wav_48k[s0:e0]
             _, (ts, te) = librosa.effects.trim(raw_seg, top_db=42.0, frame_length=1024, hop_length=256)
             hs = max(0, int(ts) - int(0.050 * sr))
@@ -1275,12 +1309,15 @@ def harvest_media_sources(
             seg = raw_seg[hs:he]
             dur = len(seg) / sr
             if dur < 2.5 or dur > 12.8:
+                progress.discard("Đoạn quá ngắn hoặc quá dài", dur)
                 continue
             seg = _apply_micro_fade(seg, sr, ms=8.0)
             rms = float(np.sqrt(np.mean(seg ** 2)))
             if rms < 0.012 or int(np.sum(np.abs(seg) >= 0.99)) > 5:
+                progress.discard("Âm quá nhỏ hoặc vỡ tiếng", dur)
                 continue
             if is_noise_burst(seg, sr):
+                progress.discard("Tiếng động đột ngột", dur)
                 src_burst += 1
                 continue
 
@@ -1289,6 +1326,7 @@ def harvest_media_sources(
                 emb = spk_enc.embed(seg, sr)
                 sim = float(np.dot(emb, anchor_emb))
                 if sim < min_speaker_sim:
+                    progress.discard("Khác người nói", dur)
                     continue
             else:
                 sim = None
@@ -1306,7 +1344,7 @@ def harvest_media_sources(
 
         source_stats.append(
             HarvestSourceStat(
-                source=spec,
+                source=progress.source_label(spec),
                 raw_segments=src_raw_count,
                 speaker_kept_segments=src_kept_count,
                 accepted_minutes=round(src_sec / 60.0, 2),
@@ -1345,6 +1383,7 @@ def harvest_media_sources(
             min_similarity=min_speaker_sim,
             allow_unfiltered=allow_unfiltered,
             encoder=spk_enc,
+            progress=progress,
         )
 
     normalizer = VietnameseTextNormalizer()
@@ -1367,6 +1406,7 @@ def harvest_media_sources(
             matched, _ = match_script_line(raw_tx, script_lines)
             if matched is None:
                 script_rejected += 1
+                progress.discard("Lệch kịch bản", item["duration"])
                 wav_p.unlink(missing_ok=True)
                 return False
             script_matched += 1
@@ -1376,12 +1416,14 @@ def harvest_media_sources(
         spelled = verbalize_small_numbers(raw_tx)
         if spelled is None or re.search(r"[\[\]{}<>_*#%/°²³]", spelled):
             number_rejected += 1
+            progress.discard("Có số hoặc ký hiệu", item["duration"])
             wav_p.unlink(missing_ok=True)
             return False
         raw_tx = spelled
         norm_res = normalizer.normalize(raw_tx, auto_en=True)
         if script_lines is None and english_clips == "drop" and (norm_res.has_english or english_tokens_in_transcript(raw_tx)):
             english_rejected += 1
+            progress.discard("Lẫn tiếng Anh", item["duration"])
             wav_p.unlink(missing_ok=True)
             return False
         norm_tx = norm_res.voxcpm_text
@@ -1389,12 +1431,14 @@ def harvest_media_sources(
         is_hal = False if script_lines is not None else is_whisper_hallucination(raw_tx, norm_tx, samples, sr)[0]
         if is_hal:
             hallucination_rejected += 1
+            progress.discard("Nghi chép sai lời", item["duration"])
             wav_p.unlink(missing_ok=True)
             return False
         words = norm_tx.split()
         syl_rate = len(words) / max(float(item["duration"]), 0.1)
         if len(words) < 4 or syl_rate < 1.8 or syl_rate > 7.8 or re.search(r"[\d\[\]{}<>_*#]", norm_tx):
             rate_rejected += 1
+            progress.discard("Độ dài lời hoặc tốc độ đọc", item["duration"])
             wav_p.unlink(missing_ok=True)
             return False
         item["text"] = norm_tx
@@ -1405,16 +1449,24 @@ def harvest_media_sources(
         verified_sec += float(item["duration"])
         return True
 
+    def _to_transcribe():
+        for i, item in enumerate(pure_clips):
+            progress.boundary("transcribing", i, len(pure_clips))
+            yield item
+            if verified_sec >= target_cap_sec:
+                for extra in pure_clips[i + 1:]:
+                    progress.discard("Đã đủ thời lượng", extra["duration"])
+                break
+
     if transcribe_fn is not None:
-        for item in pure_clips:
+        for item in _to_transcribe():
             wav_p = ds_dir / item["audio"]
             samples, _ = sf.read(str(wav_p), dtype="float32")
             raw_tx = transcribe_fn(samples, sr).strip()
             _accept_transcript(item, raw_tx, samples, wav_p)
-            if verified_sec >= target_cap_sec:
-                break
     else:
         log(f"Đang chép lời tự động {len(pure_clips)} câu đã lọc đúng người nói bằng Whisper-large-v3-turbo (language=vietnamese)...")
+        progress.boundary("transcribing", 0, len(pure_clips))
         check_hardware(min_free_ram_gib=3.5)
         import torch
         from transformers import pipeline
@@ -1423,7 +1475,7 @@ def harvest_media_sources(
         dtype = torch.float16 if device.startswith("cuda") else torch.float32
         asr = pipeline("automatic-speech-recognition", model=resolve_whisper_path(), dtype=dtype, device=device)
         try:
-            for item in pure_clips:
+            for item in _to_transcribe():
                 wav_p = ds_dir / item["audio"]
                 samples, _ = sf.read(str(wav_p), dtype="float32")
                 res = asr(
@@ -1435,8 +1487,6 @@ def harvest_media_sources(
                 )
                 raw_tx = str(res.get("text", "")).strip()
                 _accept_transcript(item, raw_tx, samples, wav_p)
-                if verified_sec >= target_cap_sec:
-                    break
         finally:
             del asr
             release_gpu_memory()
@@ -1496,6 +1546,7 @@ def harvest_media_sources(
         pool_dir=pool_dir,
         warm_start_lora=warm_start_lora,
         speaker_filter=spk_report,
+        progress=progress,
         sources=source_stats,
         rights_notice=rights_notice,
         log=log,

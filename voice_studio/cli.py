@@ -7,8 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-from .config import audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
-from .engines.base import SynthesisConfig
+from .config import VOICES_DIR, audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
+from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles, upgrade_voice_profile
 from .lora_prep import build_lora_dataset
 from .rights import license_warning
@@ -49,10 +49,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    from . import bank_cli
+    bank_cli.register(sub)
+
     # doctor
     p_doc = sub.add_parser("doctor", help="Kiểm tra GPU, VRAM, RAM, dung lượng ổ đĩa, đường dẫn ngoài & dọn thư mục tạm")
     p_doc.add_argument("--clean-temp", action="store_true", help="Xoá các thư mục/file tạm (pytest_*, vidgen_tts_*) cũ hơn 1 ngày")
     p_doc.add_argument("--older-than-hours", type=float, default=24.0, help="Ngưỡng giờ cho --clean-temp (mặc định: 24.0)")
+
+    selections = sub.add_parser("selections", help="Sao lưu hoặc khôi phục lựa chọn bản đọc")
+    selections.add_argument("action", choices=("export", "import"))
+    selections.add_argument("file", help="Tệp JSON (import thay toàn bộ lựa chọn hiện tại)")
 
     # cache
     p_ca = sub.add_parser("cache", help="Kiểm tra hoặc dọn dẹp cache từng câu (D:\\AI\\VoiceStudio\\cache\\takes)")
@@ -88,18 +95,18 @@ def main(argv: list[str] | None = None) -> int:
 
     # speak
     p_sp = sub.add_parser("speak", help="Tổng hợp giọng đọc từ văn bản với bất kỳ giọng clone / file mẫu nào")
-    p_sp.add_argument("--voice", default="empire-nam", help="ID giọng đã lưu HOẶC đường dẫn trực tiếp tới file audio/video mẫu")
+    p_sp.add_argument("--voice", default="empire-nam", help="Tên đầy đủ (Quốc Huy Pro, Hải Đăng, Thanh Long Beta), ID giọng hoặc đường dẫn mẫu")
     p_sp.add_argument("--text", default=None, help="Chuỗi văn bản cần đọc")
     p_sp.add_argument("--script-file", type=Path, default=None, help="Đọc văn bản từ file .txt")
-    p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], default="voxcpm2", help="Chọn engine TTS (mặc định: voxcpm2)")
-    p_sp.add_argument("--candidates", type=int, default=2, help="Số ứng viên Best-of-N mỗi câu (mặc định: 2)")
-    p_sp.add_argument("--steps", type=int, default=24, help="Số bước diffusion VoxCPM2 (mặc định: 24)")
+    p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Mặc định theo thẻ giọng cho cả tên và mã. Dùng --engine voxcpm2 để giữ VoxCPM2.")
+    p_sp.add_argument("--candidates", type=int, default=None, help="Số ứng viên Best-of-N mỗi câu (mặc định: 2)")
+    p_sp.add_argument("--steps", type=int, default=None, help="Số bước diffusion VoxCPM2 (mặc định: 24)")
     p_sp.add_argument("--cfg", type=float, default=None, help="Ghi đè hệ số CFG (bỏ trống = tự động theo ngữ điệu câu)")
     p_sp.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], default="studio", help="Preset nhịp cắt & EQ hậu kỳ (tiktok-viral = nhịp nhanh, sáng rõ kiểu kênh triệu view)")
     p_sp.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ (mặc định theo preset)")
     p_sp.add_argument("--target-duration", type=float, default=None, help="Khóa cứng tổng thời lượng đầu ra theo giây (co giãn đàn hồi nhịp nghỉ + atempo)")
     p_sp.add_argument("--strict-duration", action="store_true", help="Báo lỗi dừng ngay nếu --target-duration bị vượt hoặc thiếu (overflow/underflow)")
-    p_sp.add_argument("--pause-scale", type=float, default=1.0, help="Nhân khoảng nghỉ giữa các câu (0.45 ≈ nhịp giảng bài thật của cô Mai; mặc định 1.0 = theo preset)")
+    p_sp.add_argument("--pause-scale", type=float, help="Nhân khoảng nghỉ giữa các câu. Studio mặc định 0.45 cho Adam bựa và Hải Đăng trên VieNeu. Trên VoxCPM2, Quốc Huy Pro dùng 0.35 và Thanh Long Beta dùng 0.45.")
     p_sp.add_argument("--no-level", action="store_true", help="Không san độ to các câu về bằng nhau (giữ lên xuống tự nhiên)")
     p_sp.add_argument("--bilingual", choices=["auto_switch", "unified_ref", "continuation_only"], default="auto_switch")
     p_sp.add_argument("--bilingual-min-en-words", type=int, default=3, help="Số từ tiếng Anh tối thiểu để chuyển cả câu sang bilingual_ref (mặc định: 3)")
@@ -111,18 +118,20 @@ def main(argv: list[str] | None = None) -> int:
     # project
     p_pr = sub.add_parser("project", help="Xuất trọn bộ voice + cắt cảnh + word timestamps cho project.json của gen-video")
     p_pr.add_argument("project_json", type=Path, help="Đường dẫn tới projects/<slug>/project.json")
-    p_pr.add_argument("--voice", default="empire-nam", help="ID giọng hoặc đường dẫn file mẫu")
-    p_pr.add_argument("--engine", choices=["voxcpm2", "vieneu"], default="voxcpm2")
-    p_pr.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], default="studio", help="Preset nhịp cắt & EQ hậu kỳ")
-    p_pr.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ")
+    p_pr.add_argument("--voice", help="ID giọng hoặc đường dẫn file mẫu")
+    p_pr.add_argument("--engine", choices=["voxcpm2", "vieneu"])
+    p_pr.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], help="Preset nhịp cắt & EQ hậu kỳ")
+    p_pr.add_argument("--tempo", type=float, help="Tốc độ đọc giữ nguyên cao độ")
+    p_pr.add_argument("--pause-scale", type=float, help="Ghi đè hệ số nghỉ giữa các câu như lệnh speak")
     p_pr.add_argument("--strict-duration", action="store_true", help="Báo lỗi dừng ngay nếu scenes[].target_duration không đạt")
-    p_pr.add_argument("--candidates", type=int, default=2)
+    p_pr.add_argument("--candidates", type=int, default=None)
     p_pr.add_argument("--out-dir", type=Path, default=None)
 
     # dub
     p_db = sub.add_parser("dub", help="Lồng tiếng khóa cứng từng mốc hình + tăng tốc TikTok + tự động ducking SFX cho video dựng sẵn")
     p_db.add_argument("spec_json", type=Path, help="File JSON khai báo video, sfx_wav (tuỳ chọn) và mảng cues [{id, start, end, text}]")
     p_db.add_argument("--voice", default=None, help="Ghi đè voice_id (ví dụ: ngoc-huyen-2-0, empire-nam)")
+    p_db.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Ghi đè engine của tệp mốc và thẻ giọng")
     p_db.add_argument("--tempo", type=float, default=None, help="Ghi đè tốc độ đọc giữ nguyên cao độ (ví dụ: 1.15)")
     p_db.add_argument("--resynth", default="", help="Danh sách cue_id cần sinh lại (phân tách bằng dấu phẩy), giữ nguyên cache các câu còn lại")
     p_db.add_argument("--max-takes", type=int, default=6, help="Số seed tối đa tự gieo lại cho câu chưa đạt chuẩn")
@@ -186,6 +195,13 @@ def main(argv: list[str] | None = None) -> int:
     p_ui = sub.add_parser("ui", help="Mở giao diện Web Studio trực quan trên trình duyệt")
     p_ui.add_argument("--host", default="127.0.0.1")
     p_ui.add_argument("--port", type=int, default=7865)
+    p_ui.add_argument("--gradio", action="store_true", help="Mở giao diện cũ kể cả khi đã chọn bản mới")
+    p_ui.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
+
+    studio = sub.add_parser("studio", help="Mở ViVoice Studio mới cùng máy chủ API")
+    studio.add_argument("--host", default="127.0.0.1")
+    studio.add_argument("--port", type=int, default=7866)
+    studio.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
 
     # serve
     p_sv = sub.add_parser("serve", help="Chạy HTTP API Server (tương thích OpenAI TTS + gen-video)")
@@ -193,6 +209,45 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--port", type=int, default=8010)
 
     args = parser.parse_args(argv)
+    uses_gpu = (args.cmd in {"speak", "project", "bench", "certify", "enroll", "upgrade-voice", "ab"}
+                or args.cmd in {"prepare-lora", "collect-lora"}
+                or (args.cmd == "dub" and not args.audit_only)
+                or (args.cmd == "bank" and args.action == "import-presets"))
+    if uses_gpu:
+        from .runtime.gpu_lock import gpu_lock
+        with gpu_lock(f"CLI {args.cmd}", on_wait=lambda msg: print(msg, file=sys.stderr, flush=True)):
+            return _dispatch(args, parser)
+    return _dispatch(args, parser)
+
+
+def _dispatch(args, parser):
+    from . import bank_cli
+    if args.cmd in ("bank", "bench", "certify", "lint-script"):
+        return bank_cli.run(args, VOICES_DIR)
+    if args.cmd == "project":
+        from voicecard.studio_voices import project_overrides
+
+        voice = {}
+        if args.project_json.is_file():
+            voice = json.loads(args.project_json.read_text(encoding="utf-8-sig")).get("voice") or {}
+            if not isinstance(voice, dict) or voice.get("provider") not in (None, "studio", "voxcpm2", "vieneu"):
+                voice = {}
+        name = voice.get("name")
+        args.voice = args.voice or (name if name and name not in ("auto", "default") else "empire-nam")
+        project = project_overrides(voice)
+        args.engine = args.engine or project.get("engine")
+        args.preset = args.preset or project.get("style_preset")
+        if args.tempo is None:
+            args.tempo = project.get("tempo")
+    if args.cmd in ("speak", "project"):
+        resolved = resolve_voice(args.voice, voices_dir=VOICES_DIR, overrides={
+            "engine": args.engine, "style_preset": args.preset, "tempo": args.tempo,
+            "candidates_per_chunk": args.candidates, "pause_scale": args.pause_scale,
+            "cfg_scale": getattr(args, "cfg", None),
+            "inference_timesteps": getattr(args, "steps", None) or None,
+            "enable_asr_rerank": not getattr(args, "no_asr", False),
+        })
+        args.voice = resolved.voice_id
 
     if args.cmd == "doctor":
         hw = check_hardware(min_free_ram_gib=1.0)
@@ -224,6 +279,16 @@ def main(argv: list[str] | None = None) -> int:
             doc_payload["warnings"] = warnings_all
         print(json.dumps(doc_payload, ensure_ascii=False, indent=2))
         return 1 if wm_status.startswith("missing") else 0
+
+    if args.cmd == "selections":
+        import sqlite3
+        from .selections import Selections, data_root
+        try:
+            Selections(data_root()).backup(args.file, restore=args.action == "import")
+        except (OSError, sqlite3.Error, KeyError, ValueError, TypeError):
+            print("Không thể sao lưu hoặc khôi phục lựa chọn. Kiểm tra tệp JSON.", file=sys.stderr)
+            return 1
+        return 0
 
     if args.cmd == "cache":
         days = _parse_age_days(args.older_than)
@@ -310,20 +375,13 @@ def main(argv: list[str] | None = None) -> int:
             txt = args.script_file.read_text(encoding="utf-8")
         if not txt:
             parser.error("Cần truyền --text hoặc --script-file")
-        cfg = SynthesisConfig(
-            engine=args.engine,
-            cfg_scale=args.cfg,
-            inference_timesteps=args.steps,
-            style_preset=args.preset,
-            tempo=args.tempo,
+        cfg = build_synthesis_config(
+            resolved,
             target_duration_sec=args.target_duration,
             strict_duration=bool(args.strict_duration),
             bilingual_mode=args.bilingual,
             bilingual_min_en_words=args.bilingual_min_en_words,
-            candidates_per_chunk=args.candidates,
-            enable_asr_rerank=not args.no_asr,
             master_audio=not args.no_master,
-            pause_scale=args.pause_scale,
             level_chunks=not args.no_level,
         )
         pipe = VoiceStudioPipeline()
@@ -352,14 +410,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "project":
-        cfg = SynthesisConfig(
-            engine=args.engine,
-            style_preset=args.preset,
-            tempo=args.tempo,
-            strict_duration=bool(args.strict_duration),
-            candidates_per_chunk=args.candidates,
-            enable_asr_rerank=True,
-        )
+        cfg = build_synthesis_config(resolved, strict_duration=bool(args.strict_duration))
         pipe = VoiceStudioPipeline()
         res = pipe.synthesize_project(
             args.project_json,
@@ -387,6 +438,7 @@ def main(argv: list[str] | None = None) -> int:
         res_dub = dub_video_from_spec(
             args.spec_json,
             voice_override=args.voice,
+            engine_override=args.engine,
             tempo_override=args.tempo,
             resynth_cues=force_set,
             max_takes=args.max_takes,
@@ -394,7 +446,16 @@ def main(argv: list[str] | None = None) -> int:
             progress_cb=lambda m: print(m, flush=True),
         )
         print(json.dumps(res_dub, ensure_ascii=False, indent=2))
-        return 0 if res_dub.get("ok", True) else 1
+        if args.audit_only:
+            return 0 if res_dub.get("ok", True) else 1
+        if res_dub["clipped_cues"]:
+            print(f"Cảnh báo: Bản nháp bị cắt lời ở mốc {', '.join(res_dub['clipped_cues'])}. "
+                  "Hãy rút ngắn lời rồi dựng lại.", file=sys.stderr)
+            return 3
+        if res_dub["review_required"]:
+            ids = dict.fromkeys(r["cue_id"] for r in res_dub["review_reasons"])
+            print(f"Cảnh báo: Cần nghe lại các mốc {', '.join(ids)} trước khi duyệt.", file=sys.stderr)
+        return 0 if res_dub["export_ok"] else 1
 
     if args.cmd == "ab":
         cases = [
@@ -512,10 +573,32 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "ui":
+        from .runtime.preferences import ui_mode
+        if not args.gradio and ui_mode() == "next":
+            args.cmd = "studio"
+
+    if args.cmd == "ui":
         from .ui import build_ui
 
         demo = build_ui()
-        demo.launch(server_name=args.host, server_port=args.port, inbrowser=True)
+        demo.launch(server_name=args.host, server_port=args.port, inbrowser=not args.no_browser)
+        return 0
+
+    if args.cmd == "studio":
+        import webbrowser
+        import uvicorn
+        from .server import app
+
+        class StudioServer(uvicorn.Server):
+            async def startup(self, sockets=None):
+                await super().startup(sockets)
+                if self.started and not args.no_browser:
+                    host = "127.0.0.1" if args.host == "0.0.0.0" else args.host
+                    if ":" in host:
+                        host = f"[{host}]"
+                    webbrowser.open(f"http://{host}:{args.port}/studio/")
+
+        StudioServer(uvicorn.Config(app, host=args.host, port=args.port, workers=1)).run()
         return 0
 
     if args.cmd == "serve":

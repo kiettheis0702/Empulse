@@ -24,8 +24,10 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import unicodedata
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -34,6 +36,8 @@ import librosa
 import numpy as np
 import scipy.signal as spsig
 import soundfile as sf
+
+from voicecard.studio_voices import studio_shortcut
 
 from .config import (
     EXISTING_EMPIRE_REF_TXT,
@@ -45,6 +49,7 @@ from .config import (
     resolve_whisper_path,
 )
 from .normalizer import VietnameseTextNormalizer
+from .runtime.errors import checkpoint
 
 VIDEO_EXTS = {".mp4", ".mkv", ".mov", ".webm", ".avi", ".ts"}
 
@@ -98,10 +103,18 @@ class VoiceProfile:
     def dir(self) -> Path:
         return VOICES_DIR / self.voice_id
 
-    def save(self) -> Path:
+    def save(self, *, exclusive: bool = False) -> Path:
         self.dir.mkdir(parents=True, exist_ok=True)
         out = self.dir / "profile.json"
-        out.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+        content = json.dumps(asdict(self), ensure_ascii=False, indent=2)
+        if exclusive:
+            # A job publishes a complete profile exactly once; never replace a concurrent writer.
+            with tempfile.TemporaryDirectory(dir=self.dir) as stage:
+                temp = Path(stage) / "profile.tmp"
+                temp.write_text(content, encoding="utf-8")
+                out.hardlink_to(temp)
+        else:
+            out.write_text(content, encoding="utf-8")
         return out
 
     @classmethod
@@ -113,7 +126,7 @@ class VoiceProfile:
         if p.is_dir() and (p / "profile.json").exists():
             data = json.loads((p / "profile.json").read_text(encoding="utf-8"))
             return cls(**data)
-        vid = slugify_voice_id(str(voice_id_or_path))
+        vid = studio_shortcut(voice_id_or_path, VOICES_DIR) or slugify_voice_id(str(voice_id_or_path))
         candidate = VOICES_DIR / vid / "profile.json"
         if candidate.exists():
             data = json.loads(candidate.read_text(encoding="utf-8"))
@@ -563,10 +576,11 @@ def _build_multi_style_prompt_bank(
     primary_wav_path: Path,
     profile_dir: Path,
     sr: int,
+    reserve_output=None,
 ) -> dict[str, dict]:
     """Select up to 4 prosody-matched, loudness-equalized prompt clips (`calm`, `energetic`, `question`, `bilingual`)."""
     prompts_dir = profile_dir / "prompts"
-    if prompts_dir.is_dir():
+    if reserve_output is None and prompts_dir.is_dir():
         for old_w in prompts_dir.glob("*_48k.wav"):
             old_w.unlink(missing_ok=True)
 
@@ -629,13 +643,15 @@ def _build_multi_style_prompt_bank(
         chosen["bilingual"] = max(bi_pool, key=lambda c: c["quality"])
 
     bank_meta: dict[str, dict] = {}
+    output = reserve_output or nullcontext
     for slot, item in chosen.items():
         if item["idx"] == primary_idx:
             wav_out = primary_wav_path
         else:
             prompts_dir.mkdir(parents=True, exist_ok=True)
             wav_out = prompts_dir / f"{slot}_48k.wav"
-            sf.write(str(wav_out), item["samples"], sr, subtype="PCM_24")
+            with output(wav_out) as out:
+                sf.write(str(out), item["samples"], sr, subtype="PCM_24")
         bank_meta[slot] = {
             "wav": str(wav_out),
             "text": item["clean_vi_tx"],
@@ -665,6 +681,9 @@ def enroll_voice(
     lora_path: str | Path | None = None,
     notes: str = "",
     extra: dict | None = None,
+    cancel_check=None,
+    progress_event=None,
+    reserve_output=None,
 ) -> VoiceProfile:
     """End-to-end enrollment: drop ANY audio/video file (or folder/list of clips of the same speaker)
     and get a ready-to-synthesize VoiceProfile with cloneability grading."""
@@ -685,13 +704,15 @@ def enroll_voice(
     if not sources:
         raise FileNotFoundError(f"Không tìm thấy file media hợp lệ trong: {media_path}")
 
+    checkpoint(cancel_check, progress_event, "generating", 0, 5)
     primary_src = sources[0]
     name = (display_name or primary_src.stem).strip()
     vid = slugify_voice_id(voice_id or name)
     profile_dir = VOICES_DIR / vid
     profile_dir.mkdir(parents=True, exist_ok=True)
-    for stale_vn in profile_dir.glob("vieneu_ref*_48k.wav"):
-        stale_vn.unlink(missing_ok=True)
+    if reserve_output is None:
+        for stale_vn in profile_dir.glob("vieneu_ref*_48k.wav"):
+            stale_vn.unlink(missing_ok=True)
 
     sr = 48000
     all_scored: list[tuple[float, np.ndarray]] = []
@@ -711,6 +732,7 @@ def enroll_voice(
         tmp_stereo = TEMP_DIR / f"enroll_{vid}_{tmp_hash}_44k.wav"
         try:
             _extract_audio_44k_stereo(src, tmp_stereo)
+            checkpoint(cancel_check, progress_event, "generating", 1, 5)
             sep_mode = "always" if (separate_vocals == "auto" and src.suffix.lower() in VIDEO_EXTS) else separate_vocals
             mono_raw, raw_sr, used_sep, bgm_ratio = _separate_vocals_hdemucs(tmp_stereo, mode=sep_mode)
         finally:
@@ -742,6 +764,7 @@ def enroll_voice(
         all_scored = limited_scored
     all_scored.sort(key=lambda x: x[0], reverse=True)
 
+    checkpoint(cancel_check, progress_event, "checking", 2, 5)
     # Guard multi-clip / long-form Instant Cloning against contaminating secondary speakers via ECAPA-TDNN
     total_seg_sec = sum(len(seg) / sr for _, seg in all_scored)
     do_spk_filter = (
@@ -792,6 +815,7 @@ def enroll_voice(
     bgm_final = round(float(np.mean(bgm_vals)), 4) if bgm_vals else 0.0
     raw_clip_final = round(float(np.max(raw_clip_vals)), 5) if raw_clip_vals else 0.0
 
+    checkpoint(cancel_check, progress_event, "checking", 3, 5)
     manual_tx = (transcript or "").strip()
     whole_file_is_prompt = (
         trusted_seed_prompt is None
@@ -905,6 +929,7 @@ def enroll_voice(
     else:
         raise RuntimeError("Không trích xuất được đoạn giọng nói hợp lệ.")
 
+    checkpoint(cancel_check, progress_event, "assembling", 4, 5)
     # Build reference_timbre strictly capped at <= MAX_REF_DURATION_SEC (18.0s).
     # When skip_ref_idx == -1, prompt_samples already spans the single short file, so avoid duplicating sub-slices.
     max_ref_samples = int(MAX_REF_DURATION_SEC * sr)
@@ -934,9 +959,11 @@ def enroll_voice(
     ref_wav_path = profile_dir / "reference_48k.wav"
     room_wav_path = profile_dir / "room_tone_48k.wav"
 
-    sf.write(str(prompt_wav_path), prompt_samples, sr, subtype="PCM_24")
-    sf.write(str(ref_wav_path), ref_samples, sr, subtype="PCM_24")
-    sf.write(str(room_wav_path), room_tone_final, sr, subtype="PCM_24")
+    output = reserve_output or nullcontext
+    for path, samples in ((prompt_wav_path, prompt_samples), (ref_wav_path, ref_samples),
+                          (room_wav_path, room_tone_final)):
+        with output(path) as out:
+            sf.write(str(out), samples, sr, subtype="PCM_24")
 
     prompt_bank_meta: dict[str, dict] = {}
     if len(bank_candidates) >= 2:
@@ -946,13 +973,15 @@ def enroll_voice(
             primary_wav_path=prompt_wav_path,
             profile_dir=profile_dir,
             sr=sr,
+            reserve_output=reserve_output,
         )
 
     # Normalize digits/symbols in prompt_text so VoxCPM2 Continuation aligns 1-to-1 with spoken syllables
     norm_full = VietnameseTextNormalizer().normalize(raw_tx, auto_en=True)
     norm_vi = VietnameseTextNormalizer().normalize(raw_tx, auto_en=False)
     clean_prompt_text = norm_vi.voxcpm_text or raw_tx
-    (profile_dir / "prompt_text.txt").write_text(clean_prompt_text, encoding="utf-8")
+    with output(profile_dir / "prompt_text.txt") as out:
+        out.write_text(clean_prompt_text, encoding="utf-8")
 
     # 5. Compute F0, gender, and Cloneability Grade
     med_f0 = 155.0
@@ -1027,7 +1056,8 @@ def enroll_voice(
         notes=notes,
         extra=merged_extra,
     )
-    profile.save()
+    checkpoint(cancel_check, progress_event, "assembling", 4, 5)
+    profile.save(exclusive=reserve_output is not None)
     return profile
 
 
@@ -1142,6 +1172,8 @@ def select_prompt_for_chunk(profile: VoiceProfile, chunk) -> tuple[str, str, str
     else:
         order = ("calm",)
 
+    if forced := getattr(chunk, "prompt_style", None):
+        order = (forced,)
     for slot in order:
         entry = bank.get(slot)
         if not isinstance(entry, dict):

@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from voice_studio import gpu_session
 from voice_studio.config import OUTPUTS_DIR, TEMP_DIR, bootstrap_env, check_hardware, release_gpu_memory
 
 bootstrap_env()
@@ -360,6 +361,7 @@ def mix_voice_and_sfx(voice_wav: Path, sfx_raw_wav: Path, out_mix_wav: Path) -> 
     }
 
 
+@gpu_session("Lồng tiếng Mai")
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--resynth", default="", help="Comma-separated cue_ids to force re-synthesis")

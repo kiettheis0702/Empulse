@@ -1,0 +1,365 @@
+{
+  "version": "bench-vi-v1",
+  "items": [
+    {
+      "id": "kc01",
+      "group": "ke_chuyen",
+      "text": "Khi chuyến tàu cuối cùng rời ga, bác gác ghi vẫn đứng yên bên ngọn đèn dầu.",
+      "weight": 1
+    },
+    {
+      "id": "kc02",
+      "group": "ke_chuyen",
+      "text": "Mẹ bảo con đường này từng là một dòng sông, và lũ trẻ trong làng vẫn thường bơi qua đó để đến trường.",
+      "weight": 1
+    },
+    {
+      "id": "kc03",
+      "group": "ke_chuyen",
+      "text": "Từ trên đỉnh đồi nhìn xuống, những thửa ruộng vừa gặt trông như từng mảnh vải vàng.",
+      "weight": 1
+    },
+    {
+      "id": "kc04",
+      "group": "ke_chuyen",
+      "text": "Suốt ba mùa mưa, đàn voi đều trở về tìm nước bên gốc cây già.",
+      "weight": 1
+    },
+    {
+      "id": "kc05",
+      "group": "ke_chuyen",
+      "text": "Đến lúc lật mặt sau tấm ảnh, tôi mới nhận ra nét chữ quen thuộc của bà ngoại.",
+      "weight": 1
+    },
+    {
+      "id": "kc06",
+      "group": "ke_chuyen",
+      "text": "Trời vừa hửng sáng, một vệt nắng mỏng đã len qua khe cửa, chạm vào chiếc la bàn trên bàn gỗ.",
+      "weight": 1
+    },
+    {
+      "id": "gb01",
+      "group": "giang_bai",
+      "text": "Muốn cộng 1/2 với 1/3, trước hết ta quy đồng hai mẫu số.",
+      "weight": 1
+    },
+    {
+      "id": "gb02",
+      "group": "giang_bai",
+      "text": "Gần mặt đất, gia tốc rơi tự do xấp xỉ 9,8 m/s².",
+      "weight": 1
+    },
+    {
+      "id": "gb03",
+      "group": "giang_bai",
+      "text": "Một chiếc xe chạy đều với tốc độ 54 km/h thì mỗi giây đi được bao nhiêu mét?",
+      "weight": 1
+    },
+    {
+      "id": "gb04",
+      "group": "giang_bai",
+      "text": "Để tính biệt thức của phương trình bậc hai, ta dùng biểu thức <math>b² - 4ac</math>.",
+      "weight": 1
+    },
+    {
+      "id": "gb05",
+      "group": "giang_bai",
+      "text": "Diện tích hình tròn bằng pi R bình phương, với R là bán kính.",
+      "weight": 1
+    },
+    {
+      "id": "gb06",
+      "group": "giang_bai",
+      "text": "Giữa âm hai và âm năm, số nào lớn hơn?",
+      "weight": 1
+    },
+    {
+      "id": "gb07",
+      "group": "giang_bai",
+      "text": "Nếu mỗi cạnh hình vuông dài gấp đôi thì diện tích tăng gấp bốn lần.",
+      "weight": 1
+    },
+    {
+      "id": "gb08",
+      "group": "giang_bai",
+      "text": "Chia cả hai vế cho một số âm, em nhớ đổi chiều bất đẳng thức nhé.",
+      "weight": 1
+    },
+    {
+      "id": "tt01",
+      "group": "tin_tuc",
+      "text": "Sáng 19/12/2026, thư viện trường mở cửa đón những bạn đọc đầu tiên.",
+      "weight": 1
+    },
+    {
+      "id": "tt02",
+      "group": "tin_tuc",
+      "text": "So với tháng trước, lượng khách đến bảo tàng đã tăng 25%.",
+      "weight": 1
+    },
+    {
+      "id": "tt03",
+      "group": "tin_tuc",
+      "text": "Mỗi suất học bổng kèm một bộ sách trị giá 180.000 đồng.",
+      "weight": 1
+    },
+    {
+      "id": "tt04",
+      "group": "tin_tuc",
+      "text": "Từ thứ hai tới, xe buýt sẽ dừng thêm một điểm ở phía đông nhà ga.",
+      "weight": 1
+    },
+    {
+      "id": "tt05",
+      "group": "tin_tuc",
+      "text": "Dự báo từ chiều nay, vùng núi phía Bắc có mưa rào và dông rải rác.",
+      "weight": 1
+    },
+    {
+      "id": "tt06",
+      "group": "tin_tuc",
+      "text": "Sau hai tuần sửa chữa, cây cầu nối hai xã đã được mở lại cho người đi bộ.",
+      "weight": 1
+    },
+    {
+      "id": "hk01",
+      "group": "hook",
+      "text": "Khoan đã, em vừa chia cho số không đấy!",
+      "weight": 1
+    },
+    {
+      "id": "hk02",
+      "group": "hook",
+      "text": "Thử đoán xem, một tờ giấy gấp được bao nhiêu lần?",
+      "weight": 1
+    },
+    {
+      "id": "hk03",
+      "group": "hook",
+      "text": "Đừng vội bấm máy tính, nhìn chữ số tận cùng đi!",
+      "weight": 1
+    },
+    {
+      "id": "hk04",
+      "group": "hook",
+      "text": "Chỉ cần một chiếc bóng, ta đo được chiều cao của cả tòa nhà đấy!",
+      "weight": 1
+    },
+    {
+      "id": "hk05",
+      "group": "hook",
+      "text": "Tại sao ngồi yên trên tàu mà em lại thấy sân ga chạy lùi?",
+      "weight": 1
+    },
+    {
+      "id": "hk06",
+      "group": "hook",
+      "text": "Ồ, hai hình này có cùng diện tích thật sao?",
+      "weight": 1
+    },
+    {
+      "id": "hc01",
+      "group": "hoi_cam_than",
+      "text": "Em đã từng nhìn thấy cầu vồng đôi chưa?",
+      "weight": 1
+    },
+    {
+      "id": "hc02",
+      "group": "hoi_cam_than",
+      "text": "Ai đã để chiếc chìa khóa trên bàn?",
+      "weight": 1
+    },
+    {
+      "id": "hc03",
+      "group": "hoi_cam_than",
+      "text": "Vì sao trời vừa mưa mà sân đã khô?",
+      "weight": 1
+    },
+    {
+      "id": "hc04",
+      "group": "hoi_cam_than",
+      "text": "Mình có kịp chuyến tàu cuối cùng không?",
+      "weight": 1
+    },
+    {
+      "id": "hc05",
+      "group": "hoi_cam_than",
+      "text": "Ôi, cảnh trên đèo đẹp quá đi thôi!",
+      "weight": 1
+    },
+    {
+      "id": "hc06",
+      "group": "hoi_cam_than",
+      "text": "Thật tuyệt khi được trở về nhà!",
+      "weight": 1
+    },
+    {
+      "id": "cd01",
+      "group": "cau_dai",
+      "text": "Nếu em đứng bên bờ sông vào một buổi sáng lặng gió và nhìn chiếc lá trôi qua chân cầu thì em có thể ước lượng vận tốc dòng nước bằng những vật dụng nào có sẵn trong cặp sách?",
+      "weight": 1
+    },
+    {
+      "id": "cd02",
+      "group": "cau_dai",
+      "text": "Người thợ làm đàn phải mất rất nhiều năm luyện tập mới có thể nghe ra sự khác biệt giữa hai dây đàn tưởng chừng giống hệt nhau khi được gảy nhẹ trong cùng một căn phòng nhỏ.",
+      "weight": 1
+    },
+    {
+      "id": "cd03",
+      "group": "cau_dai",
+      "text": "Trước khi vẽ đường cao từ đỉnh còn lại của tam giác, em hãy dùng thước kiểm tra xem hai cạnh vừa dựng có đúng độ dài mà đề bài đã cho ở dòng đầu tiên hay chưa.",
+      "weight": 1
+    },
+    {
+      "id": "cd04",
+      "group": "cau_dai",
+      "text": "Mỗi khi có một đợt không khí lạnh tràn về, ông lại lấy chiếc nhiệt kế cũ treo ngoài hiên xuống, lau sạch mặt kính rồi cẩn thận ghi kết quả vào cuốn sổ bìa xanh đã sờn gáy.",
+      "weight": 1
+    },
+    {
+      "id": "cd05",
+      "group": "cau_dai",
+      "text": "Trong suốt chuyến đi dọc theo bờ biển miền Trung, nhóm học sinh thay nhau chụp ảnh từng cửa sông, ghi lại màu nước và đánh dấu những nơi có nhiều thuyền nhỏ đang neo đậu để tránh gió.",
+      "weight": 1
+    },
+    {
+      "id": "cd06",
+      "group": "cau_dai",
+      "text": "Khi so sánh hai biểu đồ có cùng số liệu nhưng khác cách chia khoảng trên trục đứng, cả lớp phát hiện ra rằng một thay đổi rất nhỏ cũng có thể khiến người xem hiểu sai về tốc độ tăng trưởng.",
+      "weight": 1
+    },
+    {
+      "id": "td01",
+      "group": "thanh_dieu",
+      "text": "Chiếc thùng gỗ bị thủng ở đáy nên nước chảy ra ngoài.",
+      "weight": 1
+    },
+    {
+      "id": "td02",
+      "group": "thanh_dieu",
+      "text": "Chị Thủy đã gửi một nghìn đồng đầu tiên vào ngân hàng từ lúc còn nhỏ.",
+      "weight": 1
+    },
+    {
+      "id": "td03",
+      "group": "thanh_dieu",
+      "text": "Bà khẽ nắm tay cậu bé năm tuổi rồi dắt qua đường.",
+      "weight": 1
+    },
+    {
+      "id": "td04",
+      "group": "thanh_dieu",
+      "text": "Tôi tưởng bức tường cũ đã được sơn lại từ hôm chủ nhật.",
+      "weight": 1
+    },
+    {
+      "id": "td05",
+      "group": "thanh_dieu",
+      "text": "Bác tài phải lùi xe một chút để mọi người có chỗ đi tới đi lui.",
+      "weight": 1
+    },
+    {
+      "id": "td06",
+      "group": "thanh_dieu",
+      "text": "Đọc thật kỹ đề để khỏi bỏ sót dữ kiện quan trọng nhé.",
+      "weight": 1
+    },
+    {
+      "id": "td07",
+      "group": "thanh_dieu",
+      "text": "Chị Huyền đã chuyển những củ khoai lang vừa luộc chín sang rổ tre.",
+      "weight": 1
+    },
+    {
+      "id": "td08",
+      "group": "thanh_dieu",
+      "text": "Lũ trẻ xếp sách lên kệ rồi chạy ra sân giúp dì Giang nhặt lá.",
+      "weight": 1
+    },
+    {
+      "id": "ts01",
+      "group": "ten_rieng_so",
+      "text": "Lớp mình sẽ tổ chức cuộc thi kể chuyện vào năm 2027.",
+      "weight": 1
+    },
+    {
+      "id": "ts02",
+      "group": "ten_rieng_so",
+      "text": "Trong số 44 học sinh có bao nhiêu bạn thuận tay trái?",
+      "weight": 1
+    },
+    {
+      "id": "ts03",
+      "group": "ten_rieng_so",
+      "text": "Căn bậc hai số học của 144 là bao nhiêu?",
+      "weight": 1
+    },
+    {
+      "id": "ts04",
+      "group": "ten_rieng_so",
+      "text": "Đọc từ trái sang phải, số 1.234.567 có mấy chữ số?",
+      "weight": 1
+    },
+    {
+      "id": "ts05",
+      "group": "ten_rieng_so",
+      "text": "Quy tắc Simpson giúp ta tính gần đúng diện tích dưới một đường cong.",
+      "weight": 1
+    },
+    {
+      "id": "ts06",
+      "group": "ten_rieng_so",
+      "text": "Từ Huế vào Đà Nẵng, đoàn tàu đi qua đèo Hải Vân.",
+      "weight": 1
+    },
+    {
+      "id": "ts07",
+      "group": "ten_rieng_so",
+      "text": "Ở Mù Cang Chải, mùa lúa chín thường thu hút rất nhiều du khách.",
+      "weight": 1
+    },
+    {
+      "id": "ts08",
+      "group": "ten_rieng_so",
+      "text": "Từ bến Ninh Kiều, cô hướng dẫn viên đưa cả đoàn đi chợ nổi Cái Răng.",
+      "weight": 1
+    },
+    {
+      "id": "sn01",
+      "group": "song_ngu",
+      "text": "Hôm qua trời mưa, mình nói <en>It rained yesterday.</en>",
+      "weight": 0.5
+    },
+    {
+      "id": "sn02",
+      "group": "song_ngu",
+      "text": "Muốn hỏi giờ, em có thể nói <en>What time is it now?</en>",
+      "weight": 0.5
+    },
+    {
+      "id": "sn03",
+      "group": "song_ngu",
+      "text": "Khi kể về một chuyến đi, em nói <en>We went to the beach last Sunday.</en>",
+      "weight": 0.5
+    },
+    {
+      "id": "sn04",
+      "group": "song_ngu",
+      "text": "Để nhắc bạn mang theo ô, hãy nói <en>You should bring an umbrella.</en>",
+      "weight": 0.5
+    },
+    {
+      "id": "sn05",
+      "group": "song_ngu",
+      "text": "Nếu chưa chắc chắn, mình có thể nói <en>She might be at home.</en>",
+      "weight": 0.5
+    },
+    {
+      "id": "sn06",
+      "group": "song_ngu",
+      "text": "Mời cả lớp nhìn lên bảng nhé <en>Please look at the board.</en>",
+      "weight": 0.5
+    }
+  ]
+}

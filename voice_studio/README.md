@@ -1,5 +1,9 @@
 # 🎙️ ViVoice Studio — Hệ Thống Clone Giọng & TTS Tiếng Việt 48 kHz
 
+## Kho giọng tiếng Việt
+
+Chạy `.\voice_studio\vs.ps1 bank audit` để xem kho hoặc `.\voice_studio\vs.ps1 serve` rồi mở [trang nghe duyệt](http://127.0.0.1:8010/bank). Trước mỗi video hãy dùng `lint-script`. Chỉ đo bằng `bench` và `certify` sau khi duyệt bộ câu. [Hướng dẫn thẻ giọng, quyền và phục hồi](../docs/VOICE-STUDIO-HUONG-DAN.md) ở mục 2.2 và 4.
+
 > 📖 **Tài liệu hướng dẫn toàn tập (đầy đủ đường dẫn nghe thử, nguồn giọng, Web UI, CLI, mẹo viết kịch bản & Colab LoRA):** Xem tại [`../docs/VOICE-STUDIO-HUONG-DAN.md`](../docs/VOICE-STUDIO-HUONG-DAN.md).
 
 Hệ thống tổng hợp giọng đọc tiếng Việt chuẩn phòng thu **48 kHz / 24-bit** được thiết kế chuyên biệt cho dự án `gen-video`, kết hợp:
