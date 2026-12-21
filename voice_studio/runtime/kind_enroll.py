@@ -1,9 +1,11 @@
 """Store a new, uniquely named voice using the existing GPU enrollment pipeline."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import secrets
 import tempfile
 from pathlib import Path
 from typing import Literal
@@ -26,6 +28,11 @@ _OUTPUTS = {
 }
 
 
+def _draft_digest(draft: dict) -> str:
+    # Bind the random token to the exact file identities without exposing it in the jobs API.
+    return hashlib.sha256(json.dumps(draft, sort_keys=True).encode()).hexdigest()
+
+
 def _pending(target):
     """Fail closed on a complete voice, links, unknown drafts or malformed ownership data."""
     try:
@@ -35,6 +42,7 @@ def _pending(target):
             return None
         data = json.loads(marker.read_text(encoding="utf-8"))
         if (isinstance(data, dict) and isinstance(data.get("job_id"), str)
+                and isinstance(data.get("token"), str) and re.fullmatch("[0-9a-f]{32}", data["token"])
                 and isinstance(data.get("files"), dict) and data["files"].keys() <= _OUTPUTS
                 and all(type(inode) is int and inode > 0 for inode in data["files"].values())):
             return data
@@ -43,9 +51,9 @@ def _pending(target):
     return None
 
 
-def _clean(target, owner):
-    draft = _pending(target)
-    if not draft or draft["job_id"] != owner:
+def _clean(target, draft):
+    # Only delete from the exact snapshot verified by the worker or written by this run.
+    if _pending(target) != draft:
         raise FileExistsError(target)
     for name, inode in draft["files"].items():
         path = target / name
@@ -100,21 +108,23 @@ class EnrollRequest(BaseModel):
         if busy:
             raise HTTPException(409, "Đang có việc tạo giọng khác dùng mã này.")
         target = enroll.VOICES_DIR / vid
-        owner = None
+        draft = None
         if os.path.lexists(target):
             draft = _pending(target)
             row = draft and db.execute("""
                 SELECT state, client_request_id FROM jobs WHERE job_id=?
                 AND json_extract(request,'$.kind')='enroll' AND json_extract(request,'$.voice_id')=?
-            """, (draft["job_id"], vid)).fetchone()
+                AND started_at IS NOT NULL
+                AND ? IN (json_extract(resolved_config,'$.enroll_draft'),
+                          json_extract(resolved_config,'$.previous_draft'))
+            """, (draft["job_id"], vid, _draft_digest(draft))).fetchone()
             same_attempt = (row and row["state"] in ("paused", "running")
                             and row["client_request_id"] == request["client_request_id"])
             if not row or (row["state"] not in _RETRY and not same_attempt):
                 raise HTTPException(409, "Mã giọng đã có trong kho. Hãy chọn mã khác.")
-            owner = draft["job_id"]
         if not upload_path(request["upload_id"]).is_file():
             raise HTTPException(404, "Không tìm thấy mẫu. Hãy tải tệp lên lại.")
-        return owner
+        return draft
 
 
 def run_enroll(ctx: JobContext) -> dict:
@@ -124,19 +134,28 @@ def run_enroll(ctx: JobContext) -> dict:
     check_cancelled(ctx.cancelled)
     if ctx.reservation:
         _clean(target, ctx.reservation)
-    else:
-        target.mkdir(parents=True, exist_ok=False)
+    draft = {"job_id": ctx.job_id, "token": secrets.token_hex(16), "files": {}}
     marker = target / _PENDING
-    draft = {"job_id": ctx.job_id, "files": {}}
-    atomic_json(marker, draft)
+
+    def save_marker(previous, *, create=False):
+        # SQLite and the atomic rename cannot commit together. A crash between the
+        # two writes can leave the previous marker on disk, still safe to recover.
+        ctx.configure({"enroll_draft": _draft_digest(draft), "previous_draft": previous})
+        if create:
+            target.mkdir(parents=True, exist_ok=False)
+        atomic_json(marker, draft)
+
+    previous = ctx.reservation if ctx.reservation and ctx.reservation["job_id"] == ctx.job_id else None
+    save_marker(_draft_digest(previous) if previous else None, create=ctx.reservation is None)
 
     def publish(source, path):
         # Record the file identity *before* making its name visible. link() never replaces a file.
         relative = path.relative_to(target)
         if path.resolve() != target.resolve() / relative or relative.as_posix() not in _OUTPUTS:
             raise FileExistsError(path)
+        previous = _draft_digest(draft)
         draft["files"][relative.as_posix()] = source.stat().st_ino
-        atomic_json(marker, draft)
+        save_marker(previous)
         os.link(source, path)
 
     def reserve_output(path):
@@ -159,8 +178,8 @@ def run_enroll(ctx: JobContext) -> dict:
         if profile.voice_id != vid or not (target / "profile.json").is_file():
             raise ValueError("Chưa lưu được hồ sơ.")
     except Exception:
-        if _pending(target):
-            _clean(target, ctx.job_id)
+        if _pending(target) == draft:
+            _clean(target, draft)
             if set(target.iterdir()) == {marker}:
                 marker.unlink()
                 target.rmdir()

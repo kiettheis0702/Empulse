@@ -207,8 +207,8 @@ def draft(lib, monkeypatch):
     return req, folder
 
 
-@pytest.mark.parametrize("action", ["retry", "new"])
-def test_enroll_after_worker_exit(draft, action):
+@pytest.fixture
+def crashed_enroll(draft):
     req, folder = draft
     store = JobStore()
     jid = store.enqueue(req)["job_id"]
@@ -232,10 +232,24 @@ with gpu_lock("enroll:" + jid):
     assert subprocess.run([sys.executable, "-c", script, jid], timeout=60).returncode == 17
     assert (folder / "card.json").is_file() and not (folder / "profile.json").exists()
     assert store.get(jid)["state"] == "interrupted"
+    return req, folder, jid
+
+
+@pytest.mark.parametrize("action", ["retry", "new", "pause_retry", "cancel_retry"])
+def test_enroll_after_worker_exit(crashed_enroll, action):
+    req, folder, jid = crashed_enroll
     note = write(folder / "notes.json", {"keep": True})
+    if action in ("pause_retry", "cancel_retry"):
+        store = JobStore()
+        assert store.requeue(jid, "interrupted")["state"] == "queued"
+        if action == "pause_retry":
+            assert store.pause(jid)["state"] == "paused"
+        else:
+            assert store.cancel(jid)["state"] == "cancelled"
     with TestClient(server.app) as client:
-        if action == "retry":
-            res = client.post(f"/v1/jobs/{jid}/retry")
+        if action in ("retry", "pause_retry"):
+            route = "resume" if action == "pause_retry" else "retry"
+            res = client.post(f"/v1/jobs/{jid}/{route}")
             assert res.status_code == 200 and res.json()["job_id"] == jid, res.text
         else:
             res = client.post("/v1/jobs", json=dict(req, client_request_id="new"))
@@ -244,6 +258,79 @@ with gpu_lock("enroll:" + jid):
         assert (folder / "profile.json").is_file() and (folder / "card.json").is_file()
         assert not (folder / ".enroll-pending.json").exists()
         assert json.loads(note.read_text()) == {"keep": True}
+
+
+def test_enroll_never_started_cannot_claim_card(draft):
+    req, folder = draft
+    store = JobStore()
+    jid = store.enqueue(req)["job_id"]
+    cancelled = store.cancel(jid)
+    assert cancelled["state"] == "cancelled" and cancelled["started_at"] is None
+    assert not folder.exists()
+    card = write(folder / "card.json", {"keep": "user"})
+    marker = write(folder / ".enroll-pending.json", {"job_id": jid, "files": {"card.json": card.stat().st_ino}})
+    before = card.read_bytes(), marker.read_bytes()
+    with TestClient(server.app) as client:
+        res = client.post("/v1/jobs", json=dict(req, client_request_id="new"))
+        if res.status_code == 202:
+            wait(client, "/v1/jobs/" + res.json()["job_id"], "done")
+        assert (res.status_code, card.read_bytes()) == (409, before[0])
+        assert "Mã giọng đã có" in res.text
+        assert client.post(f"/v1/jobs/{jid}/retry").status_code == 409
+    assert (card.read_bytes(), marker.read_bytes()) == before
+
+
+@pytest.mark.parametrize("variant", ["wrong_token", "missing_token", "no_start_time", "after_queue", "changed_inode"])
+def test_enroll_untrusted_marker(crashed_enroll, variant):
+    req, folder, jid = crashed_enroll
+    card = folder / "card.json"
+    marker = folder / ".enroll-pending.json"
+    data = json.loads(marker.read_bytes())
+    store = JobStore()
+    if variant == "after_queue":
+        assert store.requeue(jid, "interrupted")["state"] == "queued"
+    if variant == "missing_token":
+        data.pop("token", None)
+    elif variant == "no_start_time":
+        # Isolate the started_at check even if the stored token matches.
+        with store._db() as db:
+            db.execute("UPDATE jobs SET started_at=NULL WHERE job_id=?", (jid,))
+    elif variant == "changed_inode":
+        # Copying the genuine token must not let a marker claim a replacement file.
+        write(folder / "new.json", {"keep": "user"}).replace(card)
+        data["files"]["card.json"] = card.stat().st_ino
+    else:
+        data["token"] = "0" * 32 if data.get("token") != "0" * 32 else "1" * 32
+    write(marker, data)
+    before = card.read_bytes(), marker.read_bytes()
+    with TestClient(server.app) as client:
+        if variant == "after_queue":
+            wait(client, f"/v1/jobs/{jid}", "failed")
+        else:
+            assert client.post(f"/v1/jobs/{jid}/retry").status_code == 409
+            assert client.post("/v1/jobs", json=dict(req, client_request_id="new")).status_code == 409
+    assert (card.read_bytes(), marker.read_bytes()) == before
+
+
+def test_enroll_retry_after_marker_write_failure(draft, monkeypatch):
+    from voice_studio.runtime import kind_enroll
+
+    req, folder = draft
+    original = kind_enroll.atomic_json
+
+    def fail_before_rename(path, data):
+        if "card.json" in data["files"]:
+            raise OSError("marker write failed")
+        return original(path, data)
+
+    with TestClient(server.app) as client:
+        with monkeypatch.context() as patch:
+            patch.setattr(kind_enroll, "atomic_json", fail_before_rename)
+            url = "/v1/jobs/" + client.post("/v1/jobs", json=req).json()["job_id"]
+            wait(client, url, "failed")
+        assert (folder / ".enroll-pending.json").is_file() and not (folder / "card.json").exists()
+        assert client.post(url + "/retry").status_code == 200
+        wait(client, url, "done")
 
 
 @pytest.mark.parametrize("state", ["failed", "cancelled"])

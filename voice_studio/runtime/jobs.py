@@ -202,11 +202,13 @@ class JobStore:
                 if row["state"] not in allowed:
                     return self._read_job(db, job_id)
                 guard = getattr(kind.request_model, "check_reservation", None) if kind else None
-                if guard:
-                    guard(db, request)
-                db.execute("""UPDATE jobs SET state='queued',finished_at=NULL,started_at=NULL,error=NULL,
+                reservation = guard(db, request) if guard else None
+                # A retry may be paused or cancelled before claim() records a new start.
+                # Keep proof of the previous run while it still owns a draft.
+                started = row["started_at"] if reservation and reservation["job_id"] == job_id else None
+                db.execute("""UPDATE jobs SET state='queued',finished_at=NULL,started_at=?,error=NULL,
                               pause_requested=0,cancel_requested=0,owner_pid=NULL,owner_birth=NULL
-                              WHERE job_id=?""", (job_id,))
+                              WHERE job_id=?""", (started, job_id))
             # Return the accepted state before a fast worker can finish and turn retry into HTTP 409.
             return self._read_job(db, job_id)
 
