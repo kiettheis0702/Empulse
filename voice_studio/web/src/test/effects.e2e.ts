@@ -16,7 +16,10 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
     const json = (json: unknown) => route.fulfill({ json })
     const post = route.request().method() === 'POST'
     if (path === 'history')
-      return json({ items: [{ ...records[0], job_label: 'Bài đọc', text_preview: text }], next_cursor: null })
+      return json({
+        items: [{ ...records[0], job_label: 'Bài đọc', text_preview: text }],
+        next_cursor: null,
+      })
     if (path === 'effects' && !post) return json({ controls, chains })
     if (path === 'effects') {
       chains.push({ ...route.request().postDataJSON(), chain_id: 'preset' })
@@ -71,7 +74,8 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
   })
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/studio/#/hieu-ung')
-  const click = (name: string) => page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
+  const click = (name: string) =>
+    page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
   await expect(page.getByRole('button', { name: 'Hiệu ứng' })).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Tên bộ hiệu ứng').fill('Giọng ấm')
   await click('Thêm bước')
@@ -114,6 +118,30 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
     [1024, 768],
   ]) {
     await page.setViewportSize({ width, height })
-    expect(await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
+    expect(
+      await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth),
+    ).toBeLessThanOrEqual(1)
   }
+})
+
+test('Hiệu ứng chia bốn vùng và dẫn tới tạo giọng khi chưa có WAV', async ({ page }) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({
+      json: { jobs: [], items: [], next_cursor: null, controls: { gain: ['Âm lượng', {}] }, chains: [] },
+    }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  await expect(page.locator('section.surface')).toHaveCount(4)
+  await expect(page.locator('.btn-primary')).toHaveText('Áp lên bản gốc')
+  await expect(page.locator('.btn-primary')).toBeDisabled()
+  await expect(page.getByRole('link', { name: 'Tạo giọng' })).toHaveAttribute('href', '#/tao-giong')
+})
+
+test('Hiệu ứng có thao tác thử lại khi máy chủ lỗi', async ({ page }) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
 })
