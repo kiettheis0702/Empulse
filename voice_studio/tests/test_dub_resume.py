@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import threading
+import time
 from unittest.mock import Mock
 
 import numpy as np
@@ -20,6 +21,14 @@ def _request(client, cues=None, suffix=b""):
     table = dict(base_tempo=1, max_tempo=1, cues=cues or [["a", 0, 1.9, "Sao sáng."]])
     return dict(voice="test-dub-voice", cues_upload_id=upload(
         client, "a.json", json.dumps(table).encode() + suffix))
+
+
+def _gone(path, timeout=10):
+    """The worker removes private progress right after committing the final state."""
+    deadline = time.monotonic() + timeout
+    while path.exists() and time.monotonic() < deadline:
+        time.sleep(0.05)
+    return not path.exists()
 
 
 def _stop(client, req, monkeypatch, boundary, action="pause"):
@@ -260,7 +269,7 @@ def test_incomplete_candidate_regenerates_only_that_chunk(studio, monkeypatch, d
         (root / "0" / "0.json").write_bytes(b"{}")
     _continue(client, jid)
     assert [cid for cid, _ in state["synth"]] == ["a", "b", "a"]
-    assert not root.exists()
+    assert _gone(root)
 
 
 @pytest.mark.parametrize("action", ["pause", "cancel"])
@@ -273,7 +282,7 @@ def test_cancel_cleanup_and_shared_cache(studio, monkeypatch, action):
         JobStore()
         assert root.exists() and len(list(root.rglob("*.wav"))) == 2
         assert client.post(f"/v1/jobs/{jid}/cancel").json()["state"] == "cancelled"
-    assert not root.exists()
+    assert _gone(root)
     _build(client, req, "again")
     assert [cid for cid, _ in state["synth"]] == ["a", "b", "b"]
     # Simulate a server dying after committing the state but before removing files.
@@ -288,7 +297,7 @@ def test_cancel_during_second_attempt_preserves_first_score(studio, monkeypatch)
     req = _request(client)
     _rank_shorter(monkeypatch, state)
     jid = _stop(client, req, monkeypatch, ("checking", 2), "cancel")
-    assert state["scored"] == 1 and not job_progress_dir(jid).exists()
+    assert state["scored"] == 1 and _gone(job_progress_dir(jid))
     assert plan(client, req)["plan"][0]["measured_sec"] == 1.2
     _build(client, req, "next")
     assert len(state["synth"]) == 2
@@ -321,4 +330,4 @@ def test_resume_revalidates_inputs(studio, tmp_path, monkeypatch, change):
     assert client.post(f"/v1/jobs/{jid}/resume").status_code == 200
     job = _wait(client, jid)
     assert job["state"] == "failed" and "Kế hoạch đã thay đổi" in job["error"]
-    assert len(state["synth"]) == 1 and not job_progress_dir(jid).exists()
+    assert len(state["synth"]) == 1 and _gone(job_progress_dir(jid))
