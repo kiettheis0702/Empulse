@@ -15,7 +15,7 @@ from uuid import uuid4
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-from vidgen.voice_card import CARD_FILE, atomic_json, load_card, normalize_alias
+from voicecard.card import CARD_FILE, atomic_json, load_card, normalize_alias
 from .. import bank
 from ..enroll import find_ffmpeg
 from ..library import api

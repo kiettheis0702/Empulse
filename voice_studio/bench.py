@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from vidgen.voice_card import Tuning, atomic_json, load_card, save_card
+from voicecard.card import Tuning, atomic_json, load_card, save_card
 
 from .bank import held_out_paths
 from .bench_set import BenchItem

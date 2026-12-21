@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from vidgen.voice_card import VoiceCard, alias_index, load_card, save_card, tuning_fingerprint
+from voicecard.card import VoiceCard, alias_index, load_card, save_card, tuning_fingerprint
 
 def test_load_card_missing_or_corrupt_returns_default(tmp_path):
     assert load_card(tmp_path, "x").status == "draft"
@@ -47,7 +47,7 @@ def test_ambiguous_alias_is_not_silently_assigned(tmp_path):
         assert "duc" not in alias_index(tmp_path)
 
 
-from vidgen.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
+from voicecard.studio_voices import default_pause_scale, shortcut_engine, studio_shortcut
 
 def test_alias_resolution_precedence(tmp_path):
     for vid, alias in [("vieneu-adam-bua", "Adam bựa"), ("vieneu-adam", "Adam")]:

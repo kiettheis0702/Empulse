@@ -23,7 +23,7 @@ _VIENEU_BUNDLED_MARKERS = ("\\vieneu\\assets\\samples\\", "\\site-packages\\vien
 def license_warning(profile) -> str | None:
     """Return a Vietnamese warning when the profile's source restricts publishing, else None."""
     extra = getattr(profile, "extra", None) or {}
-    from vidgen.voice_card import has_card, load_card, normalize_alias
+    from voicecard.card import has_card, load_card, normalize_alias
     vid = getattr(profile, "voice_id", "")
     if vid and hasattr(profile, "dir") and has_card(profile.dir.parent, vid):
         rights = load_card(profile.dir.parent, vid).rights

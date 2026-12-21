@@ -15,6 +15,32 @@ from studio_hub.jobs import JobManager
 from studio_hub.server import create_server, srt_to_vtt
 
 
+def test_clis_launch_hub_with_current_python(monkeypatch):
+    import sys
+
+    from edit_studio import cli as edit_cli
+    from media_common import proc
+    from vidgen import cli
+
+    calls = []
+
+    def run(cmd, *, cwd):
+        calls.append((cmd, cwd))
+        return 7
+
+    monkeypatch.setattr(proc, "run_tied", run)
+    options = ["--host", "localhost", "--port", "7894", "--no-browser"]
+    assert cli.main(["ui"]) == 7
+    assert cli.main(["hub", *options]) == 7
+    assert edit_cli.main(["hub"]) == 7
+    assert edit_cli.main(["hub", *options]) == 7
+    prefix = [sys.executable, "-m", "studio_hub"]
+    assert calls == [
+        (prefix + ["--host", "127.0.0.1", "--port", "8888"], REPO_ROOT),
+        (prefix + options, REPO_ROOT),
+    ] * 2
+
+
 class _InMemorySocket:
     def __init__(self, raw_request: bytes) -> None:
         self._in = io.BytesIO(raw_request)

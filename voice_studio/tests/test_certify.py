@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from vidgen.voice_card import VoiceCard, save_card, load_card
+from voicecard.card import VoiceCard, save_card, load_card
 from voice_studio.bench import BenchConfig, BenchResult
 from voice_studio import certify as c
 

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
-from vidgen.studio_voices import project_overrides
+from voicecard.studio_voices import project_overrides
 
 from . import config, ids
 from .chunker import ProsodicChunker

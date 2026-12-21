@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from vidgen.voice_card import load_card, save_card
+from voicecard.card import load_card, save_card
 from voice_studio import bank
 
 

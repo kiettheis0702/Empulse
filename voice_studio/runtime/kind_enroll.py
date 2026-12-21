@@ -14,7 +14,7 @@ from typing import Literal
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from vidgen.voice_card import VoiceCard, atomic_json, load_card, save_card, valid_id
+from voicecard.card import VoiceCard, atomic_json, load_card, save_card, valid_id
 from .. import enroll
 from ..library.voices import public
 from ..uploads import upload_path

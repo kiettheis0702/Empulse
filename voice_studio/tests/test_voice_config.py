@@ -1,4 +1,4 @@
-"""Offline contracts for card-driven synthesis across Studio and vidgen."""
+"""Offline contracts for card-driven synthesis across Studio entry points."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from vidgen import tts
-from vidgen.voice_card import Tuning, VoiceCard, load_card, save_card
+from voicecard.card import Tuning, VoiceCard, save_card
 from voice_studio.engines.base import SynthesisConfig
 from voice_studio.voice_config import DUB_TEMPO, build_synthesis_config, resolve_voice
 
@@ -32,10 +31,6 @@ def test_card_matrix(named_cards, tmp_path, monkeypatch, alias, vid, native, pau
 
     for module in (cli, dubbing, server, ui, job_config):
         monkeypatch.setattr(module, "VOICES_DIR", tmp_path)
-    # vidgen normally looks for cards under ROOT/voices.
-    monkeypatch.setattr(tts, "_studio_root", lambda: tmp_path)
-    for card in tmp_path.glob("*/card.json"):
-        save_card(tmp_path / "voices", load_card(tmp_path, card.parent.name))
     seen = {}
 
     def capture(self, *args, voice, config, **kwargs):
@@ -74,8 +69,8 @@ def test_card_matrix(named_cards, tmp_path, monkeypatch, alias, vid, native, pau
         selected, scale, count = ui._voice_defaults(name, engine=engine)
         seen["gradio"] = (vid, ui._ui_config(name, selected, "studio", count, scale))
         seen["jobs"] = job_config.build_job_config(name, overrides)[:2]
-        vg = tts._studio_config(name, "studio", engine)
-        seen["vidgen"] = (vg.voice_id, vg)
+        card = resolve_voice(name, voices_dir=tmp_path, overrides=overrides)
+        seen["card"] = (card.voice_id, card)
         spec.write_text(json.dumps(dict(voice=name, video="source.mp4", job_dir="job",
                                         cues=[dict(id="c", start=0, end=3, text="Thử.")], **overrides)))
         with pytest.raises(Captured):
@@ -84,7 +79,7 @@ def test_card_matrix(named_cards, tmp_path, monkeypatch, alias, vid, native, pau
         expected = (vid, engine or native, 1.0 if explicit else pause, "studio", 1.0)
         # Timed dubs keep their TikTok speed by default; ID and nickname still get the same config.
         dub = (*expected[:4], DUB_TEMPO)
-        assert actual == {**dict.fromkeys(("speak", "project", "studio", "speech", "gradio", "jobs", "vidgen"), expected),
+        assert actual == {**dict.fromkeys(("speak", "project", "studio", "speech", "gradio", "jobs", "card"), expected),
                           "dub": dub}
         assert seen["speech"][1].candidates_per_chunk == 1
         assert not seen["speech"][1].enable_asr_rerank
@@ -96,7 +91,7 @@ def test_installed_cards():
     root = Path(os.environ["VOICE_STUDIO_ROOT"]) / "voices"
     for alias, vid, engine, pause in VOICES[:-1]:
         for name in (alias, vid):
-            cfg = tts._studio_config(name, "studio", None)
+            cfg = resolve_voice(name, voices_dir=root)
             assert cfg == resolve_voice(name, voices_dir=root, selection="card")
             assert (cfg.voice_id, cfg.engine, cfg.pause_scale, cfg.dub_preset, cfg.base_tempo_dub) == (
                 vid, engine, pause, "tiktok-viral", DUB_TEMPO)
@@ -136,16 +131,14 @@ def test_invalid_card_uses_default_sources(tmp_path):
     assert set(result.source.values()) == {"default"}
 
 
-def test_tuning_is_engine_and_preset_specific(tmp_path, monkeypatch):
+def test_tuning_is_engine_and_preset_specific(tmp_path):
     root = tmp_path / "voices"
     save_card(root, VoiceCard("v", aliases=["Tên"], tuning=Tuning(
         engine="vieneu", temperature=0.6, candidates=3, top_k=12, steps=30,
         prompt_style="calm", cfg_scale=1.2, pause_scale_studio=0.4,
     )))
-    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
-    assert tts._studio_target("v", "studio", None) == ("vieneu", "v")
-    assert tts._studio_config("Tên", "studio", None).candidates_per_chunk == 3
-    assert tts._studio_config("Tên", "studio", "voxcpm2").candidates_per_chunk == 2
+    assert resolve_voice("v", voices_dir=root).engine == "vieneu"
+    assert resolve_voice("Tên", voices_dir=root).candidates_per_chunk == 3
     result = resolve_voice("Tên", voices_dir=root, overrides={"engine": "voxcpm2"})
     assert build_synthesis_config(result) == SynthesisConfig()
     result = resolve_voice("v", voices_dir=root, overrides={

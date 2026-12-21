@@ -232,7 +232,7 @@ def test_submit_names_missing_video_like_audit(studio, tmp_path):
 @pytest.mark.parametrize("alias", ["sao-mai", "Sao Mai"])
 def test_card_nickname_selects_the_voice_in_dub_api(studio, tmp_path, alias):
     """BUG-VV2-043: the card decides for IDs and nicknames alike, as the CLI already does."""
-    from vidgen.voice_card import VoiceCard, save_card
+    from voicecard.card import VoiceCard, save_card
 
     client, state = studio
     req = _request(client)
@@ -577,7 +577,7 @@ def test_stale_cached_audio_resumes_at_scoring(studio, monkeypatch):
 
 @pytest.mark.parametrize("change", ["card", "lexicon", "profile"])
 def test_resume_revalidates_inputs(studio, tmp_path, monkeypatch, change):
-    from vidgen.voice_card import Tuning, VoiceCard, save_card
+    from voicecard.card import Tuning, VoiceCard, save_card
 
     client, state = studio
     req = _request(client)

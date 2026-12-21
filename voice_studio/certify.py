@@ -17,7 +17,7 @@ from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from vidgen.voice_card import Tuning, atomic_json, load_card, save_card
+from voicecard.card import Tuning, atomic_json, load_card, save_card
 
 from .bank import audit_bank, resolve_id
 from .bench import BenchConfig, BenchResult, config_id, run_bench, write_bench_report

@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import soundfile
 
-from vidgen.voice_card import load_card, valid_id
+from voicecard.card import load_card, valid_id
 
 from .. import bank
 from ..ids import asset_id

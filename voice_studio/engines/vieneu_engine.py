@@ -11,7 +11,7 @@ import numpy as np
 import soundfile as sf
 import torch
 
-from vidgen.studio_voices import native_vieneu_preset
+from voicecard.studio_voices import native_vieneu_preset
 
 from ..chunker import SpeechChunk
 from ..config import TEMP_DIR, check_hardware, release_gpu_memory

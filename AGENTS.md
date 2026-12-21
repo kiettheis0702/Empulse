@@ -1,5 +1,7 @@
 # gen-video
 
+Khi thêm hoặc đổi import Python, tuân theo [kiến trúc gói](docs/KIEN-TRUC-GOI.md) và chạy `tests/test_import_boundaries.py`.
+
 Dự án này là bộ lõi tạo & biên tập video có giọng đọc tiếng Việt cho **mọi chủ đề và thể loại** từ ý tưởng / kịch bản / link bài báo / video thô (motion graphics, 3D camera, SVG/Canvas, B-roll/ảnh thực tế & AI video render xác định bằng Chrome + FFmpeg, không bắt buộc API trả phí).
 
 Khi người dùng muốn tạo video (gõ "tạo video ...", "làm video từ bài này", "/gen-video ...", hoặc nhắc skill gen-video): dùng skill `gen-video` tại `skills/gen-video/SKILL.md` (bản đồng bộ tại `.codex/skills/gen-video/SKILL.md` và `.claude/skills/gen-video/SKILL.md`).

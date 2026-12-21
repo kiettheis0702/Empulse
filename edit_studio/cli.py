@@ -261,6 +261,15 @@ def cmd_studio(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_hub(args: argparse.Namespace) -> int:
+    from media_common.proc import run_tied
+
+    cmd = [sys.executable, "-m", "studio_hub", "--host", args.host, "--port", str(args.port)]
+    if args.no_browser:
+        cmd.append("--no-browser")
+    return run_tied(cmd, cwd=ROOT)
+
+
 def cmd_fetch(args: argparse.Namespace) -> int:
     out_p = Path(args.out) if args.out else (ROOT / "work" / "fetched" / "source_clip.mp4")
     mp4, meta = fetcher.fetch_video(
@@ -712,7 +721,7 @@ def main(argv: list[str] | None = None) -> int:
     s_hub.add_argument("--host", default="127.0.0.1")
     s_hub.add_argument("--port", type=int, default=8888)
     s_hub.add_argument("--no-browser", action="store_true")
-    s_hub.set_defaults(fn=lambda a: (__import__("studio_hub.server", fromlist=["run_hub_server"]).run_hub_server(host=a.host, port=a.port, open_browser=not a.no_browser) or 0))
+    s_hub.set_defaults(fn=cmd_hub)
 
     ns = p.parse_args(argv)
     return ns.fn(ns)

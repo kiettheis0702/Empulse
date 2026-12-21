@@ -16,7 +16,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
-from vidgen.voice_card import load_card, valid_id
+from voicecard.card import load_card, valid_id
 from . import bank
 from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
 from .api_voice_config import voice_config_router

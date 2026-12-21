@@ -9,7 +9,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field, ValidationError
 
-from vidgen.voice_card import normalize_alias, valid_id
+from voicecard.card import normalize_alias, valid_id
 
 from .chunker import ProsodicChunker
 from .lexicon import WINDOWS_PATH

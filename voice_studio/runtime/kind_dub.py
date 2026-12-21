@@ -11,7 +11,7 @@ from typing import Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
-from vidgen.studio_voices import studio_shortcut
+from voicecard.studio_voices import studio_shortcut
 
 from .. import dubbing, ids
 from ..identifiers import Identifier
