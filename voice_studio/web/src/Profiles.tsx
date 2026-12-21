@@ -88,12 +88,7 @@ export function ProfileList({
           <Heart fill={only ? 'currentColor' : 'none'} />
         </button>
         <Popover.Root>
-          <Popover.Trigger
-            className="tool"
-            title="Lọc giọng"
-            aria-label="Lọc giọng"
-            data-active={!!filters}
-          >
+          <Popover.Trigger className="tool" title="Lọc giọng" aria-label="Lọc giọng" data-active={!!filters}>
             <SlidersHorizontal />
             {filters || null}
           </Popover.Trigger>
@@ -172,21 +167,31 @@ export function ProfileList({
                   onClick={() => choose(v)}
                 >
                   <span className="flex items-start gap-2">
-                    <strong className="item-title line-clamp-2" title={v.display_name || name}>{name}</strong>
+                    <strong className="item-title line-clamp-2" title={v.display_name || name}>
+                      {name}
+                    </strong>
                     {selectedVoice && <Check className="check" />}
                   </span>
                   <span className="voice-meta">
                     <span className="chip">{v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2'}</span>
                     <span className="chip">{v.accent || 'Chưa rõ vùng'}</span>
-                    <span className="chip">{statusLabels[v.status]}</span>
-                    <span
-                      className="rights"
-                      data-state={v.rights.license_warning ? 'warning' : v.rights.rights_confirmed ? 'confirmed' : undefined}
-                      role="img"
-                      aria-label={rights}
-                      title={rights}
-                    >
-                      <Shield aria-hidden="true" />
+                    <span className="voice-status">
+                      <span className="chip">{statusLabels[v.status]}</span>
+                      <span
+                        className="rights"
+                        data-state={
+                          v.rights.license_warning
+                            ? 'warning'
+                            : v.rights.rights_confirmed
+                              ? 'confirmed'
+                              : undefined
+                        }
+                        role="img"
+                        aria-label={rights}
+                        title={rights}
+                      >
+                        <Shield aria-hidden="true" />
+                      </span>
                     </span>
                   </span>
                 </button>

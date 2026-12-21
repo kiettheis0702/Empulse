@@ -40,13 +40,19 @@ function timestamp(value: string, now: Date) {
   const elapsed = Math.floor((+now - +created) / 60000)
   let label
   if (created.toDateString() === now.toDateString() && elapsed >= 0) {
-    label = elapsed < 60 ? relative.format(-elapsed, 'minute') : relative.format(-Math.floor(elapsed / 60), 'hour')
+    label =
+      elapsed < 60 ? relative.format(-elapsed, 'minute') : relative.format(-Math.floor(elapsed / 60), 'hour')
   } else {
     const year = created.getFullYear() === now.getFullYear() ? '' : '/' + created.getFullYear()
-    const prefix = created.toDateString() === yesterday.toDateString() ? 'Hôm qua' : day.format(created).slice(0, 5) + year
+    const prefix =
+      created.toDateString() === yesterday.toDateString() ? 'Hôm qua' : day.format(created).slice(0, 5) + year
     label = prefix + ' ' + clock.format(created)
   }
-  return <time dateTime={value} title={date.format(created)}>{label}</time>
+  return (
+    <time dateTime={value} title={date.format(created)}>
+      {label}
+    </time>
+  )
 }
 
 function RecordRow({
@@ -66,7 +72,12 @@ function RecordRow({
 }) {
   const { assets, status, voice_name, voice_id, text, created_at, duration_sec } = item
   const title =
-    (voice && shortName(voice)) || voice_name || voice_id || item.project_slug || item.job_label || 'Chưa rõ giọng'
+    (voice && shortName(voice)) ||
+    voice_name ||
+    voice_id ||
+    item.project_slug ||
+    item.job_label ||
+    'Chưa rõ giọng'
   const favorite = favorites.list.data?.history_ids.includes(item.history_id)
   const file = assets.mp3 || assets.wav || assets.mp4
   const [error, setError] = useState('')
@@ -86,7 +97,12 @@ function RecordRow({
   }
   return (
     <article className="surface row record">
-      <Listen equalizer className="icon-btn" track={file ? { id: file, source: 'Bản tạo', title } : null} label={'bản tạo ' + title} />
+      <Listen
+        equalizer
+        className="icon-btn"
+        track={file ? { id: file, source: 'Bản tạo', title } : null}
+        label={'bản tạo ' + title}
+      />
       <div className="info">
         <strong title={title} className="item-title line-clamp-2">
           {title}
@@ -97,14 +113,35 @@ function RecordRow({
         </small>
         <small className="record-time">
           {timestamp(created_at, now)}
-          {!!item.clipped_cue_count && <span className="review-note">{item.clipped_cue_count} câu bị cắt</span>}
-          {!!item.needs_review_count && <span className="review-note">{item.needs_review_count} câu cần nghe</span>}
+          {!!item.clipped_cue_count && (
+            <span className="review-note">{item.clipped_cue_count} câu bị cắt</span>
+          )}
+          {!!item.needs_review_count && (
+            <span className="review-note">{item.needs_review_count} câu cần nghe</span>
+          )}
         </small>
       </div>
       <p className="excerpt line-clamp-3" title={text || item.text_preview}>
         {item.text_preview || text || item.job_label || 'Không có lời'}
       </p>
       <div className="options flex items-center">
+        {(assets.wav || assets.mp3) && (
+          <label
+            className="reveal compare-check"
+            data-active={comparison.ids.length > 0}
+            title="Chọn để so A/B"
+          >
+            <input
+              type="checkbox"
+              aria-label={'So A/B · ' + title}
+              checked={comparison.ids.includes(item.history_id)}
+              disabled={
+                comparison.busy || (comparison.ids.length >= 2 && !comparison.ids.includes(item.history_id))
+              }
+              onChange={() => comparison.toggle(item.history_id)}
+            />
+          </label>
+        )}
         <button
           className="icon-btn"
           aria-label={'Yêu thích bản đọc · ' + title}
@@ -115,14 +152,6 @@ function RecordRow({
         >
           <Heart aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
         </button>
-        {(assets.wav || assets.mp3) && (
-          <label className="reveal compare-check" data-active={comparison.ids.length > 0} title="Chọn để so A/B">
-            <input type="checkbox" aria-label={'So A/B · ' + title}
-              checked={comparison.ids.includes(item.history_id)}
-              disabled={comparison.busy || (comparison.ids.length >= 2 && !comparison.ids.includes(item.history_id))}
-              onChange={() => comparison.toggle(item.history_id)} />
-          </label>
-        )}
         <Popover.Root>
           <Popover.Trigger className="icon-btn" aria-label="Thêm thao tác" title="Thêm thao tác">
             <Ellipsis />
@@ -189,7 +218,9 @@ export function JobRow({ job, jobs }: { job: Job; jobs: Jobs }) {
     <div className="surface row job">
       <div className="w-full min-w-0">
         <strong className="item-title">{describe(job)}</strong>
-        <p className="truncate" title={job.request.text}>{job.request.text}</p>
+        <p className="truncate" title={job.request.text}>
+          {job.request.text}
+        </p>
       </div>
       <button
         className="btn"
@@ -320,32 +351,56 @@ export function HistoryTable({
         </button>
       </header>
       {projects.isError && (
-        <p role="alert" className="warn">Không tải được danh sách dự án. Hãy làm mới lịch sử.</p>
+        <p role="alert" className="warn">
+          Không tải được danh sách dự án. Hãy làm mới lịch sử.
+        </p>
       )}
       {favorites.list.isError ? (
         <p className="warn" role="alert">
           Chưa tải được bản yêu thích. <button onClick={() => favorites.list.refetch()}>Thử lại</button>
         </p>
-      ) : favorites.toggle.isError && (
-        <p className="warn" role="alert">Chưa lưu được lựa chọn yêu thích. Hãy thử lại.</p>
+      ) : (
+        favorites.toggle.isError && (
+          <p className="warn" role="alert">
+            Chưa lưu được lựa chọn yêu thích. Hãy thử lại.
+          </p>
+        )
       )}
       {!!ids.length && (
         <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
           <button
             className="btn"
             disabled={ids.length !== 2 || compare.isPending}
-            onClick={() => compare.mutate(ids, {
-              onSuccess: (session) => go('so-ab', { session: session.session_id }),
-            })}
+            onClick={() =>
+              compare.mutate(ids, {
+                onSuccess: (session) => go('so-ab', { session: session.session_id }),
+              })
+            }
           >
             {compare.isPending ? 'Đang cân độ lớn…' : 'So A/B (' + ids.length + '/2)'}
           </button>
-          <button disabled={compare.isPending} onClick={() => { select([]); compare.reset() }}>Bỏ chọn</button>
-          {compare.error && <p role="alert" className="warn">{compare.error.message}</p>}
+          <button
+            disabled={compare.isPending}
+            onClick={() => {
+              select([])
+              compare.reset()
+            }}
+          >
+            Bỏ chọn
+          </button>
+          {compare.error && (
+            <p role="alert" className="warn">
+              {compare.error.message}
+            </p>
+          )}
         </div>
       )}
       <div className="records overflow-y-auto flex-1 min-h-0" key={JSON.stringify([voice, project])}>
-        {jobs.control.error && <p role="alert" className="warn">{jobs.control.error.message}</p>}
+        {jobs.control.error && (
+          <p role="alert" className="warn">
+            {jobs.control.error.message}
+          </p>
+        )}
         {jobs.cancel.error && (
           <p role="alert" className="warn">
             {jobs.cancel.error.message}
@@ -364,7 +419,16 @@ export function HistoryTable({
         ) : !items.length && !extra ? (
           <p>Chưa có bản đọc nào.</p>
         ) : null}
-        {extra && <RecordRow now={now} favorites={favorites} comparison={comparison} item={extra} reuse={reuse} voice={byId.get(extra.voice_id ?? '')} />}
+        {extra && (
+          <RecordRow
+            now={now}
+            favorites={favorites}
+            comparison={comparison}
+            item={extra}
+            reuse={reuse}
+            voice={byId.get(extra.voice_id ?? '')}
+          />
+        )}
         {items.map((item) => (
           <RecordRow
             now={now}

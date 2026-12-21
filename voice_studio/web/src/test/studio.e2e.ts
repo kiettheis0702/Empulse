@@ -15,6 +15,7 @@ async function setup(page: Page, offline = false) {
     const path = url.pathname.slice(4)
     calls.push(path)
     const json = (body: unknown) => route.fulfill({ json: body })
+    if (path === 'favorites') return json({ history_ids: [] })
     if (path === 'library/voices') return json({ voices })
     if (path === 'projects')
       return json({ projects: [{ slug: 'dia-ly', title: 'Địa lý Việt Nam', scene_count: 1 }] })
@@ -97,7 +98,10 @@ for (const width of [320, 360, 390, 414]) {
     await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
     const voices = page.getByRole('button', { name: 'Giọng đọc', exact: true })
     await expect(voices).toHaveAttribute('aria-pressed', 'false')
-    await page.locator('nav').getByLabel(width <= 360 ? 'Hiệu ứng' : 'Công cụ').hover()
+    await page
+      .locator('nav')
+      .getByLabel(width <= 360 ? 'Hiệu ứng' : 'Công cụ')
+      .hover()
     await clickThroughTip(page, voices, true)
     await expect(voices).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('.profiles')).toBeVisible()
@@ -202,9 +206,7 @@ test('không gửi lại việc khi mất phản hồi trước lúc lưu mã', 
   await page.locator('textarea').fill('Giữ lại yêu cầu')
   await generate(page).click()
   await expect(page.locator('.notice')).toContainText('Mất kết nối')
-  const original = await page.evaluate(
-    () => JSON.parse(sessionStorage.getItem('viv.job')!).client_request_id,
-  )
+  const original = await page.evaluate(() => JSON.parse(sessionStorage.getItem('viv.job')!).client_request_id)
   await page.unroute('**/v1/jobs')
   await page.route('**/v1/jobs?active=true*', (route) =>
     route.fulfill({ json: { jobs: [{ ...job, client_request_id: original }] } }),
@@ -377,7 +379,13 @@ test('favourited heart stays visible', async ({ page }) => {
 test('rights glyph keeps its label', async ({ page }) => {
   await setup(page)
   for (const [i, name] of ['Chưa xác nhận', 'Thương mại', 'Phi thương mại'].entries()) {
-    await expect(page.locator('.voice').filter({ hasText: voices[i].display_name }).getByRole('img', { name })).toHaveAttribute('title', name)
+    const shield = page.locator('.voice').filter({ hasText: voices[i].display_name }).getByRole('img', { name })
+    await expect(shield).toHaveAttribute('title', name)
+    await shield.scrollIntoViewIfNeeded()
+    expect(await shield.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+    })).toBe(true)
   }
 })
 
@@ -385,7 +393,9 @@ test('long names clamp without clipping', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 })
   const name = 'Ở Ỗ Ữ Cô Mai (thử clone ngắn từ Unit 1) dài dài'
   await page.route('**/v1/**', (r) => r.fulfill({ status: 500 }))
-  await page.route('**/v1/library/voices*', (r) => r.fulfill({ json: { voices: [{ ...voices[0], display_name: name }] } }))
+  await page.route('**/v1/library/voices*', (r) =>
+    r.fulfill({ json: { voices: [{ ...voices[0], display_name: name }] } }),
+  )
   await page.goto('/studio/')
   const title = page.locator('.voice strong')
   await expect(title).toHaveAttribute('title', name)
@@ -413,7 +423,7 @@ test('server down offers retries for voices and history', async ({ page }) => {
 test('history menu is keyboard reachable', async ({ page }) => {
   await setup(page)
   const row = page.locator('.record').first()
-  await row.getByRole('checkbox').focus()
+  await row.getByLabel(/^Yêu thích bản đọc/).focus()
   await page.keyboard.press('Tab')
   await expect(row.getByLabel('Thêm thao tác')).toBeFocused()
   await page.keyboard.press('Enter')
@@ -442,12 +452,16 @@ test('relative time', async ({ page }) => {
   await page.clock.setFixedTime(now)
   await setup(page)
   const items = [5, 180, 1440, 2880].map((minutes, i) => ({
-    ...records[i], created_at: new Date(+now - minutes * 60000).toISOString(),
+    ...records[i],
+    created_at: new Date(+now - minutes * 60000).toISOString(),
   }))
   await page.route('**/v1/history?*', (r) => r.fulfill({ json: { items, next_cursor: null } }))
   await page.getByLabel('Làm mới lịch sử').click()
   await expect(page.locator('.record time')).toHaveText([
-    '5 phút trước', '3 giờ trước', 'Hôm qua 10:15', '19/12 10:15',
+    '5 phút trước',
+    '3 giờ trước',
+    'Hôm qua 10:15',
+    '19/12 10:15',
   ])
   await expect(page.locator('.record time').first()).toHaveAttribute('title', /10:10.*21\/12\/2026/)
 })
@@ -493,8 +507,10 @@ test('dock does not cover composer at 390', async ({ page }) => {
   const dock = await page.locator('footer').boundingBox()
   const button = await generate(page).boundingBox()
   expect(button!.y + button!.height).toBeLessThanOrEqual(dock!.y)
-  expect(await generate(page).evaluate((el) => {
-    const { x, y, width, height } = el.getBoundingClientRect()
-    return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === el
-  })).toBe(true)
+  expect(
+    await generate(page).evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect()
+      return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === el
+    }),
+  ).toBe(true)
 })

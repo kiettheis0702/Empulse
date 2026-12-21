@@ -1,0 +1,89 @@
+# ViVoice Studio web
+
+Use this guide for the React app mounted at `/studio/`. Its palette and controls live in
+`src/index.css`. Put page-specific layout in `src/pages/<Page>.css` and import it from the page.
+Preserve Vietnamese copy, control names, titles, keyboard paths and route hashes.
+
+## Palette
+
+The root uses light values. The `dark` class on `html` switches to the default dark theme.
+Read colors through CSS variables, including in waveform code.
+
+| Token | Dark | Light | Role |
+| --- | --- | --- | --- |
+| `--background` | #0c0b0a | #f6f4f0 | Workspace and rail |
+| `--surface` | #121110 | #fbfaf7 | Cards and rows |
+| `--raised` | #181715 | #ffffff | Composer, player and popovers |
+| `--field` | #0f0e0d | #f1eee8 | Inputs |
+| `--border` | #23211e | #e4dfd6 | Structural hairline |
+| `--border-strong` | #34312c | #cfc8bb | Hover, chips and waveform |
+| `--foreground` | #f2f0ec | #1b1915 | Names and body |
+| `--muted` | #958e86 | #6a6359 | Secondary text, excerpts and placeholders |
+| `--faint` | #746e66 | #887f73 | Idle icons and interactive outlines only |
+| `--gold` | #c9a24a | #ac8226 | Primary fill, focus, selection, playing and pressed icons |
+| `--gold-hi` | #ddb963 | #c9a03c | Primary hover |
+| `--ink` | #1a1304 | #1a1304 | Text on gold |
+| `--accent` | #d8b35c | #7c5a0e | Text links and active toggles |
+| `--warning` | #e08a6c | #a8401c | Issues and destructive actions |
+| `--success` | #93b38c | #3f6b39 | Verified state |
+
+Use `--hover` for a neutral 5% wash and `--shadow` for popovers and the dock.
+`--card` and `--selected` support older pages. Keep cards flat. Body and meta text need
+4.5:1 contrast, icons and control outlines 3:1. Keep `src/test/tokens.test.ts` passing.
+
+## Type and rhythm
+
+Use the bundled Be Vietnam Pro family and sentence case. Preserve diacritics with line height
+of at least 1.45 on clamped text. Give truncated content a full `title`.
+
+| Role | Size | Weight | Detail |
+| --- | --- | --- | --- |
+| h1 or h2 | 1.375rem | 600 | −0.02em tracking |
+| `.item-title` | 0.9375rem | 600 | −0.01em tracking, 1.5 leading |
+| Body | 0.875rem | 400 | 1.55 leading |
+| Labels and buttons | inherited | 500 | 600 for primary |
+| `.meta` or small | 0.78125rem | 400 | Muted, tabular numbers |
+| `.chip` | 0.75rem | 500 | 2px by 8px padding |
+
+Use a 4px base, 12px grids, 16px card padding and 24px between sections.
+Keep one filled primary action per page. The separate player has its own play control.
+Reserve gold for the brand, primary action and meaningful state. Names stay foreground.
+
+## Shared classes
+
+- `.surface` gives a 12px radius and 1px hairline. Add padding in page CSS.
+  Set `data-selected="true"` for a gold edge with `--selected-wash`.
+- `.surface.row` gives a grid with centered items, 12px gap and 14px by 16px padding.
+  Supply columns in page CSS. Use both classes, as Lexicon also has local flex rows.
+- `.btn` is a secondary pill. Pair destructive actions with warning text and existing confirmation.
+- `.btn-primary` is a standalone gold pill with `--cta-glow`, 40% opacity when disabled.
+  Add `.round` for the 40px player control. Use the native disabled attribute.
+- `.icon-btn` is 32px, expanding to 44px on coarse pointers. Use Lucide, `aria-label` and
+  `title`. Set `aria-pressed` on toggles and `data-active` for playback.
+- `.chip` is a metadata pill. Let groups wrap on narrow screens. Keep the rights shield with status.
+- `.field` adds a 10px radius, 38px minimum height and a soft focus ring to native controls.
+- `.reveal` belongs on each secondary action inside a surface. Hover, focus within, playback,
+  `data-active="true"` or selection reveal the group. An individual pressed or active action
+  stays visible. Keep favourites visible and reveal all comparison boxes once selection begins.
+  Coarse pointers always show actions. Preserve Tab order and never remove hidden actions from the DOM.
+- `.menu` goes on Radix Popover.Content inside a Portal. Use 12px collision padding.
+  Put buttons and links inside. The 4px inset and 8px item corners leave room for keyboard focus.
+  Use `.panel` for larger settings popovers.
+- `.warn` and `.accent` supply warning and link colors. Keep visible text for important warnings.
+
+Use the global 2px focus outline and 2px offset. Tooltips ignore pointer events.
+Use `--ease` for 160ms ease-out changes. Respect reduced motion. Keep WebKit scrollbar
+pseudo-elements separate from the standards fallback so Windows Chromium hides the arrows.
+
+## Page skeleton
+
+1. Start with `main.page`. Inside it, left-align a wrapper up to 1200px wide, with full width for
+   wide tables and the generator. Use the existing `--pad` from the page shell.
+2. Put the h2, optional single muted description and right-aligned actions in a wrapping header.
+3. Group related controls in padded surfaces with an item title and optional meta.
+   Use surface rows or hairline-divided lists. Put overflow on the table container.
+4. Use two form columns at 1024px and above, one below. Place 500-weight meta labels above
+   fields, help text below, and leave 12px between fields.
+5. For empty, loading and error states use a faint icon, one sentence and a relevant action.
+   Keep live status and alert semantics. Let the player take its own space below the workspace.
+6. Verify 320px long names, 390px touch, 1440px keyboard and mouse, both themes and reduced motion.
