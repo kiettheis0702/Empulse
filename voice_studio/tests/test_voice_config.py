@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from vidgen import tts
 from vidgen.voice_card import Tuning, VoiceCard, load_card, save_card
 from voice_studio.engines.base import SynthesisConfig
-from voice_studio.voice_config import build_synthesis_config, resolve_voice
+from voice_studio.voice_config import DUB_TEMPO, build_synthesis_config, resolve_voice
 
 
 VOICES = [
@@ -82,7 +82,10 @@ def test_card_matrix(named_cards, tmp_path, monkeypatch, alias, vid, native, pau
             cli.main(["dub", str(spec), *flags])
         actual = {k: (v, c.engine, c.pause_scale, c.style_preset, c.tempo) for k, (v, c) in seen.items()}
         expected = (vid, engine or native, 1.0 if explicit else pause, "studio", 1.0)
-        assert actual == dict.fromkeys(("speak", "project", "studio", "speech", "gradio", "jobs", "vidgen", "dub"), expected)
+        # Timed dubs keep their TikTok speed by default; ID and nickname still get the same config.
+        dub = (*expected[:4], DUB_TEMPO)
+        assert actual == {**dict.fromkeys(("speak", "project", "studio", "speech", "gradio", "jobs", "vidgen"), expected),
+                          "dub": dub}
         assert seen["speech"][1].candidates_per_chunk == 1
         assert not seen["speech"][1].enable_asr_rerank
         seen.clear()
@@ -96,7 +99,7 @@ def test_installed_cards():
             cfg = tts._studio_config(name, "studio", None)
             assert cfg == resolve_voice(name, voices_dir=root, selection="card")
             assert (cfg.voice_id, cfg.engine, cfg.pause_scale, cfg.dub_preset, cfg.base_tempo_dub) == (
-                vid, engine, pause, "studio", 1.0)
+                vid, engine, pause, "tiktok-viral", DUB_TEMPO)
 
 
 def test_project_engine_override(named_cards, tmp_path, monkeypatch):

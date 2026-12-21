@@ -13,6 +13,8 @@ if TYPE_CHECKING:
     from .engines.base import SynthesisConfig
 
 Source = Literal["override", "card", "default"]
+# Default speed for timed dubs, for IDs and nicknames alike. Engine and pause still come from the card.
+DUB_TEMPO = 1.15
 Selection = Literal["auto", "card"]
 
 
@@ -38,6 +40,9 @@ class ResolvedVoice:
 
     @property
     def dub_preset(self) -> str:
+        # Dub keeps its TikTok mastering unless the caller names a preset. This also keeps old dub cache keys.
+        if self.source.get("style_preset") == "default":
+            return "tiktok-viral"
         return self.style_preset
 
 
@@ -87,7 +92,7 @@ def resolve_voice(
         temperature=tuned("temperature", tuning.temperature),
         top_k=tuned("top_k", tuning.top_k),
         prompt_style=tuned("prompt_style", tuning.prompt_style),
-        base_tempo_dub=pick("base_tempo_dub", 1.0),
+        base_tempo_dub=pick("base_tempo_dub", DUB_TEMPO),
         source=source,
     )
 

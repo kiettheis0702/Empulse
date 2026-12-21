@@ -43,10 +43,10 @@ Với lời mới, lệnh dưới đây dùng tên ngắn để chọn trực ti
 .\voice_studio\vs.ps1 speak --voice "Hải Đăng" --text "Lấy mười tám chia cho bốn mươi, mình được bốn mươi lăm phần trăm."
 ```
 
-- Mã hồ sơ và biệt danh đều đọc cấu hình từ `card.json`. Với hai giọng trên, CLI, API, Gradio, hàng việc, vidgen và dub cùng dùng VieNeu, hệ số nghỉ 0,45, preset `studio` và tốc độ 1,00×. Khi không có thẻ, mặc định là VoxCPM2, hệ số nghỉ 1,0, `studio` và 1,00×.
+- Mã hồ sơ và biệt danh đều đọc cấu hình từ `card.json`. Với hai giọng trên, CLI, API, Gradio, hàng việc, vidgen và dub cùng dùng VieNeu và hệ số nghỉ 0,45. Preset và tốc độ là `studio` 1,00×, riêng `dub` mặc định `tiktok-viral` 1,15× cho mọi giọng. Khi không có thẻ, mặc định là VoxCPM2, hệ số nghỉ 1,0, `studio` và 1,00×.
 - Với `vidgen`, dùng `"voice": {"provider":"studio","name":"vieneu-hai-dang"}`. Có thể thay mã bằng `"Hải Đăng"`, `"Adam bựa"` hoặc `"vieneu-adam-bua"`.
 - Muốn giữ VoxCPM2, thêm `--engine voxcpm2` cho `speak`, `project` hoặc `dub`. Dự án dùng `voice.engine` hoặc khóa cũ `voice.model`. Đổi sang engine khác sẽ bỏ các thông số riêng của engine trên thẻ. Thẻ thoại nhiều người như `[voice:vieneu-adam-bua]:` dùng chung engine của lần dựng.
-- Với video đã dựng, kiểm `dub --audit-only` trước khi lồng tiếng. Các trường `engine`, `style_preset`, `base_tempo` và `pause_scale` trong tệp mốc ghi đè mặc định. Muốn giữ nhịp dub cũ khi gọi bằng mã, đặt `"style_preset":"tiktok-viral","base_tempo":1.15,"pause_scale":1.0`. Hệ số nghỉ chỉ áp dụng giữa các đoạn trong cùng mốc.
+- Với video đã dựng, kiểm `dub --audit-only` trước khi lồng tiếng. Các trường `engine`, `style_preset`, `base_tempo` và `pause_scale` trong tệp mốc ghi đè mặc định. Hệ số nghỉ chỉ áp dụng giữa các đoạn trong cùng mốc.
 - Bộ tên rút gọn ưu tiên tệp và hồ sơ riêng đã tồn tại. Nếu máy có hồ sơ cá nhân trùng `adam-bua` hoặc `hai-dang`, dùng mã đầy đủ như trên. Không rút gọn thành “Adam”.
 - Khi GPU đang bận và máy đã lưu bộ trọng số PyTorch, có thể chạy cục bộ bằng CPU. Đặt `CUDA_VISIBLE_DEVICES=-1`, `VOICE_STUDIO_VIENEU_CPU_BACKEND=pytorch` và `HF_HUB_OFFLINE=1` trong riêng tiến trình gọi `vs.ps1`. Cách này chậm hơn và tránh phải tải thêm bộ ONNX. Để chạy lại đúng các bài trên, trong thư mục cha của `qa-v2` có `boc-tham.txt` và `anh-viet.txt` dùng với `--script-file`.
 

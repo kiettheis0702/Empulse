@@ -45,7 +45,7 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 
 ### Cách chọn cấu hình giọng
 
-CLI, API, Gradio, hàng việc, vidgen và dub tra cùng thẻ `voices/<id>/card.json` cho cả mã lẫn biệt danh. Các giá trị bạn ghi rõ được ưu tiên trước thông số trên thẻ cùng engine, sau đó mới đến mặc định chung. Khi không có thẻ, Studio dùng VoxCPM2, hệ số nghỉ 1,0, preset `studio` và tốc độ 1,00×. “Hải Đăng” và `vieneu-hai-dang` đều chọn VieNeu, nghỉ 0,45, `studio` và 1,00×. Xem [kết quả rà các dự án gọi bằng mã](VOICE-ADAM-HAI-DANG.md#dự-án-có-thể-đổi-engine-khi-gọi-bằng-mã).
+CLI, API, Gradio, hàng việc, vidgen và dub tra cùng thẻ `voices/<id>/card.json` cho cả mã lẫn biệt danh. Các giá trị bạn ghi rõ được ưu tiên trước thông số trên thẻ cùng engine, sau đó mới đến mặc định chung. Khi không có thẻ, Studio dùng VoxCPM2, hệ số nghỉ 1,0, preset `studio` và tốc độ 1,00×. “Hải Đăng” và `vieneu-hai-dang` đều chọn VieNeu, nghỉ 0,45, `studio` và 1,00×. Riêng `dub` mặc định preset `tiktok-viral` và tốc độ 1,15× cho mọi giọng, gọi bằng mã hay biệt danh như nhau; engine và hệ số nghỉ vẫn theo thẻ. Xem [kết quả rà các dự án gọi bằng mã](VOICE-ADAM-HAI-DANG.md#dự-án-có-thể-đổi-engine-khi-gọi-bằng-mã).
 
 - Để giữ VoxCPM2, dùng `--engine voxcpm2` với `speak`, `project` hoặc `dub`. Dự án Studio đọc `voice.engine` trước khóa cũ `voice.model`. Lệnh `project` cũng đọc `voice.style` và `voice.rate` (phần trăm). Cờ CLI được ưu tiên hơn giá trị trong tệp.
 - Với API, dùng `engine` trong `/v1/studio/synthesize`, `model` trong `/v1/audio/speech` hoặc `overrides.engine` trong `/v1/jobs`. Trong Gradio, chọn lại engine trước khi tạo.
@@ -301,7 +301,7 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 .\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --resynth 15_pv1,20_pv6
 ```
 - Xem mẫu cấu hình chuẩn 36 mốc khóa thời gian tại [`projects/english9-motion/mai_motion_cues.json`](../projects/english9-motion/mai_motion_cues.json).
-- Tệp mốc cho phép ghi đè `engine`, `style_preset`, `base_tempo` và `pause_scale`. Hệ số nghỉ nhân với khoảng nghỉ giữa các đoạn trong cùng mốc (160 ms, rút còn 100 ms khi cần). Thời điểm bắt đầu từng mốc được giữ nguyên. Để giữ nhịp cũ khi gọi bằng mã, đặt `"style_preset":"tiktok-viral","base_tempo":1.15,"pause_scale":1.0`.
+- Tệp mốc cho phép ghi đè `engine`, `style_preset`, `base_tempo` và `pause_scale`. Hệ số nghỉ nhân với khoảng nghỉ giữa các đoạn trong cùng mốc (160 ms, rút còn 100 ms khi cần). Thời điểm bắt đầu từng mốc được giữ nguyên. Khi không ghi, `dub` dùng `tiktok-viral` và 1,15× như trước.
 - Khi câu quá dài, `dub` tăng tốc riêng câu đó đến `max_tempo` (mặc định 1,35×). Trong kết quả CLI và `manifest.json`, `run_status: "completed"` cho biết lệnh đã chạy xong. Kiểm tra thêm `status`, `export_ok` (cùng giá trị với `ok`) và `review_reasons` trước khi dùng bản xuất.
 
 | `status` | `export_ok` | Mã thoát | Cách xử lý |

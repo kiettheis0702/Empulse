@@ -149,7 +149,7 @@ def test_dub_voice_shortcut_keeps_explicit_timing_and_engine(named_cards, tmp_pa
     spec["voice"] = "Hải Đăng"
     st["spec"].write_text(json.dumps(spec), encoding="utf-8")
     res = st["db"].dub_video_from_spec(st["spec"], max_takes=1)
-    assert res["base_tempo"] == 1.0
+    assert res["base_tempo"] == 1.15  # dub speed default is the same for IDs and nicknames
     spec.update(engine="voxcpm2", style_preset="edu-clear", base_tempo=1.08)
     st["spec"].write_text(json.dumps(spec), encoding="utf-8")
     res = st["db"].dub_video_from_spec(st["spec"], voice_override="Adam bua", max_takes=1)
@@ -161,7 +161,7 @@ def test_dub_voice_shortcut_keeps_explicit_timing_and_engine(named_cards, tmp_pa
     st["spec"].write_text(json.dumps(spec), encoding="utf-8")
     for name in ("Quốc Huy Pro", "Thanh Long Beta"):
         res = st["db"].dub_video_from_spec(st["spec"], voice_override=name, max_takes=1)
-        assert res["base_tempo"] == 1.0
+        assert res["base_tempo"] == 1.15
     assert voices[-2:] == ["vbee-quoc-huy-pro", "vbee-thanh-long-beta"]
     assert engines[-2:] == [("voxcpm2", "studio")] * 2
 
