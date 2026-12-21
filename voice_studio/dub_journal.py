@@ -47,6 +47,7 @@ def _cache_digest(cache_dir, sig):
 
 class DubJournal:
     def __init__(self, job_id: str, qa_version: str):
+        self.job_id = job_id
         self.root = job_progress_dir(job_id)
         self.qa_version = qa_version
         self.plan = self.root / "plan.json"
@@ -79,7 +80,15 @@ class DubJournal:
         if not self.resuming:
             return True
         current = _cache_digest(cache_dir, sig)
-        return current is None or current == self.cache_digests.get(sig)
+        if current is None or current == self.cache_digests.get(sig):
+            return True
+        # A partial cue can be re-ranked on resume. The JSON commits ownership
+        # with the take, even if the process died before another journal write.
+        try:
+            meta = json.loads((cache_dir / f"{sig}.json").read_bytes())
+        except (OSError, ValueError):
+            return False
+        return isinstance(meta, dict) and meta.get("job_id") == self.job_id
 
     def save(self, index: int, slot: int | str, take: CandidateTake, *, scored: bool):
         folder = self.root / str(index)

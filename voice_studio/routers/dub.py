@@ -33,7 +33,8 @@ def audit(body: DubInput):
         raise HTTPException(503, "Không thể truy cập thư viện giọng") from exc
     except ValueError as exc:
         message = str(exc)
-        if message.startswith(("Lỗi cấu hình mốc", "[", "Không tìm thấy giọng", "Mã câu", "Thiếu", "Bảng mốc")):
+        if message.startswith(("Lỗi cấu hình mốc", "[", "Không tìm thấy giọng", "Mã câu", "Thiếu", "Bảng mốc",
+                               "Thời lượng không hợp lệ.")):
             raise HTTPException(422, public(message) or "Bảng mốc không hợp lệ.") from exc
         raise HTTPException(422, "Kiểm tra định dạng JSON hoặc SRT, thời gian và lời từng câu.") from exc
     except (TypeError, KeyError, AttributeError, RuntimeError, OverflowError, RecursionError) as exc:

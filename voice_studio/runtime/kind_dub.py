@@ -42,7 +42,16 @@ class DubRequest(DubInput):
 
     def check_submit(self):
         _, spec = _uploaded_table(self.cues_upload_id)
-        ids_in_table = [cue["id"] for cue in spec["cues"]]
+        cues = [dubbing.CueEntry(**cue) for cue in spec["cues"]]
+        if self.video_upload_id:
+            try:
+                duration = dubbing._probe_media_duration(_uploaded_video(self.video_upload_id))
+            except (OSError, ValueError, RuntimeError) as exc:
+                raise JobInputError("Không đọc được bảng mốc hoặc thời lượng phim.") from exc
+        else:
+            duration = _audio_duration(spec)
+        dubbing.validate_cue_windows(cues, duration)
+        ids_in_table = [cue.id for cue in cues]
         if ids_in_table != self.confirmed_cues:
             raise PlanChanged()
         if set(self.resynth_cues) - set(ids_in_table):
@@ -114,15 +123,27 @@ def _uploaded_table(upload_id, *, audit=False):
         raise JobInputError("Bảng mốc không hợp lệ. Kiểm tra định dạng JSON hoặc SRT.") from exc
 
 
+def _uploaded_video(upload_id):
+    video = upload_path(upload_id, formats={".mp4"}) if upload_id else None
+    if video and not video.is_file():
+        raise FileNotFoundError
+    return video
+
+
+def _audio_duration(spec):
+    end = spec["cues"][-1]["end"]
+    if not math.isfinite(end) or end > 3600:
+        raise JobInputError("Thời lượng không hợp lệ.")
+    return end + 0.24
+
+
 @contextmanager
 def prepare(request):
     root = api.library.data
     if not next(profiles(root, request.voice), None):
         raise JobInputError("Không tìm thấy giọng.")
     table, spec = _uploaded_table(request.cues_upload_id, audit=not isinstance(request, DubRequest))
-    video = upload_path(request.video_upload_id, formats={".mp4"}) if request.video_upload_id else None
-    if video and not video.is_file():
-        raise FileNotFoundError
+    video = _uploaded_video(request.video_upload_id)
     # Reusing the same source in a new audit must see the same chunk cache.
     source = video or table
     with source.open("rb") as stream:
@@ -131,10 +152,7 @@ def prepare(request):
     if folder.resolve() != folder:
         raise ValueError("Thư mục không hợp lệ.")
     if not video:
-        end = spec["cues"][-1]["end"]
-        if not math.isfinite(end) or end > 3600:
-            raise JobInputError("Thời lượng không hợp lệ.")
-        spec["duration_sec"] = end + 0.24
+        spec["duration_sec"] = _audio_duration(spec)
     spec.update(video=str(video) if video else None, voice=request.voice, job_dir=str(folder), job_name=folder.name,
                 project=request.project or request.project_id, project_id=request.project_id or request.project,
                 out_mp4=str(folder / "dub.mp4"), out_srt=str(folder / "subtitles.srt"))

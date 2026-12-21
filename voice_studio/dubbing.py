@@ -27,7 +27,7 @@ from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_g
 from .dub_journal import DubJournal
 from .engines.base import CandidateTake, ChunkSynthResult
 from .duration_planner import Calibration, calibrate, count_units, forecast
-from .runtime.errors import JobCancelled, PlanChanged, check_cancelled, checkpoint
+from .runtime.errors import JobCancelled, JobInputError, PlanChanged, check_cancelled, checkpoint
 from .voice_config import ResolvedVoice, build_synthesis_config, resolve_voice
 from .enroll import VoiceProfile, find_ffmpeg
 from .mastering import (
@@ -448,6 +448,12 @@ def _window_errors(cues: list[CueEntry], video_duration_sec: float | None) -> li
     return errors
 
 
+def validate_cue_windows(cues: list[CueEntry], video_duration_sec: float | None) -> None:
+    errors = _window_errors(cues, video_duration_sec)
+    if errors:
+        raise JobInputError("Lỗi cấu hình mốc thời gian:\n  - " + "\n  - ".join(errors))
+
+
 def audit_cues(
     cues: list[CueEntry],
     *,
@@ -754,9 +760,7 @@ def dub_video_from_spec(
 
     # Reject invalid windows before any enrollment or cache migration.
     duration = float(video_dur) if video_dur is not None else None
-    errors = _window_errors(cues, duration)
-    if errors:
-        raise ValueError("Lỗi cấu hình mốc thời gian:\n  - " + "\n  - ".join(errors))
+    validate_cue_windows(cues, duration)
 
     t_begin = time.perf_counter()
     if audit_only:
