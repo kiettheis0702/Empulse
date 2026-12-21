@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import threading
+import time
 from unittest.mock import Mock
 
 import numpy as np
@@ -12,7 +13,7 @@ from voice_studio.runtime import job_progress_dir
 from voice_studio.runtime.errors import JobCancelled
 from voice_studio.runtime.jobs import JobStore
 from voice_studio.tests.test_dub_api import (
-    _build, _pin, _wait, confirmed, plan, studio, upload,
+    _build, _pin, _take, _wait, confirmed, plan, studio, upload,
 )
 
 
@@ -68,6 +69,96 @@ def _manifest(tmp_path):
     return json.loads(next(tmp_path.glob("outputs/*/manifest.json")).read_bytes())
 
 
+def _assert_progress_removed(jid):
+    # The worker commits the terminal state before deleting the private journal.
+    root = job_progress_dir(jid)
+    deadline = time.monotonic() + 2
+    while root.exists() and time.monotonic() < deadline:
+        time.sleep(.01)
+    assert not root.exists()
+
+
+def test_terminal_dub_progress_cleanup_without_source_files():
+    # Exercise the store directly, without an HTTP request or a live worker.
+    store = JobStore()
+    for status in ("done", "failed", "cancelled"):
+        jid = store.enqueue(dict(kind="dub", client_request_id=status))["job_id"]
+        assert store.claim(jid)
+        store.finish(jid, status)
+        root = job_progress_dir(jid)
+        root.mkdir(parents=True)
+        (root / "orphan").touch()
+        JobStore()
+        assert not root.exists()
+
+
+@pytest.mark.parametrize("size,window", [(8, .6), (251, .6), (252, .6), (256, .6), (256, 1.9)])
+def test_long_cue_clip_and_pin(studio, tmp_path, size, window):
+    client, state = studio
+    cid = "a" * size
+    req = _request(client, [[cid, 0, window, "Sao sáng."]])
+    first = _build(client, req, "first")
+    clipped = window == .6
+    assert first["export_ok"] == (not clipped)
+    assert first["clipped_cues"] == ([cid] if clipped else [])
+    assert _report(client, first)[0]["cue_id"] == cid
+    doc = _manifest(tmp_path)
+    take = _take(client, first)
+    assert take["scope"]["scene_id"] == cid
+    _pin(client, take)
+    again = _build(client, req, "pinned")
+    pinned = _manifest(tmp_path)
+    assert pinned["chunk_details"][0]["take_id"] == take["take_id"]
+    assert len(state["synth"]) == 1 and again["clipped_cues"] == first["clipped_cues"]
+    if clipped:
+        paths = [Path(run["clipped_details"][0][key]) for run in (doc, pinned)
+                 for key in ("natural_wav", "fitted_wav")]
+        assert all(p.is_file() and len(p.name) <= 64 and len(str(p)) < 260 for p in paths)
+        assert len({p.name for p in paths}) == 1
+        if size == 8:
+            assert paths[0].name == "aaaaaaaa.wav"
+
+
+def test_long_cues_with_same_prefix_in_deep_directory(tmp_path):
+    directory = tmp_path / ("d" * (241 - len(str(tmp_path)) - 1))
+    directory.mkdir()
+    paths = []
+    for suffix in ("1", "2"):
+        cid = "Đ" * 255 + suffix
+        wav = directory / dubbing._cue_filename(directory, cid, [])
+        assert len(str(wav).encode("utf-16-le")) // 2 < 260
+        paths.append(dubbing._save_full_cue(wav, [np.zeros(100)], 0))
+    assert paths[0] != paths[1] and all(p.is_file() for p in paths)
+
+
+@pytest.mark.parametrize("cid,reason", [("-a", "Mã câu"), ("b", "Kế hoạch đã thay đổi")])
+def test_changed_upload_rejected_before_queue(studio, cid, reason):
+    client, state = studio
+    req = _request(client)
+    body = confirmed(req, plan(client, req))
+    changed = _request(client, [[cid, 0, 1.9, "Sao sáng."]])
+    response = client.post("/v1/jobs", json={**body, **changed})
+    assert response.status_code == 422 and reason in response.json()["detail"]
+    assert not client.get("/v1/jobs").json()["jobs"] and not state["synth"]
+
+
+def test_replay_skips_changed_upload_but_worker_rechecks(studio, monkeypatch):
+    from voice_studio.uploads import upload_path
+
+    client, state = studio
+    req = _request(client)
+    body = confirmed(req, plan(client, req))
+    jid = _stop(client, req, monkeypatch, ("generating", 1))
+    path = upload_path(req["cues_upload_id"], formats={".json"})
+    path.write_text(json.dumps([["-a", 0, 1.9, "Sao sáng."]]))
+    replay = client.post("/v1/jobs", json=body)
+    assert replay.status_code == 202 and replay.json()["job_id"] == jid
+    assert client.post(f"/v1/jobs/{jid}/resume").status_code == 200
+    job = _wait(client, jid)
+    assert job["state"] == "failed" and "Mã câu" in job["error"]
+    assert not state["synth"]
+
+
 @pytest.mark.parametrize("mode", ["replace", "forced", "normalforced", "cached"])
 def test_other_job_replaces_cache(studio, monkeypatch, mode):
     client, state = studio
@@ -97,6 +188,25 @@ def test_other_job_replaces_cache(studio, monkeypatch, mode):
     assert state["synth"] == before
     assert _report(client, result)[0]["natural_sec"] == 1.2 and result["export_ok"]
     cache_reads.assert_not_called()
+    normal = {k: v for k, v in req.items() if k != "resynth_cues"}
+    expected = 1.2 if mode == "normalforced" else 2.4
+    assert plan(client, normal)["plan"][0]["measured_sec"] == expected
+    third = _build(client, normal, "third")
+    assert _report(client, third)[0]["natural_sec"] == expected and state["synth"] == before
+
+
+@pytest.mark.parametrize("warm", [False, True])
+def test_resume_publishes_when_cache_unchanged(studio, tmp_path, monkeypatch, warm):
+    client, state = studio
+    req = _request(client)
+    if warm:
+        _build(client, req, "warm")
+    jid = _stop(client, dict(req, resynth_cues=["a"]), monkeypatch, ("checking", 1))
+    seed = state["synth"][-1][1]
+    _continue(client, jid)
+    _build(client, req, "third")
+    assert _manifest(tmp_path)["chunk_details"][0]["seed"] == seed
+    assert len(state["synth"]) == 1 + warm
 
 
 def test_resumed_previous_take(studio, tmp_path, monkeypatch):
@@ -243,10 +353,12 @@ def test_all_dub_scopes_can_be_pinned(studio, project):
         _pin(client, take)
 
 
-@pytest.mark.parametrize("damage", ["missing", "wav", "metadata"])
+@pytest.mark.parametrize("damage", ["missing", "wav", "metadata", "checksum", "cached"])
 def test_incomplete_candidate_regenerates_only_that_chunk(studio, monkeypatch, damage):
     client, state = studio
     req = _request(client, [["a", 0, 1.9, "Sao sáng."], ["b", 2, 4, "Trăng lên."]])
+    if damage == "cached":
+        _build(client, req, "warm")
     jid = _stop(client, req, monkeypatch, ("assembling", 1))
     root = job_progress_dir(jid)
     assert not list(root.rglob("*.tmp"))
@@ -256,11 +368,17 @@ def test_incomplete_candidate_regenerates_only_that_chunk(studio, monkeypatch, d
     elif damage == "wav":
         data = wav.read_bytes()
         wav.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    elif damage == "checksum":
+        meta = root / "0" / "0.json"
+        doc = json.loads(meta.read_bytes())
+        doc["data"]["take"]["seed"] += 9
+        meta.write_text(json.dumps(doc))
     else:
-        (root / "0" / "0.json").write_bytes(b"{}")
+        (root / "0" / ("cached.json" if damage == "cached" else "0.json")).write_bytes(b"{")
     _continue(client, jid)
     assert [cid for cid, _ in state["synth"]] == ["a", "b", "a"]
-    assert not root.exists()
+    assert state["synth"][0] == state["synth"][-1]
+    _assert_progress_removed(jid)
 
 
 @pytest.mark.parametrize("action", ["pause", "cancel"])
@@ -273,7 +391,7 @@ def test_cancel_cleanup_and_shared_cache(studio, monkeypatch, action):
         JobStore()
         assert root.exists() and len(list(root.rglob("*.wav"))) == 2
         assert client.post(f"/v1/jobs/{jid}/cancel").json()["state"] == "cancelled"
-    assert not root.exists()
+    _assert_progress_removed(jid)
     _build(client, req, "again")
     assert [cid for cid, _ in state["synth"]] == ["a", "b", "b"]
     # Simulate a server dying after committing the state but before removing files.
@@ -288,7 +406,8 @@ def test_cancel_during_second_attempt_preserves_first_score(studio, monkeypatch)
     req = _request(client)
     _rank_shorter(monkeypatch, state)
     jid = _stop(client, req, monkeypatch, ("checking", 2), "cancel")
-    assert state["scored"] == 1 and not job_progress_dir(jid).exists()
+    assert state["scored"] == 1
+    _assert_progress_removed(jid)
     assert plan(client, req)["plan"][0]["measured_sec"] == 1.2
     _build(client, req, "next")
     assert len(state["synth"]) == 2
@@ -321,4 +440,5 @@ def test_resume_revalidates_inputs(studio, tmp_path, monkeypatch, change):
     assert client.post(f"/v1/jobs/{jid}/resume").status_code == 200
     job = _wait(client, jid)
     assert job["state"] == "failed" and "Kế hoạch đã thay đổi" in job["error"]
-    assert len(state["synth"]) == 1 and not job_progress_dir(jid).exists()
+    assert len(state["synth"]) == 1
+    _assert_progress_removed(jid)

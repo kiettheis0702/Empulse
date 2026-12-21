@@ -817,7 +817,7 @@ def dub_video_from_spec(
 
     cache_dir.mkdir(parents=True, exist_ok=True)
     if journal:
-        journal.begin(cache)
+        journal.begin(cache, cache_dir)
     folder = job_dir
     job_dir = folder / "runs" / uuid4().hex
     job_dir.mkdir(parents=True)
@@ -854,7 +854,9 @@ def dub_video_from_spec(
     ranked_takes = takes_by_chunk.copy()
 
     def save(ch, selected):
-        _save_cached_take(cache_dir, cache.signatures[ch.index], ch, selected, qa_ver, voice_fp, job_id)
+        sig = cache.signatures[ch.index]
+        if journal is None or journal.can_publish(cache_dir, sig):
+            _save_cached_take(cache_dir, sig, ch, selected, qa_ver, voice_fp, job_id)
 
     engine = None
 
@@ -1064,8 +1066,9 @@ def dub_video_from_spec(
                         kept_approved_output = True
                         log(f"  Giữ nguyên bản đã duyệt. Lưu bản nháp tại {job_dir}")
 
-                natural_wav = _save_full_cue(job_dir / "natural", cue.id, raw_segs, eff_intra, clipped_details)
-                fitted_wav = _save_full_cue(job_dir / "fitted", cue.id, base_segs, eff_intra, clipped_details)
+                filename = _cue_filename(job_dir / "natural", cue.id, clipped_details)
+                natural_wav = _save_full_cue(job_dir / "natural" / filename, raw_segs, eff_intra)
+                fitted_wav = _save_full_cue(job_dir / "fitted" / filename, base_segs, eff_intra)
                 clipped_details.append({
                     "cue_id": cue.id, "clipped_ms": clipped_ms,
                     "tempo_used": tempo_used, "natural_wav": str(natural_wav), "fitted_wav": str(fitted_wav),
@@ -1338,19 +1341,27 @@ def _draft_for_approved_output(job_dir: Path) -> Path | None:
     return draft
 
 
-def _save_full_cue(
-    directory: Path, cue_id: str, segments: list[np.ndarray], pause_samples: int, previous: list[dict],
-) -> Path:
+def _cue_filename(directory: Path, cue_id: str, previous: list[dict]) -> str:
+    """Leave room for the separator and .wav under Windows MAX_PATH (UTF-16 units)."""
+    budget = min(56, 259 - len(str(directory.absolute()).encode("utf-16-le")) // 2 - 5)
+    if (len(cue_id.encode("utf-16-le")) // 2 <= budget
+            and not re.search(r'[<>:"/\\|?*\x00-\x1f]', cue_id) and not Path(cue_id + ".wav").is_reserved()
+            and not any(d["cue_id"].casefold() == cue_id.casefold() for d in previous)):
+        return cue_id + ".wav"
+    # '~' cannot occur in a pinnable ID, so a shortened name cannot shadow a short ID.
+    # Keep at least 40 bits even when the root itself requires long-path support.
+    digest = hashlib.sha256(cue_id.encode()).hexdigest()[:max(10, min(16, budget - 1))]
+    prefix = re.sub(r"[^a-zA-Z0-9_-]", "_", cue_id[:max(0, budget - len(digest) - 1)])
+    return f"{prefix}~{digest}.wav"
+
+
+def _save_full_cue(wav: Path, segments: list[np.ndarray], pause_samples: int) -> Path:
     """Keep speech and intra-cue gaps before timeline cuts and fades."""
-    directory.mkdir(exist_ok=True)
-    # An ID is a single filename, never a path. Windows also folds case.
-    name = cue_id
-    if (re.search(r'[<>:"/\\|?*\x00-\x1f]', name) or Path(name + ".wav").is_reserved()
-            or any(d["cue_id"].casefold() == name.casefold() for d in previous)):
-        name = f"cue-{uuid4().hex}"
-    wav = directory / f"{name}.wav"
+    wav.parent.mkdir(exist_ok=True)
     pause = np.zeros(pause_samples, dtype=np.float32)
-    with sf.SoundFile(str(wav), "w", samplerate=SR, channels=1, subtype="PCM_24") as out:
+    with wav.open("w+b") as stream, sf.SoundFile(
+        stream, "w", format="WAV", samplerate=SR, channels=1, subtype="PCM_24"
+    ) as out:
         for i, seg in enumerate(segments):
             if i:
                 out.write(pause)

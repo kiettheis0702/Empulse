@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute
 from pydantic import ValidationError
 
+from .errors import JobInputError
 from .jobs import JobStore, JobWorker
 from .kinds import get_kind, load_kinds
 
@@ -62,7 +63,10 @@ def jobs_router(pipeline) -> APIRouter:
         data = parsed.model_dump(exclude_none=True)
         if priority:
             data["priority"] = priority
-        return request.app.state.jobs.enqueue(data)
+        try:
+            return request.app.state.jobs.enqueue(data, check_submit=getattr(parsed, "check_submit", None))
+        except JobInputError as exc:
+            raise HTTPException(422, str(exc)) from exc
 
     @router.get("")
     def list_jobs(request: Request, active: bool = False, recoverable: bool = False):

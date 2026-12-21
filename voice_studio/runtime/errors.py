@@ -5,7 +5,11 @@ class JobCancelled(Exception):
     """The caller requested cancellation."""
 
 
-class PlanChanged(ValueError):
+class JobInputError(ValueError):
+    """An input error whose message is safe to return to the client."""
+
+
+class PlanChanged(JobInputError):
     def __init__(self):
         super().__init__("Kế hoạch đã thay đổi. Hãy kiểm tra và xác nhận lại.")
 

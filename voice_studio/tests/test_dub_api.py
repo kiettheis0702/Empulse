@@ -72,6 +72,20 @@ def confirmed(req, audit):
                 confirmed_cues=[row["cue_id"] for row in audit["plan"]])
 
 
+def test_submit_bad_table_rolls_back_and_preserves_audit_404(studio):
+    client, state = studio
+    req = request_for(client)
+    body = confirmed(req, plan(client, req))
+    missing = "0" * 32 + ".json"
+    assert client.post("/v1/dub/audit", json=dict(req, cues_upload_id=missing)).status_code == 404
+    for bad in (missing, upload(client, "bad.json", b"{"), upload(client, "bad.srt", b"1\nbad")):
+        response = client.post("/v1/jobs", json=dict(body, cues_upload_id=bad))
+        assert response.status_code == 422 and bad not in response.text
+    assert not state["synth"] and not client.get("/v1/jobs").json()["jobs"]
+    # Rejected attempts must not consume the idempotency key.
+    assert _build(client, req, body["client_request_id"])["clipped_cues"] == ["2"]
+
+
 def test_registration_and_invalid_table(studio, tmp_path, monkeypatch):
     client, state = studio
     assert get_kind("dub").needs_gpu
