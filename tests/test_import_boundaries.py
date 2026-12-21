@@ -1,32 +1,43 @@
 """Check the package graph without importing any application or ML dependency."""
 import ast
 import sys
+from importlib.util import resolve_name
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {
     "voicecard": set(),
     "media_common": {"voicecard"},
-    "vidgen": {"voicecard"},
+    "vidgen": {"voicecard", "media_common"},
     "voice_studio": {"voicecard", "media_common"},
     "edit_studio": {"vidgen", "voicecard", "media_common"},
     "studio_hub": set(),  # unrestricted
 }
 
 
+def literal_arg(call, index, keyword):
+    value = call.args[index] if len(call.args) > index else next(
+        (k.value for k in call.keywords if k.arg == keyword), None
+    )
+    if isinstance(value, ast.Constant) and isinstance(value.value, str):
+        return value.value
+
+
 def imports(tree):
-    """Include imports in functions, importlib aliases and the inline ASR worker."""
-    libraries = {"importlib"}
-    loaders = {"import_module"}
+    """Include imports in functions, literal dynamic imports and the inline ASR worker."""
+    libraries = {"importlib": "import_module", "builtins": "__import__"}
+    loaders = {name: name for name in libraries.values()}
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for item in node.names:
-                if item.name == "importlib":
-                    libraries.add(item.asname or item.name)
+                if item.name in libraries:
+                    libraries[item.asname or item.name] = libraries[item.name]
                 yield node.lineno, item.name
         elif isinstance(node, ast.ImportFrom) and not node.level:
-            if node.module == "importlib":
-                loaders.update(i.asname or i.name for i in node.names if i.name == "import_module")
+            if node.module in libraries:
+                for item in node.names:
+                    if item.name == libraries[node.module]:
+                        loaders[item.asname or item.name] = item.name
             if node.module == "vidgen":
                 for item in node.names:
                     yield node.lineno, f"vidgen.{item.name}"
@@ -42,12 +53,22 @@ def imports(tree):
         if not isinstance(node, ast.Call):
             continue
         func = node.func
-        if ((isinstance(func, ast.Name) and func.id in loaders)
-                or (isinstance(func, ast.Attribute) and func.attr == "import_module"
-                    and isinstance(func.value, ast.Name) and func.value.id in libraries)):
-            name = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "name"), None)
-            if isinstance(name, ast.Constant) and isinstance(name.value, str):
-                yield node.lineno, name.value
+        if isinstance(func, ast.Name) and func.id in loaders:
+            loader = loaders[func.id]
+        elif (isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name)
+              and func.attr == libraries.get(func.value.id)):
+            loader = func.attr
+        else:
+            continue
+        name = literal_arg(node, 0, "name")
+        if not name:
+            continue
+        if loader == "import_module" and name.startswith("."):
+            package = literal_arg(node, 1, "package")
+            if not package:
+                continue
+            name = resolve_name(name, package)
+        yield node.lineno, name
 
 
 def test_import_boundaries():

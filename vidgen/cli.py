@@ -501,11 +501,11 @@ def cmd_shot(args: argparse.Namespace) -> int:
 
 def cmd_ui(args: argparse.Namespace) -> int:
     """Mở giao diện Web Studio Hub tích hợp cả 3 phân hệ (vidgen + voice_studio + edit_studio)."""
-    import subprocess
+    from media_common.proc import run_tied
     cmd = [sys.executable, "-m", "studio_hub", "--host", args.host, "--port", str(args.port)]
     if args.no_browser:
         cmd.append("--no-browser")
-    return subprocess.run(cmd, cwd=ROOT).returncode
+    return run_tied(cmd, cwd=ROOT)
 
 
 def main(argv: list[str] | None = None) -> int:
