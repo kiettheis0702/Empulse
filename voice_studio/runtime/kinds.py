@@ -35,7 +35,7 @@ class JobContext:
     progress: Callable[[dict], None]  # {"stage": str, "done": int, "total": int | None}
     configure: Callable[[dict], None]  # stores the resolved config shown as Job.resolved_config
     resolved_config: dict | None = None  # persisted by a previous attempt of this same job
-    reservation: str | None = None  # enroll: job that owns an unfinished voice folder
+    reservation: dict | None = None  # enroll: verified snapshot of the unfinished voice marker
 
 
 @dataclass(frozen=True)
