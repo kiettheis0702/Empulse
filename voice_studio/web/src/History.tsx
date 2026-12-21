@@ -183,7 +183,13 @@ export function HistoryTable({
   const [project, setProject] = useState('')
   const projects = useQuery({
     queryKey: ['projects'],
-    queryFn: () => api<{ projects: Summary[] }>('projects'),
+    queryFn: async () => {
+      // A stub or older server can answer without a list: show the inline error, never crash the page.
+      // Same cache key and shape as the Projects page.
+      const data = await api<{ projects: Summary[] }>('projects')
+      if (!Array.isArray(data?.projects)) throw new Error('Không tải được danh sách dự án.')
+      return data
+    },
   })
   const [ids, select] = useState<string[]>([])
   const compare = useMutation({ mutationFn: fromHistory })
