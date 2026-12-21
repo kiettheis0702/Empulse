@@ -6,7 +6,7 @@ import json
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from vidgen.voice_card import normalize_alias, valid_id
+from voicecard.card import normalize_alias, valid_id
 
 from ..api_voice_config import TextRoute, check_text
 from ..chunker import ProsodicChunker

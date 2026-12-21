@@ -37,7 +37,7 @@ import numpy as np
 import scipy.signal as spsig
 import soundfile as sf
 
-from vidgen.studio_voices import studio_shortcut
+from voicecard.studio_voices import studio_shortcut
 
 from .config import (
     EXISTING_EMPIRE_REF_TXT,

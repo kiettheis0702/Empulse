@@ -55,7 +55,7 @@ def offline_dub(tmp_path, monkeypatch):
 
 @pytest.fixture
 def named_cards(tmp_path, monkeypatch):
-    from vidgen.voice_card import Tuning, VoiceCard, save_card
+    from voicecard.card import Tuning, VoiceCard, save_card
 
     monkeypatch.setattr("voice_studio.enroll.VOICES_DIR", tmp_path)
     for vid, alias, scale in [

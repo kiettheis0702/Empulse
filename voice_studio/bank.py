@@ -6,8 +6,8 @@ import threading
 from datetime import datetime
 from pathlib import Path
 
-from vidgen.studio_voices import studio_shortcut
-from vidgen.voice_card import (Rights, Tuning, VoiceCard, has_card, load_card,
+from voicecard.studio_voices import studio_shortcut
+from voicecard.card import (Rights, Tuning, VoiceCard, has_card, load_card,
                                normalize_alias, save_card, valid_id)
 
 from .config import SOURCES_DIR, VOICES_DIR

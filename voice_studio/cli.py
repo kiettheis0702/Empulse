@@ -225,7 +225,7 @@ def _dispatch(args, parser):
     if args.cmd in ("bank", "bench", "certify", "lint-script"):
         return bank_cli.run(args, VOICES_DIR)
     if args.cmd == "project":
-        from vidgen.studio_voices import project_overrides
+        from voicecard.studio_voices import project_overrides
 
         voice = {}
         if args.project_json.is_file():

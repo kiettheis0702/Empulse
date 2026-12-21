@@ -25,7 +25,7 @@ def test_resolve_voice_alias():
 ])
 def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monkeypatch, name, key):
     monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
-    from vidgen.voice_card import VoiceCard, Tuning, save_card
+    from voicecard.card import VoiceCard, Tuning, save_card
     vid = "vieneu-" + key
     save_card(tmp_path / "voices", VoiceCard(vid, aliases=[key], tuning=Tuning(engine="vieneu")))
     assert tts._studio_target(name, "studio", None) == ("vieneu", vid)
@@ -52,7 +52,7 @@ def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monk
 ])
 def test_vbee_names_use_voxcpm_and_track_prompt_bank(tmp_path, monkeypatch, name, vid):
     monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
-    from vidgen.voice_card import VoiceCard, save_card
+    from voicecard.card import VoiceCard, save_card
     save_card(tmp_path / "voices", VoiceCard(vid, aliases=[vid[5:]]))
     assert tts._studio_target(name, "studio", None) == ("voxcpm2", vid)
     assert tts._studio_target(name, "studio", "vieneu") == ("vieneu", vid)
@@ -62,6 +62,25 @@ def test_vbee_names_use_voxcpm_and_track_prompt_bank(tmp_path, monkeypatch, name
     prompts.mkdir(parents=True)
     (prompts / "energetic_48k.wav").write_bytes(b"sample")
     assert before != tts._studio_fingerprint("Thử", name)
+
+
+def test_studio_config_matches_card_for_alias_id_and_override(tmp_path, monkeypatch):
+    from voicecard.card import Tuning, VoiceCard, save_card
+    from voicecard.resolve import resolve_voice
+
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    root = tmp_path / "voices"
+    save_card(root, VoiceCard("v", aliases=["Sao Mai"], tuning=Tuning(
+        engine="vieneu", pause_scale_studio=0.4, candidates=3,
+    )))
+    for name in ("v", "sao-mai"):
+        cfg = tts._studio_config(name, "studio", None)
+        assert cfg == resolve_voice(name, voices_dir=root, selection="card")
+        assert tts._studio_config(name, "studio", "auto") == cfg
+        assert (cfg.voice_id, cfg.engine, cfg.pause_scale, cfg.candidates_per_chunk) == ("v", "vieneu", 0.4, 3)
+        override = tts._studio_config(name, "studio", "voxcpm2")
+        assert (override.voice_id, override.engine, override.pause_scale, override.candidates_per_chunk) == (
+            "v", "voxcpm2", 1.0, 2)
 
 
 def test_studio_shortcuts_do_not_change_existing_ids_or_files(tmp_path, monkeypatch):
@@ -580,7 +599,7 @@ def test_studio_cli_run_keeps_qa_report_and_flags_needs_review(tmp_path, monkeyp
     assert meta["studio_report"]["needs_review"] == [2]               # 1-based for humans
     assert meta["studio_report"]["review_html"].endswith("review.html")
     assert any("cần nghe lại" in m for m in logs)
-    from vidgen.voice_card import VoiceCard, save_card
+    from voicecard.card import VoiceCard, save_card
     card = VoiceCard("empire-nam")
     card.rights.internal_only = True
     save_card(studio_root / "voices", card)
@@ -594,7 +613,7 @@ def test_studio_cli_run_keeps_qa_report_and_flags_needs_review(tmp_path, monkeyp
 
 
 def test_tuning_change_busts_vidgen_fingerprint(tmp_path, monkeypatch):
-    from vidgen.voice_card import VoiceCard, save_card
+    from voicecard.card import VoiceCard, save_card
     monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
     c = VoiceCard("v")
     path = save_card(tmp_path / "voices", c)

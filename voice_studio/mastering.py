@@ -10,7 +10,7 @@ import librosa
 import numpy as np
 import soundfile as sf
 
-from vidgen.voice_card import load_card
+from voicecard.card import load_card
 
 from .config import TEMP_DIR
 from .engines.base import ChunkSynthResult

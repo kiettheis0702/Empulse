@@ -22,9 +22,11 @@ from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+from voicecard.card import has_card, load_card, tuning_fingerprint
+from voicecard.resolve import resolve_voice as resolve_studio_voice
+from voicecard.studio_voices import studio_shortcut
+
 from . import env, ffmpeg
-from .voice_card import has_card, load_card, tuning_fingerprint
-from .studio_voices import studio_shortcut
 from .timing import Word, fallback_words
 from .voice_markup import SPEAKER_PREFIX, ensure_terminal_punct, has_voice_markup, strip_voice_markup
 
@@ -719,14 +721,15 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
 
 
 def _studio_config(voice: str, provider: str, model: str | None):
-    # Keep Studio's environment bootstrap out of non-Studio providers.
-    from voice_studio.voice_config import resolve_voice
-
     engine = None
-    if provider != "studio" or model:
-        engine = "vieneu" if provider == "vieneu" or "vieneu" in (model or "").lower() else "voxcpm2"
-    return resolve_voice(voice or DEFAULT_NAMES[engine or "studio"], voices_dir=_studio_root() / "voices",
-                         overrides={"engine": engine})
+    if provider == "vieneu" or "vieneu" in (model or "").lower():
+        engine = "vieneu"
+    elif provider == "voxcpm2" or "voxcpm2" in (model or "").lower():
+        engine = "voxcpm2"
+    return resolve_studio_voice(
+        voice or DEFAULT_NAMES[engine or "studio"], voices_dir=_studio_root() / "voices",
+        overrides={"engine": engine},
+    )
 
 
 def _studio_target(voice: str, provider: str, model: str | None) -> tuple[str, str]:

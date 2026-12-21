@@ -91,7 +91,7 @@ def test_composite_ignores_song_ngu_items(tmp_path, monkeypatch):
 
 def test_bench_writes_card_only_for_full_run_with_card_tuning(tmp_path):
     from voice_studio import bench
-    from vidgen.voice_card import VoiceCard, save_card, load_card
+    from voicecard.card import VoiceCard, save_card, load_card
     save_card(tmp_path, VoiceCard("v"))
     r = bench.BenchResult("v", out_dir=tmp_path)
     assert not bench.save_full_bench(r, tmp_path, quick=True)
@@ -122,7 +122,7 @@ def test_score_external_wavs_matches_internal_scoring(tmp_path, monkeypatch):
 
 def test_bench_keeps_current_listening_pack(tmp_path):
     from voice_studio import bench
-    from vidgen.voice_card import VoiceCard, save_card, load_card
+    from voicecard.card import VoiceCard, save_card, load_card
     save_card(tmp_path, VoiceCard("v", bench={"pack_id":"abcd"}))
     r = bench.BenchResult("v", out_dir=tmp_path)
     bench.save_full_bench(r, tmp_path, quick=False)

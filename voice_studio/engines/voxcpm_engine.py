@@ -18,7 +18,7 @@ from ..config import check_hardware, release_gpu_memory, resolve_voxcpm2_path
 from ..enroll import VoiceProfile, select_prompt_for_chunk
 from ..normalizer import TextSpan
 from .base import CandidateTake, SynthesisConfig
-from vidgen.voice_card import load_card
+from voicecard.card import load_card
 
 try:
     from voxcpm import VoxCPM
