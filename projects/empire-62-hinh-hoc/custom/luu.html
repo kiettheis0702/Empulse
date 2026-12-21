@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<script src="{{PROJECT}}/media/figs.js"></script>
+<script src="{{PROJECT}}/media/formulas.js"></script>
+<script src="{{PROJECT}}/plate.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  const D = {"icon": "save", "count": 0, "fam": -1, "fillAt": "lưu lại", "phases": [{"lines": ["XEM HẾT VIDEO", "<em>KHÔNG MẤT ĐIỂM</em>", "PHẦN HÌNH"], "small": "Tương truyền là vậy"}, {"at": "Xem một lần", "lines": ["XEM 1 LẦN", "KHÔNG NHỚ HẾT", "<em>LƯU LẠI NGAY</em>"], "small": "<b>62</b> công thức · <b>5</b> công thức mẹ · ôn trước ngày thi"}]};
+  ST.card(R, PJ, D);
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitCard(R); };
+</script>
+</body>
+</html>

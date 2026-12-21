@@ -1,0 +1,404 @@
+{
+  "01": {
+    "name": "Tam giác bất kỳ",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{ah_a}{2} = \\dfrac{bh_b}{2} = \\dfrac{ch_c}{2}",
+          "S = \\dfrac{bc\\sin A}{2} = \\dfrac{ac\\sin B}{2} = \\dfrac{ab\\sin C}{2}",
+          "S = \\dfrac{abc}{4R} = pr, \\quad p = \\dfrac{a+b+c}{2}"
+        ]
+      },
+      {
+        "label": "Công thức Heron",
+        "rows": [
+          "S = \\sqrt{p(p-a)(p-b)(p-c)}"
+        ]
+      }
+    ],
+    "notes": [
+      "$r, R$ lần lượt là bán kính đường tròn nội tiếp và ngoại tiếp."
+    ]
+  },
+  "02": {
+    "name": "Tam giác vuông tại A",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{AB \\cdot AC}{2} = \\dfrac{BC \\cdot AH}{2}"
+        ]
+      },
+      {
+        "label": "Hệ thức lượng",
+        "rows": [
+          "AH^2 = BH \\cdot CH",
+          "AB^2 = BH \\cdot BC",
+          "AC^2 = CH \\cdot BC"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "03": {
+    "name": "Tam giác đều",
+    "groups": [
+      {
+        "label": "Đường cao",
+        "rows": [
+          "AH = \\dfrac{a\\sqrt{3}}{2}"
+        ]
+      },
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{a^2\\sqrt{3}}{4}"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "04": {
+    "name": "Hình vuông",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = a^2"
+        ]
+      },
+      {
+        "label": "Chu vi",
+        "rows": [
+          "P = 4a"
+        ]
+      },
+      {
+        "label": "Đường chéo",
+        "rows": [
+          "d = a\\sqrt{2}"
+        ]
+      }
+    ],
+    "notes": [
+      "$a$ là độ dài cạnh hình vuông."
+    ]
+  },
+  "05": {
+    "name": "Hình chữ nhật",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = ab"
+        ]
+      },
+      {
+        "label": "Chu vi",
+        "rows": [
+          "P = 2(a+b)"
+        ]
+      },
+      {
+        "label": "Đường chéo",
+        "rows": [
+          "d = \\sqrt{a^2 + b^2}"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "06": {
+    "name": "Hình bình hành",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = ah"
+        ]
+      },
+      {
+        "label": "Chu vi",
+        "rows": [
+          "P = 2(a+b)"
+        ]
+      }
+    ],
+    "notes": [
+      "$h$ là chiều cao ứng với đáy $a$."
+    ]
+  },
+  "07": {
+    "name": "Hình thoi",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{d_1 d_2}{2} = a^2 \\sin A"
+        ]
+      },
+      {
+        "label": "Chu vi",
+        "rows": [
+          "P = 4a"
+        ]
+      }
+    ],
+    "notes": [
+      "$d_1, d_2$ là độ dài hai đường chéo."
+    ]
+  },
+  "08": {
+    "name": "Hình thang",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{(a+b)h}{2}"
+        ]
+      },
+      {
+        "label": "Chu vi",
+        "rows": [
+          "P = a + b + c + d"
+        ]
+      }
+    ],
+    "notes": [
+      "Hai đáy $a, b$ cách nhau một đoạn $h$."
+    ]
+  },
+  "09": {
+    "name": "Tứ giác có hai đường chéo vuông góc",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{AC \\cdot BD}{2}"
+        ]
+      }
+    ],
+    "notes": [
+      "Hai đường chéo $AC$ và $BD$ vuông góc với nhau tại $O$."
+    ]
+  },
+  "10": {
+    "name": "Tứ giác lồi",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{1}{2} d_1 d_2 \\sin\\varphi"
+        ]
+      }
+    ],
+    "notes": [
+      "$d_1, d_2$ là độ dài hai đường chéo.",
+      "$\\varphi$ là góc giữa hai đường chéo."
+    ]
+  },
+  "11": {
+    "name": "Hình tròn",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\pi r^2"
+        ]
+      },
+      {
+        "label": "Chu vi",
+        "rows": [
+          "P = 2\\pi r"
+        ]
+      },
+      {
+        "label": "Đường tròn tâm I(u, v)",
+        "rows": [
+          "(x-u)^2 + (y-v)^2 = r^2",
+          "y = v \\pm \\sqrt{r^2 - (x-u)^2}"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "12": {
+    "name": "Hình elip",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\pi ab"
+        ]
+      },
+      {
+        "label": "Phương trình chính tắc",
+        "rows": [
+          "\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 1",
+          "y = \\pm b\\sqrt{1 - \\dfrac{x^2}{a^2}}"
+        ]
+      }
+    ],
+    "notes": [
+      "Hai bán trục có độ dài $a > b > 0$."
+    ]
+  },
+  "13": {
+    "name": "Hình vành khuyên",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\pi(R^2 - r^2)"
+        ]
+      }
+    ],
+    "notes": [
+      "Hai đường tròn đồng tâm có bán kính $R > r > 0$. Nếu dây $AB$ của đường tròn ngoài tiếp xúc với đường tròn trong thì $S = \\pi AB^2/4$."
+    ]
+  },
+  "14": {
+    "name": "Hình quạt tròn",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{n}{360}\\pi r^2 = \\dfrac{1}{2}\\alpha r^2"
+        ]
+      },
+      {
+        "label": "Độ dài cung AB",
+        "rows": [
+          "\\ell = \\dfrac{n}{180}\\pi r = \\alpha r"
+        ]
+      }
+    ],
+    "notes": [
+      "Góc ở tâm $\\widehat{AOB}$ bằng $n^\\circ$ hay $\\alpha$ radian."
+    ]
+  },
+  "15": {
+    "name": "Hình viên phân nhỏ",
+    "groups": [
+      {
+        "label": "Diện tích tam giác OAB",
+        "rows": [
+          "S_{OAB} = \\dfrac{1}{2} r^2 \\sin\\alpha"
+        ]
+      },
+      {
+        "label": "Diện tích hình viên phân",
+        "rows": [
+          "S = \\dfrac{r^2}{2}(\\alpha - \\sin\\alpha)"
+        ]
+      }
+    ],
+    "notes": [
+      "Góc $\\alpha$ tính bằng radian, $0 < \\alpha \\le \\pi$."
+    ]
+  },
+  "16": {
+    "name": "Cánh hoa tạo bởi cung tròn",
+    "groups": [
+      {
+        "label": "Diện tích một cánh",
+        "rows": [
+          "S_1 = \\left(\\dfrac{\\pi}{2} - 1\\right)\\dfrac{a^2}{4}"
+        ]
+      },
+      {
+        "label": "Diện tích bốn cánh",
+        "rows": [
+          "S = 4S_1"
+        ]
+      }
+    ],
+    "notes": [
+      "Trong hình vuông cạnh $a$, mỗi cung có bán kính $a/2$ và tâm là trung điểm một cạnh."
+    ]
+  },
+  "17": {
+    "name": "Mảnh parabol đối xứng",
+    "groups": [
+      {
+        "label": "Diện tích",
+        "rows": [
+          "S = \\dfrac{2}{3} Dh"
+        ]
+      }
+    ],
+    "notes": [
+      "$D$ là độ dài dây vuông góc với trục đối xứng của parabol.",
+      "$h$ là khoảng cách từ đỉnh đến dây."
+    ]
+  },
+  "18": {
+    "name": "Cánh hoa tạo bởi parabol",
+    "groups": [
+      {
+        "label": "Diện tích một cánh",
+        "rows": [
+          "S_1 = \\dfrac{a^2}{12}"
+        ]
+      }
+    ],
+    "notes": [
+      "Đặt gốc $O$ tại tâm hình vuông cạnh $a$, hai trục song song với hai cạnh. Cánh màu cam nằm giữa hai cung $y = \\dfrac{2x^2}{a}, \\quad x = \\dfrac{2y^2}{a}$"
+    ]
+  },
+  "19": {
+    "name": "Tam giác đều bo góc bằng parabol",
+    "groups": [
+      {
+        "label": "Diện tích phần cắt ở một đỉnh",
+        "rows": [
+          "S_1 = \\dfrac{\\sqrt{3}}{12} d^2"
+        ]
+      },
+      {
+        "label": "Diện tích còn lại",
+        "rows": [
+          "S = \\dfrac{\\sqrt{3}}{4}(a^2 - d^2)"
+        ]
+      }
+    ],
+    "notes": [
+      "Bo ba góc như nhau trong tam giác đều cạnh $a$. Parabol có trục là phân giác góc $A$, tiếp xúc hai cạnh tại $N, P$ với $AN = AP = d \\le a/2$."
+    ]
+  },
+  "20": {
+    "name": "Tam giác đều bo góc bằng cung tròn",
+    "groups": [
+      {
+        "label": "Diện tích phần cắt ở một đỉnh",
+        "rows": [
+          "S_1 = \\dfrac{3\\sqrt{3} - \\pi}{9} d^2"
+        ]
+      },
+      {
+        "label": "Diện tích còn lại",
+        "rows": [
+          "S = \\dfrac{a^2\\sqrt{3}}{4} - 3S_1"
+        ]
+      }
+    ],
+    "notes": [
+      "Bo ba góc như nhau trong tam giác đều cạnh $a$. Cung tròn tiếp xúc hai cạnh tại $N, P$ với $AN = AP = d \\le a/2$ có bán kính $d/\\sqrt{3}$."
+    ]
+  },
+  "21": {
+    "name": "Mảnh parabol có dây xiên",
+    "groups": [
+      {
+        "label": "Diện tích giữa dây và parabol",
+        "rows": [
+          "S = \\dfrac{|a|}{6}(x_2 - x_1)^3"
+        ]
+      }
+    ],
+    "notes": [
+      "Đường thẳng cắt parabol $y = ax^2 + bx + c$ tại hai điểm có hoành độ $x_1 < x_2$."
+    ]
+  }
+}

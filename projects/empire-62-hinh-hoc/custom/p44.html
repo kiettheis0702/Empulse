@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<script src="{{PROJECT}}/media/figs.js"></script>
+<script src="{{PROJECT}}/media/formulas.js"></script>
+<script src="{{PROJECT}}/plate.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/motion/reading.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  const D = {"no": 44, "pdf": "48", "name": "Phần bù khối nêm trụ", "mom": 4, "fam": 3, "from": "Từ 43: nửa khối trụ trừ khối nêm", "hl": [0, 1]};
+  ST.plate(R, PJ, D);
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitPlate(R); };
+</script>
+<script src="{{PROJECT}}/motion/core.js"></script>
+<script src="{{PROJECT}}/motion/sections.js"></script>
+<script src="{{PROJECT}}/motion/reading.js"></script>
+</body>
+</html>

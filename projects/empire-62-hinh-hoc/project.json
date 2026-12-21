@@ -1,0 +1,989 @@
+{
+  "title": "62 công thức hình học quét sạch kiến thức – bứt phá điểm toán",
+  "slug": "empire-62-hinh-hoc",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+18%",
+    "pitch": "+0Hz",
+    "continuous": false,
+    "pause": 0.35
+  },
+  "music": {
+    "file": "auto",
+    "mood": "upbeat",
+    "volume": 0.2
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Empire Team",
+    "series": "62 công thức hình học"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Sáu mươi hai công thức hình học cho vi ây xi ti và thi tốt nghiệp. Học thuộc lòng từng cái? Sai cách rồi!",
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "Sai cách",
+          "volume": 0.42
+        }
+      ]
+    },
+    {
+      "id": "twist",
+      "kind": "points",
+      "narration": "Thật ra gần hết chỉ là con của năm công thức mẹ. Nắm năm mẹ, các con tự suy ra.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.05,
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "Nắm năm"
+        }
+      ]
+    },
+    {
+      "id": "luu",
+      "kind": "points",
+      "narration": "Tương truyền hai ca chín nào xem hết video này, phần hình học không mất điểm nào. Xem một lần không nhớ hết đâu, lưu lại để ôn trước ngày thi nhé.",
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "t": 0.05,
+          "volume": 0.4
+        },
+        {
+          "type": "ding",
+          "at": "lưu lại",
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "kind": "formula",
+      "narration": "Mẹ số một: diện tích tam giác bằng một phần hai a b sin C. Mười công thức sinh ra từ đây.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Mười công thức",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p01",
+      "kind": "formula",
+      "narration": "Tam giác bất kỳ: thêm nửa đáy nhân cao, công thức theo bán kính nội tiếp, ngoại tiếp, và Hê-rông.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 5.45
+    },
+    {
+      "id": "p02",
+      "kind": "formula",
+      "narration": "Góc vuông thì sin bằng một: nửa tích hai cạnh góc vuông, kèm ba hệ thức lượng.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 5.0
+    },
+    {
+      "id": "p03",
+      "kind": "formula",
+      "narration": "Tam giác đều, góc sáu mươi độ: a bình căn ba trên bốn.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p04",
+      "kind": "formula",
+      "narration": "Hình bình hành là hai tam giác ghép lại: đáy nhân chiều cao.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p05",
+      "kind": "formula",
+      "narration": "Thêm góc vuông thành hình chữ nhật: dài nhân rộng, đường chéo theo Pi-ta-go.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.45
+    },
+    {
+      "id": "p06",
+      "kind": "formula",
+      "narration": "Hai cạnh bằng nhau: a bình phương, đường chéo a căn hai.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.9
+    },
+    {
+      "id": "p07",
+      "kind": "formula",
+      "narration": "Hình thoi: nửa tích hai đường chéo, hoặc a bình nhân sin A.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p08",
+      "kind": "formula",
+      "narration": "Hình thang chia thành hai tam giác chung chiều cao: tổng hai đáy nhân cao chia hai.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p09",
+      "kind": "formula",
+      "narration": "Mọi tứ giác lồi: nửa tích hai đường chéo, nhân sin góc xen giữa.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p10",
+      "kind": "formula",
+      "narration": "Hai đường chéo vuông góc thì sin bằng một: chỉ còn nửa tích hai đường chéo.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "m2",
+      "kind": "formula",
+      "narration": "Mẹ số hai: hình quạt, diện tích bằng một phần hai an-pha nhân r bình. Bảy công thức.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Bảy công thức",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "kind": "formula",
+      "narration": "Hình quạt: góc đo bằng độ thì nhân n trên ba trăm sáu mươi. Độ dài cung bằng an-pha nhân r.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p12",
+      "kind": "formula",
+      "narration": "Cho góc bằng hai pi, quạt thành cả hình tròn: pi r bình, chu vi hai pi r.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 5.0
+    },
+    {
+      "id": "p13",
+      "kind": "formula",
+      "narration": "Vành khuyên là tròn lớn trừ tròn nhỏ. Mẹo: biết dây tiếp xúc A B thì bằng pi A B bình trên bốn.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p14",
+      "kind": "formula",
+      "narration": "Viên phân bằng hình quạt trừ tam giác: r bình trên hai, nhân an-pha trừ sin an-pha.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p15",
+      "kind": "formula",
+      "narration": "Mỗi cánh hoa là hai viên phân góc vuông ghép lại.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p16",
+      "kind": "formula",
+      "narration": "Bo góc tam giác đều bằng cung tròn: phần cắt bằng tứ giác trừ một hình quạt.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p17",
+      "kind": "formula",
+      "narration": "Kéo giãn hình tròn theo hai trục được elip: pi a b.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.9
+    },
+    {
+      "id": "m3",
+      "kind": "formula",
+      "narration": "Mẹ số ba, của Ác-si-mét: mảnh parabol luôn bằng hai phần ba hình chữ nhật bao quanh nó. Năm công thức.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Năm công thức",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "kind": "formula",
+      "narration": "Hai phần ba nhân dây D, nhân chiều cao h.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p19",
+      "kind": "formula",
+      "narration": "Công thức hai phần ba vẫn đúng khi dây cung nằm nghiêng. Tính nhanh: trị tuyệt đối a trên sáu, nhân hiệu hai nghiệm mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p20",
+      "kind": "formula",
+      "narration": "Hiệu hai parabol vẫn là parabol: thay a bằng a một trừ a hai.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p21",
+      "kind": "formula",
+      "narration": "Cánh hoa parabol trong hình vuông cạnh a: a bình trên mười hai.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p22",
+      "kind": "formula",
+      "narration": "Bo góc bằng parabol: phần cắt đúng bằng một phần ba tam giác nhỏ ở góc.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "l1",
+      "kind": "points",
+      "narration": "Xong hình phẳng, hai mươi hai trên sáu mươi hai. Lưu lại ngay, phần khối phía sau mới là phần ăn điểm.",
+      "sfx_cues": [
+        {
+          "type": "ding",
+          "t": 0.05,
+          "volume": 0.45
+        },
+        {
+          "type": "pop",
+          "at": "Lưu lại",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "kind": "formula",
+      "narration": "Mẹ số bốn, công thức Xim-xơn: đáy dưới, cộng bốn lần mặt cắt giữa, cộng đáy trên, rồi nhân h phần sáu. Hai mươi bốn khối tính từ một công thức này.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Hai mươi bốn",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "kind": "formula",
+      "narration": "Công thức này đúng cho khối đa diện lồi có tất cả các đỉnh nằm trên hai mặt phẳng đáy song song.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p24",
+      "kind": "formula",
+      "narration": "Ba mặt cắt bằng nhau thì ra B nhân h.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p25",
+      "kind": "formula",
+      "narration": "Hộp chữ nhật: ba kích thước nhân nhau, đường chéo căn tổng ba bình phương.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p26",
+      "kind": "formula",
+      "narration": "Lập phương: a mũ ba, đường chéo a căn ba, toàn phần sáu a bình.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.45
+    },
+    {
+      "id": "p27",
+      "kind": "formula",
+      "narration": "Khối chóp: đáy trên bằng không, mặt cắt giữa bằng một phần tư đáy, ra một phần ba B h.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p28",
+      "kind": "formula",
+      "narration": "Tứ diện đều là chóp đặc biệt: a mũ ba căn hai trên mười hai.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p29",
+      "kind": "formula",
+      "narration": "Bát diện đều là hai khối chóp ghép lại: a mũ ba căn hai trên ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p30",
+      "kind": "formula",
+      "narration": "Chóp cụt: thay mặt cắt giữa vào, ra h phần ba, nhân tổng hai đáy cộng căn tích hai đáy.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p31",
+      "kind": "formula",
+      "narration": "Khối mái nhà: b h trên sáu, nhân hai a cộng c.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p32",
+      "kind": "formula",
+      "narration": "Khối trụ là lăng trụ đáy tròn: pi r bình h, kèm diện tích xung quanh và toàn phần.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 5.45
+    },
+    {
+      "id": "p33",
+      "kind": "formula",
+      "narration": "Khối nón là chóp đáy tròn: một phần ba pi r bình h.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 5.45
+    },
+    {
+      "id": "p34",
+      "kind": "formula",
+      "narration": "Nón cụt là chóp cụt đáy tròn: pi h phần ba, nhân tổng ba số: R lớn bình phương, R lớn nhân r nhỏ, và r nhỏ bình phương.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.45
+    },
+    {
+      "id": "p35",
+      "kind": "formula",
+      "narration": "Đáy là elip thì thay pi r bình bằng pi a b.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.8
+    },
+    {
+      "id": "p36",
+      "kind": "formula",
+      "narration": "Khối cầu: hai đáy bằng không, mặt cắt giữa pi R bình, h bằng hai R. Ra bốn phần ba pi R mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p37",
+      "kind": "formula",
+      "narration": "Chỏm cầu: mặt cong hai pi R h, thể tích pi h bình nhân R trừ h phần ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.9
+    },
+    {
+      "id": "p38",
+      "kind": "formula",
+      "narration": "Đới cầu: pi h phần sáu, nhân ba r một bình cộng ba r hai bình cộng h bình.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p39",
+      "kind": "formula",
+      "narration": "Cầu khoan lỗ xuyên tâm: bất ngờ, thể tích chỉ phụ thuộc chiều cao, pi h mũ ba trên sáu.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p40",
+      "kind": "formula",
+      "narration": "Cầu kéo giãn theo ba trục được elipsoid: bốn phần ba pi a b c.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p41",
+      "kind": "formula",
+      "narration": "Paraboloid: đúng một nửa khối trụ bao quanh nó.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.7
+    },
+    {
+      "id": "p42",
+      "kind": "formula",
+      "narration": "Hyperboloid một tầng: mặt cắt vẫn là hình tròn, công thức mẹ vẫn đúng.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p43",
+      "kind": "formula",
+      "narration": "Khối nêm trụ: hai phần ba r bình h.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p44",
+      "kind": "formula",
+      "narration": "Phần bù: nửa khối trụ trừ đi khối nêm.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p45",
+      "kind": "formula",
+      "narration": "Giao hai khối trụ: mặt cắt là hình vuông, ra mười sáu phần ba r mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p46",
+      "kind": "formula",
+      "narration": "Hợp hai khối trụ: cộng hai trụ rồi trừ phần giao.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "m5",
+      "kind": "formula",
+      "narration": "Mẹ số năm: mặt cắt không đẹp thì cắt thành lát mỏng rồi cộng lại, thể tích bằng tích phân diện tích mặt cắt. Mười khối tiếp theo đều dùng cách này.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Mười khối",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p47",
+      "kind": "formula",
+      "narration": "Thiết diện là hình vuông cạnh s: thể tích là tích phân s bình.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p48",
+      "kind": "formula",
+      "narration": "Trụ cắt xiên: lấy chiều cao trung bình, pi R bình nhân h một cộng h hai chia hai.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p49",
+      "kind": "formula",
+      "narration": "Quay mảnh parabol quanh O x: pi a bình trên ba mươi, nhân hiệu hai nghiệm mũ năm.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p50",
+      "kind": "formula",
+      "narration": "Khối xuyến: hai pi bình, nhân L, nhân rô bình.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.8
+    },
+    {
+      "id": "p51",
+      "kind": "formula",
+      "narration": "Giao cầu và trụ, bài toán Vi-vi-a-ni: hai phần ba R mũ ba, nhân pi trừ bốn phần ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p52",
+      "kind": "formula",
+      "narration": "Giao ba khối trụ: tám nhân hai trừ căn hai, nhân r mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p53",
+      "kind": "formula",
+      "narration": "Đường hình tim quay quanh trục: tám phần ba pi a mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p54",
+      "kind": "formula",
+      "narration": "Đường sao bốn cánh: ba mươi hai phần một trăm lẻ năm, nhân pi a mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p55",
+      "kind": "formula",
+      "narration": "Đường giọt nước: pi a bình h trên hai mươi.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p56",
+      "kind": "formula",
+      "narration": "Một vòm xi-clô-ít quay quanh O x: năm pi bình a mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.9
+    },
+    {
+      "id": "dacbiet",
+      "kind": "points",
+      "narration": "Cuối cùng là sáu công thức đặc biệt không suy ra nhanh được. Chụp màn hình lại để thuộc.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "p57",
+      "kind": "formula",
+      "narration": "Tỉ số thể tích bằng tích ba tỉ số cạnh.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "p58",
+      "kind": "formula",
+      "narration": "Bán kính mặt cầu nội tiếp bằng ba V chia diện tích toàn phần.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.7
+    },
+    {
+      "id": "p59",
+      "kind": "formula",
+      "narration": "Bốn khối đặc biệt: mười hai mặt đều, hai mươi mặt đều, bát diện cụt, và mười hai mặt hình thoi. Chỉ cần tra khi gặp.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 7.5
+    },
+    {
+      "id": "tong",
+      "kind": "points",
+      "narration": "Năm công thức mẹ, năm mươi sáu công thức con, cộng sáu công thức đặc biệt. Hình học giờ gọn trong một video.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "gọn",
+          "volume": 0.5
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "outro",
+      "narration": "Empire Team đang có khóa Luyện đề vi ây xi ti dành cho hai ca chín, muốn bứt phá một nghìn cộng vi ây xi ti hai không hai bảy. Nhắn tin về kênh để được tư vấn ngay hôm nay!",
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "t": 0.02,
+          "volume": 0.45
+        },
+        {
+          "type": "ding",
+          "at": "Nhắn tin",
+          "volume": 0.55
+        }
+      ]
+    }
+  ],
+  "tail": 0.6,
+  "lead_in": 0.25
+}

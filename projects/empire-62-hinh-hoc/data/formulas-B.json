@@ -1,0 +1,380 @@
+{
+  "22": {
+    "name": "Miền giữa hai parabol",
+    "groups": [
+      {
+        "label": "Diện tích miền giới hạn",
+        "rows": [
+          "S = \\dfrac{|a_1 - a_2|}{6}(x_2 - x_1)^3"
+        ]
+      }
+    ],
+    "notes": [
+      "Hai đồ thị $y = a_i x^2 + b_i x + c_i$ với $i = 1, 2$ cắt nhau tại hai điểm có hoành độ $x_1 < x_2$."
+    ]
+  },
+  "23": {
+    "name": "Khối lăng trụ",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = Bh"
+        ]
+      }
+    ],
+    "notes": [
+      "$B$ là diện tích một đáy.",
+      "$h$ là khoảng cách giữa hai mặt phẳng đáy."
+    ]
+  },
+  "24": {
+    "name": "Khối hộp chữ nhật",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = abc"
+        ]
+      },
+      {
+        "label": "Đường chéo",
+        "rows": [
+          "d = \\sqrt{a^2 + b^2 + c^2}"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "25": {
+    "name": "Khối lập phương",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = a^3"
+        ]
+      },
+      {
+        "label": "Đường chéo",
+        "rows": [
+          "d = a\\sqrt{3}"
+        ]
+      },
+      {
+        "label": "Diện tích toàn phần",
+        "rows": [
+          "S = 6a^2"
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "26": {
+    "name": "Khối tứ diện đều",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{a^3\\sqrt{2}}{12}"
+        ]
+      }
+    ],
+    "notes": [
+      "Tứ diện đều có 4 đỉnh, 6 cạnh và 4 mặt là các tam giác đều cạnh $a$."
+    ]
+  },
+  "27": {
+    "name": "Khối bát diện đều",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{a^3\\sqrt{2}}{3}"
+        ]
+      }
+    ],
+    "notes": [
+      "Có 8 mặt là các tam giác đều cạnh $a$."
+    ]
+  },
+  "28": {
+    "name": "Khối mười hai mặt đều",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{15 + 7\\sqrt{5}}{4}a^3"
+        ]
+      }
+    ],
+    "notes": [
+      "Có 12 mặt là các ngũ giác đều cạnh $a$."
+    ]
+  },
+  "29": {
+    "name": "Khối hai mươi mặt đều",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{5(3 + \\sqrt{5})}{12}a^3"
+        ]
+      }
+    ],
+    "notes": [
+      "Có 20 mặt là các tam giác đều cạnh $a$."
+    ]
+  },
+  "30": {
+    "name": "Khối chóp",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{1}{3}Bh"
+        ]
+      }
+    ],
+    "notes": [
+      "$B$ là diện tích đáy, $h$ là khoảng cách từ đỉnh tới mặt phẳng đáy."
+    ]
+  },
+  "31": {
+    "name": "Tỉ số thể tích",
+    "groups": [
+      {
+        "label": "",
+        "rows": [
+          "\\dfrac{V_{SA'B'C'}}{V_{SABC}} = \\dfrac{SA'}{SA} \\cdot \\dfrac{SB'}{SB} \\cdot \\dfrac{SC'}{SC}"
+        ]
+      }
+    ],
+    "notes": [
+      "Với $A', B', C'$ khác $S$, lần lượt nằm trên các cạnh $SA, SB, SC$ của tứ diện $SABC$, ta có",
+      "Mặt phẳng $(A'B'C')$ có thể không song song với đáy."
+    ],
+    "doubt": "Cell has no heading above the formula; group label left empty. The first note leads into the formula (ends with 'ta có'), the second note follows it."
+  },
+  "32": {
+    "name": "Khối chóp cụt",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{h}{3}(B_1 + B_2 + \\sqrt{B_1 B_2})"
+        ]
+      }
+    ],
+    "notes": [
+      "$B_1, B_2$ là diện tích hai đáy.",
+      "$h$ là chiều cao khối chóp cụt."
+    ]
+  },
+  "33": {
+    "name": "Khối bát diện cụt",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = 8\\sqrt{2}\\,a^3"
+        ]
+      }
+    ],
+    "notes": [
+      "Có 6 mặt vuông và 8 mặt lục giác đều, cùng độ dài cạnh $a$."
+    ]
+  },
+  "34": {
+    "name": "Khối mười hai mặt hình thoi",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{16\\sqrt{3}}{9}a^3"
+        ]
+      }
+    ],
+    "notes": [
+      "Có 12 mặt là các hình thoi bằng nhau, cạnh $a$. Tỉ số độ dài hai đường chéo của mỗi mặt bằng $\\sqrt{2}$."
+    ],
+    "doubt": "Title is printed on two lines ('Khối mười hai / mặt hình thoi'); joined into one name."
+  },
+  "35": {
+    "name": "Đa diện có hai đáy song song",
+    "groups": [
+      {
+        "label": "Công thức Simpson",
+        "rows": [
+          "V = \\dfrac{h}{6}(B_1 + 4M + B_2)"
+        ]
+      }
+    ],
+    "notes": [
+      "Mọi đỉnh của khối lồi nằm trên hai đáy song song có diện tích $B_1, B_2$, cách nhau $h$. Thiết diện chính giữa song song với đáy có diện tích $M$."
+    ],
+    "doubt": "Title is printed on two lines ('Đa diện có hai / đáy song song'); joined into one name."
+  },
+  "36": {
+    "name": "Khối mái nhà",
+    "groups": [
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{bh}{6}(2a + c)"
+        ]
+      }
+    ],
+    "notes": [
+      "Khối lồi có các đỉnh là bốn góc đáy chữ nhật $a \\times b$ và hai đầu sống mái. Sống mái dài $c$, song song với cạnh $a$, cách đáy một khoảng $h$."
+    ]
+  },
+  "37": {
+    "name": "Khối cầu",
+    "groups": [
+      {
+        "label": "Diện tích mặt cầu",
+        "rows": [
+          "S = 4\\pi R^2 = \\pi d^2"
+        ]
+      },
+      {
+        "label": "Thể tích khối cầu",
+        "rows": [
+          "V = \\dfrac{4}{3}\\pi R^3 = \\dfrac{\\pi d^3}{6}"
+        ]
+      }
+    ],
+    "notes": [
+      "$R$ là bán kính, $d = 2R$ là đường kính."
+    ]
+  },
+  "38": {
+    "name": "Khối chỏm cầu",
+    "groups": [
+      {
+        "label": "Diện tích mặt cong",
+        "rows": [
+          "S = 2\\pi Rh"
+        ]
+      },
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\pi h^2 \\left(R - \\dfrac{h}{3}\\right)",
+          "= \\dfrac{\\pi h}{6}(3r^2 + h^2)"
+        ]
+      }
+    ],
+    "notes": [
+      "Chỏm cao $h$, đáy có bán kính $r$. Khối cầu có bán kính $R$."
+    ]
+  },
+  "39": {
+    "name": "Khối đới cầu",
+    "groups": [
+      {
+        "label": "Diện tích mặt cong",
+        "rows": [
+          "S = 2\\pi Rh"
+        ]
+      },
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{\\pi h}{6}(3r_1^2 + 3r_2^2 + h^2)"
+        ]
+      }
+    ],
+    "notes": [
+      "Hai mặt phẳng song song cách nhau $h$ cắt khối cầu bán kính $R$ theo hai hình tròn bán kính $r_1, r_2$."
+    ]
+  },
+  "40": {
+    "name": "Khối cầu khoan lỗ xuyên tâm",
+    "groups": [
+      {
+        "label": "Chiều cao phần còn lại",
+        "rows": [
+          "h = 2\\sqrt{R^2 - r^2}"
+        ]
+      },
+      {
+        "label": "Thể tích phần còn lại",
+        "rows": [
+          "V = \\dfrac{\\pi h^3}{6}"
+        ]
+      }
+    ],
+    "notes": [
+      "Khoan một lỗ trụ bán kính $r$ có trục đi qua tâm khối cầu bán kính $R$."
+    ],
+    "doubt": "Title is printed on two lines ('Khối cầu khoan / lỗ xuyên tâm'); joined into one name. The note is printed above the formulas."
+  },
+  "41": {
+    "name": "Khối nón",
+    "groups": [
+      {
+        "label": "Diện tích đáy",
+        "rows": [
+          "B = \\pi r^2"
+        ]
+      },
+      {
+        "label": "Diện tích xung quanh",
+        "rows": [
+          "S_{xq} = \\pi r \\ell"
+        ]
+      },
+      {
+        "label": "Diện tích toàn phần",
+        "rows": [
+          "S_{tp} = \\pi r(\\ell + r)"
+        ]
+      },
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\dfrac{1}{3}\\pi r^2 h"
+        ]
+      }
+    ],
+    "notes": [
+      "Đường sinh $\\ell = \\sqrt{h^2 + r^2}$."
+    ],
+    "doubt": "Subscripts xq/tp are printed upright on the sheet; written as S_{xq}, S_{tp} per convention (use S_{\\text{xq}} for an exact match)."
+  },
+  "42": {
+    "name": "Khối trụ",
+    "groups": [
+      {
+        "label": "Diện tích đáy",
+        "rows": [
+          "B = \\pi r^2"
+        ]
+      },
+      {
+        "label": "Diện tích xung quanh",
+        "rows": [
+          "S_{xq} = 2\\pi rh"
+        ]
+      },
+      {
+        "label": "Diện tích toàn phần",
+        "rows": [
+          "S_{tp} = 2\\pi r(h + r)"
+        ]
+      },
+      {
+        "label": "Thể tích",
+        "rows": [
+          "V = \\pi r^2 h"
+        ]
+      }
+    ],
+    "notes": [
+      "Độ dài đường sinh $\\ell = h$."
+    ],
+    "doubt": "Subscripts xq/tp are printed upright on the sheet; written as S_{xq}, S_{tp} per convention (use S_{\\text{xq}} for an exact match)."
+  }
+}

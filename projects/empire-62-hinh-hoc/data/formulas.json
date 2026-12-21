@@ -1,0 +1,1142 @@
+{
+ "01": {
+  "name": "Tam giác bất kỳ",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{ah_a}{2} = \\dfrac{bh_b}{2} = \\dfrac{ch_c}{2}",
+     "S = \\dfrac{bc\\sin A}{2} = \\dfrac{ac\\sin B}{2} = \\dfrac{ab\\sin C}{2}",
+     "S = \\dfrac{abc}{4R} = pr, \\quad p = \\dfrac{a+b+c}{2}"
+    ]
+   },
+   {
+    "label": "Công thức Heron",
+    "rows": [
+     "S = \\sqrt{p(p-a)(p-b)(p-c)}"
+    ]
+   }
+  ],
+  "notes": [
+   "$r, R$ lần lượt là bán kính đường tròn nội tiếp và ngoại tiếp."
+  ]
+ },
+ "02": {
+  "name": "Tam giác vuông tại A",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{AB \\cdot AC}{2} = \\dfrac{BC \\cdot AH}{2}"
+    ]
+   },
+   {
+    "label": "Hệ thức lượng",
+    "rows": [
+     "AH^2 = BH \\cdot CH",
+     "AB^2 = BH \\cdot BC",
+     "AC^2 = CH \\cdot BC"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "03": {
+  "name": "Tam giác đều",
+  "groups": [
+   {
+    "label": "Đường cao",
+    "rows": [
+     "AH = \\dfrac{a\\sqrt{3}}{2}"
+    ]
+   },
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{a^2\\sqrt{3}}{4}"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "04": {
+  "name": "Hình vuông",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = a^2"
+    ]
+   },
+   {
+    "label": "Chu vi",
+    "rows": [
+     "P = 4a"
+    ]
+   },
+   {
+    "label": "Đường chéo",
+    "rows": [
+     "d = a\\sqrt{2}"
+    ]
+   }
+  ],
+  "notes": [
+   "$a$ là độ dài cạnh hình vuông."
+  ]
+ },
+ "05": {
+  "name": "Hình chữ nhật",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = ab"
+    ]
+   },
+   {
+    "label": "Chu vi",
+    "rows": [
+     "P = 2(a+b)"
+    ]
+   },
+   {
+    "label": "Đường chéo",
+    "rows": [
+     "d = \\sqrt{a^2 + b^2}"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "06": {
+  "name": "Hình bình hành",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = ah"
+    ]
+   },
+   {
+    "label": "Chu vi",
+    "rows": [
+     "P = 2(a+b)"
+    ]
+   }
+  ],
+  "notes": [
+   "$h$ là chiều cao ứng với đáy $a$."
+  ]
+ },
+ "07": {
+  "name": "Hình thoi",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{d_1 d_2}{2} = a^2 \\sin A"
+    ]
+   },
+   {
+    "label": "Chu vi",
+    "rows": [
+     "P = 4a"
+    ]
+   }
+  ],
+  "notes": [
+   "$d_1, d_2$ là độ dài hai đường chéo."
+  ]
+ },
+ "08": {
+  "name": "Hình thang",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{(a+b)h}{2}"
+    ]
+   },
+   {
+    "label": "Chu vi",
+    "rows": [
+     "P = a + b + c + d"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai đáy $a, b$ cách nhau một đoạn $h$."
+  ]
+ },
+ "09": {
+  "name": "Tứ giác có hai đường chéo vuông góc",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{AC \\cdot BD}{2}"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai đường chéo $AC$ và $BD$ vuông góc với nhau tại $O$."
+  ]
+ },
+ "10": {
+  "name": "Tứ giác lồi",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{1}{2} d_1 d_2 \\sin\\varphi"
+    ]
+   }
+  ],
+  "notes": [
+   "$d_1, d_2$ là độ dài hai đường chéo.",
+   "$\\varphi$ là góc giữa hai đường chéo."
+  ]
+ },
+ "11": {
+  "name": "Hình tròn",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\pi r^2"
+    ]
+   },
+   {
+    "label": "Chu vi",
+    "rows": [
+     "P = 2\\pi r"
+    ]
+   },
+   {
+    "label": "Đường tròn tâm I(u, v)",
+    "rows": [
+     "(x-u)^2 + (y-v)^2 = r^2",
+     "y = v \\pm \\sqrt{r^2 - (x-u)^2}"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "12": {
+  "name": "Hình elip",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\pi ab"
+    ]
+   },
+   {
+    "label": "Phương trình chính tắc",
+    "rows": [
+     "\\dfrac{x^2}{a^2} + \\dfrac{y^2}{b^2} = 1",
+     "y = \\pm b\\sqrt{1 - \\dfrac{x^2}{a^2}}"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai bán trục có độ dài $a > b > 0$."
+  ]
+ },
+ "13": {
+  "name": "Hình vành khuyên",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\pi(R^2 - r^2)"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai đường tròn đồng tâm có bán kính $R > r > 0$. Nếu dây $AB$ của đường tròn ngoài tiếp xúc với đường tròn trong thì $S = \\pi AB^2/4$."
+  ]
+ },
+ "14": {
+  "name": "Hình quạt tròn",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{n}{360}\\pi r^2 = \\dfrac{1}{2}\\alpha r^2"
+    ]
+   },
+   {
+    "label": "Độ dài cung AB",
+    "rows": [
+     "\\ell = \\dfrac{n}{180}\\pi r = \\alpha r"
+    ]
+   }
+  ],
+  "notes": [
+   "Góc ở tâm $\\widehat{AOB}$ bằng $n^\\circ$ hay $\\alpha$ radian."
+  ]
+ },
+ "15": {
+  "name": "Hình viên phân nhỏ",
+  "groups": [
+   {
+    "label": "Diện tích tam giác OAB",
+    "rows": [
+     "S_{OAB} = \\dfrac{1}{2} r^2 \\sin\\alpha"
+    ]
+   },
+   {
+    "label": "Diện tích hình viên phân",
+    "rows": [
+     "S = \\dfrac{r^2}{2}(\\alpha - \\sin\\alpha)"
+    ]
+   }
+  ],
+  "notes": [
+   "Góc $\\alpha$ tính bằng radian, $0 < \\alpha \\le \\pi$."
+  ]
+ },
+ "16": {
+  "name": "Cánh hoa tạo bởi cung tròn",
+  "groups": [
+   {
+    "label": "Diện tích một cánh",
+    "rows": [
+     "S_1 = \\left(\\dfrac{\\pi}{2} - 1\\right)\\dfrac{a^2}{4}"
+    ]
+   },
+   {
+    "label": "Diện tích bốn cánh",
+    "rows": [
+     "S = 4S_1"
+    ]
+   }
+  ],
+  "notes": [
+   "Trong hình vuông cạnh $a$, mỗi cung có bán kính $a/2$ và tâm là trung điểm một cạnh."
+  ]
+ },
+ "17": {
+  "name": "Mảnh parabol đối xứng",
+  "groups": [
+   {
+    "label": "Diện tích",
+    "rows": [
+     "S = \\dfrac{2}{3} Dh"
+    ]
+   }
+  ],
+  "notes": [
+   "$D$ là độ dài dây vuông góc với trục đối xứng của parabol.",
+   "$h$ là khoảng cách từ đỉnh đến dây."
+  ]
+ },
+ "18": {
+  "name": "Cánh hoa tạo bởi parabol",
+  "groups": [
+   {
+    "label": "Diện tích một cánh",
+    "rows": [
+     "S_1 = \\dfrac{a^2}{12}"
+    ]
+   }
+  ],
+  "notes": [
+   "Đặt gốc $O$ tại tâm hình vuông cạnh $a$, hai trục song song với hai cạnh. Cánh màu cam nằm giữa hai cung $y = \\dfrac{2x^2}{a}, \\quad x = \\dfrac{2y^2}{a}$"
+  ]
+ },
+ "19": {
+  "name": "Tam giác đều bo góc bằng parabol",
+  "groups": [
+   {
+    "label": "Diện tích phần cắt ở một đỉnh",
+    "rows": [
+     "S_1 = \\dfrac{\\sqrt{3}}{12} d^2"
+    ]
+   },
+   {
+    "label": "Diện tích còn lại",
+    "rows": [
+     "S = \\dfrac{\\sqrt{3}}{4}(a^2 - d^2)"
+    ]
+   }
+  ],
+  "notes": [
+   "Bo ba góc như nhau trong tam giác đều cạnh $a$. Parabol có trục là phân giác góc $A$, tiếp xúc hai cạnh tại $N, P$ với $AN = AP = d \\le a/2$."
+  ]
+ },
+ "20": {
+  "name": "Tam giác đều bo góc bằng cung tròn",
+  "groups": [
+   {
+    "label": "Diện tích phần cắt ở một đỉnh",
+    "rows": [
+     "S_1 = \\dfrac{3\\sqrt{3} - \\pi}{9} d^2"
+    ]
+   },
+   {
+    "label": "Diện tích còn lại",
+    "rows": [
+     "S = \\dfrac{a^2\\sqrt{3}}{4} - 3S_1"
+    ]
+   }
+  ],
+  "notes": [
+   "Bo ba góc như nhau trong tam giác đều cạnh $a$. Cung tròn tiếp xúc hai cạnh tại $N, P$ với $AN = AP = d \\le a/2$ có bán kính $d/\\sqrt{3}$."
+  ]
+ },
+ "21": {
+  "name": "Mảnh parabol có dây xiên",
+  "groups": [
+   {
+    "label": "Diện tích giữa dây và parabol",
+    "rows": [
+     "S = \\dfrac{|a|}{6}(x_2 - x_1)^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Đường thẳng cắt parabol $y = ax^2 + bx + c$ tại hai điểm có hoành độ $x_1 < x_2$."
+  ]
+ },
+ "22": {
+  "name": "Miền giữa hai parabol",
+  "groups": [
+   {
+    "label": "Diện tích miền giới hạn",
+    "rows": [
+     "S = \\dfrac{|a_1 - a_2|}{6}(x_2 - x_1)^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai đồ thị $y = a_i x^2 + b_i x + c_i$ với $i = 1, 2$ cắt nhau tại hai điểm có hoành độ $x_1 < x_2$."
+  ]
+ },
+ "23": {
+  "name": "Khối lăng trụ",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = Bh"
+    ]
+   }
+  ],
+  "notes": [
+   "$B$ là diện tích một đáy.",
+   "$h$ là khoảng cách giữa hai mặt phẳng đáy."
+  ]
+ },
+ "24": {
+  "name": "Khối hộp chữ nhật",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = abc"
+    ]
+   },
+   {
+    "label": "Đường chéo",
+    "rows": [
+     "d = \\sqrt{a^2 + b^2 + c^2}"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "25": {
+  "name": "Khối lập phương",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = a^3"
+    ]
+   },
+   {
+    "label": "Đường chéo",
+    "rows": [
+     "d = a\\sqrt{3}"
+    ]
+   },
+   {
+    "label": "Diện tích toàn phần",
+    "rows": [
+     "S = 6a^2"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "26": {
+  "name": "Khối tứ diện đều",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{a^3\\sqrt{2}}{12}"
+    ]
+   }
+  ],
+  "notes": [
+   "Tứ diện đều có 4 đỉnh, 6 cạnh và 4 mặt là các tam giác đều cạnh $a$."
+  ]
+ },
+ "27": {
+  "name": "Khối bát diện đều",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{a^3\\sqrt{2}}{3}"
+    ]
+   }
+  ],
+  "notes": [
+   "Có 8 mặt là các tam giác đều cạnh $a$."
+  ]
+ },
+ "28": {
+  "name": "Khối mười hai mặt đều",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{15 + 7\\sqrt{5}}{4}a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Có 12 mặt là các ngũ giác đều cạnh $a$."
+  ]
+ },
+ "29": {
+  "name": "Khối hai mươi mặt đều",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{5(3 + \\sqrt{5})}{12}a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Có 20 mặt là các tam giác đều cạnh $a$."
+  ]
+ },
+ "30": {
+  "name": "Khối chóp",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{1}{3}Bh"
+    ]
+   }
+  ],
+  "notes": [
+   "$B$ là diện tích đáy, $h$ là khoảng cách từ đỉnh tới mặt phẳng đáy."
+  ]
+ },
+ "31": {
+  "name": "Tỉ số thể tích",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "\\dfrac{V_{SA'B'C'}}{V_{SABC}} = \\dfrac{SA'}{SA} \\cdot \\dfrac{SB'}{SB} \\cdot \\dfrac{SC'}{SC}"
+    ]
+   }
+  ],
+  "notes": [
+   "Mặt phẳng $(A'B'C')$ có thể không song song với đáy."
+  ],
+  "doubt": "Cell has no heading above the formula; group label left empty. The first note leads into the formula (ends with 'ta có'), the second note follows it.",
+  "pre": [
+   "Với $A', B', C'$ khác $S$, lần lượt nằm trên các cạnh $SA, SB, SC$ của tứ diện $SABC$, ta có"
+  ]
+ },
+ "32": {
+  "name": "Khối chóp cụt",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{h}{3}(B_1 + B_2 + \\sqrt{B_1 B_2})"
+    ]
+   }
+  ],
+  "notes": [
+   "$B_1, B_2$ là diện tích hai đáy.",
+   "$h$ là chiều cao khối chóp cụt."
+  ]
+ },
+ "33": {
+  "name": "Khối bát diện cụt",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = 8\\sqrt{2}\\,a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Có 6 mặt vuông và 8 mặt lục giác đều, cùng độ dài cạnh $a$."
+  ]
+ },
+ "34": {
+  "name": "Khối mười hai mặt hình thoi",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{16\\sqrt{3}}{9}a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Có 12 mặt là các hình thoi bằng nhau, cạnh $a$. Tỉ số độ dài hai đường chéo của mỗi mặt bằng $\\sqrt{2}$."
+  ],
+  "doubt": "Title is printed on two lines ('Khối mười hai / mặt hình thoi'); joined into one name."
+ },
+ "35": {
+  "name": "Đa diện có hai đáy song song",
+  "groups": [
+   {
+    "label": "Công thức Simpson",
+    "rows": [
+     "V = \\dfrac{h}{6}(B_1 + 4M + B_2)"
+    ]
+   }
+  ],
+  "notes": [
+   "Mọi đỉnh của khối lồi nằm trên hai đáy song song có diện tích $B_1, B_2$, cách nhau $h$. Thiết diện chính giữa song song với đáy có diện tích $M$."
+  ],
+  "doubt": "Title is printed on two lines ('Đa diện có hai / đáy song song'); joined into one name."
+ },
+ "36": {
+  "name": "Khối mái nhà",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{bh}{6}(2a + c)"
+    ]
+   }
+  ],
+  "notes": [
+   "Khối lồi có các đỉnh là bốn góc đáy chữ nhật $a \\times b$ và hai đầu sống mái. Sống mái dài $c$, song song với cạnh $a$, cách đáy một khoảng $h$."
+  ]
+ },
+ "37": {
+  "name": "Khối cầu",
+  "groups": [
+   {
+    "label": "Diện tích mặt cầu",
+    "rows": [
+     "S = 4\\pi R^2 = \\pi d^2"
+    ]
+   },
+   {
+    "label": "Thể tích khối cầu",
+    "rows": [
+     "V = \\dfrac{4}{3}\\pi R^3 = \\dfrac{\\pi d^3}{6}"
+    ]
+   }
+  ],
+  "notes": [
+   "$R$ là bán kính, $d = 2R$ là đường kính."
+  ]
+ },
+ "38": {
+  "name": "Khối chỏm cầu",
+  "groups": [
+   {
+    "label": "Diện tích mặt cong",
+    "rows": [
+     "S = 2\\pi Rh"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\pi h^2 \\left(R - \\dfrac{h}{3}\\right)",
+     "= \\dfrac{\\pi h}{6}(3r^2 + h^2)"
+    ]
+   }
+  ],
+  "notes": [
+   "Chỏm cao $h$, đáy có bán kính $r$. Khối cầu có bán kính $R$."
+  ]
+ },
+ "39": {
+  "name": "Khối đới cầu",
+  "groups": [
+   {
+    "label": "Diện tích mặt cong",
+    "rows": [
+     "S = 2\\pi Rh"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi h}{6}(3r_1^2 + 3r_2^2 + h^2)"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai mặt phẳng song song cách nhau $h$ cắt khối cầu bán kính $R$ theo hai hình tròn bán kính $r_1, r_2$."
+  ]
+ },
+ "40": {
+  "name": "Khối cầu khoan lỗ xuyên tâm",
+  "groups": [
+   {
+    "label": "Chiều cao phần còn lại",
+    "rows": [
+     "h = 2\\sqrt{R^2 - r^2}"
+    ]
+   },
+   {
+    "label": "Thể tích phần còn lại",
+    "rows": [
+     "V = \\dfrac{\\pi h^3}{6}"
+    ]
+   }
+  ],
+  "notes": [
+   "Khoan một lỗ trụ bán kính $r$ có trục đi qua tâm khối cầu bán kính $R$."
+  ],
+  "doubt": "Title is printed on two lines ('Khối cầu khoan / lỗ xuyên tâm'); joined into one name. The note is printed above the formulas."
+ },
+ "41": {
+  "name": "Khối nón",
+  "groups": [
+   {
+    "label": "Diện tích đáy",
+    "rows": [
+     "B = \\pi r^2"
+    ]
+   },
+   {
+    "label": "Diện tích xung quanh",
+    "rows": [
+     "S_{xq} = \\pi r \\ell"
+    ]
+   },
+   {
+    "label": "Diện tích toàn phần",
+    "rows": [
+     "S_{tp} = \\pi r(\\ell + r)"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{1}{3}\\pi r^2 h"
+    ]
+   }
+  ],
+  "notes": [
+   "Đường sinh $\\ell = \\sqrt{h^2 + r^2}$."
+  ],
+  "doubt": "Subscripts xq/tp are printed upright on the sheet; written as S_{xq}, S_{tp} per convention (use S_{\\text{xq}} for an exact match)."
+ },
+ "42": {
+  "name": "Khối trụ",
+  "groups": [
+   {
+    "label": "Diện tích đáy",
+    "rows": [
+     "B = \\pi r^2"
+    ]
+   },
+   {
+    "label": "Diện tích xung quanh",
+    "rows": [
+     "S_{xq} = 2\\pi rh"
+    ]
+   },
+   {
+    "label": "Diện tích toàn phần",
+    "rows": [
+     "S_{tp} = 2\\pi r(h + r)"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\pi r^2 h"
+    ]
+   }
+  ],
+  "notes": [
+   "Độ dài đường sinh $\\ell = h$."
+  ],
+  "doubt": "Subscripts xq/tp are printed upright on the sheet; written as S_{xq}, S_{tp} per convention (use S_{\\text{xq}} for an exact match)."
+ },
+ "43": {
+  "name": "Khối trụ cắt xiên",
+  "groups": [
+   {
+    "label": "Diện tích xung quanh",
+    "rows": [
+     "S_{xq} = \\pi R(h_1 + h_2)"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\pi R^2 \\dfrac{h_1 + h_2}{2}"
+    ]
+   }
+  ],
+  "notes": [
+   "Mặt cắt xiên không chạm đáy. $h_1, h_2$ là độ dài đường sinh ngắn nhất và dài nhất."
+  ]
+ },
+ "44": {
+  "name": "Khối nón cụt",
+  "groups": [
+   {
+    "label": "Đường sinh",
+    "rows": [
+     "\\ell = \\sqrt{h^2 + (R - r)^2}"
+    ]
+   },
+   {
+    "label": "Diện tích xung quanh",
+    "rows": [
+     "S_{xq} = \\pi(R + r)\\ell"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi h}{3}(R^2 + Rr + r^2)"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "45": {
+  "name": "Khối xuyến",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = 2\\pi^2 L\\rho^2",
+     "V = \\dfrac{\\pi^2}{4}(R + r)(R - r)^2"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay hình tròn bán kính $\\rho$ quanh một trục trong mặt phẳng của nó, cách tâm $L > \\rho$.",
+   "Bán kính ngoài $R = L + \\rho$, bán kính trong $r = L - \\rho$."
+  ]
+ },
+ "46": {
+  "name": "Mặt cầu nội tiếp tứ diện",
+  "groups": [
+   {
+    "label": "Bán kính mặt cầu nội tiếp",
+    "rows": [
+     "r = \\dfrac{3V}{S_{tp}}"
+    ]
+   }
+  ],
+  "notes": [
+   "$V$ là thể tích khối tứ diện.",
+   "$S_{tp}$ là tổng diện tích bốn mặt của tứ diện.",
+   "Tâm mặt cầu cách đều bốn mặt, khoảng cách đó bằng $r$."
+  ]
+ },
+ "47": {
+  "name": "Khối nêm trụ",
+  "groups": [
+   {
+    "label": "Chiều cao lớn nhất",
+    "rows": [
+     "h = r\\tan\\alpha"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V_1 = \\dfrac{2}{3}r^2 h = \\dfrac{2}{3}r^3\\tan\\alpha"
+    ]
+   }
+  ],
+  "notes": [
+   "Mặt phẳng qua đường kính đáy nghiêng góc $\\alpha$ so với đáy, $0 < \\alpha < 90^\\circ$. Đáy nêm là nửa hình tròn bán kính $r$."
+  ]
+ },
+ "48": {
+  "name": "Phần bù của khối nêm trụ",
+  "groups": [
+   {
+    "label": "Thể tích phần còn lại",
+    "rows": [
+     "V_2 = \\dfrac{1}{2}\\pi r^2 h - V_1",
+     "= \\left(\\dfrac{\\pi}{2} - \\dfrac{2}{3}\\right) r^2 h"
+    ]
+   }
+  ],
+  "notes": [
+   "Từ nửa khối trụ bán kính $r$, chiều cao $h = r\\tan\\alpha$, cắt bỏ nêm $V_1$ ở cột trái. Mặt phẳng cắt đi qua đường kính đáy dưới và tiếp xúc với vành đáy trên."
+  ]
+ },
+ "49": {
+  "name": "Giao của hai khối trụ",
+  "groups": [
+   {
+    "label": "Thể tích phần giao",
+    "rows": [
+     "V_{\\text{giao}} = \\dfrac{16}{3}r^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai khối trụ cùng bán kính $r$ có hai trục cắt nhau vuông góc. Các đáy không cắt mất phần giao."
+  ]
+ },
+ "50": {
+  "name": "Hợp của hai khối trụ",
+  "groups": [
+   {
+    "label": "Thể tích khối hợp",
+    "rows": [
+     "V = \\pi r^2(h_1 + h_2) - \\dfrac{16}{3}r^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai khối trụ có bán kính $r$, chiều cao $h_1, h_2$ và hai trục cắt nhau vuông góc. Các đáy không cắt mất phần giao."
+  ]
+ },
+ "51": {
+  "name": "Quay miền parabol quanh trục Ox",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi a^2}{30}(x_2 - x_1)^5",
+     "= \\dfrac{\\pi(b^2 - 4ac)^{5/2}}{30|a|^3}"
+    ]
+   }
+  ],
+  "notes": [
+   "Phương trình $ax^2 + bx + c = 0$ có hai nghiệm $x_1 < x_2$. Quay miền giữa đồ thị $y = ax^2 + bx + c$ và trục hoành quanh $Ox$."
+  ]
+ },
+ "52": {
+  "name": "Khối paraboloid tròn xoay",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{1}{2}\\pi r^2 h"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay mảnh parabol có dây đáy vuông góc với trục đối xứng quanh trục đó.",
+   "$r$ là bán kính đáy.",
+   "$h$ là chiều cao của khối."
+  ]
+ },
+ "53": {
+  "name": "Giao cầu và trụ (bài toán Viviani)",
+  "groups": [
+   {
+    "label": "Thể tích phần giao",
+    "rows": [
+     "V = \\dfrac{2}{3}R^3\\left(\\pi - \\dfrac{4}{3}\\right)"
+    ]
+   }
+  ],
+  "notes": [
+   "Khối cầu bán kính $R$ có tâm cách trục của khối trụ một khoảng $R/2$. Khối trụ có bán kính $R/2$. Toàn bộ khối cầu nằm giữa hai mặt phẳng đáy của trụ."
+  ]
+ },
+ "54": {
+  "name": "Giao của ba khối trụ",
+  "groups": [
+   {
+    "label": "Thể tích phần giao",
+    "rows": [
+     "V = 8(2 - \\sqrt{2})\\, r^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Ba khối trụ có cùng bán kính $r$. Ba trục đồng quy, đôi một vuông góc và các đáy không cắt mất phần giao."
+  ]
+ },
+ "55": {
+  "name": "Khối elipsoid",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{4}{3}\\pi abc"
+    ]
+   }
+  ],
+  "notes": [
+   "$a, b, c$ là độ dài ba bán trục.",
+   "Khi $a = b = c$, ta được khối cầu."
+  ]
+ },
+ "56": {
+  "name": "Vật thể có thiết diện hình vuông",
+  "groups": [
+   {
+    "label": "Diện tích thiết diện",
+    "rows": [
+     "A(x) = [s(x)]^2"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\displaystyle\\int_a^b [s(x)]^2\\, dx"
+    ]
+   }
+  ],
+  "notes": [
+   "Với $a \\le x \\le b$, thiết diện vuông góc với $Ox$ tại $x$ là hình vuông cạnh $s(x)$."
+  ]
+ },
+ "57": {
+  "name": "Khối nón đáy elip",
+  "groups": [
+   {
+    "label": "Diện tích đáy",
+    "rows": [
+     "B = \\pi ab"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{1}{3}\\pi abh"
+    ]
+   }
+  ],
+  "notes": [
+   "$a, b$ là hai bán trục của elip.",
+   "$h$ là chiều cao khối nón."
+  ]
+ },
+ "58": {
+  "name": "Khối hyperboloid một tầng",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "x^2 = a^2\\left(1 + \\dfrac{y^2}{b^2}\\right), \\quad a, b > 0"
+    ]
+   },
+   {
+    "label": "Thể tích từ $y = -k$ đến $y = h$ với $h, k > 0$",
+    "rows": [
+     "V = \\pi a^2\\left(h + k + \\dfrac{h^3 + k^3}{3b^2}\\right)"
+    ]
+   }
+  ],
+  "notes": [],
+  "pre": [
+   "Thiết diện vuông góc với $Oy$ tại tung độ $y$ là hình tròn bán kính $x$ với"
+  ]
+ },
+ "59": {
+  "name": "Đường hình tim (cardioid)",
+  "groups": [
+   {
+    "label": "Phương trình cực",
+    "rows": [
+     "r = a(1 - \\cos\\theta), \\quad a > 0"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{8}{3}\\pi a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay miền bên trong đường hình tim quanh trục đối xứng $Ox$."
+  ]
+ },
+ "60": {
+  "name": "Đường sao bốn cánh (astroid)",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "x = a\\cos^3 t, \\quad y = a\\sin^3 t"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{32}{105}\\pi a^3"
+    ]
+   }
+  ],
+  "notes": [],
+  "pre": [
+   "Quay miền bên trong đường sao quanh trục $Ox$. Với $a > 0$ và $0 \\le t \\le 2\\pi$, ta có"
+  ]
+ },
+ "61": {
+  "name": "Đường giọt nước (piriform)",
+  "groups": [
+   {
+    "label": "Phương trình đường cong",
+    "rows": [
+     "y^2 = \\dfrac{a^2x^3(h - x)}{h^4}, \\quad a, h > 0"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi a^2 h}{20}"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay miền kín từ $x = 0$ đến $x = h$ quanh trục $Ox$."
+  ]
+ },
+ "62": {
+  "name": "Một vòm cycloid",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "x = a(t - \\sin t)",
+     "y = a(1 - \\cos t)"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = 5\\pi^2 a^3"
+    ]
+   }
+  ],
+  "notes": [],
+  "pre": [
+   "Quay miền giữa một vòm cycloid và trục hoành quanh $Ox$. Với bán kính bánh xe $a > 0$ và $0 \\le t \\le 2\\pi$, ta có"
+  ]
+ }
+}

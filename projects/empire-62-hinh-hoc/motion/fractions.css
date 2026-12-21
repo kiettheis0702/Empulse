@@ -1,0 +1,4 @@
+/* Reserve room for KaTeX descenders at narrow viewport sizes before ST.fitPlate. */
+#root.focused .pc .pr.hl:not(:last-child) { padding-bottom: 2.5rem; }
+#root.focused .pc .pr.hl + .pr { padding-top: 1rem; }
+#root.focused .pc .pr.hl + .pnote { padding-top: .45rem; }

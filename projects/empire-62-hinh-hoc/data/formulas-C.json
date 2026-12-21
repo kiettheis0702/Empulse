@@ -1,0 +1,357 @@
+{
+ "43": {
+  "name": "Khối trụ cắt xiên",
+  "groups": [
+   {
+    "label": "Diện tích xung quanh",
+    "rows": [
+     "S_{xq} = \\pi R(h_1 + h_2)"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\pi R^2 \\dfrac{h_1 + h_2}{2}"
+    ]
+   }
+  ],
+  "notes": [
+   "Mặt cắt xiên không chạm đáy. $h_1, h_2$ là độ dài đường sinh ngắn nhất và dài nhất."
+  ]
+ },
+ "44": {
+  "name": "Khối nón cụt",
+  "groups": [
+   {
+    "label": "Đường sinh",
+    "rows": [
+     "\\ell = \\sqrt{h^2 + (R - r)^2}"
+    ]
+   },
+   {
+    "label": "Diện tích xung quanh",
+    "rows": [
+     "S_{xq} = \\pi(R + r)\\ell"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi h}{3}(R^2 + Rr + r^2)"
+    ]
+   }
+  ],
+  "notes": []
+ },
+ "45": {
+  "name": "Khối xuyến",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = 2\\pi^2 L\\rho^2",
+     "V = \\dfrac{\\pi^2}{4}(R + r)(R - r)^2"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay hình tròn bán kính $\\rho$ quanh một trục nằm trong mặt phẳng của nó và cách tâm một khoảng $L > \\rho$.",
+   "Với bán kính ngoài $R = L + \\rho$ và bán kính trong $r = L - \\rho$, ta có"
+  ]
+ },
+ "46": {
+  "name": "Mặt cầu nội tiếp tứ diện",
+  "groups": [
+   {
+    "label": "Bán kính mặt cầu nội tiếp",
+    "rows": [
+     "r = \\dfrac{3V}{S_{tp}}"
+    ]
+   }
+  ],
+  "notes": [
+   "$V$ là thể tích khối tứ diện.",
+   "$S_{tp}$ là tổng diện tích bốn mặt của tứ diện.",
+   "Tâm mặt cầu cách đều bốn mặt, khoảng cách đó bằng $r$."
+  ]
+ },
+ "47": {
+  "name": "Khối nêm trụ",
+  "groups": [
+   {
+    "label": "Chiều cao lớn nhất",
+    "rows": [
+     "h = r\\tan\\alpha"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V_1 = \\dfrac{2}{3}r^2 h = \\dfrac{2}{3}r^3\\tan\\alpha"
+    ]
+   }
+  ],
+  "notes": [
+   "Mặt phẳng qua đường kính đáy nghiêng góc $\\alpha$ so với đáy, $0 < \\alpha < 90^\\circ$. Đáy nêm là nửa hình tròn bán kính $r$."
+  ]
+ },
+ "48": {
+  "name": "Phần bù của khối nêm trụ",
+  "groups": [
+   {
+    "label": "Thể tích phần còn lại",
+    "rows": [
+     "V_2 = \\dfrac{1}{2}\\pi r^2 h - V_1",
+     "= \\left(\\dfrac{\\pi}{2} - \\dfrac{2}{3}\\right) r^2 h"
+    ]
+   }
+  ],
+  "notes": [
+   "Từ nửa khối trụ bán kính $r$, chiều cao $h = r\\tan\\alpha$, cắt bỏ nêm $V_1$ ở cột trái. Mặt phẳng cắt đi qua đường kính đáy dưới và tiếp xúc với vành đáy trên."
+  ]
+ },
+ "49": {
+  "name": "Giao của hai khối trụ",
+  "groups": [
+   {
+    "label": "Thể tích phần giao",
+    "rows": [
+     "V_{\\text{giao}} = \\dfrac{16}{3}r^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai khối trụ cùng bán kính $r$ có hai trục cắt nhau vuông góc. Các đáy không cắt mất phần giao."
+  ]
+ },
+ "50": {
+  "name": "Hợp của hai khối trụ",
+  "groups": [
+   {
+    "label": "Thể tích khối hợp",
+    "rows": [
+     "V = \\pi r^2(h_1 + h_2) - \\dfrac{16}{3}r^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Hai khối trụ có bán kính $r$, chiều cao $h_1, h_2$ và hai trục cắt nhau vuông góc. Các đáy không cắt mất phần giao."
+  ]
+ },
+ "51": {
+  "name": "Quay miền parabol quanh trục Ox",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi a^2}{30}(x_2 - x_1)^5",
+     "= \\dfrac{\\pi(b^2 - 4ac)^{5/2}}{30|a|^3}"
+    ]
+   }
+  ],
+  "notes": [
+   "Phương trình $ax^2 + bx + c = 0$ có hai nghiệm $x_1 < x_2$. Quay miền giữa đồ thị $y = ax^2 + bx + c$ và trục hoành quanh $Ox$."
+  ]
+ },
+ "52": {
+  "name": "Khối paraboloid tròn xoay",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{1}{2}\\pi r^2 h"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay mảnh parabol có dây đáy vuông góc với trục đối xứng quanh trục đó.",
+   "$r$ là bán kính đáy.",
+   "$h$ là chiều cao của khối."
+  ]
+ },
+ "53": {
+  "name": "Giao cầu và trụ (bài toán Viviani)",
+  "groups": [
+   {
+    "label": "Thể tích phần giao",
+    "rows": [
+     "V = \\dfrac{2}{3}R^3\\left(\\pi - \\dfrac{4}{3}\\right)"
+    ]
+   }
+  ],
+  "notes": [
+   "Khối cầu bán kính $R$ có tâm cách trục của khối trụ một khoảng $R/2$. Khối trụ có bán kính $R/2$. Toàn bộ khối cầu nằm giữa hai mặt phẳng đáy của trụ."
+  ]
+ },
+ "54": {
+  "name": "Giao của ba khối trụ",
+  "groups": [
+   {
+    "label": "Thể tích phần giao",
+    "rows": [
+     "V = 8(2 - \\sqrt{2})\\, r^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Ba khối trụ có cùng bán kính $r$. Ba trục đồng quy, đôi một vuông góc và các đáy không cắt mất phần giao."
+  ]
+ },
+ "55": {
+  "name": "Khối elipsoid",
+  "groups": [
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{4}{3}\\pi abc"
+    ]
+   }
+  ],
+  "notes": [
+   "$a, b, c$ là độ dài ba bán trục.",
+   "Khi $a = b = c$, ta được khối cầu."
+  ]
+ },
+ "56": {
+  "name": "Vật thể có thiết diện hình vuông",
+  "groups": [
+   {
+    "label": "Diện tích thiết diện",
+    "rows": [
+     "A(x) = [s(x)]^2"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\displaystyle\\int_a^b [s(x)]^2\\, dx"
+    ]
+   }
+  ],
+  "notes": [
+   "Với $a \\le x \\le b$, thiết diện vuông góc với $Ox$ tại $x$ là hình vuông cạnh $s(x)$."
+  ]
+ },
+ "57": {
+  "name": "Khối nón đáy elip",
+  "groups": [
+   {
+    "label": "Diện tích đáy",
+    "rows": [
+     "B = \\pi ab"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{1}{3}\\pi abh"
+    ]
+   }
+  ],
+  "notes": [
+   "$a, b$ là hai bán trục của elip.",
+   "$h$ là chiều cao khối nón."
+  ]
+ },
+ "58": {
+  "name": "Khối hyperboloid một tầng",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "x^2 = a^2\\left(1 + \\dfrac{y^2}{b^2}\\right), \\quad a, b > 0"
+    ]
+   },
+   {
+    "label": "Thể tích từ $y = -k$ đến $y = h$ với $h, k > 0$",
+    "rows": [
+     "V = \\pi a^2\\left(h + k + \\dfrac{h^3 + k^3}{3b^2}\\right)"
+    ]
+   }
+  ],
+  "notes": [
+   "Thiết diện vuông góc với $Oy$ tại tung độ $y$ là hình tròn bán kính $x$ với"
+  ]
+ },
+ "59": {
+  "name": "Đường hình tim (cardioid)",
+  "groups": [
+   {
+    "label": "Phương trình cực",
+    "rows": [
+     "r = a(1 - \\cos\\theta), \\quad a > 0"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{8}{3}\\pi a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay miền bên trong đường hình tim quanh trục đối xứng $Ox$."
+  ]
+ },
+ "60": {
+  "name": "Đường sao bốn cánh (astroid)",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "x = a\\cos^3 t, \\quad y = a\\sin^3 t"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{32}{105}\\pi a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay miền bên trong đường sao quanh trục $Ox$. Với $a > 0$ và $0 \\le t \\le 2\\pi$, ta có"
+  ]
+ },
+ "61": {
+  "name": "Đường giọt nước (piriform)",
+  "groups": [
+   {
+    "label": "Phương trình đường cong",
+    "rows": [
+     "y^2 = \\dfrac{a^2x^3(h - x)}{h^4}, \\quad a, h > 0"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = \\dfrac{\\pi a^2 h}{20}"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay miền kín từ $x = 0$ đến $x = h$ quanh trục $Ox$."
+  ]
+ },
+ "62": {
+  "name": "Một vòm cycloid",
+  "groups": [
+   {
+    "label": "",
+    "rows": [
+     "x = a(t - \\sin t)",
+     "y = a(1 - \\cos t)"
+    ]
+   },
+   {
+    "label": "Thể tích",
+    "rows": [
+     "V = 5\\pi^2 a^3"
+    ]
+   }
+  ],
+  "notes": [
+   "Quay miền giữa một vòm cycloid và trục hoành quanh $Ox$. Với bán kính bánh xe $a > 0$ và $0 \\le t \\le 2\\pi$, ta có"
+  ]
+ }
+}

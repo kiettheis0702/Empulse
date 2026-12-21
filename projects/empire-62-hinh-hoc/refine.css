@@ -1,0 +1,72 @@
+/* Corrections for the approved fast cut. Keep the original stage and lettering. */
+.focused .wm { opacity:.019; }
+.focused:is(.s-luu10,.s-l1,.s-dacbiet) .prog {display:none}
+.focused .pfrom {color:#ffbd51;font-size:2.85rem}
+.focused .pc {padding:2.15rem 2.6rem 2.3rem;}
+.focused .pc .pr {font-size:3.35rem;}
+.focused .pc .pr.hl {font-size:5rem;}
+.focused .pc .pnote {font-size:2.45rem;color:#c0ccdc}
+.focused .pc .pl {font-size:2.15rem;color:#b6c4d8}
+.focused .pc .pci {gap:1.05rem;}
+.focused .pc .pr .katex {white-space:nowrap}
+.focused.s-p01 .pc .pr.hl {font-size:3.6rem}
+.focused.s-p01 .pc .pr {font-size:3.2rem}
+.focused.s-p01 .pc .pci {gap:.85rem}
+.focused.s-p01 .pc .pnote {font-size:2.25rem}
+.focused.s-p01 .pc .pr.hl .katex {white-space:nowrap}
+.focused.s-p36 .pc .pr.hl,.focused.s-p39 .pc .pr.hl {font-size:4.55rem}
+.focused .math-step {color:#bfcde2;font:600 2.65rem/1.16 var(--body);margin:0;white-space:nowrap}
+.focused .math-step .katex {font-size:1.32em}
+.focused .proof-gold {color:var(--gold)}
+.focused .kids .kt,.focused .mbx .mk {color:#c3cfe2}
+.focused .kids .kc span {font-size:2.9rem}
+.focused .kids .kc b {font-size:3.2rem}
+.focused .kids .kl {row-gap:1.7rem}
+.focused .kids .kl.dense .kc span {font-size:2.95rem}
+.focused .kids .kl.dense .kc b {font-size:3.15rem}
+.focused .kids .kl.dense {row-gap:1.72rem;column-gap:1.8rem;grid-template-rows:repeat(6,6.3rem)}
+.focused .kids .kl.dense .kc {align-items:center;}
+.focused .kids .kl.dense .kc span {white-space:normal;line-height:1.1;overflow:visible}
+.focused .kids .page-mark {float:right;font-size:2.25rem;letter-spacing:.02em;margin-top:.5rem;}
+.focused .kids .kt .page-mark b {font-size:2.7rem}
+.focused .mfig svg {will-change:transform}
+.focused .pc .pr.hl .katex {text-shadow:0 0 1.35rem #ffab2440}
+.s-hook .lead62 {position:absolute;left:10rem;top:45rem;width:70rem;text-align:center;transform-origin:center;filter:drop-shadow(0 .8rem 2rem #070d19)}
+.s-hook .lead62 strong {display:block;color:var(--gold);font:900 29rem/.99 var(--disp);letter-spacing:-.05em;padding-right:1.1rem}
+.s-hook .lead62 div {font:900 6.7rem/1.1 var(--head);white-space:nowrap;color:#fff}
+.s-hook .lead-answer {position:absolute;left:12rem;top:117rem;width:66rem;text-align:center;font:800 4.6rem/1.15 var(--head);letter-spacing:.015em;color:#fff}
+.s-hook .lead-answer b {color:var(--gold);font-weight:900}
+.s-hook .lead-answer small {display:block;font:600 2.6rem/1.2 var(--body);margin-top:1.2rem;color:#c8d3e4}
+.s-hook .stamp {font-size:10.6rem; top:72rem;left:46%}
+.s-twist .rest {font-size:2.6rem;color:#c8d3e4}
+.s-twist .mom .lb {font-size:2.25rem;letter-spacing:.08em;color:#c8d3e4}
+.s-twist .mom .ct small {font-size:1.78rem;letter-spacing:.01em}
+.focused .prompt {position:absolute;left:12rem;width:66rem;top:111rem;font:700 3.75rem/1.25 var(--body);color:#e8edf6}
+.focused .prompt b {color:var(--gold)}
+.s-p59 .g4 {left:9rem;width:76rem;gap:1.6rem;top:37.5rem}
+.s-p59 .g4c {height:53.2rem; padding:1.7rem 1rem;gap:1.3rem;}
+.s-p59 .g4f {height:29.6rem}
+.s-p59 .g4n {font-size:3.25rem}
+.s-p59 .g4x {font-size:3.95rem}
+.s-p59 .g4k {left:9rem;font-size:2.6rem;letter-spacing:.07em}
+.s-p59 .g4c.active {border-color:var(--gold);box-shadow:0 0 2rem #f5a52420;background-color:#f5a5240b}
+.s-p59 .g4c.active .g4x {color:#ffbc4a}
+.s-p59 .g4c .g4x .katex {font-size:1em}
+.focused .cbig .cs {color:#b9c7db}
+.focused .cbig .cl {font-size:8.25rem}
+.focused .cbig .cs b {color:#eef4ff}
+.focused .cbig .cl em {color:var(--gold)}
+.focused .cic {top:32rem;}
+.focused .cic.duo {width:60rem;left:14rem;margin:0;display:flex;align-items:center;justify-content:space-between;gap:4rem}
+.focused .cic.duo svg {max-width:26rem}
+.focused .proof-path {stroke-linecap:round;stroke-linejoin:round}
+.s-p04 .pf svg {width:63.96rem!important;height:42.393rem!important}
+.s-p12 .pf svg {width:46.8rem!important;height:46.8rem!important}
+.focused .g4x,.focused .math-step,.focused .lead-answer {font-variant-numeric:tabular-nums}
+.focused.s-p01 .pc .pr.hl {font-size:3.95rem;line-height:1.25}
+.focused.s-p01 .pc .pr.hl .katex {display:block}
+.focused.s-p01 .pc .variants {font-size:2.4rem;line-height:1.25;white-space:nowrap;margin:0 0 1.2rem;}
+.focused.s-p01 .pc .variants .katex {display:inline-block}
+.focused.s-p01 .pc .pci {gap:1.1rem}
+.focused.s-p36 .pc .pr.hl {margin-bottom:2rem}
+.focused.s-p36 .pc .pnote {font-size:2.24rem}

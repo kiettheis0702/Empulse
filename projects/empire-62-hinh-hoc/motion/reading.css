@@ -1,0 +1,46 @@
+/* A 1080 × 1920 frame, 10px / rem. Allow room for top navigation and the right action rail. */
+#root.readable .brand{top:22.65rem;left:11.7rem;gap:1.25rem}
+#root.readable .brand img{height:5.1rem}
+#root.readable .brand .bt{font-size:2.65rem}
+#root.readable .brand .bs{font-size:1.78rem;margin-top:.36rem}
+#root.readable .cnt{top:22.7rem;right:18.8rem;font-size:5.25rem}
+#root.readable .cnt small{font-size:2.55rem}
+#root.readable .prog{top:29.3rem;right:18.8rem;height:.56rem}
+#root.readable .wm{opacity:.017}
+#root.readable .h1{top:31.1rem!important}
+#root.readable .pc{left:10.3rem;width:70.7rem;padding:1.95rem 2.5rem 2.2rem}
+#root.readable .pn,#root.readable .pfrom{left:10.3rem;width:70.7rem}
+#root.readable .pfrom{font-size:3.3rem;letter-spacing:0;color:#ffc560}
+#root.readable .pc .pnote{font-size:3.48rem;line-height:1.21;font-weight:550;color:#e3ebf5}
+#root.readable .pc .pl{font-size:2.57rem;letter-spacing:.082em;color:#cad9ef}
+#root.readable .pc .pr{line-height:1.21}
+#root.readable .pc .pr.hl{line-height:1.25}
+#root.readable .pc .pnote .katex{font-size:1.1em}
+#root.readable .pc .pnote + .pnote {margin-top:.22rem}
+#root.readable .pc .pci{gap:1.14rem}
+#root.readable .pf svg text{paint-order:stroke fill;stroke:#101a2c;stroke-width:1.45px;stroke-linejoin:round}
+#root.readable .pf svg text tspan{stroke:none}
+#root.readable .kids .kt{color:#d2dcec}
+#root.readable .moms .mom .lb{font-size:2.34rem}
+#root.readable .mbx .lb{letter-spacing:.035em;font-size:2.7rem}
+#root.readable.s-p01 .pc .pr{font-size:3.25rem}
+#root.readable.s-p01 .pc .pr.hl{font-size:4.05rem}
+#root.readable.s-p01 .pc .pci{gap:1.5rem}
+#root.readable.s-p01 .pc .pnote{margin-top:.65rem}
+#root.readable .math-step {font-size:3.05rem}
+#root.readable .pc .math-step .katex{font-size:1.19em}
+#root.readable .pc .pnote + .math-step{margin-top:.65rem}
+#root.readable .pc .pnote b{color:#ffca72}
+#root.readable.s-p59 .g4k{top:31.8rem}
+#root.readable .pc .strongeq{color:#ffbf56}
+#root.readable .tk{right:17.5rem;left:10.3rem}
+#root.readable .moms .rest{font-size:3.05rem}
+#root.readable .tk .av{height:14rem;width:14rem}
+#root.readable .brand .bs{margin-top:.87rem}
+#root.readable.s-p02 .pc .pr.hl{padding-bottom:1.7rem}
+#root.readable.s-p19 .pc .pr.hl{padding-bottom:.8rem}
+#root.readable .pc .pnote {text-wrap:balance}
+#root.readable .pc .pnote .katex {white-space:nowrap}
+#root.readable.s-p16 .pc .pnote, #root.readable.s-p33 .pc .pnote{font-size:3.18rem}
+#root.readable.s-p16 .pc .pci{gap:.93rem}
+#root.readable.s-p16 .pc .pr:not(.hl){font-size:3.25rem}

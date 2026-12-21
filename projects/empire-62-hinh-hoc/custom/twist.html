@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/refine.css">
+<link rel="stylesheet" href="{{PROJECT}}/motion/reading.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  ST.background(R, PJ);
+  ST.brand(R, PJ);
+
+  const h = VG.el('div', 'h1'); h.style.top = '28rem'; h.style.fontSize = '7.4rem';
+  h.innerHTML = 'CHỈ CẦN <em>5</em> CÔNG THỨC MẸ'; h.style.animation = 'punch .5s cubic-bezier(.22,1,.36,1) 0s both'; R.appendChild(h);
+
+  // 5 hàng công thức mẹ + nhóm thuộc riêng (đặt dưới bức tường)
+  const M = VG.el('div', 'moms'); R.appendChild(M);
+  const rows = ST.MOMS.map((m, i) => ST.momRow(M, m, i));
+  const rest = VG.el('div', 'rest'); rest.innerHTML = '<b>+6</b> công thức đặc biệt phải thuộc riêng'; M.appendChild(rest);
+
+  // bức tường từ cảnh trước (đang mờ) → chữ tắt, từng ô bay về đúng công thức mẹ của nó
+  const W = ST.wall(R);
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitChips(W.chips); };
+  const famIdx = (f) => { const i = ST.MOMS.findIndex((m) => m.id === f); return i < 0 ? 5 : i; };
+  const fl = W.chips.map((c, i) => {
+    const fi = famIdx(c.f.f);
+    const tx = fi < 5 ? 2 + (i % 7) * 0.4 : 1.4 + (i % 7) * 0.4;           // đáp xuống gần số thứ tự của hàng
+    const ty = fi < 5 ? ST.MOM_TOP(fi) + 4.2 : 83.5 + 0.1;
+    const t0 = 0.12 + i * 0.016, t1 = t0 + 0.62;
+    return { c, fi, tx, ty, t0, t1 };
+  });
+  // thời điểm từng hàng "nhận đủ" công thức con → đếm số
+  const arrive = [0, 1, 2, 3, 4, 5].map((fi) => fl.filter((x) => x.fi === fi).map((x) => x.t1));
+  rows.forEach((r, i) => { r.style.animation = 'pop-in .4s cubic-bezier(.22,1,.36,1) ' + (Math.min(...arrive[i]) - 0.25).toFixed(3) + 's both'; });
+  rest.style.animation = 'fade-in .35s ease ' + (Math.min(...arrive[5]) - 0.2).toFixed(3) + 's both';
+
+  VG.addSeek((t) => {
+    W.el.style.opacity = '1';
+    fl.forEach((x) => {
+      const p = ST.inout((t - x.t0) / (x.t1 - x.t0));
+      const x0 = x.c.p.x, y0 = x.c.p.y;
+      x.c.el.style.left = (x0 + (x.tx - x0) * p).toFixed(2) + 'rem';
+      x.c.el.style.top = (y0 + (x.ty - y0) * p).toFixed(2) + 'rem';
+      x.c.el.style.transform = 'scale(' + (1 - 0.7 * p).toFixed(3) + ')';
+      x.c.el.style.transformOrigin = 'top left';
+      // chữ trong ô tắt ngay khi bắt đầu bay (chỉ còn ô sáng bay về)
+      x.c.k.style.opacity = (1 - ST.clamp((t - x.t0) / 0.1)).toFixed(3);
+      const glow = ST.clamp((t - x.t0) / 0.15);
+      x.c.el.style.background = 'rgba(245,165,36,' + (0.05 + 0.5 * glow).toFixed(3) + ')';
+      x.c.el.style.borderColor = 'rgba(245,165,36,' + (0.2 + 0.6 * glow).toFixed(3) + ')';
+      // trước khi bay: mờ 22% đúng như cuối cảnh trước; khi bay: sáng lên; chạm hàng: tan vào
+      x.c.el.style.opacity = t < x.t0 ? '0.22' : Math.min(0.22 + 0.78 * glow, 1 - ST.clamp((t - (x.t1 - 0.12)) / 0.12)).toFixed(3);
+    });
+    rows.forEach((r, i) => {
+      const n = arrive[i].filter((a) => t >= a).length;
+      r.querySelector('.ct span').textContent = n;
+    });
+  });
+
+  // "Nắm năm cái này" → 5 hàng sáng vàng lần lượt
+  const tH = VG.timeOf('Nắm năm') ?? 2.6;
+  VG.addSeek((t) => { rows.forEach((r, i) => r.classList.toggle('hot', t >= tH + i * 0.12)); });
+</script>
+<script src="{{PROJECT}}/refine.js"></script>
+<script src="{{PROJECT}}/motion/core.js"></script>
+<script src="{{PROJECT}}/motion/accents.js"></script>
+<script src="{{PROJECT}}/motion/reading.js"></script>
+</body>
+</html>

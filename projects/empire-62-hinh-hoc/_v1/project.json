@@ -1,0 +1,31 @@
+{
+  "title": "62 công thức hình học quét sạch kiến thức – bứt phá điểm toán",
+  "slug": "empire-62-hinh-hoc",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": { "provider": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "+0Hz", "continuous": true, "pause": 0.35 },
+  "music": { "file": "auto", "mood": "upbeat", "volume": 0.22 },
+  "sfx": "rich",
+  "brand": { "name": "Empire Team", "series": "62 công thức hình học" },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Sáu mươi hai công thức hình học. Quét sạch kiến thức, bứt phá điểm toán!",
+      "sfx_cues": [{ "type": "impact", "t": 0.05, "volume": 0.5 }, { "type": "whoosh", "at": "Quét sạch" }, { "type": "whoosh", "at": "bứt phá" }]
+    },
+    {
+      "id": "p1",
+      "kind": "steps",
+      "narration": "Tam giác bất kỳ, năm cách tính diện tích. Tam giác vuông, nhớ hệ thức lượng. Tam giác đều, a bình căn ba trên bốn.",
+      "before": 0,
+      "shapes": [
+        { "key": "tam-giac-bat-ky", "say": "Tam giác bất kỳ" },
+        { "key": "tam-giac-vuong", "say": "Tam giác vuông" },
+        { "key": "tam-giac-deu", "say": "Tam giác đều" }
+      ],
+      "sfx_cues": [{ "type": "pop", "at": "Tam giác bất kỳ" }, { "type": "pop", "at": "Tam giác vuông" }, { "type": "pop", "at": "Tam giác đều" }]
+    }
+  ]
+}
