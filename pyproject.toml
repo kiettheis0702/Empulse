@@ -1,9 +1,34 @@
 [project]
-name = "vidgen"
+name = "gen-video"
 version = "0.3.0"
 description = "Idea/script/raw-video -> Vietnamese voice-over & auto-edited TikTok video (HTML motion graphics, FFmpeg editor, Higgsfield/AI video)"
 requires-python = ">=3.10"
-dependencies = ["edge-tts>=7.3.1", "playwright>=1.50"]
+dependencies = []
+
+[project.optional-dependencies]
+# media_common in both venvs needs only the standard library at import time.
+media = []
+# media_common downloads use the repo venv, GPU cleanup uses the voice venv.
+media-extra = ["torch", "yt-dlp"]
+# vidgen in the repo venv.
+vidgen = ["gen-video[media]", "edge-tts>=7.3.1", "numpy", "pillow", "playwright>=1.50", "soundfile"]
+# edit_studio in the repo venv inherits numpy and Pillow from vidgen.
+edit = ["gen-video[vidgen]"]
+# edit_studio cutouts run in the repo venv and the Whisper worker in the voice venv.
+edit-extra = ["onnxruntime", "torch", "transformers"]
+# studio_hub in the repo venv.
+hub = ["gen-video[edit]", "psutil"]
+# voice_studio in the dedicated VoiceStudio venv.
+vivoice = [
+    "gen-video[media]", "accelerate", "fastapi", "filelock", "gradio",
+    "httpx", "huggingface-hub", "librosa", "numpy", "psutil", "pydantic",
+    "rapidfuzz", "regex", "safetensors", "scipy", "sea-g2p", "soundfile",
+    "starlette", "torch", "transformers", "uvicorn",
+]
+# voice_studio engines and scoring in VoiceStudio, with a separate ZipVoice checkout.
+vivoice-extra = ["onnxruntime", "resemble-perth", "torchaudio", "utmosv2", "vieneu", "voxcpm", "zipvoice"]
+# Tests in the repo venv.
+dev = ["pytest>=8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "vidgen/tests", "edit_studio/tests", "studio_hub/tests", "media_common/tests"]
