@@ -14,6 +14,7 @@ ROUTER_MODULES: list[str] = [
     "voice_studio.routers.models",
     "voice_studio.routers.effects",
     "voice_studio.routers.compare",
+    "voice_studio.routers.projects",
 ]
 
 

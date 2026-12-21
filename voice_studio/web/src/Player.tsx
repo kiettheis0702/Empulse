@@ -10,7 +10,18 @@ export type Track = {
   source: 'Mẫu gốc' | 'Bản tạo' | 'So A/B'
   gainDb?: number
   startAt?: number
+  /** Effects page: play a variant rendered for this history item. */
   effectsHistory?: string
+  /** Projects page: play an asset served by the project router. */
+  projectSlug?: string
+}
+/** Where a track's audio comes from: effects variant, project asset, or the library asset route. */
+export function trackUrl(track: Track): string {
+  if (track.effectsHistory)
+    return '/v1/effects/' + encodeURIComponent(track.effectsHistory) + '/listen/' + encodeURIComponent(track.id)
+  if (track.projectSlug)
+    return '/v1/projects/' + encodeURIComponent(track.projectSlug) + '/assets/' + encodeURIComponent(track.id)
+  return asset(track.id)
 }
 interface Playback {
   track: Track | null
@@ -118,9 +129,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
         if (live) setError('Nhấn phát để nghe.')
       })
     })
-    const url = track.effectsHistory
-      ? '/v1/effects/' + encodeURIComponent(track.effectsHistory) + '/listen/' + encodeURIComponent(track.id)
-      : asset(track.id)
+    const url = trackUrl(track)
     void ws.load(url).catch(() => {
       if (live) setError('Không mở được tệp âm thanh.')
     })

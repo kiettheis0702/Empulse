@@ -538,12 +538,13 @@ class VoiceStudioPipeline:
         progress_cb: Callable[[str], None] | None = None,
         cancel_check: Callable[[], bool] | None = None,
         progress_event: Callable[[dict], None] | None = None,
+        selected_chunks: list[SpeechChunk] | None = None,
     ) -> StudioJobResult:
         cfg = config or SynthesisConfig()
         log = progress_cb or (lambda msg: None)
         check_cancelled(cancel_check)
 
-        if not text and not scenes:
+        if not text and not scenes and not selected_chunks:
             raise ValueError("Cần cung cấp `text` hoặc danh sách `scenes`.")
 
         log("1/5 Đang nạp / chuẩn hóa hồ sơ giọng clone...")
@@ -556,7 +557,11 @@ class VoiceStudioPipeline:
             log(f"  LoRA sẽ dùng: {profile.lora_path}")
 
         log("2/5 Đang chuẩn hóa văn bản tiếng Việt, công thức & chia nhịp hơi thở...")
-        if scenes:
+        if selected_chunks is not None:
+            # Project jobs keep the original dialogue context, even for a single replacement.
+            from dataclasses import replace
+            chunks = [replace(chunk, index=i) for i, chunk in enumerate(selected_chunks)]
+        elif scenes:
             chunks: list[SpeechChunk] = self.chunker.chunk_scenes(scenes, auto_en=True)
         else:
             chunks = self.chunker.chunk_text(text or "", auto_en=True)
