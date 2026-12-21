@@ -26,7 +26,7 @@ function AppFrame() {
     document.documentElement.classList.toggle('dark', !light)
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', light ? '#f5f5f4' : '#111112')
+      ?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--background').trim())
     localStorage.setItem('viv.theme', light ? 'light' : 'dark')
   }, [light])
   useEffect(() => {

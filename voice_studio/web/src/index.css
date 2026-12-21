@@ -1,57 +1,103 @@
 @import 'tailwindcss' source('.');
 @source not "./test";
 @import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
 
 :root {
   color-scheme: light;
-  --background: #f5f5f4;
-  --foreground: #19191b;
-  --card: white;
-  --muted: #5e5e65;
-  --border: #dbdbda;
-  --field: #f2f2f0;
-  --hover: #e7e6e3;
-  --accent: #825600;
-  --warning: #a33514;
-  --selected: #fff9e8;
-  --gold: #efc562;
-  --ink: #251b03;
-  --pad: clamp(16px, 2vw, 36px);
+  --background: #f6f4f0;
+  --surface: #fbfaf7;
+  --raised: #ffffff;
+  --field: #f1eee8;
+  --border: #e4dfd6;
+  --border-strong: #cfc8bb;
+  --foreground: #1b1915;
+  --muted: #6a6359;
+  --faint: #887f73;
+  --gold: #ac8226;
+  --gold-hi: #c9a03c;
+  --accent: #7c5a0e;
+  --ink: #1a1304;
+  --warning: #a8401c;
+  --success: #3f6b39;
+  --hover: rgba(40, 30, 10, 0.05);
+  --shadow: 0 12px 32px rgba(40, 30, 10, 0.12);
+  --glow-alpha: 15%;
 }
 .dark {
   color-scheme: dark;
-  --background: #111112;
-  --foreground: #f5f4f2;
-  --card: #1a1a1c;
-  --muted: #b0afb3;
-  --border: #303033;
-  --field: #131315;
-  --hover: #303033;
-  --accent: #efc562;
-  --warning: #ffac89;
-  --selected: #262218;
+  --background: #0c0b0a;
+  --surface: #121110;
+  --raised: #181715;
+  --field: #0f0e0d;
+  --border: #23211e;
+  --border-strong: #34312c;
+  --foreground: #f2f0ec;
+  --muted: #958e86;
+  --faint: #746e66;
+  --gold: #c9a24a;
+  --gold-hi: #ddb963;
+  --accent: #d8b35c;
+  --ink: #1a1304;
+  --warning: #e08a6c;
+  --success: #93b38c;
+  --hover: rgba(255, 244, 230, 0.05);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --glow-alpha: 30%;
+}
+
+/* Shared values resolve in the active theme on the html element. */
+:root {
+  --pad: clamp(16px, 2vw, 36px);
+  --card: var(--surface);
+  --selected: color-mix(in srgb, var(--gold) 8%, var(--surface));
+  --selected-wash: linear-gradient(180deg, color-mix(in srgb, var(--gold) 9%, transparent), transparent 70%);
+  --cta-glow:
+    0 4px 20px color-mix(in srgb, var(--gold) var(--glow-alpha), transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --ring: 0 0 0 3px color-mix(in srgb, var(--gold) 15%, transparent);
+  --thumb: color-mix(in srgb, var(--foreground) 14%, transparent);
+  --ease: 160ms ease-out;
 }
 html {
   background: var(--background);
   color: var(--foreground);
   font:
-    400 100%/1.5 'Be Vietnam Pro',
+    400 100%/1.55 'Be Vietnam Pro',
     sans-serif;
   accent-color: var(--accent);
   caret-color: var(--accent);
   font-variant-numeric: tabular-nums;
-  scrollbar-color: var(--muted) transparent;
-  scrollbar-width: thin;
 }
 ::selection {
   color: var(--ink);
   background: var(--gold);
 }
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--muted) 48%, transparent) transparent;
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--thumb);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+}
+
 .frame {
   height: 100dvh;
   min-height: 520px;
@@ -59,30 +105,20 @@ html {
 }
 h1,
 h2,
-strong,
-button {
+strong {
   font-weight: 600;
 }
 h1,
 h2 {
   font-size: 1.375rem;
-  white-space: nowrap;
-  letter-spacing: -0.03em;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 h1 {
   margin-right: auto;
 }
-h1 span,
-small,
-.clock,
-.notice {
+h1 span {
   color: var(--muted);
-}
-small,
-.clock,
-.notice,
-.excerpt {
-  font-size: 0.8125rem;
 }
 small {
   display: block;
@@ -113,8 +149,9 @@ a {
   touch-action: manipulation;
   cursor: pointer;
   transition:
-    background-color 0.14s,
-    color 0.14s;
+    background-color var(--ease),
+    color var(--ease),
+    border-color var(--ease);
   text-underline-offset: 3px;
 }
 button:hover:enabled,
@@ -138,7 +175,7 @@ button[data-active='true'],
 }
 :focus-visible,
 .search:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 .skip {
@@ -183,6 +220,165 @@ option {
 input[type='range'] {
   cursor: pointer;
   min-width: 0;
+}
+
+/* Shared controls. Keep .row paired with .surface (Lexicon has local flex rows). */
+button,
+label {
+  font-weight: 500;
+}
+.item-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+:where(.meta, small, .clock, .notice) {
+  font-size: 0.78125rem;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition:
+    border-color var(--ease),
+    background-color var(--ease);
+}
+.surface:hover {
+  border-color: var(--border-strong);
+}
+.surface.row {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+}
+.surface.row:hover {
+  background-color: var(--raised);
+}
+.surface[data-selected='true'] {
+  border-color: var(--gold);
+  background-image: var(--selected-wash);
+}
+.btn,
+.btn-primary {
+  border-radius: 999px;
+  min-height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+.btn {
+  border: 1px solid var(--faint);
+  color: var(--foreground);
+}
+.btn-primary {
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: var(--cta-glow);
+  font-weight: 600;
+}
+.btn-primary:enabled:hover,
+a.btn-primary:hover {
+  background: var(--gold-hi);
+  color: var(--ink);
+}
+.btn-primary:disabled {
+  opacity: 0.4;
+}
+.icon-btn {
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--faint);
+  flex: none;
+}
+.icon-btn:is(:hover, :focus-visible) {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.icon-btn[aria-pressed='true'],
+.icon-btn[data-active='true'] {
+  color: var(--gold);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--muted);
+}
+.field {
+  background: var(--field);
+  color: var(--foreground);
+  border: 1px solid var(--faint);
+  border-radius: 10px;
+  min-height: 38px;
+  min-width: 0;
+  padding: 6px 10px;
+}
+.field:focus {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--faint));
+  box-shadow: var(--ring);
+}
+.menu {
+  display: grid;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 0.875rem;
+}
+.menu :is(a, button) {
+  border-radius: 8px;
+  justify-content: flex-start;
+  padding: 0 12px;
+  gap: 10px;
+  color: var(--foreground);
+  outline-offset: -2px;
+}
+.menu svg {
+  color: var(--muted);
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity var(--ease),
+    transform var(--ease),
+    color var(--ease),
+    background-color var(--ease);
+}
+.surface:is(:hover, :focus-within, [data-active='true'], [data-selected='true']) .reveal,
+.reveal:is([aria-pressed='true'], [data-active='true'], :focus-within) {
+  opacity: 1;
+  transform: none;
+}
+@media (pointer: coarse) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .icon-btn,
+  .btn,
+  .btn-primary,
+  .field {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 nav {
   display: flex;
@@ -436,11 +632,11 @@ textarea {
   max-height: var(--radix-popover-content-available-height);
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--card);
+  background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
   font-size: 0.875rem;
-  box-shadow: 0 12px 36px #0003;
+  box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
 .panel label {
