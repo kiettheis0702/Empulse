@@ -32,6 +32,7 @@ test('Lồng tiếng xác nhận kế hoạch, nghe đúng mốc và lưu quyế
     natural_sec: 1.2,
     fitted_sec: 0.96,
     actual_sec: 0.875,
+    overrun_ms: 125,
     tempo_used: 1.25,
     flags: ['Nghe lại phép nhân'],
     voice_asr: text,
@@ -125,6 +126,7 @@ test('Lồng tiếng xác nhận kế hoạch, nghe đúng mốc và lưu quyế
   await page.screenshot({ path: info.outputPath('plan.png') })
   await start.click()
   await expect(page.getByText(/Bản nháp bị tràn/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /Lời đọc vượt mốc kết thúc 125 ms/ })).toBeVisible()
   expect(posts).toEqual([expect.objectContaining({ kind: 'dub', plan_id: 'p1', confirmed_cues: ['c1'] })])
   await expect(page.getByText(/^Đạt$/)).toHaveCount(0)
   async function checkPosition(element: Locator) {
@@ -151,12 +153,20 @@ test('Lồng tiếng xác nhận kế hoạch, nghe đúng mốc và lưu quyế
   await page.getByRole('button', { name: 'Lưu', exact: true }).click()
   await expect(page.getByText('Đã lưu')).toBeVisible()
   await page.screenshot({ path: info.outputPath('report.png') })
+  // A late ending in a silent gap must remain visible even without clipping or ASR flags.
+  report.clipped_cues = []
+  cue.flags = []
   await page.reload()
   await expect(page.getByLabel('Quyết định c1')).toHaveValue('asr_wrong')
   await expect(page.getByLabel('Ghi chú c1')).toHaveValue('Máy nhầm')
   await page.getByRole('button', { name: 'Chế độ sáng' }).click()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.waitForFunction(() => !document.documentElement.classList.contains('dark'))
+  await page.getByLabel(/Chỉ hiện cảnh báo/).check()
+  const late = page.getByRole('button', { name: /Lời đọc vượt mốc kết thúc 125 ms/ })
+  await late.scrollIntoViewIfNeeded()
+  await expect(late).toBeInViewport()
+  await expect(page.getByText(/Bản nháp bị tràn/)).toHaveCount(0)
   await page.screenshot({ path: info.outputPath('mobile.png'), animations: 'disabled' })
   expect(await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
   expect(posts).toHaveLength(1)

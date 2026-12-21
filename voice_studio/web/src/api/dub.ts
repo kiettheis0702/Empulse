@@ -16,6 +16,8 @@ export const decisions = {
 }
 export type Source = {
   voice: string
+  project?: string
+  project_id?: string
   cues_upload_id: string
   video_upload_id?: string
   resynth_cues: string[]
@@ -58,6 +60,7 @@ export type Row = {
   flags: string[]
   clipped: boolean
   clipped_ms: number | null
+  overrun_ms: number
   voice_asr: string
   mix_asr: string | null
   voice_asset_id: string | null
@@ -70,6 +73,7 @@ export type Report = {
   cues: Row[]
   license_warning: string | null
   clipped_cues: string[]
+  overrun_cues: string[]
   review_required: boolean
   export_ok: boolean
 }

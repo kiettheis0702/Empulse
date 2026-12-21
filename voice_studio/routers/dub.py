@@ -132,10 +132,12 @@ def report(history_id: str):
                          natural_sec=t.get("natural_sec"), fitted_sec=t.get("fitted_sec"),
                          actual_sec=round(end - start, 3), tempo_used=t.get("tempo_used"),
                          clipped_ms=t.get("clipped_ms"), clipped=cid in clipped, flags=flags[cid],
+                         overrun_ms=t.get("overrun_ms", 0),
                          voice_asr=" ".join(transcripts[cid]), mix_asr=t.get("mix_asr"),
                          voice_asset_id=item["assets"]["wav"], choice=choices.get(cid)))
     return public(dict(history_id=history_id, revision=revision, assets=item["assets"], cues=rows,
                        clipped_cues=sorted(clipped), listen_required_cues=sorted(listen),
+                       overrun_cues=doc.get("overrun_cues", []),
                        export_ok=not clipped and doc.get("export_ok") is True,
                        review_required=bool(clipped or any(flags.values()) or doc.get("review_required")),
                        license_warning=doc.get("license_warning")))

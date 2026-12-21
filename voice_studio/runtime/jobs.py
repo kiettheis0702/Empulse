@@ -14,7 +14,7 @@ from uuid import uuid4
 import psutil
 
 from . import state_dir
-from .errors import JobCancelled
+from .errors import JobCancelled, PlanChanged
 from .gpu_lock import current_holder, gpu_lock, gpu_is_free, reserve_model
 from .kinds import JobContext, get_kind
 
@@ -345,14 +345,18 @@ class JobWorker:
             return self.stopping.is_set() or store.cancelled(job_id)
 
         try:
+            job = store.get(job_id)
             ctx = JobContext(
-                job_id=job_id, request=store.get(job_id)["request"], pipeline=self.pipeline,
+                job_id=job_id, request=job["request"], pipeline=self.pipeline,
+                resolved_config=job["resolved_config"],
                 cancelled=cancelled, progress=lambda event: store.progress(job_id, event),
                 configure=lambda resolved: store.configure(job_id, resolved),
             )
             result = kind.run(ctx)
         except JobCancelled:
             store.stopped(job_id)
+        except PlanChanged as exc:
+            store.finish(job_id, "failed", error=str(exc))
         except Exception:
             log.exception("Lỗi khi chạy việc %s (%s)", job_id, kind.name)
             store.finish(job_id, "failed", error=kind.failure_message)

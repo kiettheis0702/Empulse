@@ -26,7 +26,7 @@ from .chunker import ProsodicChunker, SpeechChunk
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult
 from .duration_planner import Calibration, calibrate, count_units, forecast
-from .runtime.errors import check_cancelled, checkpoint
+from .runtime.errors import PlanChanged, check_cancelled, checkpoint
 from .voice_config import ResolvedVoice, build_synthesis_config, resolve_voice
 from .enroll import VoiceProfile, find_ffmpeg
 from .mastering import (
@@ -142,6 +142,7 @@ class _DubCache:
     signatures: dict[int, str] = field(default_factory=dict)
     natural_sec: dict[int, float] = field(default_factory=dict)
     cached_takes: dict[int, CandidateTake] = field(default_factory=dict)
+    pinned_ids: dict[int, str] = field(default_factory=dict)
     prev_takes: dict[int, CandidateTake] = field(default_factory=dict)
     stale_qa: list[SpeechChunk] = field(default_factory=list)
     resynth_seed_bump: dict[int, int] = field(default_factory=dict)
@@ -151,7 +152,8 @@ class _DubCache:
     def calibration(self) -> Calibration:
         # A repeated cue can reference the same WAV. Count distinct recordings only.
         samples = {
-            self.signatures[ch.index]: (ch.normalized.vieneu_text, self.natural_sec[ch.index])
+            self.pinned_ids.get(ch.index) or self.signatures[ch.index]:
+                (ch.normalized.vieneu_text, self.natural_sec[ch.index])
             for chunks in self.chunks.values() for ch in chunks if ch.index in self.natural_sec
         }
         return calibrate(list(samples.values()))
@@ -188,7 +190,7 @@ def _read_dub_profile(voice_id: str) -> VoiceProfile | None:
 def _prepare_dub_cache(
     cues: list[CueEntry], cache_dir: Path, profile: VoiceProfile | None, *,
     voice_id: str, voice_fp: str, qa_ver: str, engine_name: str, style_preset: str,
-    resolved: ResolvedVoice, raw: dict, force_cues: set[str], read_only: bool,
+    resolved: ResolvedVoice, raw: dict, force_cues: set[str], read_only: bool, job_id: str | None = None,
 ) -> _DubCache:
     chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
     chunker.normalizer.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
@@ -259,7 +261,8 @@ def _prepare_dub_cache(
             take = cached[0]
             cache.natural_sec[ch.index] = len(take.samples) / take.sample_rate
 
-        if ch.scene_id in force_cues or cached is None:
+        already_generated = job_id and cached and cached[1].get("job_id") == job_id
+        if cached is None or (ch.scene_id in force_cues and not already_generated):
             cache.to_synth.append(ch)
             if ch.scene_id in force_cues and not read_only:
                 if cached is not None:
@@ -358,7 +361,10 @@ def _cue_plan(
     pauses = 0.10 * pause_scale * max(0, len(chunks) - 1)
     budget = available_sec - pauses
     needed = natural / budget if budget > 0 else None
-    if forced:
+    pins = [cache.pinned_ids.get(ch.index) for ch in chunks]
+    if pins and all(pins):
+        action, reason = "reuse", "Dùng bản đọc đã ghim."
+    elif forced:
         action, reason = "resynth", "Đã yêu cầu đọc lại bằng --resynth."
     elif not measured:
         action, reason = "resynth", "Thiếu WAV hợp lệ cho lời, giọng và cấu hình hiện tại."
@@ -379,6 +385,10 @@ def _cue_plan(
         "method": "wav" if measured else "syllables", "rate_source": calibration.rate_source,
         "est_sec_at_base_tempo": round(natural / base_tempo + pauses, 2),
     }
+    if any(pins):
+        row["pinned_take_ids"] = pins
+        if len(pins) == 1:
+            row["pinned_take_id"] = pins[0]
     if needed is None or needed > listen_tempo_threshold:
         row.update(action="shorten", cache_action=action,
                    reason=f"Không vừa mốc ở {listen_tempo_threshold:.2f}×, đề nghị rút lời. {reason}")
@@ -601,24 +611,58 @@ def mix_voice_and_sfx(
     }
 
 
-def _rank_for_windows(cues, chunks, takes, duration, tempo):
+def _save_cached_take(cache_dir, sig, ch, selected, qa_ver, voice_fp, job_id):
+    """Publish completed files only. Metadata is the commit marker for the pair."""
+    meta = {
+        "cache_version": DUB_CACHE_VERSION,
+        "qa_version": qa_ver,
+        "voice_fingerprint": voice_fp,
+        "raw_text": ch.raw_text,
+        "normalized_text": ch.normalized.voxcpm_text,
+        "mode_used": selected.mode_used,
+        "seed": selected.seed,
+        "cfg_value": selected.cfg_value,
+        "asr_text": selected.asr_text,
+        **qa_details(selected),
+        "cer_score": selected.cer_score,
+        "syllable_errors": selected.syllable_errors,
+        "timbre_similarity": selected.timbre_similarity,
+        "total_score": selected.total_score,
+        "qa_notes": selected.qa_notes,
+    }
+    if job_id:
+        meta["job_id"] = job_id
+    tmp = cache_dir / uuid4().hex
+    wav, info = tmp.with_suffix(".wav.tmp"), tmp.with_suffix(".json.tmp")
+    dest = cache_dir / f"{sig}.json"
+    try:
+        sf.write(wav, selected.samples, selected.sample_rate, format="WAV", subtype="PCM_24")
+        info.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+        dest.unlink(missing_ok=True)
+        wav.replace(cache_dir / f"{sig}.wav")
+        info.replace(dest)
+    finally:
+        wav.unlink(missing_ok=True)
+        info.unlink(missing_ok=True)
+
+
+def _rank_for_window(cues, index, chunks, takes, duration, tempo):
     """When the top take would overrun, use clean alternatives before speeding up."""
-    ranked = {key: sorted(values, key=rank_key, reverse=True) for key, values in takes.items()}
-    for index, cue in enumerate(cues):
-        groups = [ranked[ch.index] for ch in chunks[cue.id]]
-        available = _recording_window(cues, index, duration)[0] - 0.10 * (len(groups) - 1)
-        excess = sum(g[0].duration_sec for g in groups) - available * tempo
-        for group in groups:
-            if excess <= 0:
-                break
-            best = group[0]
-            shorter = [i for i, t in enumerate(group[1:], 1) if t.duration_sec < best.duration_sec
-                       and not take_needs_review(t) and not t.syllable_errors]
-            if shorter:
-                # Preserve QA rank among fitting options. Otherwise recover as much time as possible.
-                choice = min(shorter, key=lambda i: max(0, excess - best.duration_sec + group[i].duration_sec))
-                group.insert(0, group.pop(choice))
-                excess -= best.duration_sec - group[0].duration_sec
+    ranked = {ch.index: sorted(takes[ch.index], key=rank_key, reverse=True) for ch in chunks}
+    groups = list(ranked.values())
+    available = _recording_window(cues, index, duration)[0] - 0.10 * (len(groups) - 1)
+    excess = sum(g[0].duration_sec for g in groups) - available * tempo
+    for group in groups:
+        if excess <= 0:
+            break
+        best = group[0]
+        shorter = [i for i, t in enumerate(group[1:], 1) if t.duration_sec < best.duration_sec
+                   and not take_needs_review(t) and not t.syllable_errors]
+        if shorter:
+            # Preserve QA rank among fitting options. Otherwise recover as much time as possible.
+            choice = min(shorter, key=lambda i: max(0, excess - best.duration_sec + group[i].duration_sec))
+            group.insert(0, group.pop(choice))
+            excess -= best.duration_sec - group[0].duration_sec
     return ranked
 
 
@@ -642,6 +686,8 @@ def dub_video_from_spec(
     progress_cb: Callable[[str], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
     progress_event: Callable[[dict], None] | None = None,
+    expected_input_id: str | None = None,
+    job_id: str | None = None,
 ) -> dict:
     """End-to-end cue-locked video dubbing + incremental cache + auto-ducked SFX muxing."""
     log = progress_cb or (lambda m: None)
@@ -706,8 +752,29 @@ def dub_video_from_spec(
     cache = _prepare_dub_cache(
         cues, cache_dir, profile, voice_id=profile_id, voice_fp=voice_fp, qa_ver=qa_ver,
         engine_name=engine_name, style_preset=style_preset, resolved=resolved, raw=raw,
-        force_cues=force_cues, read_only=audit_only,
+        force_cues=force_cues, read_only=audit_only, job_id=job_id,
     )
+    from .selections import runs
+
+    cue_chunks_map = cache.chunks
+    all_chunks = [ch for chunks in cue_chunks_map.values() for ch in chunks]
+    scopes = runs.scopes(raw.get("project_id") or job_slug, all_chunks)
+    pinned = runs.pinned(scopes, all_chunks, skip_stale=True)
+    if pinned:
+        cache.cached_takes.update(pinned)
+        cache.pinned_ids = {idx: take.pinned_id for idx, take in pinned.items()}
+        cache.natural_sec.update({idx: take.duration_sec for idx, take in pinned.items()})
+        cache.to_synth = [ch for ch in cache.to_synth if ch.index not in pinned]
+        cache.stale_qa = [ch for ch in cache.stale_qa if ch.index not in pinned]
+        for idx in pinned:
+            cache.prev_takes.pop(idx, None)
+
+    # Signatures describe normalized synthesis inputs even when the cache is empty.
+    # Check the same snapshot of pins we will actually render, including multi-chunk cues.
+    inputs = [raw, sorted(force_cues), resolved.to_dict(), voice_fp, cache.signatures, cache.pinned_ids]
+    input_id = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+    if expected_input_id is not None and input_id != expected_input_id:
+        raise PlanChanged()
     audit = audit_cues(
         cues, voice_id=profile_id, base_tempo=base_tempo, video_duration_sec=duration,
         project=raw.get("project"),
@@ -718,7 +785,7 @@ def dub_video_from_spec(
     for w in audit.warnings:
         log(f"  ⚠ [Audit] {w}")
     if audit_only:
-        return asdict(audit)
+        return dict(asdict(audit), input_id=input_id)
 
     if not audit.ok:
         raise ValueError("\n".join(audit.errors))
@@ -726,7 +793,6 @@ def dub_video_from_spec(
     total_video_sec = float(video_dur)
     from .pipeline import _make_engine, _synth_take, _write_review_html
 
-    from .selections import runs
     cache_dir.mkdir(parents=True, exist_ok=True)
     folder = job_dir
     job_dir = folder / "runs" / uuid4().hex
@@ -736,17 +802,9 @@ def dub_video_from_spec(
     if rights_note:
         log(f"  ⚠ [Quyền dùng giọng] {rights_note}")
 
-    cue_chunks_map = cache.chunks
-    all_chunks = [ch for chunks in cue_chunks_map.values() for ch in chunks]
     cached_takes, prev_takes = cache.cached_takes, cache.prev_takes
     stale_qa, to_synth = cache.stale_qa, cache.to_synth
     resynth_seed_bump = cache.resynth_seed_bump
-    scopes = runs.scopes(raw.get("project_id") or job_slug, all_chunks)
-    pinned = runs.pinned(scopes, all_chunks)
-    if pinned:
-        cached_takes.update(pinned)
-        to_synth = [ch for ch in to_synth if ch.index not in pinned]
-        stale_qa = [ch for ch in stale_qa if ch.index not in pinned]
     adopted_legacy = cache.adopted_legacy
 
     if adopted_legacy:
@@ -768,6 +826,12 @@ def dub_video_from_spec(
 
     takes_by_chunk: dict[int, list[CandidateTake]] = {idx: [tk] for idx, tk in cached_takes.items()}
 
+    cue_indices = {cue.id: i for i, cue in enumerate(cues)}
+    ranked_takes = takes_by_chunk.copy()
+
+    def save(ch, selected):
+        _save_cached_take(cache_dir, cache.signatures[ch.index], ch, selected, qa_ver, voice_fp, job_id)
+
     try:
         check_cancelled(cancel_check)
         reranker.load()
@@ -779,6 +843,7 @@ def dub_video_from_spec(
                 reranker.score_candidates(
                     ch, [cached_takes[ch.index]], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
                 )
+                save(ch, cached_takes[ch.index])
         if to_synth:
             check_cancelled(cancel_check)
             hw = check_hardware(min_free_ram_gib=3.5)
@@ -813,6 +878,19 @@ def dub_video_from_spec(
                         )
                         cands.append(tk)
                     takes_by_chunk[ch.index] = cands
+                    # Save even a partial cue. As soon as the last chunk is ready, apply
+                    # the original window-aware ranking before the next checkpoint.
+                    group = cue_chunks_map[ch.scene_id]
+                    if all(part.index in takes_by_chunk for part in group):
+                        ranked = _rank_for_window(cues, cue_indices[ch.scene_id], group, takes_by_chunk,
+                                                  total_video_sec, base_tempo)
+                        for part in group:
+                            if part.index not in ranked_takes or ranked[part.index][0] is not ranked_takes[part.index][0]:
+                                save(part, ranked[part.index][0])
+                        ranked_takes.update(ranked)
+                    else:
+                        ranked_takes[ch.index] = sorted(cands, key=rank_key, reverse=True)
+                        save(ch, ranked_takes[ch.index][0])
             finally:
                 engine.unload()
 
@@ -820,7 +898,6 @@ def dub_video_from_spec(
         take_files: dict[tuple[int, int], str] = {}
         cr_by_index: dict[int, ChunkSynthResult] = {}
 
-        ranked_takes = _rank_for_windows(cues, cue_chunks_map, takes_by_chunk, total_video_sec, base_tempo)
         for ch in all_chunks:
             ranked = ranked_takes[ch.index]
             selected = ranked[0]
@@ -848,40 +925,7 @@ def dub_video_from_spec(
             chunk_results.append(cr)
             cr_by_index[ch.index] = cr
 
-            # Cache right after synthesis, in the main job dir: entries are keyed by content (_sig), so they never
-            # touch an approved deliverable, and a crash while assembling must not throw away finished GPU work.
-            if ch.index in pinned:
-                continue
-            sig = cache.signatures[ch.index]
-            sf.write(str(cache_dir / f"{sig}.wav"), selected.samples, selected.sample_rate, subtype="PCM_24")
-            (cache_dir / f"{sig}.json").write_text(
-                json.dumps(
-                    {
-                        "cache_version": DUB_CACHE_VERSION,
-                        "qa_version": qa_ver,
-                        "voice_fingerprint": voice_fp,
-                        "raw_text": ch.raw_text,
-                        "normalized_text": ch.normalized.voxcpm_text,
-                        "mode_used": selected.mode_used,
-                        "seed": selected.seed,
-                        "cfg_value": selected.cfg_value,
-                        "asr_text": selected.asr_text,
-                        **qa_details(selected),
-                        "cer_score": selected.cer_score,
-                        "syllable_errors": selected.syllable_errors,
-                        "timbre_similarity": selected.timbre_similarity,
-                        "total_score": selected.total_score,
-                        "qa_notes": selected.qa_notes,
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                ),
-                encoding="utf-8",
-            )
-
         checkpoint(cancel_check, progress_event, "assembling", 0, len(cues))
-        # Honour a cancel only after every finished take is cached, so the GPU work survives.
-        check_cancelled(cancel_check)
         log(f"3/5 Khóa cứng {len(cues)} mốc hình trên timeline {total_video_sec:.2f}s (tempo {base_tempo:.2f}x)...")
         total_samples = int(round(total_video_sec * SR))
         rng = np.random.default_rng(20261118)
@@ -958,6 +1002,7 @@ def dub_video_from_spec(
                     cursor = min(hard_limit_sample, cursor + eff_intra)
 
             cue_end_s = cursor / SR
+            overrun_samples = max(0, cursor - round(cue.end * SR))
             tempo_used = round(eff_tempo, 3)
             clipped_ms = 0.0
             if clipped_samples_total:
@@ -990,6 +1035,7 @@ def dub_video_from_spec(
                     "cue_id": cue.id,
                     "window": [round(cue.start, 2), round(cue.end, 2)],
                     "actual": [round(cue_start_s, 3), round(cue_end_s, 3)],
+                    "overrun_ms": max(0.1, round(overrun_samples * 1000 / SR, 1)) if overrun_samples else 0,
                     "tempo_used": tempo_used,
                     "clipped_ms": clipped_ms,
                     "spoken": " ".join(cr.normalized_text for cr in crs),
@@ -1141,6 +1187,7 @@ def dub_video_from_spec(
         for cr in chunk_results
     ]
     summary = {
+        "project_slug": raw.get("project") or raw.get("project_id"),
         "status": "clipped" if not export_ok else "needs_review" if review_required else "ok",
         "run_status": "completed",
         "export_ok": export_ok,
@@ -1172,6 +1219,7 @@ def dub_video_from_spec(
         "mean_timbre_similarity": round(sum(timbres) / len(timbres), 4) if timbres else None,
         "needs_review_chunks_1based": needs_review,
         "clipped_cues": clipped_cues,
+        "overrun_cues": [row["cue_id"] for row in cue_timing_report if row["overrun_ms"]],
         "license_warning": rights_note,
         "cache": {
             "version": DUB_CACHE_VERSION,

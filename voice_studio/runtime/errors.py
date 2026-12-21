@@ -5,6 +5,11 @@ class JobCancelled(Exception):
     """The caller requested cancellation."""
 
 
+class PlanChanged(ValueError):
+    def __init__(self):
+        super().__init__("Kế hoạch đã thay đổi. Hãy kiểm tra và xác nhận lại.")
+
+
 def check_cancelled(cancel_check):
     if cancel_check is not None and cancel_check():
         raise JobCancelled("Đã hủy công việc.")
