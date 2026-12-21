@@ -39,10 +39,10 @@ class Forbidden:
         pytest.fail("Không được gọi TTS")
 
 
-def run(engine, locked=True):
-    view = pp.plan(SLUG, locked=locked).view
+def run(engine, locked=True, *, slug=SLUG):
+    view = pp.plan(slug, locked=locked).view
     kind = get_kind("project")
-    req = kind.request_model(client_request_id="test", kind="project", slug=SLUG, locked=locked,
+    req = kind.request_model(client_request_id="test", kind="project", slug=slug, locked=locked,
                              plan_id=view["plan_id"]).model_dump()
     return kind.run(JobContext("test", req, engine, lambda: False, lambda e: None, lambda c: None))
 
@@ -65,6 +65,92 @@ def project(monkeypatch, tmp_path):
     for router in feature_routers():
         app.include_router(router)
     return TestClient(app), path
+
+
+@pytest.fixture
+def pronunciation_project(project, tmp_path, monkeypatch):
+    from voice_studio.api_voice_config import voice_config_router
+    from voice_studio.routers import lexicon
+    from voice_studio.runtime import job_config
+
+    api, path = project
+    voices = tmp_path / "voices"
+    (voices / "test").mkdir(parents=True)
+    (voices / "test/profile.json").write_bytes(b"{}")
+    monkeypatch.setattr(lexicon, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(lexicon, "VOICES_DIR", voices)
+    monkeypatch.setattr(job_config, "VOICES_DIR", voices)
+    api.app.include_router(voice_config_router(lambda: voices))
+    doc = pp.read(path)
+    doc["scenes"] = doc["scenes"][:2]
+    doc["scenes"][0]["narration"] = "Sao sáng."
+    path.write_bytes(pp.encode(doc))
+    run(Fake())
+    return api, dict(scope=f"project:{SLUG}", pattern="Sao", replacement="trăng")
+
+
+def test_project_lexicon_impact_preview_plan_and_rebuild(pronunciation_project):
+    api, entry = pronunciation_project
+    previous = api.get(URL).json()
+    impact = api.post("/v1/lexicon/impact", json=dict(project=SLUG, entry=entry)).json()
+    assert impact["affected"] == [dict(scene_id="hook", index=0, raw_text="Sao sáng.",
+                                       before="Sao sáng.", after="Trăng sáng.")]
+    saved = api.post("/v1/lexicon", json=entry)
+    assert saved.status_code == 201
+    preview = api.post("/v1/text/preview", json=dict(voice="test", project=SLUG, text="Sao sáng.")).json()
+    assert preview["normalized"] == impact["affected"][0]["after"]
+    view = api.get(URL).json()
+    first, second = [s["lines"][0] for s in view["scenes"]]
+    assert first["normalized"] == preview["normalized"]
+    assert (first["action"], second["action"]) == ("resynth", "reuse")
+    assert view["plan_id"] != previous["plan_id"]
+
+    engine = Fake()
+    run(engine)
+    assert engine.calls == ["Sao sáng."]
+    chunks = pp.read(pp.output(SLUG) / "manifest.json")["chunks"]
+    assert chunks[0]["normalized_text"] == preview["normalized"]
+    assert chunks[1]["take_id"] == second["take_id"]
+    assert api.get(URL).json()["counts"] == {"reuse": 2}
+
+    assert api.delete("/v1/lexicon/" + saved.json()["id"]).status_code == 200
+    restored = api.get(URL).json()
+    assert restored["scenes"][0]["lines"][0]["normalized"] == "Sao sáng."
+    assert restored["counts"] == {"resynth": 1, "reuse": 1}
+
+
+def test_project_lexicon_scopes(pronunciation_project):
+    api, entry = pronunciation_project
+    other = pp.PROJECTS / "other/project.json"
+    other.parent.mkdir()
+    other.write_bytes(pp.encode(dict(pp.read(pp.project_path(SLUG)), slug="other")))
+    run(Fake(), locked=False, slug="other")
+    baseline = api.get("/v1/projects/other").json()
+    assert api.post("/v1/lexicon", json=entry).status_code == 201
+    assert api.get("/v1/projects/other").json() == baseline
+    for scope, word in [("global", "mưa"), ("voice:other", "gió")]:
+        assert api.post("/v1/lexicon", json=dict(entry, scope=scope, replacement=word)).status_code == 201
+    assert pp.plan(SLUG).lines()[0]["normalized"] == "Trăng sáng."
+    assert pp.plan("other").lines()[0]["normalized"] == "Mưa sáng."
+    assert api.post("/v1/lexicon", json=dict(entry, scope="voice:test", replacement="nắng")).status_code == 201
+    assert pp.plan(SLUG).lines()[0]["normalized"] == "Nắng sáng."
+
+
+def test_project_lexicon_preserves_stale_pin(pronunciation_project):
+    api, entry = pronunciation_project
+    store = pp.selections()
+    take = store.takes(project_id=SLUG, scene_id="hook")[0]
+    store.change(take["scope"], take["take_id"])
+    assert api.post("/v1/lexicon", json=entry).status_code == 201
+    assert pp.plan(SLUG).lines()[0]["pinned"]
+    view = api.get(URL).json()
+    edited = api.post(URL + "/save", json=dict(revision=view["revision"], locked=True,
+                                              edits={"hook": {"narration": "Sao rất sáng."}})).json()
+    line = edited["scenes"][0]["lines"][0]
+    assert line["stale"] and line["normalized"] == "Trăng rất sáng."
+    run(Fake())
+    pin, = store.pins(SLUG)
+    assert pin["stale"] and pin["take_id"] == take["take_id"]
 
 
 def test_one_sentence_only_locked_real_wav(project):

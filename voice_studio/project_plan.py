@@ -206,6 +206,7 @@ def plan(slug, *, edits=None, locked=False, voice=None):
         locked = old.get("locked", False)
     voice, cfg, resolved = settings(doc, old, voice)
     chunker = ProsodicChunker()
+    chunker.normalizer.project = slug
     if voice:
         chunker.normalizer.set_voice_lexicon(root() / "voices" / safe_voice(voice) / "lexicon.json")
     pairs = [(sid, sc["narration"], safe_voice(sc["voice"]) if sc.get("voice") else None)
