@@ -69,7 +69,7 @@ async function setup(page: Page, offline = false) {
     },
   }
 }
-const generate = (page: Page) => page.locator('.composer .primary')
+const generate = (page: Page) => page.locator('.composer .btn-primary')
 const sample = (page: Page) => page.getByRole('button', { name: 'Phát mẫu Hải Đăng' })
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: join(tmpdir(), 'viv-w7-' + name + '.png') })
@@ -330,4 +330,81 @@ test('#16 xem cách đọc, tạo theo thẻ, tải lại, hoàn thành và hủ
   await expect(page.locator('.notice')).toContainText('Đã hủy')
   expect(sends[0].client_request_id).not.toBe(sends[1].client_request_id)
   expect(errors).toEqual([])
+})
+
+test('voice card actions reveal on hover and focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await setup(page)
+  const card = page.locator('.voice[data-selected=false]').first()
+  const play = card.locator('.listen')
+  await expect(play).toHaveCSS('opacity', '0')
+  await card.hover()
+  await expect(play).toHaveCSS('opacity', '1')
+  await page.mouse.move(1, 1)
+  await expect(play).toHaveCSS('opacity', '0')
+  await card.locator('.selectVoice').focus()
+  await page.keyboard.press('Tab')
+  await expect(play).toBeFocused()
+  await expect(play).toHaveCSS('opacity', '1')
+})
+
+test.describe('touch', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  test('voice card actions always visible on touch', async ({ page }) => {
+    await setup(page)
+    const card = page.locator('.voice[data-selected=false]').first()
+    await expect(card.locator('.actions button')).toHaveCount(2)
+    for (const button of await card.locator('.actions button').all()) {
+      await expect(button).toHaveCSS('opacity', '1')
+      await expect(button).toHaveCSS('height', '44px')
+    }
+  })
+})
+
+test('favourited heart stays visible', async ({ page }) => {
+  await setup(page)
+  const card = page.locator('.voice[data-selected=false]').first()
+  const heart = card.getByLabel(/^Yêu thích /)
+  await card.hover()
+  await heart.click()
+  await page.getByRole('searchbox').focus()
+  await page.mouse.move(1, 1)
+  await expect(card.locator('.listen')).toHaveCSS('opacity', '0')
+  await expect(heart).toHaveCSS('opacity', '1')
+})
+
+test('rights glyph keeps its label', async ({ page }) => {
+  await setup(page)
+  for (const [i, name] of ['Chưa xác nhận', 'Thương mại', 'Phi thương mại'].entries()) {
+    await expect(page.locator('.voice').filter({ hasText: voices[i].display_name }).getByRole('img', { name })).toHaveAttribute('title', name)
+  }
+})
+
+test('long names clamp without clipping', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 })
+  const name = 'Ở Ỗ Ữ Cô Mai (thử clone ngắn từ Unit 1) dài dài'
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500 }))
+  await page.route('**/v1/library/voices*', (r) => r.fulfill({ json: { voices: [{ ...voices[0], display_name: name }] } }))
+  await page.goto('/studio/')
+  const title = page.locator('.voice strong')
+  await expect(title).toHaveAttribute('title', name)
+  await page.evaluate(() => document.fonts.ready)
+  const metrics = await title.evaluate((el) => ({
+    overflow: document.documentElement.scrollWidth - innerWidth,
+    clipped: el.scrollHeight - el.clientHeight,
+    leading: parseFloat(getComputedStyle(el).lineHeight) / parseFloat(getComputedStyle(el).fontSize),
+  }))
+  expect(metrics.overflow).toBeLessThanOrEqual(0)
+  expect(metrics.clipped).toBeLessThanOrEqual(2)
+  expect(metrics.leading).toBeGreaterThanOrEqual(1.45)
+})
+
+test('server down offers retries for voices and history', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Máy chủ gặp lỗi.' } }))
+  await page.goto('/studio/')
+  for (const list of ['.profiles', '.records']) {
+    const alert = page.locator(list).getByRole('alert').filter({ hasText: 'Thử lại' })
+    await expect(alert).toHaveText(/.+ Thử lại/)
+    await expect(alert.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  }
 })

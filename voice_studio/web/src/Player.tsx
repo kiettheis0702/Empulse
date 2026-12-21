@@ -51,7 +51,7 @@ export const usePlayback = create<Playback>((set, get) => ({
   },
 }))
 
-export function Listen({ track, label }: { track: Track | null; label: string }) {
+export function Listen({ track, label, className = '' }: { track: Track | null; label: string; className?: string }) {
   const playing = usePlayback(
     (s) =>
       !!track &&
@@ -63,7 +63,8 @@ export function Listen({ track, label }: { track: Track | null; label: string })
   const action = track ? (playing ? 'Tạm dừng ' : 'Phát ') + label : 'Không có tệp âm thanh'
   return (
     <button
-      className="listen"
+      className={'listen ' + className}
+      data-active={playing}
       disabled={!track}
       aria-label={action}
       title={action}

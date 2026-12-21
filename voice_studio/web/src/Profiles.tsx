@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heart, Search, ShieldCheck, ShieldQuestion, Check, SlidersHorizontal } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { cardNames, initials, matches, rightsLabel, type Voice } from './api'
+import { cardNames, matches, rightsLabel, type Voice } from './api'
 import { Listen } from './Player'
 
 const statusLabels = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
@@ -161,41 +161,43 @@ export function ProfileList({
               fav = liked.includes(id)
             const sample = v.samples.find((s) => s.kind === 'prompt') ?? v.samples[0]
             const name = names.get(id) ?? id
-            const badge = initials(name)
-            const color = Array.from(id).reduce((n, c) => n + c.charCodeAt(0), 0) % 6
+            const rights = [rightsLabel(v), v.rights.license_warning].filter(Boolean).join(' · ')
+            const Shield = v.rights.rights_confirmed ? ShieldCheck : ShieldQuestion
             return (
-              <article className="voice" key={id} data-selected={selectedVoice}>
+              <article className="surface voice" key={id} data-selected={selectedVoice}>
                 <button
                   className="selectVoice"
                   aria-pressed={selectedVoice}
                   title={v.display_name || name}
                   onClick={() => choose(v)}
                 >
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={'avatar tint' + color}>
-                      {badge}
-                    </span>
-                    <strong className="line-clamp-2">{name}</strong>
-                    {selectedVoice && <Check className="accent" />}
+                  <span className="flex items-start gap-2">
+                    <strong className="item-title line-clamp-2" title={v.display_name || name}>{name}</strong>
+                    {selectedVoice && <Check className="check" />}
                   </span>
-                  <small>
-                    {v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2'} · {v.accent || 'Chưa rõ vùng'} ·{' '}
-                    {statusLabels[v.status]}
-                  </small>
-                  <small
-                    className="flex items-center gap-1"
-                    title={v.rights.license_warning ?? undefined}
-                  >
-                    {v.rights.rights_confirmed ? <ShieldCheck /> : <ShieldQuestion />}
-                    {rightsLabel(v)}
-                  </small>
+                  <span className="voice-meta">
+                    <span className="chip">{v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2'}</span>
+                    <span className="chip">{v.accent || 'Chưa rõ vùng'}</span>
+                    <span className="chip">{statusLabels[v.status]}</span>
+                    <span
+                      className="rights"
+                      data-state={v.rights.license_warning ? 'warning' : v.rights.rights_confirmed ? 'confirmed' : undefined}
+                      role="img"
+                      aria-label={rights}
+                      title={rights}
+                    >
+                      <Shield aria-hidden="true" />
+                    </span>
+                  </span>
                 </button>
-                <div className="actions flex items-center justify-between">
+                <div className="actions flex items-center justify-end">
                   <Listen
+                    className="icon-btn reveal"
                     track={sample ? { id: sample.asset_id, title: name, source: 'Mẫu gốc' } : null}
                     label={'mẫu ' + name}
                   />
                   <button
+                    className="icon-btn reveal"
                     aria-label={'Yêu thích ' + name}
                     title={fav ? 'Bỏ yêu thích' : 'Yêu thích'}
                     aria-pressed={fav}

@@ -106,14 +106,14 @@ export function FloatingGenerateBox({
   return (
     <section className="composer" aria-label="Soạn lời">
       <div className="flex items-center gap-2">
-        <Mic className="accent" />
+        <Mic />
         <strong className="truncate" title={voice?.display_name}>
           {voice ? shortName(voice) : 'Chọn giọng'}
         </strong>
         <small className="shrink-0 max-sm:hidden">· Tiếng Việt</small>
         <small className="ml-auto shrink-0">{text.length.toLocaleString('vi-VN')} ký tự</small>
         <button
-          className="shrink-0 px-2"
+          className="meta compare-link shrink-0 px-2"
           disabled={!id || !text.trim()}
           title={!text.trim() ? 'Nhập lời đọc để so A/B' : 'So hai bản cùng lời'}
           onClick={() => id && go('so-ab', { voice: id })}
@@ -134,6 +134,7 @@ export function FloatingGenerateBox({
       />
       <div className="controls flex items-center gap-2">
         <select
+          className="field"
           aria-label="Phong cách"
           disabled={!settings}
           value={settings?.style_preset ?? ''}
@@ -149,6 +150,7 @@ export function FloatingGenerateBox({
           ))}
         </select>
         <select
+          className="field"
           aria-label="Tốc độ"
           disabled={!settings}
           value={settings?.tempo ?? ''}
@@ -253,7 +255,7 @@ export function FloatingGenerateBox({
           )}
         </Popover.Root>
         <button
-          className="primary ml-auto"
+          className="btn-primary ml-auto"
           disabled={blocked}
           aria-label="Tạo giọng"
           title={problem || (!text.trim() ? 'Nhập lời đọc để tạo giọng' : 'Tạo giọng')}
