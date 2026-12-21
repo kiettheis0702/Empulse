@@ -161,7 +161,7 @@ def register(store, run, doc, results, files, scopes, review):
                                                      for s, cr in zip(scopes, results)])
 
 
-def pinned(scopes, chunks):
+def pinned(scopes, chunks, *, skip_stale=False):
     """Resolve exactly the selected revision. A missing pinned file blocks publication."""
     if not scopes or not scopes[0]:
         return {}
@@ -171,7 +171,7 @@ def pinned(scopes, chunks):
     import soundfile as sf
     from ..engines.base import CandidateTake
     project = scopes[0]["project_id"]
-    pins = {p["scope"]["line_id"]: p for p in store.pins(project)}
+    pins = {p["scope"]["line_id"]: p for p in store.pins(project) if not (skip_stale and p["stale"])}
     if not pins:
         return {}
     takes = {t["take_id"]: t for t in store.takes(project_id=project)}

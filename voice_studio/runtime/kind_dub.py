@@ -16,7 +16,7 @@ from .. import dubbing, ids
 from ..library import api
 from ..library.voices import profiles, public
 from ..uploads import upload_path
-from .errors import check_cancelled
+from .errors import PlanChanged, check_cancelled
 from .kinds import JobContext, JobKind, register
 
 
@@ -26,6 +26,8 @@ class DubInput(BaseModel):
     cues_upload_id: str = Field(pattern=r"^[a-f0-9]{32}\.(json|srt)$")
     video_upload_id: str | None = Field(None, pattern=r"^[a-f0-9]{32}\.mp4$")
     resynth_cues: list[str] = Field(default_factory=list)
+    project: str | None = Field(None, pattern=r"^[\w-]+$", max_length=128)
+    project_id: str | None = Field(None, pattern=r"^[\w-]+$", max_length=128)
 
     @field_validator("resynth_cues", "confirmed_cues", check_fields=False)
     @classmethod
@@ -110,7 +112,8 @@ def prepare(request):
         if not math.isfinite(end) or end > 3600:
             raise ValueError("Thời lượng không hợp lệ.")
         spec["duration_sec"] = end + 0.24
-    spec.update(video=str(video) if video else None, voice=request.voice, job_dir=str(folder),
+    spec.update(video=str(video) if video else None, voice=request.voice, job_dir=str(folder), job_name=folder.name,
+                project=request.project or request.project_id, project_id=request.project_id or request.project,
                 out_mp4=str(folder / "dub.mp4"), out_srt=str(folder / "subtitles.srt"))
     path = table.with_name(f"{uuid4().hex}.tmp")
     try:
@@ -139,12 +142,17 @@ def run_dub(ctx: JobContext):
     with prepare(req) as path:
         audit = inspect_plan(path, req)
         confirmed = [r["cue_id"] for r in audit["plan"]]
-        if not audit["ok"] or req.plan_id != audit["plan_id"] or req.confirmed_cues != confirmed:
-            raise ValueError("Kế hoạch đã thay đổi. Hãy kiểm tra và xác nhận lại.")
-        ctx.configure({"voice": req.voice, "plan_id": req.plan_id})
+        # Only the first attempt must match the cache-dependent preview. Later attempts
+        # see WAVs produced by this job, but may never accept different inputs.
+        prior = (ctx.resolved_config or {}).get("input_id")
+        matches = prior == audit["input_id"] if prior else req.plan_id == audit["plan_id"]
+        if not audit["ok"] or not matches or req.confirmed_cues != confirmed:
+            raise PlanChanged()
+        ctx.configure({"voice": req.voice, "plan_id": req.plan_id, "input_id": audit["input_id"]})
         result = dubbing.dub_video_from_spec(
             path, audio_only=not req.video_upload_id, verify_mix=True, resynth_cues=set(req.resynth_cues),
             cancel_check=ctx.cancelled, progress_event=ctx.progress,
+            expected_input_id=audit["input_id"], job_id=ctx.job_id,
         )
     manifest = Path(result["voice_wav"]).parent / "manifest.json"
     hid = ids.history_id(manifest, api.library.outputs)
@@ -152,7 +160,7 @@ def run_dub(ctx: JobContext):
     if not item or not item["assets"]["wav"]:
         raise ValueError("Thiếu bản ghi trong thư viện.")
     return {**{k: result[k] for k in ("status", "run_status", "review_required", "export_ok", "ok",
-                                     "clipped_cues", "listen_required_cues")},
+                                     "clipped_cues", "overrun_cues", "listen_required_cues")},
             **{k: item[k] for k in ("history_id", "duration_sec", "needs_review_count")}}
 
 

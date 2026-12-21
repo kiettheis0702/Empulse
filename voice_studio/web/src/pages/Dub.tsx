@@ -308,7 +308,7 @@ function Review({ id }: { id: string }) {
   const [onlyFlags, setFilter] = useState(false)
   const report = query.data
   const clipped = (r: Row) => r.clipped || !!r.clipped_ms || report?.clipped_cues.includes(r.cue_id)
-  const flagged = (r: Row) => clipped(r) || r.flags.length > 0
+  const flagged = (r: Row) => clipped(r) || r.overrun_ms > 0 || r.flags.length > 0
   function play(row: Row, film: boolean, warning = false) {
     const start = row.actual[0]
     const player = usePlayback.getState()
@@ -438,6 +438,14 @@ function Review({ id }: { id: string }) {
                               <strong className="block">
                                 Tràn mốc{r.clipped_ms ? ' ' + r.clipped_ms + ' ms' : ''}
                               </strong>
+                            )}
+                            {r.overrun_ms > 0 && (
+                              <span className="block">
+                                Lời đọc vượt mốc kết thúc{' '}
+                                <span className="whitespace-nowrap tabular-nums">
+                                  {r.overrun_ms.toLocaleString('vi-VN')} ms
+                                </span>
+                              </span>
                             )}
                             {r.flags.join(' · ')}
                           </span>

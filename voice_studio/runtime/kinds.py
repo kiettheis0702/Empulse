@@ -34,6 +34,7 @@ class JobContext:
     cancelled: Callable[[], bool]
     progress: Callable[[dict], None]  # {"stage": str, "done": int, "total": int | None}
     configure: Callable[[dict], None]  # stores the resolved config shown as Job.resolved_config
+    resolved_config: dict | None = None  # persisted by a previous attempt of this same job
 
 
 @dataclass(frozen=True)
