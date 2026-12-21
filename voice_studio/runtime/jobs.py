@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import shutil
 import sqlite3
 import subprocess
 import threading
@@ -13,7 +14,7 @@ from uuid import uuid4
 
 import psutil
 
-from . import state_dir
+from . import job_progress_dir, state_dir
 from .errors import JobCancelled, PlanChanged
 from .gpu_lock import current_holder, gpu_lock, gpu_is_free, reserve_model
 from .kinds import JobContext, get_kind
@@ -84,6 +85,24 @@ class JobStore:
             db.execute("CREATE INDEX IF NOT EXISTS jobs_priority ON jobs(state,priority DESC,seq)")
             db.execute(f"PRAGMA user_version={_SCHEMA_VERSION}")
             self._recover(db)
+        # A crash after committing the terminal state can leave private audio behind.
+        for folder in self.path.parent.glob("job-progress/*"):
+            if folder.is_dir():
+                self._discard_finished_progress(folder.name)
+
+    def _discard_finished_progress(self, job_id):
+        try:
+            folder = job_progress_dir(job_id)
+        except ValueError:
+            return
+        if not folder.is_dir():
+            return
+        with self._db() as db:
+            row = db.execute("SELECT state,request FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        if row and row["state"] in ("done", "failed", "cancelled"):
+            kind = get_kind(json.loads(row["request"])["kind"])
+            if kind and row["state"] not in kind.retry_states:
+                shutil.rmtree(folder, ignore_errors=True)
 
     @staticmethod
     def _recover(db):
@@ -172,6 +191,7 @@ class JobStore:
             db.execute("""UPDATE jobs SET state='cancelled',stage=NULL,wait_reason=NULL,finished_at=?
                           WHERE job_id=? AND state IN ('queued','paused')""", (_now(), job_id))
             db.execute("UPDATE jobs SET cancel_requested=1 WHERE job_id=? AND state='running'", (job_id,))
+        self._discard_finished_progress(job_id)
         return self.get(job_id)
 
     def pending(self):
@@ -236,6 +256,7 @@ class JobStore:
                 finished_at=CASE WHEN pause_requested AND NOT cancel_requested THEN NULL ELSE ? END,
                 error=CASE WHEN NOT (pause_requested OR cancel_requested) THEN 'Máy chủ đã dừng khi đang xử lý.' END,
                 stage=NULL,pause_requested=0 WHERE job_id=? AND state='running'""", (_now(), job_id))
+        self._discard_finished_progress(job_id)
 
     def configure(self, job_id, resolved):
         with self._db() as db:
@@ -252,6 +273,7 @@ class JobStore:
                           done=CASE WHEN ?='done' THEN coalesce(total,done) ELSE done END
                           WHERE job_id=? AND state='running'""",
                        (state, _now(), json.dumps(result) if result else None, error, state, job_id))
+        self._discard_finished_progress(job_id)
 
 
 def _available_memory(gpu):

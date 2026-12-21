@@ -5,12 +5,12 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..identifiers import Identifier
 from ..library import api
 from ..library.voices import public
 from ..selections import Selections, data_root
 
 router = APIRouter(prefix="/v1", route_class=api.LibraryRoute)
-Identifier = Annotated[str, Field(pattern=r"^[\w][\w.-]*$", max_length=256)]
 
 
 class Scope(BaseModel):

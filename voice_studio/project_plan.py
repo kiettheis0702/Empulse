@@ -16,11 +16,11 @@ from vidgen.studio_voices import project_overrides
 
 from . import config, ids
 from .chunker import ProsodicChunker
+from .identifiers import SLUG
 from .runtime.job_config import build_job_config
 
 PROJECTS = config.REPO_ROOT / "projects"
 WRITE_LOCK = threading.RLock()
-SLUG = r"^[\w][\w.-]*$"
 
 
 def root():

@@ -17,18 +17,20 @@ from ..library import api
 from ..library.voices import public
 from ..qa import syllable_errors
 from ..runtime import state_dir
+from ..runtime.api_jobs import JobsRoute
 from ..runtime.kind_dub import DubInput, inspect_plan, prepare
 
 router = APIRouter(prefix="/v1/dub", route_class=api.LibraryRoute)
 
 
-@router.post("/audit")
 def audit(body: DubInput):
     try:
         with prepare(body) as path:
             return public(inspect_plan(path, body))
     except FileNotFoundError as exc:
         raise HTTPException(404, "Thiếu tệp nguồn. Hãy tải lại bảng mốc và phim.") from exc
+    except OSError as exc:
+        raise HTTPException(503, "Không thể truy cập thư viện giọng") from exc
     except ValueError as exc:
         message = str(exc)
         if message.startswith(("Lỗi cấu hình mốc", "[", "Không tìm thấy giọng", "Mã câu", "Thiếu", "Bảng mốc")):
@@ -36,6 +38,10 @@ def audit(body: DubInput):
         raise HTTPException(422, "Kiểm tra định dạng JSON hoặc SRT, thời gian và lời từng câu.") from exc
     except (TypeError, KeyError, AttributeError, RuntimeError, OverflowError, RecursionError) as exc:
         raise HTTPException(422, "Không đọc được bảng mốc hoặc thời lượng phim.") from exc
+
+
+# Use the same body-validation response (422) as submission, including invalid scope IDs.
+router.add_api_route("/audit", audit, methods=["POST"], route_class_override=JobsRoute)
 
 
 def import_check_csv(path: Path):
