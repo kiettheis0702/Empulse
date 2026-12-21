@@ -1,3 +1,7 @@
+import { QueryFailure } from '../PageState'
+import { joinMeta } from '../display'
+import { Settings2 } from 'lucide-react'
+import './Settings.css'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
 
@@ -29,75 +33,81 @@ export default function SettingsPage() {
   const data = q.data
   const holder = data?.gpu_holder
   return (
-    <main className="page" aria-label="Cài đặt">
-      <h1>Cài đặt</h1>
-      {q.isPending && <p role="status">Đang đọc cài đặt…</p>}
-      {q.isError && (
-        <p className="warn" role="alert">
-          {q.error.message}{' '}
-          <button className="tool" onClick={() => q.refetch()}>
-            Thử lại
-          </button>
-        </p>
-      )}
-      {data && !q.isError && (
-        <div className="max-w-2xl">
-          <fieldset className="mt-6 min-w-0" disabled={save.isPending}>
-            <legend className="font-semibold text-base">Giao diện khi mở cổng {data.ports.ui}</legend>
-            <div className="flex gap-x-6 flex-wrap">
-              {(['next', 'gradio'] as const).map((mode) => (
-                <label
-                  key={mode}
-                  className="inline-flex items-center gap-2 min-h-11 cursor-pointer hover:text-(--accent)"
-                >
-                  <input
-                    type="radio"
-                    name="ui"
-                    value={mode}
-                    className="accent-(--accent)"
-                    checked={(save.isPending ? save.variables : data.saved_ui) === mode}
-                    onChange={() => save.mutate(mode)}
-                  />
-                  {names[mode]}
-                </label>
-              ))}
-            </div>
-            <p className="notice">Lựa chọn áp dụng khi mở lại ViVoice từ Studio Hub hoặc lệnh ui.</p>
-            {data.environment && (
-              <p className="warn">Biến VIVOICE_UI đang ưu tiên {names[data.ui]} trên máy chủ này.</p>
-            )}
-            <p role="status" className="accent min-h-6 mt-1">
-              {save.isPending ? 'Đang lưu…' : save.isSuccess ? 'Đã lưu lựa chọn.' : ''}
-            </p>
-            {save.error && (
-              <p role="alert" className="warn">
-                {save.error.message}
-              </p>
-            )}
-          </fieldset>
-          <h2 className="mt-5 mb-2">Dịch vụ trên máy</h2>
-          <dl className="tabular-nums">
-            {[
-              [
-                'Máy chủ hiện tại',
-                (data.service === 'online' ? 'Đang chạy' : 'Đang khởi động') + ' · ' + data.port,
-              ],
-              ['Thư mục dữ liệu', data.data_root],
-              ['Cổng mặc định', 'Studio ' + data.ports.studio + ' · API ' + data.ports.serve],
-              ['Việc đang chờ', data.queue_length ?? 'Chưa xác định'],
-              ['GPU', holder ? holder.label + ' · PID ' + holder.pid : 'Chưa có tiến trình giữ khóa'],
-            ].map(([label, value]) => (
-              <div
-                key={label}
-                className="border-b border-(--border) py-3 flex flex-wrap gap-2 justify-between"
-              >
-                <dt className="text-(--muted)">{label}</dt>
-                <dd className="wrap-anywhere">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
+    <main className="page page-settings" aria-label="Cài đặt">
+      <div className="grid max-w-3xl gap-6 wrap-anywhere">
+        <h2>Cài đặt</h2>
+        {q.isPending && (
+          <p className="surface padded meta flex items-center gap-3" role="status">
+            <Settings2 aria-hidden className="text-(--faint)" />
+            Đang đọc cài đặt…
+          </p>
+        )}
+        {q.isError && <QueryFailure message={q.error.message} retry={() => q.refetch()} />}
+        {data && !q.isError && (
+          <>
+            <section className="surface padded">
+              <fieldset className="min-w-0" disabled={save.isPending}>
+                <legend className="item-title">Giao diện khi mở cổng {data.ports.ui}</legend>
+                <div className="flex gap-x-6 flex-wrap my-1">
+                  {(['next', 'gradio'] as const).map((mode) => (
+                    <label key={mode} className="inline-flex items-center gap-2 min-h-11 cursor-pointer">
+                      <input
+                        className="radio"
+                        type="radio"
+                        name="ui"
+                        value={mode}
+                        checked={(save.isPending ? save.variables : data.saved_ui) === mode}
+                        onChange={() => save.mutate(mode)}
+                      />
+                      {names[mode]}
+                    </label>
+                  ))}
+                </div>
+                <p className="notice">Lựa chọn áp dụng khi mở lại ViVoice từ Studio Hub hoặc lệnh ui.</p>
+                {data.environment && (
+                  <p className="warn">Biến VIVOICE_UI đang ưu tiên {names[data.ui]} trên máy chủ này.</p>
+                )}
+                <p role="status" className="meta mt-1 empty:hidden">
+                  {save.isPending ? 'Đang lưu…' : save.isSuccess ? 'Đã lưu lựa chọn.' : ''}
+                </p>
+                {save.error && (
+                  <p role="alert" className="warn">
+                    {save.error.message}
+                  </p>
+                )}
+              </fieldset>
+            </section>
+            <section className="surface padded">
+              <h3 className="item-title mb-1">Dịch vụ trên máy</h3>
+              <dl className="tabular-nums">
+                {(
+                  [
+                    [
+                      'Máy chủ hiện tại',
+                      (data.service === 'online' ? 'Đang chạy' : 'Đang khởi động') + ' · ' + data.port,
+                      data.service === 'online',
+                    ],
+                    ['Thư mục dữ liệu', data.data_root],
+                    ['Cổng mặc định', 'Studio ' + data.ports.studio + ' · API ' + data.ports.serve],
+                    ['Việc đang chờ', data.queue_length ?? 'Chưa xác định'],
+                    [
+                      'GPU',
+                      holder ? joinMeta(holder.label, 'PID ' + holder.pid) : 'Chưa có tiến trình giữ khóa',
+                    ],
+                  ] as const
+                ).map(([label, value, online]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd className="meta" data-online={online}>
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </>
+        )}
+      </div>
     </main>
   )
 }

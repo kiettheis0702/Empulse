@@ -1,8 +1,11 @@
+import { QueryFailure } from '../PageState'
+import { displayScript, displayVoice, joinMeta } from '../display'
+import { FieldSelect } from '../FieldSelect'
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react'
-import { api, type Voice } from '../api'
-import { useRoute } from '../app'
+import { ArrowRight, BookOpen, CircleAlert, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { api, rankVoices, type Voice } from '../api'
+import { savedVoice, useRoute } from '../app'
 import {
   contexts,
   languages,
@@ -42,8 +45,8 @@ function options(values: Record<string, string>) {
 }
 function VoiceOptions({ voices }: { voices: Voice[] }) {
   return voices.map((v) => (
-    <option key={v.voice_id} value={v.voice_id}>
-      {v.display_name}
+    <option key={v.voice_id} value={v.voice_id} title={v.display_name}>
+      {displayVoice(v.display_name)}
     </option>
   ))
 }
@@ -51,6 +54,7 @@ function Problem({ error }: { error: Error | null }) {
   return (
     error && (
       <p className="warn" role="alert">
+        <CircleAlert aria-hidden className="inline text-(--faint) mr-2" />
         {error.message}
       </p>
     )
@@ -69,11 +73,13 @@ function Trial({
   setProject: (p: string) => void
 }) {
   const [text, setText] = useState('')
-  const [choice, choose] = useState('')
-  const voice = choice || voices.find((v) => v.status !== 'retired')?.voice_id || ''
+  const [choice, choose] = useState(savedVoice)
+  const selected = voices.find((v) => v.voice_id === choice) ?? voices.find((v) => v.status !== 'retired')
+  const voice = selected?.voice_id ?? ''
   const trial = useMutation({ mutationFn: () => preview(voice, text, project) })
   return (
     <form
+      className="surface padded form-grid single"
       autoComplete="off"
       onChange={() => trial.reset()}
       onSubmit={(e) => {
@@ -81,17 +87,24 @@ function Trial({
         trial.mutate()
       }}
     >
-      <h2>Thử câu</h2>
+      <h3 className="item-title">Thử câu</h3>
       <label>
         Giọng đọc
-        <select name="voice" disabled={!voices.length} value={voice} onChange={(e) => choose(e.target.value)}>
+        <FieldSelect
+          title={selected?.display_name}
+          name="voice"
+          disabled={!voices.length}
+          value={voice}
+          onChange={(e) => choose(e.target.value)}
+        >
           {!voice && <option value="">Chưa có giọng đọc</option>}
           <VoiceOptions voices={voices} />
-        </select>
+        </FieldSelect>
       </label>
       <label>
         Mã dự án (tùy chọn)
         <input
+          className="field"
           name="project"
           placeholder="Ví dụ, hinh-hoc"
           value={project}
@@ -101,6 +114,7 @@ function Trial({
       <label>
         Lời cần thử
         <textarea
+          className="field"
           name="text"
           rows={3}
           placeholder="Thể tích bằng B x H."
@@ -108,14 +122,14 @@ function Trial({
           onChange={(e) => setText(e.target.value)}
         />
       </label>
-      <button className="tool" disabled={!text.trim() || !voice || trial.isPending}>
+      <button className="btn" disabled={!text.trim() || !voice || trial.isPending}>
         {trial.isPending ? 'Đang chuẩn hóa…' : 'Xem lời chuẩn hóa'}
       </button>
       <Problem error={trial.error} />
       {trial.data && (
         <div className="diff" role="status">
           <small>Lời đã chuẩn hóa</small>
-          <p className="accent text-base">{trial.data.normalized || 'Không có lời để đọc.'}</p>
+          <p className="item-title">{displayScript(trial.data.normalized) || 'Không có lời để đọc.'}</p>
           {!!trial.data.applied.length && <strong className="block mt-4">Quy tắc đã áp dụng</strong>}
           <ul>
             {trial.data.applied.map((m, i) => {
@@ -123,11 +137,13 @@ function Trial({
               return (
                 <li key={i}>
                   <div className="row">
-                    {m.before}
+                    {displayScript(m.before)}
                     <ArrowRight aria-hidden />
-                    {m.after}
+                    {displayScript(m.after)}
                   </div>
-                  <small>{rule ? rule.pattern + ' · ' + scopeLabel(rule.scope, voices) : m.entry_id}</small>
+                  <small>
+                    {rule ? rule.pattern + ' · ' + scopeLabel(rule.scope, voices) : m.entry_id}
+                  </small>
                 </li>
               )
             })}
@@ -165,20 +181,40 @@ function Editor({
     check.reset()
     setDraft({ ...draft, ...patch })
   }
-  const valid = Boolean(draft.pattern.trim() && draft.replacement.trim() && (kind === 'global' || target))
+  const [hint, setHint] = useState(false)
+  const valid = Boolean(
+    draft.pattern.trim() && draft.replacement.trim() && (kind === 'global' || target),
+  )
   return (
     <form
+      className="surface padded form-grid single"
       autoComplete="off"
       onSubmit={(e) => {
         e.preventDefault()
+        if (!valid) {
+          setHint(true)
+          const field = !draft.pattern.trim()
+            ? 'pattern'
+            : !draft.replacement.trim()
+              ? 'replacement'
+              : 'scope'
+          e.currentTarget.querySelector<HTMLElement>('[name="' + field + '"]')?.focus()
+          return
+        }
         submit(draft)
       }}
     >
-      <h2>{draft.id ? 'Sửa mục từ' : 'Thêm mục từ'}</h2>
-      <fieldset disabled={busy} className="grid gap-3 min-w-0">
+      <h3 className="item-title">{draft.id ? 'Sửa mục từ' : 'Thêm mục từ'}</h3>
+      <fieldset
+        onInvalid={() => setHint(true)}
+        onChange={() => setHint(false)}
+        disabled={busy}
+        className="form-grid"
+      >
         <label>
           Từ hoặc cụm từ
           <input
+            className="field"
             autoFocus
             required
             name="pattern"
@@ -190,15 +226,17 @@ function Editor({
         <label className="row">
           <input
             name="regex"
+            className="form-check"
             type="checkbox"
             checked={draft.regex}
             onChange={(e) => edit({ regex: e.target.checked })}
           />
-          Dùng biểu thức chính quy
+          <span>Dùng biểu thức chính quy</span>
         </label>
         <label>
           Đọc thành
           <input
+            className="field"
             required
             name="replacement"
             maxLength={512}
@@ -208,23 +246,25 @@ function Editor({
         </label>
         <label>
           Phạm vi
-          <select
+          <FieldSelect
             name="kind"
             value={kind}
             onChange={(e) => {
               const k = e.target.value
               edit({
-                scope: k === 'global' ? k : k + ':' + (k === 'project' ? project : voices[0]?.voice_id || ''),
+                scope:
+                  k === 'global' ? k : k + ':' + (k === 'project' ? project : voices[0]?.voice_id || ''),
               })
             }}
           >
             {options(scopes)}
-          </select>
+          </FieldSelect>
         </label>
         {kind === 'voice' && (
           <label>
             Giọng áp dụng
-            <select
+            <FieldSelect
+              title={voices.find((v) => v.voice_id === target)?.display_name || target}
               name="scope"
               required
               value={target}
@@ -234,13 +274,14 @@ function Editor({
                 <option value={target}>{target || 'Chọn giọng'}</option>
               )}
               <VoiceOptions voices={voices} />
-            </select>
+            </FieldSelect>
           </label>
         )}
         {kind === 'project' && (
           <label>
             Mã dự án áp dụng
             <input
+              className="field"
               required
               name="scope"
               value={target}
@@ -251,26 +292,26 @@ function Editor({
             />
           </label>
         )}
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="form-grid col-span-full">
           <label>
             Ngôn ngữ
-            <select
+            <FieldSelect
               name="lang"
               value={draft.lang}
               onChange={(e) => edit({ lang: e.target.value as Draft['lang'] })}
             >
               {options(languages)}
-            </select>
+            </FieldSelect>
           </label>
           <label>
             Ngữ cảnh
-            <select
+            <FieldSelect
               name="context"
               value={draft.context}
               onChange={(e) => edit({ context: e.target.value as Draft['context'] })}
             >
               {options(contexts)}
-            </select>
+            </FieldSelect>
           </label>
         </div>
         {draft.lang !== 'any' && (
@@ -278,19 +319,21 @@ function Editor({
             Đánh dấu phần tiếng Anh bằng &lt;en&gt;…&lt;/en&gt;. Phần còn lại dùng quy tắc tiếng Việt.
           </small>
         )}
-        <label>
+        <label className="col-span-full">
           Ghi chú
           <input
+            className="field"
             name="note"
             maxLength={1000}
             value={draft.note}
             onChange={(e) => edit({ note: e.target.value })}
           />
         </label>
-        <div className="diff grid gap-2">
+        <div className="diff form-grid single col-span-full lg:grid-cols-[minmax(0,1fr)_auto] items-end">
           <label>
             Dự án cần kiểm tra
             <input
+              className="field"
               name="impact"
               placeholder="Nhập mã dự án"
               value={project}
@@ -302,7 +345,7 @@ function Editor({
           </label>
           <button
             type="button"
-            className="tool"
+            className="btn"
             disabled={!valid || !project.trim() || check.isPending}
             onClick={() => check.mutate()}
           >
@@ -310,7 +353,7 @@ function Editor({
           </button>
           <Problem error={check.error} />
           {check.data && (
-            <div role="status">
+            <div role="status" className="col-span-full">
               <strong>
                 {check.data.affected.length} / {check.data.total} câu thay đổi
               </strong>
@@ -320,8 +363,8 @@ function Editor({
                     <small>
                       Cảnh {line.scene_id} · Câu {line.index + 1}
                     </small>
-                    <p>Trước · {line.before}</p>
-                    <p className="accent">Sau · {line.after}</p>
+                    <p>{joinMeta('Trước', displayScript(line.before))}</p>
+                    <p className="accent">{joinMeta('Sau', displayScript(line.after))}</p>
                   </li>
                 ))}
               </ol>
@@ -329,14 +372,19 @@ function Editor({
           )}
         </div>
         <Problem error={error} />
-        <div className="row justify-end">
-          <button type="button" className="px-3" onClick={close}>
+        <div className="row justify-end col-span-full">
+          <button type="button" className="btn" onClick={close}>
             Hủy
           </button>
-          <button className="primary" disabled={!valid || busy}>
+          <button className="btn-primary" disabled={busy} aria-disabled={!valid}>
             {busy ? 'Đang lưu…' : 'Lưu mục từ'}
           </button>
         </div>
+        {hint && (
+          <p className="meta col-span-full" role="status">
+            Điền từ, cách đọc và phạm vi áp dụng.
+          </p>
+        )}
       </fieldset>
     </form>
   )
@@ -354,7 +402,7 @@ export default function LexiconPage() {
     queryKey: ['voices'],
     queryFn: () => api<{ voices: Voice[] }>('library/voices?include_retired=true'),
   })
-  const voices = library.data?.voices || []
+  const voices = rankVoices(library.data?.voices ?? [])
   const entries = dictionary.data?.entries || []
   const rows = entries.filter((e) => !filter || e.scope.split(':')[0] === filter)
   const change = useMutation({
@@ -372,142 +420,170 @@ export default function LexiconPage() {
     setDraft(entry)
   }
   const busy = change.isPending
+  const add = !draft && (
+    <button className="btn-primary" disabled={busy || !dictionary.data} onClick={() => open(empty)}>
+      <Plus aria-hidden />
+      Thêm mục từ
+    </button>
+  )
+  const loadError = dictionary.error || library.error
   return (
     <main className="page lexicon" aria-label="Phát âm">
-      <div className="row mb-6">
-        <h1>Phát âm</h1>
-        <input
-          type="file"
-          hidden
-          accept=".json"
-          ref={file}
-          onChange={(e) => {
-            const selected = e.target.files?.[0]
-            e.target.value = ''
-            if (selected && confirm('Thay toàn bộ từ điển bằng tệp đã chọn?'))
-              change.mutate(() => restore(selected))
-          }}
-        />
-        <button className="px-2" disabled={busy || !!draft} onClick={() => file.current?.click()}>
-          <Upload aria-hidden />
-          Nhập
-        </button>
-        <a className="px-2" href="/v1/lexicon/export" download="lexicon.json">
-          <Download aria-hidden />
-          Xuất
-        </a>
-      </div>
-      <Problem error={library.error} />
-      <div className="columns">
-        <section className="min-w-0">
-          <div className="row mb-4">
-            <h2 className="mr-auto">
-              Từ điển {dictionary.data && <span className="accent">{rows.length}</span>}
-            </h2>
-            <select aria-label="Lọc phạm vi" value={filter} onChange={(e) => setFilter(e.target.value)}>
-              <option value="">Mọi phạm vi</option>
-              {options(scopes)}
-            </select>
-            <button
-              className="primary"
-              disabled={busy || !!draft || !dictionary.data}
-              onClick={() => open(empty)}
-            >
-              <Plus aria-hidden />
-              Thêm mục từ
-            </button>
-          </div>
-          {dictionary.isPending && <p role="status">Đang tải từ điển…</p>}
-          <Problem error={dictionary.error} />
-          {dictionary.error && <button onClick={() => dictionary.refetch()}>Thử lại</button>}
-          {!draft && <Problem error={change.error} />}
-          {dictionary.data && !rows.length && (
-            <p className="notice py-6">
-              {filter
-                ? 'Không có mục từ thuộc phạm vi này.'
-                : 'Chưa có mục từ. Thêm cách đọc riêng cho tên, thuật ngữ hoặc công thức.'}
-            </p>
-          )}
-          {!!rows.length && (
-            <table aria-label="Từ điển">
-              <thead>
-                <tr>
-                  <th>Mẫu</th>
-                  <th>Đọc thành</th>
-                  <th>Phạm vi</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((entry) => {
-                  const [kind, target] = entry.scope.split(':') as [keyof typeof scopes, string]
-                  return (
-                    <tr key={entry.id} aria-selected={draft?.id === entry.id}>
-                      <td>
-                        <strong>{entry.pattern}</strong>
-                        <small>
-                          {entry.regex ? 'Biểu thức · ' : ''}
-                          {languages[entry.lang]}
-                        </small>
-                      </td>
-                      <td className="accent">
-                        {entry.replacement}
-                        <small>{contexts[entry.context]}</small>
-                      </td>
-                      <td>
-                        {scopes[kind]}
-                        <small>
-                          {kind === 'voice'
-                            ? voices.find((v) => v.voice_id === target)?.display_name || target
-                            : target}
-                        </small>
-                      </td>
-                      <td>
-                        <button
-                          disabled={busy || !!draft}
-                          aria-label={'Sửa ' + entry.pattern}
-                          onClick={() => open(entry)}
-                        >
-                          <Pencil aria-hidden />
-                        </button>
-                        <button
-                          disabled={busy || !!draft}
-                          aria-label={'Xóa ' + entry.pattern}
-                          onClick={() => {
-                            if (confirm('Xóa mục từ “' + entry.pattern + '”?'))
-                              change.mutate(() => remove(entry))
-                          }}
-                        >
-                          <Trash2 aria-hidden />
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          )}
-        </section>
-        {draft ? (
-          <Editor
-            initial={draft}
-            project={project}
-            setProject={setProject}
-            voices={voices}
-            busy={busy}
-            error={change.error}
-            close={() => open(null)}
-            submit={(entry) => change.mutate(() => save(entry))}
+      <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
+        <div className="row">
+          <h2 className="mr-auto">Phát âm</h2>
+          <input
+            type="file"
+            hidden
+            accept=".json"
+            ref={file}
+            onChange={(e) => {
+              const selected = e.target.files?.[0]
+              e.target.value = ''
+              if (selected && confirm('Thay toàn bộ từ điển bằng tệp đã chọn?'))
+                change.mutate(() => restore(selected))
+            }}
           />
-        ) : (
-          <Trial
-            key={dictionary.dataUpdatedAt}
-            entries={entries}
-            voices={voices}
-            project={project}
-            setProject={setProject}
+          <button className="btn" disabled={busy || !!draft} onClick={() => file.current?.click()}>
+            <Upload aria-hidden />
+            Nhập
+          </button>
+          <a className="btn" href="/v1/lexicon/export" download="lexicon.json">
+            <Download aria-hidden />
+            Xuất
+          </a>
+        </div>
+        {loadError && (
+          <QueryFailure
+            message={loadError.message}
+            retry={() => {
+              if (dictionary.error) dictionary.refetch()
+              if (library.error) library.refetch()
+            }}
           />
         )}
+        <div className="columns">
+          <section className="surface padded">
+            <div className="row mb-4">
+              <h3 className="mr-auto item-title">
+                Từ điển {dictionary.data && <span className="meta ml-1">{rows.length}</span>}
+              </h3>
+              <FieldSelect
+                className="large"
+                aria-label="Lọc phạm vi"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                <option value="">Mọi phạm vi</option>
+                {options(scopes)}
+              </FieldSelect>
+              {!!rows.length && add}
+            </div>
+            {dictionary.isPending && (
+              <p role="status" className="meta flex items-center gap-3">
+                <BookOpen aria-hidden className="text-(--faint)" />
+                Đang tải từ điển…
+              </p>
+            )}
+            {!draft && <Problem error={change.error} />}
+            {dictionary.data && !rows.length && (
+              <div className="page-state">
+                <BookOpen aria-hidden className="text-(--faint)" />
+                <p className="notice">
+                  {filter
+                    ? 'Không có mục từ thuộc phạm vi này.'
+                    : 'Chưa có mục từ. Thêm cách đọc riêng cho tên, thuật ngữ hoặc công thức.'}
+                </p>
+                {add}
+              </div>
+            )}
+            {!!rows.length && (
+              <div className="overflow-x-auto">
+                <table aria-label="Từ điển">
+                  <thead>
+                    <tr>
+                      <th>Mẫu</th>
+                      <th>Đọc thành</th>
+                      <th>Phạm vi</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((entry) => {
+                      const [kind, target] = entry.scope.split(':') as [keyof typeof scopes, string]
+                      return (
+                        <tr className="row" key={entry.id} aria-selected={draft?.id === entry.id}>
+                          <td>
+                            <strong>{entry.pattern}</strong>
+                            <small>
+                              {entry.regex ? 'Biểu thức · ' : ''}
+                              {languages[entry.lang]}
+                            </small>
+                          </td>
+                          <td>
+                            {entry.replacement}
+                            <small>{contexts[entry.context]}</small>
+                          </td>
+                          <td>
+                            {scopes[kind]}
+                            <small>
+                              {kind === 'voice'
+                                ? voices.find((v) => v.voice_id === target)?.display_name || target
+                                : target}
+                            </small>
+                          </td>
+                          <td>
+                            <button
+                              disabled={busy || !!draft}
+                              className="icon-btn reveal"
+                              title={'Sửa ' + entry.pattern}
+                              aria-label={'Sửa ' + entry.pattern}
+                              onClick={() => open(entry)}
+                            >
+                              <Pencil aria-hidden />
+                            </button>
+                            <button
+                              disabled={busy || !!draft}
+                              className="icon-btn reveal warn"
+                              title={'Xóa ' + entry.pattern}
+                              aria-label={'Xóa ' + entry.pattern}
+                              onClick={() => {
+                                if (confirm('Xóa mục từ “' + entry.pattern + '”?'))
+                                  change.mutate(() => remove(entry))
+                              }}
+                            >
+                              <Trash2 aria-hidden />
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+          {draft ? (
+            <Editor
+              initial={draft}
+              project={project}
+              setProject={setProject}
+              voices={voices}
+              busy={busy}
+              error={change.error}
+              close={() => open(null)}
+              submit={(entry) => change.mutate(() => save(entry))}
+            />
+          ) : (
+            <Trial
+              key={dictionary.dataUpdatedAt}
+              entries={entries}
+              voices={voices}
+              project={project}
+              setProject={setProject}
+            />
+          )}
+        </div>
       </div>
     </main>
   )

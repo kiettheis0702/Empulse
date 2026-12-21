@@ -1,6 +1,17 @@
+import { displayScript, displayVoice, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, AudioLines, Film, FileCheck, TriangleAlert, Save } from 'lucide-react'
+import {
+  ArrowLeft,
+  AudioLines,
+  ChevronRight,
+  Film,
+  FileCheck,
+  FileUp,
+  History,
+  TriangleAlert,
+  Save,
+} from 'lucide-react'
 import { api, asset, time, type Voice, type HistoryPage } from '../api'
 import { useApp, useRoute, go } from '../app'
 import { describe } from '../jobs'
@@ -16,18 +27,21 @@ import {
   type Row,
   type Report,
 } from '../api/dub'
+import { FieldSelect } from '../FieldSelect'
+import { PageState } from '../PageState'
+import './Dub.css'
 
 const stamp = (s: number) => time(s) + ',' + String(Math.round(s * 1000) % 1000).padStart(3, '0')
 const seconds = (s?: number | null) =>
   s == null ? '—' : s.toLocaleString('vi-VN', { maximumFractionDigits: 3 }) + ' s'
-const field = 'grid gap-2 min-w-0'
+const field = 'grid gap-1 min-w-0 meta font-medium'
 const rowStyle = 'border-t border-(--border) py-4 grid gap-4 items-start [overflow-wrap:anywhere]'
 
 export default function DubPage() {
   const history = useRoute().params.get('history')
   return (
-    <main className="page" aria-label="Lồng tiếng">
-      <div className="mx-auto max-w-6xl">{history ? <Review key={history} id={history} /> : <Setup />}</div>
+    <main className="page page-dub wrap-anywhere" aria-label="Lồng tiếng">
+      <div className="max-w-[1200px]">{history ? <Review key={history} id={history} /> : <Setup />}</div>
     </main>
   )
 }
@@ -36,6 +50,8 @@ function Setup() {
   const { jobs } = useApp()
   const [table, setTable] = useState<File>()
   const [video, setVideo] = useState<File>()
+  const [missing, setMissing] = useState('')
+  const tableInput = useRef<HTMLInputElement>(null)
   const [voice, setVoice] = useState('')
   const [confirmed, setConfirmed] = useState(false)
   const [forced, setForced] = useState<string[]>([])
@@ -52,6 +68,7 @@ function Setup() {
   })
   const previous = check.data?.source
   function reset() {
+    setMissing('')
     setConfirmed(false)
     setForced([])
     check.reset()
@@ -67,115 +84,151 @@ function Setup() {
   }, [lastId, ours?.job_id])
   const voices = library.data?.voices.filter((v) => v.status !== 'retired')
   const selected = voices?.find((v) => v.voice_id === voice)
+  if (library.error && history.error && !library.data && !history.data)
+    return (
+      <>
+        <h2 className="mb-6">Lồng tiếng</h2>
+        <section className="surface">
+          <PageState
+            message={library.error.message}
+            retry={() => {
+              void library.refetch()
+              void history.refetch()
+              if (jobs.canRetry) void jobs.retry()
+            }}
+          />
+        </section>
+      </>
+    )
   return (
     <>
-      <h1>Lồng tiếng</h1>
+      <h2>Lồng tiếng</h2>
       <p className="notice mt-1">
         Kiểm tra mốc và thời lượng trước khi tạo giọng. Bỏ trống phim để chỉ xuất âm thanh và phụ đề.
       </p>
-      <fieldset disabled={check.isPending || jobs.busy} className="grid gap-4 md:grid-cols-3 my-6 min-w-0">
-        <label className={field}>
-          Bảng mốc JSON hoặc SRT
-          <span className="tool flex items-center gap-3 relative focus-within:outline-2 outline-(--accent)">
-            <span className="accent shrink-0">Chọn tệp</span>
-            <span className="truncate">{table?.name || 'Chưa chọn'}</span>
-            <input
-              aria-label="Bảng mốc JSON hoặc SRT"
-              type="file"
-              className="absolute inset-0 w-full opacity-0 cursor-pointer"
-              accept=".json,.srt"
+      <section className="surface padded mt-6">
+        <h3 className="item-title mb-3">Tệp và giọng đọc</h3>
+        <fieldset disabled={check.isPending || jobs.busy} className="form-grid compact items-end">
+          <label className={field}>
+            Bảng mốc JSON hoặc SRT
+            <span className="field file-picker">
+              <span className="inline-flex gap-2 items-center shrink-0">
+                <FileUp aria-hidden />
+                Chọn tệp
+              </span>
+              <span className="meta truncate" title={table?.name}>
+                {table?.name || 'Chưa chọn'}
+              </span>
+              <input
+                ref={tableInput}
+                aria-label="Bảng mốc JSON hoặc SRT"
+                type="file"
+                accept=".json,.srt"
+                onChange={(e) => {
+                  reset()
+                  setTable(e.target.files?.[0])
+                }}
+              />
+            </span>
+          </label>
+          <label className={field}>
+            Phim MP4 (tùy chọn)
+            <span className="field file-picker">
+              <span className="inline-flex gap-2 items-center shrink-0">
+                <FileUp aria-hidden />
+                Chọn phim
+              </span>
+              <span className="meta truncate" title={video?.name}>
+                {video?.name || 'Chưa chọn'}
+              </span>
+              <input
+                aria-label="Phim MP4"
+                type="file"
+                accept=".mp4"
+                onChange={(e) => {
+                  reset()
+                  setVideo(e.target.files?.[0])
+                }}
+              />
+            </span>
+          </label>
+          <label className={field}>
+            Giọng đọc
+            <FieldSelect
+              name="voice"
+              title={selected?.display_name}
+              value={voice}
               onChange={(e) => {
                 reset()
-                setTable(e.target.files?.[0])
+                setVoice(e.target.value)
               }}
-            />
-          </span>
-        </label>
-        <label className={field}>
-          Phim MP4 (tùy chọn)
-          <span className="tool flex items-center gap-3 relative focus-within:outline-2 outline-(--accent)">
-            <span className="accent shrink-0">Chọn phim</span>
-            <span className="truncate">{video?.name || 'Chưa chọn'}</span>
-            <input
-              aria-label="Phim MP4"
-              type="file"
-              className="absolute inset-0 w-full opacity-0 cursor-pointer"
-              accept=".mp4"
-              onChange={(e) => {
-                reset()
-                setVideo(e.target.files?.[0])
-              }}
-            />
-          </span>
-        </label>
-        <label className={field}>
-          Giọng đọc
-          <select
-            className="tool w-full"
-            value={voice}
-            onChange={(e) => {
-              reset()
-              setVoice(e.target.value)
+            >
+              <option value="">{library.isPending ? 'Đang tải giọng…' : 'Chọn giọng trong kho'}</option>
+              {voices?.map((v) => (
+                <option key={v.voice_id} value={v.voice_id} title={v.display_name}>
+                  {displayVoice(v.display_name)}
+                </option>
+              ))}
+            </FieldSelect>
+          </label>
+          <button
+            className={(audit ? 'btn' : 'btn-primary') + ' justify-self-end'}
+            aria-disabled={!table || !selected}
+            disabled={check.isPending || jobs.busy || library.isPending || !!library.error}
+            onClick={(e) => {
+              if (!table || !selected) {
+                setMissing(!table ? 'Hãy chọn bảng mốc JSON hoặc SRT.' : 'Hãy chọn giọng đọc.')
+                if (!table) tableInput.current?.focus()
+                else e.currentTarget.closest('fieldset')?.querySelector('select')?.focus()
+                return
+              }
+              setConfirmed(false)
+              check.mutate(previous)
             }}
           >
-            <option value="">{library.isPending ? 'Đang tải giọng…' : 'Chọn giọng trong kho'}</option>
-            {voices?.map((v) => (
-              <option key={v.voice_id} value={v.voice_id}>
-                {v.display_name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </fieldset>
-      {selected?.rights.license_warning && <p className="notice mb-3">{selected.rights.license_warning}</p>}
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          className={audit && !changed ? 'tool' : 'primary'}
-          disabled={!table || !selected || check.isPending || jobs.busy}
-          onClick={() => {
-            setConfirmed(false)
-            check.mutate(previous)
-          }}
-        >
-          <FileCheck aria-hidden />
-          {check.isPending ? 'Đang kiểm tra…' : audit ? 'Kiểm tra lại' : 'Kiểm tra mốc'}
-        </button>
-        {ours && jobs.busy && (
-          <>
-            <span role="status">{describe(ours)}</span>
-            <button
-              className="tool"
-              disabled={jobs.cancel.isPending}
-              onClick={() => jobs.cancel.mutate(ours.job_id)}
-            >
-              Hủy việc
-            </button>
-          </>
-        )}
-        {ours && !jobs.busy && !lastId && <span role="status">{describe(ours)}</span>}
-        {jobs.canRetry && (
-          <button className="tool" onClick={() => jobs.retry()}>
-            Kết nối lại
+            <FileCheck aria-hidden />
+            {check.isPending ? 'Đang kiểm tra…' : audit ? 'Kiểm tra lại' : 'Kiểm tra mốc'}
           </button>
+        </fieldset>
+        {missing && (
+          <p className="meta mt-2" role="status">
+            {missing}
+          </p>
         )}
-      </div>
-      {[
-        library.error?.message,
-        check.error?.message,
-        jobs.issue,
-        jobs.problem,
-        jobs.cancel.error?.message,
-      ].map(
-        (e, i) =>
-          e && (
-            <p key={i} role="alert" className="mt-3 whitespace-pre-line">
-              {e}
-            </p>
-          ),
-      )}
+        {selected?.rights.license_warning && <p className="notice">{selected.rights.license_warning}</p>}
+        {library.error && <PageState message={library.error.message} retry={() => library.refetch()} />}
+        <div className="flex flex-wrap items-center gap-3 empty:hidden mt-3">
+          {ours && jobs.busy && (
+            <>
+              <span role="status">{describe(ours)}</span>
+              <button
+                className="btn warn"
+                disabled={jobs.cancel.isPending}
+                onClick={() => jobs.cancel.mutate(ours.job_id)}
+              >
+                Hủy việc
+              </button>
+            </>
+          )}
+          {ours && !jobs.busy && !lastId && <span role="status">{describe(ours)}</span>}
+          {!jobs.offline && jobs.canRetry && (
+            <button className="btn" onClick={() => jobs.retry()}>
+              Kết nối lại
+            </button>
+          )}
+        </div>
+        {[check.error?.message, jobs.issue, !jobs.offline && jobs.problem, jobs.cancel.error?.message].map(
+          (e, i) =>
+            e && (
+              <p key={i} role="alert" className="mt-3 whitespace-pre-line">
+                {e}
+              </p>
+            ),
+        )}
+      </section>
       {audit && source && (
-        <>
-          <h2 className="mt-8 mb-3">Kế hoạch · {audit.plan.length} câu</h2>
+        <section className="surface padded mt-6">
+          <h3 className="item-title mb-3">Kế hoạch · {audit.plan.length} câu</h3>
           {audit.errors.map((e, i) => (
             <p key={i} role="alert">
               {e}
@@ -200,7 +253,7 @@ function Setup() {
                 </small>
               </div>
               <div>
-                {r.text}
+                {displayScript(r.text)}
                 <small className="mt-1">
                   {r.measured_sec != null ? 'WAV' : 'Dự báo'} {seconds(r.measured_sec ?? r.forecast_sec)} · Có
                   thể đọc trong {seconds(r.available_sec)}
@@ -213,14 +266,15 @@ function Setup() {
                 )}
               </div>
               <div>
-                <strong className={r.action === 'shorten' ? 'text-(--warning)' : 'accent'}>
+                <strong className={r.action === 'shorten' ? 'text-(--warning)' : ''}>
                   {actions[r.action]}
                   {r.cache_action && ' · ' + actions[r.cache_action]}
                 </strong>
                 <small>{r.reason}</small>
                 {r.measured_sec != null && (
-                  <label className="flex gap-2 items-center min-h-10">
+                  <label className="flex gap-2 items-center min-h-11">
                     <input
+                      className="form-check"
                       type="checkbox"
                       disabled={jobs.busy}
                       checked={forced.includes(r.cue_id)}
@@ -239,12 +293,17 @@ function Setup() {
           ))}
           <div className="flex flex-wrap items-center gap-4 py-4 border-t border-(--border)">
             {changed ? (
-              <button className="tool" onClick={() => check.mutate(previous)}>
+              <button
+                className="btn-primary"
+                disabled={check.isPending || jobs.busy}
+                onClick={() => check.mutate(previous)}
+              >
                 Kiểm tra lại lựa chọn
               </button>
             ) : (
-              <label className="flex items-center gap-2">
+              <label className="flex items-center gap-2 min-h-11">
                 <input
+                  className="form-check"
                   type="checkbox"
                   checked={confirmed}
                   disabled={jobs.busy}
@@ -254,7 +313,7 @@ function Setup() {
               </label>
             )}
             <button
-              className="primary"
+              className={changed ? 'btn' : 'btn-primary'}
               disabled={!audit.ok || !confirmed || changed || jobs.busy || !!jobs.problem}
               onClick={() => {
                 jobs.submit({
@@ -270,33 +329,48 @@ function Setup() {
               Bắt đầu lồng tiếng
             </button>
           </div>
-        </>
+        </section>
       )}
-      <h2 className="mt-10 mb-3">Bản lồng tiếng gần đây</h2>
-      {history.error && <p role="alert">{history.error.message}</p>}
-      {history.isPending && <p role="status">Đang tải lịch sử…</p>}
-      {history.data?.items.length === 0 && <p className="notice">Chưa có bản lồng tiếng.</p>}
-      {history.data?.items.map((h) => (
-        <a
-          key={h.history_id}
-          href={'#/long-tieng?history=' + encodeURIComponent(h.history_id)}
-          className="w-full justify-between text-left gap-4 py-3 border-t border-(--border)"
-        >
-          <span className="min-w-0 flex-1 truncate text-(--foreground)">
-            {h.text_preview || h.job_label}
-            <small>
-              {new Date(h.created_at).toLocaleString('vi-VN')} · {h.voice_name || h.voice_id}
-            </small>
-          </span>
-          <span className="accent">
-            {h.clipped_cue_count
-              ? 'Tràn ' + h.clipped_cue_count + ' câu'
-              : h.needs_review_count
-                ? 'Nghe lại ' + h.needs_review_count + ' câu'
-                : 'Xem báo cáo'}
-          </span>
-        </a>
-      ))}
+      <section className="surface padded mt-6">
+        <h3 className="item-title mb-3">Bản lồng tiếng gần đây</h3>
+        {history.error && <PageState message={history.error.message} retry={() => history.refetch()} />}
+        {history.isPending && <PageState message="Đang tải lịch sử…" />}
+        {history.data?.items.length === 0 && (
+          <PageState message="Chưa có bản lồng tiếng." icon={History}>
+            <button
+              className="btn"
+              disabled={jobs.busy || check.isPending}
+              onClick={() => tableInput.current?.click()}
+            >
+              Chọn tệp
+            </button>
+          </PageState>
+        )}
+        {history.data?.items.map((h) => (
+          <a
+            key={h.history_id}
+            href={'#/long-tieng?history=' + encodeURIComponent(h.history_id)}
+            className="row divided dub-record"
+          >
+            <span className="min-w-0">
+              <span className="block truncate" title={displayScript(h.text_preview) || h.job_label}>
+                {displayScript(h.text_preview) || h.job_label}
+              </span>
+              <small>
+                {joinMeta(new Date(h.created_at).toLocaleString('vi-VN'), h.voice_name?.trim() || h.voice_id)}
+              </small>
+            </span>
+            <span className="meta report-link inline-flex items-center gap-2">
+              {h.clipped_cue_count
+                ? 'Tràn ' + h.clipped_cue_count + ' câu'
+                : h.needs_review_count
+                  ? 'Nghe lại ' + h.needs_review_count + ' câu'
+                  : 'Xem báo cáo'}
+              <ChevronRight aria-hidden />
+            </span>
+          </a>
+        ))}
+      </section>
     </>
   )
 }
@@ -334,21 +408,21 @@ function Review({ id }: { id: string }) {
   }
   return (
     <>
-      <a href="#/long-tieng">
+      <a className="btn" href="#/long-tieng">
         <ArrowLeft aria-hidden />
         Lồng tiếng
       </a>
-      {query.error && <p role="alert">{query.error.message}</p>}
-      {query.isPending && <p role="status">Đang mở báo cáo…</p>}
+      {query.error && <PageState message={query.error.message} retry={() => query.refetch()} />}
+      {query.isPending && <PageState message="Đang mở báo cáo…" />}
       {report && (
         <>
           <div className="mt-3 flex items-center flex-wrap gap-3">
-            <h1>Kiểm bản ghép</h1>
+            <h2 className="mr-auto">Kiểm bản ghép</h2>
             {(['wav', 'mp4', 'srt'] as const).map(
               (ext) =>
                 report.assets[ext] && (
                   <a
-                    className="tool"
+                    className="btn"
                     key={ext}
                     download={'long-tieng.' + ext}
                     href={asset(report.assets[ext]!)}
@@ -390,9 +464,14 @@ function Review({ id }: { id: string }) {
                 {issue && <p role="alert">{issue}</p>}
               </div>
             )}
-            <div className="min-w-0 lg:row-start-1">
+            <div className="surface padded lg:row-start-1 mt-4">
               <label className="flex items-center gap-2 min-h-12">
-                <input type="checkbox" checked={onlyFlags} onChange={(e) => setFilter(e.target.checked)} />
+                <input
+                  className="form-check"
+                  type="checkbox"
+                  checked={onlyFlags}
+                  onChange={(e) => setFilter(e.target.checked)}
+                />
                 Chỉ hiện cảnh báo ({report.cues.filter(flagged).length}/{report.cues.length})
               </label>
               {report.cues
@@ -405,12 +484,12 @@ function Review({ id }: { id: string }) {
                         {stamp(r.actual[0])} – {stamp(r.actual[1])}
                       </small>
                       <div className="flex flex-wrap mt-2 gap-2">
-                        <button className="tool" disabled={!r.voice_asset_id} onClick={() => play(r, false)}>
+                        <button className="btn" disabled={!r.voice_asset_id} onClick={() => play(r, false)}>
                           <AudioLines aria-hidden />
                           Giọng riêng
                         </button>
                         {report.assets.mp4 && (
-                          <button className="tool" onClick={() => play(r, true)}>
+                          <button className="btn" onClick={() => play(r, true)}>
                             <Film aria-hidden />
                             Phim
                           </button>
@@ -418,7 +497,7 @@ function Review({ id }: { id: string }) {
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <p>{r.script}</p>
+                      <p>{displayScript(r.script)}</p>
                       <small className="my-1">
                         Tự nhiên {seconds(r.natural_sec)} · Sau co {seconds(r.fitted_sec)} · Đã ghép{' '}
                         {seconds(r.actual_sec)}{' '}
@@ -428,7 +507,7 @@ function Review({ id }: { id: string }) {
                       <small>Máy chép bản ghép · {r.mix_asr || 'Chưa có'}</small>
                       {flagged(r) && (
                         <button
-                          className="text-(--warning) text-left mt-2"
+                          className="warn text-left mt-2"
                           onClick={() => play(r, !r.voice_asset_id, true)}
                           disabled={!r.voice_asset_id && !report.assets.mp4}
                         >
@@ -447,7 +526,7 @@ function Review({ id }: { id: string }) {
                                 </span>
                               </span>
                             )}
-                            {r.flags.join(' · ')}
+                            {joinMeta(...r.flags)}
                           </span>
                         </button>
                       )}
@@ -479,8 +558,8 @@ function Editor({ row, report }: { row: Row; report: Report }) {
   const saved = row.choice?.decision === value && row.choice?.note === note
   return (
     <div className="mt-3 flex flex-wrap gap-2 items-center">
-      <select
-        className="tool"
+      <FieldSelect
+        className="max-w-full"
         disabled={save.isPending}
         aria-label={'Quyết định ' + row.cue_id}
         value={value}
@@ -492,9 +571,9 @@ function Editor({ row, report }: { row: Row; report: Report }) {
             {label}
           </option>
         ))}
-      </select>
+      </FieldSelect>
       <input
-        className="tool min-w-0 flex-1 basis-32"
+        className="field min-w-0 flex-1 basis-32"
         disabled={save.isPending}
         aria-label={'Ghi chú ' + row.cue_id}
         placeholder="Ghi chú…"
@@ -503,7 +582,7 @@ function Editor({ row, report }: { row: Row; report: Report }) {
         onChange={(e) => setNote(e.target.value)}
       />
       <button
-        className="tool"
+        className="btn"
         disabled={!value || saved || save.isPending}
         onClick={() => value && save.mutate({ decision: value, note })}
       >

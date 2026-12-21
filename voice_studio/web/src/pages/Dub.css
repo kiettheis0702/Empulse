@@ -1,0 +1,30 @@
+.page-dub .dub-record {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: stretch;
+}
+.page-dub .report-link {
+  font-weight: 500;
+}
+.page-dub .dub-record:is(:hover, :focus-visible) .report-link {
+  color: var(--foreground);
+  text-decoration: underline;
+}
+.page-dub .report-link svg {
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  .page-dub .dub-record {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .page-dub .report-link {
+    justify-content: space-between;
+  }
+  .page-dub .dub-record .truncate {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.55;
+  }
+}

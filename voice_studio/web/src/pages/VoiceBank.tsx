@@ -1,11 +1,21 @@
+import { joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Check, ExternalLink, Plus, Search, Settings2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Check,
+  ExternalLink,
+  Plus,
+  Search,
+  Settings2,
+  ShieldCheck,
+  ShieldQuestion,
+} from 'lucide-react'
 import {
   api,
   ApiError,
   cardNames,
-  initials,
+  rightsLabel,
   matches,
   normalize,
   rankVoices,
@@ -22,6 +32,9 @@ import {
 } from '../api/voices'
 import { useApp, go, useRoute } from '../app'
 import { Listen } from '../Player'
+import { FieldSelect } from '../FieldSelect'
+import { PageState } from '../PageState'
+import './VoiceBank.css'
 
 const statuses = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
 const usage = {
@@ -31,10 +44,10 @@ const usage = {
 }
 const verdicts: Record<string, string> = { dat: 'Đạt', 'can-sua': 'Cần sửa', loai: 'Loại' }
 const seconds = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' giây'
-const group = 'mt-6 border-t border-(--border) pt-4'
-const heading = 'text-base font-semibold mb-2'
-const editClass = 'grid gap-1 min-w-0'
-const panel = 'min-w-0 overflow-y-auto overscroll-contain py-5 px-1 [overflow-wrap:anywhere]'
+const group = 'surface padded mt-6'
+const heading = 'item-title mb-2'
+const editClass = 'grid gap-1 min-w-0 meta font-medium'
+const panel = 'min-w-0 overflow-y-auto overscroll-contain px-1 pb-12'
 const enrollKey = 'viv.enroll'
 function openVoice(voice: string) {
   go('kho-giong', { voice })
@@ -67,7 +80,7 @@ function Settings({ detail: d }: { detail: Detail }) {
   return (
     <>
       <button
-        className="tool"
+        className="btn"
         onClick={() => {
           setStatus(d.status)
           setRights(current)
@@ -88,11 +101,11 @@ function Settings({ detail: d }: { detail: Detail }) {
         <h2 id="edit-title" className="whitespace-normal">
           Cập nhật thẻ giọng
         </h2>
-        <p className="accent mb-4">{d.voice_id}</p>
-        <div className="grid gap-4">
+        <p className="meta mb-4">{d.voice_id}</p>
+        <div className="form-grid single">
           <label className={editClass}>
             Trạng thái
-            <select
+            <FieldSelect
               disabled={save.isPending}
               value={status}
               onChange={(e) => setStatus(e.target.value as Voice['status'])}
@@ -102,11 +115,11 @@ function Settings({ detail: d }: { detail: Detail }) {
                   {label}
                 </option>
               ))}
-            </select>
+            </FieldSelect>
           </label>
           <label className={editClass}>
             Quyền sử dụng
-            <select
+            <FieldSelect
               disabled={save.isPending}
               value={rights}
               onChange={(e) => setRights(e.target.value as keyof typeof usage)}
@@ -116,9 +129,9 @@ function Settings({ detail: d }: { detail: Detail }) {
                   {label}
                 </option>
               ))}
-            </select>
+            </FieldSelect>
           </label>
-          <div aria-live="polite">
+          <div className="meta" aria-live="polite">
             <p>
               {status === 'retired'
                 ? 'Giọng sẽ ẩn khỏi danh sách mặc định. Các dự án và mẫu đã lưu vẫn còn.'
@@ -135,11 +148,11 @@ function Settings({ detail: d }: { detail: Detail }) {
             </p>
           )}
           <div className="flex justify-end gap-3 flex-wrap">
-            <button disabled={save.isPending} onClick={() => dialog.current?.close()}>
+            <button className="btn" disabled={save.isPending} onClick={() => dialog.current?.close()}>
               Hủy
             </button>
             <button
-              className="primary"
+              className="btn-primary"
               disabled={save.isPending || (status === d.status && rights === current)}
               onClick={() => save.mutate()}
             >
@@ -159,54 +172,54 @@ function Inspector({ voice: v }: { voice: Voice }) {
     refetchOnWindowFocus: true,
   })
   const d = detail.data
-  if (detail.error)
-    return (
-      <p role="alert">
-        {detail.error.message} <button onClick={() => detail.refetch()}>Thử lại</button>
-      </p>
-    )
-  if (!d) return <p role="status">Đang tải hồ sơ…</p>
+  if (detail.error) return <PageState message={detail.error.message} retry={() => detail.refetch()} />
+  if (!d) return <PageState message="Đang tải hồ sơ…" />
   const tuning = d.tuning
   return (
     <>
       <div className="flex flex-wrap gap-3 items-start justify-between">
         <div className="flex-1 min-w-[min(100%,14rem)]">
-          <h2 className="whitespace-normal">{v.display_name}</h2>
+          <h2 className="whitespace-normal" title={v.display_name}>
+            {v.display_name.replaceAll(' · ', '\u00a0· ')}
+          </h2>
           <small>
             {d.voice_id} · {v.accent || 'Chưa rõ vùng'}
           </small>
         </div>
         <Settings detail={d} />
       </div>
-      <p className="mt-3">
-        <strong className="accent">{statuses[d.status]}</strong> ·{' '}
+      <p className="meta mt-3 mb-1">
+        <strong className="chip">{statuses[d.status]}</strong> ·{' '}
         {d.rights.internal_only ? usage.internal : d.rights.commercial_ok ? usage.commercial : usage.unknown}
       </p>
       <small>
         {d.rights.license && d.rights.license !== 'unknown' && d.rights.license + ' · '}
         {d.rights.rights_confirmed ? 'Đã xác nhận quyền đăng kênh' : 'Chưa xác nhận quyền đăng kênh'}
       </small>
-      {d.rights.license_warning && <small className="warn mt-1">{d.rights.license_warning}</small>}
+      {d.rights.license_warning && (
+        <small className="license-note meta mt-2">{d.rights.license_warning}</small>
+      )}
       <section className={group}>
         <h3 className={heading}>Mẫu nghe</h3>
         {d.samples.map((s, i) => {
           const label =
             s.kind === 'style'
-              ? 'Sắc thái · ' + s.label
+              ? joinMeta('Sắc thái', s.label)
               : s.kind === 'prompt'
                 ? 'Mẫu gốc'
                 : s.kind === 'held_out'
                   ? 'Mẫu đối chứng ' + s.label.split(' ').at(-1)
                   : s.label
           return (
-            <div key={i} className="flex items-center gap-3 py-2">
+            <div key={i} className="sample flex items-center gap-3 py-2">
               <Listen
-                track={{ id: s.asset_id, title: v.display_name + ' · ' + label, source: 'Mẫu gốc' }}
+                className="icon-btn"
+                track={{ id: s.asset_id, title: joinMeta(v.display_name, label), source: 'Mẫu gốc' }}
                 label={label}
               />
               <div className="flex-1">
                 {label}
-                {s.shared_from && <small className="accent">Dùng chung với {s.shared_from}</small>}
+                {s.shared_from && <small>Dùng chung với {s.shared_from}</small>}
               </div>
               {s.duration_sec != null && <small>{seconds(s.duration_sec)}</small>}
             </div>
@@ -232,7 +245,7 @@ function Inspector({ voice: v }: { voice: Voice }) {
         ) : (
           <small>Chưa có quyết định nghe.</small>
         )}
-        <a href="/bank" target="_blank" rel="noopener noreferrer" className="accent">
+        <a href="/bank" target="_blank" rel="noopener noreferrer" className="btn mt-3">
           Mở kho cũ để đánh giá <ExternalLink aria-hidden />
         </a>
       </section>
@@ -283,6 +296,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
   const cache = useQueryClient()
   const { jobs } = useApp()
   const [jobId, setJob] = useState(() => sessionStorage.getItem(enrollKey) ?? '')
+  const [missing, setMissing] = useState(false)
   const [file, setFile] = useState('')
   const [name, setName] = useState('')
   const [code, setCode] = useState<string>()
@@ -346,16 +360,25 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
   }, [job, jobId, busy, onChange, cache])
   const steps = ['Tách âm thanh', 'Lọc giọng', 'Kiểm tra người nói', 'Xử lý lời mẫu', 'Lưu hồ sơ']
   return (
-    <div className="max-w-xl">
+    <div className="surface padded">
       <h2 className="whitespace-normal">Thêm giọng mới vào kho</h2>
-      <p className="mt-2 text-(--muted)">
+      <p className="mt-2 meta">
         Mẫu tải lên sẽ tạo một hồ sơ mới khi bạn bấm lưu. Giọng đang chọn ở Tạo giọng vẫn giữ nguyên.
       </p>
       {jobId ? (
-        <div className={group} aria-live="polite">
+        <div className="mt-6" aria-live="polite">
           {poll.error ? (
-            <p role="alert">
-              {poll.error.message} <button onClick={() => poll.refetch()}>Thử lại</button>
+            <p role={jobs.offline ? undefined : 'alert'}>
+              {jobs.offline ? (
+                <span className="meta">Chưa tải được.</span>
+              ) : (
+                <>
+                  {poll.error.message}{' '}
+                  <button className="btn" onClick={() => poll.refetch()}>
+                    Thử lại
+                  </button>
+                </>
+              )}
               <button
                 onClick={() => {
                   sessionStorage.removeItem(enrollKey)
@@ -367,7 +390,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
               </button>
             </p>
           ) : !job ? (
-            'Đang tải tiến độ…'
+            <PageState message="Đang tải tiến độ…" />
           ) : (
             <>
               <strong>{job.request.display_name}</strong>
@@ -384,7 +407,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                     aria-label="Tiến độ lưu giọng"
                   />
                   <button
-                    className="tool mt-4"
+                    className="btn warn mt-4"
                     disabled={jobs.cancel.isPending}
                     onClick={() => jobs.cancel.mutate(job.job_id, { onSuccess: () => poll.refetch() })}
                   >
@@ -400,7 +423,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                   {job.result.manual_transcript_ignored && (
                     <p className="warn">Mẫu đã được cắt và chép lời tự động. Hãy kiểm tra lại lời.</p>
                   )}
-                  <button className="primary" onClick={() => openVoice(job.result!.voice_id)}>
+                  <button className="btn-primary" onClick={() => openVoice(job.result!.voice_id)}>
                     Xem hồ sơ
                   </button>
                 </>
@@ -409,7 +432,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                   <p className="my-3">
                     {job.error || (job.state === 'cancelled' ? 'Đã hủy lưu giọng.' : 'Chưa lưu được giọng.')}
                   </p>
-                  <button className="tool" onClick={() => setJob('')}>
+                  <button className="btn" onClick={() => setJob('')}>
                     Quay lại biểu mẫu
                   </button>
                 </>
@@ -419,13 +442,20 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
         </div>
       ) : (
         <form
+          noValidate={!data}
           onSubmit={(e) => {
             e.preventDefault()
-            if (data && !submit.isPending && !jobs.problem) submit.mutate()
+            if (!data) {
+              setMissing(true)
+              e.currentTarget.querySelector<HTMLInputElement>('input[type=file]')?.focus()
+            } else if (!submit.isPending && !jobs.problem) submit.mutate()
           }}
         >
-          <fieldset className="grid gap-4 mt-6 min-w-0" disabled={submit.isPending}>
-            <label className={editClass + ' cursor-pointer'}>
+          <fieldset
+            className="form-grid mt-6 items-start"
+            disabled={submit.isPending}
+          >
+            <label className={editClass + ' cursor-pointer col-span-full'}>
               Tệp giọng mẫu
               <input
                 className="peer sr-only"
@@ -438,11 +468,12 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                   upload.reset()
                   submit.reset()
                   setText('')
+                  setMissing(false)
                   setFile(f?.name ?? '')
                   if (f) upload.mutate(f)
                 }}
               />
-              <span className="tool inline-flex items-center justify-center justify-self-start peer-focus-visible:outline-2 peer-focus-visible:outline-(--accent) hover:bg-(--hover)">
+              <span className="btn inline-flex items-center justify-center justify-self-start peer-focus-visible:outline-2 peer-focus-visible:outline-(--gold) peer-enabled:hover:bg-(--hover)">
                 {file ? 'Đổi tệp' : 'Chọn tệp'}
               </span>
               <small>WAV, MP3, M4A hoặc FLAC · tối đa 100 MiB</small>
@@ -454,14 +485,14 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
               </p>
             )}
             {data && (
-              <p role="status" className="accent">
-                Nguồn · {file} · {seconds(data.duration_sec)}
+              <p role="status" className="meta col-span-full">
+                {joinMeta('Nguồn', file, seconds(data.duration_sec))}
               </p>
             )}
             <label className={editClass}>
               Tên hiển thị
               <input
-                className="tool"
+                className="field"
                 autoComplete="off"
                 name="display_name"
                 placeholder="Ví dụ, Mai Anh…"
@@ -474,7 +505,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
             <label className={editClass}>
               Mã giọng
               <input
-                className="tool"
+                className="field"
                 autoComplete="off"
                 spellCheck={false}
                 name="voice_id"
@@ -488,11 +519,11 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
             {long ? (
               <p>Mẫu dài hơn 15,5 giây. ViVoice sẽ cắt đoạn và tự chép lời.</p>
             ) : (
-              <label className={editClass}>
+              <label className={editClass + ' col-span-full'}>
                 Lời mẫu (tùy chọn)
                 <textarea
                   name="transcript"
-                  className="tool py-2"
+                  className="field py-2"
                   rows={4}
                   maxLength={10000}
                   value={text}
@@ -506,17 +537,26 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                 {submit.error.message}
               </p>
             )}
-            {jobs.problem && (
+            {!jobs.offline && jobs.problem && (
               <p role="alert">
                 {jobs.problem}{' '}
-                <button type="button" onClick={() => jobs.retry()}>
+                <button className="btn" type="button" onClick={() => jobs.retry()}>
                   Thử lại
                 </button>
               </p>
             )}
-            <button className="primary justify-self-start" disabled={!data || !!jobs.problem}>
+            <button
+              className="btn-primary justify-self-end col-span-full"
+              aria-disabled={!data}
+              disabled={upload.isPending || !!jobs.problem}
+            >
               {submit.isPending ? 'Đang gửi…' : 'Lưu giọng mới'}
             </button>
+            {missing && (
+              <p className="meta col-span-full" role="status">
+                Hãy chọn tệp giọng mẫu.
+              </p>
+            )}
           </fieldset>
         </form>
       )}
@@ -549,115 +589,134 @@ export default function VoiceBank() {
     activeRow.current?.scrollIntoView({ block: 'nearest' })
   }, [selected?.voice_id, q, filter, adding, library.data])
   return (
-    <main
-      aria-label="Kho giọng"
-      className="grid flex-1 min-h-0 min-w-0 gap-6 md:grid-cols-[minmax(18rem,32%)_minmax(0,1fr)]"
-    >
-      <section className={(show ? 'hidden md:flex' : 'flex') + ' flex-col min-h-0 min-w-0 py-5 gap-3'}>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1>
-            Kho giọng <span>{list.length}</span>
-          </h1>
-          <button className="primary" onClick={() => go('kho-giong', { add: '1' })}>
-            <Plus aria-hidden />
-            {enrolling ? 'Tiến độ lưu' : 'Thêm giọng'}
-          </button>
-        </div>
-        <label className="search flex gap-2 items-center max-w-none! shrink-0">
-          <Search aria-hidden />
-          <input
-            type="search"
-            name="voice"
-            autoComplete="off"
-            aria-label="Tìm giọng"
-            placeholder="Tìm tên, mã hoặc biệt danh…"
-            value={q}
-            onChange={(e) => search(e.target.value)}
-          />
-        </label>
-        <select
-          className="shrink-0"
-          aria-label="Lọc trạng thái"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="active">Đang sử dụng</option>
-          <option value="all">Tất cả trạng thái</option>
-          {Object.entries(statuses).map(([id, label]) => (
-            <option key={id} value={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <div className="overflow-y-auto min-h-0 p-1 -mx-1">
-          {library.isPending ? (
-            <p role="status">Đang tải kho…</p>
-          ) : library.error ? (
-            <p role="alert">
-              {library.error.message} <button onClick={() => library.refetch()}>Thử lại</button>
-            </p>
-          ) : (
-            !list.length && (
-              <p role="status">
-                Không tìm thấy giọng.{' '}
+    <main aria-label="Kho giọng" className="page page-voicebank wrap-anywhere">
+      <div className="bank-layout">
+        <section className={(show ? 'hidden md:flex' : 'flex') + ' flex-col min-h-0 min-w-0 gap-3'}>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="mr-auto">
+              Kho giọng <span className="text-(--muted)">{list.length}</span>
+            </h2>
+            <button className={adding ? 'btn' : 'btn-primary'} onClick={() => go('kho-giong', { add: '1' })}>
+              <Plus aria-hidden />
+              {enrolling ? 'Tiến độ lưu' : 'Thêm giọng'}
+            </button>
+          </div>
+          <label className="search field flex gap-2 items-center max-w-none! shrink-0">
+            <Search aria-hidden />
+            <input
+              type="search"
+              name="voice"
+              autoComplete="off"
+              aria-label="Tìm giọng"
+              placeholder="Tìm tên, mã hoặc biệt danh…"
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          <FieldSelect
+            className="shrink-0"
+            aria-label="Lọc trạng thái"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="active">Đang sử dụng</option>
+            <option value="all">Tất cả trạng thái</option>
+            {Object.entries(statuses).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </FieldSelect>
+          <div className="bank-list overflow-y-auto min-h-0">
+            {library.isPending ? (
+              <PageState message="Đang tải kho…" />
+            ) : library.error ? (
+              <PageState message={library.error.message} retry={() => library.refetch()} />
+            ) : (
+              !list.length && (
+                <PageState message="Không tìm thấy giọng." icon={Search}>
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      search('')
+                      setFilter('all')
+                    }}
+                  >
+                    Bỏ lọc
+                  </button>
+                </PageState>
+              )
+            )}
+            {list.map((v) => {
+              const id = v.voice_id
+              const name = names.get(id) ?? id
+              const meta = [
+                v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2',
+                v.accent || 'Chưa rõ vùng',
+                statuses[v.status],
+              ].join(' · ')
+              const rights = [rightsLabel(v), v.rights.license_warning].filter(Boolean).join(' · ')
+              const Shield = v.rights.rights_confirmed ? ShieldCheck : ShieldQuestion
+              const active = !adding && selected?.voice_id === id
+              return (
                 <button
-                  onClick={() => {
-                    search('')
-                    setFilter('all')
-                  }}
+                  key={id}
+                  ref={active ? activeRow : null}
+                  className="surface row w-full text-left"
+                  data-selected={active}
+                  title={v.display_name || name}
+                  aria-pressed={active}
+                  onClick={() => openVoice(id)}
                 >
-                  Bỏ lọc
+                  <span className="min-w-0">
+                    <strong className="item-title line-clamp-2" title={v.display_name || name}>
+                      {name}
+                    </strong>
+                    <span className="voice-meta meta mt-1">
+                      <span className="truncate" title={meta}>
+                        {meta}
+                      </span>
+                      <span
+                        className="rights"
+                        role="img"
+                        aria-label={rights}
+                        title={rights}
+                        data-state={v.rights.rights_confirmed ? 'confirmed' : undefined}
+                      >
+                        <Shield aria-hidden />
+                      </span>
+                    </span>
+                  </span>
+                  {active && <Check className="check" aria-hidden />}
                 </button>
-              </p>
+              )
+            })}
+          </div>
+        </section>
+        <section
+          className={panel + (show ? '' : ' hidden md:block')}
+          key={adding ? 'add' : selected?.voice_id}
+        >
+          <button className="btn md:hidden! mb-3" onClick={() => go('kho-giong')}>
+            <ArrowLeft aria-hidden /> Kho giọng
+          </button>
+          {adding ? (
+            <Enroll onChange={setEnrolling} />
+          ) : selected ? (
+            <Inspector voice={selected} />
+          ) : show ? (
+            library.isPending ? (
+              <PageState message="Đang tải hồ sơ…" />
+            ) : (
+              <PageState icon={Search} message="Chưa chọn được giọng. Hãy kiểm tra danh sách.">
+                <button className="btn" onClick={() => go('kho-giong')}>
+                  Kho giọng
+                </button>
+              </PageState>
             )
-          )}
-          {list.map((v) => {
-            const id = v.voice_id
-            const name = names.get(id) ?? id
-            const active = !adding && selected?.voice_id === id
-            return (
-              <button
-                key={id}
-                ref={active ? activeRow : null}
-                className="flex w-full justify-start! gap-3! p-3 text-left aria-pressed:bg-(--selected) [overflow-wrap:anywhere]"
-                aria-pressed={active}
-                onClick={() => openVoice(id)}
-              >
-                <span
-                  className={'avatar tint' + (Array.from(id).reduce((n, c) => n + c.charCodeAt(0), 0) % 6)}
-                  aria-hidden
-                >
-                  {initials(name)}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <strong className={active ? 'accent' : 'text-(--foreground)'}>{name}</strong>
-                  <small className="font-normal">
-                    {v.accent || 'Chưa rõ vùng'} · {statuses[v.status]}
-                  </small>
-                </span>
-                {active && <Check aria-hidden />}
-              </button>
-            )
-          })}
-        </div>
-      </section>
-      <section
-        className={panel + (show ? '' : ' hidden md:block') + ' md:border-l md:border-(--border) md:pl-6'}
-        key={adding ? 'add' : selected?.voice_id}
-      >
-        <button className="md:hidden! mb-3" onClick={() => go('kho-giong')}>
-          <ArrowLeft aria-hidden /> Kho giọng
-        </button>
-        {adding ? (
-          <Enroll onChange={setEnrolling} />
-        ) : selected ? (
-          <Inspector voice={selected} />
-        ) : library.isPending ? (
-          'Đang tải hồ sơ…'
-        ) : (
-          <p>Chưa chọn được giọng. Hãy kiểm tra danh sách.</p>
-        )}
-      </section>
+          ) : null}
+        </section>
+      </div>
     </main>
   )
 }

@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import { Heart, Search, ShieldCheck, ShieldQuestion, Check, SlidersHorizontal } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { cardNames, initials, matches, rightsLabel, type Voice } from './api'
+import { cardNames, matches, rightsLabel, type Voice } from './api'
+import { FieldSelect } from './FieldSelect'
+import { LoadFailure } from './PageState'
+import { useApp } from './app'
 import { Listen } from './Player'
 
 const statusLabels = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
@@ -17,6 +20,7 @@ function favorites(): string[] {
 export function ProfileList({
   voices,
   selected,
+  onSearch,
   choose,
   loading,
   error,
@@ -24,11 +28,13 @@ export function ProfileList({
 }: {
   voices: Voice[]
   selected?: Voice
+  onSearch: () => void
   choose: (v: Voice) => void
   loading: boolean
   error: Error | null
   retry: () => void
 }) {
+  const { jobs } = useApp()
   const [q, search] = useState('')
   const [region, setRegion] = useState('')
   const [rights, setRights] = useState('')
@@ -69,13 +75,17 @@ export function ProfileList({
         <label className="search flex items-center min-w-0 gap-2">
           <Search />
           <input
+            id="voice-search"
             name="voice"
             aria-label="Tìm giọng"
             autoComplete="off"
             type="search"
             placeholder="Tìm giọng…"
             value={q}
-            onChange={(e) => search(e.target.value)}
+            onChange={(e) => {
+              search(e.target.value)
+              onSearch()
+            }}
           />
         </label>
         <button
@@ -88,12 +98,7 @@ export function ProfileList({
           <Heart fill={only ? 'currentColor' : 'none'} />
         </button>
         <Popover.Root>
-          <Popover.Trigger
-            className="tool"
-            title="Lọc giọng"
-            aria-label="Lọc giọng"
-            data-active={!!filters}
-          >
+          <Popover.Trigger className="tool" title="Lọc giọng" aria-label="Lọc giọng" data-active={!!filters}>
             <SlidersHorizontal />
             {filters || null}
           </Popover.Trigger>
@@ -108,28 +113,28 @@ export function ProfileList({
               <strong>{list.length} giọng</strong>
               <label>
                 Vùng giọng
-                <select value={region} onChange={(e) => setRegion(e.target.value)}>
+                <FieldSelect value={region} onChange={(e) => setRegion(e.target.value)}>
                   <option value="">Mọi vùng</option>
                   {[...new Set(voices.map((v) => v.accent).filter(Boolean))].sort().map((a) => (
                     <option key={a}>{a}</option>
                   ))}
-                </select>
+                </FieldSelect>
               </label>
               <label>
                 Quyền sử dụng
-                <select value={rights} onChange={(e) => setRights(e.target.value)}>
+                <FieldSelect value={rights} onChange={(e) => setRights(e.target.value)}>
                   <option value="">Mọi quyền</option>
                   <option value="commercial">Thương mại</option>
                   <option value="noncommercial">Phi thương mại</option>
-                </select>
+                </FieldSelect>
               </label>
               <label>
                 Đồng ý của người đọc
-                <select value={consent} onChange={(e) => setConsent(e.target.value)}>
+                <FieldSelect value={consent} onChange={(e) => setConsent(e.target.value)}>
                   <option value="">Tất cả</option>
                   <option value="confirmed">Đã xác nhận</option>
                   <option value="pending">Chưa xác nhận</option>
-                </select>
+                </FieldSelect>
               </label>
               <label>
                 <input type="checkbox" checked={retired} onChange={(e) => include(e.target.checked)} />
@@ -145,6 +150,8 @@ export function ProfileList({
       <div className="profiles flex-1 min-h-0 overflow-y-auto" aria-label="Danh sách giọng">
         {loading ? (
           <p role="status">Đang tải giọng…</p>
+        ) : error && jobs.offline ? (
+          <LoadFailure />
         ) : error ? (
           <p role="alert">
             {error.message} <button onClick={retry}>Thử lại</button>
@@ -161,41 +168,48 @@ export function ProfileList({
               fav = liked.includes(id)
             const sample = v.samples.find((s) => s.kind === 'prompt') ?? v.samples[0]
             const name = names.get(id) ?? id
-            const badge = initials(name)
-            const color = Array.from(id).reduce((n, c) => n + c.charCodeAt(0), 0) % 6
+            const meta = [
+              v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2',
+              v.accent || 'Chưa rõ vùng',
+              statusLabels[v.status],
+            ].join(' · ')
+            const rights = [rightsLabel(v), v.rights.license_warning].filter(Boolean).join(' · ')
+            const Shield = v.rights.rights_confirmed ? ShieldCheck : ShieldQuestion
             return (
-              <article className="voice" key={id} data-selected={selectedVoice}>
+              <article className="surface voice" key={id} data-selected={selectedVoice}>
                 <button
                   className="selectVoice"
                   aria-pressed={selectedVoice}
                   title={v.display_name || name}
                   onClick={() => choose(v)}
                 >
-                  <span className="flex items-center gap-2">
-                    <span aria-hidden="true" className={'avatar tint' + color}>
-                      {badge}
-                    </span>
-                    <strong className="line-clamp-2">{name}</strong>
-                    {selectedVoice && <Check className="accent" />}
+                  <span className="flex items-start gap-2">
+                    <strong className="item-title line-clamp-2" title={v.display_name || name}>
+                      {name}
+                    </strong>
+                    {selectedVoice && <Check className="check" />}
                   </span>
-                  <small>
-                    {v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2'} · {v.accent || 'Chưa rõ vùng'} ·{' '}
-                    {statusLabels[v.status]}
-                  </small>
-                  <small
-                    className="flex items-center gap-1"
-                    title={v.rights.license_warning ?? undefined}
-                  >
-                    {v.rights.rights_confirmed ? <ShieldCheck /> : <ShieldQuestion />}
-                    {rightsLabel(v)}
-                  </small>
+                  <span className="voice-meta meta">
+                    <span className="truncate" title={meta}>{meta}</span>
+                    <span
+                      className="rights"
+                      data-state={v.rights.rights_confirmed ? 'confirmed' : undefined}
+                      role="img"
+                      aria-label={rights}
+                      title={rights}
+                    >
+                      <Shield aria-hidden="true" />
+                    </span>
+                  </span>
                 </button>
-                <div className="actions flex items-center justify-between">
+                <div className="actions flex items-center justify-end">
                   <Listen
+                    className="icon-btn"
                     track={sample ? { id: sample.asset_id, title: name, source: 'Mẫu gốc' } : null}
                     label={'mẫu ' + name}
                   />
                   <button
+                    className="icon-btn"
                     aria-label={'Yêu thích ' + name}
                     title={fav ? 'Bỏ yêu thích' : 'Yêu thích'}
                     aria-pressed={fav}

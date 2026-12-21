@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 import { records, wav, job } from './fixtures/library'
 
@@ -16,7 +17,20 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
     const json = (json: unknown) => route.fulfill({ json })
     const post = route.request().method() === 'POST'
     if (path === 'history')
-      return json({ items: [{ ...records[0], job_label: 'Bài đọc', text_preview: text }], next_cursor: null })
+      return json({
+        items: [
+          {
+            ...records[0],
+            job_label: 'Bài đọc',
+            voice_id: null,
+            voice_name: null,
+            // As in the API, the preview is a prefix of the full text.
+            text: '<vi>' + text + '</vi>',
+            text_preview: '<vi>' + text + '</vi>',
+          },
+        ],
+        next_cursor: null,
+      })
     if (path === 'effects' && !post) return json({ controls, chains })
     if (path === 'effects') {
       chains.push({ ...route.request().postDataJSON(), chain_id: 'preset' })
@@ -71,6 +85,8 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
   })
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/studio/#/hieu-ung')
+  await expect(page.locator('#fx-source')).toHaveAttribute('title', new RegExp('^' + text + ' .* · Bài đọc$'))
+  await expect(page.locator('#fx-source option:checked')).toHaveText(new RegExp('^' + text + ' · '))
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
   await expect(page.getByRole('button', { name: 'Hiệu ứng' })).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Tên bộ hiệu ứng').fill('Giọng ấm')
@@ -114,6 +130,58 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
     [1024, 768],
   ]) {
     await page.setViewportSize({ width, height })
-    expect(await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
+    expect(
+      await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth),
+    ).toBeLessThanOrEqual(1)
   }
+})
+
+test('Hiệu ứng chia bốn vùng và dẫn tới tạo giọng khi chưa có WAV', async ({ page }) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({
+      json: { jobs: [], items: [], next_cursor: null, controls: { gain: ['Âm lượng', {}] }, chains: [] },
+    }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  await expect(page.locator('section.surface')).toHaveCount(4)
+  await expect(page.locator('.btn-primary')).toHaveText('Áp lên bản gốc')
+  await expect(page.locator('.btn-primary')).toBeDisabled()
+  await expect(page.getByRole('link', { name: 'Tạo giọng' })).toHaveAttribute('href', '#/tao-giong')
+})
+
+test('Hiệu ứng có thao tác thử lại khi máy chủ lỗi', async ({ page }) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  await expectConnectionNotice(page)
+})
+
+test('UP-004 effects title keeps the whole script beyond the preview', async ({ page }) => {
+  const full = 'Mẹ số một kể chuyện cho các con nghe. '.repeat(8) + 'Câu cuối cùng còn nguyên.'
+  const item = { ...records[0], voice_name: 'Quốc Huy Pro', text: full, text_preview: full.slice(0, 180) }
+  await page.route('**/v1/**', (r) =>
+    r.fulfill({ json: { jobs: [], items: [item], next_cursor: null, chains: [], controls: {}, result: null } }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  await expect(page.locator('#fx-source option:checked')).toHaveAttribute('title', /Câu cuối cùng còn nguyên\./)
+  await expect(page.locator('#fx-source')).toHaveAttribute('title', /Câu cuối cùng còn nguyên\./)
+})
+
+test('UP-004 effects options lead with voice, short excerpt and time', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  const item = {
+    ...records[0],
+    voice_name: 'VieNeu · Hải Đăng (Nam)',
+    job_label: 'speak-123456',
+    text_preview: '<vi>Xin chào</vi> '.repeat(12),
+  }
+  await page.route('**/v1/**', (r) =>
+    r.fulfill({ json: { jobs: [], items: [item], next_cursor: 'more', chains: [], controls: {}, result: null } }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  const option = page.locator('#fx-source option:checked')
+  await expect(option).toHaveText(/^Hải Đăng · Xin chào.{1,45}… · .*\d\d:\d\d/)
+  await expect(option).toHaveAttribute('title', /VieNeu · Hải Đăng .*speak-123456/)
+  expect(await page.locator('#fx-source').evaluate((el) => el.clientWidth)).toBeGreaterThan(200)
 })

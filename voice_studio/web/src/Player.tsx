@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react'
+import { AudioLines, Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react'
 import WaveSurfer from 'wavesurfer.js'
 import { create } from 'zustand'
 import { asset, time } from './api'
@@ -51,7 +51,14 @@ export const usePlayback = create<Playback>((set, get) => ({
   },
 }))
 
-export function Listen({ track, label }: { track: Track | null; label: string }) {
+export function Listen({
+  track, label, className = '', equalizer = false,
+}: {
+  track: Track | null
+  label: string
+  className?: string
+  equalizer?: boolean
+}) {
   const playing = usePlayback(
     (s) =>
       !!track &&
@@ -63,13 +70,14 @@ export function Listen({ track, label }: { track: Track | null; label: string })
   const action = track ? (playing ? 'Tạm dừng ' : 'Phát ') + label : 'Không có tệp âm thanh'
   return (
     <button
-      className="listen"
+      className={'listen ' + className}
+      data-active={playing}
       disabled={!track}
       aria-label={action}
       title={action}
       onClick={() => usePlayback.getState().select(track)}
     >
-      {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      {equalizer ? <AudioLines /> : playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
     </button>
   )
 }
@@ -92,10 +100,10 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
     setPosition(0)
     const ws = WaveSurfer.create({
       container: waveformRef.current!,
-      height: 48,
+      height: 36,
       barWidth: 2,
       barRadius: 2,
-      barGap: 1,
+      barGap: 2,
       normalize: true,
     })
     wave.current = ws
@@ -145,9 +153,10 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
     }
   }, [track])
   useEffect(() => {
+    const styles = getComputedStyle(document.documentElement)
     wave.current?.setOptions({
-      waveColor: light ? '#a4a29b' : '#77756e',
-      progressColor: light ? '#855800' : '#ebc565',
+      waveColor: styles.getPropertyValue('--border-strong').trim(),
+      progressColor: styles.getPropertyValue('--gold').trim(),
     })
   }, [light, track])
   useEffect(() => {
@@ -160,7 +169,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
   return (
     <footer aria-label="Trình phát">
       <button
-        className="primary round"
+        className="btn-primary round"
         title={play}
         aria-label={play}
         disabled={status === 'loading'}
@@ -171,6 +180,14 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
       >
         {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
       </button>
+      <div className="now min-w-0" aria-live="polite">
+        <strong className="item-title block truncate" title={track.title}>
+          {track.title}
+        </strong>
+        <small className={status === 'ready' && !error ? 'chip' : undefined}>
+          {error || (status === 'loading' ? 'Đang tải…' : track.source)}
+        </small>
+      </div>
       <div className="wave min-w-0">
         <div ref={waveformRef} className="w-full select-none" />
         <input
@@ -186,13 +203,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
       <span className="clock">
         {time(position)} / {time(duration)}
       </span>
-      <div className="now min-w-0" aria-live="polite">
-        <strong className="block truncate" title={track.title}>
-          {track.title}
-        </strong>
-        <small>{error || (status === 'loading' ? 'Đang tải…' : track.source)}</small>
-      </div>
-      <button aria-label="Lặp lại" title="Lặp lại" aria-pressed={loop} onClick={() => setLoop(!loop)}>
+      <button className="icon-btn" aria-label="Lặp lại" title="Lặp lại" aria-pressed={loop} onClick={() => setLoop(!loop)}>
         <Repeat />
       </button>
       <label title="Âm lượng" className="volume flex items-center gap-2">
@@ -208,6 +219,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
         />
       </label>
       <button
+        className="icon-btn"
         title="Đóng trình phát"
         aria-label="Đóng trình phát"
         onClick={() => usePlayback.getState().select(null)}

@@ -1,45 +1,25 @@
-.lexicon {
-  max-width: 1550px;
-  margin-inline: auto;
-}
 .lexicon .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 34%);
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 36%);
   align-items: start;
-  gap: var(--pad);
+  gap: 24px;
 }
-.lexicon .row {
+.lexicon .row:not(tr) {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-.lexicon form {
-  display: grid;
-  gap: 16px;
-  padding: 20px;
-  border-radius: 18px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  min-width: 0;
+.lexicon textarea.field {
+  min-height: 92px;
 }
-.lexicon h2 {
-  font-size: 1.125rem;
-  white-space: normal;
+.lexicon fieldset :is(small, [role='alert']) {
+  grid-column: 1/-1;
 }
-.lexicon label {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-.lexicon :is(label select, input:not([type='checkbox']), textarea) {
-  background: var(--field);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 9px 11px;
-  margin: 0;
-  min-width: 0;
-  width: 100%;
+.lexicon label.row {
+  font-size: 0.8125rem;
+  min-height: 32px;
+  cursor: pointer;
 }
 .lexicon table {
   width: 100%;
@@ -47,22 +27,31 @@
   text-align: left;
 }
 .lexicon th {
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--muted);
 }
 .lexicon td,
 .lexicon th {
-  padding: 12px 6px;
+  padding: 12px 4px;
   border-bottom: 1px solid var(--border);
+}
+.lexicon tr.row:hover {
+  background: var(--hover);
 }
 .lexicon tr[aria-selected='true'] {
   background: var(--selected);
 }
 .lexicon td:last-child,
 .lexicon th:last-child {
-  width: 110px;
+  width: 100px;
   text-align: right;
+}
+@media (pointer: fine) {
+  .lexicon .surface tr.row:not(:hover, :focus-within, [aria-selected='true']) .reveal {
+    opacity: 0;
+    transform: translateY(2px);
+  }
 }
 .lexicon .diff {
   border-top: 1px solid var(--border);
@@ -73,15 +62,14 @@
   margin-top: 4px;
 }
 .lexicon .diff li {
-  margin-top: 10px;
+  margin-top: 12px;
 }
 @media (max-width: 1023px) {
   .lexicon .columns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .lexicon form {
+  .lexicon form:has(fieldset) {
     grid-row: 1;
-    padding: 16px;
   }
 }
 @media (max-width: 640px) {
@@ -97,8 +85,8 @@
   }
   .lexicon tbody tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding-block: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 12px;
     border-bottom: 1px solid var(--border);
     align-items: center;
   }
@@ -109,10 +97,17 @@
   .lexicon td:last-child {
     justify-self: end;
   }
-  .lexicon :is(input, select, button) {
+}
+@media (pointer: coarse) {
+  .lexicon label.row {
     min-height: 44px;
   }
-  .lexicon input[type='checkbox'] {
-    min-height: 16px;
-  }
+}
+
+.lexicon tr[aria-selected='true'] .reveal {
+  opacity: 1;
+  transform: none;
+}
+.lexicon .row:is(label) {
+  flex-wrap: nowrap;
 }

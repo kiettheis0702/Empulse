@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -75,6 +76,7 @@ test('So A/B từ lịch sử giữ vị trí, mức nghe và ánh xạ, không 
   await page.setViewportSize({ width: 1366, height: 768 })
   const { jobs, assets, comparisons, sends } = await setup(page)
   jobs.length = 0
+  await page.locator('.record').first().hover()
   await page.getByLabel('So A/B · Hải Đăng').check()
   await page.getByLabel('So A/B · Mai Phương').check()
   await page.getByRole('button', { name: 'So A/B (2/2)' }).click()
@@ -132,4 +134,25 @@ test('So A/B từ ô soạn chỉ tạo bản thiếu sau xác nhận', async ({
   await expect(page.getByText('Hiện tên giọng')).toBeVisible()
   expect(sends).toEqual([expect.objectContaining({ kind: 'speak', voice: 'test-voice-0', text: 'Chào bạn' })])
   expect(comparisons).toEqual([['take-0', 'take-1']])
+})
+
+test('comparison offers a route to the composer and one primary choice action in session', async ({
+  page,
+}) => {
+  await setup(page)
+  await page.goto('/studio/#/so-ab')
+  const main = page.getByRole('main')
+  await expect(main.locator('section.surface .btn-primary')).toHaveAttribute('href', '#/tao-giong')
+  await main.getByRole('link', { name: 'Về Tạo giọng' }).click()
+  await expect(page.getByLabel('Lời đọc')).toBeVisible()
+  await page.goto('/studio/#/so-ab?session=session1')
+  await expect(main.locator('article.surface')).toHaveCount(2)
+  await expect(main.locator('.btn-primary')).toHaveText('Lưu lựa chọn')
+  await main.getByRole('button', { name: 'Chọn bản B' }).click()
+  await expect(main.locator('article[data-selected=true]')).toHaveAccessibleName('Bản B')
+})
+test('comparison offers recovery when the server is down', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
+  await page.goto('/studio/#/so-ab')
+  await expectConnectionNotice(page)
 })

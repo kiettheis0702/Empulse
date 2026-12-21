@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { DubSubmission } from './api/dub'
 import type { ProjectSubmission } from './api/projects'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -50,7 +50,23 @@ export async function resume(t: Ticket, queue: Job[]) {
   return j
 }
 
+// The queue is the only active query on some routes. Keep isolated section errors local.
+function useConnectionLost() {
+  const cache = useQueryClient().getQueryCache()
+  return useSyncExternalStore(
+    (notify) => cache.subscribe(notify),
+    () => {
+      const active = cache.findAll({ type: 'active' })
+      const failed = active.filter(({ state: { error } }) =>
+        error instanceof ApiError && (error.status === 0 || error.status >= 500),
+      )
+      return failed.length > 1 || (active.length === 1 && failed[0]?.queryKey[0] === 'queue')
+    },
+  )
+}
+
 export function useJobs() {
+  const offline = useConnectionLost()
   const cache = useQueryClient()
   const [ticket, setTicket] = useState(restoreTicket)
   const locked = useRef(!!ticket)
@@ -141,6 +157,7 @@ export function useJobs() {
   }
   const current = status.data
   return {
+    offline,
     submit,
     control,
     cancel,

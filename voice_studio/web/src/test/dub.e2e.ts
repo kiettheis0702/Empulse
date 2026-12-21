@@ -1,7 +1,9 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect, type Locator } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { voices, wav } from './fixtures/library'
+import { tokenColor } from './tokenColor'
 
 test('Lồng tiếng xác nhận kế hoạch, nghe đúng mốc và lưu quyết định', async ({ page }, info) => {
   await page.setViewportSize({ width: 1366, height: 768 })
@@ -170,4 +172,61 @@ test('Lồng tiếng xác nhận kế hoạch, nghe đúng mốc và lưu quyế
   await page.screenshot({ path: info.outputPath('mobile.png'), animations: 'disabled' })
   expect(await page.locator('main').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
   expect(posts).toHaveLength(1)
+})
+
+test('dub groups files and recent reports and guides missing input', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ json: { voices, items: [], jobs: [] } }))
+  await page.goto('/studio/#/long-tieng')
+  const sections = page.locator('main section.surface')
+  await expect(sections).toHaveCount(2)
+  const primary = sections.locator('.btn-primary')
+  await expect(primary).toHaveText('Kiểm tra mốc')
+  await expect(sections.last().getByRole('button', { name: 'Chọn tệp' })).toBeVisible()
+  await primary.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Bảng mốc JSON')).toBeFocused()
+  await expect(sections.first().getByRole('status')).toContainText('Hãy chọn bảng mốc')
+  await page
+    .getByLabel('Bảng mốc JSON')
+    .setInputFiles({ name: 'a.srt', mimeType: 'text/plain', buffer: Buffer.from('test') })
+  await primary.focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByLabel('Giọng đọc')).toBeFocused()
+})
+test('UP-009 disabled file pickers stop reacting to hover', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ json: { voices, items: [], jobs: [] } }))
+  await page.goto('/studio/#/long-tieng')
+  const picker = page.locator('.field.file-picker').first()
+  await expect(picker).toBeVisible()
+  // The fieldset is disabled while a check runs; set it directly to pin the styling.
+  await page.locator('fieldset').first().evaluate((el) => ((el as HTMLFieldSetElement).disabled = true))
+  await page.mouse.move(0, 0)
+  const border = await tokenColor(page, '--border')
+  await expect(picker).toHaveCSS('border-top-color', border)
+  await picker.hover({ force: true })
+  await expect(picker).toHaveCSS('border-top-color', border)
+  await expect(picker.locator('svg')).toHaveCSS('color', await tokenColor(page, '--faint'))
+  await expect(picker.locator('input[type=file]')).toHaveCSS('cursor', 'not-allowed')
+})
+test('dubbing offers recovery when the server is down', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
+  await page.goto('/studio/#/long-tieng')
+  await expectConnectionNotice(page)
+})
+
+test('recent dubs omit empty voice metadata and script tags', async ({ page }) => {
+  const items = [
+    {
+      history_id: 'h1',
+      created_at: '2026-12-01T16:20:25Z',
+      voice_name: ' ',
+      voice_id: null,
+      text_preview: 'Câu <en>one</en>',
+    },
+  ]
+  await page.route('**/v1/**', (r) => r.fulfill({ json: { voices, items, jobs: [] } }))
+  await page.goto('/studio/#/long-tieng')
+  const row = page.locator('.dub-record')
+  await expect(row.locator('[title]')).toHaveAttribute('title', 'Câu one')
+  await expect(row.locator('small')).toHaveText(/^[^·]+$/)
 })

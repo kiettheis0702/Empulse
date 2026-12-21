@@ -1,7 +1,22 @@
+import { QueryFailure } from '../PageState'
+import { displayScript, displayVoice, joinMeta } from '../display'
+import './Effects.css'
+import { FieldSelect } from '../FieldSelect'
 import { useEffect, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, Download, Plus, Save, Trash2, Undo2 } from 'lucide-react'
-import { api, asset, states, type HistoryPage } from '../api'
+import {
+  AudioLines,
+  CircleAlert,
+  SlidersHorizontal,
+  ArrowDown,
+  ArrowUp,
+  Download,
+  Plus,
+  Save,
+  Trash2,
+  Undo2,
+} from 'lucide-react'
+import { api, asset, shortName, states, type HistoryItem, type HistoryPage } from '../api'
 import { useApp, useRoute } from '../app'
 import { active } from '../jobs'
 import { Listen, usePlayback } from '../Player'
@@ -15,6 +30,26 @@ import {
   type Render,
   type Step,
 } from '../api/effects'
+
+const recordedAt = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+
+function historyLabel(item: HistoryItem, full = false) {
+  const voice = item.voice_name?.trim() || item.voice_id
+  // The option text uses the short preview; the full label (title) needs the whole script.
+  const text = displayScript(full ? item.text || item.text_preview : item.text_preview || item.text)
+  const excerpt = full || text.length <= 48 ? text : text.slice(0, 47).trimEnd() + '…'
+  const date = new Date(item.created_at)
+  return joinMeta(
+    full || !voice
+      ? voice
+      : /^\d{8,}/.test(voice)
+        ? displayVoice(voice)
+        : shortName({ display_name: voice, voice_id: item.voice_id ?? voice }),
+    excerpt,
+    Number.isFinite(+date) ? recordedAt.format(date) : null,
+    full || (!voice && !text) ? item.job_label : null,
+  )
+}
 
 const row = 'flex items-center flex-wrap gap-2'
 const rule = 'border-t border-(--border) py-4'
@@ -42,12 +77,14 @@ function Audition({ result }: { result: Render }) {
   }
   return (
     <div className={rule}>
-      <strong className="block wrap-anywhere">{result.name || 'Câu ' + ((result.index ?? 0) + 1)}</strong>
+      <strong className="block wrap-anywhere">
+        {result.name || 'Câu ' + ((result.index ?? 0) + 1)}
+      </strong>
       <div className={row + ' my-2'}>
         {tracks.map((track, i) => (
           <button
             key={track.id}
-            className="tool"
+            className="btn"
             aria-pressed={selected === track.id}
             onClick={() => usePlayback.getState().select(track)}
           >
@@ -63,10 +100,10 @@ function Audition({ result }: { result: Render }) {
         </a>
       ) : (
         <div className={row + ' mt-2'}>
-          <button className="tool" disabled={choice === 1} onClick={() => pick(1)}>
+          <button className="btn" disabled={choice === 1} onClick={() => pick(1)}>
             Chọn câu mới
           </button>
-          <button disabled={!choice} onClick={() => pick(0)}>
+          <button className="btn" disabled={!choice} onClick={() => pick(0)}>
             <Undo2 aria-hidden />
             Hoàn tác
           </button>
@@ -85,9 +122,7 @@ function Audition({ result }: { result: Render }) {
               <summary className="cursor-pointer">{qa.audio_flags.length} vị trí cần nghe lại</summary>
               <ul className="max-h-48 overflow-auto">
                 {qa.audio_flags.map((flag, i) => (
-                  <li key={i}>
-                    {num(flag.start_sec)} s · {flag.detail}
-                  </li>
+                  <li key={i}>{joinMeta(num(flag.start_sec) + ' s', flag.detail)}</li>
                 ))}
               </ul>
             </details>
@@ -143,76 +178,96 @@ function Editor({
     edit([...steps, { key: crypto.randomUUID(), type, params }])
   }
   return (
-    <section className="min-w-0">
-      <h2 className="mb-4">Chuỗi hiệu ứng</h2>
+    <section className="surface padded">
+      <h3 className="item-title mb-4">Chuỗi hiệu ứng</h3>
       <fieldset disabled={save.isPending} className="min-w-0">
-        <div className={row}>
-          <select
-            aria-label="Bộ đã lưu"
-            className="flex-1"
-            value={saved?.chain_id ?? ''}
-            onChange={(e) => {
-              const chain = chains.find((c) => c.chain_id === e.target.value)
-              edit((chain?.steps ?? []).map((s) => ({ ...s, key: crypto.randomUUID() })))
-              setName(chain?.name ?? '')
-              setSaved(chain)
-            }}
-          >
-            <option value="">Bộ mới</option>
-            {chains.map((c) => (
-              <option key={c.chain_id} value={c.chain_id}>
-                {c.name} · {c.steps.length} bước · {c.chain_id.slice(-5)}
-              </option>
-            ))}
-          </select>
-          <a className="tool" download="effects.json" href="/v1/effects">
-            <Download aria-hidden />
-            Sao lưu
-          </a>
+        <div className="form-grid fx-fields items-end">
+          <div>
+            <label className="block mb-1" htmlFor="fx-chain">
+              Bộ đã lưu
+            </label>
+            <div className={row}>
+              <FieldSelect
+                id="fx-chain"
+                aria-label="Bộ đã lưu"
+                title={
+                  saved
+                    ? joinMeta(saved.name, saved.steps.length + ' bước', saved.chain_id.slice(-5))
+                    : 'Bộ mới'
+                }
+                className="flex-1"
+                value={saved?.chain_id ?? ''}
+                onChange={(e) => {
+                  const chain = chains.find((c) => c.chain_id === e.target.value)
+                  edit((chain?.steps ?? []).map((s) => ({ ...s, key: crypto.randomUUID() })))
+                  setName(chain?.name ?? '')
+                  setSaved(chain)
+                }}
+              >
+                <option value="">Bộ mới</option>
+                {chains.map((c) => (
+                  <option key={c.chain_id} value={c.chain_id}>
+                    {joinMeta(c.name, c.steps.length + ' bước', c.chain_id.slice(-5))}
+                  </option>
+                ))}
+              </FieldSelect>
+              <a className="btn" download="effects.json" href="/v1/effects">
+                <Download aria-hidden />
+                Sao lưu
+              </a>
+            </div>
+          </div>
+          <label className="block">
+            Tên bộ hiệu ứng
+            <input
+              id="fx-name"
+              name="chain_name"
+              autoComplete="off"
+              className="field"
+              value={name}
+              maxLength={80}
+              placeholder="Ví dụ, Giọng kể ấm…"
+              onChange={(e) => {
+                setName(e.target.value)
+                edit(steps)
+              }}
+            />
+          </label>
         </div>
-        <label className="mt-4 block">
-          Tên bộ hiệu ứng
-          <input
-            name="chain_name"
-            autoComplete="off"
-            className="tool w-full mt-1"
-            value={name}
-            maxLength={80}
-            placeholder="Ví dụ, Giọng kể ấm…"
-            onChange={(e) => {
-              setName(e.target.value)
-              edit(steps)
-            }}
-          />
-        </label>
-        <ol className="mt-5">
+        <ol className="mt-4">
           {steps.map((s, i) => (
             <li key={s.key} className={rule}>
               <div className={row}>
                 <strong className="mr-auto">
-                  <span className="accent mr-3">{i + 1}</span>
+                  <span className="meta mr-3">{i + 1}</span>
                   {controls[s.type][0]}
                 </strong>
                 <div className="flex">
                   <button
                     disabled={!i}
+                    className="icon-btn"
+                    title={'Đưa bước ' + (i + 1) + ' lên'}
                     aria-label={'Đưa bước ' + (i + 1) + ' lên'}
                     onClick={() => move(i, -1)}
                   >
-                    <ArrowUp />
+                    <ArrowUp aria-hidden />
                   </button>
                   <button
                     disabled={i === steps.length - 1}
+                    className="icon-btn"
+                    title={'Đưa bước ' + (i + 1) + ' xuống'}
                     aria-label={'Đưa bước ' + (i + 1) + ' xuống'}
                     onClick={() => move(i, 1)}
                   >
-                    <ArrowDown />
+                    <ArrowDown aria-hidden />
                   </button>
                   <button
+                    className="icon-btn warn"
+                    title={'Xóa bước ' + (i + 1)}
                     aria-label={'Xóa bước ' + (i + 1)}
                     onClick={() => edit(steps.filter((x) => x !== s))}
                   >
-                    <Trash2 />
+                    <Trash2 aria-hidden />
                   </button>
                 </div>
               </div>
@@ -238,7 +293,7 @@ function Editor({
                       )
                     }
                   />
-                  <span className="text-right accent">
+                  <span className="text-right">
                     {num(s.params[k])} {unit}
                   </span>
                 </label>
@@ -246,39 +301,64 @@ function Editor({
             </li>
           ))}
         </ol>
-        <div className={rule + ' ' + row}>
-          <select
-            aria-label="Hiệu ứng cần thêm"
-            className="flex-1"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-          >
-            {Object.entries(controls).map(([k, [label]]) => (
-              <option key={k} value={k}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <button className="tool" disabled={steps.length >= 16} onClick={add}>
-            <Plus aria-hidden />
-            Thêm bước
-          </button>
+        <div className={rule}>
+          <label className="meta block mb-1" htmlFor="fx-type">
+            Hiệu ứng cần thêm
+          </label>
+          <div className={row}>
+            <FieldSelect
+              id="fx-type"
+              aria-label="Hiệu ứng cần thêm"
+              title={controls[type]?.[0]}
+              className="flex-1"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+            >
+              {Object.entries(controls).map(([k, [label]]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </FieldSelect>
+            <button className="btn" disabled={steps.length >= 16 || !controls[type]} onClick={add}>
+              <Plus aria-hidden />
+              Thêm bước
+            </button>
+          </div>
         </div>
-        <div className={row + ' mt-3'}>
+        <div className={row}>
           <button
-            className="tool"
+            className="btn"
+            id="fx-save"
             disabled={!steps.length || !name.trim() || !!saved}
             onClick={() => save.mutate()}
           >
             <Save aria-hidden />
             {save.isPending ? 'Đang lưu…' : saved ? 'Đã lưu' : 'Lưu bộ'}
           </button>
-          <button className="primary" disabled={!saved || blocked} onClick={() => saved && apply(saved)}>
+          <button
+            className="btn-primary ml-auto"
+            disabled={blocked || save.isPending}
+            aria-disabled={!saved}
+            onClick={() => {
+              if (saved) apply(saved)
+              else
+                document
+                  .getElementById(!name.trim() ? 'fx-name' : !steps.length ? 'fx-type' : 'fx-save')
+                  ?.focus()
+            }}
+          >
+            <AudioLines aria-hidden />
             Áp lên bản gốc
           </button>
         </div>
-        {save.error && <p role="alert">{save.error.message}</p>}
-        <small className="mt-3">
+        {save.error && (
+          <p className="warn mt-3" role="alert">
+            <CircleAlert aria-hidden className="inline text-(--faint) mr-2" />
+            {save.error.message}
+          </p>
+        )}
+        <small role="status" className="mt-3">
           {saved ? 'Mỗi lần áp tạo một tệp WAV riêng.' : 'Đặt tên, thêm bước rồi lưu để áp dụng.'}
         </small>
       </fieldset>
@@ -360,87 +440,148 @@ export default function EffectsPage() {
       'style' in input &&
       (!input.style ||
         !window.confirm(
-          'Tạo lại riêng câu ' + (input.index + 1) + ' với mẫu ' + styles[input.style] + '?\n\n' + input.text,
+          'Tạo lại riêng câu ' +
+            (input.index + 1) +
+            ' với mẫu ' +
+            styles[input.style] +
+            '?\n\n' +
+            displayScript(input.text),
         ))
     )
       return
     setChoice(id)
     submit.mutate(input)
   }
+  const loadError = history.error || catalog.error || saved.error
+  function retry() {
+    if (history.error) history.refetch()
+    if (catalog.error) catalog.refetch()
+    if (saved.error) saved.refetch()
+    if (jobs.canRetry) jobs.retry()
+  }
   const shown = result ?? saved.data?.result
-  const error =
-    history.error || catalog.error || saved.error || submit.error || status.error || jobs.cancel.error
+  const error = submit.error || status.error || jobs.cancel.error
   return (
-    <main className="page" aria-label="Hiệu ứng">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="mb-5">Hiệu ứng & sắc thái</h1>
-        <div className={row + ' mb-2'}>
-          <label htmlFor="fx-source">Bản trong lịch sử</label>
-          <select
-            className="flex-1 min-w-32"
-            id="fx-source"
-            value={id ?? ''}
-            disabled={busy || !items.length}
-            onChange={(e) => {
-              setChoice(e.target.value)
-              setResult(undefined)
-              setAnalyze(false)
-              submit.reset()
-            }}
-          >
-            {!id && (
-              <option value="">
-                {history.isLoading ? 'Đang tải…' : choice ? 'Chọn lại bản trong lịch sử' : 'Chưa có bản WAV'}
-              </option>
+    <main className="page page-effects" aria-label="Hiệu ứng">
+      <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
+        <h2>Hiệu ứng & sắc thái</h2>
+        {(loadError || jobs.canRetry) && (
+          <QueryFailure message={loadError?.message || jobs.problem} retry={retry} />
+        )}
+        <section className="surface padded">
+          <h3 className="item-title mb-3">
+            <label htmlFor="fx-source">Bản trong lịch sử</label>
+          </h3>
+          <div className={row + ' mb-2'}>
+            <FieldSelect
+              className="flex-1"
+              title={source && historyLabel(source, true)}
+              id="fx-source"
+              value={id ?? ''}
+              disabled={busy || !items.length}
+              onChange={(e) => {
+                setChoice(e.target.value)
+                setResult(undefined)
+                setAnalyze(false)
+                submit.reset()
+              }}
+            >
+              {!id && (
+                <option value="">
+                  {history.isLoading
+                    ? 'Đang tải…'
+                    : choice
+                      ? 'Chọn lại bản trong lịch sử'
+                      : 'Chưa có bản WAV'}
+                </option>
+              )}
+              {items.map((item) => (
+                <option key={item.history_id} value={item.history_id} title={historyLabel(item, true)}>
+                  {historyLabel(item)}
+                </option>
+              ))}
+            </FieldSelect>
+            {source?.assets.wav && (
+              <Listen
+                label="bản đã chọn"
+                track={{ id: source.assets.wav, title: source.job_label, source: 'Bản tạo' }}
+              />
             )}
-            {items.map((item) => (
-              <option key={item.history_id} value={item.history_id}>
-                {item.job_label} · {item.voice_name || item.voice_id} · {item.text_preview}
-              </option>
-            ))}
-          </select>
-          {source?.assets.wav && (
-            <Listen
-              label="bản đã chọn"
-              track={{ id: source.assets.wav, title: source.job_label, source: 'Bản tạo' }}
-            />
+            {history.hasNextPage && (
+              <button
+                className="btn"
+                disabled={history.isFetching}
+                onClick={() => history.fetchNextPage()}
+              >
+                Tải thêm
+              </button>
+            )}
+          </div>
+          {source && <small className="wrap-anywhere">{displayScript(source.text_preview)}</small>}
+          {!source && !history.error && !history.isPending && !history.hasNextPage && !items.length && (
+            <a className="btn" href="#/tao-giong">
+              <AudioLines aria-hidden />
+              Tạo giọng
+            </a>
           )}
-          {history.hasNextPage && (
-            <button disabled={history.isFetching} onClick={() => history.fetchNextPage()}>
-              Tải thêm
-            </button>
-          )}
-        </div>
-        {source && <small className="wrap-anywhere">{source.text_preview}</small>}
-        <div role="status" className={row + ' my-3'}>
-          {jobs.problem ||
+        </section>
+        <div role="status" className={row + ' empty:hidden meta'}>
+          {(!jobs.canRetry && jobs.problem) ||
             (submit.isPending
               ? 'Đang gửi…'
               : job && job.state !== 'done'
                 ? job.error || states[job.state]
                 : '')}
-          {job && active(job) && <button onClick={() => jobs.cancel.mutate(job.job_id)}>Hủy việc</button>}
-          {error && <p role="alert">{error.message}</p>}
-          {status.error && <button onClick={() => status.refetch()}>Kiểm tra lại</button>}
+          {job && active(job) && (
+            <button className="btn warn" onClick={() => jobs.cancel.mutate(job.job_id)}>
+              Hủy việc
+            </button>
+          )}
+          {error && (
+            <p className="warn" role="alert">
+              <CircleAlert aria-hidden className="inline text-(--faint) mr-2" />
+              {error.message}
+            </p>
+          )}
+          {status.error && (
+            <button className="btn" onClick={() => status.refetch()}>
+              Kiểm tra lại
+            </button>
+          )}
         </div>
-        <div className="grid gap-10 lg:grid-cols-2 border-t border-(--border) pt-6">
+        <div className="grid items-start gap-6 lg:grid-cols-2">
           {catalog.data ? (
             <Editor catalog={catalog.data} apply={run} blocked={blocked} />
           ) : (
-            <p>{catalog.isLoading ? 'Đang tải hiệu ứng…' : 'Chưa có bộ hiệu ứng.'}</p>
+            <p className="surface padded meta flex items-center gap-3" role="status">
+              <SlidersHorizontal aria-hidden className="text-(--faint)" />
+              {catalog.isLoading ? 'Đang tải hiệu ứng…' : 'Chưa có bộ hiệu ứng.'}
+            </p>
           )}
-          <section className="min-w-0">
-            <h2 className="mb-3">Nghe A/B</h2>
-            {shown ? (
-              <Audition key={shown.history_id} result={shown} />
-            ) : (
-              <small>Áp bộ hiệu ứng để nghe bản gốc và bản mới ở cùng độ lớn.</small>
-            )}
-            <div className={rule + ' mt-6'}>
+          <div className="grid gap-6 min-w-0">
+            <section className="surface padded">
+              <h3 className="item-title mb-3">Nghe A/B</h3>
+              {shown ? (
+                <Audition key={shown.history_id} result={shown} />
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  <AudioLines aria-hidden className="text-(--faint)" />
+                  <small className="flex-1">
+                    Áp bộ hiệu ứng để nghe bản gốc và bản mới ở cùng độ lớn.
+                  </small>
+                  {catalog.data && (
+                    <button className="btn" onClick={() => document.getElementById('fx-name')?.focus()}>
+                      Chỉnh chuỗi
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+            <section className="surface padded">
               <div className={row + ' justify-between'}>
-                <h2>Sắc thái theo câu</h2>
+                <h3 className="item-title">Sắc thái theo câu</h3>
                 <button
-                  className="tool"
+                  className="btn"
                   disabled={!id || analysis.isFetching || busy}
                   onClick={() => (analyze ? analysis.refetch() : setAnalyze(true))}
                 >
@@ -453,21 +594,26 @@ export default function EffectsPage() {
                   So từng câu với mẫu của người nói. Chỉ tạo lại khi bạn xác nhận.
                 </small>
               )}
-              {analyze && analysis.data?.lines.length === 0 && <small>Thiếu mốc câu hoặc lời gốc.</small>}
+              {analyze && analysis.data?.lines.length === 0 && (
+                <small>Thiếu mốc câu hoặc lời gốc.</small>
+              )}
               {analyze &&
                 analysis.data?.lines.map((line) => {
                   const key = line.version + ':' + line.index
                   const pair = auditions[key]
                   return (
-                    <article key={key} className={rule + ' mt-3 wrap-anywhere [content-visibility:auto]'}>
+                    <article
+                      key={key}
+                      className={rule + ' mt-3 wrap-anywhere [content-visibility:auto]'}
+                    >
                       <p>
-                        <strong className="accent mr-2">{line.index + 1}</strong>
-                        {line.text}
+                        <strong className="mr-2">{line.index + 1}</strong>
+                        {displayScript(line.text)}
                       </p>
                       <div className={row + ' justify-between my-2'}>
                         <strong>{line.reason}</strong>
                         {line.style && (
-                          <button className="tool" disabled={blocked} onClick={() => run(line)}>
+                          <button className="btn" disabled={blocked} onClick={() => run(line)}>
                             Tạo lại · {styles[line.style]}
                           </button>
                         )}
@@ -486,8 +632,8 @@ export default function EffectsPage() {
                     </article>
                   )
                 })}
-            </div>
-          </section>
+            </section>
+          </div>
         </div>
       </div>
     </main>

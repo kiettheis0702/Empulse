@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AudioLines, Sun, Moon } from 'lucide-react'
@@ -22,11 +22,12 @@ function AppFrame() {
   const current = findPage(route.page)
   const Page = current.page
   const theme = light ? 'Chế độ tối' : 'Chế độ sáng'
-  useEffect(() => {
+  // Apply the theme before WaveSurfer reads the computed palette in its effect.
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', !light)
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', light ? '#f5f5f4' : '#111112')
+      ?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--background').trim())
     localStorage.setItem('viv.theme', light ? 'light' : 'dark')
   }, [light])
   useEffect(() => {
@@ -39,6 +40,17 @@ function AppFrame() {
           <a className="skip" href="#script">
             Đến ô nhập lời
           </a>
+        )}
+        {jobs.offline && (
+          <div role="alert" className="surface flex flex-wrap items-center justify-center gap-2 p-2 mx-2 mt-2">
+            <span className="warn">Không kết nối được máy chủ ViVoice.</span>
+            <button
+              className="btn"
+              onClick={() => client.refetchQueries({ type: 'active', predicate: (q) => q.state.status === 'error' })}
+            >
+              Thử lại
+            </button>
+          </div>
         )}
         <div className="workspace flex flex-1 min-h-0">
           <nav aria-label="Điều hướng">

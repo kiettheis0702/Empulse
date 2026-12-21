@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect, type Page } from '@playwright/test'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -178,3 +179,43 @@ for (const cancel of [true, false])
     expect(requests).toHaveLength(1)
     expect(await page.evaluate(() => sessionStorage.getItem('viv.voice'))).toBe('chosen')
   })
+
+test('voice bank pairs a selected row with five detail sections', async ({ page }) => {
+  await setup(page)
+  const main = page.getByRole('main')
+  await expect(main.locator('.btn-primary')).toHaveText('Thêm giọng')
+  await expect(main.locator('.row[data-selected=true] .item-title')).toBeVisible()
+  await expect(main.locator('.avatar')).toHaveCount(0)
+  await expect(main.locator('section.surface h3.item-title')).toHaveCount(5)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await expect(main.locator('.row .item-title').filter({ hasText: 'Nguyễn Thị' })).toHaveAttribute(
+    'title',
+    voices[6].display_name,
+  )
+  expect(await main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+})
+test('UP-009 voice sample picker looks disabled while uploading', async ({ page }) => {
+  await setup(page)
+  await button(page, 'Thêm giọng').click()
+  const input = page.getByLabel('Tệp giọng mẫu')
+  const picker = page.locator('input[name=file] + .btn')
+  const rest = await picker.evaluate((el) => getComputedStyle(el).backgroundColor)
+  await input.evaluate((el) => ((el as HTMLInputElement).disabled = true))
+  await picker.hover()
+  await expect(picker).toHaveCSS('background-color', rest)
+  await expect(picker).toHaveCSS('cursor', 'not-allowed')
+  const faint = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--faint)'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(picker).toHaveCSS('color', faint)
+})
+test('voice bank offers recovery when the server is down', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
+  await page.goto('/studio/#/kho-giong')
+  await expectConnectionNotice(page)
+})

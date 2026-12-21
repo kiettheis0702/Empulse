@@ -1,0 +1,16 @@
+.page-tools fieldset > :not(label) {
+  grid-column: 1/-1;
+}
+.page-tools .btn-primary {
+  display: flex;
+}
+@media (max-width: 480px) {
+  .page-tools .segments {
+    width: 100%;
+  }
+  .page-tools .segments a {
+    flex: 1 1 auto;
+    padding-inline: 4px;
+    font-size: 0.8125rem;
+  }
+}
