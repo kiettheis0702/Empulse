@@ -137,7 +137,7 @@ npm run typecheck --prefix remotion
 Kiểm tra tích hợp nhỏ có trình duyệt thật:
 
 ```powershell
-.venv\Scripts\python -m pytest -q tests/test_remotion_render.py
+.venv\Scripts\python -m pytest -q vidgen/tests/test_remotion_render.py
 ```
 
 Các công cụ giao mẫu nằm trong `tools/`: `review_remotion.py` giải mã MP4 cuối,
