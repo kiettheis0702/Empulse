@@ -7,6 +7,8 @@ from vidgen import casio, compose, scaffold
 from vidgen.spec import SpecError, load_project
 from vidgen.timing import Word, fallback_words, scene_timeline
 
+PROJECTS = Path(__file__).resolve().parents[2] / "projects"
+
 
 @pytest.mark.parametrize("op,args,keys,answer", [
     ("remainder", [37, 6], "3 7 ALPHA frac 6 =", "6, R=1"),
@@ -90,7 +92,7 @@ def test_new_lesson_and_voice_sync(tmp_path):
 
 
 def test_demo_keys_and_sync_without_network():
-    p = load_project(Path("projects/casio-fx580/project.json"))
+    p = load_project(PROJECTS / "casio-fx580/project.json")
     casio.prepare_lesson(p)
     tl = scene_timeline([(sc.id, fallback_words(sc.narration, 23), 23) for sc in p.scenes])
     casio.schedule_lesson(p, tl)
@@ -147,7 +149,7 @@ def test_rad_to_degree_and_quiz():
     assert casio.trace("degree", ["tan", 45])[-1]["answer"] == "1"
     with pytest.raises(SpecError):
         casio.trace("degree", ["tan", 90])
-    p = load_project("projects/casio-fx580/kiem-tra-goc.json")
+    p = load_project(PROJECTS / "casio-fx580/kiem-tra-goc.json")
     casio.prepare_lesson(p)
     sc = p.scenes[0]
     tl = scene_timeline([(sc.id, fallback_words(sc.narration, 25), 25)])
