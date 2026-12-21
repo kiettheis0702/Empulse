@@ -10,9 +10,10 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from .. import dubbing, ids
+from ..identifiers import Identifier
 from ..library import api
 from ..library.voices import profiles, public
 from ..uploads import upload_path
@@ -20,28 +21,24 @@ from .errors import PlanChanged, check_cancelled
 from .kinds import JobContext, JobKind, register
 
 
+_cue_id = TypeAdapter(Identifier)
+
+
 class DubInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     voice: str = Field(pattern=r"^[\w-]+$", max_length=128)
     cues_upload_id: str = Field(pattern=r"^[a-f0-9]{32}\.(json|srt)$")
     video_upload_id: str | None = Field(None, pattern=r"^[a-f0-9]{32}\.mp4$")
-    resynth_cues: list[str] = Field(default_factory=list)
-    project: str | None = Field(None, pattern=r"^[\w-]+$", max_length=128)
-    project_id: str | None = Field(None, pattern=r"^[\w-]+$", max_length=128)
-
-    @field_validator("resynth_cues", "confirmed_cues", check_fields=False)
-    @classmethod
-    def safe_ids(cls, value):
-        if any(not public(v) for v in value):
-            raise ValueError("Mã câu không hợp lệ.")
-        return value
+    resynth_cues: list[Identifier] = Field(default_factory=list)
+    project: Identifier | None = None
+    project_id: Identifier | None = None
 
 
 class DubRequest(DubInput):
     kind: Literal["dub"]
     client_request_id: str = Field(pattern=r"^[\w.-]+$", max_length=128)
     plan_id: str = Field(pattern=r"^[a-f0-9]{64}$")
-    confirmed_cues: list[str] = Field(min_length=1)
+    confirmed_cues: list[Identifier] = Field(min_length=1)
 
 
 def _seconds(stamp):
@@ -76,9 +73,14 @@ def read_table(path):
             cid, start, end, script = item
         else:
             cid, start, end, script = item.get("id", f"cue_{i:02d}"), item["start"], item["end"], item["text"]
-        if not isinstance(script, str) or not public(str(cid).strip()) or public(script) is None:
+        # Cue IDs become scene_id in the pin scope.
+        try:
+            cid = _cue_id.validate_python(str(cid).strip())
+        except ValueError as exc:
+            raise ValueError("Mã câu không hợp lệ để ghim bản đọc.") from exc
+        if not isinstance(script, str) or public(script) is None:
             raise ValueError("Mã câu hoặc lời không hợp lệ.")
-        spec["cues"].append(dict(id=str(cid).strip(), start=float(start), end=float(end), text=script))
+        spec["cues"].append(dict(id=cid, start=float(start), end=float(end), text=script))
     for key in ("base_tempo", "max_tempo", "listen_tempo_threshold"):
         if key in raw:
             value = float(raw[key])
@@ -123,12 +125,12 @@ def prepare(request):
         path.unlink(missing_ok=True)
 
 
-def inspect_plan(path, request):
+def inspect_plan(path, request, *, job_id=None):
     raw, cues = dubbing.parse_dub_spec(path)
     forced = set(request.resynth_cues)
     if forced - {cue.id for cue in cues}:
         raise ValueError("Mã câu tạo lại không có trong bảng mốc.")
-    plan = dubbing.dub_video_from_spec(path, audit_only=True, resynth_cues=forced)
+    plan = dubbing.dub_video_from_spec(path, audit_only=True, resynth_cues=forced, job_id=job_id)
     for row, cue in zip(plan["plan"], cues):
         row.update(text=cue.text, start=cue.start, end=cue.end)
     payload = [raw, sorted(forced), plan]
@@ -140,11 +142,11 @@ def run_dub(ctx: JobContext):
     req = DubRequest.model_validate(ctx.request)
     check_cancelled(ctx.cancelled)
     with prepare(req) as path:
-        audit = inspect_plan(path, req)
+        prior = (ctx.resolved_config or {}).get("input_id")
+        audit = inspect_plan(path, req, job_id=ctx.job_id if prior else None)
         confirmed = [r["cue_id"] for r in audit["plan"]]
         # Only the first attempt must match the cache-dependent preview. Later attempts
         # see WAVs produced by this job, but may never accept different inputs.
-        prior = (ctx.resolved_config or {}).get("input_id")
         matches = prior == audit["input_id"] if prior else req.plan_id == audit["plan_id"]
         if not audit["ok"] or not matches or req.confirmed_cues != confirmed:
             raise PlanChanged()

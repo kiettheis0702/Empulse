@@ -24,9 +24,10 @@ import soundfile as sf
 from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
+from .dub_journal import DubJournal
 from .engines.base import CandidateTake, ChunkSynthResult
 from .duration_planner import Calibration, calibrate, count_units, forecast
-from .runtime.errors import PlanChanged, check_cancelled, checkpoint
+from .runtime.errors import JobCancelled, PlanChanged, check_cancelled, checkpoint
 from .voice_config import ResolvedVoice, build_synthesis_config, resolve_voice
 from .enroll import VoiceProfile, find_ffmpeg
 from .mastering import (
@@ -190,7 +191,7 @@ def _read_dub_profile(voice_id: str) -> VoiceProfile | None:
 def _prepare_dub_cache(
     cues: list[CueEntry], cache_dir: Path, profile: VoiceProfile | None, *,
     voice_id: str, voice_fp: str, qa_ver: str, engine_name: str, style_preset: str,
-    resolved: ResolvedVoice, raw: dict, force_cues: set[str], read_only: bool, job_id: str | None = None,
+    resolved: ResolvedVoice, raw: dict, force_cues: set[str], read_only: bool, journal: DubJournal | None = None,
 ) -> _DubCache:
     chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
     chunker.normalizer.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
@@ -233,6 +234,27 @@ def _prepare_dub_cache(
 
     for ch in all_chunks:
         sig = cache.signatures[ch.index] = _sig(ch)
+        if journal and journal.resuming:
+            # A resumed audit only needs signatures and pins to verify the input.
+            if read_only:
+                continue
+            idx = ch.index
+            cached_entry = journal.load(idx, "cached")
+            if cached_entry:
+                take, scored = cached_entry
+                cache.cached_takes[idx] = take
+                cache.natural_sec[idx] = take.duration_sec
+                if not scored:
+                    cache.stale_qa.append(ch)
+            else:
+                cache.to_synth.append(ch)
+                if ch.scene_id in force_cues:
+                    prev = journal.load(idx, "prev")
+                    if prev:
+                        cache.prev_takes[idx] = prev[0]
+                    seed = prev[0].seed + 613 if prev else int(time.time()) % 10000 + 500
+                    cache.resynth_seed_bump[idx] = journal.seeds.get(idx, seed)
+            continue
         c_wav = cache_dir / f"{sig}.wav"
         c_meta = cache_dir / f"{sig}.json"
         if not (c_wav.is_file() and c_meta.is_file()):
@@ -261,8 +283,7 @@ def _prepare_dub_cache(
             take = cached[0]
             cache.natural_sec[ch.index] = len(take.samples) / take.sample_rate
 
-        already_generated = job_id and cached and cached[1].get("job_id") == job_id
-        if cached is None or (ch.scene_id in force_cues and not already_generated):
+        if cached is None or ch.scene_id in force_cues:
             cache.to_synth.append(ch)
             if ch.scene_id in force_cues and not read_only:
                 if cached is not None:
@@ -749,10 +770,11 @@ def dub_video_from_spec(
 
     voice_fp = _voice_fingerprint(profile) if profile else ""
     profile_id = profile.voice_id if profile else voice_id
+    journal = DubJournal(job_id, qa_ver) if job_id else None
     cache = _prepare_dub_cache(
         cues, cache_dir, profile, voice_id=profile_id, voice_fp=voice_fp, qa_ver=qa_ver,
         engine_name=engine_name, style_preset=style_preset, resolved=resolved, raw=raw,
-        force_cues=force_cues, read_only=audit_only, job_id=job_id,
+        force_cues=force_cues, read_only=audit_only, journal=journal,
     )
     from .selections import runs
 
@@ -794,6 +816,8 @@ def dub_video_from_spec(
     from .pipeline import _make_engine, _synth_take, _write_review_html
 
     cache_dir.mkdir(parents=True, exist_ok=True)
+    if journal:
+        journal.begin(cache)
     folder = job_dir
     job_dir = folder / "runs" / uuid4().hex
     job_dir.mkdir(parents=True)
@@ -832,6 +856,31 @@ def dub_video_from_spec(
     def save(ch, selected):
         _save_cached_take(cache_dir, cache.signatures[ch.index], ch, selected, qa_ver, voice_fp, job_id)
 
+    engine = None
+
+    def candidate(ch, ch_cfg, k, done, total):
+        nonlocal engine
+        entry = journal.load(ch.index, k) if journal else None
+        if entry:
+            tk, scored = entry
+            if scored:
+                return tk
+        else:
+            checkpoint(cancel_check, progress_event, "generating", done, total)
+            if engine is None:
+                hw = check_hardware(min_free_ram_gib=3.5)
+                log(f"2/5 Tổng hợp Closed-Loop trên {hw.gpu_name} (VRAM trống {hw.free_vram_gib:.1f} GiB)...")
+                engine = _make_engine(cfg, profile)
+                engine.load()
+            tk = _synth_take(engine, ch_cfg, ch, profile, k, len(all_chunks), log)
+            if journal:
+                journal.save(ch.index, k, tk, scored=False)
+        checkpoint(cancel_check, progress_event, "checking", done, total)
+        reranker.score_candidates(ch, [tk], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc)
+        if journal:
+            journal.save(ch.index, k, tk, scored=True)
+        return tk
+
     try:
         check_cancelled(cancel_check)
         reranker.load()
@@ -843,13 +892,11 @@ def dub_video_from_spec(
                 reranker.score_candidates(
                     ch, [cached_takes[ch.index]], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
                 )
+                if journal:
+                    journal.save(ch.index, "cached", cached_takes[ch.index], scored=True)
                 save(ch, cached_takes[ch.index])
         if to_synth:
             check_cancelled(cancel_check)
-            hw = check_hardware(min_free_ram_gib=3.5)
-            log(f"2/5 Tổng hợp Closed-Loop trên {hw.gpu_name} (VRAM trống {hw.free_vram_gib:.1f} GiB)...")
-            engine = _make_engine(cfg, profile)
-            engine.load()
             try:
                 for done, total, ch in _cue_progress(to_synth):
                     ch_cfg = replace(cfg, base_seed=resynth_seed_bump[ch.index]) if ch.index in resynth_seed_bump else cfg
@@ -870,13 +917,14 @@ def dub_video_from_spec(
                                 f"  ↻ [Tự sửa {ch.scene_id}] điểm={best.total_score:.1f}, "
                                 f"lỗi={best.syllable_errors:g}, timbre={best.timbre_similarity} -> seed #{k + 1}"
                             )
-                        checkpoint(cancel_check, progress_event, "generating", done, total)
-                        tk = _synth_take(engine, ch_cfg, ch, profile, k, len(all_chunks), log)
-                        checkpoint(cancel_check, progress_event, "checking", done, total)
-                        reranker.score_candidates(
-                            ch, [tk], use_asr=True, ref_embedding=ref_emb, speaker_encoder=speaker_enc
-                        )
-                        cands.append(tk)
+                        try:
+                            cands.append(candidate(ch, ch_cfg, k, done, total))
+                        except JobCancelled:
+                            # The journal goes away on cancel. Preserve the best scored
+                            # candidate even when stopped partway through another try.
+                            if journal and cands:
+                                save(ch, max(cands, key=rank_key))
+                            raise
                     takes_by_chunk[ch.index] = cands
                     # Save even a partial cue. As soon as the last chunk is ready, apply
                     # the original window-aware ranking before the next checkpoint.
@@ -892,7 +940,8 @@ def dub_video_from_spec(
                         ranked_takes[ch.index] = sorted(cands, key=rank_key, reverse=True)
                         save(ch, ranked_takes[ch.index][0])
             finally:
-                engine.unload()
+                if engine is not None:
+                    engine.unload()
 
         chunk_results: list[ChunkSynthResult] = []
         take_files: dict[tuple[int, int], str] = {}
