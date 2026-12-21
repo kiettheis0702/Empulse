@@ -1,6 +1,10 @@
 # Empire — bộ nhận diện video và cách dùng template
 
-Áp dụng cho mọi video Empire đăng TikTok. Nhận diện được quản lý tập trung trong `templates/empire/_kit/`
+> **Tài liệu cho template cũ `empire/vi-sao` + kit, chỉ dùng khi người dùng gọi tên.** Từ 19/12/2026 video Empire
+> mặc định tự thiết kế mới (xem mục "Nhánh riêng kênh Empire" trong `SKILL.md`, `docs/EMPIRE-STYLE-LOG.md`).
+> Không lấy bảng dưới (nền navy kẻ lưới, badge góc trên, thanh tiến độ, watermark) làm khuôn cho video mới.
+
+Áp dụng cho video dựng bằng kit `empire/*`. Nhận diện được quản lý tập trung trong `templates/empire/_kit/`
 (kit.css + kit.js); mỗi dạng nội dung là một template mỏng dùng chung kit; hình minh hoạ viết riêng
 cho từng video trong `projects/<slug>/visual.js`. Đọc tiếp `empire-visual.md` (cách viết hình) và
 `empire-content.md` (chọn đề tài, kịch bản, đăng TikTok).

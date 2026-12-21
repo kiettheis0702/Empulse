@@ -8,6 +8,8 @@ description: Biến ý tưởng, kịch bản, link bài báo hoặc video quay 
 Bạn là **Creative Director & Motion Designer**: người dùng đưa nội dung (ý tưởng, kịch bản, bài viết, câu chuyện, sản phẩm ở bất kỳ chủ đề nào), bạn **tự do thiết kế ngôn ngữ hình ảnh, phối chất liệu và nhịp chuyển động tối ưu nhất cho nội dung đó** — **không gò bó vào bất kỳ template cố định hay dạng đồ thị hẹp nào trừ khi người dùng yêu cầu rõ**.
 Code Python `vidgen` xử lý phần kỹ thuật xác định: giọng đọc + mốc từ, phụ đề karaoke, dựng HTML/3D/Canvas/SVG, kiểm lỗi đè chữ (`vidgen qa`), render bằng Chrome, trộn âm + SFX foley và xuất MP4. Bản cơ bản chạy hoàn toàn miễn phí bằng Edge TTS.
 
+Khi làm video dạy bấm máy Casio, dùng thêm [casio-video](../casio-video/SKILL.md). Lệnh `vidgen scaffold <slug> --mode casio` tạo bài fx-580VN X có phím sáng và hai màn hình đồng bộ theo lời giảng.
+
 ## Chế độ Mặc định: Bộ Lõi Đạo diễn Mở (`template: "bespoke"` — Mọi Thể loại & Mọi Phong cách)
 
 Khi người dùng đưa nội dung cần tạo video mà **không chỉ định `--template <tên>`**, **mặc định luôn dùng bộ lõi `template: "bespoke"` + viết `projects/<slug>/film.js`** theo [`references/bespoke-director-guide.md`](references/bespoke-director-guide.md). **Tuyệt đối không dùng lặp một style duy nhất cho mọi video và không lấy các bản duyệt dự án cũ làm khuôn mẫu mặc định:**
@@ -15,6 +17,7 @@ Khi người dùng đưa nội dung cần tạo video mà **không chỉ định
 1. **Cách quyết định Phong cách Mỹ thuật (`Style Direction`)**:
    - **Khi người dùng chỉ đưa nội dung (không nói gì về style)**: Tự phân tích thể loại, cảm xúc và đối tượng xem để thiết kế phong cách riêng cho video đó — ví dụ: sáng tối giản (`apple-clean` / `swiss-grid`) cho sản phẩm, công nghệ, sức khỏe; điện ảnh ấm (`warm-cinema` + ảnh/B-roll thực tế `backdropMedia` + `bokeh`) cho kể chuyện, du lịch, ẩm thực, chữa lành; giấy báo tư liệu (`editorial-paper` + bản đồ `VG.map` / biểu đồ) cho lịch sử, kinh tế, thời sự; tươi sáng gần gũi (`pastel-play` / `zine-collage`) cho mẹo đời sống, văn hóa; sân khấu tối tương phản cao (`midnight-stage` / `dark-glass`) cho khoa học, tâm lý, xác suất; hoặc truyền object bảng màu + CSS tùy biến `theme: { bg, ink, accent, fontHead, customCss }` + `BF.shader(...)` riêng hoàn toàn!
    - **Khi người dùng đưa style mong muốn (mô tả bằng lời, gửi ảnh mẫu hoặc video mẫu)**:
+     - Khi người dùng chỉ định **Kurzgesagt / In a Nutshell**, đọc `research/kurzgesagt/README.md` từ gốc repo. Chọn đoạn chính chủ cùng khổ và cơ chế, so hành động, lớp hình, nhịp lời và âm thanh trên chuỗi khung. Xem `research/kurzgesagt/GITHUB.md` khi cần công cụ hỗ trợ. Không mặc định dùng mẫu Mai hoặc một bảng màu chung.
      - Có **video mẫu**: chạy `PY -m vidgen dissect <video.mp4>` để rút bảng màu hex, nhịp cắt cảnh và xem `beat-sheet.jpg` bằng Vision, rồi tái hiện đúng bảng màu, tỷ lệ hình–chữ và kiểu chuyển cảnh vào `film.js`.
      - Có **ảnh mẫu / link / mô tả lời**: phân tích màu chủ đạo, độ sáng nền, kiểu chữ (`sans` / `serif` / `hand` / `mono`), chất liệu và nhịp chuyển động để cấu hình trực tiếp vào `BF.film({ theme: { ... } })`.
 2. **Nguyên lý Giữ chân Thị giác Phổ quát (Áp dụng cho MỌI style)**:
@@ -26,17 +29,29 @@ Khi người dùng đưa nội dung cần tạo video mà **không chỉ định
 
 ## Nhánh riêng kênh Empire (CHỈ dùng khi người dùng nêu rõ làm cho Empire)
 
-Chỉ khi người dùng yêu cầu rõ làm video cho thương hiệu **Empire** (hoặc chọn `--template empire/vi-sao`), mới đọc
-[`references/empire-edu.md`](references/empire-edu.md), [`empire-brand.md`](references/empire-brand.md),
-[`empire-visual.md`](references/empire-visual.md), [`empire-content.md`](references/empire-content.md). Không áp đặt nhận diện hay bố cục Empire sang các video chủ đề chung khác.
-Quy trình một video Empire:
-1. Chọn đề tài + nguồn theo `empire-content.md`; viết `projects/<slug>/STORYBOARD.txt` (lời đọc → vật thể → thay đổi → kiến thức).
-2. `project.json` với `template: "empire/<dạng>"` (hiện có `empire/vi-sao`), `brand.series/episode`, trường cảnh theo `empire-brand.md`, `sources`.
-3. Viết `projects/<slug>/visual.js` (EK.visual) theo `empire-visual.md` và [`motion-simulation-kit.md`](references/motion-simulation-kit.md) (`K.cameraRig`, `K.axes`, `K.scaleBalance`, `K.lens`, `K.brace`, `K.gauge`, `K.flowGraph`): một vật thể xuyên suốt, trạng thái là hàm của thời gian toàn video. Có thể khởi tạo nhanh bằng `PY -m vidgen scaffold <slug> --mode empire --title "..."`.
-4. `PY -m vidgen compose …` → `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` (kiểm tự động đè chữ–chữ, chữ–hình kể cả stroke/xoay và tràn vòng tròn/nhãn) + `PY tools/empire_review.py projects/<slug>/project.json` (phải `OK`) → xem `work/<slug>/qa/qa-sheet.jpg`, sửa.
-5. `PY -m vidgen build …` (từng video, RAM ≥ 8 GB) → `PY tools/mp4_sheet.py output/<slug>.mp4` → xem chuỗi khung MP4 thật.
-6. Ghi `projects/<slug>/QA.txt` (nguồn, giọng thực tế, kết quả kiểm); giao bản chép vào thư mục Drive của người dùng và so hash.
-Không sửa nhận diện trong từng video; thành phần dùng chung thêm vào `templates/empire/_kit/`.
+**Mặc định từ 19/12/2026: mỗi video Empire tự thiết kế mới từ đầu.** Người dùng đã nhiều lần chê video Empire
+"giống template", "mở chat nào cũng ra một kiểu này, đặc biệt là thanh nửa phần trên kèm màu". Vì vậy:
+- Dùng `template: "creative"` (HTML riêng từng cảnh) hoặc `bespoke`. **Không** dùng `templates/empire/*`, `_kit`,
+  `--mode empire`, không chép CSS/JS/bố cục từ `projects/empire-*` cũ, trừ khi người dùng gọi tên template đó.
+  Pipeline (giọng, render, qa, mp4_sheet) vẫn dùng bình thường.
+- Nhận diện chỉ cần logo/vương miện gốc `assets/brand/empire/logo-original.png` (không vẽ lại), đặt ở **một khoảnh khắc
+  có chủ đích** (con dấu, cảnh kết, vật thể trong cảnh) và đủ to để thấy. "Nhớ có logo Empire" **không** có nghĩa là thanh header cố định.
+- Các dấu hiệu "template Empire" đã bị chê, **không dùng mặc định**:
+  - thanh trên cùng cố định gồm logo + pill/nhãn ("TUYỂN SINH 2027", series) + thanh tiến độ;
+  - nền navy / xanh đêm kẻ lưới + một màu nhấn vàng-cam Empire (vàng chỉ cần có trong logo; bảng màu chọn theo chủ đề);
+  - mọi cảnh cùng khuôn slide "nhãn nhỏ → tiêu đề 2 dòng to → khối thẻ bên dưới";
+  - watermark vương miện nền, badge series góc trái, thanh tiến độ có vương miện chạy.
+- Trước khi dựng: đọc [`docs/EMPIRE-STYLE-LOG.md`](../../docs/EMPIRE-STYLE-LOG.md) (đường dẫn từ gốc repo), chọn bảng màu và
+  định dạng (một cú máy liền mạch, tin nhắn, bàn học nhìn từ trên, báo giấy, bản đồ, mô phỏng, quiz…) **khác** các video gần nhất.
+  Khi người dùng chưa chỉ định, đưa 2–3 hướng hình khác hẳn nhau để chọn. Ghi "thẻ phong cách" (bảng màu, font, định dạng,
+  chỗ đặt logo) vào `projects/<slug>/PLAN.md` và thêm một dòng vào log khi giao.
+- Nội dung vẫn theo [`empire-content.md`](references/empire-content.md) (đề tài, nguồn, kịch bản); vùng an toàn TikTok vẫn giữ.
+
+**Template cũ (chỉ khi người dùng gọi tên `empire/vi-sao` / kit Empire):** đọc [`empire-edu.md`](references/empire-edu.md),
+[`empire-brand.md`](references/empire-brand.md), [`empire-visual.md`](references/empire-visual.md):
+1. STORYBOARD.txt → 2. `project.json` với `template: "empire/<dạng>"`, `brand.series/episode` → 3. `projects/<slug>/visual.js`
+theo `empire-visual.md` + [`motion-simulation-kit.md`](references/motion-simulation-kit.md) → 4. compose, `vidgen qa`, `tools/empire_review.py`
+→ 5. build, `tools/mp4_sheet.py` → 6. `QA.txt`, giao Drive và so hash.
 
 ## 0. Chuẩn bị (một lần)
 

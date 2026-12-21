@@ -1,5 +1,8 @@
 # Empire — viết hình minh hoạ (visual.js) như một đạo diễn motion
 
+> Chỉ cho template cũ `empire/*` (khi người dùng gọi tên). Nguyên tắc đạo diễn motion ở mục 1 vẫn đúng cho mọi video;
+> phần kit/bố cục thì không áp cho video Empire mới.
+
 Mỗi video Empire có một file `projects/<slug>/visual.js`. Template gọi nó ở mọi cảnh; nó vẽ SVG lên
 sân khấu toàn khung (1080×1920) **dưới** lớp chữ của kit. Mẫu tham khảo:
 `projects/empire-visao-01-kim-loai-go/visual.js` (một cặp vật thể xuyên suốt, camera zoom),

@@ -12,7 +12,9 @@ và sau này Codex đọc project để tự làm video. Đã dựng:
 - 3 video thử `projects/empire-visao-01-kim-loai-go` (làm lại bài nhiệt để so A/B với bản cũ), `-02-noi-com`, `-03-ngan-da`.
 - Đọc theo thứ tự: [`empire-brand.md`](empire-brand.md) (nhận diện, trường project.json), [`empire-visual.md`](empire-visual.md)
   (viết hình như đạo diễn motion, lỗi đã gặp, vòng kiểm), [`empire-content.md`](empire-content.md) (đề tài, kịch bản, đăng TikTok, kho ý tưởng).
-- Cho tới khi người dùng duyệt bộ này, Suez motion v2 bên dưới vẫn là mốc chất lượng đã duyệt; video Empire mới ưu tiên dùng kit.
+- **Cập nhật 19/12/2026:** kit này KHÔNG còn là mặc định. Người dùng chê video Empire lặp một kiểu (thanh trên cùng + navy + vàng).
+  Video Empire mới tự thiết kế từ đầu theo mục "Nhánh riêng kênh Empire" trong `SKILL.md` và `docs/EMPIRE-STYLE-LOG.md`;
+  kit chỉ dùng khi người dùng gọi tên.
 
 ## Mẫu đã được duyệt
 
