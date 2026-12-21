@@ -40,7 +40,7 @@ export const PAGES: PageDef[] = [
     enabled: true,
     page: lazy(() => import('./pages/VoiceBank')),
   },
-  { id: 'phat-am', label: 'Phát âm', icon: SpellCheck, enabled: false, page: lazy(() => import('./pages/Lexicon')) },
+  { id: 'phat-am', label: 'Phát âm', icon: SpellCheck, enabled: true, page: lazy(() => import('./pages/Lexicon')) },
   { id: 'hieu-ung', label: 'Hiệu ứng', icon: AudioWaveform, enabled: true, page: lazy(() => import('./pages/Effects')) },
   { id: 'cong-cu', label: 'Công cụ', icon: Wrench, enabled: true, page: lazy(() => import('./pages/Tools')) },
   { id: 'mo-hinh', label: 'Mô hình', icon: Cpu, enabled: true, page: lazy(() => import('./pages/Models')) },

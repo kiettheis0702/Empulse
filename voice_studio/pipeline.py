@@ -531,6 +531,7 @@ class VoiceStudioPipeline:
         config: SynthesisConfig | None = None,
         out_dir: Path | None = None,
         job_name: str | None = None,
+        project: str | None = None,
         voice_transcript: str | None = None,
         lora_path: str | Path | None = None,
         use_take_cache: bool = True,
@@ -551,6 +552,7 @@ class VoiceStudioPipeline:
         profile = resolve_or_enroll_voice(voice, transcript=voice_transcript, lora_path=lora_path)
         # Dialogue shares the primary voice's lexicon, reset on every request.
         self.chunker.normalizer.set_voice_lexicon(profile.dir / "lexicon.json")
+        self.chunker.normalizer.project = project
         if (profile.extra or {}).get("prompt_text_review"):
             log("  ⚠ prompt_text của giọng này có chữ số/ký hiệu: nghe prompt_48k.wav và sửa prompt_text.txt nếu đọc khác.")
         if profile.lora_path:
@@ -1116,6 +1118,7 @@ class VoiceStudioPipeline:
             config=config,
             out_dir=out_dir,
             job_name=f"project-{slug}",
+            project=slug,
             progress_cb=progress_cb,
         )
 
