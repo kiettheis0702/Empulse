@@ -6,7 +6,7 @@ Nguồn [jamiepine/voicebox](https://github.com/jamiepine/voicebox/tree/bb38a11a
 
 | Tệp nguồn | Cách dùng |
 | --- | --- |
-| `web/vite.config.ts` | Chuyển thể cấu hình Vite, bỏ plugin nhật ký và alias ứng dụng mẹ. |
+| `web/vite.config.ts` | Chuyển thể cấu hình Vite, bỏ plugin nhật ký và alias ứng dụng mẹ, chuẩn hóa xuống dòng LF cho HTML và thông báo giấy phép. |
 | `app/src/components/AppFrame/AppFrame.tsx`, `app/src/components/MainEditor/MainEditor.tsx` | Chuyển thể khung flex, lưới hai cột, vùng cuộn và vị trí trình phát trong main.tsx. |
 | `app/src/components/Sidebar.tsx`, `app/src/components/VoiceProfiles/ProfileList.tsx` | Chuyển thể bố cục điều hướng, lưới hồ sơ và trạng thái chọn. |
 | `app/src/components/Generation/FloatingGenerateBox.tsx`, `app/src/components/History/HistoryTable.tsx` | Dựa trên bố cục, cách mở rộng và thao tác. Viết lại biểu mẫu và dòng lịch sử theo dữ liệu ViVoice. |
