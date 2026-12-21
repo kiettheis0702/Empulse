@@ -519,6 +519,7 @@ class VoiceStudioPipeline:
 
     def __init__(self) -> None:
         self.chunker = ProsodicChunker()
+        self.loaded_engine: str | None = None
 
     def synthesize(
         self,
@@ -688,6 +689,7 @@ class VoiceStudioPipeline:
             if not engine_loaded:
                 engine.load()
                 engine_loaded = True
+                self.loaded_engine = cfg.engine
                 if getattr(engine, "lora_report", None):
                     rep = engine.lora_report
                     log(f"  LoRA: {rep['path']} (nạp {rep['loaded']} tensor, bỏ qua {rep['skipped']})")
@@ -729,6 +731,7 @@ class VoiceStudioPipeline:
                         cands.append(tk)
             finally:
                 if engine_loaded:
+                    self.loaded_engine = None
                     engine.unload()
                     engine_loaded = False
 
@@ -771,6 +774,7 @@ class VoiceStudioPipeline:
                                 )
                     finally:
                         if engine_loaded:
+                            self.loaded_engine = None
                             engine.unload()
                             engine_loaded = False
                     for done, i in enumerate(retry_idx):

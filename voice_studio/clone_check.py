@@ -12,7 +12,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import soundfile as sf
@@ -89,6 +89,7 @@ def run_clone_check(
     out_dir: str | Path,
     encoder: Any = None,
     title: str = "Kiểm clone ngắn",
+    boundary: Callable[[str, int, int], None] = lambda stage, done, total: None,
 ) -> dict[str, Any]:
     """Score `speak_dir/voice_48k.wav` (output of `vs speak`) and build `out_dir/index.html` + `report.json`."""
     speak_dir, out_dir = Path(speak_dir), Path(out_dir)
@@ -104,18 +105,27 @@ def run_clone_check(
         shutil.rmtree(out_dir)
     (out_dir / "audio").mkdir(parents=True)
 
-    centroid = _unit(np.mean([_unit(encoder.embed(_load16(p), _SR)) for p in heldout], axis=0))
+    embeddings = []
+    for i, p in enumerate(heldout):
+        boundary("reference", i, len(heldout))
+        embeddings.append(_unit(encoder.embed(_load16(p), _SR)))
+    centroid = _unit(np.mean(embeddings, axis=0))
+    total = len(real or []) + 1 + len(others or [])
     rows: list[dict[str, Any]] = []
     for p in real or []:
+        boundary("checking", len(rows), total)
         rows.append(_score("real", f"Thật · {_label(p)}", Path(p), centroid, encoder))
+    boundary("checking", len(rows), total)
     clone_wav = speak_dir / "voice_48k.wav"
     rows.append(_score("clone", "Clone · cả đoạn", clone_wav, centroid, encoder))
     for p in others or []:
+        boundary("checking", len(rows), total)
         rows.append(_score("other", f"Giọng khác · {_label(p)}", Path(p), centroid, encoder))
 
     audio_files: list[str] = []
     table = []
     for i, r in enumerate(rows):
+        boundary("report", i, len(rows))
         a = _to_page_audio(Path(r["path"]), out_dir, f"{i:02d}_{r['role']}")
         audio_files.append(a)
         wm = "—" if r["window_mean"] is None else f"{r['window_mean']:.3f}"
@@ -127,7 +137,9 @@ def run_clone_check(
     chunks_html = []
     manifest_p = speak_dir / "manifest.json"
     if manifest_p.is_file():
-        for c in json.loads(manifest_p.read_text(encoding="utf-8")).get("chunks", []):
+        chunks = json.loads(manifest_p.read_text(encoding="utf-8")).get("chunks", [])
+        for i, c in enumerate(chunks):
+            boundary("report", i, len(chunks))
             s = c.get("selected") or {}
             src = Path(str(s.get("file") or ""))
             src = src if src.is_absolute() else speak_dir / src
