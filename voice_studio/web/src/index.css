@@ -799,7 +799,8 @@ textarea {
   place-items: center;
   width: 16px;
   height: 16px;
-  border: 1px solid var(--border-strong);
+  /* --faint keeps the empty box at 3:1 against the row; --border-strong measured 1.5:1. */
+  border: 1px solid var(--faint);
   border-radius: 4px;
   background: transparent;
   cursor: pointer;

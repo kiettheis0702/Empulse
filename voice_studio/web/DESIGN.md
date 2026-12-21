@@ -70,8 +70,8 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
   with a 16px `--muted` Lucide chevron that ignores clicks. Layout classes apply to its wrapper.
   Match search height (44px on touch) and 10px leading padding, except in tight mobile controls.
 - For history A/B selection use a native checkbox in `label.compare-check.reveal`. Keep its name,
-  title and global gold focus ring. Style the 16px square with a 4px radius, 1px `--border-strong`
-  border and transparent fill. Checked uses `--gold` with an `--ink` tick. Disabled uses 40% opacity.
+  title and global gold focus ring. Style the 16px square with a 4px radius, 1px `--faint`
+  border (3:1, so the empty box stays visible) and transparent fill. Checked uses `--gold` with an `--ink` tick. Disabled uses 40% opacity.
 - `.reveal` belongs on each secondary action inside a surface. Hover, focus within, playback,
   `data-active="true"` or selection reveal the group. An individual pressed or active action
   stays visible. Keep favourites visible and reveal all comparison boxes once selection begins.
