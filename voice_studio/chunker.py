@@ -416,10 +416,12 @@ class ProsodicChunker:
         normalizer: VietnameseTextNormalizer | None = None,
         max_words_per_chunk: int = 28,
         min_words_per_chunk: int = 5,
+        merge_short: bool = True,
     ) -> None:
         self.normalizer = normalizer or VietnameseTextNormalizer()
         self.max_words = max_words_per_chunk
         self.min_words = min_words_per_chunk
+        self.merge_short = merge_short
         self.last_warnings: list[str] = []
 
     def chunk_text(
@@ -516,7 +518,7 @@ class ProsodicChunker:
             merged: list[tuple[str, bool]] = []
             for c, is_mid in clauses:
                 if (
-                    merged
+                    self.merge_short and merged
                     and _estimate_syllables(c) < 3
                     and not _sentence_tail(c).endswith(("?", "!"))
                     and not RE_PAUSE_TAG.search(c)
@@ -570,7 +572,7 @@ class ProsodicChunker:
         total = len(raw_units)
         chunks: list[SpeechChunk] = []
         for idx, (clause, is_para_end, v_id, s_lbl, lead_p, exp_after, st_tags, ov_s, is_mid) in enumerate(raw_units):
-            norm = self.normalizer.normalize(clause, auto_en=auto_en)
+            norm = self.normalizer.normalize(clause, auto_en=auto_en, voice_id=v_id)
             if not norm.voxcpm_text.strip():
                 continue
             ends_comma = clause.strip().endswith((",", ";", "\u2014", "\u2013")) or is_mid

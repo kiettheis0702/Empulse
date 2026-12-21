@@ -192,6 +192,7 @@ def _prepare_dub_cache(
 ) -> _DubCache:
     chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
     chunker.normalizer.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
+    chunker.normalizer.project = raw.get("project")
     cue_chunks_map: dict[str, list[SpeechChunk]] = {}
     all_chunks: list[SpeechChunk] = []
     for cue in cues:
@@ -235,7 +236,7 @@ def _prepare_dub_cache(
             # remove the legacy files, so later voice/lexicon changes can no longer resurrect it.
             leg = _sig_legacy(ch.raw_text)
             l_wav, l_meta = cache_dir / f"{leg}.wav", cache_dir / f"{leg}.json"
-            if l_wav.is_file() and l_meta.is_file():
+            if not ch.normalized.applied and l_wav.is_file() and l_meta.is_file():
                 if read_only:
                     c_wav, c_meta = l_wav, l_meta
                 else:
@@ -399,11 +400,12 @@ def audit_cues(
     force_cues: set[str] | None = None,
     remix_cues: set[str] | None = None,
     listen_tempo_threshold: float = 1.12,
+    project: str | None = None,
 ) -> CueAuditReport:
     """Pre-flight timing & bilingual phonetic linter (catches drift, truncation & 'Tây nói lơ lớ' traps before GPU)."""
     if not all(math.isfinite(t) and t > 0 for t in (base_tempo, listen_tempo_threshold)):
         raise ValueError("Tốc độ đọc và ngưỡng nghe phải là số dương hữu hạn.")
-    norm = VietnameseTextNormalizer()
+    norm = VietnameseTextNormalizer(project=project)
     if voice_id:
         norm.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
     errors = _window_errors(cues, video_duration_sec)
@@ -578,6 +580,8 @@ def dub_video_from_spec(
     spec_file = Path(spec_path).resolve()
     spec_dir = spec_file.parent
     raw, cues = parse_dub_spec(spec_file)
+    if spec_dir.parent.name == "projects":
+        raw.setdefault("project", spec_dir.name)
 
     def _resolve_p(val: str | None) -> Path | None:
         if not val:
@@ -634,6 +638,7 @@ def dub_video_from_spec(
     )
     audit = audit_cues(
         cues, voice_id=profile_id, base_tempo=base_tempo, video_duration_sec=duration,
+        project=raw.get("project"),
         listen_tempo_threshold=float(raw.get("listen_tempo_threshold", 1.12)),
         cache=cache, remix_cues=_remix_cues(job_dir, cues, base_tempo, mix_fp), force_cues=force_cues,
     )

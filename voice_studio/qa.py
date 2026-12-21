@@ -25,6 +25,7 @@ from .config import check_hardware, release_gpu_memory, resolve_whisper_path
 from .engines.base import CandidateTake
 from .normalizer import (
     STEM_SYMBOL_MAP, VI_LETTER_NAMES, VietnameseTextNormalizer, is_plausible_vietnamese_ascii_syllable,
+    normalize_products,
 )
 
 _PUNCT_STRIP = re.compile(r"[^\wÀ-ỹ\s]+", re.UNICODE)
@@ -46,11 +47,12 @@ TIMBRE_PENALTY_MAX = 40.0
 def _get_asr_normalizer() -> VietnameseTextNormalizer:
     global _ASR_NORM_SINGLETON
     if _ASR_NORM_SINGLETON is None:
-        _ASR_NORM_SINGLETON = VietnameseTextNormalizer()
+        _ASR_NORM_SINGLETON = VietnameseTextNormalizer(for_asr=True)
     return _ASR_NORM_SINGLETON
 
 
-_ASR_UNIT_WORDS: dict[str, str] = {
+# Transcript-only aliases. Never merge pronunciation exceptions into this table.
+asr_aliases: dict[str, str] = {
     "km": "ki lô mét",
     "cm": "xăng ti mét",
     "mm": "mi li mét",
@@ -137,6 +139,9 @@ def _expand_asr_spoken_equivalents(text: str) -> str:
     """Convert Whisper's written digits, units, and algebraic shorthand ('343m', '54 km', '25 độ C', '4AC')
     into their spoken Vietnamese word equivalents so accurate readings get CER = 0.0."""
     s = unicodedata.normalize("NFC", text or "").replace("−", " trừ ")
+    s = normalize_products(s)
+    if re.search(r"[×²³]", s):
+        return _get_asr_normalizer().normalize(s, auto_en=False).voxcpm_text
     # Expand compound units before single-letter names turn m/s into "mét trên ét".
     for pattern, replacement in STEM_SYMBOL_MAP:
         s = pattern.sub(replacement, s)
@@ -147,8 +152,8 @@ def _expand_asr_spoken_equivalents(text: str) -> str:
     def _expand_num_suffix(m: re.Match[str]) -> str:
         num_s, sep_s, word_s = m.group(1), m.group(2), m.group(3)
         low_w = word_s.lower()
-        if low_w in _ASR_UNIT_WORDS:
-            return f"{num_s} {_ASR_UNIT_WORDS[low_w]}"
+        if low_w in asr_aliases:
+            return f"{num_s} {asr_aliases[low_w]}"
         if sep_s and word_s.islower() and is_plausible_vietnamese_ascii_syllable(low_w):
             return m.group(0)
         return f"{num_s} " + " ".join(VI_LETTER_NAMES.get(ch.lower(), ch) for ch in word_s)
@@ -225,7 +230,7 @@ _NUMBERS = set("""
     seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million
 """.split())
 _OPERATORS = set("nhân × chia cộng trừ bằng lớn nhỏ hơn trên phần mũ".split())
-_UNITS = {word for name in _ASR_UNIT_WORDS.values() for word in name.split()}
+_UNITS = {word for name in asr_aliases.values() for word in name.split()}
 _UNITS.update("vuông khối độ phút ngày tấn tạ yến đồng ôm ampe niu tơn jun".split())
 _OPERANDS = _NUMBERS | set(VI_LETTER_NAMES.values()) | {"pi", "bình", "căn", "sin", "cos", "tan", "góc"}
 _CALL_TO_ACTION = re.compile(r"\b(?:đăng k[ýí] kênh|subscribe|like và share)\b")
@@ -237,7 +242,7 @@ def _between_operands(words: list[str], i: int) -> bool:
 
 def _comparison_tokens(expected: str, actual: str, expand_asr: bool) -> tuple[list[str], list[str]]:
     # The pipeline supplies spoken text. Also accept written expressions in standalone comparisons.
-    written = expand_asr and bool(re.search(r"\d|\b[xX]\b|[+×÷=−]|[<>](?!/?[a-z]+>)", expected))
+    written = expand_asr and bool(re.search(r"\d|\b[xX]\b|[+×*÷=−²³]|[<>](?!/?[a-z]+>)", expected))
     exp = normalize_for_compare(expected, expand_asr=written).split()
     if not expand_asr:
         return exp, normalize_for_compare(actual).split()
