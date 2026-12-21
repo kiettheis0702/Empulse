@@ -1,0 +1,1 @@
+import{j as a}from"./index-C25m4j6f.js";function e(){return a.jsx("main",{className:"page","aria-label":"Cài đặt",children:a.jsx("p",{role:"status",children:"Trang Cài đặt đang được làm."})})}export{e as default};
