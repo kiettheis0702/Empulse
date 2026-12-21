@@ -265,6 +265,16 @@ def isolated_enroll(tmp_path: Path, monkeypatch):
     return en
 
 
+def test_enroll_publish_never_replaces_a_concurrent_profile(isolated_enroll):
+    profile = _profile()
+    path = profile.save(exclusive=True)
+    before = path.read_bytes()
+    profile.display_name = "Người khác"
+    with pytest.raises(FileExistsError):
+        profile.save(exclusive=True)
+    assert path.read_bytes() == before
+
+
 def test_manual_transcript_is_not_applied_to_an_auto_cut_prompt(tmp_path, monkeypatch, isolated_enroll) -> None:
     en = isolated_enroll
     src = tmp_path / "long.wav"
