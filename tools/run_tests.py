@@ -116,4 +116,8 @@ def main(argv: list[str] | None = None, *, suites=SUITES, repo_root: Path = REPO
 
 
 if __name__ == "__main__":
+    # A pipe or file on Windows defaults to cp1252, which cannot print Vietnamese test output.
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty():
+            stream.reconfigure(encoding="utf-8", errors="replace")
     sys.exit(main())
