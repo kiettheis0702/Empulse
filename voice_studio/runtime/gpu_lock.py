@@ -8,6 +8,7 @@ import threading
 import time
 from contextlib import ExitStack, contextmanager, suppress
 from datetime import datetime, timezone
+from pathlib import Path
 
 import psutil
 from filelock import FileLock, Timeout
@@ -18,10 +19,48 @@ from .errors import check_cancelled
 _local = threading.RLock()
 _depth = 0
 _handle = None
+_model_handle = None
+
+
+def lock_path() -> Path:
+    custom = os.getenv("VIVOICE_GPU_LOCK")
+    if custom:
+        return Path(custom).expanduser().resolve()
+    return Path(os.getenv("LOCALAPPDATA") or Path.home() / ".local/share") / "ViVoice/gpu.lock"
+
+
+def reserve_model() -> bool:
+    """Call under gpu_lock. Keep the engine lease until process exit, even between requests."""
+    global _model_handle
+    path = lock_path().with_suffix(".model.lock")
+    if _model_handle is not None:
+        return Path(_model_handle.name) == path
+    handle = path.open("a+b")
+    if not _try_lock(handle):
+        handle.close()
+        return False
+    _model_handle = handle
+    return True
+
+
+def gpu_is_free() -> bool:
+    """Test the OS lock if metadata is missing or stale. Never wait under SQLite."""
+    if _depth:
+        return False
+    try:
+        with lock_path().open("r+b") as handle:
+            return _try_lock(handle)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
 
 
 def _after_fork():
-    global _local, _depth, _handle
+    global _local, _depth, _handle, _model_handle
+    if _model_handle is not None:
+        _model_handle.close()
+        _model_handle = None
     _local = threading.RLock()
     _depth = 0
     if _handle is not None:
@@ -35,7 +74,7 @@ if hasattr(os, "register_at_fork"):
 
 def current_holder() -> dict | None:
     try:
-        data = json.loads((state_dir() / "gpu.holder.json").read_text(encoding="utf-8"))
+        data = json.loads(lock_path().with_suffix(".holder.json").read_text(encoding="utf-8"))
         pid = data["pid"]
         if (type(pid) is int and pid > 0 and psutil.pid_exists(pid)
                 and isinstance(data["label"], str) and isinstance(data["since"], str)):
@@ -94,15 +133,15 @@ def gpu_lock(label: str, *, wait=True, on_wait=None, cancel_check=None):
                 _depth -= 1
             return
 
-        folder = state_dir()
-        folder.mkdir(parents=True, exist_ok=True)
-        holder = folder / "gpu.holder.json"
+        path = lock_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        holder = path.with_suffix(".holder.json")
         with ExitStack() as stack:
-            _handle = stack.enter_context((folder / "gpu.lock").open("a+b"))
+            _handle = stack.enter_context(path.open("a+b"))
             while not _try_lock(_handle):
                 pause()
             # Older CLI/API versions and tools/engine_spike.py only know this lock.
-            legacy = FileLock(str(folder.parent / "temp" / "synthesis.lock"))
+            legacy = FileLock(str(state_dir().parent / "temp" / "synthesis.lock"))
             while True:
                 try:
                     stack.enter_context(legacy.acquire(timeout=0))
@@ -111,6 +150,8 @@ def gpu_lock(label: str, *, wait=True, on_wait=None, cancel_check=None):
                     pause()
             check_cancelled(cancel_check)
             # The metadata is advisory. A reader can briefly have the file open on Windows.
+            if "/" in label or "\\" in label:
+                label = "ViVoice"
             data = dict(pid=os.getpid(), label=label, since=datetime.now(timezone.utc).isoformat())
             holder.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             _depth = 1

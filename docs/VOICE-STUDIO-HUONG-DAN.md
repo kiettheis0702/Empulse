@@ -4,7 +4,15 @@ Tài liệu hướng dẫn đầy đủ cách sử dụng hệ thống **ViVoice
 
 ## Mở ViVoice Studio mới
 
-Chạy `.\voice_studio\vs.ps1 studio` hoặc mở `voice_studio\run_studio_next.bat`. Lệnh `python -m voice_studio studio` chạy giao diện và API trong cùng một tiến trình, mặc định mở [Studio](http://127.0.0.1:7866/studio/) trên máy này. Dùng `--port` để đổi cổng hoặc `--no-browser` để bỏ qua bước mở trình duyệt. Gradio vẫn dùng lệnh `ui` ở cổng 7865.
+Chạy `.\voice_studio\vs.ps1 studio` hoặc mở `voice_studio\run_studio_next.bat`. Lệnh `python -m voice_studio studio` chạy giao diện và API trong cùng một tiến trình, mặc định mở [Studio](http://127.0.0.1:7866/studio/) trên máy này. Dùng `--port` để đổi cổng hoặc `--no-browser` để bỏ qua bước mở trình duyệt.
+
+### Chọn giao diện cho cổng 7865
+
+Nút ViVoice của Studio Hub, `run_studio_ui.bat` và `.\voice_studio\vs.ps1 ui` cùng dùng lựa chọn trong **Cài đặt** cho lần mở kế tiếp. Nếu đã mở cổng 7865, hãy đóng cửa sổ máy chủ đó trước khi đổi giao diện. Hub chuyển tới dự án đang chọn ở `/studio/#/du-an?slug=<slug>` khi dùng bản mới.
+
+- Đặt `$env:VIVOICE_UI='next'` hoặc `$env:VIVOICE_UI='gradio'` trước khi chạy lệnh hoặc khởi động Hub để ưu tiên lựa chọn trong phiên. Dùng `Remove-Item Env:VIVOICE_UI` để quay về lựa chọn đã lưu. Mở riêng giao diện cũ bằng `.\voice_studio\vs.ps1 ui --gradio --port 7867`.
+- Khi chưa chọn, mặc định vẫn là Gradio. Còn thiếu đối chiếu thực tế mẫu, SRT, mốc và điều kiện xuất trên cùng cấu hình, cùng kiểm hồi quy đủ năm chức năng Gradio và bản ghi cũ (điều 2–3, mục 5 kế hoạch UI).
+- Trang Cài đặt hiển thị tên thư mục dữ liệu, cổng máy chủ, hàng chờ và tiến trình giữ GPU. Đường dẫn đầy đủ do `VOICE_STUDIO_ROOT` xác định trên máy. Đổi giao diện chỉ ghi `state/settings.json`, giữ nguyên giọng, quyền và dữ liệu. Sao lưu bằng cách chép tệp đó và `state/jobs.sqlite3` khi đã dừng các máy chủ, hoặc dùng chức năng backup của SQLite nếu hàng việc đang mở.
 
 Studio đọc lịch sử từ các tệp `manifest.json` trong `outputs` và cập nhật chỉ mục khi mở lịch sử. Gọi `POST /v1/library/reindex` để quét lại. Có thể dừng máy chủ rồi xóa riêng `<VOICE_STUDIO_ROOT>/state/library.sqlite3` để dựng lại chỉ mục. Thao tác này giữ nguyên bản thu và manifest gốc.
 
@@ -487,9 +495,20 @@ Khi muốn để `gen-video` hoặc script khác gọi tự động qua HTTP n�
 
 ### Hàng việc và khóa GPU
 
-CLI, Gradio và API dùng chung khóa `<VOICE_STUDIO_ROOT>/state/gpu.lock`. Chạy các tiến trình cùng phiên bản và cùng thư mục dữ liệu. Xem `GET /v1/status` để biết tiến trình giữ GPU (`gpu_holder`) và số việc chờ (`queue_length`). Hai API tạo giọng đồng bộ ở trên vẫn trả kết quả trực tiếp.
+CLI, Gradio và API dùng chung khóa `%LOCALAPPDATA%\ViVoice\gpu.lock`, độc lập với thư mục dữ liệu. Có thể đặt `VIVOICE_GPU_LOCK` thành cùng một đường dẫn tuyệt đối cho mọi tiến trình (cần thiết khi chạy bằng các tài khoản khác nhau). Mỗi tiến trình còn lấy khóa cũ `<VOICE_STUDIO_ROOT>/temp/synthesis.lock`. Xem `GET /v1/status` để biết tiến trình giữ GPU (`gpu_holder`) và số việc chờ (`queue_length`). Hai API tạo giọng đồng bộ ở trên vẫn trả kết quả trực tiếp.
 
-Gửi `POST /v1/jobs` để xếp việc theo thứ tự nhận. Máy chủ trả HTTP 202 cùng `job_id`. Dùng lại cùng `client_request_id` nếu mất kết nối để lấy đúng việc cũ. Đổi mã khi muốn tạo bản mới.
+Với script Python ngoài Studio, bọc phần dùng GPU trong một phiên. Dùng nhãn ngắn, tránh ghi đường dẫn hay nội dung riêng tư vì nhãn hiện trong trạng thái dịch vụ.
+
+```python
+from voice_studio import gpu_session
+
+with gpu_session("Lồng tiếng Mai"):
+    result = pipeline.synthesize(voice=voice, text=text, config=config)
+```
+
+`serve` (8010), `studio` (7866) và `ui` bản mới đều phục vụ cùng ứng dụng FastAPI. Dùng cùng `VOICE_STUDIO_ROOT` để chia sẻ hàng việc. Tiến trình API đầu tiên nhận việc GPU giữ quyền nạp mô hình đến khi thoát. Máy chủ phụ vẫn nhận việc qua hàng đợi. Hai endpoint tổng hợp đồng bộ ở máy chủ phụ trả HTTP 409 để tránh nhân đôi mô hình hoặc vô tình chuyển văn bản và đường dẫn riêng sang máy chủ khác. Nếu dùng hai kho dữ liệu, hàng chờ của kho thứ hai phải đợi tiến trình giữ quyền thoát.
+
+Gửi `POST /v1/jobs` để xếp việc. Trường tùy chọn `priority` là số nguyên từ -100 đến 100, mặc định 0. Số lớn hơn chạy trước, cùng mức xử lý theo thứ tự nhận. Máy chủ trả HTTP 202 cùng `job_id`. Dùng lại cùng `client_request_id` nếu mất kết nối để lấy đúng việc cũ. Đổi mã khi muốn tạo bản mới.
 
 ```json
 {"client_request_id":"bai-01-lan-1","kind":"speak","voice":"empire-nam","text":"Xin chào các bạn!","overrides":{}}
@@ -497,7 +516,9 @@ Gửi `POST /v1/jobs` để xếp việc theo thứ tự nhận. Máy chủ tr�
 
 - Xem `GET /v1/jobs?active=true` hoặc `GET /v1/jobs/{job_id}`. Khi xong, tra bản đọc bằng `result.history_id`.
 - Gửi `POST /v1/jobs/{job_id}/cancel`. Việc đang chờ bị hủy ngay. Việc đang chạy dừng ở biên câu hoặc trước khi ghép. Nếu đã qua điểm kiểm cuối, việc có thể hoàn thành.
-- Hàng việc lưu tại `state/jobs.sqlite3`. Sau khi khởi động lại, việc chờ tiếp tục theo thứ tự cũ. Việc bị gián đoạn mang trạng thái `interrupted` và cần mã yêu cầu mới để chạy lại.
+- Gửi `POST /v1/jobs/{job_id}/pause` để tạm dừng. Khi đang xử lý, `pause_requested` chuyển thành đúng cho đến biên câu, mốc hoặc tệp kế tiếp. Dùng `/resume` cho việc `paused`, `/retry` cho việc `interrupted`. Cả hai dùng lại mã việc và cache còn hợp lệ. Việc chưa có cache phải tính lại. Việc đã xong không tự chạy lại.
+- Hàng việc lưu tại `state/jobs.sqlite3`. Lược đồ v2 tự nâng từ v1. Khởi động lại giữ nguyên việc đang chờ và tạm dừng. Khi tiến trình mất khóa hoặc thoát ngang, việc mất chủ chuyển sang `interrupted`. Dùng `GET /v1/jobs?active=true&recoverable=true` để xem cả các việc có thể chạy lại.
+- Khi RAM trống dưới 8 GiB, VRAM trống không đủ hoặc không đo được bằng `nvidia-smi`, việc nặng tiếp tục xếp hàng với `stage=waiting_resources` và lý do ở `wait_reason`. Mốc ước lượng VRAM là 6 GiB cho VoxCPM2, 2 GiB cho VieNeu và 1 GiB dự phòng khi đã nạp đúng mô hình.
 
 ---
 

@@ -27,6 +27,10 @@ def isolated_runtime(request, tmp_path, monkeypatch):
 
     if request.node.get_closest_marker("integration") is None:
         monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+        monkeypatch.setenv("VIVOICE_GPU_LOCK", str(tmp_path / "state/gpu.lock"))
+        from voice_studio.runtime import gpu_lock, jobs
+        monkeypatch.setattr(gpu_lock, "_model_handle", None)
+        monkeypatch.setattr(jobs, "_available_memory", lambda gpu: (16, 12))
     monkeypatch.delenv("VOICE_STUDIO_TAKES_CACHE", raising=False)
     for module in (config, dubbing, enroll, mastering):
         monkeypatch.setattr(module, "TEMP_DIR", tmp_path)

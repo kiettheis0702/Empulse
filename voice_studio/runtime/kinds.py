@@ -42,6 +42,7 @@ class JobKind:
     run: Callable[[JobContext], dict]  # returns Job.result; raise JobCancelled to stop
     needs_gpu: bool = True
     failure_message: str = "Không thể hoàn tất công việc. Xem nhật ký máy chủ."
+    heavy: bool = True
 
 
 KINDS: dict[str, JobKind] = {}

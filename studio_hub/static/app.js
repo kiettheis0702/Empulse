@@ -2135,7 +2135,7 @@ async function uploadMediaFile(file, targetInputId, previewInEdit = false) {
 
 async function launchSubService(service) {
   const msgMap = {
-    voice_gradio: 'Đang bật cổng ViVoice Gradio (:7865)...',
+    voice_gradio: 'Đang bật cổng ViVoice Studio (:7865)…',
     voice_api: 'Đang bật cổng OpenAI-compatible TTS Server (:8010)...',
     edit_timeline: 'Đang bật cổng Live Timeline (:8765)...',
   };
@@ -2143,11 +2143,15 @@ async function launchSubService(service) {
   const res = await fetch('/api/services/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ service, params: {} }),
+    body: JSON.stringify({ service, params: service === 'voice_gradio' && selectedProjectSlug ? { slug: selectedProjectSlug } : {} }),
   });
   const j = await res.json();
   if (!j.ok) {
     showToast(j.error || 'Không khởi động được cổng phụ');
+    return;
+  }
+  if (service === 'voice_gradio' && !j.online) {
+    showToast(j.note || 'ViVoice chưa sẵn sàng. Hãy thử lại.');
     return;
   }
   window.open(j.url, '_blank');

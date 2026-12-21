@@ -190,6 +190,8 @@ def main(argv: list[str] | None = None) -> int:
     p_ui = sub.add_parser("ui", help="Mở giao diện Web Studio trực quan trên trình duyệt")
     p_ui.add_argument("--host", default="127.0.0.1")
     p_ui.add_argument("--port", type=int, default=7865)
+    p_ui.add_argument("--gradio", action="store_true", help="Mở giao diện cũ kể cả khi đã chọn bản mới")
+    p_ui.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
 
     studio = sub.add_parser("studio", help="Mở ViVoice Studio mới cùng máy chủ API")
     studio.add_argument("--host", default="127.0.0.1")
@@ -540,10 +542,15 @@ def _dispatch(args, parser):
         return 0
 
     if args.cmd == "ui":
+        from .runtime.preferences import ui_mode
+        if not args.gradio and ui_mode() == "next":
+            args.cmd = "studio"
+
+    if args.cmd == "ui":
         from .ui import build_ui
 
         demo = build_ui()
-        demo.launch(server_name=args.host, server_port=args.port, inbrowser=True)
+        demo.launch(server_name=args.host, server_port=args.port, inbrowser=not args.no_browser)
         return 0
 
     if args.cmd == "studio":

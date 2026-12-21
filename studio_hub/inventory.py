@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from http.client import HTTPConnection, HTTPException
 import os
 import re
 import shutil
@@ -111,10 +112,43 @@ def _size_mb(p: Path) -> float:
         return 0.0
 
 
+def _voice_mode():
+    mode = os.getenv("VIVOICE_UI")
+    if mode in ("gradio", "next"):
+        return mode
+    try:
+        data = json.loads((VOICE_STUDIO_ROOT / "state/settings.json").read_text(encoding="utf-8"))
+        if isinstance(data, dict) and data.get("ui") == "next":
+            return "next"
+    except (ValueError, OSError):
+        pass
+    return "gradio"
+
+
+def _voice_health(port, mode):
+    conn = HTTPConnection("127.0.0.1", port, timeout=0.5)
+    try:
+        conn.request("GET", "/health" if mode == "next" else "/config")
+        response = conn.getresponse()
+        if response.status != 200:
+            return False
+        data = json.loads(response.read(1024 * 1024))
+        return isinstance(data, dict) and (
+            data.get("status") == "ok" and "voxcpm2" in (data.get("engines") or [])
+            if mode == "next" else "components" in data and "version" in data
+        )
+    except (ValueError, TypeError, HTTPException, OSError):
+        return False
+    finally:
+        conn.close()
+
+
 def probe_ports() -> dict[str, Any]:
+    mode = _voice_mode()
+    url = "http://127.0.0.1:7865" + ("/studio/" if mode == "next" else "")
     return {
-        "voice_gradio": {"port": 7865, "url": "http://127.0.0.1:7865", "online": _port_open(7865)},
-        "voice_api": {"port": 8010, "url": "http://127.0.0.1:8010/docs", "online": _port_open(8010)},
+        "voice_gradio": {"port": 7865, "url": url, "mode": mode, "online": _voice_health(7865, mode)},
+        "voice_api": {"port": 8010, "url": "http://127.0.0.1:8010/docs", "online": _voice_health(8010, "next")},
         "edit_timeline": {"port": 8765, "url": "http://127.0.0.1:8765", "online": _port_open(8765)},
     }
 

@@ -110,7 +110,7 @@ def test_restart_preserves_fifo_and_deduplication(tmp_path):
     assert store.claim(first)
     store = jobs.JobStore()
     with sqlite3.connect(store.path) as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
     assert store.get(first)["state"] == "interrupted"
     assert store.enqueue(_request("A"))["job_id"] == first
