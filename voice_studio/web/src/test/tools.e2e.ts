@@ -202,3 +202,42 @@ test('Kiểm giọng bằng hai tệp WAV, hiển thị kết quả ECAPA', asyn
   await page.screenshot({ path: info.outputPath('clone-mobile.png') })
   expect(await page.locator('main').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
+
+test('Công cụ nhóm biểu mẫu và kết quả, hướng dẫn nhập khi còn trống', async ({ page }) => {
+  await setup(page)
+  await page.goto('/studio/#/cong-cu')
+  await expect(page.locator('main .surface')).toHaveCount(2)
+  const submit = page.locator('form .btn-primary')
+  await expect(submit).toHaveText('Tạo gói ZIP')
+  await expect(submit).toHaveAttribute('aria-disabled', 'true')
+  await page.locator('section .btn').click()
+  await expect(page.getByLabel('Tên người nói')).toBeFocused()
+})
+
+test('Công cụ có thao tác thử lại khi máy chủ lỗi', async ({ page }) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
+  )
+  await page.goto('/studio/#/cong-cu')
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Chưa kết nối được dịch vụ tạo giọng.' }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+})
+
+test('Lỗi theo dõi việc tạo giọng không khóa biểu mẫu công cụ', async ({ page }) => {
+  await setup(page)
+  await page.addInitScript(() =>
+    sessionStorage.setItem('viv.job', JSON.stringify({ job_id: 'old', client_request_id: 'old' })),
+  )
+  await page.route('**/v1/jobs/old', (route) =>
+    route.fulfill({ status: 500, json: { detail: 'Lỗi theo dõi.' } }),
+  )
+  await page.goto('/studio/#/cong-cu')
+  await expect(page.getByRole('alert')).toContainText('Mất kết nối khi theo dõi việc.')
+  await page.getByLabel('Tên người nói').fill('Mai')
+  await page
+    .getByLabel('Tệp ghi âm')
+    .setInputFiles({ name: 'mai.wav', mimeType: 'audio/wav', buffer: wav() })
+  await expect(page.getByRole('button', { name: 'Tạo gói ZIP' })).toBeEnabled()
+})

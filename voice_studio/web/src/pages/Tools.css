@@ -1,0 +1,114 @@
+.page-tools .surface {
+  min-width: 0;
+  padding: 16px;
+}
+.page-tools .segments {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.page-tools .segments a {
+  padding: 4px 12px;
+  text-align: center;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.page-tools .segments [aria-current] {
+  color: var(--foreground);
+  background: var(--raised);
+  border-color: var(--border-strong);
+}
+.page-tools fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.page-tools fieldset > :not(label) {
+  grid-column: 1/-1;
+}
+.page-tools label {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.page-tools .field,
+.page-tools .file-control {
+  min-width: 0;
+  width: 100%;
+  font: 400 0.875rem/1.55 var(--font-sans);
+  margin: 0;
+}
+.page-tools .file-control {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 12px;
+}
+.page-tools .file-control .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  flex: none;
+}
+.page-tools .file-control:hover .btn {
+  background: var(--hover);
+}
+.page-tools .file-control:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.page-tools .tool-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px 0;
+  max-width: 36ch;
+  margin: auto;
+}
+.page-tools .tool-state > svg {
+  color: var(--faint);
+}
+.page-tools .btn-primary {
+  display: flex;
+}
+.page-tools .btn-primary svg {
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 1024px) {
+  .page-tools fieldset {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .page-tools .segments {
+    width: 100%;
+  }
+  .page-tools .segments a {
+    flex: 1 1 auto;
+    padding-inline: 4px;
+    font-size: 0.8125rem;
+  }
+}
+
+.page-tools .btn.warn {
+  color: var(--warning);
+}
+.page-tools .field:placeholder-shown:not(:hover, :focus) {
+  border-color: var(--border-strong);
+}
+.page-tools .file-control .btn {
+  border-color: var(--border-strong);
+}
+.page-tools .file-control:hover .btn {
+  border-color: var(--faint);
+}
