@@ -29,6 +29,7 @@ def test_studio_names_follow_native_profile_and_respect_overrides(tmp_path, monk
     vid = "vieneu-" + key
     save_card(tmp_path / "voices", VoiceCard(vid, aliases=[key], tuning=Tuning(engine="vieneu")))
     assert tts._studio_target(name, "studio", None) == ("vieneu", vid)
+    assert tts._studio_target(vid, "studio", None) == ("vieneu", vid)
     assert tts._studio_target(name, "studio", "voxcpm2") == ("voxcpm2", vid)
     assert tts._studio_target(name, "voxcpm2", None) == ("voxcpm2", vid)
     assert tts._resolved_voice_name(name, "studio") == vid
@@ -262,10 +263,13 @@ def test_studio_surfaces_voice_license_warning(tmp_path, monkeypatch, capsys):
 
 def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tmp_path, monkeypatch):
     from vidgen import audio as vg_audio, build as vg_build, ffmpeg
+    monkeypatch.setattr(tts, "_edge", lambda *a, **kw: pytest.fail("Unexpected Edge fallback"))
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
 
     if not ffmpeg.have_ffmpeg():
         pytest.skip("ffmpeg not installed")
 
+    requests = []
     w1 = tmp_path / "s1.wav"
     w2 = tmp_path / "s2.wav"
     ffmpeg.run(["-f", "lavfi", "-i", "sine=frequency=220:duration=3.2", "-ar", "48000", "-ac", "1", str(w1)])
@@ -275,6 +279,7 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
         if _url(req).endswith("/health"):
             return _Resp(b'{"status": "ok"}')
         body = json.loads(req.data.decode("utf-8"))
+        requests.append(body)
         assert body["scene_target_durations"] == {"s1": 3.2, "s2": 4.5}
         return _Resp(
             json.dumps({
@@ -296,7 +301,7 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
             "title": "Scene Target Fit",
             "template": "bespoke",
             "fps": 30,
-            "voice": {"provider": "studio", "name": "empire-nam"},
+            "voice": {"provider": "studio", "name": "empire-nam", "engine": "vieneu"},
             "music": {"file": "none"},
             "sfx": False,
             "scenes": [
@@ -307,6 +312,7 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
         encoding="utf-8",
     )
     prep = vg_build.prepare(pj, log=lambda *a: None)
+    assert requests[0]["engine"] == "vieneu"
     assert prep.timeline[0].duration == pytest.approx(3.2, abs=0.04)
     assert prep.timeline[1].duration == pytest.approx(4.5, abs=0.04)
     assert vg_audio.should_master_voice(prep.project.voice, prep.voice) is False

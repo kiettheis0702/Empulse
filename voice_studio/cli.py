@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sp.add_argument("--voice", default="empire-nam", help="Tên đầy đủ (Quốc Huy Pro, Hải Đăng, Thanh Long Beta), ID giọng hoặc đường dẫn mẫu")
     p_sp.add_argument("--text", default=None, help="Chuỗi văn bản cần đọc")
     p_sp.add_argument("--script-file", type=Path, default=None, help="Đọc văn bản từ file .txt")
-    p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Adam bựa và Hải Đăng dùng VieNeu khi gọi bằng tên. Mã giọng giữ mặc định VoxCPM2.")
+    p_sp.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Mặc định theo thẻ giọng cho cả tên và mã. Dùng --engine voxcpm2 để giữ VoxCPM2.")
     p_sp.add_argument("--candidates", type=int, default=None, help="Số ứng viên Best-of-N mỗi câu (mặc định: 2)")
     p_sp.add_argument("--steps", type=int, default=None, help="Số bước diffusion VoxCPM2 (mặc định: 24)")
     p_sp.add_argument("--cfg", type=float, default=None, help="Ghi đè hệ số CFG (bỏ trống = tự động theo ngữ điệu câu)")
@@ -114,10 +114,10 @@ def main(argv: list[str] | None = None) -> int:
     # project
     p_pr = sub.add_parser("project", help="Xuất trọn bộ voice + cắt cảnh + word timestamps cho project.json của gen-video")
     p_pr.add_argument("project_json", type=Path, help="Đường dẫn tới projects/<slug>/project.json")
-    p_pr.add_argument("--voice", default="empire-nam", help="ID giọng hoặc đường dẫn file mẫu")
+    p_pr.add_argument("--voice", help="ID giọng hoặc đường dẫn file mẫu")
     p_pr.add_argument("--engine", choices=["voxcpm2", "vieneu"])
-    p_pr.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], default="studio", help="Preset nhịp cắt & EQ hậu kỳ")
-    p_pr.add_argument("--tempo", type=float, default=1.0, help="Tốc độ đọc giữ nguyên cao độ")
+    p_pr.add_argument("--preset", choices=["studio", "tiktok-viral", "edu-clear", "story-podcast"], help="Preset nhịp cắt & EQ hậu kỳ")
+    p_pr.add_argument("--tempo", type=float, help="Tốc độ đọc giữ nguyên cao độ")
     p_pr.add_argument("--pause-scale", type=float, help="Ghi đè hệ số nghỉ giữa các câu như lệnh speak")
     p_pr.add_argument("--strict-duration", action="store_true", help="Báo lỗi dừng ngay nếu scenes[].target_duration không đạt")
     p_pr.add_argument("--candidates", type=int, default=None)
@@ -127,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     p_db = sub.add_parser("dub", help="Lồng tiếng khóa cứng từng mốc hình + tăng tốc TikTok + tự động ducking SFX cho video dựng sẵn")
     p_db.add_argument("spec_json", type=Path, help="File JSON khai báo video, sfx_wav (tuỳ chọn) và mảng cues [{id, start, end, text}]")
     p_db.add_argument("--voice", default=None, help="Ghi đè voice_id (ví dụ: ngoc-huyen-2-0, empire-nam)")
+    p_db.add_argument("--engine", choices=["voxcpm2", "vieneu"], help="Ghi đè engine của tệp mốc và thẻ giọng")
     p_db.add_argument("--tempo", type=float, default=None, help="Ghi đè tốc độ đọc giữ nguyên cao độ (ví dụ: 1.15)")
     p_db.add_argument("--resynth", default="", help="Danh sách cue_id cần sinh lại (phân tách bằng dấu phẩy), giữ nguyên cache các câu còn lại")
     p_db.add_argument("--max-takes", type=int, default=6, help="Số seed tối đa tự gieo lại cho câu chưa đạt chuẩn")
@@ -217,6 +218,21 @@ def _dispatch(args, parser):
     from . import bank_cli
     if args.cmd in ("bank", "bench", "certify", "lint-script"):
         return bank_cli.run(args, VOICES_DIR)
+    if args.cmd == "project":
+        from vidgen.studio_voices import project_overrides
+
+        voice = {}
+        if args.project_json.is_file():
+            voice = json.loads(args.project_json.read_text(encoding="utf-8-sig")).get("voice") or {}
+            if not isinstance(voice, dict) or voice.get("provider") not in (None, "studio", "voxcpm2", "vieneu"):
+                voice = {}
+        name = voice.get("name")
+        args.voice = args.voice or (name if name and name not in ("auto", "default") else "empire-nam")
+        project = project_overrides(voice)
+        args.engine = args.engine or project.get("engine")
+        args.preset = args.preset or project.get("style_preset")
+        if args.tempo is None:
+            args.tempo = project.get("tempo")
     if args.cmd in ("speak", "project"):
         resolved = resolve_voice(args.voice, voices_dir=VOICES_DIR, overrides={
             "engine": args.engine, "style_preset": args.preset, "tempo": args.tempo,
@@ -406,6 +422,7 @@ def _dispatch(args, parser):
         res_dub = dub_video_from_spec(
             args.spec_json,
             voice_override=args.voice,
+            engine_override=args.engine,
             tempo_override=args.tempo,
             resynth_cues=force_set,
             max_takes=args.max_takes,

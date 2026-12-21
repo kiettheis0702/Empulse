@@ -37,7 +37,11 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 
 ### Cách chọn cấu hình giọng
 
-Thông số bạn ghi rõ được ưu tiên trước thông số trên thẻ cùng engine, sau đó mới đến mặc định chung. Với `selection=auto` (CLI, dự án, dub và API tổng hợp), tên “Hải Đăng” chọn VieNeu, còn mã đầy đủ `vieneu-hai-dang` giữ VoxCPM2 để tương thích dự án cũ. Muốn dùng mã với VieNeu, ghi rõ `--engine vieneu` hoặc `"engine": "vieneu"` trong tệp dub. Gradio và `GET /v1/voices/{voice_id}/config` mặc định dùng `selection=card`, nên cả hai cách gọi đều chọn VieNeu và hệ số nghỉ 0,45 với preset `studio`. Trường `legacy_id_engine` cho biết engine khi gọi bằng mã ở chế độ `auto`. Bạn có thể chỉnh lại các giá trị trong Gradio trước khi tạo giọng.
+CLI, API, Gradio, hàng việc, vidgen và dub tra cùng thẻ `voices/<id>/card.json` cho cả mã lẫn biệt danh. Các giá trị bạn ghi rõ được ưu tiên trước thông số trên thẻ cùng engine, sau đó mới đến mặc định chung. Khi không có thẻ, Studio dùng VoxCPM2, hệ số nghỉ 1,0, preset `studio` và tốc độ 1,00×. “Hải Đăng” và `vieneu-hai-dang` đều chọn VieNeu, nghỉ 0,45, `studio` và 1,00×. Xem [kết quả rà các dự án gọi bằng mã](VOICE-ADAM-HAI-DANG.md#dự-án-có-thể-đổi-engine-khi-gọi-bằng-mã).
+
+- Để giữ VoxCPM2, dùng `--engine voxcpm2` với `speak`, `project` hoặc `dub`. Dự án Studio đọc `voice.engine` trước khóa cũ `voice.model`. Lệnh `project` cũng đọc `voice.style` và `voice.rate` (phần trăm). Cờ CLI được ưu tiên hơn giá trị trong tệp.
+- Với API, dùng `engine` trong `/v1/studio/synthesize`, `model` trong `/v1/audio/speech` hoặc `overrides.engine` trong `/v1/jobs`. Trong Gradio, chọn lại engine trước khi tạo.
+- `GET /v1/voices/{voice_id}/config` chấp nhận cả `selection=auto` và `selection=card` với cùng kết quả. Khóa tương thích `legacy_id_engine` trả engine hiện tại khi gọi bằng mã. Mỗi giá trị trong `source` thuộc một trong ba nhóm `override`, `card`, `default`.
 
 ### Sơ đồ thư mục (Không chiếm ổ `C:`)
 
@@ -218,14 +222,14 @@ Sau khi duyệt [60 câu](../voice_studio/assets/bench/bench-vi-v1.json), chạy
 ```
 
 **Các tuỳ chọn nâng cao của lệnh `speak`:**
-- `--engine voxcpm2` *(mặc định)* hoặc `--engine vieneu`
+- `--engine voxcpm2` hoặc `--engine vieneu` để ghi đè thẻ giọng.
 - `--preset studio|tiktok-viral|edu-clear|story-podcast`:
   - `studio`: Chuẩn phát sóng cân bằng (`-16 LUFS`, tốc độ `1.0x`).
   - `tiktok-viral`: Tối ưu theo công thức âm học kênh triệu view (`-14 LUFS`, nén nghỉ ngắn `0.62x`, đẩy nhẹ nhịp `1.07x` giữ nguyên cao độ, tăng độ nét thoại `3.6 kHz` nổi bật trên loa điện thoại).
   - `edu-clear`: Rõ chữ cho Toán/Lý/Anh (`-15 LUFS`, `1.02x`, nghỉ `0.80x`).
   - `story-podcast`: Trầm ấm, thư thái (`-16 LUFS`, `0.98x`, nghỉ `1.15x`).
 - `--tempo 1.0`: Ghi đè tốc độ nói giữ nguyên cao độ (`0.85` đến `1.25`)
-- `--pause-scale 0.45`: Nhân khoảng nghỉ giữa các câu (mặc định `1.0` theo preset). Đo ngày 19/11 trên giọng giảng bài cô Mai: giọng thật nghỉ 0,31–0,46 s, mặc định cho 0,65 s, còn `0.45` cho 0,42 s.
+- `--pause-scale 0.45`: Nhân khoảng nghỉ giữa các câu (theo thẻ với preset `studio`, nếu thiếu dùng `1.0`). Đo ngày 19/11 trên giọng giảng bài cô Mai: giọng thật nghỉ 0,31–0,46 s, mặc định cho 0,65 s, còn `0.45` cho 0,42 s.
 - `--no-level`: Không san độ to các câu về bằng nhau. Giọng thật chênh 1,1–2,5 dB giữa các câu, còn mặc định chỉ chênh 0,34 dB, nghe đều như máy.
 - `--candidates 2`: Số bản sinh thử mỗi câu (mặc định `2`). Câu nào còn âm tiết sai (kể cả chỉ sai dấu) hoặc lệch màu giọng (ECAPA < 0,55) được tự sinh thêm tới tổng 4 bản, kể cả khi VRAM không đủ chạy song song (khi đó máy luân phiên engine ↔ Whisper). Xem mục 4.6.
 - `--steps 24`: Số bước giải hội tụ âm thanh của VoxCPM2 (`16` = nhanh hơn, `24–30` = chi tiết phòng thu tối đa)
@@ -289,6 +293,7 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 .\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --resynth 15_pv1,20_pv6
 ```
 - Xem mẫu cấu hình chuẩn 36 mốc khóa thời gian tại [`projects/english9-motion/mai_motion_cues.json`](../projects/english9-motion/mai_motion_cues.json).
+- Tệp mốc cho phép ghi đè `engine`, `style_preset`, `base_tempo` và `pause_scale`. Hệ số nghỉ nhân với khoảng nghỉ giữa các đoạn trong cùng mốc (160 ms, rút còn 100 ms khi cần). Thời điểm bắt đầu từng mốc được giữ nguyên. Để giữ nhịp cũ khi gọi bằng mã, đặt `"style_preset":"tiktok-viral","base_tempo":1.15,"pause_scale":1.0`.
 - Khi câu quá dài, `dub` tăng tốc riêng câu đó đến `max_tempo` (mặc định 1,35×). Trong kết quả CLI và `manifest.json`, `run_status: "completed"` cho biết lệnh đã chạy xong. Kiểm tra thêm `status`, `export_ok` (cùng giá trị với `ok`) và `review_reasons` trước khi dùng bản xuất.
 
 | `status` | `export_ok` | Mã thoát | Cách xử lý |
@@ -315,7 +320,7 @@ Chạy với cùng tệp cấu hình và các tùy chọn `--voice`, `--tempo`, 
 
 `measured_sec` là số giây đo trực tiếp trên WAV gốc (`measured=true`). Nếu thiếu WAV, `forecast_sec` cộng thời lượng các đoạn đã đo với dự báo phần thiếu. Cả hai đều ở tốc độ tự nhiên, chưa tính nghỉ giữa đoạn. Từ 5 WAV khác nhau khớp bài hiện tại, chương trình lấy trung vị tốc độ âm tiết và ký tự, dùng âm tiết để dự báo. Dưới 5 mẫu, `calibrated=false` và `rate_source=default_4.25` cho biết mức mặc định 4,25 âm tiết/giây. Tốc độ này không lưu vào hồ sơ giọng. Biên dự phòng p90 chỉ bật khi gọi hàm Python `forecast(..., margin="p90")`.
 
-So `est_sec_at_base_tempo` với `window_sec`. `fits_at_tempo` kiểm tra ở tốc độ đã chọn, còn `needed_tempo` là tốc độ tối thiểu ước tính khi chừa 30 ms cuối mốc và 100 ms giữa hai đoạn. Nếu đặt tốc độ cao hơn ngưỡng nghe, một câu có thể vừa khung và vẫn được khuyên rút lời. Audit giữ nguyên mốc, chữ, số và phép toán. Khi sửa kịch bản, hãy chạy lại audit trước khi tạo giọng.
+So `est_sec_at_base_tempo` với `window_sec`. `fits_at_tempo` kiểm tra ở tốc độ đã chọn, còn `needed_tempo` là tốc độ tối thiểu ước tính khi chừa 30 ms cuối mốc và 100 ms nhân với `pause_scale` giữa hai đoạn. Nếu đặt tốc độ cao hơn ngưỡng nghe, một câu có thể vừa khung và vẫn được khuyên rút lời. Audit giữ nguyên mốc, chữ, số và phép toán. Khi sửa kịch bản, hãy chạy lại audit trước khi tạo giọng.
 
 ### 4.5. Chạy bảng đấu A/B giữa 2 Engine trên bất kỳ giọng nào (`ab`)
 ```powershell
@@ -392,7 +397,7 @@ Mọi lần chạy tiếp theo sẽ tự động áp dụng ngay!
 
 | Tình huống sử dụng | Khuyên chọn Engine | Lý do thực tế |
 |---|---|---|
-| **Clone giọng thật của Host / Giáo viên / Trailer sự kiện / Video chính của kênh** | **`voxcpm2`** *(Mặc định)* | Kiến trúc *tokenizer-free* 2B giữ được gần như nguyên vẹn độ ấm, độ dày thanh quản, nhịp lấy hơi và nhấn nhá tinh tế của người thật; nối Tiếng Anh cùng màu giọng rất tự nhiên |
+| **Clone giọng thật của Host / Giáo viên / Trailer sự kiện / Video chính của kênh** | **`voxcpm2`** *(mặc định khi thiếu thẻ)* | Kiến trúc *tokenizer-free* 2B giữ được gần như nguyên vẹn độ ấm, độ dày thanh quản, nhịp lấy hơi và nhấn nhá tinh tế của người thật; nối Tiếng Anh cùng màu giọng rất tự nhiên |
 | **Cần tốc độ gen siêu nhanh số lượng lớn hoặc cần hiệu ứng `[cười]`, `[thở dài]`** | **`vieneu`** | Tốc độ sinh nhanh gấp ~3–4 lần nhờ mạng gọn nhẹ chuyên biệt 10.000h Việt–Anh, hỗ trợ sẵn tag phi ngôn ngữ |
 | **Phân vân với một giọng mẫu mới** | Chạy lệnh **`ab`** | Mất ~3 phút để xuất trang `index.html` nghe đối chiếu cả hai bằng tai thật rồi chốt |
 

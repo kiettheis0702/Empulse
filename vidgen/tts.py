@@ -102,7 +102,7 @@ class TTSResult:
 
 
 STUDIO_PROVIDERS = ("studio", "voxcpm2", "vieneu")
-STUDIO_FP_VERSION = "2"   # bump when voice_studio synthesis logic changes
+STUDIO_FP_VERSION = "3"   # bump when voice_studio synthesis logic changes
 _WARNED_NON_STUDIO_MARKUP: set[str] = set()
 
 

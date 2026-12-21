@@ -326,7 +326,7 @@ def parse_dub_spec(spec_path: str | Path) -> tuple[dict, list[CueEntry]]:
 
 def _cue_plan(
     cue: CueEntry, text: str, cache: _DubCache, calibration: Calibration, *,
-    base_tempo: float, listen_tempo_threshold: float, stale: bool, forced: bool, remix: bool,
+    base_tempo: float, pause_scale: float, listen_tempo_threshold: float, stale: bool, forced: bool, remix: bool,
 ) -> dict:
     chunks = cache.chunks.get(cue.id, [])
     missing = [ch for ch in chunks if ch.index not in cache.natural_sec]
@@ -339,7 +339,7 @@ def _cue_plan(
 
     window = cue.end - cue.start
     # As in the first fitting pass, allow short intra-cue pauses and a 30 ms tail.
-    pauses = 0.10 * max(0, len(chunks) - 1)
+    pauses = 0.10 * pause_scale * max(0, len(chunks) - 1)
     budget = window - 0.03 - pauses
     needed = natural / budget if budget > 0 else None
     if forced:
@@ -392,7 +392,8 @@ def _window_errors(cues: list[CueEntry], video_duration_sec: float | None) -> li
 def audit_cues(
     cues: list[CueEntry],
     *,
-    base_tempo: float = 1.15,
+    base_tempo: float = 1.0,
+    pause_scale: float = 1.0,
     video_duration_sec: float | None = None,
     voice_id: str | None = None,
     cache: _DubCache | None = None,
@@ -403,6 +404,8 @@ def audit_cues(
     """Pre-flight timing & bilingual phonetic linter (catches drift, truncation & 'Tây nói lơ lớ' traps before GPU)."""
     if not all(math.isfinite(t) and t > 0 for t in (base_tempo, listen_tempo_threshold)):
         raise ValueError("Tốc độ đọc và ngưỡng nghe phải là số dương hữu hạn.")
+    if type(pause_scale) not in (int, float) or not math.isfinite(pause_scale) or pause_scale < 0:
+        raise ValueError("Hệ số nghỉ phải là số hữu hạn không âm.")
     norm = VietnameseTextNormalizer()
     if voice_id:
         norm.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
@@ -441,7 +444,7 @@ def audit_cues(
 
         syl, _ = count_units(res.vieneu_text)
         row = _cue_plan(
-            cue, res.vieneu_text, cache, calibration, base_tempo=base_tempo,
+            cue, res.vieneu_text, cache, calibration, base_tempo=base_tempo, pause_scale=pause_scale,
             listen_tempo_threshold=listen_tempo_threshold, stale=cue.id in stale_ids,
             forced=cue.id in (force_cues or ()), remix=cue.id in (remix_cues or ()),
         )
@@ -564,6 +567,7 @@ def dub_video_from_spec(
     spec_path: str | Path,
     *,
     voice_override: str | None = None,
+    engine_override: str | None = None,
     tempo_override: float | None = None,
     resynth_cues: set[str] | None = None,
     max_takes: int = 6,
@@ -589,7 +593,8 @@ def dub_video_from_spec(
     video_dur = _probe_media_duration(video_path) if (video_path and video_path.is_file()) else raw.get("duration_sec")
     voice_id = str(voice_override or raw.get("voice") or "ngoc-huyen-2-0")
     resolved = resolve_voice(voice_id, voices_dir=VOICES_DIR, overrides={
-        "engine": raw.get("engine") or None,
+        "engine": engine_override or raw.get("engine") or None,
+        "pause_scale": raw.get("pause_scale"),
         "base_tempo_dub": tempo_override or raw.get("base_tempo") or None,
         "style_preset": raw.get("style_preset") or None,
         "inference_timesteps": raw.get("steps") or None,
@@ -607,6 +612,8 @@ def dub_video_from_spec(
     sfx_source = _resolve_p(raw.get("sfx_wav")) or (video_path if raw.get("use_video_audio_as_sfx") else None)
     mix_inputs = (max_tempo, str(sfx_source), _mtime_ns(sfx_source), float(raw.get("sfx_gain_db", 2.5)),
                   float(raw.get("sfx_duck_amount", 0.45)))
+    if resolved.pause_scale != 1.0:
+        mix_inputs += (resolved.pause_scale,)
     mix_fp = hashlib.sha1(repr(mix_inputs).encode("utf-8")).hexdigest()[:12]
 
     # Reject invalid windows before any enrollment or cache migration.
@@ -634,6 +641,7 @@ def dub_video_from_spec(
     )
     audit = audit_cues(
         cues, voice_id=profile_id, base_tempo=base_tempo, video_duration_sec=duration,
+        pause_scale=resolved.pause_scale,
         listen_tempo_threshold=float(raw.get("listen_tempo_threshold", 1.12)),
         cache=cache, remix_cues=_remix_cues(job_dir, cues, base_tempo, mix_fp), force_cues=force_cues,
     )
@@ -663,7 +671,7 @@ def dub_video_from_spec(
         log(f"  Nhận lại {adopted_legacy} câu từ cache phiên bản cũ (không đọc lại các câu đã duyệt).")
     log(f"1/5 Tổng cộng {len(cues)} mốc -> {len(all_chunks)} câu ({len(cached_takes)} cache, {len(to_synth)} sinh mới).")
     cfg = build_synthesis_config(
-        resolved, style_preset=style_preset, tempo=base_tempo, pause_scale=1.0,
+        resolved, tempo=base_tempo,
         inference_timesteps=int(resolved.inference_timesteps),
         base_seed=int(raw.get("base_seed") or 108),
     )
@@ -796,7 +804,7 @@ def dub_video_from_spec(
         timeline = _make_room_pause(room_tpl, total_samples, rng)
         chunk_spans: list[ChunkSpanTiming] = []
         cue_timing_report: list[dict] = []
-        intra_pause_samples = int(round(0.16 * SR))
+        intra_pause_samples = int(round(0.16 * cfg.pause_scale * SR))
         listen_threshold = float(raw.get("listen_tempo_threshold", 1.12))
         listen_required_cues: list[str] = []
         review_reasons: list[dict] = []
@@ -814,7 +822,7 @@ def dub_video_from_spec(
             total_cue_sec = (sum(len(s) for s in base_segs) + eff_intra * max(0, len(base_segs) - 1)) / SR
 
             if total_cue_sec > avail_sec - 0.03:
-                eff_intra = int(round(0.10 * SR))
+                eff_intra = int(round(0.10 * cfg.pause_scale * SR))
                 target_sp = max(0.35, (avail_sec - 0.03) - (eff_intra * max(0, len(base_segs) - 1)) / SR)
                 eff_tempo = float(min(max_tempo, max(base_tempo, (sum(len(s) for s in raw_segs) / SR) / target_sp)))
                 base_segs = [_apply_pitch_preserving_tempo(seg, SR, eff_tempo) for seg in raw_segs]

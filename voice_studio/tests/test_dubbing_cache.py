@@ -191,6 +191,9 @@ def test_legacy_cache_entries_are_adopted_once(tmp_path, monkeypatch) -> None:
     from voice_studio.chunker import ProsodicChunker
 
     st = _setup(tmp_path, monkeypatch)
+    spec = json.loads(st["spec"].read_text(encoding="utf-8"))
+    spec["style_preset"] = "tiktok-viral"  # preserve the original legacy cache key explicitly
+    st["spec"].write_text(json.dumps(spec), encoding="utf-8")
     cache_dir = st["job_dir"] / "chunk_cache"
     cache_dir.mkdir(parents=True)
     chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
@@ -319,6 +322,9 @@ def test_audit_only_does_not_adopt_legacy_or_create_job(tmp_path, monkeypatch):
     from voice_studio.chunker import ProsodicChunker
 
     st = _setup(tmp_path, monkeypatch)
+    spec = json.loads(st["spec"].read_text(encoding="utf-8"))
+    spec["style_preset"] = "tiktok-viral"  # preserve the original legacy cache key explicitly
+    st["spec"].write_text(json.dumps(spec), encoding="utf-8")
     monkeypatch.setattr(enroll, "VOICES_DIR", tmp_path / "voices")
     monkeypatch.setattr(st["db"], "VOICES_DIR", enroll.VOICES_DIR)
     audit = st["db"].dub_video_from_spec
@@ -336,7 +342,7 @@ def test_audit_only_does_not_adopt_legacy_or_create_job(tmp_path, monkeypatch):
     assert {p.name for p in cache.iterdir()} == {f"{leg}.wav", f"{leg}.json"}
 
     # Five occurrences of one recording must not trigger calibration.
-    raw = {"job_dir": str(st["job_dir"]), "voice": "test-dub-voice", "cues": [
+    raw = {"job_dir": str(st["job_dir"]), "voice": "test-dub-voice", "style_preset": "tiktok-viral", "cues": [
         dict(CUES[0], id=str(i), start=i * 3, end=i * 3 + 2) for i in range(5)
     ]}
     st["spec"].write_text(json.dumps(raw), encoding="utf-8")
@@ -370,3 +376,24 @@ def test_unreliable_asr_only_requests_listening_and_survives_dub_cache(tmp_path,
             assert detail["asr_text_compared"] == transcript.lower()
             assert detail["asr_unreliable"] and detail["mismatches"]
             assert detail["audio_flags"][0]["code"] == "detached_onset"
+
+
+def test_dub_card_pause_applies_inside_cue_and_audit(named_cards, tmp_path, monkeypatch):
+    st = _setup(tmp_path, monkeypatch)
+    db = st["db"]
+    monkeypatch.setattr(db, "VOICES_DIR", tmp_path)
+    raw = json.loads(st["spec"].read_text(encoding="utf-8"))
+    raw.update(voice="Hải Đăng", base_tempo=1.0, cues=[dict(
+        id="a", start=0.1, end=4, text="Mời bạn đọc câu thứ nhất.\n\nMời bạn đọc câu thứ hai.")])
+    for scale in (0.45, 0.0):
+        if not scale:
+            raw["pause_scale"] = scale
+        st["spec"].write_text(json.dumps(raw), encoding="utf-8")
+        db.dub_video_from_spec(st["spec"], max_takes=1)
+        result = json.loads((st["job_dir"] / "manifest.json").read_text(encoding="utf-8"))
+        assert len(st["synth"]) == 2
+        start, end = result["cue_timings"][0]["actual"]
+        assert end - start == pytest.approx(2.4 + 0.16 * scale, abs=0.001)
+        row = db.dub_video_from_spec(st["spec"], audit_only=True)["plan"][0]
+        assert row["est_sec_at_base_tempo"] == pytest.approx(
+            row["forecast_sec"] + 0.10 * scale, abs=0.015)

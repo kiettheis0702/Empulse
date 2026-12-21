@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import sqlite3
+from contextlib import closing
 import wave
 from collections import Counter
 from pathlib import Path
@@ -241,3 +244,81 @@ def test_real_library(tmp_path, monkeypatch):
         row["history_id"] for row in rows}
     assert not any(drive in str([voices, rows]) for drive in ("C:\\", "D:\\"))
     print(len(voices), stats, Counter(r["kind"] for r in rows), Counter(r["status"] for r in rows))
+
+
+def test_review_only_grants_linked_media_in_this_run(lib, client):
+    folder = lib.outputs / "job"
+    write(folder / "manifest.json", {"audio": {"mp3": "voice_48k.mp3"}})
+    (folder / "voice_48k.mp3").write_bytes(b"master")
+    take = wav(folder / "takes/chunk_001.wav")
+    alt = wav(folder / "takes/chunk 002.wav")
+    other = wav(lib.outputs / "other/private.wav")
+    unlinked = wav(folder / "unused.wav")
+    nested = wav(folder / "snapshot/private.wav")
+    write(nested.parent / "manifest.json", {"text": "Bản khác"})
+    page = folder / "review.html"
+    original = """<audio controls src="voice_48k.mp3"></audio>
+        <audio src='takes/chunk_001.wav'></audio>
+        <a href="takes/chunk%20002.wav" download>Nghe</a>
+        <audio src="../other/private.wav"></audio>
+        <audio src="%2e%2e%2fother/private.wav"></audio>
+        <audio src="snapshot/private.wav"></audio>
+        <audio src="missing.wav"></audio>"""
+    page.write_text(original, encoding="utf-8")
+    row, = client.get("/v1/history").json()["items"]
+    base = "/v1/assets/"
+    response = client.get(base + row["assets"]["review_html"])
+    assert response.status_code == 200 and "sandbox" in response.headers["content-security-policy"]
+    urls = re.findall(r"""(?:src|href)=["']([^"']+)""", response.text)
+    assert urls == [base + asset_id(p, lib.data) for p in (folder / "voice_48k.mp3", take, alt)]
+    for url in urls:
+        assert client.get(url).status_code == 200
+        assert client.get(url, headers={"Range": "bytes=1-3"}).status_code == 206
+    for aid in ("..%2Fother%2Fprivate.wav", asset_id(other, lib.data), asset_id(unlinked, lib.data),
+                asset_id(nested, lib.data)):
+        assert client.get(base + aid).status_code == 404
+    assert page.read_text(encoding="utf-8") == original
+    (folder / "manifest.json").unlink()
+    assert client.get(urls[1]).status_code == 404
+
+
+@pytest.mark.parametrize("payload", [r'{"text":"\ud800"}', r'{"chunks":[{"raw_text":"\udfff"}]}'])
+def test_invalid_unicode_isolated_per_manifest(lib, client, payload):
+    write(lib.outputs / "ok/manifest.json", dict(text="Tốt 🎧", wav="voice.wav"))
+    wav(lib.outputs / "ok/voice.wav")
+    bad = write(lib.outputs / "bad/manifest.json", {})
+    bad.write_text(payload, encoding="ascii")
+    for _ in range(2):
+        rows = client.get("/v1/history").json()["items"]
+        assert {row["job_label"]: row["status"] for row in rows} == {"ok": "done", "bad": "unreadable"}
+        for row in rows:
+            assert client.get("/v1/history/" + row["history_id"]).json() == row
+    assert client.get("/v1/history?q=Tốt").json()["total"] == 1
+
+
+def test_refresh_legacy_unicode_cache(lib, client):
+    bad = write(lib.outputs / "bad/manifest.json", {})
+    bad.write_text(r'{"text":"\ud800"}', encoding="ascii")
+    lib.sync()
+    with closing(sqlite3.connect(lib.db)) as conn, conn:
+        conn.execute("PRAGMA user_version=0")
+        conn.execute("UPDATE history SET item=?", (bad.read_text(),))
+    item, = client.get("/v1/history").json()["items"]
+    assert item["status"] == "unreadable"
+
+
+@pytest.mark.integration
+def test_installed_reviews(tmp_path, monkeypatch):
+    lib = Library(Path(os.environ["VOICE_STUDIO_ROOT"]), api.REPO_ROOT / "projects", tmp_path / "library.sqlite3")
+    monkeypatch.setattr(api, "library", lib)
+    reviews = [r["assets"]["review_html"] for r in lib.history(limit=10000)["items"] if r["assets"]["review_html"]]
+    links = set()
+    for review in reviews:
+        page = api.asset(review).body.decode()
+        for url in re.findall(r"""<(?:audio|source)\b[^>]*?\ssrc=["']([^"']+)""", page, re.I):
+            assert re.fullmatch(r"/v1/assets/a_[0-9a-f]{20}", url)
+            links.add(url.rsplit("/", 1)[1])
+    with closing(sqlite3.connect(lib.db)) as conn:
+        granted = {aid: Path(path) for aid, path in conn.execute("SELECT id,path FROM assets")}
+    assert links and all(granted[aid].is_file() for aid in links)
+    print(f"{len(reviews)} trang, {len(links)} tệp âm thanh")

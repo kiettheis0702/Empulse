@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
+from vidgen.studio_voices import project_overrides
+
 from . import config, ids
 from .chunker import ProsodicChunker
 from .runtime.job_config import build_job_config
@@ -144,16 +146,7 @@ def settings(doc, manifest, voice):
     cfg = doc.get("voice") or {}
     local = cfg.get("provider") in ("studio", "vieneu", "voxcpm2")
     name = voice or (cfg.get("name") if local else None) or manifest.get("voice_profile", {}).get("voice_id")
-    overrides = {}
-    if local:
-        model = cfg.get("model") or cfg.get("provider")
-        if model in ("voxcpm2", "vieneu"):
-            overrides["engine"] = model
-        if cfg.get("style") in ("studio", "tiktok-viral", "edu-clear", "story-podcast"):
-            overrides["style_preset"] = cfg["style"]
-        rate = str(cfg.get("rate", ""))
-        if re.fullmatch(r"[+-]?\d+%", rate):
-            overrides["tempo"] = 1 + int(rate[:-1]) / 100
+    overrides = project_overrides(cfg) if local else {}
     if not name:
         return None, None, {}
     return build_job_config(safe_voice(name), overrides)
