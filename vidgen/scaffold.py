@@ -7,7 +7,7 @@ from pathlib import Path
 from .spec import slugify
 
 ROOT = Path(__file__).resolve().parent.parent
-MODES = ("bespoke", "empire", "simulation", "kinetic", "vox", "cinema")
+MODES = ("bespoke", "casio", "empire", "simulation", "kinetic", "vox", "cinema")
 
 BESPOKE_FILM_STARTER = """/* {title} — Visual-First Bespoke Film (`window.BF`).
  * Quy tắc giữ chân người xem: Sân khấu tối + 1 vật thể 3D-shaded phát sáng làm trung tâm + tối đa 12–18 từ trên màn hình.
@@ -220,6 +220,10 @@ def scaffold_project(slug_or_title: str, *, mode: str = "bespoke", title: str | 
         "| thân | cơ chế / dẫn chứng | UI mockup / collage / đồ thị | chuyển cảnh whip + highlight | giải thích trực quan |\n"
         "| outro | chốt kết luận | dòng chữ mask + giấy ghi chú | xuất hiện mượt theo câu | 1 thông điệp nhớ ngay |\n"
     )
+    if mode == "casio":
+        storyboard = (f"{display_title} · Casio fx-580VN X\n"
+                      "Mỗi cảnh ghi phép tính, số liệu, đáp án đối chiếu và lời đọc trong project.json.\n"
+                      "Đánh số phím từ 1 để nối từng thao tác với cụm từ trong sync.\n")
     (root / "STORYBOARD.txt").write_text(storyboard, encoding="utf-8")
 
     if mode == "bespoke":
@@ -246,6 +250,18 @@ def scaffold_project(slug_or_title: str, *, mode: str = "bespoke", title: str | 
             ],
         }
         (root / "film.js").write_text(BESPOKE_FILM_STARTER.format(title=display_title), encoding="utf-8")
+    elif mode == "casio":
+        example = ROOT / "projects" / "casio-fx580"
+        demo = json.loads((example / "project.json").read_text(encoding="utf-8"))
+        proj = {
+            "slug": clean_slug, "title": display_title, "template": "bespoke",
+            "stage": {"calculator": "fx-580VN X", "magnifier": True},
+            "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+10%",
+                      "pitch": "+0Hz", "continuous": False},
+            "music": demo["music"], "sfx": False, "casio_labels": demo["casio_labels"],
+            "scenes": [s for s in demo["scenes"] if s["kind"] == "casio"][:3],
+        }
+        (root / "film.js").write_bytes((example / "film.js").read_bytes())
     elif mode == "empire":
         proj = {
             "title": display_title,

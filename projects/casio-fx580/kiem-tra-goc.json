@@ -1,0 +1,21 @@
+{
+  "title": "Vì sao máy tính trả về số âm khi tính cos 60°?",
+  "slug": "casio-goc",
+  "template": "bespoke",
+  "stage": {"calculator": "fx-580VN X", "casio_layout": "guided"},
+  "fps": 30,
+  "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+13%", "pitch": "+0Hz", "continuous": false},
+  "music": {"file": "projects/casio-fx580/groove.mp3", "volume": 0.22},
+  "casio_labels": {"cô sin sáu mươi độ": "cos 60°", "cô sin một trăm tám mươi độ": "cos 180°", "một phần hai": "1/2", "âm một": "−1", "cô sin": "cos", "sáu mươi": "60", "síp": "SHIFT", "mê nu": "MENU", "rờ": "R", "đê": "D", "ra đi an": "radian"},
+  "sfx": false,
+  "scenes": [{
+    "id": "do-radian",
+    "kind": "casio",
+    "op": "degree",
+    "args": ["cos",60],
+    "expect": "1/2",
+    "narration": "Cô sin sáu mươi độ mà lại ra số âm? Nhìn chữ rờ này. Máy đang hiểu sáu mươi là ra đi an. Đổi sang độ nhé. Bấm síp, mê nu. Chọn hai, rồi một. Thấy chữ đê chưa? Xóa màn hình, nhập lại cô sin, sáu mươi, đóng ngoặc, bấm bằng. Đúng một phần hai. Giờ bạn thử với cô sin một trăm tám mươi độ xem. Ra âm một chưa?",
+    "sync": {"1":"síp","2":"mê nu","3":"chọn hai","4":"rồi một","5":"xóa màn hình","6":"cô sin sáu mươi đóng","7":"sáu mươi đóng","9":"đóng ngoặc","10":"bấm bằng"},
+    "challenge": {"at":"giờ bạn", "reveal":"ra âm một chưa", "degrees":180}
+  }]
+}

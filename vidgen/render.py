@@ -21,6 +21,14 @@ _FILE_URL = re.compile(r'''file://[^\s'"<>`\\)]+''', re.I)
 _TEXT_ASSETS = {".css", ".js", ".mjs", ".html", ".svg"}
 
 
+def frame_count(duration: float, fps: int) -> int:
+    """Recover frame boundaries stored to four decimals by build._frame_align."""
+    nearest = round(duration * fps)
+    if round(nearest / fps, 4) == duration:
+        return max(1, nearest)
+    return max(1, math.ceil(duration * fps - 1e-6))
+
+
 def _local_references(text: str) -> set[Path]:
     """Find literal file URLs in HTML/CSS/JS, including JSON-escaped slashes.
 
@@ -180,6 +188,10 @@ class Renderer:
         h.update(b"|local-assets-v1")
         _hash_local_dependencies(h, source.decode("utf-8", errors="replace"), html)
         h.update(f"|{self.width}x{self.height}|{self.fps_eff}|{self.scale}|{duration:.3f}".encode())
+        # Only invalidate old clips whose cached frame count was rounded twice.
+        frames = frame_count(duration, self.fps_eff)
+        if frames != max(1, math.ceil(duration * self.fps_eff - 1e-6)):
+            h.update(f"|aligned-frames:{frames}".encode())
         return h.hexdigest()[:16]
 
     def render_scene(self, html: Path, out_mp4: Path, duration: float, force: bool = False) -> Path:
@@ -190,7 +202,7 @@ class Renderer:
             if self.log:
                 self.log(f"  {html.stem}: cached")
             return out_mp4
-        frames = max(1, int(math.ceil(duration * self.fps_eff - 1e-6)))
+        frames = frame_count(duration, self.fps_eff)
         w, h = self.out_size
         scope, page = self._page(html)
         cdp = None

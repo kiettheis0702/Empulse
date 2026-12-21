@@ -3,7 +3,15 @@ import os
 
 import pytest
 
-from vidgen.render import Renderer
+from vidgen.render import Renderer, frame_count
+
+
+@pytest.mark.parametrize("fps", [24, 25, 30, 50, 60])
+def test_frame_counts_survive_serialized_timeline(fps):
+    for n in range(1, fps * 15):
+        assert frame_count(round(n / fps, 4), fps) == n
+    assert frame_count(0, fps) == 1
+    assert frame_count(1.0002, fps) == fps + 1
 
 
 def renderer():

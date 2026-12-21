@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import math
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import assets, audio, compose, render, tts
@@ -53,6 +53,10 @@ def _frame_align(timeline: list[SceneTiming], fps: int) -> None:
 def prepare(project_path: Path, log=print) -> Prepared:
     """Steps 1-4: voice, timeline, media, scene HTML. Cheap to re-run (everything is cached)."""
     project: Project = load_project(project_path)
+    casio_lesson = project.template == "bespoke" and any(s.kind == "casio" for s in project.scenes)
+    if casio_lesson:
+        from .casio import prepare_lesson, schedule_lesson
+        prepare_lesson(project)
     if project.renderer == "remotion":
         from . import remotion
         remotion.validate_project(project)
@@ -153,6 +157,18 @@ def prepare(project_path: Path, log=print) -> Prepared:
                 t_obj.voice_offset = 0.0
                 t_obj.duration = round(max(float(td_val), t_obj.voice_duration), 4)
             cur_start += t_obj.duration
+    # scenes[].min_duration: hold a scene (e.g. a formula sheet to read/screenshot) without changing the voice;
+    # the extra time is silence after the narration, music keeps playing
+    if any(s.data.get("min_duration") for s in project.scenes):
+        cur_start = 0.0
+        for sc_obj, t_obj in zip(project.scenes, timeline):
+            t_obj.start = round(cur_start, 4)
+            md = sc_obj.data.get("min_duration")
+            if md and t_obj.duration < float(md):
+                t_obj.duration = round(float(md), 4)
+            cur_start += t_obj.duration
+    if casio_lesson:
+        schedule_lesson(project, timeline)
     _frame_align(timeline, project.fps)
     total = total_duration(timeline)
     log(f"[2/6] Timeline: {total:.2f}s")
@@ -249,7 +265,11 @@ def build(project_path: Path, preview: bool = False, force: bool = False, log=pr
     do_voice_master = audio.should_master_voice(project.voice, prep.voice)
     voice_wav = audio.build_voice_track(active_tl, {sid: r.audio for sid, r in prep.voice.items()}, active_total,
                                         adir / voice_name, master=do_voice_master)
-    if only_scenes:
+    casio_output = project.template == "bespoke" and any(s.kind == "casio" for s in project.scenes)
+    if only_scenes and casio_output:
+        subset = replace(project, scenes=[s for s, _ in selected_pairs])
+        sfx_events = audio.resolve_sfx_events(subset, active_tl, adir)
+    elif only_scenes:
         sfx_events = []
     else:
         sfx_events = audio.resolve_sfx_events(project, active_tl, adir)
@@ -266,9 +286,23 @@ def build(project_path: Path, preview: bool = False, force: bool = False, log=pr
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     scene_tag = f".scene-{'-'.join(t.id for t in active_tl)}" if only_scenes else ""
     out_mp4 = OUTPUT_ROOT / f"{project.slug}{scene_tag}{'.preview' if preview else ''}.mp4"
-    render.mux(silent, master, out_mp4)
     out_srt = OUTPUT_ROOT / f"{project.slug}{scene_tag}.srt"
-    out_srt.write_text(to_srt(active_tl), encoding="utf-8")
+    subtitle_tl = active_tl
+    if casio_output:
+        from .casio import caption_timeline
+        breaks = {s.id: (s.data["quiz_start"], s.data["quiz_reveal"])
+                  for s, _ in selected_pairs if "quiz_reveal" in s.data}
+        subtitle_tl = caption_timeline(active_tl, project.raw.get("casio_labels") or {}, breaks)
+    out_srt.write_text(to_srt(subtitle_tl), encoding="utf-8")
+    if casio_output and not preview:
+        # -shortest can discard the last B frames. The master already matches the full timeline.
+        from .ffmpeg import run
+        run(["-i", str(silent), "-i", str(master), "-i", str(out_srt),
+             "-map", "0:v:0", "-map", "1:a:0", "-map", "2:s:0",
+             "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-c:s", "mov_text",
+             "-metadata:s:s:0", "language=vie", "-disposition:s:0", "0", "-movflags", "+faststart", str(out_mp4)])
+    else:
+        render.mux(silent, master, out_mp4)
     if not only_scenes:
         (work / "build.json").write_text(json.dumps({
             "slug": project.slug, "template": project.template, "renderer": project.renderer,

@@ -177,7 +177,7 @@ def cmd_qa(args: argparse.Namespace) -> int:
 
 
 def cmd_scaffold(args: argparse.Namespace) -> int:
-    """Scaffold a new ready-to-build gen-video project (`empire`, `simulation`, `kinetic`, `vox`, `cinema`)."""
+    """Scaffold a new ready-to-build gen-video project."""
     from .scaffold import scaffold_project
     try:
         pfile = scaffold_project(args.slug, mode=args.mode, title=args.title)
@@ -539,7 +539,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sc = sub.add_parser("scaffold", help="khởi tạo nhanh bộ khung project tự làm gen-video mới (mặc định: bespoke tự do)")
     sc.add_argument("slug", help="tên slug hoặc tiêu đề ngắn")
-    sc.add_argument("--mode", default="bespoke", choices=["bespoke", "empire", "simulation", "kinetic", "vox", "cinema"])
+    from .scaffold import MODES
+    sc.add_argument("--mode", default="bespoke", choices=MODES)
     sc.add_argument("--title", help="tiêu đề hiển thị")
     sc.set_defaults(fn=cmd_scaffold)
 
