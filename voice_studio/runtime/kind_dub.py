@@ -17,7 +17,7 @@ from ..identifiers import Identifier
 from ..library import api
 from ..library.voices import profiles, public
 from ..uploads import upload_path
-from .errors import PlanChanged, check_cancelled
+from .errors import JobInputError, PlanChanged, check_cancelled
 from .kinds import JobContext, JobKind, register
 
 
@@ -40,11 +40,19 @@ class DubRequest(DubInput):
     plan_id: str = Field(pattern=r"^[a-f0-9]{64}$")
     confirmed_cues: list[Identifier] = Field(min_length=1)
 
+    def check_submit(self):
+        _, spec = _uploaded_table(self.cues_upload_id)
+        ids_in_table = [cue["id"] for cue in spec["cues"]]
+        if ids_in_table != self.confirmed_cues:
+            raise PlanChanged()
+        if set(self.resynth_cues) - set(ids_in_table):
+            raise JobInputError("Mã câu tạo lại không có trong bảng mốc.")
+
 
 def _seconds(stamp):
     match = re.fullmatch(r"(\d+):([0-5]\d):([0-5]\d)[,.](\d{3})", stamp)
     if not match:
-        raise ValueError("Mốc SRT không hợp lệ.")
+        raise JobInputError("Mốc SRT không hợp lệ.")
     h, m, s, ms = map(int, match.groups())
     return 3600 * h + 60 * m + s + ms / 1000
 
@@ -53,7 +61,7 @@ def _srt(text):
     for block in re.split(r"\n[ \t]*\n+", text.strip()):
         lines = block.strip().splitlines()
         if not lines or not lines[0].isdigit() or len(lines) < 2:
-            raise ValueError("Thiếu số thứ tự hoặc thời gian trong SRT.")
+            raise JobInputError("Thiếu số thứ tự hoặc thời gian trong SRT.")
         start, end = lines[1].split("-->")
         yield dict(id=lines[0], start=_seconds(start.strip()), end=_seconds(end.strip()),
                    text=" ".join(lines[2:]))
@@ -62,7 +70,7 @@ def _srt(text):
 def read_table(path):
     """Allow only cue fields and safe timing settings, never paths from uploaded JSON."""
     if path.stat().st_size > 2 * 1024**2:
-        raise ValueError("Bảng mốc quá lớn.")
+        raise JobInputError("Bảng mốc quá lớn.")
     text = path.read_text(encoding="utf-8-sig")
     raw = list(_srt(text)) if path.suffix == ".srt" else json.loads(text)
     if isinstance(raw, list):
@@ -77,28 +85,41 @@ def read_table(path):
         try:
             cid = _cue_id.validate_python(str(cid).strip())
         except ValueError as exc:
-            raise ValueError("Mã câu không hợp lệ để ghim bản đọc.") from exc
+            raise JobInputError("Mã câu không hợp lệ để ghim bản đọc.") from exc
         if not isinstance(script, str) or public(script) is None:
-            raise ValueError("Mã câu hoặc lời không hợp lệ.")
+            raise JobInputError("Mã câu hoặc lời không hợp lệ.")
         spec["cues"].append(dict(id=cid, start=float(start), end=float(end), text=script))
     for key in ("base_tempo", "max_tempo", "listen_tempo_threshold"):
         if key in raw:
             value = float(raw[key])
             if not 0 < value <= 2:
-                raise ValueError("Tốc độ không hợp lệ.")
+                raise JobInputError("Tốc độ không hợp lệ.")
             spec[key] = value
     if not spec["cues"]:
-        raise ValueError("Thiếu bảng mốc.")
+        raise JobInputError("Thiếu bảng mốc.")
     return spec
+
+
+def _uploaded_table(upload_id, *, audit=False):
+    try:
+        table = upload_path(upload_id, formats={".srt", ".json"})
+        return table, read_table(table)
+    except JobInputError:
+        raise
+    except OSError as exc:
+        if audit:  # The audit route distinguishes missing sources (404) from I/O failures (503).
+            raise
+        raise JobInputError("Thiếu hoặc không đọc được bảng mốc. Hãy tải lại tệp.") from exc
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError) as exc:
+        raise JobInputError("Bảng mốc không hợp lệ. Kiểm tra định dạng JSON hoặc SRT.") from exc
 
 
 @contextmanager
 def prepare(request):
     root = api.library.data
     if not next(profiles(root, request.voice), None):
-        raise ValueError("Không tìm thấy giọng.")
-    table = upload_path(request.cues_upload_id, formats={".srt", ".json"})
-    spec = read_table(table)
+        raise JobInputError("Không tìm thấy giọng.")
+    table, spec = _uploaded_table(request.cues_upload_id, audit=not isinstance(request, DubRequest))
     video = upload_path(request.video_upload_id, formats={".mp4"}) if request.video_upload_id else None
     if video and not video.is_file():
         raise FileNotFoundError
@@ -112,7 +133,7 @@ def prepare(request):
     if not video:
         end = spec["cues"][-1]["end"]
         if not math.isfinite(end) or end > 3600:
-            raise ValueError("Thời lượng không hợp lệ.")
+            raise JobInputError("Thời lượng không hợp lệ.")
         spec["duration_sec"] = end + 0.24
     spec.update(video=str(video) if video else None, voice=request.voice, job_dir=str(folder), job_name=folder.name,
                 project=request.project or request.project_id, project_id=request.project_id or request.project,
@@ -129,7 +150,7 @@ def inspect_plan(path, request, *, job_id=None):
     raw, cues = dubbing.parse_dub_spec(path)
     forced = set(request.resynth_cues)
     if forced - {cue.id for cue in cues}:
-        raise ValueError("Mã câu tạo lại không có trong bảng mốc.")
+        raise JobInputError("Mã câu tạo lại không có trong bảng mốc.")
     plan = dubbing.dub_video_from_spec(path, audit_only=True, resynth_cues=forced, job_id=job_id)
     for row, cue in zip(plan["plan"], cues):
         row.update(text=cue.text, start=cue.start, end=cue.end)

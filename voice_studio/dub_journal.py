@@ -36,6 +36,15 @@ def _read(path):
     return doc["data"]
 
 
+def _cache_digest(cache_dir, sig):
+    """Identify the committed pair, including re-reads with identical samples but a new seed."""
+    try:
+        with (cache_dir / f"{sig}.json").open("rb") as meta, (cache_dir / f"{sig}.wav").open("rb") as wav:
+            return _digest([hashlib.file_digest(f, "sha256").hexdigest() for f in (meta, wav)])
+    except FileNotFoundError:
+        return None
+
+
 class DubJournal:
     def __init__(self, job_id: str, qa_version: str):
         self.root = job_progress_dir(job_id)
@@ -43,11 +52,14 @@ class DubJournal:
         self.plan = self.root / "plan.json"
         self.resuming = self.root.is_dir()
         try:
-            self.seeds = {int(k): v for k, v in _read(self.plan)["seeds"].items()}
+            plan = _read(self.plan)
+            self.seeds = {int(k): v for k, v in plan["seeds"].items()}
+            self.cache_digests = plan.get("cache_digests", {})
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             self.seeds = {}
+            self.cache_digests = {}
 
-    def begin(self, cache):
+    def begin(self, cache, cache_dir):
         """Freeze even future cache hits/misses before the first shared cache write."""
         if self.plan.is_file():
             return
@@ -58,7 +70,16 @@ class DubJournal:
                 self.save(idx, "cached", take, scored=idx not in stale)
         for idx, take in cache.prev_takes.items():
             self.save(idx, "prev", take, scored=True)
-        _commit(self.plan, {"seeds": {str(i): seed for i, seed in cache.resynth_seed_bump.items()}})
+        self.cache_digests = {sig: _cache_digest(cache_dir, sig) for sig in set(cache.signatures.values())}
+        _commit(self.plan, {"seeds": {str(i): seed for i, seed in cache.resynth_seed_bump.items()},
+                            "cache_digests": self.cache_digests})
+
+    def can_publish(self, cache_dir, sig):
+        """Resume from private takes without reverting a later shared re-read."""
+        if not self.resuming:
+            return True
+        current = _cache_digest(cache_dir, sig)
+        return current is None or current == self.cache_digests.get(sig)
 
     def save(self, index: int, slot: int | str, take: CandidateTake, *, scored: bool):
         folder = self.root / str(index)

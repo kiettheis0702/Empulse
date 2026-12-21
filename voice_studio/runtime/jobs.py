@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import subprocess
 import threading
+from collections.abc import Callable
 from contextlib import closing, contextmanager
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -15,7 +16,7 @@ from uuid import uuid4
 import psutil
 
 from . import job_progress_dir, state_dir
-from .errors import JobCancelled, PlanChanged
+from .errors import JobCancelled, JobInputError
 from .gpu_lock import current_holder, gpu_lock, gpu_is_free, reserve_model
 from .kinds import JobContext, get_kind
 
@@ -138,13 +139,15 @@ class JobStore:
             db.row_factory = sqlite3.Row
             yield db
 
-    def enqueue(self, request: dict) -> dict:
+    def enqueue(self, request: dict, *, check_submit: Callable[[], None] | None = None) -> dict:
         with self._db() as db:
             added = db.execute("""INSERT INTO jobs(job_id,client_request_id,request,created_at,priority)
                           VALUES(?,?,?,?,?) ON CONFLICT(client_request_id) DO NOTHING""",
                        (uuid4().hex, request["client_request_id"], json.dumps(request), _now(), request.get("priority", 0)))
-            # Validate reservations under the insert's write lock, never on idempotent replays.
+            # Validate before commit, never on idempotent replays.
             if added.rowcount:
+                if check_submit:
+                    check_submit()
                 kind = get_kind(request.get("kind"))
                 guard = getattr(kind.request_model, "check_reservation", None) if kind else None
                 if guard:
@@ -396,7 +399,7 @@ class JobWorker:
             result = kind.run(ctx)
         except JobCancelled:
             store.stopped(job_id)
-        except PlanChanged as exc:
+        except JobInputError as exc:
             store.finish(job_id, "failed", error=str(exc))
         except Exception:
             log.exception("Lỗi khi chạy việc %s (%s)", job_id, kind.name)
