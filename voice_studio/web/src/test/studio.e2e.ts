@@ -696,6 +696,27 @@ for (const theme of ['dark', 'light']) {
   })
 }
 
+for (const theme of ['dark', 'light']) {
+  test('UP-008 disabled project filter reads as disabled in ' + theme, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('viv.theme', t), theme)
+    await setup(page)
+    const project = page.locator('select[name=project]')
+    await expect(project).toBeEnabled()
+    const enabledColor = await project.evaluate((el) => getComputedStyle(el).color)
+    await page.route('**/v1/projects', (route) => route.fulfill({ json: { projects: [] } }))
+    await page.reload()
+    await expect(page.locator('.voice')).toHaveCount(54)
+    await expect(project).toBeDisabled()
+    await expect(project).toHaveCSS('color', await tokenColor(page, '--faint'))
+    await expect(project).toHaveCSS('border-top-color', await tokenColor(page, '--border'))
+    await expect(page.locator('.select-field:has(select[name=project]) > svg')).toHaveCSS(
+      'color',
+      await tokenColor(page, '--faint'),
+    )
+    expect(await project.evaluate((el) => getComputedStyle(el).color)).not.toBe(enabledColor)
+  })
+}
+
 test('UP-006 composer uses the global keyboard outline', async ({ page }) => {
   await setup(page)
   const script = page.getByLabel('Lời đọc', { exact: true })

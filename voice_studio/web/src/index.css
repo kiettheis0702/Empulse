@@ -349,6 +349,15 @@ label.search:hover,
   border-color: color-mix(in srgb, var(--gold) 55%, var(--faint));
   box-shadow: var(--ring);
 }
+/* Disabled fields read as disabled without hover: --faint value and chevron (≥3:1 on --field). */
+.field:disabled {
+  color: var(--faint);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+.select-field:has(> select:disabled) > svg {
+  color: var(--faint);
+}
 
 /* Shared panel, row and action variants. */
 .surface.padded {

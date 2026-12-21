@@ -89,6 +89,8 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
 - Native disabled buttons keep full opacity. Use `--faint` for labels and icons (at least 3:1),
   `--border` for borders and a not-allowed cursor. Keep hover unchanged. Disabled primary
   buttons use the field background without glow. The focusable gold CTA keeps its aria-disabled style.
+- Disabled fields and selects follow the same rule: `--faint` value and chevron, `--border` outline,
+  not-allowed cursor, no hover change.
 - `.icon-btn` is 32px, expanding to 44px on coarse pointers. Use Lucide, `aria-label` and
   `title`. Set `aria-pressed` on toggles and `data-active` for playback.
 - `.chip` is a metadata pill. Use `.chip-group` for wrapping groups with a 6px gap.

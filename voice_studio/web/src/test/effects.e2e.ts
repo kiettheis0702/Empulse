@@ -24,6 +24,8 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
             job_label: 'Bài đọc',
             voice_id: null,
             voice_name: null,
+            // As in the API, the preview is a prefix of the full text.
+            text: '<vi>' + text + '</vi>',
             text_preview: '<vi>' + text + '</vi>',
           },
         ],
@@ -153,6 +155,17 @@ test('Hiệu ứng có thao tác thử lại khi máy chủ lỗi', async ({ pag
   )
   await page.goto('/studio/#/hieu-ung')
   await expectConnectionNotice(page)
+})
+
+test('UP-004 effects title keeps the whole script beyond the preview', async ({ page }) => {
+  const full = 'Mẹ số một kể chuyện cho các con nghe. '.repeat(8) + 'Câu cuối cùng còn nguyên.'
+  const item = { ...records[0], voice_name: 'Quốc Huy Pro', text: full, text_preview: full.slice(0, 180) }
+  await page.route('**/v1/**', (r) =>
+    r.fulfill({ json: { jobs: [], items: [item], next_cursor: null, chains: [], controls: {}, result: null } }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  await expect(page.locator('#fx-source option:checked')).toHaveAttribute('title', /Câu cuối cùng còn nguyên\./)
+  await expect(page.locator('#fx-source')).toHaveAttribute('title', /Câu cuối cùng còn nguyên\./)
 })
 
 test('UP-004 effects options lead with voice, short excerpt and time', async ({ page }) => {

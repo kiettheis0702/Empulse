@@ -35,7 +35,8 @@ const recordedAt = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeSt
 
 function historyLabel(item: HistoryItem, full = false) {
   const voice = item.voice_name?.trim() || item.voice_id
-  const text = displayScript(item.text_preview || item.text)
+  // The option text uses the short preview; the full label (title) needs the whole script.
+  const text = displayScript(full ? item.text || item.text_preview : item.text_preview || item.text)
   const excerpt = full || text.length <= 48 ? text : text.slice(0, 47).trimEnd() + '…'
   const date = new Date(item.created_at)
   return joinMeta(
