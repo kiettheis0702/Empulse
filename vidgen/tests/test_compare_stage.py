@@ -6,7 +6,7 @@ import pytest
 
 from vidgen.render import launch_browser
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location('compare_audit', ROOT/'projects/production-qa/compare-audit.py')
 qa = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(qa)
