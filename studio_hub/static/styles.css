@@ -836,6 +836,10 @@ h1, h2, h3 {
 .badge-voice { background: var(--color-voice-tint); color: var(--color-voice); }
 .badge-edit { background: var(--color-edit-tint); color: var(--color-edit); }
 .badge-ok { background: var(--color-ok-tint); color: var(--color-ok); }
+#ppSourceGuardBadge {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 .field-group {
   display: flex;

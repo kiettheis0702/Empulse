@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -292,6 +293,33 @@ def test_live_tcp_server() -> None:
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+@pytest.mark.integration
+def test_preprod_source_path_fits_mobile(monkeypatch) -> None:
+    playwright = pytest.importorskip("playwright.sync_api")
+    monkeypatch.setattr("studio_hub.inventory.probe_ports", lambda: {})
+    monkeypatch.setattr("studio_hub.server.probe_ports", lambda: {})
+    with create_server(host="127.0.0.1", port=0) as httpd, playwright.sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("PW_EXECUTABLE"))
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page.goto(f"http://127.0.0.1:{httpd.server_port}/")
+            page.locator("[data-tab=preprod]").click()
+            page.locator("#ppSessionSelect").select_option("empire-cot-den-bong")
+            badge = page.locator("#ppSourceGuardBadge")
+            playwright.expect(badge).to_contain_text("empire-cot-den-bong/project.json")
+            page.evaluate("document.fonts.ready")
+            for tab in ("storyboard", "brief", "voice", "handoff"):
+                page.locator(f"#subtabs-preprod [data-sub={tab}]").click()
+                assert badge.evaluate("b => b.getBoundingClientRect().right") <= 390, tab
+                assert badge.evaluate("b => b.scrollWidth <= b.clientWidth"), tab
+                assert page.evaluate("document.body.scrollWidth") <= 390, tab
+                assert page.evaluate("document.documentElement.scrollWidth") <= 390, tab
+        finally:
+            browser.close()
+            httpd.shutdown()
 
 
 def test_pro_edit_endpoints_and_higgsfield_compiler(tmp_path) -> None:
