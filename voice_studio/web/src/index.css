@@ -412,12 +412,18 @@ label.search:hover,
   flex: none;
   border-color: var(--border-strong);
 }
-.file-picker:hover .btn {
+.file-picker:not(:has(input:disabled)):hover .btn {
   background: var(--hover);
 }
-.field.file-picker:hover,
-.file-picker:hover .btn {
+.field.file-picker:not(:has(input:disabled)):hover,
+.file-picker:not(:has(input:disabled)):hover .btn {
   border-color: var(--faint);
+}
+/* A picker disabled by its fieldset follows the disabled-field rule. */
+.file-picker:has(input:disabled),
+.file-picker:has(input:disabled) :is(.btn, svg, .meta) {
+  color: var(--faint);
+  border-color: var(--border);
 }
 .file-picker:focus-within {
   outline: 2px solid var(--gold);
@@ -430,6 +436,15 @@ label.search:hover,
   min-width: 0;
   opacity: 0;
   cursor: pointer;
+}
+.file-picker input[type='file']:disabled {
+  cursor: not-allowed;
+}
+/* Visually hidden file inputs styled through the following .btn (Kho giọng sample). */
+input[type='file']:disabled + .btn {
+  color: var(--faint);
+  border-color: var(--border);
+  cursor: not-allowed;
 }
 .form-check {
   flex: none;

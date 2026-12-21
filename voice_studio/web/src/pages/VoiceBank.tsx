@@ -473,7 +473,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                   if (f) upload.mutate(f)
                 }}
               />
-              <span className="btn inline-flex items-center justify-center justify-self-start peer-focus-visible:outline-2 peer-focus-visible:outline-(--gold) hover:bg-(--hover)">
+              <span className="btn inline-flex items-center justify-center justify-self-start peer-focus-visible:outline-2 peer-focus-visible:outline-(--gold) peer-enabled:hover:bg-(--hover)">
                 {file ? 'Đổi tệp' : 'Chọn tệp'}
               </span>
               <small>WAV, MP3, M4A hoặc FLAC · tối đa 100 MiB</small>

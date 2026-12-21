@@ -194,6 +194,26 @@ test('voice bank pairs a selected row with five detail sections', async ({ page 
   )
   expect(await main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
 })
+test('UP-009 voice sample picker looks disabled while uploading', async ({ page }) => {
+  await setup(page)
+  await button(page, 'Thêm giọng').click()
+  const input = page.getByLabel('Tệp giọng mẫu')
+  const picker = page.locator('input[name=file] + .btn')
+  const rest = await picker.evaluate((el) => getComputedStyle(el).backgroundColor)
+  await input.evaluate((el) => ((el as HTMLInputElement).disabled = true))
+  await picker.hover()
+  await expect(picker).toHaveCSS('background-color', rest)
+  await expect(picker).toHaveCSS('cursor', 'not-allowed')
+  const faint = await page.evaluate(() => {
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--faint)'
+    document.body.append(probe)
+    const color = getComputedStyle(probe).color
+    probe.remove()
+    return color
+  })
+  await expect(picker).toHaveCSS('color', faint)
+})
 test('voice bank offers recovery when the server is down', async ({ page }) => {
   await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
   await page.goto('/studio/#/kho-giong')
