@@ -42,6 +42,18 @@ def _text(doc):
 
 
 def _count(doc, *keys):
+    if keys[0] == "needs_review_count" and _kind(doc) == "dub" and (
+        "review_reasons" in doc or "listen_required_cues" in doc
+        or ("needs_review_chunks_1based" in doc and doc.get("chunk_details"))
+    ):
+        ids = set(doc.get("listen_required_cues") or []) | set(doc.get("clipped_cues") or [])
+        ids.update(r["cue_id"] for r in doc.get("review_reasons") or [] if isinstance(r, dict) and r.get("cue_id"))
+        by_chunk = {r["index_1based"]: r["cue_id"] for r in doc.get("chunk_details") or []
+                    if isinstance(r, dict) and r.get("cue_id") and "index_1based" in r}
+        qa = doc.get("needs_review_chunks_1based") or []
+        ids.update(by_chunk[n] for n in qa if n in by_chunk)
+        # Legacy summaries do not say which QA chunks overlap the known cue IDs.
+        return max(len(ids), len(set(qa) - by_chunk.keys()))
     for source in (doc, doc.get("qa_summary") or {}):
         for key in keys:
             value = source.get(key)

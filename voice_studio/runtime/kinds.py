@@ -19,6 +19,7 @@ KIND_MODULES = [
     "voice_studio.runtime.kind_lora",
     "voice_studio.runtime.kind_effects",
     "voice_studio.runtime.kind_project",
+    "voice_studio.runtime.kind_dub",
 ]
 
 

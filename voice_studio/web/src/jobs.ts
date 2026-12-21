@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import type { DubSubmission } from './api/dub'
 import type { ProjectSubmission } from './api/projects'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, stages, states, type Job, type Submission, type HistoryItem } from './api'
 
 type Ticket =
-  { client_request_id: string; job_id: string } | { client_request_id: string; pending: Submission | ProjectSubmission }
+  { client_request_id: string; job_id: string } | { client_request_id: string; pending: Submission | ProjectSubmission | DubSubmission }
 const key = 'viv.job'
 export function saveTicket(ticket: Ticket | null) {
   if (ticket) sessionStorage.setItem(key, JSON.stringify(ticket))
@@ -112,7 +113,7 @@ export function useJobs() {
       queue.refetch()
     },
   })
-  function submit(request: Omit<Submission, 'client_request_id'> | Omit<ProjectSubmission, 'client_request_id'>) {
+  function submit(request: Omit<Submission, 'client_request_id'> | Omit<ProjectSubmission, 'client_request_id'> | Omit<DubSubmission, 'client_request_id'>) {
     if (locked.current || !queue.isSuccess) return
     setLast(undefined)
     setIssue('')

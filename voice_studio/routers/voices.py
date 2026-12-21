@@ -21,7 +21,7 @@ from ..enroll import find_ffmpeg
 from ..library import api
 from ..library.voices import duration, profiles, public, sample_files
 from ..rights import license_warning
-from ..uploads import FORMATS, upload_path
+from ..uploads import DUB_FORMATS, FORMATS, upload_path
 from ..voice_config import resolve_voice
 
 router = APIRouter(prefix="/v1", route_class=api.LibraryRoute)
@@ -158,6 +158,11 @@ def _probe(path: Path):
         info = doc["format"]
         seconds = float(info["duration"])
         streams = {s["codec_type"] for s in doc["streams"] if not s.get("disposition", {}).get("attached_pic")}
+        if path.suffix == ".mp4":
+            if ("mp4" not in info["format_name"].split(",") or "video" not in streams
+                    or not math.isfinite(seconds) or seconds <= 0):
+                raise ValueError
+            return seconds
         if (FORMATS[path.suffix] not in info["format_name"].split(",") or streams != {"audio"}
                 or not math.isfinite(seconds) or seconds <= 0):
             raise ValueError
@@ -165,6 +170,8 @@ def _probe(path: Path):
     except FileNotFoundError as exc:
         raise HTTPException(503, "Không tìm thấy FFprobe để kiểm tra tệp.") from exc
     except (ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        if path.suffix == ".mp4":
+            raise HTTPException(415, "Không đọc được hình trong tệp MP4.") from exc
         raise HTTPException(400, "Không đọc được âm thanh. Kiểm tra nội dung và đuôi tệp.") from exc
 
 
@@ -173,9 +180,10 @@ def upload(file: UploadFile = File(...)):
     if file.size is not None and file.size > MAX_BYTES:
         raise HTTPException(413, "Tệp vượt quá giới hạn 100 MiB.")
     suffix = Path(file.filename or "").suffix.lower()
-    if suffix not in FORMATS:
-        raise HTTPException(415, "Chỉ nhận tệp WAV, MP3, M4A hoặc FLAC.")
-    path = upload_path(uuid4().hex + suffix)
+    formats = FORMATS.keys() | DUB_FORMATS
+    if suffix not in formats:
+        raise HTTPException(415, "Chỉ nhận tệp WAV, MP3, M4A, FLAC, JSON, SRT hoặc MP4.")
+    path = upload_path(uuid4().hex + suffix, formats=formats)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".part" + suffix)
     try:
@@ -184,7 +192,7 @@ def upload(file: UploadFile = File(...)):
                 if out.tell() + len(block) > MAX_BYTES:
                     raise HTTPException(413, "Tệp vượt quá giới hạn 100 MiB.")
                 out.write(block)
-        seconds = _probe(tmp)
+        seconds = None if suffix in {".json", ".srt"} else _probe(tmp)
         tmp.replace(path)
     finally:
         tmp.unlink(missing_ok=True)

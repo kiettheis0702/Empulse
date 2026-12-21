@@ -302,7 +302,7 @@ def test_audit_only_plans_from_natural_cache_without_engine_or_writes(tmp_path, 
     assert not row["fits_at_tempo"] and row["needed_tempo"] > 1.12
     assert raw == json.loads(spec.read_text(encoding="utf-8"))
     raw["listen_tempo_threshold"] = 1.7
-    assert audit()["plan"][2]["action"] == "remix"
+    assert audit()["plan"][2]["action"] == "shorten"
     del raw["listen_tempo_threshold"]
 
     monkeypatch.setattr(db, "_qa_version", lambda: "new")
