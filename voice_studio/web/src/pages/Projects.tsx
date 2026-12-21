@@ -1,4 +1,4 @@
-import { displayScript, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
@@ -290,8 +290,8 @@ function Editor({ slug }: { slug: string }) {
             <option value={data.voice}>{data.voice}</option>
           )}
           {voices.map((v) => (
-            <option key={v.voice_id} value={v.voice_id}>
-              {v.display_name}
+            <option key={v.voice_id} value={v.voice_id} title={v.display_name}>
+              {displayVoice(v.display_name)}
             </option>
           ))}
         </FieldSelect>

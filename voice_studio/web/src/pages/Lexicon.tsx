@@ -1,10 +1,10 @@
-import { displayScript, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../display'
 import { FieldSelect } from '../FieldSelect'
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BookOpen, CircleAlert, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react'
-import { api, type Voice } from '../api'
-import { useRoute } from '../app'
+import { api, rankVoices, type Voice } from '../api'
+import { savedVoice, useRoute } from '../app'
 import {
   contexts,
   languages,
@@ -44,8 +44,8 @@ function options(values: Record<string, string>) {
 }
 function VoiceOptions({ voices }: { voices: Voice[] }) {
   return voices.map((v) => (
-    <option key={v.voice_id} value={v.voice_id}>
-      {v.display_name}
+    <option key={v.voice_id} value={v.voice_id} title={v.display_name}>
+      {displayVoice(v.display_name)}
     </option>
   ))
 }
@@ -72,8 +72,9 @@ function Trial({
   setProject: (p: string) => void
 }) {
   const [text, setText] = useState('')
-  const [choice, choose] = useState('')
-  const voice = choice || voices.find((v) => v.status !== 'retired')?.voice_id || ''
+  const [choice, choose] = useState(savedVoice)
+  const selected = voices.find((v) => v.voice_id === choice) ?? voices.find((v) => v.status !== 'retired')
+  const voice = selected?.voice_id ?? ''
   const trial = useMutation({ mutationFn: () => preview(voice, text, project) })
   return (
     <form
@@ -89,7 +90,7 @@ function Trial({
       <label>
         Giọng đọc
         <FieldSelect
-          title={voices.find((v) => v.voice_id === voice)?.display_name}
+          title={selected?.display_name}
           name="voice"
           disabled={!voices.length}
           value={voice}
@@ -400,7 +401,7 @@ export default function LexiconPage() {
     queryKey: ['voices'],
     queryFn: () => api<{ voices: Voice[] }>('library/voices?include_retired=true'),
   })
-  const voices = library.data?.voices || []
+  const voices = rankVoices(library.data?.voices ?? [])
   const entries = dictionary.data?.entries || []
   const rows = entries.filter((e) => !filter || e.scope.split(':')[0] === filter)
   const change = useMutation({

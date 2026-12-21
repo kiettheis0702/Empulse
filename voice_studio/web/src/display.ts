@@ -12,3 +12,10 @@ export function joinMeta(...parts: (string | null | undefined)[]) {
     .filter(Boolean)
     .join(' · ')
 }
+
+export function displayVoice(name: string) {
+  const prefix = name.match(/^\d{8,}(?:[-_]\d+)*/)?.[0]
+  if (!prefix) return name
+  const label = name.slice(prefix.length).replace(/^[\s·:_–—-]+/, '').replace(/^\((.*)\)$/, '$1')
+  return label ? joinMeta(label, prefix) : name
+}

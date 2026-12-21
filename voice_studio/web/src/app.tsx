@@ -35,3 +35,7 @@ export function go(page: string, params?: Record<string, string>) {
   const query = params ? new URLSearchParams(params).toString() : ''
   location.hash = '/' + encodeURIComponent(page) + (query ? '?' + query : '')
 }
+
+export function savedVoice() {
+  return sessionStorage.getItem('viv.voice') ?? localStorage.getItem('viv.voice')
+}

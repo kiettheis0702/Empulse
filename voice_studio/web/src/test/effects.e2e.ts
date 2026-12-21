@@ -82,8 +82,8 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
   })
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/studio/#/hieu-ung')
-  await expect(page.locator('#fx-source')).toHaveAttribute('title', 'Bài đọc · ' + text)
-  await expect(page.locator('#fx-source option:checked')).toHaveText('Bài đọc · ' + text)
+  await expect(page.locator('#fx-source')).toHaveAttribute('title', new RegExp('^' + text + ' .* · Bài đọc$'))
+  await expect(page.locator('#fx-source option:checked')).toHaveText(new RegExp('^' + text + ' · '))
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
   await expect(page.getByRole('button', { name: 'Hiệu ứng' })).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Tên bộ hiệu ứng').fill('Giọng ấm')
@@ -153,4 +153,22 @@ test('Hiệu ứng có thao tác thử lại khi máy chủ lỗi', async ({ pag
   await page.goto('/studio/#/hieu-ung')
   await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+})
+
+test('UP-004 effects options lead with voice, short excerpt and time', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 })
+  const item = {
+    ...records[0],
+    voice_name: 'VieNeu · Hải Đăng (Nam)',
+    job_label: 'speak-123456',
+    text_preview: '<vi>Xin chào</vi> '.repeat(12),
+  }
+  await page.route('**/v1/**', (r) =>
+    r.fulfill({ json: { jobs: [], items: [item], next_cursor: 'more', chains: [], controls: {}, result: null } }),
+  )
+  await page.goto('/studio/#/hieu-ung')
+  const option = page.locator('#fx-source option:checked')
+  await expect(option).toHaveText(/^Hải Đăng · Xin chào.{1,45}… · .*\d\d:\d\d/)
+  await expect(option).toHaveAttribute('title', /VieNeu · Hải Đăng .*speak-123456/)
+  expect(await page.locator('#fx-source').evaluate((el) => el.clientWidth)).toBeGreaterThan(200)
 })

@@ -4,16 +4,14 @@ import { ProfileList } from '../Profiles'
 import { HistoryTable } from '../History'
 import { FloatingGenerateBox } from '../Composer'
 import { api, rankVoices, type Voice } from '../api'
-import { useApp } from '../app'
+import { savedVoice, useApp } from '../app'
 
 /** Tạo giọng: voice grid + composer on the left, history on the right (Voicebox main editor). */
 export default function Generate() {
   const { jobs } = useApp()
   const [history, showHistory] = useState(false)
   const [guiding, setGuiding] = useState(false)
-  const [chosen, select] = useState(
-    () => sessionStorage.getItem('viv.voice') ?? localStorage.getItem('viv.voice'),
-  )
+  const [chosen, select] = useState(savedVoice)
   const [text, write] = useState(() => sessionStorage.getItem('viv.draft') ?? '')
   const library = useQuery({
     queryKey: ['voices'],

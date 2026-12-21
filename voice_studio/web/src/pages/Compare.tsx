@@ -1,4 +1,4 @@
-import { displayScript, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, AudioLines, Headphones, Eye, EyeOff, Pause, Play } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -93,8 +93,8 @@ function Prepare({ first }: { first: string }) {
             {voices
               .filter((v) => v !== current)
               .map((v) => (
-                <option key={v.voice_id} value={v.voice_id}>
-                  {v.display_name}
+                <option key={v.voice_id} value={v.voice_id} title={v.display_name}>
+                  {displayVoice(v.display_name)}
                 </option>
               ))}
           </FieldSelect>

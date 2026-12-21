@@ -1,4 +1,4 @@
-import { displayScript, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -165,8 +165,8 @@ function Setup() {
             >
               <option value="">{library.isPending ? 'Đang tải giọng…' : 'Chọn giọng trong kho'}</option>
               {voices?.map((v) => (
-                <option key={v.voice_id} value={v.voice_id}>
-                  {v.display_name}
+                <option key={v.voice_id} value={v.voice_id} title={v.display_name}>
+                  {displayVoice(v.display_name)}
                 </option>
               ))}
             </FieldSelect>

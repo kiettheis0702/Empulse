@@ -1,4 +1,4 @@
-import { displayScript, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../display'
 import './Effects.css'
 import { FieldSelect } from '../FieldSelect'
 import { useEffect, useState } from 'react'
@@ -15,7 +15,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react'
-import { api, asset, states, type HistoryItem, type HistoryPage } from '../api'
+import { api, asset, shortName, states, type HistoryItem, type HistoryPage } from '../api'
 import { useApp, useRoute } from '../app'
 import { active } from '../jobs'
 import { Listen, usePlayback } from '../Player'
@@ -30,8 +30,23 @@ import {
   type Step,
 } from '../api/effects'
 
-function historyLabel(item: HistoryItem) {
-  return joinMeta(item.job_label, item.voice_name?.trim() || item.voice_id, displayScript(item.text_preview))
+const recordedAt = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+
+function historyLabel(item: HistoryItem, full = false) {
+  const voice = item.voice_name?.trim() || item.voice_id
+  const text = displayScript(item.text_preview || item.text)
+  const excerpt = full || text.length <= 48 ? text : text.slice(0, 47).trimEnd() + '…'
+  const date = new Date(item.created_at)
+  return joinMeta(
+    full || !voice
+      ? voice
+      : /^\d{8,}/.test(voice)
+        ? displayVoice(voice)
+        : shortName({ display_name: voice, voice_id: item.voice_id ?? voice }),
+    excerpt,
+    Number.isFinite(+date) ? recordedAt.format(date) : null,
+    full || (!voice && !text) ? item.job_label : null,
+  )
 }
 
 const row = 'flex items-center flex-wrap gap-2'
@@ -464,7 +479,7 @@ export default function EffectsPage() {
           <div className={row + ' mb-2'}>
             <FieldSelect
               className="flex-1"
-              title={source && historyLabel(source)}
+              title={source && historyLabel(source, true)}
               id="fx-source"
               value={id ?? ''}
               disabled={busy || !items.length}
@@ -485,7 +500,7 @@ export default function EffectsPage() {
                 </option>
               )}
               {items.map((item) => (
-                <option key={item.history_id} value={item.history_id}>
+                <option key={item.history_id} value={item.history_id} title={historyLabel(item, true)}>
                   {historyLabel(item)}
                 </option>
               ))}

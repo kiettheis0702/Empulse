@@ -27,6 +27,11 @@
 .page-effects .select-field:has(#fx-source) {
   flex-basis: 104px;
 }
+@media (max-width: 390px) {
+  .page-effects .select-field:has(#fx-source) {
+    flex-basis: 100%;
+  }
+}
 .page-effects label.meta {
   font-weight: 500;
 }

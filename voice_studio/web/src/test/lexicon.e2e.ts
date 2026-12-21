@@ -67,6 +67,7 @@ test('từ điển dự án, thử câu, tác động và xác nhận xóa', asy
   await page.getByLabel('Lọc phạm vi').selectOption('global')
   await expect(page.getByText('Không có mục từ thuộc phạm vi này.')).toBeVisible()
   await page.getByLabel('Lọc phạm vi').selectOption('project')
+  await page.locator('select[name=voice]').selectOption(voices[0].voice_id)
   await page.getByLabel('Lời cần thử').fill('Sao sáng.')
   await click('Xem lời chuẩn hóa')
   await expect(page.getByRole('status')).toContainText('Trăng sáng.')
@@ -153,3 +154,26 @@ for (const touch of [false, true]) {
     },
   )
 }
+
+test('UP-007 trial follows the grid and prefers the saved voice, preserving clone names', async ({ page }) => {
+  const name = '7501238654557275154-7689428490503884033 (Auto-Cloned)'
+  const clone = { ...voices[0], display_name: name }
+  await page.route('**/v1/**', (r) =>
+    r.fulfill({ json: { jobs: [], entries: [], voices: [clone, voices[1], voices[2]] } }),
+  )
+  await page.goto('/studio/#/phat-am')
+  const trial = page.locator('select[name=voice]')
+  await expect(trial).toHaveValue(voices[1].voice_id)
+  await page.evaluate(([local, session]) => {
+    localStorage.setItem('viv.voice', local)
+    sessionStorage.setItem('viv.voice', session)
+  }, [voices[2].voice_id, clone.voice_id])
+  await page.reload()
+  await expect(trial).toHaveValue(clone.voice_id)
+  await expect(trial.locator('option:checked')).toHaveText(/^Auto-Cloned/)
+  await expect(trial.locator('option:checked')).toHaveAttribute('title', name)
+  await expect(trial).toHaveAttribute('title', name)
+  await page.evaluate(() => sessionStorage.removeItem('viv.voice'))
+  await page.reload()
+  await expect(trial).toHaveValue(voices[2].voice_id)
+})
