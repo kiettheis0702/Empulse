@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Heart, Search, ShieldCheck, ShieldQuestion, Check, SlidersHorizontal } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
 import { cardNames, matches, rightsLabel, type Voice } from './api'
+import { FieldSelect } from './FieldSelect'
 import { Listen } from './Player'
 
 const statusLabels = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
@@ -109,28 +110,28 @@ export function ProfileList({
               <strong>{list.length} giọng</strong>
               <label>
                 Vùng giọng
-                <select value={region} onChange={(e) => setRegion(e.target.value)}>
+                <FieldSelect value={region} onChange={(e) => setRegion(e.target.value)}>
                   <option value="">Mọi vùng</option>
                   {[...new Set(voices.map((v) => v.accent).filter(Boolean))].sort().map((a) => (
                     <option key={a}>{a}</option>
                   ))}
-                </select>
+                </FieldSelect>
               </label>
               <label>
                 Quyền sử dụng
-                <select value={rights} onChange={(e) => setRights(e.target.value)}>
+                <FieldSelect value={rights} onChange={(e) => setRights(e.target.value)}>
                   <option value="">Mọi quyền</option>
                   <option value="commercial">Thương mại</option>
                   <option value="noncommercial">Phi thương mại</option>
-                </select>
+                </FieldSelect>
               </label>
               <label>
                 Đồng ý của người đọc
-                <select value={consent} onChange={(e) => setConsent(e.target.value)}>
+                <FieldSelect value={consent} onChange={(e) => setConsent(e.target.value)}>
                   <option value="">Tất cả</option>
                   <option value="confirmed">Đã xác nhận</option>
                   <option value="pending">Chưa xác nhận</option>
-                </select>
+                </FieldSelect>
               </label>
               <label>
                 <input type="checkbox" checked={retired} onChange={(e) => include(e.target.checked)} />

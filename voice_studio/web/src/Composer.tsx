@@ -199,14 +199,14 @@ export function FloatingGenerateBox({
                 </div>
                 <label>
                   Mô hình
-                  <select
+                  <FieldSelect
                     name="engine"
                     value={settings.engine}
                     onChange={(e) => update({ ...changes, engine: e.target.value as Settings['engine'] })}
                   >
                     <option value="vieneu">VieNeu</option>
                     <option value="voxcpm2">VoxCPM2</option>
-                  </select>
+                  </FieldSelect>
                 </label>
                 <label>
                   Hệ số nghỉ{' '}
@@ -222,18 +222,18 @@ export function FloatingGenerateBox({
                 </label>
                 <label>
                   Số bản thử mỗi câu
-                  <select
+                  <FieldSelect
                     value={settings.candidates_per_chunk}
                     onChange={(e) => update({ ...changes, candidates_per_chunk: +e.target.value })}
                   >
                     {[...new Set([1, 2, 3, 4, settings.candidates_per_chunk])].map((n) => (
                       <option key={n}>{n}</option>
                     ))}
-                  </select>
+                  </FieldSelect>
                 </label>
                 <label>
                   Song ngữ
-                  <select
+                  <FieldSelect
                     value={settings.bilingual_mode ?? 'auto_switch'}
                     onChange={(e) =>
                       update({
@@ -245,7 +245,7 @@ export function FloatingGenerateBox({
                     <option value="auto_switch">Tự chuyển</option>
                     <option value="unified_ref">Một mẫu chung</option>
                     <option value="continuation_only">Chỉ đọc nối</option>
-                  </select>
+                  </FieldSelect>
                 </label>
                 <label>
                   <input

@@ -680,3 +680,34 @@ test('UP-006 composer uses the global keyboard outline', async ({ page }) => {
   await expect(script).toHaveCSS('outline-width', '2px')
   await expect(script).toHaveCSS('outline-offset', '2px')
 })
+
+test('UP-003 both popovers use FieldSelect', async ({ page }) => {
+  await setup(page)
+  for (const name of ['Lọc giọng', 'Cách đọc và thông số']) {
+    await page.getByRole('button', { name, exact: true }).click()
+    const selects = page.locator('.panel .select-field select.field')
+    await expect(selects).toHaveCount(3)
+    const select = selects.last()
+    await expect(select).toHaveCSS('appearance', 'none')
+    await expect(select).toHaveCSS('border-top-color', await tokenColor(page, '--border-strong'))
+    await select.hover()
+    await expect(select).toHaveCSS('border-top-color', await tokenColor(page, '--faint'))
+    await page.keyboard.press('Escape')
+  }
+})
+
+test.describe('UP-005 narrow touch history', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 700 } })
+  test('filters stack and titles track selection', async ({ page }) => {
+    await setup(page)
+    await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+    const filters = page.locator('.history header select')
+    const [a, b] = await filters.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))
+    expect(b.top).toBeGreaterThanOrEqual(a.bottom)
+    for (const select of await filters.all()) {
+      await expect(select).toHaveAttribute('title', await select.locator('option:checked').innerText())
+      await select.selectOption({ index: 1 })
+      await expect(select).toHaveAttribute('title', await select.locator('option:checked').innerText())
+    }
+  })
+})

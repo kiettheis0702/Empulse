@@ -292,6 +292,9 @@ export function HistoryTable({
       ),
     getNextPageParam: (p) => p.next_cursor,
   })
+  const voiceFilter = byId.get(voice)
+  const projectDefault = projects.isPending ? 'Đang tải…' : 'Tất cả dự án'
+  const projectTitle = projects.data?.projects.find((p) => p.slug === project)?.title
   const items = history.data?.pages.flatMap((p) => p.items) ?? []
   const latest = jobs.last?.result?.history_id
   const result = jobs.result
@@ -312,6 +315,7 @@ export function HistoryTable({
         <FieldSelect
           className="flex-1"
           aria-label="Lọc lịch sử theo giọng"
+          title={voiceFilter ? shortName(voiceFilter) : 'Tất cả giọng'}
           value={voice}
           onChange={(e) => filter(e.target.value)}
         >
@@ -326,11 +330,12 @@ export function HistoryTable({
           className="flex-1"
           name="project"
           aria-label="Lọc lịch sử theo dự án"
+          title={projectTitle || project || projectDefault}
           value={project}
           disabled={!projects.data?.projects.length && !project}
           onChange={(e) => setProject(e.target.value)}
         >
-          <option value="">{projects.isPending ? 'Đang tải…' : 'Tất cả dự án'}</option>
+          <option value="">{projectDefault}</option>
           {project && !projects.data?.projects.some((p) => p.slug === project) && (
             <option value={project}>{project}</option>
           )}

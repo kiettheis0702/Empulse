@@ -907,7 +907,7 @@ textarea {
   align-items: center;
   gap: 8px;
 }
-.panel select {
+.panel .select-field {
   margin-left: auto;
   max-width: 60%;
 }
@@ -1282,6 +1282,16 @@ footer {
 @media (max-width: 385px) {
   .controls .btn-primary span {
     display: none;
+  }
+}
+@media (max-width: 360px) {
+  .history header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .history header button {
+    grid-column: 2;
+    grid-row: 1 / 3;
   }
 }
 @media (max-width: 340px) {
