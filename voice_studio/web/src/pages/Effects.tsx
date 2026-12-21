@@ -1,3 +1,4 @@
+import { displayScript, joinMeta } from '../display'
 import './Effects.css'
 import { FieldSelect } from '../FieldSelect'
 import { useEffect, useState } from 'react'
@@ -14,7 +15,7 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react'
-import { api, asset, states, type HistoryPage } from '../api'
+import { api, asset, states, type HistoryItem, type HistoryPage } from '../api'
 import { useApp, useRoute } from '../app'
 import { active } from '../jobs'
 import { Listen, usePlayback } from '../Player'
@@ -28,6 +29,10 @@ import {
   type Render,
   type Step,
 } from '../api/effects'
+
+function historyLabel(item: HistoryItem) {
+  return joinMeta(item.job_label, item.voice_name?.trim() || item.voice_id, displayScript(item.text_preview))
+}
 
 const row = 'flex items-center flex-wrap gap-2'
 const rule = 'border-t border-(--border) py-4'
@@ -100,9 +105,7 @@ function Audition({ result }: { result: Render }) {
               <summary className="cursor-pointer">{qa.audio_flags.length} vị trí cần nghe lại</summary>
               <ul className="max-h-48 overflow-auto">
                 {qa.audio_flags.map((flag, i) => (
-                  <li key={i}>
-                    {num(flag.start_sec)} s · {flag.detail}
-                  </li>
+                  <li key={i}>{joinMeta(num(flag.start_sec) + ' s', flag.detail)}</li>
                 ))}
               </ul>
             </details>
@@ -172,7 +175,7 @@ function Editor({
                 aria-label="Bộ đã lưu"
                 title={
                   saved
-                    ? saved.name + ' · ' + saved.steps.length + ' bước · ' + saved.chain_id.slice(-5)
+                    ? joinMeta(saved.name, saved.steps.length + ' bước', saved.chain_id.slice(-5))
                     : 'Bộ mới'
                 }
                 className="flex-1"
@@ -187,7 +190,7 @@ function Editor({
                 <option value="">Bộ mới</option>
                 {chains.map((c) => (
                   <option key={c.chain_id} value={c.chain_id}>
-                    {c.name} · {c.steps.length} bước · {c.chain_id.slice(-5)}
+                    {joinMeta(c.name, c.steps.length + ' bước', c.chain_id.slice(-5))}
                   </option>
                 ))}
               </FieldSelect>
@@ -425,7 +428,7 @@ export default function EffectsPage() {
             ' với mẫu ' +
             styles[input.style] +
             '?\n\n' +
-            input.text,
+            displayScript(input.text),
         ))
     )
       return
@@ -461,10 +464,7 @@ export default function EffectsPage() {
           <div className={row + ' mb-2'}>
             <FieldSelect
               className="flex-1"
-              title={
-                source &&
-                [source.job_label, source.voice_name || source.voice_id, source.text_preview].join(' · ')
-              }
+              title={source && historyLabel(source)}
               id="fx-source"
               value={id ?? ''}
               disabled={busy || !items.length}
@@ -486,7 +486,7 @@ export default function EffectsPage() {
               )}
               {items.map((item) => (
                 <option key={item.history_id} value={item.history_id}>
-                  {item.job_label} · {item.voice_name || item.voice_id} · {item.text_preview}
+                  {historyLabel(item)}
                 </option>
               ))}
             </FieldSelect>
@@ -506,7 +506,7 @@ export default function EffectsPage() {
               </button>
             )}
           </div>
-          {source && <small className="wrap-anywhere">{source.text_preview}</small>}
+          {source && <small className="wrap-anywhere">{displayScript(source.text_preview)}</small>}
           {!source && !history.error && !history.isPending && !history.hasNextPage && !items.length && (
             <a className="btn" href="#/tao-giong">
               <AudioLines aria-hidden />
@@ -597,7 +597,7 @@ export default function EffectsPage() {
                     >
                       <p>
                         <strong className="mr-2">{line.index + 1}</strong>
-                        {line.text}
+                        {displayScript(line.text)}
                       </p>
                       <div className={row + ' justify-between my-2'}>
                         <strong>{line.reason}</strong>

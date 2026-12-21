@@ -198,3 +198,20 @@ test('dubbing offers recovery when the server is down', async ({ page }) => {
   await expect(main.getByRole('alert')).toContainText('Không thể kết nối.')
   await expect(main.getByRole('button', { name: 'Thử lại' })).toBeVisible()
 })
+
+test('recent dubs omit empty voice metadata and script tags', async ({ page }) => {
+  const items = [
+    {
+      history_id: 'h1',
+      created_at: '2026-12-01T16:20:25Z',
+      voice_name: ' ',
+      voice_id: null,
+      text_preview: 'Câu <en>one</en>',
+    },
+  ]
+  await page.route('**/v1/**', (r) => r.fulfill({ json: { voices, items, jobs: [] } }))
+  await page.goto('/studio/#/long-tieng')
+  const row = page.locator('.dub-record')
+  await expect(row.locator('[title]')).toHaveAttribute('title', 'Câu one')
+  await expect(row.locator('small')).toHaveText(/^[^·]+$/)
+})

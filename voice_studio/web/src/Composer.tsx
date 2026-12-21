@@ -1,3 +1,4 @@
+import { displayScript } from './display'
 import { useState } from 'react'
 import { AudioLines, Mic, Settings2, X } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
@@ -31,11 +32,12 @@ function Reading({ voice, text }: { voice: string; text: string }) {
       )}
       {preview.data && (
         <div aria-live="polite">
-          <p className="whitespace-pre-wrap">{preview.data.normalized}</p>
+          <p className="whitespace-pre-wrap">{displayScript(preview.data.normalized)}</p>
           <ol className="list-decimal pl-5">
             {preview.data.chunks.map((c) => (
               <li key={c.index}>
-                <small>{{ vi: 'Việt', en: 'Anh', mixed: 'Song ngữ' }[c.lang]}</small> {c.normalized_text}
+                <small>{{ vi: 'Việt', en: 'Anh', mixed: 'Song ngữ' }[c.lang]}</small>{' '}
+                {displayScript(c.normalized_text)}
               </li>
             ))}
           </ol>

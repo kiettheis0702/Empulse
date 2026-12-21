@@ -335,19 +335,18 @@ button.icon-btn[data-active='true'] {
 .field {
   background: var(--field);
   color: var(--foreground);
-  border: 1px solid var(--faint);
+  border: 1px solid var(--border-strong);
   border-radius: 10px;
   min-height: 38px;
   min-width: 0;
   padding: 6px 10px;
 }
 label.search,
-select.field,
 :is(header, .controls) button.tool {
   border-color: var(--border-strong);
 }
 label.search:hover,
-select.field:enabled:hover:not(:focus),
+.field:enabled:hover:not(:focus),
 :is(header, .controls) button.tool:enabled:hover {
   border-color: var(--faint);
 }
@@ -388,9 +387,6 @@ select.field:enabled:hover:not(:focus),
 .chip.success {
   color: var(--success);
 }
-.field:placeholder-shown:not(:hover, :focus) {
-  border-color: var(--border-strong);
-}
 
 /* The file input covers the visible control in both variants. */
 .file-picker {
@@ -416,9 +412,6 @@ select.field:enabled:hover:not(:focus),
   gap: 6px;
   font-weight: 500;
   flex: none;
-}
-.field.file-picker,
-.file-picker .btn {
   border-color: var(--border-strong);
 }
 .file-picker:hover .btn {

@@ -1,3 +1,4 @@
+import { joinMeta } from '../display'
 import './Tools.css'
 import { PageState } from '../PageState'
 import { FieldSelect } from '../FieldSelect'
@@ -395,7 +396,7 @@ export default function Tools() {
             {job && !message && (
               <>
                 <p className="mb-2 font-semibold wrap-anywhere">
-                  {job.kind === 'clone_check' ? 'Kiểm giọng sao chép' : 'LoRA · ' + job.request.speaker_name}
+                  {job.kind === 'clone_check' ? 'Kiểm giọng sao chép' : joinMeta('LoRA', job.request.speaker_name)}
                 </p>
                 <div role="status">
                   {running(job) ? (

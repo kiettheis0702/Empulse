@@ -1,3 +1,4 @@
+import { joinMeta } from '../display'
 import { CircleAlert, Settings2 } from 'lucide-react'
 import './Settings.css'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -98,7 +99,7 @@ export default function SettingsPage() {
                     ['Việc đang chờ', data.queue_length ?? 'Chưa xác định'],
                     [
                       'GPU',
-                      holder ? holder.label + ' · PID ' + holder.pid : 'Chưa có tiến trình giữ khóa',
+                      holder ? joinMeta(holder.label, 'PID ' + holder.pid) : 'Chưa có tiến trình giữ khóa',
                     ],
                   ] as const
                 ).map(([label, value, online]) => (

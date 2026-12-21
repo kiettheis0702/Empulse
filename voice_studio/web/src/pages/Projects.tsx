@@ -1,3 +1,4 @@
+import { displayScript, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
@@ -342,8 +343,8 @@ function Editor({ slug }: { slug: string }) {
               onClick={() => jump(i)}
             >
               <span>{i + 1}</span>
-              <span className="truncate" title={s.narration || s.id}>
-                {s.narration || s.id}
+              <span className="truncate" title={displayScript(s.narration) || s.id}>
+                {displayScript(s.narration) || s.id}
                 <small title={clock(s.start) + ' · ' + s.id}>
                   {clock(s.start)} · {s.id}
                 </small>
@@ -393,10 +394,8 @@ function Editor({ slug }: { slug: string }) {
               aria-pressed={l === line}
               onClick={() => jump(idx, j)}
             >
-              {l.normalized}
-              <small>
-                {labels[l.action]} · {l.reason}
-              </small>
+              {displayScript(l.normalized)}
+              <small>{joinMeta(labels[l.action], l.reason)}</small>
             </button>
           ))}
         </section>
@@ -421,7 +420,7 @@ function Editor({ slug }: { slug: string }) {
                 <p className="text-(--warning)">
                   {line.stale ? 'Bản ghim thuộc lời cũ. ' : ''}
                   {line.needs_review ? 'Cần nghe lại. ' : ''}
-                  {line.flags.join(' · ')}
+                  {joinMeta(...line.flags)}
                 </p>
               )}
               <button
@@ -504,18 +503,19 @@ function Editor({ slug }: { slug: string }) {
             id={'clip-' + i + '-' + j}
             key={l.line_id}
             aria-pressed={idx === i && line === l}
-            title={l.text + ' · ' + l.reason}
+            title={joinMeta(displayScript(l.text), l.reason)}
             style={{ width: Math.max(96, (l.end - l.start) * 60) }}
             onClick={() => jump(i, j, true)}
-            aria-label={'Cảnh ' + (i + 1) + ', câu ' + (j + 1) + ', ' + clock(l.start) + ' · ' + l.text}
+            aria-label={joinMeta(
+              'Cảnh ' + (i + 1) + ', câu ' + (j + 1) + ', ' + clock(l.start),
+              displayScript(l.text),
+            )}
           >
             <span>
               {flagged(l) && <Flag />}
               {clock(l.start)}
             </span>
-            <span className="truncate">
-              {i + 1}.{j + 1} · {l.text}
-            </span>
+            <span className="truncate">{joinMeta(i + 1 + '.' + (j + 1), displayScript(l.text))}</span>
           </button>
         ))}
       </section>

@@ -64,7 +64,7 @@ target. Keep targets at least 32px and use 44px on touch.
 | Brand mark | 34px pinned | Keep stroke width 2.5 |
 
 Use `--border-strong` at rest when an icon, placeholder or value with a chevron identifies the
-control. This applies to search, icon tools and the native select inside `.select-field`.
+control. This applies to search, icon tools and all `.field` inputs, textareas and selects.
 Use `--faint` on hover and keep the gold focus ring. When the outline is the only cue
 (checkbox, radio or toggle), keep at least 3:1 contrast. The A/B checkbox uses `--faint`.
 The composer retains its own border and focus treatment.

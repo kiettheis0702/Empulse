@@ -1,3 +1,4 @@
+import { displayScript } from './display'
 import { useEffect, useMemo, useState } from 'react'
 import { Heart, Ellipsis, Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
@@ -122,8 +123,8 @@ function RecordRow({
           )}
         </small>
       </div>
-      <p className="excerpt line-clamp-3" title={text || item.text_preview}>
-        {item.text_preview || text || item.job_label || 'Không có lời'}
+      <p className="excerpt line-clamp-3" title={displayScript(text || item.text_preview)}>
+        {displayScript(item.text_preview || text) || item.job_label || 'Không có lời'}
       </p>
       <div className="options flex items-center">
         {(assets.wav || assets.mp3) && (
@@ -219,8 +220,8 @@ export function JobRow({ job, jobs }: { job: Job; jobs: Jobs }) {
     <div className="surface row job">
       <div className="w-full min-w-0">
         <strong className="item-title">{describe(job)}</strong>
-        <p className="truncate" title={job.request.text}>
-          {job.request.text}
+        <p className="truncate" title={displayScript(job.request.text)}>
+          {displayScript(job.request.text)}
         </p>
       </div>
       <button

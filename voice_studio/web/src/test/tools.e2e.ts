@@ -1,3 +1,4 @@
+import { tokenColor } from './tokenColor'
 import { test, expect, type Page } from '@playwright/test'
 import { wav } from './fixtures/library'
 
@@ -240,4 +241,21 @@ test('Lỗi theo dõi việc tạo giọng không khóa biểu mẫu công cụ'
     .getByLabel('Tệp ghi âm')
     .setInputFiles({ name: 'mai.wav', mimeType: 'audio/wav', buffer: wav() })
   await expect(page.getByRole('button', { name: 'Tạo gói ZIP' })).toBeEnabled()
+})
+
+test('text, number and textarea fields share resting, hover and focus outlines', async ({ page }) => {
+  await setup(page)
+  await page.goto('/studio/#/cong-cu')
+  await page.locator('select[name=mode]').selectOption('urls')
+  for (const selector of ['input[name=speaker]', 'input[name=minutes]', 'textarea[name=urls]']) {
+    const field = page.locator(selector)
+    await page.mouse.move(1, 1)
+    await expect(field).toHaveCSS('border-color', await tokenColor(page, '--border-strong'))
+    await field.hover()
+    await expect(field).toHaveCSS('border-color', await tokenColor(page, '--faint'))
+    await field.focus()
+    await expect(field).toHaveCSS('outline-style', 'solid')
+    await expect(field).toHaveCSS('outline-color', await tokenColor(page, '--gold'))
+    await field.blur()
+  }
 })

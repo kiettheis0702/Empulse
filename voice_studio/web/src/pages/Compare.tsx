@@ -1,3 +1,4 @@
+import { displayScript, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, AudioLines, Headphones, Eye, EyeOff, Pause, Play } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -61,7 +62,9 @@ function Prepare({ first }: { first: string }) {
   return (
     <section className="surface padded grid gap-3">
       <h3 className="item-title">Lời đọc</h3>
-      <p className="max-h-40 overflow-auto whitespace-pre-wrap wrap-anywhere max-w-[75ch]">{text}</p>
+      <p className="max-h-40 overflow-auto whitespace-pre-wrap wrap-anywhere max-w-[75ch]">
+        {displayScript(text)}
+      </p>
       <div className="form-grid compact">
         <div className="min-w-0">
           <small className="font-medium">Giọng đã chọn</small>
@@ -102,8 +105,10 @@ function Prepare({ first }: { first: string }) {
           <div role="status">
             {plan.history_ids.map((id, i) => (
               <p key={i} className="wrap-anywhere">
-                {voices.find((v) => v.voice_id === pair[i])?.display_name} ·{' '}
-                {id ? 'Dùng bản có sẵn' : 'Cần tạo theo cấu hình mặc định'}
+                {joinMeta(
+                  voices.find((v) => v.voice_id === pair[i])?.display_name,
+                  id ? 'Dùng bản có sẵn' : 'Cần tạo theo cấu hình mặc định',
+                )}
               </p>
             ))}
             {create.isPending && <p>{progress || 'Đang gửi yêu cầu…'}</p>}

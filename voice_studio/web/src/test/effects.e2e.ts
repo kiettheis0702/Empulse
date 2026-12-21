@@ -17,7 +17,15 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
     const post = route.request().method() === 'POST'
     if (path === 'history')
       return json({
-        items: [{ ...records[0], job_label: 'Bài đọc', text_preview: text }],
+        items: [
+          {
+            ...records[0],
+            job_label: 'Bài đọc',
+            voice_id: null,
+            voice_name: null,
+            text_preview: '<vi>' + text + '</vi>',
+          },
+        ],
         next_cursor: null,
       })
     if (path === 'effects' && !post) return json({ controls, chains })
@@ -74,8 +82,9 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
   })
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/studio/#/hieu-ung')
-  const click = (name: string) =>
-    page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
+  await expect(page.locator('#fx-source')).toHaveAttribute('title', 'Bài đọc · ' + text)
+  await expect(page.locator('#fx-source option:checked')).toHaveText('Bài đọc · ' + text)
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
   await expect(page.getByRole('button', { name: 'Hiệu ứng' })).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Tên bộ hiệu ứng').fill('Giọng ấm')
   await click('Thêm bước')

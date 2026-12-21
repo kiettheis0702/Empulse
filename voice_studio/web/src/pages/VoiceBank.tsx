@@ -1,3 +1,4 @@
+import { joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -203,7 +204,7 @@ function Inspector({ voice: v }: { voice: Voice }) {
         {d.samples.map((s, i) => {
           const label =
             s.kind === 'style'
-              ? 'Sắc thái · ' + s.label
+              ? joinMeta('Sắc thái', s.label)
               : s.kind === 'prompt'
                 ? 'Mẫu gốc'
                 : s.kind === 'held_out'
@@ -213,7 +214,7 @@ function Inspector({ voice: v }: { voice: Voice }) {
             <div key={i} className="sample flex items-center gap-3 py-2">
               <Listen
                 className="icon-btn"
-                track={{ id: s.asset_id, title: v.display_name + ' · ' + label, source: 'Mẫu gốc' }}
+                track={{ id: s.asset_id, title: joinMeta(v.display_name, label), source: 'Mẫu gốc' }}
                 label={label}
               />
               <div className="flex-1">
@@ -479,7 +480,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
             )}
             {data && (
               <p role="status" className="meta col-span-full">
-                Nguồn · {file} · {seconds(data.duration_sec)}
+                {joinMeta('Nguồn', file, seconds(data.duration_sec))}
               </p>
             )}
             <label className={editClass}>

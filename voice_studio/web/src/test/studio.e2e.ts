@@ -1,3 +1,4 @@
+import { tokenColor } from './tokenColor'
 import { test, expect, type Locator, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -398,17 +399,8 @@ test('type and strokes follow A7', async ({ page }) => {
   })
   expect(size).toBeLessThanOrEqual(14)
 
-  const tokenColor = (token: string) =>
-    page.evaluate((name) => {
-      const probe = document.createElement('span')
-      probe.style.color = 'var(' + name + ')'
-      document.body.append(probe)
-      const color = getComputedStyle(probe).color
-      probe.remove()
-      return color
-    }, token)
-  const quiet = await tokenColor('--border-strong')
-  const faint = await tokenColor('--faint')
+  const quiet = await tokenColor(page, '--border-strong')
+  const faint = await tokenColor(page, '--faint')
   await expect(page.locator('label.search')).toHaveCSS('border-color', quiet)
   await expect(page.locator('select.field').first()).toHaveCSS('border-color', quiet)
   await expect(page.locator('header button.tool').first()).toHaveCSS('border-color', quiet)
@@ -608,4 +600,21 @@ test('dock does not cover composer at 390', async ({ page }) => {
       return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === el
     }),
   ).toBe(true)
+})
+
+test('Lấy lại lời restores the raw script behind the clean preview', async ({ page }) => {
+  await setup(page)
+  const text = 'Hãy đọc  <en>good morning</en>.'
+  await page.route('**/v1/history**', (route) =>
+    route.fulfill({
+      json: { items: [{ ...records[0], text, text_preview: text }], next_cursor: null, total: 1 },
+    }),
+  )
+  await page.reload()
+  const excerpt = page.locator('.record .excerpt')
+  await expect(excerpt).toHaveText('Hãy đọc good morning.')
+  await expect(excerpt).toHaveAttribute('title', 'Hãy đọc good morning.')
+  await page.getByLabel('Thêm thao tác').first().click()
+  await page.getByLabel('Lấy lại lời').click()
+  await expect(page.locator('#script')).toHaveValue(text)
 })

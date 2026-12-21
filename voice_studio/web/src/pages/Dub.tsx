@@ -1,3 +1,4 @@
+import { displayScript, joinMeta } from '../display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -252,7 +253,7 @@ function Setup() {
                 </small>
               </div>
               <div>
-                {r.text}
+                {displayScript(r.text)}
                 <small className="mt-1">
                   {r.measured_sec != null ? 'WAV' : 'Dự báo'} {seconds(r.measured_sec ?? r.forecast_sec)} · Có
                   thể đọc trong {seconds(r.available_sec)}
@@ -352,11 +353,11 @@ function Setup() {
             className="row divided dub-record"
           >
             <span className="min-w-0">
-              <span className="block truncate" title={h.text_preview || h.job_label}>
-                {h.text_preview || h.job_label}
+              <span className="block truncate" title={displayScript(h.text_preview) || h.job_label}>
+                {displayScript(h.text_preview) || h.job_label}
               </span>
               <small>
-                {new Date(h.created_at).toLocaleString('vi-VN')} · {h.voice_name || h.voice_id}
+                {joinMeta(new Date(h.created_at).toLocaleString('vi-VN'), h.voice_name?.trim() || h.voice_id)}
               </small>
             </span>
             <span className="meta report-link inline-flex items-center gap-2">
@@ -496,7 +497,7 @@ function Review({ id }: { id: string }) {
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <p>{r.script}</p>
+                      <p>{displayScript(r.script)}</p>
                       <small className="my-1">
                         Tự nhiên {seconds(r.natural_sec)} · Sau co {seconds(r.fitted_sec)} · Đã ghép{' '}
                         {seconds(r.actual_sec)}{' '}
@@ -525,7 +526,7 @@ function Review({ id }: { id: string }) {
                                 </span>
                               </span>
                             )}
-                            {r.flags.join(' · ')}
+                            {joinMeta(...r.flags)}
                           </span>
                         </button>
                       )}

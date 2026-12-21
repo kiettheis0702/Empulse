@@ -1,3 +1,4 @@
+import { displayScript, joinMeta } from '../display'
 import { FieldSelect } from '../FieldSelect'
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -126,7 +127,7 @@ function Trial({
       {trial.data && (
         <div className="diff" role="status">
           <small>Lời đã chuẩn hóa</small>
-          <p className="item-title">{trial.data.normalized || 'Không có lời để đọc.'}</p>
+          <p className="item-title">{displayScript(trial.data.normalized) || 'Không có lời để đọc.'}</p>
           {!!trial.data.applied.length && <strong className="block mt-4">Quy tắc đã áp dụng</strong>}
           <ul>
             {trial.data.applied.map((m, i) => {
@@ -134,9 +135,9 @@ function Trial({
               return (
                 <li key={i}>
                   <div className="row">
-                    {m.before}
+                    {displayScript(m.before)}
                     <ArrowRight aria-hidden />
-                    {m.after}
+                    {displayScript(m.after)}
                   </div>
                   <small>
                     {rule ? rule.pattern + ' · ' + scopeLabel(rule.scope, voices) : m.entry_id}
@@ -360,8 +361,8 @@ function Editor({
                     <small>
                       Cảnh {line.scene_id} · Câu {line.index + 1}
                     </small>
-                    <p>Trước · {line.before}</p>
-                    <p className="accent">Sau · {line.after}</p>
+                    <p>{joinMeta('Trước', displayScript(line.before))}</p>
+                    <p className="accent">{joinMeta('Sau', displayScript(line.after))}</p>
                   </li>
                 ))}
               </ol>
