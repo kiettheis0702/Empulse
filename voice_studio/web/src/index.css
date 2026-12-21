@@ -474,12 +474,6 @@ header select {
 .profiles .grid {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
-.record,
-.job {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
 
 .voice {
   display: flex;
@@ -668,43 +662,77 @@ textarea {
 .panel li {
   margin-top: 8px;
 }
-.downloads {
-  width: 150px;
-  gap: 2px;
-  padding: 8px;
-}
-.record,
-.job {
-  padding: 12px;
-  margin-bottom: 9px;
+
+.records .row {
+  margin-bottom: 8px;
 }
 .record {
-  display: grid;
-  grid-template-columns: 36px minmax(110px, 0.85fr) minmax(130px, 1.3fr) auto;
-  gap: 12px;
-  align-items: center;
-  min-height: 105px;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.25fr) auto;
 }
 .info small {
   margin-top: 3px;
 }
-.excerpt {
-  background: var(--field);
-  padding: 10px;
-  border-radius: 7px;
-  align-self: stretch;
+.record-time {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.review-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.review-note::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+.excerpt,
+.job p {
   color: var(--muted);
 }
-.options {
-  justify-content: flex-end;
-  flex-wrap: wrap;
+.compare-check {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
 }
-.options button,
-.options a {
-  min-width: 32px;
+.compare-check input {
+  cursor: pointer;
 }
-.job strong {
-  color: var(--accent);
+.job {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.record .listen svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2;
+}
+.record:has(.listen[data-active='true']) {
+  background-color: var(--raised);
+}
+.record .listen[data-active='true'] path {
+  transform-origin: center;
+  animation: levels 580ms ease-in-out infinite alternate;
+}
+.record .listen path:nth-child(even) {
+  animation-delay: -380ms;
+}
+.record .listen path:nth-child(3n) {
+  animation-delay: -160ms;
+}
+@keyframes levels {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
 }
 footer {
   display: flex;
@@ -740,19 +768,12 @@ footer {
 }
 @media (max-width: 1279px) {
   .record {
-    grid-template-columns: 36px 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 6px 10px;
   }
   .excerpt {
     grid-column: 2/-1;
     grid-row: 2;
-  }
-  .info small {
-    display: inline-block;
-    margin-right: 8px;
-  }
-  .info strong {
-    display: block;
   }
   h1 span {
     display: none;
@@ -874,15 +895,20 @@ footer {
   .controls select:nth-child(2) {
     width: 72px;
   }
-  .record {
-    padding: 8px;
-    grid-template-columns: 36px minmax(0, 1fr) auto;
+  .surface.row.record {
+    padding: 12px;
+    gap: 6px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .excerpt {
     grid-column: 1/-1;
   }
-  .options {
-    max-width: 96px;
+  .job {
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+  }
+  .job > div {
+    grid-column: 1/-1;
   }
   footer {
     display: grid;
@@ -942,17 +968,9 @@ footer {
   select,
   .tool,
   .search,
-  .options button,
-  .options a {
+  .compare-check {
     min-width: 44px;
     min-height: 44px;
-  }
-  .options {
-    max-width: 88px;
-  }
-  .options button,
-  .options a {
-    min-width: 44px;
   }
   .controls select {
     min-width: 0;

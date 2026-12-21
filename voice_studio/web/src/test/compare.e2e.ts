@@ -75,6 +75,7 @@ test('So A/B từ lịch sử giữ vị trí, mức nghe và ánh xạ, không 
   await page.setViewportSize({ width: 1366, height: 768 })
   const { jobs, assets, comparisons, sends } = await setup(page)
   jobs.length = 0
+  await page.locator('.record').first().hover()
   await page.getByLabel('So A/B · Hải Đăng').check()
   await page.getByLabel('So A/B · Mai Phương').check()
   await page.getByRole('button', { name: 'So A/B (2/2)' }).click()

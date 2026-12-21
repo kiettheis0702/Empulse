@@ -319,7 +319,8 @@ test('#16 xem cách đọc, tạo theo thẻ, tải lại, hoàn thành và hủ
   await expect.poll(() => calls.filter((p) => p === 'history').length).toBeGreaterThan(historyCalls)
   await page.getByLabel('Phát bản vừa tạo').click()
   await expect(page.locator('footer small')).toHaveText('Bản tạo')
-  await page.getByLabel('Lấy lại lời').first().click()
+  await page.getByLabel('Thêm thao tác').first().click()
+  await page.getByLabel('Lấy lại lời').click()
   await expect(page.locator('textarea')).toHaveValue(records[0].text!)
   await generate(page).click()
   await page.locator('.job').getByRole('button', { name: 'Tạm dừng' }).click()
@@ -407,4 +408,57 @@ test('server down offers retries for voices and history', async ({ page }) => {
     await expect(alert).toHaveText(/.+ Thử lại/)
     await expect(alert.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
   }
+})
+
+test('history menu is keyboard reachable', async ({ page }) => {
+  await setup(page)
+  const row = page.locator('.record').first()
+  await row.getByRole('checkbox').focus()
+  await page.keyboard.press('Tab')
+  await expect(row.getByLabel('Thêm thao tác')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.getByLabel('Lấy lại lời')).toBeFocused()
+  await expect(page.getByLabel('Mở bản kiểm tra')).toHaveAttribute('href', /review0$/)
+  await expect(page.getByText('Tải WAV')).toHaveAttribute('download', 'Hải Đăng.wav')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('textarea')).toHaveValue(records[0].text!)
+  await expect(page.locator('textarea')).toBeFocused()
+})
+
+test('A/B checkbox reveals and persists', async ({ page }) => {
+  await setup(page)
+  const labels = page.locator('.record label')
+  await expect(labels.first()).toHaveCSS('opacity', '0')
+  await page.locator('.record').first().hover()
+  await expect(labels.first()).toHaveCSS('opacity', '1')
+  await labels.first().click()
+  await page.getByRole('searchbox').focus()
+  await page.mouse.move(1, 1)
+  for (const label of await labels.all()) await expect(label).toHaveCSS('opacity', '1')
+})
+
+test('relative time', async ({ page }) => {
+  const now = new Date(2026, 11, 21, 10, 15)
+  await page.clock.setFixedTime(now)
+  await setup(page)
+  const items = [5, 180, 1440, 2880].map((minutes, i) => ({
+    ...records[i], created_at: new Date(+now - minutes * 60000).toISOString(),
+  }))
+  await page.route('**/v1/history?*', (r) => r.fulfill({ json: { items, next_cursor: null } }))
+  await page.getByLabel('Làm mới lịch sử').click()
+  await expect(page.locator('.record time')).toHaveText([
+    '5 phút trước', '3 giờ trước', 'Hôm qua 10:15', '19/12 10:15',
+  ])
+  await expect(page.locator('.record time').first()).toHaveAttribute('title', /10:10.*21\/12\/2026/)
+})
+
+test('review warning', async ({ page }) => {
+  await setup(page)
+  const items = [{ ...records[0], needs_review_count: 19 }]
+  await page.route('**/v1/history?*', (r) => r.fulfill({ json: { items, next_cursor: null } }))
+  await page.getByLabel('Làm mới lịch sử').click()
+  const row = page.locator('.record')
+  await expect(row.locator('.review-note')).toHaveText('19 câu cần nghe')
+  await expect(row.locator('small.warn')).toHaveCount(0)
+  expect(await row.locator('.review-note').evaluate((e) => getComputedStyle(e, '::before').width)).toBe('6px')
 })

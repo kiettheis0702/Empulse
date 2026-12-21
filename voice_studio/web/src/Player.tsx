@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react'
+import { AudioLines, Pause, Play, Repeat, Volume2, VolumeX, X } from 'lucide-react'
 import WaveSurfer from 'wavesurfer.js'
 import { create } from 'zustand'
 import { asset, time } from './api'
@@ -51,7 +51,14 @@ export const usePlayback = create<Playback>((set, get) => ({
   },
 }))
 
-export function Listen({ track, label, className = '' }: { track: Track | null; label: string; className?: string }) {
+export function Listen({
+  track, label, className = '', equalizer = false,
+}: {
+  track: Track | null
+  label: string
+  className?: string
+  equalizer?: boolean
+}) {
   const playing = usePlayback(
     (s) =>
       !!track &&
@@ -70,7 +77,7 @@ export function Listen({ track, label, className = '' }: { track: Track | null; 
       title={action}
       onClick={() => usePlayback.getState().select(track)}
     >
-      {playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+      {equalizer ? <AudioLines /> : playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
     </button>
   )
 }
