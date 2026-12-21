@@ -27,6 +27,7 @@ import subprocess
 import tempfile
 import time
 import unicodedata
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -642,15 +643,15 @@ def _build_multi_style_prompt_bank(
         chosen["bilingual"] = max(bi_pool, key=lambda c: c["quality"])
 
     bank_meta: dict[str, dict] = {}
+    output = reserve_output or nullcontext
     for slot, item in chosen.items():
         if item["idx"] == primary_idx:
             wav_out = primary_wav_path
         else:
             prompts_dir.mkdir(parents=True, exist_ok=True)
             wav_out = prompts_dir / f"{slot}_48k.wav"
-            if reserve_output:
-                reserve_output(wav_out)
-            sf.write(str(wav_out), item["samples"], sr, subtype="PCM_24")
+            with output(wav_out) as out:
+                sf.write(str(out), item["samples"], sr, subtype="PCM_24")
         bank_meta[slot] = {
             "wav": str(wav_out),
             "text": item["clean_vi_tx"],
@@ -958,12 +959,11 @@ def enroll_voice(
     ref_wav_path = profile_dir / "reference_48k.wav"
     room_wav_path = profile_dir / "room_tone_48k.wav"
 
-    if reserve_output:
-        for path in (prompt_wav_path, ref_wav_path, room_wav_path, profile_dir / "prompt_text.txt"):
-            reserve_output(path)
-    sf.write(str(prompt_wav_path), prompt_samples, sr, subtype="PCM_24")
-    sf.write(str(ref_wav_path), ref_samples, sr, subtype="PCM_24")
-    sf.write(str(room_wav_path), room_tone_final, sr, subtype="PCM_24")
+    output = reserve_output or nullcontext
+    for path, samples in ((prompt_wav_path, prompt_samples), (ref_wav_path, ref_samples),
+                          (room_wav_path, room_tone_final)):
+        with output(path) as out:
+            sf.write(str(out), samples, sr, subtype="PCM_24")
 
     prompt_bank_meta: dict[str, dict] = {}
     if len(bank_candidates) >= 2:
@@ -980,7 +980,8 @@ def enroll_voice(
     norm_full = VietnameseTextNormalizer().normalize(raw_tx, auto_en=True)
     norm_vi = VietnameseTextNormalizer().normalize(raw_tx, auto_en=False)
     clean_prompt_text = norm_vi.voxcpm_text or raw_tx
-    (profile_dir / "prompt_text.txt").write_text(clean_prompt_text, encoding="utf-8")
+    with output(profile_dir / "prompt_text.txt") as out:
+        out.write_text(clean_prompt_text, encoding="utf-8")
 
     # 5. Compute F0, gender, and Cloneability Grade
     med_f0 = 155.0

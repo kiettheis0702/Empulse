@@ -1,4 +1,5 @@
 """Voice bank HTTP contracts. No real voice generation, no live queue."""
+import hashlib
 import json
 import os
 import subprocess
@@ -200,6 +201,8 @@ def draft(lib, monkeypatch):
     def finish(source, *, voice_id, **kwargs):
         assert source.is_file() and current_holder()
         assert not (folder / "prompt_48k.wav").exists()
+        with kwargs["reserve_output"](folder / "prompt_48k.wav") as out:
+            wav(out)
         write(folder / "profile.json", dict(voice_id=voice_id))
         return SimpleNamespace(voice_id=voice_id, extra={})
 
@@ -208,7 +211,7 @@ def draft(lib, monkeypatch):
 
 
 @pytest.fixture
-def crashed_enroll(draft):
+def crashed_enroll(draft, request):
     req, folder = draft
     store = JobStore()
     jid = store.enqueue(req)["job_id"]
@@ -220,6 +223,11 @@ from voice_studio.runtime.gpu_lock import gpu_lock
 from voice_studio.runtime.kinds import get_kind
 
 def crash(*args, **kwargs):
+    if sys.argv[2]:
+        path = enroll.VOICES_DIR / "mai" / sys.argv[2]
+        path.parent.mkdir(exist_ok=True)
+        with kwargs["reserve_output"](path) as out:
+            out.write_bytes(b"original")
     os._exit(17)
 
 enroll.enroll_voice = crash
@@ -229,9 +237,16 @@ with gpu_lock("enroll:" + jid):
     assert store.claim(jid)
     JobWorker(store, None)._execute(jid, get_kind("enroll"))
 """
-    assert subprocess.run([sys.executable, "-c", script, jid], timeout=60).returncode == 17
+    audio = getattr(request, "param", "")
+    assert subprocess.run([sys.executable, "-c", script, jid, audio], timeout=60).returncode == 17
     assert (folder / "card.json").is_file() and not (folder / "profile.json").exists()
     assert store.get(jid)["state"] == "interrupted"
+    marker = json.loads((folder / ".enroll-pending.json").read_bytes())
+    assert marker["token"] not in json.dumps(store.get(jid))
+    assert set(marker["files"]) == ({"card.json", audio} if audio else {"card.json"})
+    for name, identity in marker["files"].items():
+        path = folder / name
+        assert identity == dict(inode=path.stat().st_ino, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     return req, folder, jid
 
 
@@ -260,6 +275,59 @@ def test_enroll_after_worker_exit(crashed_enroll, action):
         assert json.loads(note.read_text()) == {"keep": True}
 
 
+@pytest.mark.parametrize("action", ["retry", "new", "replace"])
+def test_enroll_preserves_edited_card(crashed_enroll, action):
+    req, folder, jid = crashed_enroll
+    card = folder / "card.json"
+    original = card.stat().st_ino
+    data = dict(json.loads(card.read_bytes()), aliases=["Tên tự đặt"], custom=True)
+    if action == "replace":
+        write(folder / "edited.json", data).replace(card)
+    else:
+        write(card, data)
+        assert card.stat().st_ino == original
+    before = card.read_bytes(), card.stat().st_ino
+    with TestClient(server.app) as client:
+        if action == "new":
+            res = client.post("/v1/jobs", json=dict(req, client_request_id="new"))
+            assert res.status_code == 202
+        else:
+            res = client.post(f"/v1/jobs/{jid}/retry")
+            assert res.status_code == 200
+        wait(client, "/v1/jobs/" + res.json()["job_id"], "done")
+        assert (folder / "profile.json").is_file()
+        assert (folder / "prompt_48k.wav").read_bytes().startswith(b"RIFF")
+        assert json.loads(card.read_bytes())["aliases"] == ["Tên tự đặt"]
+        assert (card.read_bytes(), card.stat().st_ino) == before
+
+
+@pytest.mark.parametrize("bad", [b"{", b'{"voice_id":"other"}', b'{"voice_id":"mai","aliases":123}'])
+def test_enroll_rejects_invalid_edited_card(crashed_enroll, bad):
+    req, folder, jid = crashed_enroll
+    card = folder / "card.json"
+    card.write_bytes(bad)
+    with TestClient(server.app) as client:
+        for res in (client.post(f"/v1/jobs/{jid}/retry"),
+                    client.post("/v1/jobs", json=dict(req, client_request_id="new"))):
+            assert res.status_code == 409 and "thẻ giọng nháp đã bị sửa và không đọc được" in res.text.lower()
+    assert card.read_bytes() == bad
+
+
+@pytest.mark.parametrize("crashed_enroll", ["prompt_48k.wav", "prompts/calm_48k.wav"], indirect=True)
+def test_enroll_rejects_edited_audio(crashed_enroll):
+    req, folder, jid = crashed_enroll
+    path, = folder.rglob("*.wav")
+    name = path.relative_to(folder).as_posix()
+    inode = path.stat().st_ino
+    path.write_bytes(b"modified")
+    assert path.stat().st_ino == inode
+    with TestClient(server.app) as client:
+        for res in (client.post(f"/v1/jobs/{jid}/retry"),
+                    client.post("/v1/jobs", json=dict(req, client_request_id="new"))):
+            assert res.status_code == 409 and name in res.text and str(folder) not in res.text
+    assert path.read_bytes() == b"modified"
+
+
 def test_enroll_never_started_cannot_claim_card(draft):
     req, folder = draft
     store = JobStore()
@@ -275,12 +343,14 @@ def test_enroll_never_started_cannot_claim_card(draft):
         if res.status_code == 202:
             wait(client, "/v1/jobs/" + res.json()["job_id"], "done")
         assert (res.status_code, card.read_bytes()) == (409, before[0])
-        assert "Mã giọng đã có" in res.text
+        assert "bản nháp dở" in res.text
         assert client.post(f"/v1/jobs/{jid}/retry").status_code == 409
     assert (card.read_bytes(), marker.read_bytes()) == before
 
 
-@pytest.mark.parametrize("variant", ["wrong_token", "missing_token", "no_start_time", "after_queue", "changed_inode"])
+@pytest.mark.parametrize("variant", [
+    "wrong_token", "missing_token", "no_start_time", "after_queue", "changed_inode", "changed_hash", "legacy_inode",
+])
 def test_enroll_untrusted_marker(crashed_enroll, variant):
     req, folder, jid = crashed_enroll
     card = folder / "card.json"
@@ -298,6 +368,10 @@ def test_enroll_untrusted_marker(crashed_enroll, variant):
     elif variant == "changed_inode":
         # Copying the genuine token must not let a marker claim a replacement file.
         write(folder / "new.json", {"keep": "user"}).replace(card)
+        data["files"]["card.json"]["inode"] = card.stat().st_ino
+    elif variant == "changed_hash":
+        data["files"]["card.json"]["sha256"] = "0" * 64
+    elif variant == "legacy_inode":
         data["files"]["card.json"] = card.stat().st_ino
     else:
         data["token"] = "0" * 32 if data.get("token") != "0" * 32 else "1" * 32
@@ -338,12 +412,14 @@ def test_enroll_retry_after_stop(draft, monkeypatch, state):
     req, folder = draft
     with TestClient(server.app) as client:
         def stop(*args, **kwargs):
-            kwargs["reserve_output"](folder / "prompt_48k.wav")
-            wav(folder / "prompt_48k.wav")
+            with kwargs["reserve_output"](folder / "prompt_48k.wav") as out:
+                wav(out)
             (folder / "prompts").mkdir()
-            kwargs["reserve_output"](folder / "prompts/calm_48k.wav")
+            with kwargs["reserve_output"](folder / "prompts/calm_48k.wav") as out:
+                wav(out)
             replaced = folder / "prompts/question_48k.wav"
-            kwargs["reserve_output"](replaced)
+            with kwargs["reserve_output"](replaced) as out:
+                wav(out)
             # Another writer replaces a generated filename with its own file.
             replacement = folder / "outside.wav"
             replacement.write_bytes(b"keep")
@@ -360,11 +436,16 @@ def test_enroll_retry_after_stop(draft, monkeypatch, state):
             url = "/v1/jobs/" + jid
             wait(client, url, state)
         assert not (folder / "prompts/calm_48k.wav").exists()
+        replaced = folder / "prompts/question_48k.wav"
+        conflict = client.post(url + "/retry")
+        assert conflict.status_code == 409 and "prompts/question_48k.wav" in conflict.text
+        assert replaced.read_bytes() == b"keep"
+        replaced.rename(folder / "outside.wav")
         res = client.post(url + "/retry")
         assert res.status_code == 200 and res.json()["job_id"] == jid, res.text
         wait(client, url, "done")
         assert json.loads((folder / "notes.json").read_text()) == {"keep": True}
-        assert (folder / "prompts/question_48k.wav").read_bytes() == b"keep"
+        assert (folder / "outside.wav").read_bytes() == b"keep"
         assert (folder / "profile.json").is_file()
 
 
@@ -404,7 +485,11 @@ def test_enroll_preserves_existing_files(draft, file):
     original = write(folder / file, {"keep": True})
     with TestClient(server.app) as client:
         res = client.post("/v1/jobs", json=req)
-        assert res.status_code == 409 and "Mã giọng đã có" in res.text
+        assert res.status_code == 409 and str(folder) not in res.text
+        if file == "profile.json":
+            assert "Mã giọng đã có trong kho" in res.text
+        else:
+            assert "mai" in res.text and "bản nháp dở" in res.text and "chọn mã khác" in res.text
         assert json.loads(original.read_text()) == {"keep": True}
 
 
