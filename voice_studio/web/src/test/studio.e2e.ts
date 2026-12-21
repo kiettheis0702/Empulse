@@ -385,6 +385,36 @@ test('missing voice guides to search and typing dismisses the hint', async ({ pa
   expect(sends).toHaveLength(0)
 })
 
+test('type and strokes follow A7', async ({ page }) => {
+  await setup(page)
+  await expect(page.locator('html')).toHaveCSS('font-family', /^ui-sans-serif,/)
+  const play = page.locator('.voice .listen svg').first()
+  await expect(play).toHaveCSS('fill', 'none')
+  await expect(play).toHaveCSS('stroke-width', '1.6px')
+  await expect(play).toBeVisible()
+  const size = await play.evaluate((svg) => {
+    const { width, height } = svg.getBoundingClientRect()
+    return Math.max(width, height)
+  })
+  expect(size).toBeLessThanOrEqual(14)
+
+  const tokenColor = (token: string) =>
+    page.evaluate((name) => {
+      const probe = document.createElement('span')
+      probe.style.color = 'var(' + name + ')'
+      document.body.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }, token)
+  const quiet = await tokenColor('--border-strong')
+  const faint = await tokenColor('--faint')
+  await expect(page.locator('label.search')).toHaveCSS('border-color', quiet)
+  await expect(page.locator('select.field').first()).toHaveCSS('border-color', quiet)
+  await expect(page.locator('header button.tool').first()).toHaveCSS('border-color', quiet)
+  await expect(page.locator('.compare-check input').first()).toHaveCSS('border-color', faint)
+})
+
 test('voice card actions are faint at rest and foreground on hover and focus', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await setup(page)
@@ -549,6 +579,9 @@ test('player dock', async ({ page }) => {
     const play = dock.locator('.btn-primary.round')
     await expect(play).toHaveAccessibleName('Tạm dừng')
     await expect(play).toHaveCSS('background-color', light ? 'rgb(172, 130, 38)' : 'rgb(201, 162, 74)')
+    const glyph = play.locator('svg')
+    await expect(glyph).toHaveCSS('width', '18px')
+    await expect(glyph).toHaveCSS('fill', await play.evaluate((el) => getComputedStyle(el).color))
     await expect(dock.locator('strong')).toHaveText('Hải Đăng')
     await expect(dock.locator('.chip')).toHaveText('Bản tạo')
     await expect(dock.locator('.wave canvas').first()).toBeVisible()

@@ -16,7 +16,7 @@ Read colors through CSS variables, including in waveform code.
 | `--raised` | #181715 | #ffffff | Composer, player and popovers |
 | `--field` | #0f0e0d | #f1eee8 | Inputs |
 | `--border` | #23211e | #e4dfd6 | Structural hairline |
-| `--border-strong` | #34312c | #cfc8bb | Hover, chips and waveform |
+| `--border-strong` | #34312c | #cfc8bb | Hover, chips, quiet outlines and waveform |
 | `--foreground` | #f2f0ec | #1b1915 | Names and body |
 | `--muted` | #958e86 | #6a6359 | Secondary text, excerpts and placeholders |
 | `--faint` | #746e66 | #887f73 | Idle icons and interactive outlines only |
@@ -29,21 +29,45 @@ Read colors through CSS variables, including in waveform code.
 
 Use `--hover` for a neutral 5% wash and `--shadow` for popovers and the dock.
 `--card` and `--selected` support older pages. Keep cards flat. Body and meta text need
-4.5:1 contrast, icons and control outlines 3:1. Keep `src/test/tokens.test.ts` passing.
+4.5:1 contrast. Icons, large text and essential control outlines need 3:1. Keep `src/test/tokens.test.ts` passing.
 
 ## Type and rhythm
 
-Use the bundled Be Vietnam Pro family and sentence case. Preserve diacritics with line height
-of at least 1.45 on clamped text. Give truncated content a full `title`.
+Use the system stack (`--font-sans`) on html and inherit it on all form controls.
+`ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`
+gives the slim letterforms approved for A7 on 2026-12-21, close to Voicebox.
+Segoe UI on Windows and SF on macOS both cover Vietnamese. Use sentence case and
+at least 1.45 leading on clamped text to protect stacked marks. Give truncated content a full `title`.
 
 | Role | Size | Weight | Detail |
 | --- | --- | --- | --- |
 | h1 or h2 | 1.375rem | 600 | −0.02em tracking |
 | `.item-title` | 0.9375rem | 600 | −0.01em tracking, 1.5 leading |
+| History `.excerpt` | 0.8125rem | 400 | 1.6 leading, three-line clamp |
 | Body | 0.875rem | 400 | 1.55 leading |
+| Names and strong | inherited | 600 | Keep existing tracking |
 | Labels and buttons | inherited | 500 | 600 for primary |
-| `.meta` or small | 0.78125rem | 400 | Muted, tabular numbers |
+| `.meta`, small, `.clock`, `.notice` | 0.75rem | 400 | Muted, tabular numbers |
 | `.chip` | 0.75rem | 500 | 1.4 leading, 2px by 8px padding |
+
+Use Lucide at stroke width 1.6, except the logo. Size the glyph separately from its
+target. Keep targets at least 32px and use 44px on touch.
+
+| Glyph | Size | Treatment |
+| --- | --- | --- |
+| Default | 16px | Shared SVG rule |
+| Navigation and h2 | 18px | Includes the theme switch |
+| Small text, rights shield and ordinary Listen | 13px | Minimum glyph size |
+| Voice actions, selection check and select chevron | 14px | Card play and pause are outline-only |
+| History equalizer | 20px | Retain playback motion |
+| Gold CTA and dock play/pause | 18px pinned | Dock glyph stays filled in its 40px button |
+| Brand mark | 34px pinned | Keep stroke width 2.5 |
+
+Use `--border-strong` at rest when an icon, placeholder or value with a chevron identifies the
+control. This applies to search, icon tools and the native select inside `.select-field`.
+Use `--faint` on hover and keep the gold focus ring. When the outline is the only cue
+(checkbox, radio or toggle), keep at least 3:1 contrast. The A/B checkbox uses `--faint`.
+The composer retains its own border and focus treatment.
 
 Use a 4px base, 12px grids, 16px card padding and 24px between sections.
 Keep one filled primary action per page. The separate player has its own play control.
@@ -67,7 +91,7 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
   Keep the full chip padding on the dock as well.
 - `.field` adds a 10px radius, 38px minimum height and a soft focus ring to native controls.
   Use `FieldSelect` for selects. It keeps the native option list and replaces the system arrow
-  with a 16px `--muted` Lucide chevron that ignores clicks. Layout classes apply to its wrapper.
+  with a 14px `--muted` Lucide chevron that ignores clicks. Layout classes apply to its wrapper.
   Match search height (44px on touch) and 10px leading padding, except in tight mobile controls.
 - For history A/B selection use a native checkbox in `label.compare-check.reveal`. Keep its name,
   title and global gold focus ring. Style the 16px square with a 4px radius, 1px `--faint`
@@ -77,7 +101,7 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
   stays visible. Keep favourites visible and reveal all comparison boxes once selection begins.
   Coarse pointers always show actions. Preserve Tab order and never remove hidden actions from the DOM.
 - Keep an item's primary actions visible at rest. On voice cards, play and favourite sit at bottom
-  right without `.reveal` or a circle fill. Use 16px glyphs in 32px targets (44px on touch),
+  right without `.reveal` or a circle fill. Use 14px glyphs in 32px targets (44px on touch),
   `--faint` at rest, `--foreground` on hover or focus and `--gold` while playing or favourited.
 - `.menu` goes on Radix Popover.Content inside a Portal. Use 12px collision padding.
   Put buttons and links inside. The 4px inset and 8px item corners leave room for keyboard focus.
@@ -92,7 +116,7 @@ pseudo-elements separate from the standards fallback so Windows Chromium hides t
 
 Stretch cards to equal height within each row. Use 14px by 16px padding, a two-line name limit
 and a single plain `.voice-meta.meta` line such as “VieNeu · Bắc · Đã thử”. Truncate the text
-with an ellipsis and keep its full value in `title`. Immediately follow it with a 14px shield
+with an ellipsis and keep its full value in `title`. Immediately follow it with a 13px shield
 in `--faint`, or `--success` for confirmed rights. Preserve the rights label and warning in
 `aria-label` and `title`. Never tint the shield orange on this grid.
 Fade the last 40px of the scroller and reserve 48px of bottom padding for the final row.

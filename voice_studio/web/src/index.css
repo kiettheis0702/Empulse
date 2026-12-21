@@ -1,8 +1,5 @@
 @import 'tailwindcss' source('.');
 @source not "./test";
-@import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/500.css';
-@import '@fontsource/be-vietnam-pro/600.css';
 
 :root {
   color-scheme: light;
@@ -49,6 +46,9 @@
 
 /* Shared values resolve in the active theme on the html element. */
 :root {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
   --pad: clamp(16px, 2vw, 36px);
   --card: var(--surface);
   --selected: color-mix(in srgb, var(--gold) 8%, var(--surface));
@@ -63,12 +63,16 @@
 html {
   background: var(--background);
   color: var(--foreground);
-  font:
-    400 100%/1.55 'Be Vietnam Pro',
-    sans-serif;
+  font: 400 100%/1.55 var(--font-sans);
   accent-color: var(--accent);
   caret-color: var(--accent);
   font-variant-numeric: tabular-nums;
+}
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
 }
 ::selection {
   color: var(--ink);
@@ -127,14 +131,14 @@ small.flex {
   display: flex;
 }
 svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.8;
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.6;
   flex: none;
 }
 small svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
 }
 button,
 a {
@@ -234,7 +238,7 @@ label {
   line-height: 1.5;
 }
 :where(.meta, small, .clock, .notice) {
-  font-size: 0.78125rem;
+  font-size: 0.75rem;
   font-weight: 400;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -337,6 +341,16 @@ button.icon-btn[data-active='true'] {
   min-width: 0;
   padding: 6px 10px;
 }
+label.search,
+select.field,
+:is(header, .controls) button.tool {
+  border-color: var(--border-strong);
+}
+label.search:hover,
+select.field:enabled:hover:not(:focus),
+:is(header, .controls) button.tool:enabled:hover {
+  border-color: var(--faint);
+}
 .field:focus {
   border-color: color-mix(in srgb, var(--gold) 55%, var(--faint));
   box-shadow: var(--ring);
@@ -355,8 +369,8 @@ select.field {
 .select-field > svg {
   position: absolute;
   right: 10px;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   color: var(--muted);
   pointer-events: none;
 }
@@ -445,8 +459,8 @@ nav a {
 nav a svg,
 nav button svg,
 h2 svg {
-  width: 21px;
-  height: 21px;
+  width: 18px;
+  height: 18px;
 }
 nav [aria-current] {
   color: var(--gold);
@@ -492,9 +506,6 @@ header {
   min-height: 84px;
   flex: none;
   padding: 4px;
-}
-main[data-history] :is(header select, .tool, .search) {
-  border-color: var(--faint);
 }
 header .select-field {
   max-width: 52%;
@@ -557,7 +568,8 @@ header .select-field {
 .check {
   margin: 2px 0 0 auto;
   color: var(--gold);
-  width: 16px;
+  width: 14px;
+  height: 14px;
 }
 .voice-meta {
   display: flex;
@@ -571,8 +583,8 @@ header .select-field {
   color: var(--faint);
 }
 .rights svg {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 .rights[data-state='confirmed'] {
   color: var(--success);
@@ -617,8 +629,11 @@ header .select-field {
   color: var(--foreground);
 }
 .voice .icon-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
+}
+.voice .listen svg {
+  fill: none;
 }
 .listen:not(.icon-btn) {
   border-radius: 50%;
@@ -626,8 +641,8 @@ header .select-field {
   background: var(--hover);
 }
 .listen svg {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
 }
 .listen:not(.icon-btn):enabled:hover,
 .primary,
@@ -649,6 +664,11 @@ header .select-field {
   border-radius: 22px;
   gap: 0;
   white-space: pre;
+}
+.primary svg,
+.btn-primary svg {
+  width: 18px;
+  height: 18px;
 }
 .primary svg {
   margin-right: 6px;
@@ -719,7 +739,7 @@ textarea {
 }
 .notice button {
   padding: 0 8px;
-  min-height: 30px;
+  min-height: 32px;
 }
 .panel {
   display: grid;
@@ -752,6 +772,9 @@ textarea {
   margin-top: 8px;
 }
 
+.records .tool {
+  border-color: var(--faint);
+}
 .records .row {
   margin-bottom: 8px;
 }
@@ -779,6 +802,10 @@ textarea {
   height: 6px;
   border-radius: 50%;
   background: var(--warning);
+}
+.excerpt {
+  font-size: 0.8125rem;
+  line-height: 1.6;
 }
 .excerpt,
 .job p {
@@ -825,9 +852,8 @@ textarea {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 .record .listen svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 2.2;
+  width: 20px;
+  height: 20px;
 }
 .record:has(.listen[data-active='true']) {
   background-color: var(--raised);

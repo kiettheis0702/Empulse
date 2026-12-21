@@ -14,7 +14,7 @@
 **Spec:** The user's request (Vietnamese): "UI của nó https://voicebox.sh/#features tôi thấy khá sang đẹp nét, nhưng bạn làm lại nhìn chưa cho tôi cảm giác như thế lắm".
 
 The user chose:
-- direction "Gần Voicebox": warm black, bronze-gold, lean cards, waveform player docked at the bottom, keep ViVoice's logo, labels and font;
+- direction "Gần Voicebox": warm black, bronze-gold, lean cards, waveform player docked at the bottom, keep ViVoice's logo and labels, use the system font approved in A7.
 - scope "Tất cả 11 trang", dark and light mode.
 
 Reference screenshots (1440 px, DPR 1.5) are in `C:\Users\ADMIN\Documents\ChatGPT\gen-video-vivoice\output\qa\ui-redesign\reference\`:
@@ -44,11 +44,12 @@ Reference screenshots (1440 px, DPR 1.5) are in `C:\Users\ADMIN\Documents\ChatGP
 
 - Only files under `voice_studio/web/` change, plus this plan doc. No Python, no API changes, no new npm dependencies; offline `npm ci` must keep working.
 - Keep every route, feature, Vietnamese label, `aria-label` and `title` string. Moving a control into a menu is allowed; deleting one is not. Ask (in your final report) before changing any factual copy.
-- Keep the logo, the name "ViVoice Studio" and the font Be Vietnam Pro, which renders Vietnamese diacritics well. You may add weight 500 from the already-installed `@fontsource/be-vietnam-pro` (`500.css`).
+- Keep the logo and the name "ViVoice Studio". On 2026-12-21 the user chose the system sans stack for task A7. Use `--font-sans` across all routes, including native controls.
 - Dark is the primary theme. Light mode gets the same system with its own values.
 - Contrast, both themes:
   - body and meta text ≥ 4.5:1 on the surface it sits on;
-  - icons, borders of interactive controls and large text ≥ 3:1;
+  - icons, large text and outlines that supply the only control cue (checkbox, radio, toggle) ≥ 3:1. Keep the empty A/B checkbox at `--faint`.
+  - where an icon, placeholder or value plus chevron identifies a control, use `--border-strong` at rest, `--faint` on hover and the gold focus ring.
   - text on the gold CTA ≥ 4.5:1.
 - Gold budget per view:
   - one filled gold control (the primary CTA);
@@ -105,7 +106,7 @@ Write all tokens as CSS custom properties in `src/index.css`, `:root` for light 
 | `--border-strong` | #34312c | #cfc8bb | hover/focus borders, control outlines |
 | `--foreground` | #f2f0ec | #1b1915 | primary text |
 | `--muted` | #958e86 | #6a6359 | secondary text, meta |
-| `--faint` | #6e6860 | #8f877b | idle icons only (≥3:1), never text |
+| `--faint` | #746e66 | #887f73 | idle icons, essential outlines and field hover (≥3:1), never text |
 | `--gold` | #c9a24a | #b8902f | CTA fill, focus ring, selected hairline, playing glyph |
 | `--gold-hi` | #ddb963 | #c9a03c | CTA hover |
 | `--accent` | #d8b35c | #7c5a0e | gold *text* (links, "So A/B" toggle text) |
@@ -126,14 +127,15 @@ Write all tokens as CSS custom properties in `src/index.css`, `:root` for light 
 
 ### Typography
 
-Be Vietnam Pro: 400 body, 500 labels and chips, 600 titles and names.
+Use `ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` via `--font-sans`. Keep 400 for body, 500 for labels, buttons and chips, 600 for titles, names, strong and primary actions. Follow the A7 glyph table in `voice_studio/web/DESIGN.md`.
 
 | Role | Size / weight / tracking |
 |---|---|
 | Page title (h1/h2) | 1.375rem / 600 / -0.02em |
 | Card / row title | 0.9375rem / 600 / -0.01em |
-| Body, excerpts | 0.875rem / 400, line-height 1.55 |
-| Meta | 0.78125rem / 400, `--muted`, tabular numbers |
+| History excerpt | 0.8125rem / 400, line-height 1.6, three-line clamp |
+| Body | 0.875rem / 400, line-height 1.55 |
+| Meta | 0.75rem / 400, `--muted`, tabular numbers |
 | Chip | 0.75rem / 500 |
 
 - Clamp lines with a line-height of at least 1.45, so stacked Vietnamese diacritics such as Ở, Ỗ and Ữ are never clipped.
@@ -168,7 +170,7 @@ Be Vietnam Pro: 400 body, 500 labels and chips, 600 titles and names.
 - Content:
   - name, 600, `--foreground`, max 2 lines;
   - one meta line of chips: engine (VieNeu/VoxCPM2), accent or "Chưa rõ vùng", and the status label from `statusLabels`;
-  - rights: a single 14px shield glyph at the end of the chip row:
+  - rights: a single 13px shield glyph at the end of the chip row:
     - `ShieldCheck` in `--success` when confirmed;
     - `ShieldQuestion` in `--faint` when not;
     - in `--warning` when `license_warning` is set;
@@ -231,7 +233,7 @@ Branch `feat/vivoice-ui-premium`, created from `65ae9e4` (which includes the too
 
 #### Task A1: tokens, typography, primitives, scrollbars, contrast test
 
-**Files:** `src/index.css`, `src/main.tsx` (500 import if placed there), `src/test/tokens.test.ts` (new).
+**Files:** `src/index.css`, `src/test/tokens.test.ts` (new).
 
 - [ ] Write `tokens.test.ts`. It parses the `:root` and `.dark` blocks of `src/index.css` and asserts WCAG contrast:
   - `foreground`/`muted` on `background`, `surface` and `raised` ≥ 4.5;
@@ -283,6 +285,13 @@ Branch `feat/vivoice-ui-premium`, created from `65ae9e4` (which includes the too
 - [ ] Run `impeccable.cmd detect --json` on the changed files and fix the real findings.
 - [ ] Write `voice_studio/web/DESIGN.md` (≤150 lines), derived from what shipped: tokens, type scale, primitives with class names, the gold budget, the reveal rules, and the page skeleton. Phases B and C build from it.
 - [ ] `npm test`, `npm run e2e` and `npm run build` all pass. Commit the source, then commit the dist separately.
+
+#### Task A7 — system type and slimmer strokes (user approval, 2026-12-21)
+
+- [x] Use the system stack across the app and remove bundled font assets. Keep Vietnamese marks clear at 12px meta and 13px excerpt sizes.
+- [x] Follow the icon sizes in `voice_studio/web/DESIGN.md` for Phases B and C. Default to 16px with stroke width 1.6. Keep 14px voice actions visible at rest and use outline play on cards. Preserve the 34px logo and 18px primary glyphs, including filled dock playback. Targets remain at least 32px.
+- [x] Use quiet borders on search, icon tools and selects. Preserve the composer border and 3:1 A/B outline. The Playwright test `type and strokes follow A7` covers the shared rules.
+- A7 supersedes earlier type, icon and outline instructions. Use the shipped voice grid and visibility rules in `DESIGN.md` as the reference for subsequent phases.
 
 ### Phase B — pages 1 (parallel with C)
 
