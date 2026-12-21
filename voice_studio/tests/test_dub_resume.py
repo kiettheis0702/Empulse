@@ -149,6 +149,9 @@ def test_changed_upload_rejected_before_queue(studio, cid, reason):
     pytest.param(0, "NaN", "Sao sáng.", False, "Thời lượng không hợp lệ", id="nonfinite-end"),
     pytest.param(0, 1.9, "   ", False, "Không có nội dung đọc", id="blank"),
     pytest.param(0, 5, "Sao sáng.", True, "vượt quá thời lượng video", id="overrun"),
+    # BUG-VV2-042: nothing left to read once punctuation and pause tags are normalized away.
+    pytest.param(0, 1.9, "...", False, "Không có nội dung đọc sau chuẩn hóa", id="punctuation-only"),
+    pytest.param(0, 1.9, "[pause:0.2]", False, "Không có nội dung đọc sau chuẩn hóa", id="pause-only"),
 ])
 def test_invalid_cue_rejected_like_audit(studio, tmp_path, start, end, text, video, reason):
     client, state = studio
@@ -168,6 +171,7 @@ def test_invalid_cue_rejected_like_audit(studio, tmp_path, start, end, text, vid
     (["-a", 0, 1.9, "Sao sáng."], "Mã câu"),
     (["a", -1, 1.9, "Sao sáng."], "Mốc phải hữu hạn"),
     (["a", 0, 1.9, "   "], "Không có nội dung đọc"),
+    (["a", 0, 1.9, "..."], "Không có nội dung đọc sau chuẩn hóa"),
 ])
 def test_replay_skips_changed_upload_but_worker_rechecks(studio, monkeypatch, cue, reason):
     from voice_studio.uploads import upload_path
@@ -186,6 +190,60 @@ def test_replay_skips_changed_upload_but_worker_rechecks(studio, monkeypatch, cu
     job = _wait(client, jid)
     assert job["state"] == "failed" and job["error"] == audit.json()["detail"]
     assert not state["synth"]
+
+
+@pytest.mark.parametrize("damage,reason", [
+    ("delete", "Thiếu tệp nguồn"),
+    ("corrupt", "Không đọc được bảng mốc hoặc thời lượng phim"),
+])
+def test_worker_names_missing_or_broken_video(studio, tmp_path, monkeypatch, damage, reason):
+    """BUG-VV2-041: the film disappears or breaks while the job waits."""
+    from voice_studio.uploads import upload_path
+
+    client, state = studio
+    req = _request(client)
+    req["video_upload_id"] = upload(client, "film.mp4", (tmp_path / "source.mp4").read_bytes())
+    jid = _stop(client, req, monkeypatch, ("generating", 1))
+    video = upload_path(req["video_upload_id"], formats={".mp4"})
+    if damage == "delete":
+        video.unlink()
+    else:
+        video.write_bytes(b"bad")
+    assert client.post(f"/v1/jobs/{jid}/resume").status_code == 200
+    job = _wait(client, jid)
+    assert job["state"] == "failed" and reason in job["error"], job
+    assert not state["synth"]
+
+
+def test_submit_names_missing_video_like_audit(studio, tmp_path):
+    from voice_studio.uploads import upload_path
+
+    client, state = studio
+    req = _request(client)
+    req["video_upload_id"] = upload(client, "film.mp4", (tmp_path / "source.mp4").read_bytes())
+    body = confirmed(req, plan(client, req))
+    upload_path(req["video_upload_id"], formats={".mp4"}).unlink()
+    audit = client.post("/v1/dub/audit", json=req)
+    response = client.post("/v1/jobs", json=body)
+    assert response.status_code == 422 and response.json()["detail"] == audit.json()["detail"]
+    assert not client.get("/v1/jobs").json()["jobs"] and not state["synth"]
+
+
+@pytest.mark.parametrize("meta,owned", [
+    ('{"job_id": "job-a"}', True),
+    ('{"job_id": "job-b"}', False),
+    ("[" * 5000 + "]" * 5000, False),  # BUG-VV2-040: the decoder hits the recursion limit
+    ('{"job_id": ', False),
+])
+def test_resume_publishes_only_over_its_own_entry(tmp_path, monkeypatch, meta, owned):
+    from voice_studio import dub_journal
+
+    monkeypatch.setattr(dub_journal, "job_progress_dir", lambda jid: tmp_path / "progress" / jid)
+    journal = dub_journal.DubJournal("job-a", "qa")
+    journal.resuming, journal.cache_digests = True, {"sig": "digest-at-begin"}
+    (tmp_path / "sig.json").write_text(meta)
+    (tmp_path / "sig.wav").write_bytes(b"RIFF")
+    assert journal.can_publish(tmp_path, "sig") is owned
 
 
 @pytest.mark.parametrize("mode", ["replace", "forced", "normalforced", "cached"])

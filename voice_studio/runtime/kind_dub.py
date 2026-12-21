@@ -43,14 +43,9 @@ class DubRequest(DubInput):
     def check_submit(self):
         _, spec = _uploaded_table(self.cues_upload_id)
         cues = [dubbing.CueEntry(**cue) for cue in spec["cues"]]
-        if self.video_upload_id:
-            try:
-                duration = dubbing._probe_media_duration(_uploaded_video(self.video_upload_id))
-            except (OSError, ValueError, RuntimeError) as exc:
-                raise JobInputError("Không đọc được bảng mốc hoặc thời lượng phim.") from exc
-        else:
-            duration = _audio_duration(spec)
+        duration = _video_duration(self.video_upload_id) if self.video_upload_id else _audio_duration(spec)
         dubbing.validate_cue_windows(cues, duration)
+        dubbing.validate_cue_texts(cues, voice=self.voice, project=self.project or self.project_id)
         ids_in_table = [cue.id for cue in cues]
         if ids_in_table != self.confirmed_cues:
             raise PlanChanged()
@@ -130,6 +125,22 @@ def _uploaded_video(upload_id):
     return video
 
 
+def _video_duration(upload_id):
+    """Submit and worker name a missing or broken film with the audit route's wording."""
+    try:
+        video = _uploaded_video(upload_id)
+    except FileNotFoundError as exc:
+        raise JobInputError("Thiếu tệp nguồn. Hãy tải lại bảng mốc và phim.") from exc
+    except (OSError, ValueError) as exc:
+        raise JobInputError("Không đọc được bảng mốc hoặc thời lượng phim.") from exc
+    try:
+        return dubbing._probe_media_duration(video)
+    except FileNotFoundError as exc:
+        raise JobInputError("Thiếu tệp nguồn. Hãy tải lại bảng mốc và phim.") from exc
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise JobInputError("Không đọc được bảng mốc hoặc thời lượng phim.") from exc
+
+
 def _audio_duration(spec):
     end = spec["cues"][-1]["end"]
     if not math.isfinite(end) or end > 3600:
@@ -180,6 +191,8 @@ def inspect_plan(path, request, *, job_id=None):
 def run_dub(ctx: JobContext):
     req = DubRequest.model_validate(ctx.request)
     check_cancelled(ctx.cancelled)
+    if req.video_upload_id:
+        _video_duration(req.video_upload_id)  # the film may be gone or broken since submit (VV2-041)
     with prepare(req) as path:
         prior = (ctx.resolved_config or {}).get("input_id")
         audit = inspect_plan(path, req, job_id=ctx.job_id if prior else None)

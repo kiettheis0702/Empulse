@@ -86,7 +86,7 @@ class DubJournal:
         # with the take, even if the process died before another journal write.
         try:
             meta = json.loads((cache_dir / f"{sig}.json").read_bytes())
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):  # deep nesting exhausts the decoder (VV2-040)
             return False
         return isinstance(meta, dict) and meta.get("job_id") == self.job_id
 

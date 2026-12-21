@@ -188,20 +188,41 @@ def _read_dub_profile(voice_id: str) -> VoiceProfile | None:
     return profile
 
 
+def _cue_chunker(voice_id: str, project: str | None) -> ProsodicChunker:
+    chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
+    chunker.normalizer.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
+    chunker.normalizer.project = project
+    return chunker
+
+
+def _speech_chunks(chunker: ProsodicChunker, cue: CueEntry) -> list[SpeechChunk]:
+    sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
+    if not sc_chunks or not all(count_units(ch.normalized.vieneu_text)[0] for ch in sc_chunks):
+        raise JobInputError(f"[{cue.id}] Không có nội dung đọc sau chuẩn hóa.")
+    return sc_chunks
+
+
+def validate_cue_texts(cues: list[CueEntry], *, voice: str, project: str | None = None) -> None:
+    """The build's readable-content check, for job submission. Text rules only, no model."""
+    try:
+        voice_id = resolve_voice(voice, voices_dir=VOICES_DIR).voice_id
+    except (OSError, ValueError, KeyError):
+        voice_id = voice  # the worker reports an unknown voice itself
+    chunker = _cue_chunker(voice_id, project)
+    for cue in cues:
+        _speech_chunks(chunker, cue)
+
+
 def _prepare_dub_cache(
     cues: list[CueEntry], cache_dir: Path, profile: VoiceProfile | None, *,
     voice_id: str, voice_fp: str, qa_ver: str, engine_name: str, style_preset: str,
     resolved: ResolvedVoice, raw: dict, force_cues: set[str], read_only: bool, journal: DubJournal | None = None,
 ) -> _DubCache:
-    chunker = ProsodicChunker(max_words_per_chunk=28, min_words_per_chunk=5)
-    chunker.normalizer.set_voice_lexicon(VOICES_DIR / voice_id / "lexicon.json")
-    chunker.normalizer.project = raw.get("project")
+    chunker = _cue_chunker(voice_id, raw.get("project"))
     cue_chunks_map: dict[str, list[SpeechChunk]] = {}
     all_chunks: list[SpeechChunk] = []
     for cue in cues:
-        sc_chunks = chunker.chunk_text(cue.text, scene_id=cue.id, auto_en=True, paragraph_pause=0.20)
-        if not sc_chunks or not all(count_units(ch.normalized.vieneu_text)[0] for ch in sc_chunks):
-            raise ValueError(f"[{cue.id}] Không có nội dung đọc sau chuẩn hóa.")
+        sc_chunks = _speech_chunks(chunker, cue)
         for ch in sc_chunks:
             ch.prompt_style = resolved.prompt_style
             ch.index = len(all_chunks)
