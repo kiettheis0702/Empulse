@@ -1,1 +1,0 @@
-import{j as a}from"./index-B8qHoH7K.js";function n(){return a.jsx("main",{className:"page","aria-label":"Kho giọng",children:a.jsx("p",{role:"status",children:"Trang Kho giọng đang được làm."})})}export{n as default};
