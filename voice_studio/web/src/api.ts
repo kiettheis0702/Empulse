@@ -70,7 +70,7 @@ export interface Submission {
   kind: 'speak'
   voice: string
   text: string
-  overrides: Partial<Settings> & Pick<Settings, 'engine'>
+  overrides: Partial<Settings>
 }
 export const stages = {
   waiting_gpu: 'Đang chờ GPU',

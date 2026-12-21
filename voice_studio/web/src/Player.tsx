@@ -46,7 +46,8 @@ export const usePlayback = create<Playback>((set, get) => ({
       return
     }
     current.player?.pause()
-    set({ track, player: null, playing: false })
+    // A retry from the footer can pass the same object. Restart the load effect.
+    set({ track: track && { ...track }, player: null, playing: false })
   },
 }))
 
@@ -82,11 +83,11 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
   const [duration, setDuration] = useState(0)
   const [position, setPosition] = useState(0)
   const [error, setError] = useState('')
-  const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading')
   useEffect(() => {
     let live = true
     setError('')
-    setReady(false)
+    setStatus('loading')
     setDuration(0)
     setPosition(0)
     const ws = WaveSurfer.create({
@@ -124,14 +125,17 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
       if (!live) return
       setDuration(seconds)
       if (track.startAt && track.startAt < seconds) ws.setTime(track.startAt)
-      setReady(true)
+      setStatus('ready')
       void ws.play().catch(() => {
         if (live) setError('Nhấn phát để nghe.')
       })
     })
     const url = trackUrl(track)
     void ws.load(url).catch(() => {
-      if (live) setError('Không mở được tệp âm thanh.')
+      if (!live) return
+      usePlayback.setState({ player: null, playing: false })
+      setStatus('failed')
+      setError('Không mở được tệp âm thanh. Nhấn phát để thử lại.')
     })
     return () => {
       live = false
@@ -159,7 +163,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
         className="primary round"
         title={play}
         aria-label={play}
-        disabled={!ready}
+        disabled={status === 'loading'}
         onClick={() => {
           setError('')
           usePlayback.getState().select(track)
@@ -186,7 +190,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
         <strong className="block truncate" title={track.title}>
           {track.title}
         </strong>
-        <small>{error || (!ready ? 'Đang tải…' : track.source)}</small>
+        <small>{error || (status === 'loading' ? 'Đang tải…' : track.source)}</small>
       </div>
       <button aria-label="Lặp lại" title="Lặp lại" aria-pressed={loop} onClick={() => setLoop(!loop)}>
         <Repeat />
