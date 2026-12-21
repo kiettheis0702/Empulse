@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from voicecard.card import Tuning, has_card, load_card
 from voicecard.resolve import DUB_TEMPO, ResolvedVoice, Selection, Source, resolve_voice
+from voicecard.studio_voices import studio_shortcut
 
 if TYPE_CHECKING:
     from .engines.base import SynthesisConfig
