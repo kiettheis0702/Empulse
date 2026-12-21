@@ -7,6 +7,7 @@ import os
 import re
 import shutil
 import socket
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -20,9 +21,18 @@ from vidgen.tts import EDGE_VI_VOICES, FPT_VOICES, GEMINI_VOICES, OPENAI_VOICES
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VOICE_STUDIO_ROOT = Path(os.environ.get("VOICE_STUDIO_ROOT", r"D:\AI\VoiceStudio"))
 VOICE_STUDIO_PYTHON = VOICE_STUDIO_ROOT / ".venv" / "Scripts" / "python.exe"
-REPO_PYTHON = REPO_ROOT / ".venv" / "Scripts" / "python.exe"
-if not REPO_PYTHON.is_file():
-    REPO_PYTHON = REPO_ROOT / ".venv" / "bin" / "python"
+
+
+def repo_python(root: Path = REPO_ROOT) -> Path:
+    """Worktrees can share the interpreter that launched the hub."""
+    for name in ("Scripts/python.exe", "bin/python"):
+        python = root / ".venv" / name
+        if python.is_file():
+            return python
+    return Path(sys.executable)
+
+
+REPO_PYTHON = repo_python()
 
 _DOCTOR_CACHE: tuple[float, dict[str, Any]] | None = None
 
