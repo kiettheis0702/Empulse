@@ -61,7 +61,21 @@ export function FloatingGenerateBox({
     enabled: !!id,
     queryFn: () => api<Config>('voices/' + encodeURIComponent(id!) + '/config'),
   })
-  const [changes, update] = useState<Partial<Settings>>({})
+  // Generate keys this component by voice. Keep only explicit edits across remounts.
+  const draftKey = 'viv.draft.overrides.' + id
+  const [changes, setChanges] = useState<Partial<Settings>>(() => {
+    try {
+      const saved = id && JSON.parse(sessionStorage.getItem(draftKey) ?? 'null')
+      return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
+    } catch {
+      return {}
+    }
+  })
+  function update(next: Partial<Settings>) {
+    setChanges(next)
+    if (Object.keys(next).length) sessionStorage.setItem(draftKey, JSON.stringify(next))
+    else sessionStorage.removeItem(draftKey)
+  }
   // The card's pause scale only applies to Studio (default_pause_scale).
   const settings = config.data
     ? {
@@ -168,11 +182,22 @@ export function FloatingGenerateBox({
                 collisionPadding={12}
               >
                 <div className="flex items-center justify-between">
-                  <strong>Thông số · {settings.engine === 'vieneu' ? 'VieNeu' : 'VoxCPM2'}</strong>
+                  <strong>Thông số giọng</strong>
                   <Popover.Close aria-label="Đóng">
                     <X />
                   </Popover.Close>
                 </div>
+                <label>
+                  Mô hình
+                  <select
+                    name="engine"
+                    value={settings.engine}
+                    onChange={(e) => update({ ...changes, engine: e.target.value as Settings['engine'] })}
+                  >
+                    <option value="vieneu">VieNeu</option>
+                    <option value="voxcpm2">VoxCPM2</option>
+                  </select>
+                </label>
                 <label>
                   Hệ số nghỉ{' '}
                   <input
@@ -238,7 +263,7 @@ export function FloatingGenerateBox({
                 kind: 'speak',
                 voice: id,
                 text,
-                overrides: { ...changes, engine: config.data.engine },
+                overrides: changes,
               })
           }}
         >

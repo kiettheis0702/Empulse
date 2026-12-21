@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
-import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
 import * as Popover from '@radix-ui/react-popover'
 import {
   api,
@@ -16,6 +16,7 @@ import {
 import { Listen } from './Player'
 import { go } from './app'
 import { fromHistory } from './api/compare'
+import type { Summary } from './api/projects'
 import { describe, type Jobs } from './jobs'
 
 const date = new Intl.DateTimeFormat('vi-VN', {
@@ -169,6 +170,11 @@ export function HistoryTable({
   reuse: (text: string) => void
 }) {
   const [voice, filter] = useState('')
+  const [project, setProject] = useState('')
+  const projects = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => api<{ projects: Summary[] }>('projects'),
+  })
   const [ids, select] = useState<string[]>([])
   const compare = useMutation({ mutationFn: fromHistory })
   const comparison = {
@@ -181,11 +187,11 @@ export function HistoryTable({
   }
   const byId = useMemo(() => new Map(voices.map((v) => [v.voice_id, v])), [voices])
   const history = useInfiniteQuery({
-    queryKey: ['history', voice],
+    queryKey: ['history', { voice, project }],
     initialPageParam: '',
     queryFn: ({ pageParam }) =>
       api<HistoryPage>(
-        'history?' + new URLSearchParams({ voice_id: voice, cursor: pageParam, limit: '50' }),
+        'history?' + new URLSearchParams({ voice_id: voice, project, cursor: pageParam, limit: '50' }),
       ),
     getNextPageParam: (p) => p.next_cursor,
   })
@@ -195,18 +201,19 @@ export function HistoryTable({
   const extra =
     result.data &&
     !items.some((i) => i.history_id === latest) &&
-    (!voice || result.data.voice_id === voice)
+    (!voice || result.data.voice_id === voice) &&
+    (!project || result.data.project_slug === project)
       ? result.data
       : null
   return (
     <>
       <header className="flex items-center gap-2">
-        <h2 className="flex items-center gap-2">
+        <h2 className="flex shrink-0 items-center gap-2">
           <History />
           Lịch sử
         </h2>
         <select
-          className="ml-auto"
+          className="flex-1"
           aria-label="Lọc lịch sử theo giọng"
           value={voice}
           onChange={(e) => filter(e.target.value)}
@@ -218,15 +225,39 @@ export function HistoryTable({
             </option>
           ))}
         </select>
+        <select
+          className="flex-1"
+          name="project"
+          aria-label="Lọc lịch sử theo dự án"
+          value={project}
+          disabled={!projects.data?.projects.length && !project}
+          onChange={(e) => setProject(e.target.value)}
+        >
+          <option value="">{projects.isPending ? 'Đang tải…' : 'Tất cả dự án'}</option>
+          {project && !projects.data?.projects.some((p) => p.slug === project) && (
+            <option value={project}>{project}</option>
+          )}
+          {projects.data?.projects.map(({ slug, title }) => (
+            <option key={slug} value={slug}>
+              {title || slug}
+            </option>
+          ))}
+        </select>
         <button
           title="Làm mới lịch sử"
           aria-label="Làm mới lịch sử"
           disabled={history.isFetching}
-          onClick={() => history.refetch()}
+          onClick={() => {
+            history.refetch()
+            projects.refetch()
+          }}
         >
           <RefreshCw />
         </button>
       </header>
+      {projects.isError && (
+        <p role="alert" className="warn">Không tải được danh sách dự án. Hãy làm mới lịch sử.</p>
+      )}
       {!!ids.length && (
         <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
           <button
@@ -242,7 +273,7 @@ export function HistoryTable({
           {compare.error && <p role="alert" className="warn">{compare.error.message}</p>}
         </div>
       )}
-      <div className="records overflow-y-auto flex-1 min-h-0" key={voice}>
+      <div className="records overflow-y-auto flex-1 min-h-0" key={JSON.stringify([voice, project])}>
         {jobs.cancel.error && (
           <p role="alert" className="warn">
             {jobs.cancel.error.message}
