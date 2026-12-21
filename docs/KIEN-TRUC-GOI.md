@@ -23,8 +23,8 @@ Chạy `python -m pytest -q tests/test_import_boundaries.py` để kiểm tra im
 
 | Gói | Venv | Thư mục test | Nhóm trong `pyproject.toml` | Lệnh chạy |
 |---|---|---|---|---|
-| `voicecard` | `.venv` của repo | `tests/` (tương thích) | Không có, chỉ dùng thư viện chuẩn | thư viện |
-| `media_common` | `.venv` của repo | `media_common/tests/` | `media` | thư viện |
+| `voicecard` | Cả hai venv | `tests/` (tương thích) | Không có, chỉ dùng thư viện chuẩn | thư viện |
+| `media_common` | Cả hai venv | `media_common/tests/` | `media` | thư viện |
 | `vidgen` | `.venv` của repo | `vidgen/tests/` | `vidgen` | `python -m vidgen` |
 | `edit_studio` | `.venv` của repo | `edit_studio/tests/` | `edit` | `python -m edit_studio` |
 | `studio_hub` | `.venv` của repo | `studio_hub/tests/` | `hub` | `python -m studio_hub` |
