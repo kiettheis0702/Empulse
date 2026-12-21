@@ -1,0 +1,69 @@
+{
+  "title": "Vì sao việc làm dở luôn ám ảnh tâm trí bạn?",
+  "slug": "hieu-ung-zeigarnik-2026",
+  "template": "bespoke",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+4%",
+    "continuous": true,
+    "pause": 0.65
+  },
+  "music": {
+    "file": "auto",
+    "volume": 0.24
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "GIẢI MÃ TÂM LÝ",
+    "theme": "midnight-stage",
+    "source": "Bluma Zeigarnik (1927)"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "brain-overload",
+      "narration": "Bạn có để ý một việc làm xong là quên ngay, nhưng chỉ một việc bỏ dở lại cứ xoay vòng ám ảnh tâm trí suốt cả đêm?",
+      "emphasis": ["bỏ dở", "ám ảnh tâm trí"],
+      "sfx_cues": [
+        {"type": "pop", "t": 0.45},
+        {"type": "impact", "at": "bỏ dở", "fallback": 2.6},
+        {"type": "tick", "t": 3.8}
+      ]
+    },
+    {
+      "id": "vienna",
+      "kind": "vienna-cafe-coin",
+      "narration": "Năm 1927 tại Vienna, nhà tâm lý học Bluma Zeigarnik phát hiện bồi bàn nhớ vanh vách các bàn chưa thanh toán, nhưng quên rất nhanh ngay khi khách vừa trả tiền. Thí nghiệm cho thấy việc dang dở được nhớ tốt hơn gần gấp đôi.",
+      "emphasis": ["Năm 1927", "chưa thanh toán", "gần gấp đôi"],
+      "sfx_cues": [
+        {"type": "swish", "t": 0.04},
+        {"type": "ding", "at": "trả tiền", "fallback": 6.2},
+        {"type": "impact", "at": "gần gấp đôi", "fallback": 10.5}
+      ]
+    },
+    {
+      "id": "apps",
+      "kind": "cliffhanger-ring",
+      "narration": "Não bộ coi việc chưa xong là một tab đang chạy ngầm. Đó là lý do phim luôn cắt đúng lúc gay cấn nhất, còn ứng dụng hiện thanh hồ sơ tám mươi lăm phần trăm để kéo bạn quay lại.",
+      "emphasis": ["tab đang chạy ngầm", "tám mươi lăm phần trăm"],
+      "sfx_cues": [
+        {"type": "shutter", "t": 0.05},
+        {"type": "impact", "at": "gay cấn", "fallback": 3.8},
+        {"type": "pop", "at": "tám mươi lăm", "fallback": 6.4}
+      ]
+    },
+    {
+      "id": "takeaway",
+      "kind": "pen-close-loop",
+      "narration": "Muốn tắt chiếc tab chạy ngầm đó trước khi đi ngủ, bạn không cần làm xong ngay. Chỉ cần ghi ra giấy bước đầu tiên cho sáng mai, não bộ sẽ yên tâm giải phóng tâm trí.",
+      "emphasis": ["ghi ra giấy", "giải phóng tâm trí"],
+      "sfx_cues": [
+        {"type": "paper", "at": "ghi ra giấy", "fallback": 3.8},
+        {"type": "ding", "at": "giải phóng", "fallback": 6.8}
+      ]
+    }
+  ]
+}

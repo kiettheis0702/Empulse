@@ -1,0 +1,270 @@
+{
+  "title": "Tiếng Anh 9 · Tổng ôn Unit 1–3",
+  "slug": "english9-unit1-3",
+  "template": "empire/english-review",
+  "renderer": "html",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+4%",
+    "pitch": "+0Hz",
+    "continuous": true,
+    "pause": 0.6,
+    "align": false
+  },
+  "music": {
+    "file": "none"
+  },
+  "sfx": false,
+  "brand": {
+    "name": "EMPIRE",
+    "series": "ÔN GỌN",
+    "source": "Tài liệu tổng ôn Tiếng Anh 9 Unit 1–3 do người dùng cung cấp"
+  },
+  "sources": [
+    {
+      "url": "C:/Users/ADMIN/Downloads/Noi_dung_Tong_on_Tieng_Anh_9_Unit_1-3.docx",
+      "supports": "Nội dung, thứ tự 5 chủ điểm và toàn bộ ví dụ"
+    },
+    {
+      "url": "https://www.ef.com/wwen/english-resources/english-grammar/infinitive/",
+      "supports": "Wh-word + to-infinitive có thể có tân ngữ trước wh-word"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/conditionals-zero-first-second",
+      "supports": "Diễn đạt điều kiện loại 1 là tình huống có thể xảy ra"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/probability",
+      "supports": "May và might biểu đạt khả năng chưa chắc chắn"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Tiếng Anh chín, Unit một đến ba: năm phần cần nhớ trước giờ kiểm tra. Lưu lại, mình ôn từng phần nhé!",
+      "title": "ÔN GỌN\nTIẾNG ANH 9",
+      "chapter": "GIỮA KỲ · UNIT 1–3",
+      "emphasis": []
+    },
+    {
+      "id": "wh-what",
+      "kind": "explain",
+      "narration": "Đầu tiên, từ để hỏi cộng to và động từ nguyên mẫu. I don't know what to do next. Tôi không biết nên làm gì tiếp theo. Nhìn nhé: what là từ để hỏi, tiếp theo là to do. Phần này diễn tả điều mình nên làm, và sau to, động từ giữ nguyên mẫu.",
+      "title": "Không biết\nlàm gì tiếp?",
+      "chapter": "01 · TỪ ĐỂ HỎI + TO V",
+      "emphasis": []
+    },
+    {
+      "id": "wh-how",
+      "kind": "explain",
+      "narration": "Can you show me how to use this machine? Bạn chỉ tôi cách dùng máy này nhé? How to use nghĩa là cách sử dụng. Chú ý, sau show có me. Người thực hiện hành động trong cụm nguyên mẫu được hiểu theo ngữ cảnh, không nhất thiết là chủ ngữ của câu chính.",
+      "title": "Chỉ mình\ncách dùng nhé!",
+      "chapter": "01 · TỪ ĐỂ HỎI + TO V",
+      "emphasis": []
+    },
+    {
+      "id": "wh-toolkit",
+      "kind": "explain",
+      "narration": "Các từ thường gặp là what, where, when, how, who, và which đi với danh từ. Trước đó thường có know, decide, ask, wonder, tell, show, explain, learn, hoặc find out. Nhận ra nhóm này là bạn đã có dấu hiệu để chọn cấu trúc.",
+      "title": "Nhận diện\nđúng cấu trúc",
+      "chapter": "01 · TỪ ĐỂ HỎI + TO V",
+      "emphasis": []
+    },
+    {
+      "id": "wh-warning",
+      "kind": "explain",
+      "narration": "Riêng why không dùng theo mẫu từ để hỏi cộng to và động từ này nhé. Gặp câu hỏi trắc nghiệm, đừng thấy từ để hỏi là chọn to ngay!",
+      "title": "Một bẫy\ncần tránh",
+      "chapter": "01 · TỪ ĐỂ HỎI + TO V",
+      "emphasis": []
+    },
+    {
+      "id": "double-more",
+      "kind": "explain",
+      "narration": "Phần hai, so sánh kép: càng thế này, càng thế kia. The more you practise, the more confident you become. Càng luyện tập, bạn càng tự tin. Mỗi vế đều bắt đầu bằng the, rồi đến dạng so sánh hơn. Hai vế đi thành một cặp.",
+      "title": "Càng luyện,\ncàng tự tin",
+      "chapter": "02 · SO SÁNH KÉP",
+      "emphasis": []
+    },
+    {
+      "id": "double-harder",
+      "kind": "explain",
+      "narration": "The harder you study, the better results you get. Càng chăm học, kết quả càng tốt. Công thức là the cộng so sánh hơn, rồi chủ ngữ và động từ; vế sau cũng vậy. Nhớ đủ the ở cả hai vế!",
+      "title": "Hai vế,\nmột quy luật",
+      "chapter": "02 · SO SÁNH KÉP",
+      "emphasis": []
+    },
+    {
+      "id": "irregular",
+      "kind": "explain",
+      "narration": "Có bốn nhóm bất quy tắc cần nhớ: good thành better, bad thành worse, much hoặc many thành more, little thành less. Đừng tự thêm er vào các từ này nhé!",
+      "title": "Đổi đúng\ndạng so sánh",
+      "chapter": "02 · SO SÁNH KÉP",
+      "emphasis": []
+    },
+    {
+      "id": "pv-look-at",
+      "kind": "explain",
+      "narration": "Phần ba, tám cụm động từ quen thuộc. Look at: nhìn vào. Look at the board, please. Hãy nhìn lên bảng.",
+      "title": "look at",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 1/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-get-up",
+      "kind": "explain",
+      "narration": "Get up: thức dậy. I get up at six a.m. Tôi thức dậy lúc sáu giờ sáng. Up ở đây đi cùng get để tạo nghĩa của cả cụm.",
+      "title": "get up",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 2/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-turn-down",
+      "kind": "explain",
+      "narration": "Turn down có thể là vặn nhỏ âm lượng, hoặc từ chối. She turned down my offer. Trong câu này là từ chối lời đề nghị, không phải vặn nhỏ nhé!",
+      "title": "turn down",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 3/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-break-down",
+      "kind": "explain",
+      "narration": "Break down: máy móc hoặc đồ vật bị hỏng. My car broke down yesterday. Xe của tôi bị hỏng hôm qua. Broke là dạng quá khứ của break.",
+      "title": "break down",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 4/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-give-up",
+      "kind": "explain",
+      "narration": "Give up: từ bỏ. Don't give up your dream. Đừng từ bỏ ước mơ của bạn. Nhớ cả cụm give up, đừng dịch rời từng từ.",
+      "title": "give up",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 5/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-come-down",
+      "kind": "explain",
+      "narration": "Come down with: bị ốm vì một bệnh. He came down with the flu. Anh ấy bị cúm. Came là dạng quá khứ của come, còn with đi trước tên bệnh.",
+      "title": "come down with",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 6/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-hang-out",
+      "kind": "explain",
+      "narration": "Hang out: đi chơi. I often hang out with my friends. Tôi thường đi chơi cùng bạn bè. Muốn nói đi chơi cùng ai thì thêm with.",
+      "title": "hang out (with)",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 7/8",
+      "emphasis": []
+    },
+    {
+      "id": "pv-cut-down",
+      "kind": "explain",
+      "narration": "Cut down on: cắt giảm. You should cut down on sugar. Bạn nên cắt giảm đường. Nhớ giữ đủ ba phần: cut, down, on.",
+      "title": "cut down on",
+      "chapter": "03 · CỤM ĐỘNG TỪ · 8/8",
+      "emphasis": []
+    },
+    {
+      "id": "conditional",
+      "kind": "explain",
+      "narration": "Phần bốn, câu điều kiện loại một. Mình dùng để nói về điều kiện có thể xảy ra và kết quả của nó. If it rains, we will stay at home. Nếu trời mưa, chúng ta sẽ ở nhà. Mệnh đề if dùng hiện tại đơn. Mệnh đề chính dùng will hoặc một động từ khuyết thiếu phù hợp, rồi đến động từ nguyên mẫu.",
+      "title": "Nếu trời mưa…\nthì ở nhà!",
+      "chapter": "04 · ĐIỀU KIỆN LOẠI 1",
+      "emphasis": []
+    },
+    {
+      "id": "unless",
+      "kind": "explain",
+      "narration": "Unless mang nghĩa if not. Unless you hurry, you will be late. Nếu bạn không nhanh lên, bạn sẽ muộn. Trong ví dụ này, unless you hurry tương đương if you don't hurry.",
+      "title": "Unless\nnghĩa là gì?",
+      "chapter": "04 · ĐIỀU KIỆN LOẠI 1",
+      "emphasis": []
+    },
+    {
+      "id": "clause-order",
+      "kind": "explain",
+      "narration": "Mệnh đề if cũng có thể đứng sau. We will stay at home if it rains. Khi if đứng sau như vậy, không dùng dấu phẩy. Nội dung vẫn là trời mưa thì chúng ta ở nhà.",
+      "title": "Đổi chỗ vế,\nđổi dấu phẩy",
+      "chapter": "04 · ĐIỀU KIỆN LOẠI 1",
+      "emphasis": []
+    },
+    {
+      "id": "modal-form",
+      "kind": "explain",
+      "narration": "Sau động từ khuyết thiếu, động từ luôn ở dạng nguyên mẫu không to. Will stay là đúng. Không viết will to stay, cũng không viết will stays.",
+      "title": "Sau modal,\ngiữ động từ gốc",
+      "chapter": "04 · ĐIỀU KIỆN LOẠI 1",
+      "emphasis": []
+    },
+    {
+      "id": "modal-will",
+      "kind": "explain",
+      "narration": "Cuối cùng, chọn động từ khuyết thiếu theo ý muốn nói. Will nghĩa là sẽ: diễn tả kết quả dự kiến khi điều kiện xảy ra. If it rains, we will stay at home.",
+      "title": "will",
+      "chapter": "05 · MODAL VERBS · 1/6",
+      "emphasis": []
+    },
+    {
+      "id": "modal-can",
+      "kind": "explain",
+      "narration": "Can diễn tả khả năng hoặc sự cho phép. If you finish your homework, you can watch TV. Nếu làm xong bài tập, bạn có thể xem ti vi. Ở đây là sự cho phép.",
+      "title": "can",
+      "chapter": "05 · MODAL VERBS · 2/6",
+      "emphasis": []
+    },
+    {
+      "id": "modal-must",
+      "kind": "explain",
+      "narration": "Must nghĩa là phải, chỉ sự bắt buộc hoặc cần thiết. If you want to pass the exam, you must study harder. Muốn vượt qua bài kiểm tra, bạn phải học chăm hơn.",
+      "title": "must",
+      "chapter": "05 · MODAL VERBS · 3/6",
+      "emphasis": []
+    },
+    {
+      "id": "modal-may",
+      "kind": "explain",
+      "narration": "May diễn tả khả năng, hoặc sự cho phép lịch sự. If you feel tired, you may go home early. Nếu thấy mệt, bạn có thể về sớm. Ví dụ này dùng may để cho phép.",
+      "title": "may",
+      "chapter": "05 · MODAL VERBS · 4/6",
+      "emphasis": []
+    },
+    {
+      "id": "modal-should",
+      "kind": "explain",
+      "narration": "Should nghĩa là nên, dùng để đưa ra lời khuyên. If you have a headache, you should take a rest. Nếu đau đầu, bạn nên nghỉ ngơi.",
+      "title": "should",
+      "chapter": "05 · MODAL VERBS · 5/6",
+      "emphasis": []
+    },
+    {
+      "id": "modal-might",
+      "kind": "explain",
+      "narration": "Might diễn tả khả năng chưa chắc chắn. If we hurry, we might catch the bus. Nếu nhanh lên, có lẽ chúng ta kịp xe buýt. May và might đều nói về khả năng; không cần gán một phần trăm cố định.",
+      "title": "might",
+      "chapter": "05 · MODAL VERBS · 6/6",
+      "emphasis": []
+    },
+    {
+      "id": "recap-1",
+      "kind": "explain",
+      "narration": "Chốt lại nhé: từ để hỏi cộng to và động từ nguyên mẫu, chú ý why. So sánh kép nhớ the ở cả hai vế. Cụm động từ thì học cả cụm và nghĩa trong ngữ cảnh.",
+      "title": "Chốt nhanh\n3 phần đầu",
+      "chapter": "LƯU LẠI ĐỂ ÔN",
+      "emphasis": []
+    },
+    {
+      "id": "recap-2",
+      "kind": "outro",
+      "narration": "Điều kiện loại một: if dùng hiện tại đơn, sau modal là động từ nguyên mẫu không to. Chọn modal theo nghĩa. Lưu video lại, rồi tự đặt một câu với should để ôn nhé!",
+      "title": "Sẵn sàng\nôn lại chưa?",
+      "chapter": "TIẾNG ANH 9 · UNIT 1–3",
+      "emphasis": []
+    }
+  ]
+}

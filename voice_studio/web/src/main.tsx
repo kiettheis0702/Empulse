@@ -1,0 +1,92 @@
+import { Suspense, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AudioLines, Sun, Moon } from 'lucide-react'
+import { AudioPlayer, usePlayback } from './Player'
+import { useJobs } from './jobs'
+import { AppContext, go, useRoute } from './app'
+import { PAGES, findPage } from './nav'
+import './index.css'
+
+const client = new QueryClient({
+  defaultOptions: {
+    queries: { retry: false, refetchOnWindowFocus: false, networkMode: 'always' },
+    mutations: { networkMode: 'always' },
+  },
+})
+function AppFrame() {
+  const [light, toggle] = useState(() => localStorage.getItem('viv.theme') === 'light')
+  const track = usePlayback((s) => s.track)
+  const jobs = useJobs()
+  const route = useRoute()
+  const current = findPage(route.page)
+  const Page = current.page
+  const theme = light ? 'Chế độ tối' : 'Chế độ sáng'
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', !light)
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', light ? '#f5f5f4' : '#111112')
+    localStorage.setItem('viv.theme', light ? 'light' : 'dark')
+  }, [light])
+  useEffect(() => {
+    document.title = 'ViVoice Studio · ' + current.label
+  }, [current])
+  return (
+    <AppContext.Provider value={{ jobs, light }}>
+      <div className="frame flex flex-col">
+        {current.id === 'tao-giong' && (
+          <a className="skip" href="#script">
+            Đến ô nhập lời
+          </a>
+        )}
+        <div className="workspace flex flex-1 min-h-0">
+          <nav aria-label="Điều hướng">
+            <AudioLines className="brand" aria-label="ViVoice" />
+            {PAGES.filter((p) => !p.hidden && (p.enabled || p.fallback)).map((p) => {
+              const Icon = p.icon
+              return p.enabled ? (
+                <button
+                  key={p.id}
+                  aria-label={p.label}
+                  data-tip={p.label}
+                  aria-current={p.id === current.id ? 'page' : undefined}
+                  onClick={() => {
+                    if (p.id !== current.id) go(p.id)
+                    else if (p.id === 'tao-giong')
+                      requestAnimationFrame(() => document.getElementById('script')?.focus())
+                  }}
+                >
+                  <Icon />
+                </button>
+              ) : (
+                <a
+                  key={p.id}
+                  href={p.fallback}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-tip={p.label}
+                  aria-label={p.label}
+                >
+                  <Icon />
+                </a>
+              )
+            })}
+            <button className="theme" data-tip={theme} aria-label={theme} onClick={() => toggle(!light)}>
+              {light ? <Moon /> : <Sun />}
+            </button>
+          </nav>
+          <Suspense fallback={<p role="status">Đang mở {current.label.toLowerCase()}…</p>}>
+            <Page />
+          </Suspense>
+        </div>
+        {track && <AudioPlayer track={track} light={light} />}
+      </div>
+    </AppContext.Provider>
+  )
+}
+createRoot(document.getElementById('root')!).render(
+  <QueryClientProvider client={client}>
+    <AppFrame />
+  </QueryClientProvider>,
+)

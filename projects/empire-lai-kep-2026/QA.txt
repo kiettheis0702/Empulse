@@ -1,0 +1,17 @@
+QA — empire-lai-kep-2026 (Toán thú vị #04: 100 triệu nhận ngay hay 1.000đ nhân đôi 20 ngày?)
+
+1. Nguồn & Toán học:
+   - Cấp số nhân u_n = u_1 * q^(n-1) với u_1 = 1.000 đồng, q = 2 (Đại số THPT).
+   - Ngày 10: 1.000 * 2^9 = 512.000 đồng.
+   - Ngày 18: 1.000 * 2^17 = 131.072.000 đồng (> 100 triệu).
+   - Ngày 20: 1.000 * 2^19 = 524.288.000 đồng (~524,3 triệu đồng riêng ngày thứ 20).
+
+2. Giọng đọc thực tế (từ work/empire-lai-kep-2026/build.json):
+   - Provider: edge (miễn phí, không tốn phí API)
+   - Voice: vi-VN-HoaiMyNeural, alignment: engine (word-boundary từ engine), nén pause > 0.65s.
+   - Lưu ý: Chưa nghe trực tiếp bằng tai người trên loa ngoài; đã kiểm giải mã AAC 48kHz stereo, mean_db = -18.5 dB, peak_db = -4.8 dB (không clipping).
+
+3. Kiểm định hình ảnh & va chạm:
+   - `python -m vidgen qa projects/empire-lai-kep-2026/project.json --widths 320,360,736`: QA OK (41/41 trạng thái, 0 lỗi đè chữ-chữ, chữ-hình, tràn khung chứa hay vi phạm vùng an toàn TikTok).
+   - `python tools/empire_review.py projects/empire-lai-kep-2026/project.json`: OK (21 frames).
+   - `python tools/mp4_sheet.py output/empire-lai-kep-2026.mp4`: decode OK (H.264 1080x1920 @ 30fps + AAC 48kHz, 40.4s).

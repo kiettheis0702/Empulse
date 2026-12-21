@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<script src="{{SHARED}}/world.js"></script>
+<style>
+:root {
+  --emp-paper: #fffaf2;
+  --emp-ink: #01193d;
+  --emp-orange: #f9a619;
+  --emp-muted: #526179;
+  --emp-line: #e8dfd0;
+  --vg-sub-color: #01193d;
+  --vg-sub-accent: #925300;
+  --vg-sub-dim: .80;
+  --vg-sub-weight: 600;
+  --vg-sub-size: 4.4rem;
+  --vg-sub-shadow: none;
+  --vg-sub-bottom: 14%;
+  --vg-map-land: #e7e2d8;
+  --vg-map-line: #fffaf2;
+  --vg-map-hl: #f9a619;
+}
+body { color: var(--emp-ink); background: var(--emp-paper); font-synthesis: none; }
+.masthead { position: absolute; left: 7rem; right: 9rem; top: 8rem; display: flex; align-items: center; justify-content: space-between; }
+.brand-logo { width: 31rem; height: auto; display: block; }
+.edition { color: var(--emp-muted); font-size: 2rem; font-weight: 500; letter-spacing: .12em; }
+.top-rule { position: absolute; left: 7rem; right: 9rem; top: 17rem; height: .15rem; background: var(--emp-line); }
+.top-rule:before { content: ""; display: block; width: 9rem; height: .4rem; background: var(--emp-orange); }
+.page { position: absolute; left: 7rem; right: 9rem; top: 22rem; bottom: 47rem; }
+.eyebrow { font-size: 2.2rem; letter-spacing: .16em; font-weight: 600; text-transform: uppercase; color: var(--emp-muted); margin-bottom: 3.2rem; }
+.headline { margin: 0; font-size: 8.2rem; line-height: 1.18; letter-spacing: -.035em; font-weight: 800; }
+.headline .line { display: block; animation: appear .65s cubic-bezier(.22,1,.36,1) both; }
+.headline .accent { font-style: normal; padding-bottom: .08em; background: linear-gradient(transparent 80%,var(--emp-orange) 80%,var(--emp-orange) 95%,transparent 95%); }
+.lede { font-size: 3.1rem; line-height: 1.5; color: var(--emp-muted); margin: 3rem 0 0; animation: appear .65s both; }
+.hero { margin: 4.4rem 0 0; animation: appear .8s cubic-bezier(.22,1,.36,1) both; }
+.photo { overflow: hidden; width: 100%; height: 60rem; border-radius: 2.3rem; position: relative; background: #e6dfd3; box-shadow: 0 1.3rem 3rem #01193d0d; }
+.photo img, .photo video { width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
+.photo img { animation: photoMove 15s linear both; }
+.credit { color: var(--emp-muted); font-size: 1.9rem; line-height: 1.4; margin-top: 1.5rem; }
+.photo-label { position: absolute; left: 2.5rem; top: 2.5rem; padding: 1rem 1.6rem; background: var(--emp-paper); color: var(--emp-ink); border-radius: .8rem; font-size: 2.2rem; font-weight: 600; }
+.map-shell { position: relative; margin-top: 4rem; height: 54rem; overflow: hidden; border-radius: 2.3rem; background: #e8f1f2; animation: appear .7s both; }
+.map-shell svg { width: 100%; height: 100%; display: block; }
+.emp-country { fill: var(--vg-map-land); stroke: #fffaf2; stroke-width: .35; }
+.emp-country.highlight { fill: var(--emp-orange); }
+.map-name { position: absolute; left: 2.6rem; bottom: 2.6rem; border-radius: .9rem; background: #fffaf2f5; padding: 1rem 1.6rem; font-size: 2.7rem; font-weight: 700; display:flex; gap:1rem; align-items:center; }
+.map-dot { width: 1.4rem; height: 1.4rem; border: .25rem solid #a15e00; border-radius: 50%; }
+.map-caption { margin-top: 1.4rem; color: var(--emp-muted); font-size: 1.9rem; }
+.sea-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2.8rem; }
+.sea { padding: 2.4rem 2.6rem; background: #fff; border: .15rem solid var(--emp-line); border-radius: 1.4rem; animation: appear .65s both; }
+.small-label { font-size: 2rem; letter-spacing: .10em; font-weight: 500; text-transform: uppercase; color: var(--emp-muted); margin-bottom: 1rem; }
+.sea-value { font-size: 3.5rem; line-height: 1.35; font-weight: 700; }
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4.4rem; }
+.option { border-radius: 2rem; background: #fff; border: .15rem solid var(--emp-line); padding: 3.5rem 2.7rem; min-height: 52rem; animation: appear .7s both; }
+.option.preferred { border-color: transparent; background: var(--emp-ink); color: #fff; }
+.option .vg-icon { width: 5rem; height: 5rem; color: #9b6c29; margin-bottom: 3rem; }
+.option.preferred .vg-icon { color: var(--emp-orange); }
+.option h2 { margin: 0 0 3rem; font-size: 4.3rem; line-height: 1.22; font-weight: 700; letter-spacing: -.025em; }
+.option p { font-size: 2.8rem; line-height: 1.6; margin: 2rem 0 0; }
+.option.preferred p { color: #e1e8f2; }
+.option-rule { height: .25rem; width: 7rem; background: var(--emp-orange); margin-top: 2.5rem; }
+.verdict { font-size: 2.6rem; line-height: 1.55; color: var(--emp-muted); margin-top: 3rem; animation: appear .65s both; }
+.stat-block { margin-top: 5.5rem; padding: 4.5rem 0 4rem; border-top: .15rem solid var(--emp-line); border-bottom: .15rem solid var(--emp-line); animation: appear .7s both; }
+.stat-value { font-size: 22rem; line-height: 1.15; font-weight: 800; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.stat-label { display: inline-block; background: var(--emp-orange); color: var(--emp-ink); padding: .6rem 1.6rem; margin-top: 2rem; font-size: 3rem; font-weight: 600; }
+.stat-desc { font-size: 3rem; line-height: 1.6; margin-top: 3rem; max-width: 78rem; color: var(--emp-muted); animation: appear .65s both; }
+.cards { display: grid; gap: 2.4rem; margin-top: 4.5rem; }
+.knowledge-card { display: flex; gap: 3rem; align-items: flex-start; padding: 3.4rem; border-radius: 1.8rem; background: #fff; border: .15rem solid var(--emp-line); animation: appear .65s both; }
+.icon-wrap { flex: 0 0 7rem; height: 7rem; display: grid; place-items: center; color: #915600; background: #fff0d3; border-radius: 1.4rem; }
+.icon-wrap .vg-icon { width: 3.7rem; height: 3.7rem; }
+.knowledge-card h2 { margin: 0; font-size: 3.7rem; line-height: 1.3; font-weight: 700; }
+.knowledge-card p { margin: 1.3rem 0 0; font-size: 2.9rem; line-height: 1.55; color: var(--emp-muted); }
+.outro-question { margin-top: 5rem; border-left: .6rem solid var(--emp-orange); padding: 1rem 0 1rem 3rem; font-size: 4rem; line-height: 1.5; font-weight: 500; animation: appear .7s both; }
+.outro-brand { display: block; width: 42rem; height: auto; margin-top: 6rem; animation: appear .7s both; }
+.cta { display: block; width: fit-content; max-width: 100%; margin-top: 3.6rem; padding: 1.5rem 2.3rem; border-radius: 1rem; background: var(--emp-orange); color: var(--emp-ink); font-size: 2.8rem; line-height: 1.4; font-weight: 700; animation: appear .65s both; }
+.quote-text { font-size: 5.7rem; line-height: 1.5; font-weight: 500; margin: 4rem 0; }
+.points-list { padding-left: 4rem; font-size: 3.6rem; line-height: 1.6; margin-top: 5rem; }
+.points-list li { padding-left: 1.5rem; margin-bottom: 2rem; animation: appear .65s both; }
+.points-list li::marker { color: #925300; }
+.source { position: absolute; top: 74%; left: 7rem; right: 9rem; font-size: 1.9rem; line-height: 1.4; color: var(--emp-muted); }
+.progress { position: absolute; left: 7rem; right: 9rem; top: 90%; height: .3rem; background: #e8dfd0; }
+.progress-bar { height: 100%; background: var(--emp-orange); transform-origin: left; }
+.vg-w.now { color: var(--emp-ink); background: #f9a61966; border-radius: .12em; }
+.vg-w.em.said { color: #925300; font-weight: 700; }
+@keyframes appear { from { opacity: 0; transform: translateY(2rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes photoMove { from { transform: scale(1); } to { transform: scale(1.055); } }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <svg class="brand-logo" viewBox="102 765 1653 246" role="img" aria-label="Empire Team">
+    <image width="1875" height="1875" href="{{SHARED}}/../empire/discovery-light/assets/empire-logo-original.png"/>
+  </svg>
+  <span class="edition" id="edition"></span>
+</header>
+<div class="top-rule"></div>
+<main class="page" id="page"></main>
+<div class="source" id="source"></div>
+<div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+<script>
+(() => {
+  const P = VG.project, S = VG.scene, D = S.data, T = VG.timing;
+  const root = document.getElementById("page");
+  const $ = VG.el, esc = VG.esc;
+  const at = (phrase, fallback) => VG.timeOf(phrase) ?? fallback;
+  const show = (el, t) => VG.reveal(el, Math.max(0, t));
+  const logo = document.querySelector(".brand-logo");
+  document.getElementById("edition").textContent =
+    String(P.scene_index + 1).padStart(2, "0") + " / " + String(P.scene_count).padStart(2, "0");
+  root.appendChild($("div", "eyebrow", esc(D.kicker || P.brand.kicker || "EMPIRE · KHÁM PHÁ")));
+
+  function headline(title, lines) {
+    const h = $("h1", "headline");
+    const pieces = lines?.length ? lines : [title || P.title];
+    pieces.forEach((text, i) => {
+      const line = $("span", "line");
+      line.appendChild($("span", i === pieces.length - 1 ? "accent" : "", esc(text)));
+      show(line, .15 + i * .13);
+      h.appendChild(line);
+    });
+    root.appendChild(h);
+  }
+  function lede(text, t=.5) {
+    if (text) root.appendChild(show($("p", "lede", esc(text)), t));
+  }
+  function hero(media, t=.7) {
+    if (!media) return;
+    const figure = show($("figure", "hero"), t);
+    const frame = $("div", "photo");
+    frame.appendChild(VG.mediaEl(media, ""));
+    if (D.photo_label) frame.appendChild($("div", "photo-label", esc(D.photo_label)));
+    figure.appendChild(frame);
+    const credit = media.credit || D.caption;
+    if (credit) figure.appendChild($("figcaption", "credit", esc(credit)));
+    root.appendChild(figure);
+  }
+  function regionMap(host, codes) {
+    const entries = codes.map(c => window.WORLD_MAP[c]).filter(Boolean);
+    if (!entries.length) return;
+    const b = [
+      Math.min(...entries.map(v => v.b[0])) - 25,
+      Math.min(...entries.map(v => v.b[1])) - 20,
+      Math.max(...entries.map(v => v.b[2])) + 25,
+      Math.max(...entries.map(v => v.b[3])) + 20
+    ];
+    const svg = VG.svg("svg", { viewBox: [b[0], b[1], b[2]-b[0], b[3]-b[1]].join(" "), "aria-label": "Bản đồ vị trí quốc gia", role: "img" });
+    for (const [code, item] of Object.entries(window.WORLD_MAP)) {
+      svg.appendChild(VG.svg("path", { d: item.d, class: "emp-country" + (codes.includes(code) ? " highlight" : "") }));
+    }
+    host.appendChild(svg);
+  }
+  switch (S.kind) {
+    case "hook":
+    case "image":
+      headline(D.title, D.title_lines);
+      lede(D.subtitle || D.caption, .55);
+      hero(VG.media, .85);
+      break;
+    case "map": {
+      headline(D.title, D.title_lines);
+      lede(D.subtitle || "Một điểm nối trên bản đồ thế giới.");
+      const box = show($("div", "map-shell"), .8);
+      regionMap(box, D.highlight || ["EGY"]);
+      const name = $("div", "map-name");
+      name.appendChild($("span", "map-dot"));
+      name.appendChild($("span", "", esc(D.labels?.[0]?.text || D.focus || "Vị trí")));
+      box.appendChild(name);
+      root.appendChild(box);
+      root.appendChild($("div", "map-caption", esc(D.note || "Bản đồ vị trí quốc gia")));
+      const pair = $("div", "sea-pair");
+      (D.figures || []).slice(0, 2).forEach(([label, value], i) => {
+        const sea = show($("div", "sea"), at(value, 2.3+i*1.2) - .12);
+        sea.appendChild($("div", "small-label", esc(label)));
+        sea.appendChild($("div", "sea-value", esc(value)));
+        pair.appendChild(sea);
+      });
+      root.appendChild(pair);
+      break;
+    }
+    case "compare": {
+      headline(D.title, D.title_lines);
+      lede(D.subtitle);
+      const columns = $("div", "comparison");
+      [D.left || {}, D.right || {}].forEach((data, i) => {
+        const panel = show($("section", "option" + (i ? " preferred" : "")), .85 + i * .3);
+        panel.appendChild(VG.icon(i ? "ship" : "route", {stroke: 1.7}));
+        panel.appendChild($("h2", "", esc(data.name || "")));
+        panel.appendChild($("div", "option-rule"));
+        (data.points || []).slice(0,3).forEach(p => panel.appendChild($("p", "", esc(p))));
+        columns.appendChild(panel);
+      });
+      root.appendChild(columns);
+      if (D.verdict) root.appendChild(show($("p", "verdict", esc(D.verdict)), at("hành trình rất dài", 6)));
+      break;
+    }
+    case "stat": {
+      headline(D.title || D.label || "Một con số", D.title_lines);
+      const block = show($("div", "stat-block"), .8);
+      block.appendChild($("div", "stat-value", esc(D.value || "")));
+      block.appendChild($("div", "stat-label", esc(D.label || "")));
+      root.appendChild(block);
+      if (D.desc) root.appendChild(show($("p", "stat-desc", esc(D.desc)), at("ngày", 1.5)));
+      break;
+    }
+    case "cards": {
+      headline(D.title, D.title_lines);
+      lede(D.subtitle);
+      const list = $("div", "cards");
+      (D.cards || []).slice(0,3).forEach((data, i) => {
+        const card = show($("section", "knowledge-card"), i ? at("giúp", 5) : 1);
+        const icon = $("div", "icon-wrap"); icon.appendChild(VG.icon(data.icon || "book-open", {stroke: 1.8}));
+        card.appendChild(icon);
+        const text = $("div", "card-text");
+        text.appendChild($("h2", "", esc(data.title || "")));
+        text.appendChild($("p", "", esc(data.text || "")));
+        card.appendChild(text);
+        list.appendChild(card);
+      });
+      root.appendChild(list);
+      break;
+    }
+    case "outro": {
+      headline(D.title, D.title_lines);
+      lede(D.line);
+      if (D.question) root.appendChild(show($("div", "outro-question", esc(D.question)), at("nếu thiếu nó", 2)));
+      const endLogo = logo.cloneNode(true);
+      endLogo.classList.add("outro-brand"); endLogo.classList.remove("brand-logo");
+      root.appendChild(show(endLogo, at("Đó là lúc", 5)));
+      if (D.cta) root.appendChild(show($("div", "cta", esc(D.cta)), at("Đó là lúc", 5) + .2));
+      break;
+    }
+    case "quote":
+      headline(D.title || "Một góc nhìn");
+      root.appendChild(show($("blockquote", "quote-text", esc(D.quote || S.narration)), .8));
+      lede(D.author);
+      break;
+    default: {
+      headline(D.title, D.title_lines);
+      const list = $("ul", "points-list");
+      (D.points?.length ? D.points : [S.narration]).slice(0,4).forEach((p,i) => list.appendChild(show($("li", "", esc(p)), .8+i*.7)));
+      root.appendChild(list);
+    }
+  }
+  document.getElementById("source").textContent = P.brand.source ? "Nguồn: " + P.brand.source : "";
+  VG.addSeek(t => {
+    const k = Math.max(0, Math.min(1, (T.start+t) / T.total));
+    document.getElementById("progress-bar").style.transform = `scaleX(${k})`;
+  });
+})();
+</script>
+</body>
+</html>

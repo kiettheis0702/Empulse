@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('01 · Cách dùng · TH3', 0);
+  Z.head('Bắt đầu từ quá khứ, <span class="acc">kéo dài đến nay</span>', { t: 0.05 });
+  const L = Z.line({ top: 62, t: 0.3 });
+  const tS = Z.T('bắt đầu', 0.15), tLong = Z.T('kéo dài', 0.3), tEx = Z.T('Ví dụ', 0.5), tFive = Z.T('for five years', 0.68);
+  Z.svg(L.X(0.25) - 1, 49, 8, 12, '<path d="M8 110 V8 M8 10 C 30 -4, 50 24, 74 10 V 54 C 50 68, 30 40, 8 54" fill="#FF6FAE" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>', tS, 'z-drop');
+  Z.cap('bắt đầu', L.X(0.25) - 2, 68, tS + 0.2);
+  const bar = Z.h('div', 'z-bar', '', { left: L.X(0.25), top: 59.8, width: L.X(1) - L.X(0.25) - 6 });
+  Z.a(bar, 'z-grow', tLong, 1.2, 'cubic-bezier(.6,0,.2,1)');
+  Z.pill('5 năm', { left: 48, top: 47, r: -3, t: tFive, bg: '#FFE96B', size: 4.2 });
+  Z.card({ left: 6, top: 80, right: 8, r: -1, lbl: 'VÍ DỤ', t: tEx + 0.1, tMark: tEx + 0.8, tVi: Z.T('Tôi đã học', 0.82),
+    en: 'I <span class="z-mk">have studied</span> English <span style="border-bottom:.6rem solid var(--g)">for five years</span>.',
+    vi: 'Tôi đã học tiếng Anh được 5 năm.' });
+  Z.sticker('mai-desk.png', { left: 62, top: 116, width: 30, r: 4, t: tEx + 0.5, wobble: true });
+</script>
+</body>
+</html>

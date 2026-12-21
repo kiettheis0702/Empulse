@@ -1,0 +1,27 @@
+Empire | 12 công thức Vật lý 11 kèm 12 cái bẫy: bản xem thử 1 phút (2026-11-27)
+Trạng thái: BẢN NHÁP CHỜ NGHE DUYỆT. Chưa đăng, chưa chép lên Drive.
+
+Nội dung: mở đầu + công thức 01 (x = A cos(ωt + φ)), 02 (ω = 2π/T = 2πf), 03 (v_max = ωA, a = −ω²x), mỗi công thức có một thẻ BẪY.
+Kịch bản đầy đủ: projects/empire-vl11-full/KICH-BAN.md.
+Hình: bộ lõi bespoke của repo + projects/empire-vl11-1min/film.js, nền tối, chỉ dùng vương miện làm logo.
+
+Giọng: ViVoice Studio, giọng empire-nam (extra.rights_confirmed = true). Engine voxcpm2, preset edu-clear, tempo 1.12.
+- Mốc từ: MMS forced alignment, 13/13 đoạn, khớp đúng chữ kịch bản.
+- Độ giống giọng (timbre) trung bình 0,759, thấp nhất 0,633 (ngưỡng cảnh báo 0,55).
+- ASR đánh dấu 10/13 đoạn cần nghe lại. Đa số do ASR ghi cách đọc thành ký hiệu ("ô mê ga" thành Omega, "ích" thành X), không phải lỗi giọng.
+- Cần nghe kỹ các đoạn sau:
+  - Đoạn 4, "luôn dương": ASR nghe thành "Luân Dương".
+  - Đoạn 6, "Cái bẫy" ở công thức 01: ASR nghe thành "Cái 7".
+  - Đoạn 8, "héc": ASR nghe thành "hét".
+  - Đoạn 11, "bình phương ích": ASR nghe thành "ít".
+- Trang nghe từng câu: work/_tts-cache/6f828748515b329c.studio/review.html
+- Đã đổi "Bẫy:" thành "Cái bẫy:" vì ở bản trước ASR nghe cả 3 lần "Bẫy" thành "7".
+- Lời đọc viết theo cách đọc (ích, a cốt, tê, ép, héc, ra đi an). Chữ chạy trên màn hình đổi lại sang ký hiệu (x, cos, t/T, f, Hz, rad/s).
+
+Kiểm:
+- vidgen qa --widths 320,360,736: QA OK (33 trạng thái, mật độ chữ ≤ 24 từ).
+- output/empire-vl11-1min.mp4: 53,5 s, 1080x1920@30, h264 + aac 48 kHz stereo, mean -18,3 dB, peak -1,8 dB, decode OK.
+- Đã xem khung MP4 (output/empire-vl11-1min-review/sheet-1.jpg, sheet-2.jpg) và khung QA.
+- Chưa nghe bằng tai: người kiểm không phát được âm thanh.
+
+Sửa trong lần làm này: SVG gộp nhiều dấu cách liền nhau làm lệch phép đo ký tự ở công thức 03, đã thêm white-space: pre.

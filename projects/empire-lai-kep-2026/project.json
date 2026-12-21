@@ -1,0 +1,77 @@
+{
+  "title": "Nhận ngay 100 triệu hay 1.000đ nhân đôi 20 ngày?",
+  "slug": "empire-lai-kep-2026",
+  "template": "empire/vi-sao",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+4%",
+    "continuous": true,
+    "pause": 0.65
+  },
+  "music": {
+    "file": "auto",
+    "mood": "tech",
+    "volume": 0.28
+  },
+  "sfx": "rich",
+  "brand": {
+    "series": "TOÁN THÚ VỊ",
+    "episode": "#04",
+    "theme": "navy",
+    "source": "Đại số THPT — Cấp số nhân & Lũy thừa"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "cover": "100 TRIỆU NGAY\nHAY 1.000Đ NHÂN ĐÔI?",
+      "title": "100 triệu nhận ngay\nhay 1.000đ nhân đôi?",
+      "narration": "Nếu được chọn nhận ngay một trăm triệu đồng, hoặc ngày đầu chỉ lấy một nghìn đồng rồi mỗi ngày sau gấp đôi ngày trước trong hai mươi ngày, bạn chọn bên nào?"
+    },
+    {
+      "id": "predict",
+      "kind": "predict",
+      "title": "Trực giác của bạn chọn gì?",
+      "options": [
+        "A. Nhận ngay 100 triệu",
+        "B. 1.000đ nhân đôi 20 ngày"
+      ],
+      "answer": 1,
+      "answer_at": "thắng áp đảo",
+      "sfx_cues": [
+        { "type": "ding", "at": "thắng áp đảo", "volume": 0.34 }
+      ],
+      "narration": "Nghe một nghìn đồng có vẻ quá nhỏ. Nhưng phương án thắng áp đảo lại chính là một nghìn đồng nhân đôi."
+    },
+    {
+      "id": "explain",
+      "kind": "explain",
+      "title": "14 ngày đầu: gần như đi ngang",
+      "pill": "Ngày 10 mới chỉ 512.000đ",
+      "pill_at": "năm trăm",
+      "narration": "Bất ngờ nằm ở chỗ suốt mười ngày đầu, con số tăng rất chậm. Tới tận ngày thứ mười, ô đó mới chỉ đạt năm trăm mười hai nghìn đồng."
+    },
+    {
+      "id": "answer",
+      "kind": "answer",
+      "title": "Cú bứt phá của lũy thừa 2",
+      "takeaway": "Ngày 20 = 1.000 × 2¹⁹ ≈ 524,3 triệu",
+      "takeaway_at": "lũy thừa",
+      "sfx_cues": [
+        { "type": "pop", "at": "vượt mốc", "volume": 0.30 }
+      ],
+      "narration": "Nhưng từ ngày mười tám, số tiền vượt mốc một trăm triệu. Riêng ngày thứ hai mươi chạm năm trăm hai mươi tư triệu đồng nhờ quy luật lũy thừa cơ số hai."
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "title": "Sức mạnh của cấp số nhân",
+      "cta": "Follow EMPIRE",
+      "next": "Vì sao tờ giấy không gấp đôi quá 8 lần?",
+      "narration": "Đó chính là cấp số nhân trong toán phổ thông. Đố bạn nếu thêm đúng một ngày nữa thì con số lên bao nhiêu? Bình luận và theo dõi Empire nhé."
+    }
+  ]
+}

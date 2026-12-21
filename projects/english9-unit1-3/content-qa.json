@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "source_sha256": "fa5db8adfd30bb112b63c597ed78652eb463ffeb76db3b48d046e0def8975230",
+  "english_examples_checked": 19,
+  "missing": [],
+  "phrasal_verbs": 8,
+  "modal_verbs": 6,
+  "chapters": 5,
+  "examples": [
+    "Can you show me how to use this machine?",
+    "Don't give up your dream.",
+    "He came down with the flu.",
+    "I don't know what to do next.",
+    "I get up at 6 a.m.",
+    "I often hang out with my friends.",
+    "If it rains, we will stay at home.",
+    "If we hurry, we might catch the bus.",
+    "If you feel tired, you may go home early.",
+    "If you finish your homework, you can watch TV.",
+    "If you have a headache, you should take a rest.",
+    "If you want to pass the exam, you must study harder.",
+    "Look at the board, please.",
+    "My car broke down yesterday.",
+    "She turned down my offer.",
+    "The harder you study, the better results you get.",
+    "The more you practise, the more confident you become.",
+    "You should cut down on sugar.",
+    "Unless you hurry, you will be late."
+  ],
+  "source_modified": false,
+  "paid_api_requests": 0
+}

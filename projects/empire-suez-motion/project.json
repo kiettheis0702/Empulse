@@ -1,0 +1,203 @@
+{
+  "title": "Empire | Suez: lối tắt giữa hai biển",
+  "slug": "empire-suez-motion",
+  "template": "empire/discovery-motion",
+  "aspect": "9:16",
+  "fps": 30,
+  "quality": "max",
+  "voice": {
+    "provider": "gemini",
+    "name": "Charon",
+    "continuous": true,
+    "pause": 0.7,
+    "master": true,
+    "align": true
+  },
+  "images": {
+    "provider": "free",
+    "quality": "high",
+    "style": "project-specific director treatment"
+  },
+  "music": {
+    "file": "news-synth.mp3",
+    "volume": 0.2
+  },
+  "sfx": false,
+  "brand": {
+    "name": "EMPIRE TEAM",
+    "kicker": "KHÁM PHÁ · ĐỊA LÝ",
+    "source": "Suez Canal Authority"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Chỉ một dải đất ở Ai Cập, nhưng mở được lối đi qua đó lại thay đổi cả đường đi của tàu biển. Đó là câu chuyện của kênh đào Suez.",
+      "title": "Một lối tắt giữa hai biển",
+      "subtitle": "Kênh đào Suez · Ai Cập",
+      "image": {
+        "path": "../max-dia-ly-suez/media/suez.png",
+        "credit": "Ảnh minh họa AI"
+      },
+      "highlight": [
+        "EGY"
+      ],
+      "focus": "EGY",
+      "emphasis": [
+        "lối đi"
+      ],
+      "title_lines": [
+        "Một lối tắt",
+        "giữa hai biển"
+      ],
+      "photo_label": "KÊNH ĐÀO SUEZ",
+      "hero_word": "SUEZ"
+    },
+    {
+      "id": "where",
+      "kind": "map",
+      "narration": "Hãy tìm Ai Cập trên bản đồ. Phía bắc là Địa Trung Hải, còn phía đông có Biển Đỏ. Kênh đào nối hai vùng biển này qua eo đất Suez.",
+      "title": "Suez nằm ở đâu?",
+      "highlight": [
+        "EGY"
+      ],
+      "focus": "EGY",
+      "labels": [
+        {
+          "code": "EGY",
+          "text": "Ai Cập"
+        }
+      ],
+      "figures": [
+        [
+          "Đầu bắc",
+          "Địa Trung Hải"
+        ],
+        [
+          "Đầu nam",
+          "Biển Đỏ"
+        ]
+      ],
+      "note": "Bản đồ khu vực · vị trí quốc gia",
+      "zoom": 0.82,
+      "emphasis": [
+        "Địa Trung Hải",
+        "Biển Đỏ"
+      ],
+      "title_lines": [
+        "Hai vùng biển.",
+        "Một lối nối."
+      ],
+      "subtitle": "Ai Cập · điểm nối hai vùng biển"
+    },
+    {
+      "id": "route",
+      "kind": "compare",
+      "narration": "Với nhiều hải trình giữa châu Âu và châu Á, con đường này giúp tàu không phải vòng xuống tận phía nam châu Phi. Một lối nối ngắn có thể thay đổi một hành trình rất dài.",
+      "title": "Vì sao lối tắt quan trọng?",
+      "left": {
+        "name": "Vòng châu Phi",
+        "code": "ZAF",
+        "points": [
+          "Đi xuống phía nam châu Phi",
+          "Hành trình có thể dài hơn"
+        ]
+      },
+      "right": {
+        "name": "Qua Suez",
+        "code": "EGY",
+        "points": [
+          "Địa Trung Hải nối Biển Đỏ",
+          "Rút ngắn nhiều hải trình"
+        ]
+      },
+      "verdict": "Mức tiết kiệm tùy cảng đi và cảng đến.",
+      "highlight": [
+        "EGY",
+        "ZAF"
+      ],
+      "focus": [
+        "EGY",
+        "ZAF"
+      ],
+      "emphasis": [
+        "không phải vòng"
+      ],
+      "title_lines": [
+        "Vòng cả châu Phi?",
+        "Hay qua Suez."
+      ]
+    },
+    {
+      "id": "history",
+      "kind": "stat",
+      "narration": "Kênh đào được khánh thành ngày mười bảy tháng mười một năm một nghìn tám trăm sáu mươi chín. Từ đó, đây trở thành một tuyến kết nối hàng hải quan trọng.",
+      "value": "1869",
+      "label": "Năm khánh thành",
+      "desc": "Ngày 17 tháng 11 năm 1869",
+      "highlight": [
+        "EGY"
+      ],
+      "focus": "EGY",
+      "emphasis": [
+        "khánh thành"
+      ],
+      "title_lines": [
+        "Một dấu mốc",
+        "lịch sử"
+      ],
+      "date_display": "17 THÁNG 11"
+    },
+    {
+      "id": "network",
+      "kind": "cards",
+      "narration": "Điều thú vị là giá trị của một tuyến đường không chỉ nằm ở chiều dài của nó. Còn phải xem nó nối những nơi nào, và giúp các hành trình khác ngắn đi ra sao.",
+      "title": "Giá trị nằm ở kết nối",
+      "cards": [
+        {
+          "title": "Hai vùng biển",
+          "text": "Địa Trung Hải và Biển Đỏ.",
+          "icon": "droplets"
+        },
+        {
+          "title": "Nhiều hải trình",
+          "text": "Một liên kết trong mạng lưới toàn cầu.",
+          "icon": "route"
+        }
+      ],
+      "highlight": [
+        "EGY"
+      ],
+      "focus": "EGY",
+      "emphasis": [
+        "kết nối"
+      ],
+      "title_lines": [
+        "Giá trị nằm ở",
+        "kết nối"
+      ],
+      "subtitle": "Một liên kết nhỏ, nhiều hành trình."
+    },
+    {
+      "id": "outro",
+      "kind": "outro",
+      "narration": "Lần tới nhìn một con kênh trên bản đồ, hãy thử hỏi: nếu thiếu nó, tàu phải đi đường nào? Đó là lúc những đường kẻ bắt đầu kể chuyện.",
+      "title": "Bản đồ biết kể chuyện",
+      "line": "Một lối tắt. Nhiều hành trình.",
+      "cta": "Khám phá cùng Empire",
+      "highlight": [
+        "EGY"
+      ],
+      "focus": "EGY",
+      "emphasis": [
+        "đi đường nào"
+      ],
+      "title_lines": [
+        "Bản đồ biết",
+        "kể chuyện"
+      ],
+      "question": "Nếu thiếu con kênh, tàu phải đi đường nào?"
+    }
+  ],
+  "renderer": "html"
+}

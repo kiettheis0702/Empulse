@@ -1,0 +1,31 @@
+23 NGƯỜI — BẢN THỬ 1 — 21/10/2026
+
+Đầu ra: output/empire-birthday-23.mp4 và .srt.
+70,867 giây; 1080 × 1920; 30 fps; H.264 + AAC; 7 cảnh creative SVG.
+Giọng thực: Edge vi-VN-NamMinhNeural, đọc liền mạch, mốc từ alignment=engine.
+Nhạc: calm-synth.mp3, mức cấu hình 0,13. Không có SFX.
+
+Nội dung
+- Tính lại độc lập bằng math.prod: P(23) = 0,5072972343; P(22) = 0,4756953077.
+- 253 là số cặp, không phải số biến cố độc lập dùng trong phép tính xác suất.
+- Khớp sinh nhật là ngày và tháng; năm có thể khác nhau.
+- Ghi rõ mô hình độc lập, 365 ngày đồng khả năng, bỏ qua 29/2.
+- Đối chiếu tài liệu Harvard: https://www.physics.harvard.edu/resource/sol46pdf.
+
+Hình
+- Đã xem 21 khung HTML và 21 khung lấy từ MP4, cùng 12 khung trước/sau chuyển cảnh.
+- Không thấy chữ tràn vùng an toàn. Font thực của toàn bộ SVG là các weight Be Vietnam Pro.
+- Negative control cố ý thiếu font phát hiện Arial/Times New Roman, chứng minh kiểm tra có thể phát hiện fallback.
+- Tua tới/lùi: 6 cảnh khớp pixel tuyệt đối. Cảnh pairs giữ nguyên DOM; 14 pixel trên hơn 2 triệu pixel khác tối đa 4/255 một kênh, nằm ở khử răng cưa các cạnh. Không phát hiện sai trạng thái hoạt ảnh.
+- Sửa mốc dừng bộ đếm: 22 tại 1,61 giây cảnh pairs; 253 tại 6,251 giây; người 23/343 ngày tại 1,489 giây cảnh multiply. Kiểm trực tiếp ở các mốc lời đọc đã qua.
+
+Âm thanh và phụ đề
+- Giải mã toàn MP4 thành công; mean volume -18,4 dBFS, peak -2,3 dBFS, không clipping.
+- 45 cue SRT đúng thứ tự, trong thời lượng; toàn văn khớp kịch bản.
+- Gemini 2.5 Flash nghe riêng audio trích từ MP4: chép đủ nội dung, đúng các số, không báo lỗi đáng kể.
+- Review video trước vòng chỉnh thấy lời rõ, nhạc nhẹ; đề nghị đồng bộ bộ đếm. Đã chỉnh và xuất lại, giữ nguyên audio.
+- Nhận xét model về số đếm "không tăng dần" không được chấp nhận: đó là các giá trị trung gian tăng dần bị lấy mẫu thưa. Điều chỉnh nhịp dừng là cải thiện khả năng đọc, không sửa công thức.
+- Model review là hỗ trợ, không phải người nghe kiểm chứng. Hai phản hồi đầu bị lỗi ghi console Unicode và đã được gọi lại; log thành công lưu trong research/birthday-23-review/model-*-review.json. Không khẳng định hóa đơn API thực tế khi chưa đọc tài khoản billing.
+
+Bằng chứng: research/birthday-23-review/visual-qa.json, export-qa.json, encoded-contact-1.jpg, encoded-contact-2.jpg, encoded-cuts.jpg.
+Bản thử chờ phản hồi người dùng; chưa phải mẫu phong cách được duyệt.

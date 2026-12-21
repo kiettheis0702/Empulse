@@ -1,0 +1,10 @@
+{
+  "name": "empire/discovery-motion",
+  "title": "Empire — Khám phá chuyển động",
+  "description": "Nền sáng, nhận diện nhỏ; camera bản đồ, hải trình vẽ theo lời đọc, tàu chuyển động và sơ đồ kết nối. Chuyển động xác định theo thời gian.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "map", "compare", "cards"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36
+}

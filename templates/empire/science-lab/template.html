@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+:root{--paper:#fffaf2;--ink:#01193d;--orange:#f9a619;--teal:#087f8c;--coral:#c95342;--vg-sub-color:#01193d;--vg-sub-accent:#9a5000;--vg-sub-shadow:none;--vg-sub-bottom:12.5%;--vg-sub-size:4rem;--vg-sub-dim:.6}
+body{background:var(--paper);color:var(--ink);font-synthesis:none}
+svg text{font-family:'Be Vietnam Pro';font-synthesis:none}
+.brand{position:absolute;top:6rem;right:6.7rem;width:18rem;height:2.7rem;z-index:20;opacity:.9}
+.series{position:absolute;top:6rem;left:6.7rem;font-size:1.9rem;font-weight:700;letter-spacing:.12em;color:#526476;z-index:20}
+.heading{position:absolute;top:13rem;left:6.7rem;right:6.7rem;z-index:10}
+h1{font-size:7.4rem;font-weight:900;line-height:1.12;letter-spacing:-.035em;margin:0}
+h1 .line{display:block;overflow:hidden;padding:.4rem 0;margin:-.4rem 0}
+h1 .line span{display:block;animation:rise .8s cubic-bezier(.22,1,.36,1) both}
+h1 .line:nth-child(2) span{animation-delay:.15s;color:#9a5000}
+.lede{font-size:2.9rem;color:#526476;line-height:1.45;margin-top:2rem;animation:fade .8s .8s both}
+.formula{position:absolute;top:124rem;left:7rem;right:7rem;text-align:center;font-size:5.8rem;font-weight:800;line-height:1.25;z-index:10}
+.formula sub{font-size:.55em;vertical-align:sub}
+.formula .caption{display:block;font-size:2.6rem;font-weight:500;line-height:1.4;margin-top:1.5rem;color:#526476}
+.lesson-tag{position:absolute;top:40rem;left:7rem;right:7rem;font-size:2.6rem;font-weight:700;letter-spacing:.06em;color:#087f8c;z-index:10}
+.source{position:absolute;left:6.7rem;bottom:22%;font-size:1.8rem;color:#647080;z-index:20}
+.progress{position:absolute;bottom:8.5%;left:6.7rem;right:6.7rem;height:2px;background:#01193d15}
+.progress i{display:block;height:100%;background:var(--orange);transform-origin:left}
+.vg-cue{background:#fffaf2e8;border-radius:.3rem}
+.diagram{width:100%;height:100%;position:absolute;inset:0}
+@keyframes rise{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(2rem)}to{opacity:1;transform:none}}
+</style></head><body>
+<svg id="diagram" class="diagram" viewBox="0 0 1080 1920"></svg>
+<div class="series">VÌ SAO? · VẬT LÝ</div>
+<svg class="brand" viewBox="102 765 1653 246" aria-label="Empire"><image href="{{SHARED}}/../empire/discovery-light/assets/empire-logo-original.png" width="1875" height="1875"/></svg>
+<div class="heading" id="heading"></div>
+<div class="source">Sơ đồ không theo tỉ lệ · OpenStax / NASA</div>
+<div class="progress"><i id="progress"></i></div>
+<script>
+(()=>{
+const S=VG.scene,D=S.data||{},T=VG.timing,svg=document.getElementById('diagram');
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},at=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,p)=>a+(b-a)*p;
+const sv=(tag,attrs,parent=svg)=>{const e=VG.svg(tag,attrs);parent.append(e);return e};
+const tx=(x,y,str,size=30,color='#01193d',weight=600,anchor='middle',parent=svg)=>{const e=sv('text',{x,y,fill:color,'font-size':size,'font-weight':weight,'text-anchor':anchor},parent);e.textContent=str;return e};
+const show=(e,p)=>e.style.opacity=clamp(p);
+const hooks=[];
+function heading(lines,lede){const box=document.getElementById('heading');box.innerHTML='<h1>'+lines.map(s=>'<span class="line"><span>'+VG.esc(s)+'</span></span>').join('')+'</h1>'+(lede?'<div class="lede">'+VG.esc(lede)+'</div>':'')}
+function html(cls,content){const e=VG.el('div',cls,content);document.body.append(e);return e}
+function formula(content,caption){return html('formula',content+'<span class="caption">'+caption+'</span>')}
+const defs=sv('defs',{});
+const waterGrad=sv('linearGradient',{id:'waterGradient',x1:0,y1:0,x2:0,y2:1},defs);
+sv('stop',{offset:'0%','stop-color':'#a9dce0'},waterGrad);sv('stop',{offset:'100%','stop-color':'#e6f3f0'},waterGrad);
+const hullD='M-290 0 L290 0 L222 126 Q202 164 155 170 L-155 170 Q-202 164 -222 126 Z';
+const innerD='M-253 20 L253 20 L190 120 Q180 142 145 145 L-145 145 Q-180 142 -190 120 Z';
+let sequence=0;
+function ship(){
+ const g=sv('g',{'data-motion':'ship'}),id='hold'+sequence++;
+ const clip=sv('clipPath',{id},defs);sv('path',{d:innerD},clip);
+ const superstructure=sv('g',{},g);
+ sv('rect',{x:-218,y:-140,width:78,height:140,rx:6,fill:'#ecf0ef',stroke:'#01193d','stroke-width':6},superstructure);
+ sv('rect',{x:-229,y:-146,width:101,height:12,rx:3,fill:'#01193d'},superstructure);
+ for(let i=0;i<2;i++)sv('rect',{x:-206+i*28,y:-113,width:19,height:25,rx:2,fill:'#73bfc9'},superstructure);
+ sv('path',{d:'M-180 -146 L-180 -183 L-139 -172 L-180 -161',fill:'#f9a619',stroke:'#01193d','stroke-width':3},superstructure);
+ sv('path',{d:hullD,fill:'#173658',stroke:'#01193d','stroke-width':5},g);
+ const cavity=sv('path',{d:innerD,fill:'#fffaf2'},g);
+ const flood=sv('rect',{x:-270,y:145,width:540,height:180,fill:'#73c4cf','clip-path':`url(#${id})`},g);
+ const rim=sv('path',{d:'M-287 0 H287',fill:'none',stroke:'#f9a619','stroke-width':9,'stroke-linecap':'round'},g);
+ const cargo=sv('g',{},g);
+ const containers=[];
+ for(let i=0;i<3;i++){
+  const c=sv('g',{},cargo),x=-100+i*105;
+  sv('rect',{x,y:-80,width:96,height:76,rx:4,fill:i===1?'#f9a619':'#d58d42',stroke:'#fffaf2','stroke-width':3},c);
+  for(let j=1;j<4;j++)sv('path',{d:`M${x+j*23} -72 V-12`,stroke:'#fffaf270','stroke-width':2},c);
+  containers.push(c);
+ }
+ const air=tx(0,85,'KHÔNG KHÍ',27,'#526476',600,'middle',g);
+ return {g,cavity,flood,rim,superstructure,cargo,containers,air,set:(x,y,s=1,rot=0)=>g.setAttribute('transform',`translate(${x} ${y}) rotate(${rot}) scale(${s})`)};
+}
+function tank(y=935){
+ const back=sv('g',{});svg.insertBefore(back,svg.firstChild.nextSibling);
+ sv('rect',{x:60,y,width:960,height:1390-y,rx:15,fill:'url(#waterGradient)'},back);
+ const wave=sv('path',{fill:'none',stroke:'#63aebb','stroke-width':4},svg);
+ const boundary=sv('path',{d:'M60 650 V1390 H1020 V650',fill:'none',stroke:'#9ab6bd','stroke-width':3},back);
+ hooks.push(t=>{let d=`M60 ${y}`;for(let x=60;x<1020;x+=80)d+=` Q${x+20} ${y+5*Math.sin(t*1.1+x/90)} ${x+40} ${y} T${x+80} ${y}`;wave.setAttribute('d',d)});
+ return {back,wave,y};
+}
+function arrow(color,label){
+ const g=sv('g',{'data-motion':'force'}),line=sv('path',{fill:'none',stroke:color,'stroke-width':9,'stroke-linecap':'round'},g);
+ const tip=sv('path',{fill:color},g),txt=tx(0,0,label,30,color,700,'middle',g);
+ return {g,set:(x,y,length,dir)=>{const end=y+dir*length;line.setAttribute('d',`M${x} ${y} V${end}`);tip.setAttribute('d',`M${x} ${end+dir*9} L${x-17} ${end-dir*20} L${x+17} ${end-dir*20}Z`);txt.setAttribute('x',x);txt.setAttribute('y',end+(dir<0?-24:55));},line};
+}
+function bubbles(x,y,t,opacity=1){
+ const nodes=[];for(let i=0;i<5;i++)nodes.push(sv('circle',{r:4+i%3,fill:'none',stroke:'#66aaba','stroke-width':2}));
+ hooks.push(time=>nodes.forEach((n,i)=>{const p=((Math.max(0,time-t)+i*.55)%3)/3;n.setAttribute('cx',x+25*Math.sin(i*2+p*4));n.setAttribute('cy',y-p*170);show(n,at(time,t,t+.5)*(1-p)*opacity)}));
+}
+let edu={mode:S.id};
+switch(S.id){
+case 'hook':{
+ heading(['Thép thì chìm.','Sao tàu lại nổi?'],'Cùng vật liệu. Khác cách chiếm chỗ.');
+ const water=tank(945),boat=ship();boat.set(770,875,.63);show(boat.air,0);
+ const cube=sv('g',{'data-motion':'block'});
+ sv('rect',{x:-62,y:-62,width:124,height:124,rx:6,fill:'#536b83',stroke:'#01193d','stroke-width':6},cube);
+ sv('path',{d:'M-62 -62 L-35 -88 H88 L62 -62 M62 -62 H88 V35 L62 62',fill:'#8096a5',stroke:'#01193d','stroke-width':5},cube);
+ const a=tx(265,670,'KHỐI THÉP ĐẶC',27,'#526476',700),b=tx(770,670,'TÀU THÂN RỖNG',27,'#526476',700);
+ const verdict=tx(540,1450,'Điều gì tạo ra sự khác biệt?',32,'#01193d',700);
+ bubbles(265,1260,2.2);
+ hooks.push(t=>{const sink=at(t,.9,3.4);cube.setAttribute('transform',`translate(265 ${mix(750,1270,sink)}) rotate(${mix(-7,0,sink)})`);boat.set(770,875+3*Math.sin(t*1.6),.63);show(a,at(t,.5,1.1));show(b,at(t,1.4,2.1));show(verdict,at(t,4.5,5.2));edu={mode:S.id,blockY:mix(750,1270,sink),shipY:875,waterY:945};});break;
+}
+case 'hollow':{
+ heading(['Nhìn cả chiếc tàu,','kể cả phần rỗng.'],'Khối lượng riêng trung bình mới là chìa khóa.');
+ const boat=ship();boat.set(540,820,1.25);show(boat.cargo,0);
+ const shell=tx(182,1095,'VỎ THÉP',27,'#01193d',700),air=tx(850,675,'KHOANG RỖNG',27,'#087f8c',700);
+ const callout=sv('path',{d:'M820 700 L770 745 L680 890',stroke:'#087f8c','stroke-width':3,fill:'none'});
+ const f=formula('D = m / V','Khối lượng riêng = khối lượng ÷ thể tích');
+ const note=tx(540,1160,'Xét cả vỏ tàu và thể tích bao quanh khoang rỗng',26,'#526476',500);
+ hooks.push(t=>{const p=at(t,.5,3);boat.set(540,820,mix(.85,1.25,p));show(boat.superstructure,1-at(t,1,2.4));show(boat.air,at(t,2,2.8));show(air,at(t,2.4,3.1));show(callout,at(t,2.5,3.2));show(shell,at(t,1,1.7));show(note,at(t,5,5.7));show(f,at(t,5.5,6.3));edu={mode:S.id,hollow:true};});break;
+}
+case 'buoyancy':{
+ heading(['Nước cũng','đẩy tàu lên.'],'Lực đẩy Ác-si-mét');
+ const water=tank(955),boat=ship();show(boat.air,0);show(boat.cargo,0);
+ const up=arrow('#087f8c','Lực đẩy'),down=arrow('#c95342','Trọng lượng');
+ const f=formula('F<sub>A</sub> = P','Khi tàu nổi yên: hai lực cân bằng');
+ const caption=tx(540,570,'Lực đẩy = trọng lượng nước bị chiếm chỗ',29,'#087f8c',600);
+ const displaced=sv('path',{d:'M286 955 L307 987 Q328 1027 377 1033 H703 Q752 1027 773 987 L794 955 Z',fill:'#f9a61918',stroke:'#d89425','stroke-width':3,'stroke-dasharray':'9 9'});
+ hooks.push(t=>{const settle=at(t,.4,2.2),reveal=at(t,2,2.8);boat.set(540,mix(730,855,settle),1.05);show(displaced,at(t,1.5,2.5)*(1-at(t,5,6)));
+  up.set(500,980,150,-1);down.set(690,980,150,1);show(up.g,reveal);show(down.g,reveal);show(caption,at(t,3.2,4));show(f,at(t,5.5,6.3));edu={mode:S.id,weight:1,buoyancy:1,draft:mix(0,78,settle)};
+ });break;
+}
+case 'cargo':{
+ heading(['Thêm hàng.','Tàu chìm sâu hơn.'],'Đến một trạng thái cân bằng mới.');
+ const water=tank(920),boat=ship();show(boat.air,0);
+ const draft=sv('path',{fill:'none',stroke:'#087f8c','stroke-width':3});
+ const lab=tx(900,1080,'MỚN NƯỚC',24,'#087f8c',700),cap=tx(540,1380,'Chở nặng hơn, chiếm chỗ nhiều nước hơn',30,'#01193d',700);
+ const up=arrow('#087f8c','Lực đẩy'),down=arrow('#c95342','Trọng lượng');
+ hooks.push(t=>{let load=0,response=0;boat.containers.forEach((c,i)=>{const p=at(t,.7+i*1.6,1.6+i*1.6);c.setAttribute('transform',`translate(0 ${-360*(1-p)})`);show(c,p);load+=p;response+=at(t,1.2+i*1.6,2.3+i*1.6)});
+  const y=810+response*24;boat.set(510,y,1.05);const bottom=y+178.5;draft.setAttribute('d',`M862 920 H888 M875 920 V${bottom} M862 ${bottom} H888`);lab.setAttribute('y',bottom+45);
+  const weight=1+load*.18,buoyancy=1+response*.18;up.set(390,1100,92*buoyancy,-1);down.set(660,1100,92*weight,1);show(up.g,at(t,3.2,4));show(down.g,at(t,3.2,4));show(cap,at(t,6,6.8));edu={mode:S.id,weight,buoyancy,draft:bottom-water.y,shipY:y};
+ });break;
+}
+case 'flood':{
+ heading(['Nếu nước tràn','vào khoang?'],'Khối lượng tăng, thể tích ngoài không tăng tương ứng.');
+ const water=tank(925),boat=ship();show(boat.cargo,0);show(boat.air,0);
+ const jet=sv('path',{d:'M835 735 Q760 750 725 905',fill:'none',stroke:'#73c4cf','stroke-width':15,'stroke-linecap':'round'});
+ const warning=tx(540,590,'KHI NGẬP ĐỦ NHIỀU',28,'#c95342',700);
+ const f=formula('F<sub>A</sub> &lt; P','Lực đẩy không đủ cân bằng trọng lượng');
+ const up=arrow('#087f8c','Lực đẩy'),down=arrow('#c95342','Trọng lượng');
+ hooks.push(t=>{const flood=at(t,1.3,5.1),sink=at(t,4.2,T.duration-.6);boat.set(540,805+sink*230,1.05,sink*3);boat.flood.setAttribute('y',145-flood*135);show(jet,at(t,1,1.6)*(1-at(t,5.5,6.2)));show(warning,at(t,4,4.7));show(f,at(t,5.5,6.3));
+  up.set(230,1080,120,-1);down.set(860,960,120+sink*70,1);show(up.g,at(t,4.1,4.8));show(down.g,at(t,4.1,4.8));edu={mode:S.id,weight:1+sink*.75,buoyancy:1,waterInHold:flood,shipY:805+sink*230};
+ });break;
+}
+case 'outro':{
+ heading(['Từ con tàu','đến bài Vật lý.'],'Cấu trúc thay đổi khả năng nổi.');
+ const tag=html('lesson-tag','KHỐI LƯỢNG RIÊNG · LỰC ĐẨY ÁC-SI-MÉT');
+ const boat=ship();show(boat.cargo,0);show(boat.superstructure,0);boat.set(540,800,1.05);
+ const a=tx(275,640,'D = m / V',48,'#01193d',800),b=tx(825,640,'Nổi yên',35,'#087f8c',700);
+ const f=formula('F<sub>A</sub> = P','Khối lượng riêng trung bình và lượng nước bị chiếm chỗ');
+ const q=tx(540,1140,'Đổi hình dáng, điều gì thay đổi?',33,'#01193d',700);
+ const line=sv('path',{d:'M270 670 C270 745 400 700 450 785 M825 670 C825 745 680 700 630 785',fill:'none',stroke:'#f9a619','stroke-width':4});
+ hooks.push(t=>{boat.set(540,800+4*Math.sin(t*.8),mix(.88,1.05,at(t,0,3)));show(tag,at(t,.5,1.2));show(a,at(t,1,1.7));show(b,at(t,2,2.7));show(line,at(t,2.5,3.2));show(f,at(t,3.3,4.1));show(q,at(t,4.7,5.5));edu={mode:S.id,weight:1,buoyancy:1};});break;
+}
+default:{heading([D.title||VG.project.title],S.narration);}
+}
+VG.addSeek(t=>{hooks.forEach(fn=>fn(t));window.__eduState={...edu,time:t};document.getElementById('progress').style.transform=`scaleX(${clamp(((T.start||0)+t)/(T.total||T.duration))})`});
+})();
+</script></body></html>

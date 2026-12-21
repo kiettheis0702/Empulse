@@ -29,6 +29,8 @@ rồi render như template thường. Phụ đề karaoke được runtime tự 
 | `VG.timing` | `duration`, `voice_offset`, `voice_duration`, `words[{text,t0,t1}]`, `cues`, `envelope`, `start`, `total` |
 | `VG.media` / `VG.image` / `VG.video` / `VG.gallery` | media đã tải: `{url, kind, credit, caption}` |
 | `VG.el`, `VG.svg`, `VG.esc`, `VG.emphasize`, `VG.wordSpans`, `VG.reveal`, `VG.spread`, `VG.seq`, `VG.timeOf` | dựng DOM và canh thời gian |
+| `VG.spring(t, {t0, stiffness, damping, mass})`, `VG.smooth(t, t0, t1)`, `VG.expoOut(x)`, `VG.snapEase(x)` | vật lý lò xo xác định theo `t` và đường cong nhịp TikTok 2026 |
+| `VG.camera(el, [{t, x, y, scale, rotate}, ...])`, `VG.spotlight(els, times, {dim, activeScale})` | camera 2.5D mượt và làm mờ dòng phụ theo nhịp lời đọc |
 | `VG.countUp`, `VG.amp(t)`, `VG.addSeek(fn)` | đếm số, độ lớn giọng, hook mỗi frame |
 | `VG.icon(name)`, `VG.draw(root, t0, dur)` | icon Lucide, vẽ nét tuần tự |
 | `VG.lineChart`, `VG.barChart`, `VG.map`, `VG.mediaEl` | biểu đồ, bản đồ, `<img>/<video>` |

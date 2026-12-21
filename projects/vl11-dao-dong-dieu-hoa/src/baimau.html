@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+/*@CSS paper.css*/
+#sheet { position: absolute; width: 108rem; height: 192rem; transform-origin: 0 0; background:
+  radial-gradient(120% 80% at 15% 10%, #fdfcf9 0%, #FAF9F5 55%, #f3f1ea 100%); box-shadow: 0 0 0 .15rem rgba(70, 63, 51, .10); }
+#sheet .tx { color: #1B1C20; }
+#sheet > * { transform: translateY(9rem); }  /* sheet content sits below the TikTok top bar */
+.q { font: 400 9.4rem/1.1 'Pangolin', 'STIX2', sans-serif; }
+.m { font: 400 9.6rem/1.1 'Pangolin', 'STIX2', sans-serif; }
+.s { font: 400 6rem/1 'Pangolin', 'STIX2', sans-serif; }
+.blue { color: var(--blue) !important; } .red { color: var(--red) !important; }
+#sheet .blue .ch, #sheet .red .ch { color: inherit; }
+.tape { position: absolute; width: 13rem; height: 4.2rem; background: rgba(150, 150, 160, .38); }
+</style>
+</head>
+<body>
+<div id="world"><div class="dots"></div></div>
+<script>
+/*@JS pen.js*/
+/*@JS page.js*/
+window.__setup = async () => {
+  await Promise.all([document.fonts.load('100px Pangolin', 'Tốc độ cực đại'), document.fonts.load('46px "Patrick Hand"', 'VTCB'), document.fonts.load('100px STIX2', 'ωφ')]);
+  const P = PEN, at = P.at, world = document.getElementById('world');
+  const D = VG.duration;
+  const geo = buildPage(world, { done: true });
+  geo.labels([-10, -10, -10]);
+  const S = geo.slot, sc = S.w / 1080;
+
+  // the worked-problem sheet sits in its slot on the page; the camera starts so close it fills the frame
+  const sheet = document.createElement('div'); sheet.id = 'sheet'; world.appendChild(sheet);
+  sheet.style.left = (S.x / 10) + 'rem'; sheet.style.top = (S.y / 10) + 'rem'; sheet.style.transform = `scale(${sc})`;
+  const blk = P.svgLayer(sheet, ''), red = P.svgLayer(sheet, ''), blu = P.svgLayer(sheet, '');
+  const mk = (pts, t0, dur, color, seed, w) => P.stroke(color === 'b' ? blu : color === 'r' ? red : blk, pts, t0, dur,
+    { w: w || 9, color: color === 'b' ? 'var(--blue)' : color === 'r' ? 'var(--red)' : '#1B1C20', seed, amp: 1.4, double: false, op: .93 });
+  const tx = (x, y, cls, txt, t0, cps, seed) => P.text(sheet, x, y, cls, txt, t0, cps || 12, { seed: seed || 1, tilt: 1.3 });
+
+  // cues
+  const tQ = 0.05, tA = at('biên độ năm', 1.2), tW = at('ô mê ga bằng', tA + 1.6), tV = at('tốc độ cực đại', tW + 2.0);
+  const tEq = at('ô mê ga nhân', tV + 1.0), tRes = at('bằng hai mươi', tEq + 1.2), t20 = at('hai mươi', tRes + .3), tSave = at('lưu trang', t20 + 2.2);
+
+  // black: question, page number, axis, block
+  tx(80, 70, 'q', 'Tốc độ cực đại?', tQ, 16, 3);
+  tx(935, 80, 's', '3', 0.9, 10, 4);
+  P.stroke(blk, P.arcPts(962, 118, 52, 52, -1.2, -1.2 + Math.PI * 2.15), 0.95, 0.45, { w: 6, color: '#1B1C20', seed: 5, amp: 1.4, double: false, op: .93, bg: true });
+  mk([[110, 520], [970, 520]], 0.6, 0.5, 'k', 6);
+  [[200, '−A'], [540, 'O'], [880, '+A']].forEach(([x, l], i) => { mk([[x, 498], [x, 542]], 0.95 + i * 0.12, 0.08, 'k', 7 + i); tx(x - (l.length > 1 ? 44 : 20), 556, 's', l, 1.05 + i * 0.12, 10, 9 + i); });
+  mk([[492, 516], [492, 424], [588, 424], [588, 516]], 1.3, 0.4, 'k', 12);
+  // blue givens
+  mk([[540, 690], [540, 722], [880, 722], [880, 690]], tA, 0.4, 'b', 13, 7);
+  tx(560, 748, 's blue', 'A = 5 cm', tA + 0.3, 12, 14);
+  tx(80, 900, 'm blue', 'ω = 4 rad/s', tW, 12, 15);
+  // red unknown: speed at O
+  P.arrow(red, 540, 370, 790, 370, tV, 0.45, { w: 9, head: 30, color: 'var(--red)', seed: 16, double: false, amp: 1.2 });
+  tx(560, 250, 's red', 'v max = ?', tV + 0.3, 14, 17);
+  // algebra: black structure, blue knowns, red answer last
+  tx(80, 1080, 'm', [['v', tEq - 0.4], ['max', tEq - 0.3, 'sub'], [' = ', tEq - 0.15], ['ω', tEq, 'blue'], ['·', tEq + 0.35], ['A', tEq + 0.55, 'blue']], 0, 14, 18);
+  tx(80, 1240, 'm', [['= ', tRes], ['4', tRes + 0.12, 'blue'], ['·', tRes + 0.2], ['5', tRes + 0.28, 'blue'], [' = ', tRes + 0.36]], 0, 14, 19);
+  const ans = tx(520, 1240, 'm red', '20 cm/s', t20 + 0.1, 12, 20);
+  const k = 1080 / world.offsetWidth;
+  const aw = ans.offsetWidth * k, ah = ans.offsetHeight * k;
+  P.stroke(red, P.arcPts(520 + aw / 2, 1240 + ah * 0.55, aw * 0.64, ah * 0.85, -2.4, -2.4 + Math.PI * 2.12), t20 + 0.85, 0.5, { w: 8, color: 'var(--red)', seed: 21, amp: 1.4, double: false, op: .93, bg: true });
+  mk([[520, 1240 + ah + 34], [520 + aw, 1240 + ah + 26]], t20 + 1.3, 0.25, 'r', 22, 7);
+
+  // tape + stamp when the camera pulls back to the whole page
+  [[S.x - 34, S.y - 14, -24], [S.x + S.w - 90, S.y - 16, 20]].forEach(([x, y, r]) => {
+    const d = document.createElement('div'); d.className = 'tape'; d.style.left = (x / 10) + 'rem'; d.style.top = (y / 10) + 'rem';
+    d.style.transform = `rotate(${r}deg)`; world.appendChild(d);
+    VG.addSeek((t) => { d.style.opacity = t >= tSave + 0.75 ? 1 : 0; });
+  });
+  // stamp: the finished page already has it hidden (time 99); write it here, with a yellow loop
+  P.write(geo.stamp, 'LƯU LẠI ĐỂ ÔN ✓', tSave + 1.0, 16, { seed: 90 });
+  P.marker(geo.under, 84, 1414, 440, 46, tSave + 1.0, 0.6, { seed: 33 });
+
+  const pageEls = Array.from(world.children).filter((e) => e !== sheet && !e.classList.contains('dots') && !e.classList.contains('tape'));
+  VG.addSeek((t) => { const v = t >= tSave - 0.1 ? 'visible' : 'hidden'; pageEls.forEach((e) => { e.style.visibility = v; }); });
+  const z0 = 1 / sc;
+  P.camera(world, [
+    { t: 0, x: S.x + S.w / 2, y: S.y + 960 * sc, z: z0 },
+    { t: tSave - 0.05, x: S.x + S.w / 2, y: S.y + 960 * sc, z: z0 },
+    { t: tSave + 1.25, x: 540, y: 880, z: 1.0, e: 'q' },
+    { t: D, x: 540, y: 890, z: 1.012 },
+  ]);
+  P.symbolCaptions(P.SYMBOLS);
+  P.run();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .sign { position: absolute; left: 7rem; right: 9rem; top: 30rem; background: var(--ink); color: #fff; border-radius: 3rem; padding: 4.4rem 4rem 4.6rem;
+    box-shadow: 1.4rem 1.4rem 0 var(--c2); text-align: center; }
+  .sign .crown { width: 22rem; height: 15rem; margin: 0 auto 2.4rem; display: block; }
+  .sign h1 { margin: 0; font: 900 9rem/1.05 'Be Vietnam Pro'; letter-spacing: -.02em; }
+  .sign h1 span { color: var(--hi); }
+  .sign p { margin: 2.4rem 0 0; font: 700 3.4rem/1.3 'Be Vietnam Pro'; color: #C9CEDA; }
+  .cta { position: absolute; top: 98rem; height: 13rem; border: .55rem solid var(--ink); border-radius: 99rem; background: #fff; box-shadow: 1rem 1rem 0 var(--ink);
+    display: flex; align-items: center; gap: 1.8rem; padding: 0 3.4rem; font: 900 4.4rem/1 'Be Vietnam Pro'; box-sizing: border-box; white-space: nowrap; }
+  .cta.f { background: var(--c2); color: #fff; }
+  .next { position: absolute; left: 7rem; right: 14rem; top: 120rem; margin: 0; font: 800 3.4rem/1.3 'Be Vietnam Pro'; color: var(--muted); }
+  .next b { color: var(--ink); }
+</style>
+</head>
+<body>
+<script>
+  K.init(0);
+  const sign = K.h('div', 'sign', '');
+  sign.innerHTML = '<svg class="crown" viewBox="0 0 220 150"><path d="M20 120 L32 40 L78 84 L110 22 L142 84 L188 40 L200 120 Z" fill="#FFD43B" stroke="#FFD43B" stroke-width="10" stroke-linejoin="round"/>' +
+    '<rect x="18" y="124" width="184" height="18" rx="8" fill="#FFD43B"/><circle cx="32" cy="34" r="12" fill="#FF5A1F"/><circle cx="110" cy="16" r="12" fill="#FF5A1F"/><circle cx="188" cy="34" r="12" fill="#FF5A1F"/></svg>' +
+    '<h1>Mai <span>Tiếng Anh</span></h1><p>Ngữ pháp từ cơ bản đến nâng cao</p>';
+  K.a(sign, 'k-pop', 0, 0.5, 'cubic-bezier(.2,.9,.3,1.2)');
+  const tSave = K.T('lưu video', 0.2), tF = K.T('follow', 0.4);
+  const c1 = K.h('div', 'cta', '', { left: 7 }); c1.appendChild(VG.icon('bookmark', { size: '6rem', stroke: 2.6 })); c1.appendChild(document.createTextNode('Lưu video'));
+  const c2 = K.h('div', 'cta f', '', { left: 56 }); c2.appendChild(VG.icon('user-plus', { size: '6rem', stroke: 2.6 })); c2.appendChild(document.createTextNode('Follow'));
+  K.a(c1, 'k-pop', tSave, 0.45, 'cubic-bezier(.2,.9,.3,1.3)');
+  K.a(c2, 'k-pop', tF, 0.45, 'cubic-bezier(.2,.9,.3,1.3)');
+  const nx = K.h('p', 'next', 'Chuyến tiếp theo: <b>cùng chị Mai chinh phục ngữ pháp</b>'); K.a(nx, 'k-fade', Math.min(K.T('follow', 0.4) + 0.4, VG.duration - 3.4), 0.4);
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+{
+  "video": "../../output/english9-motion.mp4",
+  "sfx_wav": "../../work/english9-motion/motion-sfx-raw.wav",
+  "out_mp4": "../../output/mai-motion.mp4",
+  "out_srt": "../../output/mai-motion.srt",
+  "job_name": "mai-motion-ngoc-huyen-2-0",
+  "voice": "ngoc-huyen-2-0",
+  "engine": "voxcpm2",
+  "style_preset": "tiktok-viral",
+  "base_tempo": 1.15,
+  "cues": [
+    {
+      "id": "01_hook",
+      "start": 0.15,
+      "end": 6.25,
+      "text": "Sắp thi cuối kỳ Tiếng Anh 9 rồi, cùng mình lấy trọn điểm mười với năm chủ điểm từ U nít một đến ba nha!"
+    },
+    {
+      "id": "02_card1",
+      "start": 6.6,
+      "end": 8.55,
+      "text": "Phần một: từ để hỏi cộng tu vớp!"
+    },
+    {
+      "id": "03_wh_f1",
+      "start": 8.9,
+      "end": 13.45,
+      "text": "Công thức: chủ ngữ, động từ, cộng <en>what, where, when, how</en>, rồi tới tu vớp."
+    },
+    {
+      "id": "04_wh_f2",
+      "start": 13.65,
+      "end": 20.0,
+      "text": "Ví dụ đang phân vân: <en>I don't know what to do next.</en> Chưa biết làm gì tiếp theo, chốt gọn <en>what to do</en> là xong!"
+    },
+    {
+      "id": "05_wh_u1",
+      "start": 20.35,
+      "end": 24.65,
+      "text": "<en>Can you show me how to use this machine?</en> Bạn chỉ mình cách dùng máy này nhé!"
+    },
+    {
+      "id": "06_wh_u2",
+      "start": 24.8,
+      "end": 29.5,
+      "text": "Thay cho <en>what I should do</en>, rút gọn thành <en>what to do</en>, nghĩa là nên hoặc có thể làm gì!"
+    },
+    {
+      "id": "07_wh_t1",
+      "start": 29.9,
+      "end": 35.2,
+      "text": "Cấu trúc này hay đi sau <en>know, decide, ask, wonder, tell, show, explain, learn</en> và <en>find out</en>."
+    },
+    {
+      "id": "08_wh_t2",
+      "start": 35.4,
+      "end": 39.5,
+      "text": "Nhưng bẫy cực gắt nè: tuyệt đối không dùng <en>why</en> cộng tu vớp, đừng sa bẫy nha!"
+    },
+    {
+      "id": "09_card2",
+      "start": 39.8,
+      "end": 41.75,
+      "text": "Phần hai: cấu trúc so sánh kép!"
+    },
+    {
+      "id": "10_dbl_f1",
+      "start": 42.05,
+      "end": 47.25,
+      "text": "Nghĩa là càng thế này càng thế kia, hai vế đều bắt đầu bằng từ <en>The</en> đi với so sánh hơn, chủ ngữ, động từ."
+    },
+    {
+      "id": "11_dbl_f2",
+      "start": 47.45,
+      "end": 55.6,
+      "text": "Ví dụ nha: <en>The harder you study, the better results you get.</en> Càng học chăm kết quả càng bứt phá, hai vế luôn tăng giảm song song!"
+    },
+    {
+      "id": "12_dbl_i1",
+      "start": 56.05,
+      "end": 60.15,
+      "text": "<en>The more you practise, the more confident you become.</en> Càng luyện tập, bạn càng tự tin!"
+    },
+    {
+      "id": "13_dbl_i2",
+      "start": 60.35,
+      "end": 66.75,
+      "text": "Bộ bất quy tắc nè: <en>good</en> thành <en>better</en>, <en>bad</en> thành <en>worse</en>, <en>much, many</en> thành <en>more</en>, <en>little</en> thành <en>less</en>, cấm ghi <en>gooder</en> nha!"
+    },
+    {
+      "id": "14_card3",
+      "start": 67.0,
+      "end": 68.95,
+      "text": "Phần ba: tám cụm động từ ăn điểm!"
+    },
+    {
+      "id": "15_pv1",
+      "start": 69.45,
+      "end": 72.68,
+      "text": "Nghĩa nhìn vào dùng <en>look at: Look at the board, please.</en>"
+    },
+    {
+      "id": "16_pv2",
+      "start": 72.85,
+      "end": 76.08,
+      "text": "Thức dậy là <en>get up: I get up at six a.m.</en>"
+    },
+    {
+      "id": "17_pv3",
+      "start": 76.25,
+      "end": 80.48,
+      "text": "<en>Turn down</en>, vặn nhỏ hoặc từ chối: <en>She turned down my offer.</en>"
+    },
+    {
+      "id": "18_pv4",
+      "start": 80.65,
+      "end": 84.08,
+      "text": "<en>Break down</en> là bị hỏng: <en>My car broke down yesterday.</en>"
+    },
+    {
+      "id": "19_pv5",
+      "start": 84.25,
+      "end": 87.48,
+      "text": "<en>Give up</en> là từ bỏ: <en>Don't give up your dream.</en>"
+    },
+    {
+      "id": "20_pv6",
+      "start": 87.65,
+      "end": 91.28,
+      "text": "Bị ốm dùng <en>come down with: He came down with the flu.</en>"
+    },
+    {
+      "id": "21_pv7",
+      "start": 91.45,
+      "end": 95.28,
+      "text": "<en>Hang out with</en>, đi chơi cùng: <en>I often hang out with my friends.</en>"
+    },
+    {
+      "id": "22_pv8",
+      "start": 95.45,
+      "end": 98.95,
+      "text": "<en>Cut down on</en> là cắt giảm: <en>You should cut down on sugar.</en>"
+    },
+    {
+      "id": "23_card4",
+      "start": 99.2,
+      "end": 101.15,
+      "text": "Phần bốn: câu điều kiện loại một!"
+    },
+    {
+      "id": "24_cond_f1",
+      "start": 101.55,
+      "end": 107.7,
+      "text": "Vế <en>If</en> chia hiện tại đơn. Còn mệnh đề chính dùng: <en>will, can, must, may, should, might</en>."
+    },
+    {
+      "id": "25_cond_f2",
+      "start": 107.9,
+      "end": 114.1,
+      "text": "<en>If it rains, we will stay at home.</en> Trời mưa thì ở nhà, chỉ điều có thể xảy ra ở hiện tại hoặc tương lai!"
+    },
+    {
+      "id": "26_cond_n1",
+      "start": 114.45,
+      "end": 118.95,
+      "text": "Lưu ý một, <en>Unless</en> chính là <en>If not</en>: <en>Unless you hurry, you will be late.</en>"
+    },
+    {
+      "id": "27_cond_n2",
+      "start": 119.1,
+      "end": 123.15,
+      "text": "Hai, đảo vế <en>If</en> ra phía sau thì dấu phẩy rơi mất luôn, không phẩy nữa nha!"
+    },
+    {
+      "id": "28_cond_n3",
+      "start": 123.3,
+      "end": 128.1,
+      "text": "Và ba, sau động từ khuyết thiếu giữ nguyên mẫu: chọn <en>will stay</en>, cấm ghi <en>will stays</en> hay <en>will to stay</en> nhé!"
+    },
+    {
+      "id": "29_card5",
+      "start": 128.4,
+      "end": 130.35,
+      "text": "Phần năm: nhóm động từ khuyết thiếu!"
+    },
+    {
+      "id": "30_mod_1",
+      "start": 130.75,
+      "end": 135.75,
+      "text": "Theo độ chắc chắn: <en>will</en> là chắc chắn xảy ra, <en>may</en> là có thể, còn <en>might</en> là có lẽ nhưng thấp hơn."
+    },
+    {
+      "id": "31_mod_2",
+      "start": 135.95,
+      "end": 143.3,
+      "text": "Về chức năng: <en>can</en> là có thể làm được, <en>must</en> là bắt buộc phải làm, còn từ <en>should</en> dùng để khuyên nên làm gì."
+    },
+    {
+      "id": "32_swap_1",
+      "start": 143.65,
+      "end": 147.35,
+      "text": "<en>If we hurry, we will catch the bus</en>, chắc chắn kịp xe luôn!"
+    },
+    {
+      "id": "33_swap_2",
+      "start": 147.5,
+      "end": 151.3,
+      "text": "Đổi một từ là đổi cả nghĩa: lật sang <en>we might catch the bus</en> là chỉ có lẽ kịp thôi!"
+    },
+    {
+      "id": "34_recap_1",
+      "start": 151.75,
+      "end": 159.4,
+      "text": "Tóm gọn năm điểm ăn trọn đề thi: từ để hỏi cộng tu vớp, so sánh kép, tám cụm động từ, câu điều kiện loại một và động từ khuyết thiếu."
+    },
+    {
+      "id": "35_recap_2",
+      "start": 159.55,
+      "end": 163.2,
+      "text": "Chụp màn hình bảng tóm tắt này lại để xem trước giờ thi nha!"
+    },
+    {
+      "id": "36_outro",
+      "start": 163.7,
+      "end": 168.4,
+      "text": "Chúc các bạn bứt phá đạt điểm mười Tiếng Anh cuối kỳ! Bấm <en>follow</en> để đón chờ phần hai nhé!"
+    }
+  ]
+}

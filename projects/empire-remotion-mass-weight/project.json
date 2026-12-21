@@ -1,0 +1,67 @@
+{
+  "title": "Empire | Khối lượng và trọng lượng khác nhau thế nào?",
+  "slug": "empire-remotion-mass-weight",
+  "renderer": "remotion",
+  "template": "empire/remotion",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+2%", "pitch": "-3Hz", "continuous": true, "pause": 0.65, "master": true},
+  "music": {"file": "calm-synth.mp3", "volume": 0.15},
+  "sfx": false,
+  "brand": {"name": "EMPIRE TEAM", "kicker": "PHÂN BIỆT", "source": "NASA Glenn Research Center"},
+  "scenes": [
+    {
+      "id": "question", "kind": "hook", "visual": "mass-weight", "step": 0,
+      "title": "Lên Mặt Trăng,\nbạn có mất ký?",
+      "subtitle": "Khối lượng và trọng lượng là hai đại lượng.",
+      "takeaway": "Cùng một người, thay đổi nơi đứng.",
+      "narration": "Một người có khối lượng sáu mươi ki lô gam lên Mặt Trăng sẽ thấy mình nhẹ hơn. Nhưng người đó có thật sự mất đi phần lớn khối lượng không?",
+      "emphasis": ["sáu mươi", "khối lượng"]
+    },
+    {
+      "id": "definitions", "kind": "compare", "visual": "mass-weight", "step": 1,
+      "title": "Một bên là kg.\nMột bên là lực.",
+      "subtitle": "Đừng dùng hai tên này thay cho nhau.",
+      "takeaway": "kg: ki-lô-gam · N: niu-tơn",
+      "narration": "Khối lượng cho biết mức quán tính của vật, đo bằng ki lô gam. Trọng lượng là độ lớn lực hấp dẫn tác dụng lên vật, đo bằng niu tơn.",
+      "emphasis": ["quán tính", "lực hấp dẫn"]
+    },
+    {
+      "id": "mass", "kind": "compare", "visual": "mass-weight", "step": 2,
+      "title": "Đổi nơi đứng,\nkhối lượng vẫn vậy",
+      "subtitle": "Giả sử cơ thể không thêm hoặc mất vật chất.",
+      "takeaway": "Trên Trái Đất: 60 kg · Trên Mặt Trăng: 60 kg",
+      "narration": "Nếu cơ thể không thêm hay mất vật chất, người đó vẫn có khối lượng sáu mươi ki lô gam. Chỉ đổi nơi đứng không làm khối lượng tự biến mất.",
+      "emphasis": ["vẫn", "sáu mươi"]
+    },
+    {
+      "id": "weight", "kind": "chart", "visual": "mass-weight", "step": 3,
+      "title": "Lực hút yếu hơn.\nTrọng lượng nhỏ hơn.",
+      "subtitle": "Gia tốc trọng trường: 9,8 và 1,62 m/s².",
+      "takeaway": "Mặt Trăng: trọng lượng xấp xỉ 1/6 Trái Đất.",
+      "narration": "Trên Trái Đất, trọng lượng của người này khoảng năm trăm chín mươi niu tơn. Trên Mặt Trăng, chỉ còn khoảng chín mươi bảy niu tơn, gần một phần sáu.",
+      "emphasis": ["Trái Đất", "Mặt Trăng", "một phần sáu"]
+    },
+    {
+      "id": "contrast", "kind": "compare", "visual": "mass-weight", "step": 4,
+      "title": "Nhẹ hơn,\nnhưng không ít kg hơn",
+      "subtitle": "Cảm giác nhẹ đến từ lực hút nhỏ hơn.",
+      "takeaway": "Thanh lực chỉ minh họa độ lớn tương đối.",
+      "narration": "Đó là lý do bạn nhẹ hơn trên Mặt Trăng dù khối lượng không đổi. Khi so sánh, hãy nhìn cả đơn vị: ki lô gam hay niu tơn.",
+      "emphasis": ["không đổi", "đơn vị"]
+    },
+    {
+      "id": "remember", "kind": "outro", "visual": "mass-weight", "step": 5,
+      "title": "Một câu để nhớ\nhai khái niệm",
+      "subtitle": "Khối lượng giữ nguyên khi chỉ đổi nơi đứng.",
+      "takeaway": "Theo dõi Empire để hiểu rõ kiến thức quen thuộc.",
+      "narration": "Nhớ ngắn gọn: mang theo ki lô gam, đổi nơi thì có thể đổi niu tơn. Bạn từng dùng lẫn hai từ này chưa? Cùng Empire phân biệt từ hôm nay.",
+      "emphasis": ["ki lô gam", "niu tơn", "Empire"]
+    }
+  ],
+  "sources": [
+    {"title": "NASA — Weight Equation", "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/weight-equation-2/", "supports": "W = m g; mass and weight differ; Earth gravity approx 9.8 m/s²"},
+    {"title": "NASA — Moon", "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/moon/", "supports": "Moon gravity approx 1.62 m/s²"},
+    {"type": "calculation", "claim": "60 × 9.8 = 588 N (rounded 590); 60 × 1.62 = 97.2 N (rounded 97)"}
+  ]
+}

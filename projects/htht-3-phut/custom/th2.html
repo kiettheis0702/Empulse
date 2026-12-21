@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .lab { position: absolute; font: 800 3rem/1.15 'Be Vietnam Pro'; margin: 0; text-align: center; white-space: nowrap; }
+  .lab.past { color: var(--muted); }
+  .lab.res { color: var(--c2); }
+  .bub { position: absolute; width: 13rem; height: 13rem; border-radius: 50%; background: #fff; border: .6rem solid var(--ink); }
+  .bub.res { border-color: var(--c2); }
+  .bub .vg-icon { position: absolute; left: 2.5rem; top: 2.5rem; }
+</style>
+</head>
+<body>
+<script>
+  K.init(1);
+  K.strip(1);
+  K.tag('Ga 01 · Trường hợp 2', 0);
+  K.head('Đã xảy ra — <span class="acc">kết quả còn đến bây giờ</span>', 0.15);
+
+  const tl = K.timeline({ y: 800, x0: 100, x1: 860, t: 0.4 });
+  const tAct = K.T('đã xảy ra', 0.15), tRes = K.T('để lại kết quả', 0.3);
+  // the past event
+  const xE = tl.X(0.3);
+  K.s('circle', { cx: xE, cy: 800, r: 22, fill: '#141A2E' }, null, tAct, 'k-pop');
+  const b1 = K.h('div', 'bub', '', { left: xE / 10 - 6.5, top: 55 });
+  b1.appendChild(VG.icon('key', { size: '8rem', stroke: 2.2 }));
+  K.a(b1, 'k-pop', tAct + 0.1, 0.45, 'cubic-bezier(.2,.9,.3,1.3)');
+  const l1 = K.h('p', 'lab past', 'làm mất', { left: xE / 10 - 6.5, top: 85, width: 13 }); K.a(l1, 'k-fade', tAct + 0.3, 0.4);
+  // arc: consequence travels to NOW
+  K.path(`M 380 700 C 500 520, 680 520, 775 615`, { stroke: '#FF5A1F', w: 9, t: tRes, dur: 0.9 });
+  K.s('path', { d: 'M 740 610 L 775 615 L 764 582', fill: 'none', stroke: '#FF5A1F', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, null, tRes + 0.85, 'k-fade', 0.2);
+  const b2 = K.h('div', 'bub res', '', { left: 79.5, top: 55 });
+  b2.style.color = 'var(--c2)';
+  b2.appendChild(VG.icon('search-x', { size: '8rem', stroke: 2.2 }));
+  K.a(b2, 'k-pop', tRes + 0.9, 0.45, 'cubic-bezier(.2,.9,.3,1.3)');
+  const l2 = K.h('p', 'lab res', 'vẫn chưa thấy', { left: 75, top: 49.5, width: 22 }); K.a(l2, 'k-fade', tRes + 1.1, 0.4);
+
+  const tEx = K.T('Ví dụ', 0.5);
+  const c = K.card({ top: 100, lbl: 'Ví dụ', t: tEx + 0.1, tVi: K.T('Cô ấy đã làm mất', 0.8),
+    en: 'She <span class="mk" data-t="' + (tEx + 0.7) + '">has lost</span> her key.',
+    vi: '→ Cô ấy đã làm mất chìa khóa <b style="color:var(--c2)">(giờ vẫn chưa thấy)</b>.' });
+  K.mark(c);
+</script>
+</body>
+</html>

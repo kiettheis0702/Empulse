@@ -1,0 +1,14 @@
+23 NGƯỜI — BẢN THỬ 1
+
+Định hướng: lời kể liền mạch, minh họa thay đổi theo điều đang giải thích; không cần ảnh stock hoặc ảnh AI. Nền kem, navy, teal và cam Empire. Khung dọc, logo gốc nhỏ, font Be Vietnam Pro cục bộ. Giọng Edge NamMinh, tốc độ mặc định; nhạc tổng hợp có sẵn ở mức nhỏ.
+
+1. Hook: 23 biểu tượng người dần hình thành vòng tròn; hai người được nối và tô cam; số giữa đổi từ 23 sang >50%. Người xem nhận ra kết quả trái trực giác. Đây là minh họa, không phải một cuộc khảo sát thực.
+2. Phạm vi: hai thẻ cùng ngày tháng, khác năm; chuyển từ các đường nối với riêng một người sang cặp bất kỳ. Chốt đúng biến cố cần tính.
+3. Số cặp: các cạnh lần lượt xuất hiện; bộ đếm đi tới 253; phép 23×22/2 giải thích tránh đếm đôi. Không dùng các cặp như các biến cố độc lập để tính xác suất.
+4. Biến cố đối: lịch tượng trưng gồm đủ 365 ô; người thứ hai phải tránh một ngày, người thứ ba phải tránh hai ngày. Các tỷ lệ 365/365, 364/365, 363/365 xuất hiện theo lời.
+5. Nhân xác suất có điều kiện: tăng số người, thêm ngày phải tránh, đến người thứ 23 còn 343 ngày. Tích xác suất tất cả khác ngày sinh bằng khoảng 49,27%.
+6. Đáp án: thanh xác suất đầy 100% chia thành không ai trùng và có ít nhất một cặp trùng. 100% trừ 49,27% được xấp xỉ 50,73%.
+7. Điều kiện và câu hỏi: hiện giả định độc lập, 365 ngày đồng khả năng, bỏ qua ngày nhuận; nhóm tăng từ 23 lên 30 để người xem thử dự đoán. Không gắn 50,73% với mọi nhóm thực tế hoặc khẳng định chắc chắn có cặp trùng.
+
+Nguồn kiểm tra: https://www.physics.harvard.edu/resource/sol46pdf
+Phép tính độc lập của dự án: math-evidence.json.

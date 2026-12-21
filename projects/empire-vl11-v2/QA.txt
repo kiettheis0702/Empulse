@@ -1,0 +1,18 @@
+Empire | 12 công thức Vật lý 11 cuối kì 1: bản thử 10 giây, thiết kế mới (2026-11-26)
+
+Mục đích: duyệt hướng thiết kế mới trước khi làm video đầy đủ. Đây chưa phải bản đăng.
+Thiết kế: viết riêng cho video này, gồm template "creative" + custom/*.html + physics.js. Không dùng templates/empire/_kit, bespoke hay template cũ nào.
+Font công thức: STIX Two Text (OFL), đặt tại templates/_shared/fonts, có đủ chữ Hy Lạp.
+Logo: chỉ dùng vương miện, cắt từ assets/brand/empire/logo-original.png, không vẽ lại.
+
+Giọng: edge vi-VN-HoaiMyNeural, +15%, giọng tạm. Ngày 26/11, Edge không trả âm thanh khi đặt cả rate lẫn pitch. Đặt riêng từng tham số thì đọc được, nên bản này bỏ pitch.
+Phụ đề: tắt phụ đề runtime. Video dùng chữ chạy tự viết, đổi "ô mê ga" thành ω, "phi" thành φ, "mười một" thành 11.
+
+Kiểm:
+- vidgen qa --widths 320,360,736: QA OK (17 trạng thái). Còn WARN read_too_short cho số đo x chạy liên tục; đây là chủ ý, số đo không cần đọc từng giá trị.
+- output/empire-vl11-v2.mp4: 11,6 s, 1080x1920@30, h264 + aac 48 kHz stereo, mean -18,6 dB, peak -4,5 dB, decode OK.
+- Đã xem khung MP4 (output/empire-vl11-v2-review/sheet-1.jpg) và khung QA (work/empire-vl11-v2/qa/qa-sheet.jpg).
+
+Nội dung: x = A cos(ωt + φ); A biên độ, ω tần số góc, φ pha ban đầu; T = 2π/ω.
+Mô phỏng: A = 4 cm, T = 2 s, chọn t = 0 khi vật ở +A nên φ = 0 (ghi ở dòng minh hoạ).
+Con số "12 công thức" là tạm, sẽ chốt theo đề cương.

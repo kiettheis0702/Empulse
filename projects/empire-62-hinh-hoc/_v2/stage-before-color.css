@@ -1,0 +1,228 @@
+/* 62 công thức hình học — v2 "5 công thức mẹ"
+   Nền xanh đêm than chì (không đen thuần) · chữ trắng ngà · MỘT màu nhấn: vàng Empire.
+   Safe zone 1080x1920: x120–960, y160–1440; dưới y840 chỉ dùng x120–780. */
+@font-face { font-family: 'Phudu'; src: url('vendor/fonts/Phudu.ttf') format('truetype'); font-weight: 300 900; }
+@font-face { font-family: 'PhuduTight'; src: url('vendor/fonts/Phudu.ttf') format('truetype'); font-weight: 300 900; ascent-override: 82%; descent-override: 6%; line-gap-override: 0%; }
+@font-face { font-family: 'Montserrat'; src: url('vendor/fonts/Montserrat.ttf') format('truetype'); font-weight: 100 900; }
+
+:root {
+  --gold: #F5A524; --gold-soft: rgba(245,165,36,.16);
+  --ink: #EDE8DF; --mute: #8A93A3; --line: #9FB0C8; --faint: rgba(237,232,223,.08);
+  --card: rgba(255,255,255,.045); --card-bd: rgba(255,255,255,.10);
+  --body: 'Montserrat', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --head: 'Phudu', 'Montserrat', sans-serif;
+  --disp: 'PhuduTight', 'Phudu', sans-serif;
+}
+body { background: #0B1018; color: var(--ink); font-family: var(--body); }
+
+/* ---------- nền ---------- */
+.bg { position: absolute; inset: 0;
+  background: radial-gradient(130% 75% at 50% 28%, #1C2740 0%, #131B2B 46%, #0A0E16 100%); }
+.bg-grid { position: absolute; inset: -12rem; opacity: .9;
+  background-image:
+    linear-gradient(rgba(159,176,200,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159,176,200,.055) 1px, transparent 1px);
+  background-size: 6rem 6rem;
+  -webkit-mask-image: radial-gradient(80% 60% at 50% 40%, #000 30%, transparent 85%);
+          mask-image: radial-gradient(80% 60% at 50% 40%, #000 30%, transparent 85%);
+  animation: grid-drift 30s linear both; }
+@keyframes grid-drift { from { transform: translate(0,0); } to { transform: translate(-6rem,-12rem); } }
+.wm { position: absolute; left: 50%; top: 52%; width: 90rem; transform: translate(-50%,-50%); opacity: .06; }
+.wm img { width: 100%; display: block; }
+
+/* ---------- thương hiệu & đầu trang ---------- */
+.brand { position: absolute; left: 12rem; top: 17rem; display: flex; align-items: center; gap: 1.8rem; }
+.brand img { height: 7.2rem; filter: drop-shadow(0 0 1.4rem rgba(245,165,36,.45)); }
+.brand .bt { font: 900 3rem/1 var(--head); letter-spacing: .06em; color: var(--gold); }
+.brand .bs { font: 600 1.8rem/1 var(--body); letter-spacing: .18em; color: var(--mute); margin-top: .8rem; }
+.cnt { position: absolute; right: 12rem; top: 17.4rem; font: 900 6.4rem/1 var(--head); color: var(--ink); font-variant-numeric: tabular-nums; }
+.cnt small { font-size: 2.8rem; color: var(--mute); font-weight: 700; }
+.cnt .n { color: var(--gold); }
+
+/* ---------- tiêu đề lớn ---------- */
+.h1 { position: absolute; left: 12rem; right: 12rem; font: 900 9.6rem/1 var(--disp); letter-spacing: .005em; color: var(--ink); }
+.h1 em { font-style: normal; color: var(--gold); }
+.kick { position: absolute; left: 12rem; font: 700 2.4rem/1 var(--body); letter-spacing: .2em; color: var(--mute); text-transform: uppercase; }
+
+/* ---------- bức tường 62 công thức ---------- */
+.wall { position: absolute; left: 12rem; width: 66rem; top: 42rem; height: 98rem; }
+.chip { position: absolute; width: 12.4rem; height: 6.9rem; border-radius: 1.1rem; background: var(--card); border: .15rem solid var(--card-bd);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ink); }
+.chip .katex { font-size: 2rem; white-space: nowrap; }
+.chip .kx { margin: 0; }
+.chip.rieng { border-color: rgba(245,165,36,.35); }
+
+/* ---------- 5 công thức mẹ ---------- */
+.moms { position: absolute; left: 12rem; width: 66rem; top: 42rem; }
+.mom { position: absolute; left: 0; width: 66rem; height: 15.2rem; border-radius: 2.2rem; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+  border: .18rem solid var(--card-bd); display: flex; align-items: center; padding: 0 2.6rem; gap: 2.4rem; }
+.mom .no { flex: 0 0 5.4rem; font: 900 6rem/1 var(--disp); color: var(--gold); }
+.mom .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+.mom .lb { font: 700 2rem/1 var(--body); letter-spacing: .14em; color: var(--mute); text-transform: uppercase; }
+.mom .fx { margin: 0; font-size: 3.9rem; color: var(--ink); white-space: nowrap; }
+.mom .ct { font: 800 4.6rem/1 var(--head); color: var(--ink); text-align: right; min-width: 7rem; white-space: nowrap; }
+.mom .ct small { display: block; font: 600 1.5rem/1 var(--body); color: var(--mute); letter-spacing: .08em; margin-top: .6rem; }
+.mom.hot { border-color: rgba(245,165,36,.75); box-shadow: 0 0 3.6rem rgba(245,165,36,.22), inset 0 0 0 .1rem rgba(245,165,36,.25); }
+.rest { position: absolute; left: 0; width: 66rem; top: 83.5rem; height: 7rem; border-radius: 1.6rem; border: .18rem dashed rgba(237,232,223,.18);
+  display: flex; align-items: center; padding: 0 2.6rem; gap: 1.6rem; font: 600 2.3rem/1 var(--body); color: var(--mute); }
+.rest b { font: 800 3.6rem/1 var(--head); color: var(--ink); }
+
+/* ---------- con dấu ---------- */
+.stamp { position: absolute; left: 50%; top: 66rem; transform: translate(-50%,-50%) rotate(-8deg); padding: 2rem 4.4rem; border-radius: 2rem;
+  border: .7rem solid var(--gold); color: var(--gold); font: 900 12rem/1 var(--disp); letter-spacing: .02em; background: rgba(11,16,24,.82);
+  box-shadow: 0 0 6rem rgba(245,165,36,.35); white-space: nowrap; }
+@keyframes stamp-in { 0% { opacity: 0; transform: translate(-50%,-50%) rotate(-8deg) scale(1.9); } 60% { opacity: 1; transform: translate(-50%,-50%) rotate(-8deg) scale(.94); } 100% { opacity: 1; transform: translate(-50%,-50%) rotate(-8deg) scale(1); } }
+
+/* ---------- cảnh suy ra (mẹ số 1) ---------- */
+.mbig { position: absolute; left: 12rem; right: 12rem; top: 31rem; height: 15rem; }
+.mbig .tag { font: 800 2.3rem/1 var(--body); letter-spacing: .16em; color: var(--gold); text-transform: uppercase; }
+.mbig .fx { position: absolute; left: 0; top: 5.6rem; margin: 0; font-size: 6.8rem; color: var(--ink); white-space: nowrap; }
+.fig { position: absolute; left: 12rem; width: 84rem; top: 53rem; height: 42rem; }
+.fig svg { width: 100%; height: 100%; overflow: visible; }
+.fig .ln { fill: none; stroke: var(--line); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.fig .fill { fill: rgba(159,176,200,.07); stroke: none; }
+.fig .acc { stroke: var(--gold); }
+.fig text { font: 400 44px 'KaTeX_Math', serif; font-style: italic; fill: var(--ink); }
+.fig text.up { font: 700 32px var(--body); font-style: normal; fill: var(--mute); }
+.fig text.g { fill: var(--gold); }
+.kid { position: absolute; left: 12rem; width: 66rem; top: 100rem; height: 15rem; border-radius: 2.2rem; border: .2rem solid rgba(245,165,36,.7);
+  background: linear-gradient(180deg, rgba(245,165,36,.10), rgba(245,165,36,.03)); display: flex; align-items: center; padding: 0 3rem; gap: 2.4rem; }
+.kid .no { font: 900 5.2rem/1 var(--disp); color: var(--gold); }
+.kid .nm { white-space: nowrap; font: 800 4.2rem/1 var(--head); text-transform: uppercase; color: var(--ink); }
+.kid .fx { margin: 0 0 0 auto; font-size: 4.6rem; white-space: nowrap; }
+.fam { position: absolute; left: 12rem; width: 66rem; top: 119rem; display: flex; align-items: center; gap: 1.6rem; }
+.fam .t { white-space: nowrap; font: 700 2.1rem/1 var(--body); letter-spacing: .1em; color: var(--mute); text-transform: uppercase; }
+.fam .dots { display: flex; gap: .9rem; }
+.fam .dots i { width: 2.6rem; height: 2.6rem; border-radius: 50%; border: .2rem solid rgba(237,232,223,.25); }
+.fam .dots i.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 1.4rem rgba(245,165,36,.6); }
+.note { position: absolute; font: 600 2.6rem/1 var(--body); color: var(--gold); }
+
+/* ---------- chuyển động ---------- */
+@keyframes up-in { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes pop-in { 0% { opacity: 0; transform: scale(.9); } 65% { opacity: 1; transform: scale(1.02); } 100% { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes punch { from { transform: scale(1.08); } to { transform: none; } }
+.a-up { animation: up-in .5s cubic-bezier(.22,1,.36,1) both; }
+.a-pop { animation: pop-in .45s cubic-bezier(.22,1,.36,1) both; }
+.a-fade { animation: fade-in .4s ease both; }
+
+/* ---------- trang công thức chuẩn (62 hình) ---------- */
+.pf { position: absolute; left: 12rem; width: 84rem; top: 31rem; height: 48rem; display: flex; align-items: center; justify-content: center; }
+.pf svg { overflow: visible; flex: none; }
+.pf .ln { fill: none; stroke: var(--line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pf .ln.mark { stroke: var(--gold); stroke-width: 1.5; }
+.pf .ln.aux { stroke: var(--mute); stroke-width: 1.1; }
+.pf .fl { fill: rgba(159,176,200,.08); stroke: none; }
+.pf .dt { fill: var(--ink); }
+.pf .lb { font: 400 17px 'KaTeX_Math', serif; font-style: italic; fill: var(--ink); }
+.pf .lb.g { fill: var(--gold); }
+.pn { position: absolute; left: 12rem; width: 66rem; top: 81rem; display: flex; align-items: baseline; gap: 2.4rem; white-space: nowrap; }
+.pn b { font: 900 6.4rem/1 var(--disp); color: var(--gold); }
+.pn span { font: 800 5rem/1 var(--head); color: var(--ink); text-transform: uppercase; letter-spacing: .01em; }
+.pfrom { position: absolute; left: 12rem; width: 66rem; top: 90rem; font: 600 2.5rem/1.2 var(--body); color: var(--gold); white-space: nowrap; }
+.pfrom .katex { font-size: 1.15em; }
+.pc { position: absolute; left: 12rem; width: 66rem; top: 96.5rem; max-height: 46.5rem; padding: 2.4rem 3.2rem 2.6rem; border-radius: 2.4rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.03)); border: .18rem solid var(--card-bd);
+  display: flex; flex-direction: column; gap: 1.1rem; }
+.pc .pl { font: 700 1.9rem/1 var(--body); letter-spacing: .16em; color: var(--mute); text-transform: uppercase; margin-top: .6rem; }
+.pc .pl:first-child { margin-top: 0; }
+.pc .pl { margin-bottom: .5rem; }
+.pc .pr { margin: 0; font-size: 3.0rem; color: var(--ink); white-space: nowrap; }
+.pc .pnote { font: 500 2.1rem/1.3 var(--body); color: var(--mute); }
+.pc .pnote i { font-family: 'KaTeX_Math', serif; color: var(--ink); }
+
+/* trang công thức: logo chìm xuống vùng trống cuối khung, không nằm sau thẻ công thức */
+.plate-pg .wm { top: 81%; width: 80rem; opacity: .07; }
+
+/* ---------- bản đầy đủ: thanh tiến độ 6 chặng ---------- */
+.prog { position: absolute; left: 12rem; right: 12rem; top: 27.4rem; height: .7rem; display: flex; gap: .7rem; }
+.prog .seg { position: relative; height: 100%; border-radius: .35rem; background: rgba(237,232,223,.10); overflow: hidden; }
+.prog .seg i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(237,232,223,.42); border-radius: .35rem; }
+.prog .seg.cur i { background: var(--gold); box-shadow: 0 0 1rem rgba(245,165,36,.6); }
+.prog .seg.cur { background: rgba(245,165,36,.16); }
+
+/* trang công thức: thẻ có lớp trong để co cả khối khi dài */
+.pc { overflow: hidden; }
+.pci { display: flex; flex-direction: column; gap: 1.4rem; transform-origin: top left; }
+.pc .pr.hl .katex { text-shadow: 0 0 1.6rem rgba(245,165,36,.35); }
+.pc .pnote .katex { font-size: 1.05em; color: var(--ink); }
+.pc .pl .katex { font-size: 1.1em; }
+.pfrom .katex { color: var(--gold); }
+
+/* ---------- giới thiệu công thức mẹ ---------- */
+.mbx { position: absolute; left: 12rem; right: 12rem; top: 31rem; padding: 2.4rem 3rem 2.6rem; border-radius: 2.6rem;
+  border: .22rem solid rgba(245,165,36,.75); background: linear-gradient(180deg, rgba(245,165,36,.12), rgba(245,165,36,.03));
+  box-shadow: 0 0 4.4rem rgba(245,165,36,.2); }
+.mbx .mk { font: 700 2.3rem/1 var(--body); letter-spacing: .18em; color: var(--mute); }
+.mbx .mk b { color: var(--gold); font-weight: 800; }
+.mbx .fx { margin: 2.6rem 0 2.6rem; font-size: 7rem; color: var(--ink); white-space: nowrap; }
+.mbx .lb { font: 700 2.3rem/1 var(--body); letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+.mfig { position: absolute; left: 12rem; width: 84rem; top: 61rem; height: 21.5rem; display: flex; align-items: center; justify-content: center; }
+.mfig svg, .g4f svg { overflow: visible; flex: none; }
+.mfig .ln, .g4f .ln { fill: none; stroke: var(--line); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mfig .ln.mark, .g4f .ln.mark { stroke: var(--gold); stroke-width: 1.5; }
+.mfig .ln.aux, .g4f .ln.aux { stroke: var(--mute); stroke-width: 1.1; }
+.mfig .fl, .g4f .fl { fill: rgba(159,176,200,.08); }
+.mfig .dt, .g4f .dt { fill: var(--ink); }
+.mfig .lb, .g4f .lb { font: 400 17px 'KaTeX_Math', serif; font-style: italic; fill: var(--ink); }
+.mfig .lb.g, .g4f .lb.g { fill: var(--gold); }
+.kids { position: absolute; left: 12rem; width: 66rem; top: 84.5rem; padding: 2.4rem 3rem 2.6rem; border-radius: 2.4rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.03)); border: .18rem solid var(--card-bd); }
+.kids .kt { font: 700 2.1rem/1 var(--body); letter-spacing: .14em; color: var(--mute); text-transform: uppercase; margin-bottom: 1.8rem; }
+.kids .kt b { font: 900 3.2rem/1 var(--disp); color: var(--gold); margin-right: .6rem; letter-spacing: 0; }
+.kids .kl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 2.4rem; row-gap: 2rem; }
+.kids .kc { display: flex; align-items: baseline; gap: 1.2rem; white-space: nowrap; min-width: 0; }
+.kids .kc b { font: 900 3rem/1 var(--disp); color: var(--gold); flex: none; }
+.kids .kc span { font: 600 2.6rem/1.15 var(--body); color: var(--ink); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.kids .kl.dense { row-gap: 1rem; }
+.kids .kl.dense .kc b { font-size: 2.1rem; }
+.kids .kl.dense .kc span { font-size: 2.05rem; }
+
+/* ---------- thẻ chữ lớn ---------- */
+.cic { position: absolute; left: 50%; top: 32rem; width: 24rem; height: 28rem; margin-left: -12rem; }
+.cic svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 2.4rem rgba(245,165,36,.4)); }
+.cic .ic { fill: rgba(245,165,36,0); stroke: var(--gold); stroke-width: 5; stroke-linejoin: round; }
+.cic .ic2 { fill: none; stroke: var(--gold); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes ic-fill { from { fill: rgba(245,165,36,0); } to { fill: rgba(245,165,36,.92); } }
+.cbig { position: absolute; left: 12rem; width: 66rem; top: 67rem; }
+.cbig .cl { font: 900 8.4rem/1.06 var(--disp); color: var(--ink); white-space: nowrap; text-transform: uppercase; }
+.cbig .cl em { font-style: normal; color: var(--gold); }
+.cbig .cs { margin-top: 3.2rem; font: 600 2.8rem/1.4 var(--body); color: var(--mute); }
+.cbig .cs b { color: var(--ink); }
+
+/* ---------- 2×2 khối đặc biệt ---------- */
+.g4k { position: absolute; left: 12rem; width: 66rem; top: 31rem; font: 700 2.3rem/1 var(--body); letter-spacing: .14em; color: var(--gold); text-transform: uppercase; white-space: nowrap; }
+.g4 { position: absolute; left: 12rem; width: 66rem; top: 36rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.g4c { height: 51.5rem; border-radius: 2.2rem; background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.03)); border: .18rem solid var(--card-bd);
+  display: flex; flex-direction: column; align-items: center; padding: 2rem 1.2rem 2.4rem; gap: 1.6rem; min-width: 0; }
+.g4f { height: 32rem; width: 100%; display: flex; align-items: center; justify-content: center; }
+.g4n { font: 800 2.5rem/1.1 var(--head); color: var(--ink); text-transform: uppercase; white-space: nowrap; }
+.g4n b { color: var(--gold); font-family: var(--disp); }
+.g4x { margin: 0; font-size: 3rem; color: var(--ink); white-space: nowrap; }
+
+/* ---------- kêu gọi + kênh TikTok ---------- */
+.tk { position: absolute; left: 12rem; right: 12rem; top: 31rem; padding: 3rem; border-radius: 3rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.035)); border: .18rem solid var(--card-bd); }
+.tk .row { display: flex; align-items: center; gap: 3rem; }
+.tk .av { width: 17rem; height: 17rem; border-radius: 50%; box-shadow: 0 0 0 .5rem rgba(245,165,36,.35); }
+.tk .nm { font: 800 3.8rem/1.1 var(--head); color: var(--ink); }
+.tk .hd { font: 600 2.5rem/1 var(--body); color: var(--mute); margin-top: 1rem; }
+.tk .stt { display: flex; gap: 3rem; margin-top: 2rem; font: 500 2.4rem/1 var(--body); color: var(--mute); }
+.tk .stt b { font: 900 3rem/1 var(--head); color: var(--ink); margin-right: .6rem; }
+.tk .bio { margin: 2.6rem 0; font: 500 2.4rem/1.45 var(--body); color: var(--ink); opacity: .85; }
+.tk .btns { display: flex; gap: 2rem; }
+.tk .btns span { flex: 1; text-align: center; padding: 1.8rem 0; border-radius: 1.4rem; font: 800 2.8rem/1 var(--body); }
+.tk .fo { background: var(--gold); color: #131B2B; }
+.tk .msg { border: .25rem solid rgba(237,232,223,.35); color: var(--ink); }
+.tk .msg.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 3rem rgba(245,165,36,.45); }
+.ctx { position: absolute; left: 12rem; width: 66rem; top: 81rem; }
+.ctx .c0 { font: 600 3rem/1.2 var(--body); color: var(--mute); }
+.ctx .c1 { font: 900 9rem/1.05 var(--disp); color: var(--ink); white-space: nowrap; margin-top: 1rem; }
+.ctx .c1 em { font-style: normal; color: var(--gold); }
+.ctx .c2 { font: 700 3.4rem/1.3 var(--body); color: var(--ink); margin-top: 1.6rem; }
+.ctx .c2 b { color: var(--gold); }
+.ctx .c3 { font: 800 3.6rem/1.3 var(--body); color: var(--gold); margin-top: 3rem; }
+
+.kids .kc span.wrap { white-space: normal; text-wrap: balance; overflow: visible; line-height: 1.08; }
+.kids .kc { align-items: first baseline; }

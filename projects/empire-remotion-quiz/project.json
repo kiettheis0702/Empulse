@@ -1,0 +1,65 @@
+{
+  "title": "Empire | Giảm 20%, tăng 20%: hòa vốn?",
+  "slug": "empire-remotion-quiz",
+  "renderer": "remotion",
+  "template": "empire/remotion",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+2%", "pitch": "-3Hz", "continuous": true, "pause": 0.65, "master": true},
+  "music": {"file": "calm-synth.mp3", "volume": 0.15},
+  "sfx": false,
+  "brand": {"name": "EMPIRE TEAM", "kicker": "THỬ TÀI", "source": "Phép tính minh họa của Empire"},
+  "scenes": [
+    {
+      "id": "question", "kind": "hook", "visual": "percent", "step": 0,
+      "title": "Giảm rồi tăng 20%.\nHòa vốn không?",
+      "subtitle": "Một câu hỏi nhỏ. Một cái bẫy rất quen.",
+      "takeaway": "Chọn đáp án trước khi xem lời giải.",
+      "narration": "Một món đồ giảm hai mươi phần trăm, rồi tăng lại hai mươi phần trăm. Giá có trở về như cũ không? Bạn chọn có, hay không?",
+      "emphasis": ["hai mươi phần trăm", "như cũ"]
+    },
+    {
+      "id": "discount", "kind": "stat", "visual": "percent", "step": 1,
+      "title": "Bắt đầu từ\n100.000 đồng",
+      "subtitle": "Mỗi ô đại diện cho 1.000 đồng.",
+      "takeaway": "Lần giảm tính trên giá ban đầu.",
+      "narration": "Lấy giá ban đầu là một trăm nghìn đồng. Giảm hai mươi phần trăm tức là bớt hai mươi nghìn, nên món đồ còn tám mươi nghìn đồng.",
+      "emphasis": ["một trăm", "tám mươi"]
+    },
+    {
+      "id": "increase", "kind": "stat", "visual": "percent", "step": 2,
+      "title": "Lần tăng tính\ntrên giá mới",
+      "subtitle": "Hai mươi phần trăm của một số nhỏ hơn.",
+      "takeaway": "Cùng tỷ lệ, số tiền tăng và giảm khác nhau.",
+      "narration": "Nhưng lần tăng lại tính trên tám mươi nghìn. Hai mươi phần trăm của số này chỉ là mười sáu nghìn, đưa giá lên chín mươi sáu nghìn đồng.",
+      "emphasis": ["tám mươi", "mười sáu", "chín mươi sáu"]
+    },
+    {
+      "id": "reveal", "kind": "chart", "visual": "percent", "step": 3,
+      "title": "Đáp án: vẫn thấp\nhơn ban đầu",
+      "subtitle": "100 → 80 → 96",
+      "takeaway": "Phải theo dõi số gốc ở từng lần tính.",
+      "narration": "Vậy đáp án là không. Giá cuối cùng còn chín mươi sáu phần trăm giá gốc, tức thấp hơn bốn phần trăm. Hai tỷ lệ không tự triệt tiêu nhau.",
+      "emphasis": ["không", "bốn phần trăm"]
+    },
+    {
+      "id": "reverse", "kind": "formula", "visual": "percent", "step": 4,
+      "title": "Tăng bao nhiêu\nmới trở lại 100?",
+      "subtitle": "Cần bù 20, nhưng đang bắt đầu từ 80.",
+      "takeaway": "Mức tăng cần thiết: 25%.",
+      "narration": "Muốn từ tám mươi trở lại một trăm, cần tăng thêm hai mươi trên nền tám mươi. Hai mươi chia tám mươi bằng hai mươi lăm phần trăm.",
+      "emphasis": ["hai mươi lăm"]
+    },
+    {
+      "id": "remember", "kind": "outro", "visual": "percent", "step": 5,
+      "title": "Nhớ một câu\nlà tránh được bẫy",
+      "subtitle": "Phần trăm luôn đi cùng một số gốc.",
+      "takeaway": "Theo dõi Empire để thử thêm một câu mỗi ngày.",
+      "narration": "Mỗi lần gặp phần trăm, hãy hỏi: phần trăm của số nào? Gửi câu đố này cho một người bạn, rồi cùng Empire kiểm tra cách mình suy nghĩ.",
+      "emphasis": ["của số nào", "Empire"]
+    }
+  ],
+  "sources": [
+    {"type": "calculation", "claim": "100000 × 0.8 × 1.2 = 96000; 20 / 80 = 25%", "verified": true}
+  ]
+}

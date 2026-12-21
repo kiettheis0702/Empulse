@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<script src="{{SHARED}}/world.js"></script>
+<style>
+:root {
+  --bg: #f6f3eb; --ink: #111827; --muted: #4b5563; --accent: #fde047; --red: #e11d48; --teal: #0d9488;
+  --card: #ffffff; --line: rgba(17,24,39,.14);
+  --vg-sub-color: #ffffff; --vg-sub-bg: rgba(17,24,39,.92); --vg-sub-accent: #fde047;
+  --vg-sub-bottom: 12.5%; --vg-sub-size: 3.7rem; --vg-sub-shadow: none; --vg-sub-dim: .72;
+  --vg-chart-grid: rgba(17,24,39,.12); --vg-chart-axis: #374151;
+  --vg-map-land: #cbd5e1; --vg-map-line: #f6f3eb; --vg-map-hl: #e11d48; --vg-map-label: #111827;
+}
+body { background: var(--bg); color: var(--ink); }
+.paper-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(17,24,39,.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17,24,39,.055) 1px, transparent 1px);
+  background-size: 48px 48px; pointer-events: none;
+}
+.margin-rule { position: absolute; top: 0; bottom: 0; left: 5.2rem; width: 2px; background: rgba(225,29,72,.28); pointer-events: none; }
+
+.header {
+  position: absolute; top: 15.5rem; left: 7.5rem; right: 7.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 3px solid var(--ink); padding-bottom: 1.4rem; z-index: 4;
+}
+.tag-box {
+  background: var(--ink); color: #fff; padding: .5rem 1.4rem; font-size: 2rem; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.chap { font-size: 2.1rem; font-weight: 700; color: var(--red); letter-spacing: .12em; text-transform: uppercase; }
+
+.stage {
+  position: absolute; left: 7.5rem; right: 13.5rem; top: 24rem; bottom: 35rem;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 2.2rem; z-index: 3;
+}
+.headline {
+  font-weight: 900; font-size: 6.2rem; line-height: 1.12; letter-spacing: -.02em; margin: 0; color: var(--ink);
+}
+.headline.sm { font-size: 5.2rem; }
+.headline .w { display: inline-block; animation: voxRise .42s cubic-bezier(.22,1,.36,1) both; }
+.headline .w.em, em {
+  font-style: normal; background: linear-gradient(180deg, transparent 52%, var(--accent) 52%);
+  padding: 0 .18rem;
+}
+.lede { font-size: 3rem; line-height: 1.45; color: var(--muted); margin: 0; font-weight: 500; animation: voxRise .45s both; }
+
+.media-card {
+  position: relative; width: 100%; height: 48rem; background: #fff; padding: 1.2rem;
+  border: 2.5px solid var(--ink); box-shadow: .8rem .8rem 0 var(--ink); animation: voxRise .5s both;
+}
+.media-card .inner { width: 100%; height: 100%; overflow: hidden; position: relative; background: #e5e7eb; }
+.media-card img, .media-card video { width: 100%; height: 100%; object-fit: cover; }
+.credit { position: absolute; right: 1rem; bottom: 1rem; background: rgba(17,24,39,.82); color: #fff; font-size: 1.9rem; padding: .35rem 1rem; }
+
+.vox-list { display: flex; flex-direction: column; gap: 1.6rem; width: 100%; }
+.vox-item {
+  display: flex; align-items: flex-start; gap: 1.8rem; padding: 2rem 2.2rem;
+  background: var(--card); border: 2px solid var(--ink); box-shadow: .5rem .5rem 0 var(--ink);
+  font-size: 3rem; font-weight: 700; line-height: 1.32; animation: voxRise .42s both;
+}
+.vox-item .num {
+  background: var(--accent); color: var(--ink); border: 2px solid var(--ink);
+  min-width: 4.2rem; height: 4.2rem; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 2.3rem; font-weight: 900; flex: 0 0 auto;
+}
+.vox-item .txt { flex: 1; min-width: 0; }
+.vox-item .sub { display: block; font-size: 2.4rem; font-weight: 500; color: var(--muted); margin-top: .4rem; }
+.vox-item.win { background: #dcfce7; border-color: #15803d; }
+
+.chart-box, .map-box {
+  width: 100%; background: #fff; border: 2.5px solid var(--ink); box-shadow: .6rem .6rem 0 var(--ink);
+  padding: 2rem; animation: voxRise .5s both; overflow: hidden;
+}
+.map-box svg { max-height: 44rem; }
+.vg-map .vg-map-label { fill: #111827; stroke: #ffffff; stroke-width: 3px; }
+
+.stat-card {
+  background: #fff; border: 3px solid var(--ink); box-shadow: .8rem .8rem 0 var(--ink);
+  padding: 3.4rem 3rem; animation: voxRise .5s both;
+}
+.stat-num { font-size: 11.5rem; font-weight: 900; line-height: 1; color: var(--red); letter-spacing: -.03em; }
+.stat-label { font-size: 3.8rem; font-weight: 800; color: var(--ink); margin-top: 1.4rem; }
+
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; width: 100%; }
+.cmp-box { background: #fff; border: 2.5px solid var(--ink); box-shadow: .5rem .5rem 0 var(--ink); padding: 2rem; animation: voxRise .45s both; }
+.cmp-box h3 { margin: 0 0 1.2rem; font-size: 2.8rem; font-weight: 900; background: var(--accent); display: inline-block; padding: .2rem .8rem; }
+.cmp-box.r h3 { background: #fecdd3; }
+.cmp-row { font-size: 2.4rem; font-weight: 600; padding: .7rem 0; border-top: 1px dashed var(--line); line-height: 1.32; }
+
+.pill-banner {
+  display: inline-block; align-self: flex-start; background: var(--accent); border: 2.5px solid var(--ink);
+  box-shadow: .5rem .5rem 0 var(--ink); padding: 1.4rem 2.6rem; font-size: 3.1rem; font-weight: 900; animation: voxRise .45s both;
+}
+.note { font-size: 2.4rem; color: var(--muted); font-style: italic; margin: 0; animation: voxRise .45s both; }
+
+.quote-card {
+  background: #fff; border: 2.5px solid var(--ink); border-left: 1rem solid var(--red);
+  padding: 3rem; box-shadow: .6rem .6rem 0 var(--ink); animation: voxRise .5s both;
+}
+.quote-text { font-family: 'Playfair Display', serif; font-size: 4.3rem; font-weight: 700; line-height: 1.3; }
+.quote-author { font-size: 2.3rem; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--red); margin-top: 1.8rem; }
+
+@keyframes voxRise { from { opacity: 0; transform: translateY(2rem); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="paper-grid" id="grid"></div>
+<div class="margin-rule"></div>
+<div class="header">
+  <span class="tag-box" id="kicker"></span>
+  <span class="chap" id="chap"></span>
+</div>
+<div class="stage" id="stage"></div>
+<script>
+(function () {
+  const S = VG.scene, P = VG.project, D = S.data || {}, T = VG.timing, $ = VG.el;
+  const brand = P.brand || {};
+  document.getElementById('kicker').textContent = D.kicker || brand.kicker || brand.series || brand.name || 'EXPLAINER';
+  document.getElementById('chap').textContent = D.chapter || ('PHẦN ' + ((P.scene_index || 0) + 1) + '/' + (P.scene_count || 1));
+
+  const grid = document.getElementById('grid');
+  VG.addSeek((t) => {
+    const GT = (T.start || 0) + t;
+    grid.style.backgroundPosition = `${(-(GT * 8) % 48).toFixed(2)}px ${((GT * 6) % 48).toFixed(2)}px`;
+  });
+
+  const stg = document.getElementById('stage');
+  const add = (el) => { if (el) stg.appendChild(el); return el; };
+  const title = (txt, cls, t0) => {
+    const h = VG.wordSpans($('h1', 'headline ' + (cls || '')), txt || '', { start: t0 == null ? 0.1 : t0, step: 0.04 });
+    VG.twoTone(h, 0.32);
+    return h;
+  };
+  const bgMedia = VG.media || VG.gallery[0] || null;
+
+  switch (S.kind) {
+    case 'hook': {
+      add(title(D.title || P.title, '', 0.1));
+      if (D.subtitle) add(VG.reveal($('p', 'lede', VG.emphasize(D.subtitle)), 0.55));
+      if (bgMedia) {
+        const mc = VG.reveal($('div', 'media-card'), 0.35); mc.style.height = '42rem';
+        const inn = $('div', 'inner'); inn.appendChild(VG.mediaEl(bgMedia));
+        if (bgMedia.credit) inn.appendChild($('div', 'credit', VG.esc(bgMedia.credit)));
+        mc.appendChild(inn); add(mc);
+      } else {
+        const cb = $('div', 'chart-box'); cb.style.marginTop = '1.4rem'; cb.style.padding = '2.4rem';
+        const gSvg = VG.svg('svg', { viewBox: '0 0 800 280' });
+        const grp = VG.svg('g', { fill: 'none', stroke: '#111827', 'stroke-width': 2.5 });
+        grp.appendChild(VG.svg('line', { x1: 60, y1: 140, x2: 740, y2: 140, 'stroke-dasharray': '8 8', stroke: 'rgba(17,24,39,.3)' }));
+        grp.appendChild(VG.svg('circle', { cx: 240, cy: 140, r: 84, fill: 'rgba(253,224,71,.35)' }));
+        grp.appendChild(VG.svg('circle', { cx: 400, cy: 140, r: 84, fill: 'rgba(225,29,72,.14)' }));
+        grp.appendChild(VG.svg('circle', { cx: 560, cy: 140, r: 84, fill: 'rgba(13,148,136,.16)' }));
+        grp.appendChild(VG.svg('path', { d: 'M 240 140 L 400 72 L 560 140', stroke: '#e11d48', 'stroke-width': 4 }));
+        gSvg.appendChild(grp); cb.appendChild(gSvg);
+        VG.draw(grp, 0.2, 1.2, { stagger: true, ease: 'ease-out' });
+        add(cb);
+      }
+      break;
+    }
+    case 'image': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      if (bgMedia) {
+        const mc = VG.reveal($('div', 'media-card'), 0.25);
+        const inn = $('div', 'inner'); inn.appendChild(VG.mediaEl(bgMedia));
+        if (bgMedia.credit) inn.appendChild($('div', 'credit', VG.esc(bgMedia.credit)));
+        mc.appendChild(inn); add(mc);
+      }
+      if (D.caption) add(VG.reveal($('p', 'lede', VG.emphasize(D.caption)), 0.65));
+      break;
+    }
+    case 'points': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const pts = (D.points || []).slice(0, 4);
+      const box = $('div', 'vox-list');
+      const times = VG.stagger(pts.length, 0.45, 0.18);
+      const rows = pts.map((p, i) => {
+        const r = VG.reveal($('div', 'vox-item'), times[i]);
+        r.appendChild($('span', 'num', String(i + 1)));
+        r.appendChild($('div', 'txt', VG.emphasize(p)));
+        box.appendChild(r);
+        return r;
+      });
+      add(box);
+      VG.spotlight(rows, times, { dim: 0.45, activeScale: 1.01 });
+      break;
+    }
+    case 'steps':
+    case 'timeline': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const items = (D.steps || D.items || []).slice(0, 4);
+      const box = $('div', 'vox-list');
+      const times = VG.stagger(items.length, 0.45, 0.18);
+      items.forEach((it, i) => {
+        const r = VG.reveal($('div', 'vox-item'), times[i]);
+        r.appendChild($('span', 'num', VG.esc(it.label || String(i + 1))));
+        const body = it.title ? VG.emphasize(it.title) + (it.text ? '<span class="sub">' + VG.emphasize(it.text) + '</span>' : '') : VG.emphasize(it.text || '');
+        r.appendChild($('div', 'txt', body));
+        box.appendChild(r);
+      });
+      add(box);
+      if (D.note) add(VG.reveal($('p', 'note', VG.esc(D.note)), 1.4));
+      break;
+    }
+    case 'chart': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const cb = $('div', 'chart-box');
+      const ch = D.chart || {};
+      const opts = Object.assign({ colors: ['#e11d48', '#0d9488', '#2563eb'], t0: 0.35, w: 860, h: 460 }, ch);
+      if (ch.type === 'bar') VG.barChart(cb, opts);
+      else VG.lineChart(cb, opts);
+      add(cb);
+      if (D.note) add(VG.reveal($('p', 'note', VG.esc(D.note)), 1.2));
+      break;
+    }
+    case 'map': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const mb = $('div', 'map-box');
+      VG.map(mb, { highlight: D.highlight || [], focus: D.focus || null, labels: D.labels || [], t0: 0.3 });
+      add(mb);
+      if (D.note) add(VG.reveal($('p', 'note', VG.esc(D.note)), 1.3));
+      break;
+    }
+    case 'stat': {
+      const sc = $('div', 'stat-card');
+      const num = $('div', 'stat-num', VG.esc(D.value || ''));
+      sc.appendChild(num);
+      VG.countUp(num, D.value || '', 0.25, 1.3);
+      if (D.label) sc.appendChild($('div', 'stat-label', VG.emphasize(D.label)));
+      add(sc);
+      if (D.desc) add(VG.reveal($('p', 'lede', VG.emphasize(D.desc)), 0.85));
+      break;
+    }
+    case 'compare': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const g = $('div', 'cmp');
+      const L = D.left || {}, R = D.right || {};
+      const bL = VG.reveal($('div', 'cmp-box l'), 0.35);
+      bL.appendChild($('h3', null, VG.esc(L.name || 'A')));
+      (L.points || []).slice(0, 3).forEach((p) => bL.appendChild($('div', 'cmp-row', VG.emphasize(p))));
+      const bR = VG.reveal($('div', 'cmp-box r'), 0.6);
+      bR.appendChild($('h3', null, VG.esc(R.name || 'B')));
+      (R.points || []).slice(0, 3).forEach((p) => bR.appendChild($('div', 'cmp-row', VG.emphasize(p))));
+      g.appendChild(bL); g.appendChild(bR); add(g);
+      if (D.verdict) add(VG.reveal($('div', 'pill-banner', VG.emphasize(D.verdict)), 1.05));
+      break;
+    }
+    case 'predict': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const opts = (D.options || []).slice(0, 3);
+      const box = $('div', 'vox-list');
+      const winAt = Math.max(0.8, VG.voiceEnd - 0.9);
+      const cards = opts.map((o, i) => {
+        const m = /^\s*([A-DĐ])[.)]\s*(.*)$/.exec(o) || [null, String.fromCharCode(65 + i), o];
+        const r = VG.reveal($('div', 'vox-item'), 0.4 + i * 0.2);
+        r.appendChild($('span', 'num', VG.esc(m[1])));
+        r.appendChild($('div', 'txt', VG.esc(m[2])));
+        box.appendChild(r);
+        return r;
+      });
+      add(box);
+      if (D.answer != null && cards[+D.answer]) {
+        VG.addSeek((t) => cards[+D.answer].classList.toggle('win', t >= winAt));
+      }
+      break;
+    }
+    case 'explain':
+    case 'answer': {
+      if (D.title) add(title(D.title, 'sm', 0.1));
+      const badge = D.takeaway || D.pill;
+      if (badge) add(VG.reveal($('div', 'pill-banner', VG.emphasize(badge)), 0.55));
+      if (D.note) add(VG.reveal($('p', 'lede', VG.emphasize(D.note)), 0.9));
+      break;
+    }
+    case 'quote': {
+      const qc = $('div', 'quote-card');
+      qc.appendChild($('div', 'quote-text', '“' + VG.emphasize(D.quote || S.narration) + '”'));
+      if (D.author) qc.appendChild($('div', 'quote-author', VG.esc(D.author)));
+      add(qc);
+      break;
+    }
+    case 'outro': {
+      add(title(D.title || brand.name || P.title, '', 0.15));
+      if (D.line) add(VG.reveal($('p', 'lede', VG.emphasize(D.line)), 0.55));
+      if (D.cta) add(VG.reveal($('div', 'pill-banner', VG.esc(D.cta)), 0.85));
+      break;
+    }
+    default: {
+      add(title(D.title || P.title, 'sm', 0.12));
+      add(VG.reveal($('p', 'lede', VG.emphasize(D.desc || D.text || S.narration)), 0.55));
+    }
+  }
+})();
+</script>
+</body>
+</html>

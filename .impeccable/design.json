@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-18T15:43:00+07:00",
+  "title": "Design System: Gen-Video Studio Hub",
+  "extensions": {
+    "colorMeta": {
+      "rubric-vermilion": {
+        "role": "primary",
+        "displayName": "Rubric Vermilion",
+        "canonical": "#B8331A",
+        "tonalRamp": ["#2D0A04", "#541409", "#7C1F0E", "#992813", "#B8331A", "#DC5940", "#F09B8A", "#FBECE8"]
+      },
+      "rubric-vermilion-deep": {
+        "role": "primary",
+        "displayName": "Rubric Vermilion Deep",
+        "canonical": "#992813",
+        "tonalRamp": ["#280903", "#4B1108", "#701B0D", "#992813", "#BD3B23", "#DF6B55", "#F2A899", "#FCEEEB"]
+      },
+      "rubric-vermilion-rail": {
+        "role": "primary",
+        "displayName": "Rubric Vermilion Rail",
+        "canonical": "#FF6B52",
+        "tonalRamp": ["#330E08", "#611B10", "#942A19", "#C73D27", "#FF6B52", "#FF9380", "#FFBCB0", "#FFF0ED"]
+      },
+      "rubric-tint": {
+        "role": "primary",
+        "displayName": "Rubric Tint",
+        "canonical": "#FBECE8",
+        "tonalRamp": ["#361C16", "#5E3329", "#8A4F41", "#B57363", "#D9A093", "#ECC5BC", "#F5DCD6", "#FBECE8"]
+      },
+      "vidgen-teal": {
+        "role": "secondary",
+        "displayName": "Vidgen Studio Teal",
+        "canonical": "#0B6B5B",
+        "tonalRamp": ["#042620", "#074238", "#0B6B5B", "#148C78", "#2BB09A", "#68CCB9", "#A8E4D9", "#E5F3F0"]
+      },
+      "vidgen-tint": {
+        "role": "secondary",
+        "displayName": "Vidgen Tint",
+        "canonical": "#E5F3F0",
+        "tonalRamp": ["#132925", "#264D46", "#3E756B", "#5E9E92", "#88BEB4", "#B3D8D1", "#CFE7E2", "#E5F3F0"]
+      },
+      "voice-cobalt": {
+        "role": "secondary",
+        "displayName": "Voice Studio Cobalt",
+        "canonical": "#2546A8",
+        "tonalRamp": ["#0B173B", "#152B6E", "#2546A8", "#3860CF", "#5B80E3", "#8BA6EE", "#BCCCF6", "#E9EEFB"]
+      },
+      "voice-tint": {
+        "role": "secondary",
+        "displayName": "Voice Tint",
+        "canonical": "#E9EEFB",
+        "tonalRamp": ["#161E36", "#2B3A66", "#465D9B", "#6B82BF", "#94A6D6", "#B9C6E7", "#D4DCF3", "#E9EEFB"]
+      },
+      "edit-amber": {
+        "role": "tertiary",
+        "displayName": "Edit Studio Amber",
+        "canonical": "#9E470C",
+        "tonalRamp": ["#2E1303", "#572506", "#7D3609", "#9E470C", "#C46321", "#E08B52", "#F1BC96", "#FBF0E6"]
+      },
+      "edit-tint": {
+        "role": "tertiary",
+        "displayName": "Edit Tint",
+        "canonical": "#FBF0E6",
+        "tonalRamp": ["#332012", "#5C3B22", "#875937", "#B2805B", "#D4AA8A", "#E8CCB6", "#F3E0D1", "#FBF0E6"]
+      },
+      "status-ok": {
+        "role": "tertiary",
+        "displayName": "Status Forest",
+        "canonical": "#166534",
+        "tonalRamp": ["#072412", "#0E4222", "#166534", "#1F8A48", "#38B066", "#71CC94", "#B0E4C3", "#E6F4EA"]
+      },
+      "status-ok-tint": {
+        "role": "tertiary",
+        "displayName": "Status Forest Tint",
+        "canonical": "#E6F4EA",
+        "tonalRamp": ["#14291B", "#274F35", "#3F7A54", "#62A379", "#8CC29F", "#B5DAC2", "#D0E9D8", "#E6F4EA"]
+      },
+      "status-danger": {
+        "role": "tertiary",
+        "displayName": "Status Crimson",
+        "canonical": "#B91C1C",
+        "tonalRamp": ["#300707", "#5C0D0D", "#8A1414", "#B91C1C", "#DC3838", "#EC7474", "#F6B2B2", "#FEE2E2"]
+      },
+      "studio-daylight": {
+        "role": "neutral",
+        "displayName": "Studio Daylight",
+        "canonical": "#F3F5F8",
+        "tonalRamp": ["#12161D", "#27303F", "#3E4654", "#556070", "#828E9F", "#B2BDCC", "#D4DBE5", "#F3F5F8"]
+      },
+      "pure-sheet": {
+        "role": "neutral",
+        "displayName": "Pure Sheet",
+        "canonical": "#FFFFFF",
+        "tonalRamp": ["#181C22", "#323842", "#505866", "#737C8C", "#9BA3B0", "#C3C9D2", "#E4E7EC", "#FFFFFF"]
+      },
+      "stepped-zone": {
+        "role": "neutral",
+        "displayName": "Stepped Zone",
+        "canonical": "#E8ECF2",
+        "tonalRamp": ["#141921", "#293240", "#424E61", "#616F85", "#8996AA", "#B1BCCB", "#CED5E0", "#E8ECF2"]
+      },
+      "slate-ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#12161D",
+        "tonalRamp": ["#12161D", "#232B38", "#384354", "#526075", "#768499", "#A1ACBC", "#CBD2DC", "#EEF1F5"]
+      },
+      "slate-secondary": {
+        "role": "neutral",
+        "displayName": "Slate Secondary",
+        "canonical": "#3E4654",
+        "tonalRamp": ["#14181F", "#282E3A", "#3E4654", "#596375", "#7B8596", "#A3ABB8", "#CCD1DA", "#F0F2F5"]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#556070",
+        "tonalRamp": ["#161A20", "#2B323C", "#404957", "#556070", "#768293", "#9EA7B5", "#C8CED7", "#EFF1F5"]
+      },
+      "hairline-rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#D4DBE5",
+        "tonalRamp": ["#171C24", "#2E3744", "#495568", "#69778C", "#8E9BAE", "#B2BDCC", "#D4DBE5", "#F2F5F8"]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#B2BDCC",
+        "tonalRamp": ["#161B23", "#2C3544", "#465368", "#65748B", "#8B98AC", "#B2BDCC", "#D3DAE3", "#F1F4F8"]
+      },
+      "carbon-rail": {
+        "role": "neutral",
+        "displayName": "Carbon Rail",
+        "canonical": "#12161D",
+        "tonalRamp": ["#0A0D12", "#12161D", "#1C222C", "#2A3240", "#495468", "#788397", "#AFB8C6", "#F3F5F8"]
+      },
+      "carbon-elevated": {
+        "role": "neutral",
+        "displayName": "Carbon Elevated",
+        "canonical": "#1C222C",
+        "tonalRamp": ["#0D1015", "#1C222C", "#2C3544", "#424E63", "#64728A", "#909BAE", "#C0C7D4", "#F1F3F7"]
+      },
+      "carbon-border": {
+        "role": "neutral",
+        "displayName": "Carbon Border",
+        "canonical": "#2A3240",
+        "tonalRamp": ["#10141B", "#1D232E", "#2A3240", "#434E62", "#657289", "#909BAE", "#C0C7D3", "#F1F3F7"]
+      },
+      "rail-ink": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "#F3F5F8",
+        "tonalRamp": ["#12161D", "#262E3B", "#3F4B5E", "#5E6C82", "#8592A6", "#B0BAC9", "#D5DCE6", "#F3F5F8"]
+      },
+      "rail-muted": {
+        "role": "neutral",
+        "displayName": "Rail Muted",
+        "canonical": "#AFB8C6",
+        "tonalRamp": ["#161B22", "#2C3442", "#465266", "#65738A", "#8996AB", "#AFB8C6", "#D2D8E1", "#F2F4F7"]
+      },
+      "screening-well": {
+        "role": "neutral",
+        "displayName": "Screening Well",
+        "canonical": "#0D1015",
+        "tonalRamp": ["#050608", "#0D1015", "#1A202A", "#2E3746", "#505C70", "#808B9E", "#B7BFCB", "#EFF1F5"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Top-level workspace view titles (h1)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Inspector project titles and primary telemetry figures."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Ruled section headers (h2) beneath 24px x 2px rubric reference ticks."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Workspace prose, narration scripts, and capability descriptions (65-72ch)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Navigation tabs, action buttons, table cells, and form labels."
+      },
+      "mono": {
+        "displayName": "Monospace Tabular",
+        "purpose": "CLI commands, file paths, frame numbers, and flush-right J-card measurements (kHz, dB, LUFS, MB)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 8px 24px rgba(18, 22, 29, 0.08)",
+        "purpose": "Interactive hover lift on 9:16 contact-reel plates and transient status toasts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Exponential ease-out for 9:16 stage reel switching (opacity, blur, scale) and plate hover."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xl", "value": "1360px" },
+      { "name": "lg", "value": "1200px" },
+      { "name": "md", "value": "920px" },
+      { "name": "sm", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast slate action button for navigation jumps, voice audition, and workbench actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Mở Gen Video</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 14px; border-radius: 4px; border: 1px solid #12161D; background: #12161D; color: #FFFFFF; font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.84375rem; font-weight: 600; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-primary:hover { background: #27303F; border-color: #27303F; } .ds-btn-primary:focus-visible { outline: 2px solid #B8331A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Signal Render Button",
+      "kind": "button",
+      "refersTo": "button-signal",
+      "description": "Rubric-vermilion trigger reserved for primary MP4 render, animatic build, and live screening actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-signal\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 5v14l11-7z\"/></svg> Render MP4 + Safe-Zone</button>",
+      "css": ".ds-btn-signal { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 14px; border-radius: 4px; border: 1px solid #B8331A; background: #B8331A; color: #FFFFFF; font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.84375rem; font-weight: 600; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-signal:hover { background: #992813; border-color: #992813; } .ds-btn-signal:focus-visible { outline: 2px solid #B8331A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Default Workbench Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Neutral sheet button for secondary utilities, CLI copy, and preflight checks.",
+      "html": "<button type=\"button\" class=\"ds-btn-default\">1. Kiểm chi phí (0đ)</button>",
+      "css": ".ds-btn-default { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 7px 14px; border-radius: 4px; border: 1px solid #B2BDCC; background: #FFFFFF; color: #12161D; font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.84375rem; font-weight: 600; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; } .ds-btn-default:hover { background: #E8ECF2; border-color: #12161D; } .ds-btn-default:focus-visible { outline: 2px solid #B8331A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Carbon Rail Navigation Tab",
+      "kind": "nav",
+      "refersTo": "nav-tab-active",
+      "description": "Matte carbon route tab with 1.75px inline SVG icon, rubric-vermilion active rule, and tabular count.",
+      "html": "<div class=\"ds-rail-demo\"><button type=\"button\" class=\"ds-nav-tab ds-active\"><span class=\"ds-nav-left\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"m10 9 5 3-5 3V9Z\"/></svg><span>1. Gen Video</span></span><span class=\"ds-tab-count\">56</span></button></div>",
+      "css": ".ds-rail-demo { background: #12161D; padding: 10px; border-radius: 6px; width: 220px; } .ds-nav-tab { width: 100%; min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 4px; border: 1px solid #FF6B52; background: #1C222C; color: #FFFFFF; font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.84375rem; font-weight: 600; cursor: pointer; transition: background-color 140ms ease; } .ds-nav-left { display: inline-flex; align-items: center; gap: 9px; } .ds-nav-tab svg { color: #FF6B52; } .ds-tab-count { font-family: 'Cascadia Code', Consolas, monospace; font-variant-numeric: tabular-nums; font-size: 0.78125rem; color: #FFFFFF; padding: 1px 6px; border-radius: 4px; background: rgba(255, 107, 82, 0.22); } .ds-nav-tab:hover { background: #252D3A; } .ds-nav-tab:focus-visible { outline: 2px solid #FF6B52; outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-default",
+      "description": "Compact category and revision filter selector with crisp 1px border and inverted active state.",
+      "html": "<div style=\"display:flex;gap:6px\"><button type=\"button\" class=\"ds-chip ds-chip-on\">Bespoke (12)</button><button type=\"button\" class=\"ds-chip\">Empire</button></div>",
+      "css": ".ds-chip { min-height: 32px; padding: 5px 11px; border-radius: 4px; border: 1px solid #D4DBE5; background: #FFFFFF; color: #3E4654; font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.78125rem; font-weight: 500; cursor: pointer; transition: border-color 120ms ease, color 120ms ease; } .ds-chip:hover { border-color: #12161D; color: #12161D; } .ds-chip-on { background: #12161D; border-color: #12161D; color: #FFFFFF; font-weight: 600; } .ds-chip:focus-visible { outline: 2px solid #B8331A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Workbench Search / Text Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Labeled 40px text control with #B2BDCC hairline border and rubric-vermilion focus ring.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"dsInp\">Tìm hồ sơ giọng 48 kHz</label><input id=\"dsInp\" class=\"ds-input\" type=\"search\" placeholder=\"Tìm theo tên giọng, mã ID hoặc vùng miền...\"></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 5px; max-width: 340px; } .ds-label { font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.78125rem; font-weight: 600; color: #3E4654; } .ds-input { width: 100%; min-height: 40px; padding: 8px 11px; border-radius: 4px; border: 1px solid #B2BDCC; background: #FFFFFF; color: #12161D; caret-color: #B8331A; font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.84375rem; } .ds-input::placeholder { color: #556070; } .ds-input:hover { border-color: #556070; } .ds-input:focus-visible { outline: 2px solid #B8331A; outline-offset: 2px; }"
+    },
+    {
+      "name": "J-Card Specification Strip",
+      "kind": "card",
+      "refersTo": "sheet-box",
+      "description": "Signature cassette J-card ledger pairing left labels, dotted leaders, and flush-right tabular-nums values.",
+      "html": "<div class=\"ds-spec-strip\"><div class=\"ds-spec-row\"><span class=\"ds-spec-lbl\">Hồ sơ giọng Clone 48 kHz &amp; nguồn TTS</span><span class=\"ds-spec-leader\"></span><span class=\"ds-spec-val\">40 giọng · 4 nguồn</span></div><div class=\"ds-spec-row\"><span class=\"ds-spec-lbl\">Kho Foley SFX · 3D LUT · Kiểu phụ đề</span><span class=\"ds-spec-leader\"></span><span class=\"ds-spec-val\">73 SFX · 6 LUT · 7 Sub</span></div></div>",
+      "css": ".ds-spec-strip { background: #FFFFFF; border: 1px solid #D4DBE5; border-radius: 6px; padding: 10px 16px; display: flex; flex-direction: column; gap: 4px; max-width: 440px; } .ds-spec-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 0; } .ds-spec-lbl { font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.78125rem; color: #3E4654; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-spec-leader { flex: 1 1 12px; min-width: 8px; border-bottom: 1px dotted #B2BDCC; transform: translateY(-3px); } .ds-spec-val { font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.78125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #12161D; text-align: right; white-space: nowrap; }"
+    },
+    {
+      "name": "9:16 Contact-Reel Plate",
+      "kind": "custom",
+      "refersTo": "sheet-box",
+      "description": "Untinted 9:16 filmstrip plate with monospace frame index, rubric selection ring, and flush-right MB readout.",
+      "html": "<button type=\"button\" class=\"ds-reel-plate\"><div class=\"ds-reel-frame\"><span class=\"ds-reel-idx\">01</span><span class=\"ds-reel-play\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M8 5v14l11-7z\"/></svg></span></div><div class=\"ds-reel-cap\"><div class=\"ds-reel-title\">Hiệu ứng Zeigarnik</div><div class=\"ds-reel-spec\"><span class=\"ds-reel-tag\">Bespoke</span><span class=\"ds-reel-num\">24.2 MB</span></div></div></button>",
+      "css": ".ds-reel-plate { width: 132px; background: #FFFFFF; border: 1px solid #B8331A; box-shadow: 0 0 0 1px #B8331A; border-radius: 4px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; text-align: left; padding: 0; transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-reel-plate:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(18, 22, 29, 0.08); } .ds-reel-plate:focus-visible { outline: 2px solid #B8331A; outline-offset: 2px; } .ds-reel-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; background: #0D1015; } .ds-reel-idx { position: absolute; top: 6px; left: 6px; background: rgba(13, 16, 21, 0.88); color: #FFFFFF; font-family: 'Cascadia Code', Consolas, monospace; font-size: 0.78125rem; padding: 1px 5px; border-radius: 2px; } .ds-reel-play { position: absolute; right: 6px; bottom: 6px; width: 26px; height: 26px; border-radius: 50%; background: #B8331A; color: #FFFFFF; display: grid; place-items: center; } .ds-reel-cap { padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; } .ds-reel-title { font-family: 'BeVietnamPro', -apple-system, sans-serif; font-size: 0.78125rem; font-weight: 600; color: #12161D; line-height: 1.32; } .ds-reel-spec { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.78125rem; color: #556070; } .ds-reel-tag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-reel-num { flex-shrink: 0; white-space: nowrap; text-align: right; font-family: 'Cascadia Code', Consolas, monospace; font-variant-numeric: tabular-nums; color: #3E4654; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The D65 Screening Desk & Exposure Record",
+    "overview": "Gen-Video Studio Hub is designed like a calibrated D65 studio screening desk paired with an archival contact-reel sheet and cassette J-card specification ledger. Because creators operate three technical media engines at once—vertical 9:16 film synthesis, 48 kHz voice cloning, and offline foley/grading post-production—the chrome stays colorimetrically neutral so rendered video frames and LUT previews are judged without warm-cream or neon-indigo color cast.\n\nRather than burying capabilities behind marketing hero cards or modal dialogs, the interface leads with playable evidence: a single-row 9:16 contact-reel filmstrip, an inline tabular J-card specification strip, version-labeled 48 kHz voice takes, and instant-play foley cues, flanked by a matte carbon navigation rail and a persistent untinted dark screening well. It explicitly rejects dark neon SaaS dashboards, stacked big-number hero-metric grids, eyebrow kickers above headings, decorative glass blur, and nested card containers.",
+    "keyCharacteristics": [
+      "Calibrated Surface Triad: Cool-neutral D65 daylight workspace sheets framed by a matte carbon navigation rail and an untinted dark 9:16 screening well with a 5-step neutral zone wedge (Z·I–IX).",
+      "Rubric Reference Discipline: Crisp 1px structural hairlines punctuated sparingly by rubric-vermilion active index rules and 24px × 2px section reference ticks.",
+      "J-Card Tabular Precision: Left-aligned Vietnamese labels linked via dotted leaders to flush-right tabular-nums measurements (kHz, dB, LUFS, MB, timecodes).",
+      "Artifact-First Proof: Real rendered 9:16 MP4 plates, version-verified 48 kHz WAV players, and 1-click foley rows occupy center stage without modal interruption."
+    ],
+    "rules": [
+      {
+        "name": "The Untinted Well Rule",
+        "body": "Every surface surrounding video playback or LUT inspection (#0D1015 and #050608) stays strictly neutral so human eyes judge skin tones, exposure, and .cube color grades without Simultaneous Contrast bias.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rubric Scarcity Rule",
+        "body": "Rubric Vermilion (#B8331A / #FF6B52) marks only the active route, the selected reel plate, section reference ticks, and commit/render actions—never decorative backgrounds or multi-pixel side stripes.",
+        "section": "colors"
+      },
+      {
+        "name": "The 12.5px Legibility Floor Rule",
+        "body": "No text element anywhere in the product drops below 0.78125rem (12.5px), preserving crisp Vietnamese tone marks on standard 1x desktop monitors.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flush-Right Tabular Rule",
+        "body": "Every unit-bearing measurement (MB, kHz, dB, LUFS, seconds, counts) sets font-variant-numeric: tabular-nums, white-space: nowrap, and text-align: right so figures align vertically and never wrap mid-unit onto two flush-left lines.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Sheet Rule",
+        "body": "Containers never nest bordered cards inside bordered cards; interior sub-groups separate via 1px hairlines or stepped #E8ECF2 background zones without borders.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep workspace grounds on Studio Daylight (#F3F5F8) and video surrounds on untinted Screening Well (#0D1015) so colors and LUT previews read accurately.",
+      "Do pair left-aligned labels with dotted .spec-leader rules and flush-right tabular-nums values (.spec-val, .num-col, .reel-spec-num) for all technical counts, sizes, durations, and audio metrics.",
+      "Do use authored 1.75px-stroke inline SVGs (stroke-linecap=\"round\", stroke-linejoin=\"round\") for all navigation, refresh, external-link, and directional controls.",
+      "Do expose playable media proof directly on surface views—9:16 video plates, version-labeled 48 kHz <audio> previews, and 1-click SFX triggers—while keeping 0đ preflight (plan) visible before any paid build action.",
+      "Do theme browser-native surfaces (::selection, caret-color, :focus-visible, scrollbar-color, text-underline-offset: 3px) from the system tokens."
+    ],
+    "donts": [
+      "Don't place eyebrow or kicker labels above h1, h2, or h3 headings; let the heading and the 24px × 2px rubric rule carry hierarchy directly.",
+      "Don't render top-of-page stacked big-number hero-metric box grids; use compact J-card specification rows instead.",
+      "Don't nest bordered cards inside bordered cards; separate interior groups with 1px #D4DBE5 hairlines or borderless #E8ECF2 stepped zones.",
+      "Don't use emojis or Unicode arrow/symbol glyphs (⚡, ↻, ↗, ▲) as UI chrome or status icons.",
+      "Don't apply colored border-left stripes wider than 1px, zero-offset neon glow shadows, gradient text, or spatial copy (\"bên phải\") that breaks when columns stack below 1200px."
+    ]
+  }
+}

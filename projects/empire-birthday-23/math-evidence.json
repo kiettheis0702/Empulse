@@ -1,0 +1,20 @@
+{
+  "source": "https://www.physics.harvard.edu/resource/sol46pdf",
+  "source_read": "2026-10-21",
+  "model": "Independent birthdays, uniformly distributed over 365 dates, leap day omitted. Match means day and month, any years.",
+  "pairs": 253,
+  "p_distinct_23": 0.49270276567601434,
+  "p_match_22": 0.4756953076625503,
+  "p_match_23": 0.5072972343239857,
+  "p_match_30": 0.7063162427192688,
+  "note": "253 pairs is intuition only; exact calculation uses the conditional product for all birthdays distinct, not independent pair events.",
+  "narration_space_units": {
+    "hook": 37,
+    "any-pair": 33,
+    "pairs": 40,
+    "different": 37,
+    "multiply": 40,
+    "answer": 36,
+    "outro": 37
+  }
+}

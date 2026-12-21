@@ -1,0 +1,66 @@
+{
+  "title": "Empire | Vì sao tàu thép nổi?",
+  "slug": "empire-remotion-buoyancy",
+  "renderer": "remotion",
+  "template": "empire/remotion",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+2%", "pitch": "-3Hz", "continuous": true, "pause": 0.65, "master": true},
+  "music": {"file": "calm-synth.mp3", "volume": 0.15},
+  "sfx": false,
+  "brand": {"name": "EMPIRE TEAM", "kicker": "VÌ SAO?", "source": "Science World · American Chemical Society"},
+  "scenes": [
+    {
+      "id": "question", "kind": "hook", "visual": "buoyancy", "step": 0,
+      "title": "Thép thì chìm.\nSao tàu thép nổi?",
+      "subtitle": "Cùng một vật liệu, hai kết quả khác nhau.",
+      "takeaway": "Minh họa nguyên lý, không theo tỷ lệ thực.",
+      "narration": "Thả một khối thép đặc xuống nước, nó chìm. Nhưng chiếc tàu cũng làm bằng thép lại nổi. Bí quyết nằm ở hình dạng và phần rỗng bên trong.",
+      "emphasis": ["thép đặc", "phần rỗng"]
+    },
+    {
+      "id": "shape", "kind": "compare", "visual": "buoyancy", "step": 1,
+      "title": "Nhìn cả chiếc tàu,\nkhông riêng vỏ thép",
+      "subtitle": "Thân tàu bao quanh một thể tích lớn.",
+      "takeaway": "Khoang rỗng làm giảm khối lượng riêng trung bình.",
+      "narration": "Khối thép đặc có thể tích nhỏ so với khối lượng. Thân tàu bao quanh những khoang rỗng lớn, làm khối lượng riêng trung bình của cả tàu giảm xuống.",
+      "emphasis": ["thể tích", "khoang rỗng"]
+    },
+    {
+      "id": "displacement", "kind": "image", "visual": "buoyancy", "step": 2,
+      "title": "Nước cũng\nđẩy tàu lên",
+      "subtitle": "Đó là lực đẩy Ác-si-mét.",
+      "takeaway": "Phần chìm của tàu chiếm chỗ của nước.",
+      "narration": "Khi tàu xuống nước, phần chìm chiếm chỗ của một lượng nước. Theo nguyên lý Ác si mét, lực đẩy lên bằng trọng lượng lượng nước bị chiếm chỗ.",
+      "emphasis": ["lực đẩy", "trọng lượng"]
+    },
+    {
+      "id": "balance", "kind": "formula", "visual": "buoyancy", "step": 3,
+      "title": "Nổi ổn định\nlà một thế cân bằng",
+      "subtitle": "Hai lực ngược chiều, có độ lớn bằng nhau.",
+      "takeaway": "Tàu chìm thêm một phần khi chất thêm hàng.",
+      "narration": "Tàu chìm xuống một phần cho đến khi lực đẩy cân bằng trọng lực. Khi chất thêm hàng, tàu cần chiếm chỗ nhiều nước hơn nên mớn nước tăng.",
+      "emphasis": ["cân bằng", "nhiều nước hơn"]
+    },
+    {
+      "id": "flood", "kind": "alert", "visual": "buoyancy", "step": 4,
+      "title": "Nếu khoang rỗng\nbị ngập thì sao?",
+      "subtitle": "Thêm khối lượng, thay đổi điều kiện nổi.",
+      "takeaway": "Ngập đủ nhiều có thể khiến tàu không còn nổi.",
+      "narration": "Nếu nước tràn vào các khoang, khối lượng tăng mà hình dạng ngoài không lớn lên tương ứng. Khi ngập đủ nhiều, tàu có thể mất khả năng nổi.",
+      "emphasis": ["nước tràn", "khối lượng tăng"]
+    },
+    {
+      "id": "remember", "kind": "outro", "visual": "buoyancy", "step": 5,
+      "title": "Cấu trúc làm nên\nsự khác biệt",
+      "subtitle": "Một vật nặng vẫn có thể nổi.",
+      "takeaway": "Lưu lại để giải thích cho một người bạn.",
+      "narration": "Vậy hãy xét cả thép và khoang rỗng của chiếc tàu. Khối lượng riêng trung bình và lượng nước bị chiếm chỗ mới giúp giải thích chuyện nổi hay chìm.",
+      "emphasis": ["cả thép", "khoang rỗng"]
+    }
+  ],
+  "sources": [
+    {"title": "Floaters and Sinkers — Science World", "url": "https://www.scienceworld.ca/resource/floaters-and-sinkers/", "supports": "Buoyant force, displaced water, steel ships"},
+    {"title": "Density — American Chemical Society, chapter 3 lesson 4", "url": "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-3/lesson-4/ch3-l4-lesson-plan.pdf", "supports": "Distinction between material density and hollow object's average density"}
+  ]
+}

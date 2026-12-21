@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('05 · Cẩn thận', 0, '#FFB8D9');
+  Z.head('Rẽ sang <span class="acc">quá khứ đơn</span>', { t: 0.05 });
+  Z.line({ top: 44, t: 0.2, past: false }); Z.cap('HTHT', 24, 36.5, 0.3);
+  const t0 = Z.T('yesterday', 0.05, -0.4);
+  const branch = Z.svg(10, 44, 8, 74, '<path d="M30 0 C 40 120, 20 300, 34 700 M10 670 L34 712 L58 670" fill="none" stroke="#FFD84D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>');
+  Z.draw(branch, t0, 0.9);
+  ['yesterday', 'last week', 'last year', 'two days ago'].forEach((k, i) => Z.dymo(k, { left: 20, top: 58 + i * 12.5, r: (i % 2 ? 2 : -2), t: Z.T(k, 0.08 + i * 0.07), size: 3.2 }));
+  Z.pill('quá khứ đơn', { left: 8, top: 121, r: -3, t: Z.T('quá khứ đơn', 0.3), bg: '#FFE96B', size: 4.4 });
+  Z.note('Dấu hiệu chỉ là <b>gợi ý</b>', { left: 60, top: 60, width: 34, r: 3, t: Z.T('Tuy nhiên', 0.5), size: 3.6 });
+  Z.note('Đọc kỹ <b>ngữ cảnh</b> rồi mới chọn thì!', { left: 60, top: 88, width: 34, r: -3, t: Z.T('đọc kỹ ngữ cảnh', 0.8), bg: '#FFB8D9', size: 3.6 });
+</script>
+</body>
+</html>

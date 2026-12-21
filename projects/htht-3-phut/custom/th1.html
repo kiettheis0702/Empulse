@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .q { position: absolute; width: 8rem; height: 8rem; margin: -4rem 0 0 -4rem; border-radius: 50%; background: #fff; border: .5rem solid var(--ink);
+    font: 900 4.6rem/7rem 'Be Vietnam Pro'; text-align: center; color: var(--muted); }
+  .q.n { background: var(--c1); color: #fff; border-color: var(--c1); }
+  .note { position: absolute; left: 8rem; top: 92rem; font: 800 3.6rem/1.2 'Be Vietnam Pro'; margin: 0; }
+  .note b { color: var(--c1); }
+</style>
+</head>
+<body>
+<script>
+  K.init(1);
+  K.strip(1);
+  K.tag('Ga 01 · Trường hợp 1', 0);
+  K.head('Đã xảy ra — <span class="acc">không rõ lúc nào</span>', 0.15);
+
+  const tl = K.timeline({ y: 720, x0: 100, x1: 860, t: 0.4 });
+  // ghost "when?" markers float over the past
+  const tWhen = K.T('không nói rõ', 0.35);
+  const qs = [0.16, 0.36, 0.56].map((f, i) => {
+    const q = K.h('div', 'q', '?', { left: tl.X(f) / 10, top: 63 - (i % 2) * 4 });
+    K.a(q, 'k-pop', tWhen + i * 0.18, 0.4, 'cubic-bezier(.2,.9,.3,1.3)');
+    return q;
+  });
+  const note = K.h('p', 'note', 'Lúc nào? <b>Không quan trọng!</b>');
+  K.a(note, 'k-fade', tWhen + 0.4, 0.3);
+
+  // example: two pins = twice
+  const tEx = K.T('Ví dụ', 0.5), tTwice = K.T('twice', 0.68);
+  qs.forEach((q) => K.out(q, tEx));
+  K.out(note, tEx + 0.6);
+  [0.25, 0.5].forEach((f, i) => {
+    const pin = K.icon('map-pin', tl.X(f) / 10 - 4.5, 59.5, 9, 'var(--c1)', tEx + 0.2 + i * 0.2, 'k-drop');
+    const n = K.h('div', 'q n', String(i + 1), { left: tl.X(f) / 10, top: 54 });
+    K.a(n, 'k-pop', tTwice + i * 0.2, 0.4, 'cubic-bezier(.2,.9,.3,1.3)');
+  });
+  const c = K.card({ top: 94, lbl: 'Ví dụ', t: tEx + 0.1, tVi: K.T('Tôi đã đến', 0.82),
+    en: 'I <span class="mk" data-t="' + (tEx + 0.7) + '">have visited</span> Da Nang <span class="ul" data-t="' + tTwice + '" style="--ul:var(--c1)">twice</span>.',
+    vi: 'Tôi đã đến Đà Nẵng hai lần.' });
+  K.mark(c);
+</script>
+</body>
+</html>

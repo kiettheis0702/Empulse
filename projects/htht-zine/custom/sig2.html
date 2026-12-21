@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('04 · Dấu hiệu', 0);
+  Z.head('Thêm vài <span class="acc">tín hiệu</span> nữa', { t: 0.05 });
+  const p = Z.paper({ left: 5, top: 36, width: 90, height: 64, r: 0, seed: 73, t: 0.1 });
+  p.querySelector('.fill').style.backgroundImage = 'repeating-linear-gradient(transparent 0 15.2rem, #BCD6F0 15.2rem 15.5rem)';
+  p.querySelector('.fill').style.backgroundPosition = '0 2rem';
+  Z.tape(42, 34.4, 16, 3, 0.3);
+  const rows = [['recently', 'gần đây'], ['lately', 'gần đây'], ['so far', 'cho đến nay'], ['up to now', 'cho đến nay']];
+  rows.forEach(([en, vi], i) => {
+    const t = Z.T(en, 0.05 + i * 0.12);
+    const top = 41 + i * 15.2;
+    Z.dymo(en, { left: 9, top, r: (i % 2 ? 1.5 : -1.5), t, size: 3.8 });
+    const v = Z.h('p', 'z-row-vi', vi, { left: 54, top: top + 1 }); Z.a(v, 'z-rise', t + 0.25, 0.3);
+  });
+  const tM = Z.T('Ngoài ra', 0.6);
+  Z.cap('ngoài ra còn có…', 7, 105, tM);
+  Z.pill('since then', { left: 6, top: 113, r: -3, t: Z.T('since then', 0.68), bg: '#C8F25C', size: 3.6 });
+  Z.pill('for a long time', { left: 40, top: 112, r: 2, t: Z.T('for a long time', 0.78), bg: '#FFE96B', size: 3.6 });
+  Z.pill('in the last few days', { left: 10, top: 125, r: -1, t: Z.T('in the last', 0.88), bg: '#FFB8D9', size: 3.6 });
+</script>
+</body>
+</html>

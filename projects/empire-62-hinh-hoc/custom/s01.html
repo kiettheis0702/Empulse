@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<script src="{{PROJECT}}/media/figs.js"></script>
+<script src="{{PROJECT}}/plate.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById("root"), PJ = "{{PROJECT}}";
+  const g = (s) => "\\textcolor{" + ST.GOLD + "}{" + s + "}";
+  ST.plate(R, PJ, {
+    no: 1, name: 'Tam giác bất kỳ', mom: 1, fig: '01', marksAt: 'nửa đáy',
+    from: '★ Công thức mẹ — hình 02–10 đều suy ra từ đây',
+    rows: [
+      { label: 'Diện tích', tex: 'S=\\dfrac{a\\,h_a}{2}=\\dfrac{b\\,h_b}{2}=\\dfrac{c\\,h_c}{2}', at: 'nửa đáy' },
+      { label: 'Diện tích', tex: 'S=\\dfrac{bc\\sin A}{2}=\\dfrac{ac\\sin B}{2}=' + g('\\dfrac{ab\\sin C}{2}'), at: 'một phần hai' },
+      { label: 'Diện tích', tex: 'S=\\dfrac{abc}{4R}=pr,\\quad p=\\dfrac{a+b+c}{2}', at: 'p nhân r' },
+      { label: 'Công thức Hê-rông', tex: 'S=\\sqrt{p(p-a)(p-b)(p-c)}', at: 'Hê-rông' },
+      { label: 'Công thức Hê-rông', note: '<i>r, R</i>: bán kính đường tròn nội tiếp, ngoại tiếp', at: 'Hê-rông' },
+    ],
+  });
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitPlate(R); };
+</script>
+</body>
+</html>

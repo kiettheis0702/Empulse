@@ -1,0 +1,631 @@
+{
+ "dur": 46.667,
+ "seed": 11,
+ "room": {
+  "size": 0.32,
+  "mix": 0.15,
+  "damp": 0.5
+ },
+ "fade_out": 1.2,
+ "peak": 0.89,
+ "events": [
+  {
+   "t": 0.05,
+   "inst": "dan_tranh",
+   "pitch": "D4",
+   "vel": 0.62,
+   "dur": 1.6,
+   "pan": -0.25
+  },
+  {
+   "t": 0.35,
+   "inst": "dan_tranh",
+   "pitch": "A4",
+   "vel": 0.55,
+   "dur": 1.4,
+   "pan": -0.2
+  },
+  {
+   "t": 0.65,
+   "inst": "dan_tranh",
+   "pitch": "D5",
+   "vel": 0.6,
+   "dur": 2.0,
+   "pan": -0.15
+  },
+  {
+   "t": 0.75,
+   "inst": "glockenspiel",
+   "pitch": "F#6",
+   "vel": 0.3,
+   "dur": 1.2,
+   "pan": 0.3
+  },
+  {
+   "t": 4.562,
+   "inst": "glockenspiel",
+   "pitch": "A5",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 5.222,
+   "inst": "glockenspiel",
+   "pitch": "B5",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 6.203,
+   "inst": "glockenspiel",
+   "pitch": "D6",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 7.264,
+   "inst": "glockenspiel",
+   "pitch": "E6",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 8.385,
+   "inst": "glockenspiel",
+   "pitch": "F#5",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 10.07,
+   "inst": "glockenspiel",
+   "pitch": "A5",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 12.074,
+   "inst": "glockenspiel",
+   "pitch": "B5",
+   "vel": 0.32,
+   "dur": 1.0,
+   "pan": 0.25
+  },
+  {
+   "t": 14.425,
+   "inst": "harp",
+   "pitch": "D4",
+   "vel": 0.3,
+   "dur": 0.8,
+   "pan": -0.3
+  },
+  {
+   "t": 14.495,
+   "inst": "harp",
+   "pitch": "E4",
+   "vel": 0.32,
+   "dur": 0.8,
+   "pan": -0.24
+  },
+  {
+   "t": 14.565,
+   "inst": "harp",
+   "pitch": "F#4",
+   "vel": 0.33999999999999997,
+   "dur": 0.8,
+   "pan": -0.18
+  },
+  {
+   "t": 14.635,
+   "inst": "harp",
+   "pitch": "A4",
+   "vel": 0.36,
+   "dur": 0.8,
+   "pan": -0.12
+  },
+  {
+   "t": 14.705,
+   "inst": "harp",
+   "pitch": "B4",
+   "vel": 0.38,
+   "dur": 0.8,
+   "pan": -0.06
+  },
+  {
+   "t": 14.775,
+   "inst": "harp",
+   "pitch": "D5",
+   "vel": 0.4,
+   "dur": 0.8,
+   "pan": 0.0
+  },
+  {
+   "t": 14.845,
+   "inst": "harp",
+   "pitch": "E5",
+   "vel": 0.42,
+   "dur": 0.8,
+   "pan": 0.06
+  },
+  {
+   "t": 14.915,
+   "inst": "harp",
+   "pitch": "F#5",
+   "vel": 0.44,
+   "dur": 0.8,
+   "pan": 0.12
+  },
+  {
+   "t": 14.985,
+   "inst": "harp",
+   "pitch": "A5",
+   "vel": 0.45999999999999996,
+   "dur": 0.8,
+   "pan": 0.18
+  },
+  {
+   "t": 15.055,
+   "inst": "harp",
+   "pitch": "B5",
+   "vel": 0.48,
+   "dur": 0.8,
+   "pan": 0.24000000000000005
+  },
+  {
+   "t": 15.125,
+   "inst": "harp",
+   "pitch": "D6",
+   "vel": 0.5,
+   "dur": 0.8,
+   "pan": 0.3
+  },
+  {
+   "t": 16.553,
+   "inst": "vibraphone_bowed",
+   "pitch": "D5",
+   "vel": 0.42,
+   "dur": 2.4,
+   "pan": 0.0
+  },
+  {
+   "t": 16.553,
+   "inst": "vibraphone_bowed",
+   "pitch": "A4",
+   "vel": 0.32,
+   "dur": 2.4,
+   "pan": 0.0
+  },
+  {
+   "t": 24.426,
+   "inst": "glockenspiel",
+   "pitch": "A5",
+   "vel": 0.3,
+   "dur": 1.0,
+   "pan": -0.2
+  },
+  {
+   "t": 26.35,
+   "inst": "glockenspiel",
+   "pitch": "D6",
+   "vel": 0.34,
+   "dur": 1.0,
+   "pan": -0.2
+  },
+  {
+   "t": 29.55,
+   "inst": "woodblock",
+   "pitch": "a",
+   "vel": 0.42,
+   "dur": 0.3,
+   "pan": 0.0
+  },
+  {
+   "t": 30.392,
+   "inst": "hand_chimes",
+   "pitch": "A5",
+   "vel": 0.34,
+   "dur": 1.6,
+   "pan": 0.2
+  },
+  {
+   "t": 30.642,
+   "inst": "hand_chimes",
+   "pitch": "D6",
+   "vel": 0.3,
+   "dur": 1.6,
+   "pan": 0.25
+  },
+  {
+   "t": 33.02,
+   "inst": "glockenspiel",
+   "pitch": "F#5",
+   "vel": 0.28,
+   "dur": 0.9,
+   "pan": 0.25
+  },
+  {
+   "t": 34.824,
+   "inst": "glockenspiel",
+   "pitch": "A5",
+   "vel": 0.28,
+   "dur": 0.9,
+   "pan": 0.25
+  },
+  {
+   "t": 38.106,
+   "inst": "glockenspiel",
+   "pitch": "B5",
+   "vel": 0.28,
+   "dur": 0.9,
+   "pan": 0.25
+  },
+  {
+   "t": 41.25,
+   "inst": "glockenspiel",
+   "pitch": "D5",
+   "vel": 0.38,
+   "dur": 1.4,
+   "pan": 0.15
+  },
+  {
+   "t": 41.28,
+   "inst": "glockenspiel",
+   "pitch": "F#5",
+   "vel": 0.38,
+   "dur": 1.4,
+   "pan": 0.15
+  },
+  {
+   "t": 41.31,
+   "inst": "glockenspiel",
+   "pitch": "A5",
+   "vel": 0.38,
+   "dur": 1.4,
+   "pan": 0.15
+  },
+  {
+   "t": 41.34,
+   "inst": "glockenspiel",
+   "pitch": "D6",
+   "vel": 0.38,
+   "dur": 1.4,
+   "pan": 0.15
+  },
+  {
+   "t": 41.25,
+   "inst": "tubular_bells",
+   "pitch": "D5",
+   "vel": 0.24,
+   "dur": 2.0,
+   "pan": -0.1
+  },
+  {
+   "t": 43.361,
+   "inst": "harp",
+   "pitch": "A3",
+   "vel": 0.32,
+   "dur": 1.2,
+   "pan": -0.25
+  },
+  {
+   "t": 43.441,
+   "inst": "harp",
+   "pitch": "D4",
+   "vel": 0.34,
+   "dur": 1.2,
+   "pan": -0.19
+  },
+  {
+   "t": 43.521,
+   "inst": "harp",
+   "pitch": "E4",
+   "vel": 0.36,
+   "dur": 1.2,
+   "pan": -0.13
+  },
+  {
+   "t": 43.601,
+   "inst": "harp",
+   "pitch": "F#4",
+   "vel": 0.38,
+   "dur": 1.2,
+   "pan": -0.07
+  },
+  {
+   "t": 43.681,
+   "inst": "harp",
+   "pitch": "A4",
+   "vel": 0.4,
+   "dur": 1.2,
+   "pan": -0.010000000000000009
+  },
+  {
+   "t": 43.761,
+   "inst": "harp",
+   "pitch": "B4",
+   "vel": 0.42000000000000004,
+   "dur": 1.2,
+   "pan": 0.04999999999999999
+  },
+  {
+   "t": 43.841,
+   "inst": "harp",
+   "pitch": "D5",
+   "vel": 0.44,
+   "dur": 1.2,
+   "pan": 0.10999999999999999
+  },
+  {
+   "t": 43.921,
+   "inst": "harp",
+   "pitch": "F#5",
+   "vel": 0.46,
+   "dur": 1.2,
+   "pan": 0.16999999999999998
+  },
+  {
+   "t": 44.001,
+   "inst": "harp",
+   "pitch": "A5",
+   "vel": 0.48,
+   "dur": 1.2,
+   "pan": 0.22999999999999998
+  },
+  {
+   "t": 44.261,
+   "inst": "vibraphone",
+   "pitch": "D3",
+   "vel": 0.3,
+   "dur": 3.2,
+   "pan": 0.0
+  },
+  {
+   "t": 44.261,
+   "inst": "vibraphone",
+   "pitch": "A3",
+   "vel": 0.3,
+   "dur": 3.2,
+   "pan": 0.0
+  },
+  {
+   "t": 44.261,
+   "inst": "vibraphone",
+   "pitch": "D4",
+   "vel": 0.3,
+   "dur": 3.2,
+   "pan": 0.0
+  },
+  {
+   "t": 44.261,
+   "inst": "vibraphone",
+   "pitch": "F#4",
+   "vel": 0.3,
+   "dur": 3.2,
+   "pan": 0.0
+  },
+  {
+   "t": 44.261,
+   "inst": "vibraphone",
+   "pitch": "A4",
+   "vel": 0.3,
+   "dur": 3.2,
+   "pan": 0.0
+  },
+  {
+   "t": 44.261,
+   "inst": "vibraphone",
+   "pitch": "D5",
+   "vel": 0.3,
+   "dur": 3.2,
+   "pan": 0.0
+  },
+  {
+   "t": 44.261,
+   "inst": "dan_tranh",
+   "pitch": "D5",
+   "vel": 0.55,
+   "dur": 2.4,
+   "pan": -0.2
+  },
+  {
+   "t": 44.611,
+   "inst": "dan_tranh",
+   "pitch": "A5",
+   "vel": 0.45,
+   "dur": 2.0,
+   "pan": -0.2
+  }
+ ],
+ "loops": [
+  {
+   "t0": 1.2,
+   "t1": 15.5333,
+   "bar": 2.4,
+   "events": [
+    {
+     "t": 0.0,
+     "inst": "marimba",
+     "pitch": "D4",
+     "vel": 0.42,
+     "dur": 0.4,
+     "pan": -0.15
+    },
+    {
+     "t": 0.6,
+     "inst": "marimba",
+     "pitch": "A4",
+     "vel": 0.34,
+     "dur": 0.4,
+     "pan": 0.1
+    },
+    {
+     "t": 1.2,
+     "inst": "marimba",
+     "pitch": "B4",
+     "vel": 0.36,
+     "dur": 0.4,
+     "pan": -0.1
+    },
+    {
+     "t": 1.8,
+     "inst": "marimba",
+     "pitch": "A4",
+     "vel": 0.32,
+     "dur": 0.4,
+     "pan": 0.15
+    },
+    {
+     "t": 0.0,
+     "inst": "harp",
+     "pitch": "D3",
+     "vel": 0.36,
+     "dur": 1.2
+    },
+    {
+     "t": 1.2,
+     "inst": "harp",
+     "pitch": "A3",
+     "vel": 0.28,
+     "dur": 1.0
+    }
+   ]
+  },
+  {
+   "t0": 17.3333,
+   "t1": 29.2003,
+   "bar": 2.4,
+   "events": [
+    {
+     "t": 0.0,
+     "inst": "vibraphone",
+     "pitch": "D4",
+     "vel": 0.34,
+     "dur": 0.9,
+     "pan": -0.2
+    },
+    {
+     "t": 0.6,
+     "inst": "vibraphone",
+     "pitch": "F#4",
+     "vel": 0.26,
+     "dur": 0.7,
+     "pan": 0.2
+    },
+    {
+     "t": 1.2,
+     "inst": "vibraphone",
+     "pitch": "A4",
+     "vel": 0.3,
+     "dur": 0.9,
+     "pan": -0.1
+    },
+    {
+     "t": 1.8,
+     "inst": "vibraphone",
+     "pitch": "E5",
+     "vel": 0.24,
+     "dur": 0.7,
+     "pan": 0.25
+    },
+    {
+     "t": 0.3,
+     "inst": "shaker",
+     "pitch": "down",
+     "vel": 0.16,
+     "dur": 0.2,
+     "pan": 0.35
+    },
+    {
+     "t": 0.9,
+     "inst": "shaker",
+     "pitch": "up",
+     "vel": 0.12,
+     "dur": 0.2,
+     "pan": 0.35
+    },
+    {
+     "t": 1.5,
+     "inst": "shaker",
+     "pitch": "down",
+     "vel": 0.16,
+     "dur": 0.2,
+     "pan": 0.35
+    },
+    {
+     "t": 2.1,
+     "inst": "shaker",
+     "pitch": "up",
+     "vel": 0.12,
+     "dur": 0.2,
+     "pan": 0.35
+    }
+   ]
+  },
+  {
+   "t0": 31.85,
+   "t1": 43.06100000000001,
+   "bar": 2.4,
+   "events": [
+    {
+     "t": 0.0,
+     "inst": "marimba",
+     "pitch": "D4",
+     "vel": 0.4,
+     "dur": 0.4,
+     "pan": -0.15
+    },
+    {
+     "t": 0.6,
+     "inst": "marimba",
+     "pitch": "F#4",
+     "vel": 0.32,
+     "dur": 0.4,
+     "pan": 0.1
+    },
+    {
+     "t": 1.2,
+     "inst": "marimba",
+     "pitch": "A4",
+     "vel": 0.36,
+     "dur": 0.4,
+     "pan": -0.1
+    },
+    {
+     "t": 1.8,
+     "inst": "marimba",
+     "pitch": "E5",
+     "vel": 0.3,
+     "dur": 0.4,
+     "pan": 0.15
+    },
+    {
+     "t": 0.0,
+     "inst": "harp",
+     "pitch": "D3",
+     "vel": 0.34,
+     "dur": 1.2
+    },
+    {
+     "t": 1.2,
+     "inst": "harp",
+     "pitch": "B2",
+     "vel": 0.24,
+     "dur": 1.0
+    },
+    {
+     "t": 0.0,
+     "inst": "frame_drum",
+     "pitch": "small_muted",
+     "vel": 0.22,
+     "dur": 0.4
+    }
+   ]
+  }
+ ]
+}

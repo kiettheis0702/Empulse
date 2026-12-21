@@ -1,0 +1,19 @@
+Empire | Ôn thi Vật lý 11 cuối kì 1 — bản thử 10 giây để duyệt form (2026-11-26)
+
+Mục đích: duyệt khung dạng mới empire/on-thi trước khi làm video đầy đủ. Chưa phải bản đăng.
+Template: templates/empire/on-thi (mỏng, dùng chung templates/empire/_kit). Hình: projects/empire-onthi-vl11-test/visual.js.
+Giọng thực tế (work/empire-onthi-vl11-test/build.json): edge vi-VN-HoaiMyNeural, +15%, mốc từ alignment=engine. Giọng thương hiệu Empire chưa chốt; đây là giọng tạm.
+Nhạc: calm-synth.mp3, 0.07. Không SFX. Phụ đề tắt (công thức và nhãn trên màn hình thay phụ đề; chữ đọc "ô mê ga" không hợp làm phụ đề).
+
+Kiểm:
+- vidgen qa --widths 320,360,736: QA OK (17 trạng thái).
+- tools/empire_review.py: OK.
+- output/empire-onthi-vl11-test.mp4: 11.07 s, 1080x1920@30, h264 + aac 48 kHz stereo, mean -18.5 dB, peak -4.4 dB, decode OK.
+- Đã xem chuỗi khung MP4 (output/empire-onthi-vl11-test-review/sheet-1.jpg) và khung cảnh (work/.../review/sheet-1.jpg).
+
+Nội dung: x = A cos(ωt + φ); A biên độ, ω tần số góc, φ pha ban đầu — đúng cả ba bộ SGK Vật lí 11.
+Mô phỏng: φ = 0, chu kì 2 s, thả từ +A; bút ghi vẽ li độ theo thời gian với trục t hướng xuống (ghi rõ ở note).
+
+Giới hạn đã biết:
+- Be Vietnam Pro không có chữ Hy Lạp; công thức dùng font hệ thống Cambria (Windows). Bản chính nên đóng gói font toán OFL (ví dụ STIX Two) vào templates/_shared/fonts.
+- Lỗi đã sửa: K.at với cửa sổ Infinity cho NaN → độ mờ thành 1, thẻ công thức lộ ở cảnh hook. visual.js dùng hàm win() trả 0.

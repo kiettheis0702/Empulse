@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('05 · Lỗi sai', 0, '#FFB8D9');
+  Z.head('<span class="acc">4 lỗi</span> hay mất điểm', { t: 0.05 });
+  const t1 = Z.T('Lỗi một', 0.35), tSai = Z.T('là sai', 0.7), tGood = Z.T('phải sửa', 0.82);
+  Z.dymo('Lỗi 1 · nhầm have / has', { left: 6, top: 34, r: -2, t: t1, bg: '#C62828', size: 3.2 });
+  const b = Z.card({ left: 6, top: 47, right: 10, r: -1, lbl: 'CÂU SAI', t: t1 + 0.5, en: 'She <span class="x">have</span> finished.' });
+  Z.strike(b.querySelector('.x'), tSai + 0.15);
+  Z.a(b, 'z-wobble', tSai + 0.2, 0.3, 'linear', 'none');
+  Z.stamp('bad', 'SAI', 66, 44, tSai);
+  Z.card({ left: 6, top: 71, right: 10, r: 1, lbl: 'SỬA LẠI', t: tGood, tMark: tGood + 0.5, en: 'She <span class="z-mk" style="--mk:#9BF0C6">has</span> finished.' });
+  Z.stamp('good', 'ĐÚNG', 62, 68, tGood + 0.35);
+  Z.pill('She = ngôi 3 số ít → has', { left: 6, top: 95, r: -2, t: tGood + 0.3, bg: '#FFE96B', size: 4 });
+  Z.sticker('mai-witch.png', { left: 64, top: 104, width: 28, r: 5, t: 0.5, wobble: true });
+</script>
+</body>
+</html>

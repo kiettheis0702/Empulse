@@ -1,0 +1,62 @@
+{
+  "title": "Empire | Ôn thi Vật lý 11 cuối kì 1 — bản thử 10 giây (duyệt form)",
+  "slug": "empire-onthi-vl11-test",
+  "renderer": "html",
+  "template": "empire/on-thi",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+15%",
+    "pitch": "-5Hz",
+    "continuous": true,
+    "pause": 0.5,
+    "master": true,
+    "align": true
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.07
+  },
+  "sfx": false,
+  "brand": {
+    "name": "EMPIRE",
+    "series": "ÔN THI",
+    "episode": "VẬT LÝ 11",
+    "theme": "navy"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "cover": "VẬT LÝ 11\nÔN CUỐI KÌ 1",
+      "title": "Tổng hợp trọng tâm\nVật lý 11 · Cuối kì 1",
+      "subtitles": false,
+      "narration": "Ôn nhanh trọng tâm Vật lý mười một, thi cuối kì một.",
+      "emphasis": [
+        "trọng tâm"
+      ]
+    },
+    {
+      "id": "dd1",
+      "kind": "explain",
+      "chapter": "PHẦN 1 · DAO ĐỘNG",
+      "title": "Phương trình\ndao động điều hoà",
+      "subtitles": false,
+      "note": "Minh hoạ: pha ban đầu bằng 0 · bỏ qua ma sát",
+      "narration": "Dao động điều hoà: li độ x bằng A cos, ô mê ga t cộng phi. A biên độ, ô mê ga tần số góc, phi pha ban đầu.",
+      "emphasis": [
+        "biên độ",
+        "tần số góc",
+        "pha ban đầu"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "url": "SGK Vật lí 11 (KNTT / CTST / Cánh Diều) — Chương Dao động, bài Mô tả dao động / Phương trình dao động điều hoà",
+      "supports": "x = A cos(ωt + φ); A biên độ, ω tần số góc, φ pha ban đầu. Phạm vi cuối kì 1 (Dao động, Sóng) cần đối chiếu đề cương trường."
+    }
+  ]
+}

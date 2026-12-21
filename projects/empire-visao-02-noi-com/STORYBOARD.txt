@@ -1,0 +1,9 @@
+VÌ SAO? #02 — Sao nồi cơm điện tự nhảy sang Ủ? (nồi cơm cơ nút gạt)
+cảnh | lời đọc (mốc) | vật thể | thay đổi nhìn được | kiến thức
+hook | "cạch!" | mặt cắt nồi, đồng hồ nhiệt | đèn NẤU → Ủ, chữ CẠCH!, nhiệt độ giảm dần | câu hỏi
+predict | "Nó hẹn giờ" / "là nhiệt độ" | nồi đang nấu, nhãn TUA LẠI | nhiệt 30→72°C; đáp án B sáng | nồi đo nhiệt độ
+boil | "một trăm độ" | nước sôi | số dừng ở 100, bọt, hơi nước, ĐANG SÔI | sôi: nhiệt hoá hơi
+magnet | "nam châm" / "điểm Curie" | zoom xuống đáy | nam châm hút ferit, đường sức từ, nhãn FERIT/NAM CHÂM/LÒ XO | điểm Curie
+click | "hút hết nước" / "vọt lên" / "lò xo bật" | lùi ra | nước cạn, 100→105°C, ferit đỏ, nam châm rơi, CẠCH, đèn Ủ | cơ chế ngắt
+answer | "Đang sôi" | nồi sang trái + đồ thị nhiệt–thời gian | đường cong có đoạn nằm ngang 100°C rồi vọt lên; con dấu | nhiệt độ không đổi khi sôi
+outro | "cho ít nước" | nồi + ? | Follow + tập sau | vận dụng (ít nước → nhảy sớm hơn)

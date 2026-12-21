@@ -1,0 +1,40 @@
+EMPIRE — TÀU THÉP NỔI / CONTINUOUS MOTION V2
+
+So sánh chính: output/empire-remotion-buoyancy.mp4, bản đã giao trong chat.
+Giữ nguyên 6 đoạn narration, cấu hình giọng NamMinh, nhạc và timeline 1469 frame / 30 fps.
+Giữ nguyên toàn bộ bản cũ. Bản HTML khác giọng/kịch bản chỉ là tham khảo lịch sử, không phải A/B được kiểm soát.
+
+Một sân khấu nước xuyên suốt; cùng một đối tượng tàu được giữ từ hook đến cuối.
+Không đặt hình trong thẻ. Font Be Vietnam Pro và logo Empire gốc, nền #FFFAF2.
+
+0–8.63 s / NGHỊCH LÝ
+Khối thép rơi xuống, xuyên mặt nước, chìm. Tàu tiến vào từ phải đúng lúc lời đọc chuyển sang tàu.
+Tàu, khối thép và mặt nước cùng tồn tại để người xem nhìn thấy đối chiếu.
+
+8.63–16.93 s / CẤU TRÚC
+Camera tiến lại chiếc tàu đang có. Lớp ngoài mở thành mặt cắt, thấy khoang khô và các vách.
+Không tô nước bên trong ở đoạn này. Đánh dấu thể tích bao quanh; giải thích khối lượng riêng trung bình.
+
+16.93–25.10 s / CHIẾM CHỖ
+Giữ tàu nguyên vị trí, trích hình của phần nước bị chiếm chỗ xuống dưới để quan sát.
+Phần nước tách có sọc, nhãn và chú thích; không biểu diễn nó như nước bên trong khoang tàu.
+
+25.10–32.70 s / CÂN BẰNG VÀ THÊM HÀNG
+Mũi tên lực đẩy hướng lên, trọng lực hướng xuống. Ba kiện hàng hạ xuống mặt boong.
+Tàu lún thêm, lực đẩy tăng và đạt cân bằng mới. Mô hình lực định tính, không có số liệu giả.
+
+32.70–40.90 s / NGẬP
+Nước qua chỗ thủng, đi vào mặt cắt đang thấy. Giữ cùng chiếc tàu và cùng ba kiện hàng.
+Khối lượng tăng; trọng lực lớn hơn lực đẩy trong tình huống minh họa này; tàu lún xuống.
+
+40.90–48.97 s / NHÌN LẠI
+Nhãn NHÌN LẠI giải thích việc trở về trạng thái đầu: loại bỏ tải/ngập trong 1.35 s.
+Giữ mặt cắt để kết nối hai ý: khối lượng riêng trung bình và lượng nước bị chiếm chỗ.
+
+Nguồn kiểm nội dung:
+https://openstax.org/books/college-physics-2e/pages/11-7-archimedes-principle
+https://www.scienceworld.ca/resource/floaters-and-sinkers/
+Giữ nguồn ACS từ bản cũ trong project.json.
+
+Giới hạn: đồ họa vector minh họa, không phải mô phỏng thủy động lực học có tỷ lệ.
+Không suy ra tăng khả năng viral từ việc đổi renderer.

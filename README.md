@@ -1,16 +1,33 @@
 # gen-video — từ ý tưởng đến video MP4 có giọng đọc, ngay trên máy bạn
 
 Plugin/skill cho Claude Code (chạy được cả với Cursor, Codex, Gemini CLI): bạn đưa **ý tưởng, kịch bản
-hoặc link bài báo**, nhận về **video dọc 9:16** có giọng đọc tiếng Việt, phụ đề karaoke, motion graphics theo
-kho template đa lĩnh vực, ảnh/video nền tự động, nhạc nền và tiếng chuyển cảnh. Không cần API trả phí,
-không cần biết dựng video.
+hoặc link bài báo ở bất kỳ chủ đề nào**, AI đóng vai trò **Creative Director** tự do thiết kế ngôn ngữ hình ảnh
+(**Bespoke AI Film Studio** — không bị gò bó vào khuôn template trừ khi yêu cầu), phối hợp camera 3D, giao diện UI,
+collage báo chí/giấy xé, chữ động kinetic, bản đồ, đồ thị/mô phỏng, giọng đọc tiếng Việt, nhạc nền và SFX foley để xuất **video dọc 9:16** hoàn chỉnh. Không cần API trả phí, không cần biết dựng video.
 
 ```
-/gen-video --template news/light "5 thói quen buổi sáng giúp bạn tỉnh táo cả ngày"
-/gen-video --template finance/stock-dark https://vnexpress.net/bai-viet-chung-khoan...
-/gen-video --template whiteboard/sketch --voice namminh "Vì sao ta sợ thay đổi?"
-/gen-video --template creative "Loop Engineering là gì?"        # Claude tự thiết kế từng cảnh
+/gen-video "Vì sao chúng ta nhớ việc làm dở hơn việc đã xong? Hiệu ứng Zeigarnik"   # Mặc định Bespoke: AI tự đạo diễn từ A-Z
+/gen-video --template news/light "5 thói quen buổi sáng giúp bạn tỉnh táo cả ngày"  # Hoặc chỉ định rõ 1 trong 55+ template
+/gen-video --template kinetic/dan-koe "3 quy luật tư duy hệ thống cho người làm AI"
+/gen-video --template explainer/vox-grid https://vnexpress.net/bai-viet-chung-khoan...
+/gen-video --template cinema/higgsfield-reel "Vì sao đế giày sợi carbon giúp phá kỷ lục?"
+/edit-video input/raw-talk.mp4 --caption-style tiktok-pop     # tự cắt khoảng lặng, punch-in, 9:16, burn phụ đề
+/dissect-video output/reference.mp4                           # giải phẫu nhịp dựng video mẫu -> Beat Sheet
 ```
+
+## Bản nâng cấp Bespoke AI Film Core & Auto-Edit 2026 (v0.4)
+
+Xem [báo cáo nghiên cứu sâu xu hướng TikTok · HyperFrames · Jitter · Claude Skills · Higgsfield](docs/NGHIEN-CUU-AI-VIDEO-2026.md) và [danh mục skills làm video](docs/VIDEO-SKILLS.md):
+- **Bespoke AI Film Studio (`template: "bespoke"` + `window.BF` — Không gò bó Template, Mở cho Mọi Chủ đề)**:
+  - Đưa toàn bộ cảnh vào một không gian phim liên tục `window.__ALL_SCENES` (`T = 0 .. total`), cho phép AI viết `projects/<slug>/film.js` với `kind` beat tự do, camera phối cảnh 3D (`BF.world3D` + độ sâu trường ảnh DoF) và chuyển cảnh xuyên ranh giới (`whip`, `flash`, `shutter`, `zoom-in`, `iris`) mượt mà mà vẫn giữ render cache từng đoạn.
+  - Thư viện đạo diễn đa chất liệu `templates/_shared/bespoke-engine.js` (`window.BF`): 6 theme mỹ thuật thủ tục (`dark-glass`, `editorial-paper`, `zine-collage`, `cinema-noir`, `swiss-grid`, `cyber-terminal`), bộ UI số (`browser`, `phone`, `searchBar` gõ trực tiếp, `chat` nảy spring, `codeWindow`, `newsCard` quét bút dạ quang, `metricCard`, con trỏ `cursor` click tạo sóng), bộ cắt dán (`polaroid`, `tornNote`, `sticker`), chữ động (`slam`, `maskLines`, `formatCounter`), `<canvas>` thủ tục và nối liền với `VG.map`, `VG.lineChart`, `MK.*`.
+  - Kiểm định va chạm tự động (`vidgen qa --widths 320,360,736`) kiểm đè chữ–chữ, chữ–hình (kể cả độ dày nét vẽ stroke và góc xoay) và vùng an toàn TikTok trước khi render.
+- **Render HTML tốc độ cao**: tua đồng bộ không trễ VSync + giao thức CDP `optimizeForSpeed` + giữ `BrowserContext` ấm xuyên các cảnh, kèm cờ `--scene <id>` để dựng thử riêng từng cảnh.
+- **Tự động Edit Video Thô kiểu TikTok (`vidgen edit`)**: cắt khoảng lặng có đệm hơi thở (`silencedetect`), xuất/nhận `edit-plan.json`, tự động punch-in che jump-cut, đóng khung dọc `9:16` (`cover`/`blur`), chèn B-roll đè hình giữ tiếng gốc, chuẩn hoá `-16 LUFS` và burn 5 kiểu phụ đề động (`tiktok-pop`, `karaoke`, `dan-koe`, `hormozi`, `box-pill`).
+- **Giải phẫu Nhịp dựng Video Mẫu (`vidgen dissect`)**: dò điểm cắt cảnh (`scdet`), đo cuts/phút, trích bảng màu + `beat-sheet.jpg` + `EDIT-ANATOMY.md` + khung `project.json`.
+- **Tích hợp AI Video (Higgsfield AI & fal.ai) + Kiểm soát Chi phí (`vidgen plan`)**: hỗ trợ `image.video_prompt` (Image-First `keyframe` → Image-to-Video với preset Cinema Studio v4, DoP, Soul Cinema, Seedance 2.0, Kling v3, Katana VFX) và lệnh `vidgen plan` kiểm tra trước mọi lượt gọi API trả phí mà không gọi mạng.
+- **Hook Variant Studio (`vidgen hooks`)**: dựng hàng loạt biến thể 3 giây mở đầu (`hook_variants`) tái sử dụng phần thân đã cache.
+- **Sound Design đa lớp & Motion Primitives mới**: 7 loại micro-SFX tổng hợp (`whoosh`, `pop`, `click`, `tick`, `ding`, `riser`, `impact`), `VG.spring`, `VG.camera`, `VG.spotlight` và 3 template mới (`kinetic/dan-koe`, `explainer/vox-grid`, `cinema/higgsfield-reel`).
 
 ## Bộ video production v2
 
@@ -19,6 +36,11 @@ Mở [trang xem có tiếng](output/final/production-v2/index.html), hoặc tả
 Nguồn nội dung và tài sản nằm cạnh sản phẩm; [báo cáo kiểm định](docs/PRODUCTION-STATUS.md) ghi phạm vi test và benchmark thực tế.
 
 ## Cách hoạt động
+
+**Backend Remotion tùy chọn:** đặt `"renderer": "remotion"` và
+`"template": "empire/remotion"` trong project.json. Ba project mẫu Empire có quiz
+phần trăm, giải thích tàu thép nổi và so sánh khối lượng/trọng lượng.
+Xem [cài đặt, chạy mẫu và giới hạn](docs/REMOTION.md).
 
 ```
 ý tưởng ──> Claude viết project.json (kịch bản chia cảnh: hook, points, stat, chart, compare, map, …)
@@ -63,6 +85,11 @@ Sau build, `work/<slug>/build.json` ghi `voice_requested` và giọng thực t�
 (`provider`, `voice`, `model`, `alignment`, `cached`). `model: null` ở cache cũ nghĩa là chưa biết model đã tạo audio.
 Edge trả mốc từ; các provider khác dùng Whisper khi có cấu hình, hoặc ước lượng từ khoảng lặng và dấu câu.
 Xem [phép đo căn từ ngoại tuyến](docs/VOICE-ALIGNMENT-AUDIT.md) để biết cách đo và giới hạn.
+
+**Hệ thống Clone Giọng & TTS Tiếng Việt 48 kHz Offline (`ViVoice Studio`):**
+- Hỗ trợ clone 1 chạm từ bất kỳ file audio/video nào (tự tách nhạc nền bằng GPU `HDemucs`, chuẩn hóa công thức Toán/Lý `sea-g2p`, bảo vệ thẻ song ngữ `<en>...</en>` & `<math>...</math>`, chạy song song `VoxCPM2` 2B + `VieNeu-TTS v3 Turbo` kèm tự chữa lỗi phát âm bằng `Whisper-large-v3-turbo`), lưu trữ trên `D:\AI\VoiceStudio`.
+- Tích hợp lệnh `.\voice_studio\vs.ps1 dub <cues.json>` để lồng tiếng khóa cứng từng mốc khung hình cho video dựng sẵn (kiểm lỗi song ngữ `--audit-only`, tăng tốc WSOLA giữ nguyên cao độ giọng, cache từng câu theo SHA-1, cân bằng Stereo Pan-Law `-14.3 LUFS` và tự động ducking SFX nền).
+- Xem [Hướng dẫn toàn tập ViVoice Studio](docs/VOICE-STUDIO-HUONG-DAN.md), [Quick-start `voice_studio`](voice_studio/README.md) và [Đặc tả giao Codex train LoRA trên Google Colab](docs/CODEX-TASK-colab-train-lora-voice.md).
 
 ### Dùng với Claude Code
 
@@ -151,7 +178,14 @@ Viết `projects/<slug>/project.json` theo `skills/gen-video/references/project-
 
 | Lệnh | Ý nghĩa |
 |---|---|
-| `vidgen voices` | giọng đọc và provider (edge / gemini / openai) |
+| `vidgen ui [--port 8888]` *(hoặc `python -m studio_hub` / `run_studio_hub.bat`)* | mở **Unified Studio Hub** trên trình duyệt (`http://127.0.0.1:8888`) cho cả 3 mảng: Gen Video, Phòng Thu Giọng 48kHz & Hậu Kỳ Edit Studio |
+| `vidgen scaffold <slug> --mode empire\|simulation\|...` | khởi tạo bộ khung project tự làm gen-video mới (kèm `STORYBOARD.txt` và `visual.js` / `stage.js`) |
+| `vidgen qa <project.json> [--widths 320,360,736]` | kiểm tự động đè chữ–chữ, chữ–hình (tính cả độ dày stroke & xoay) và vùng an toàn TikTok |
+| `vidgen plan <project.json>` | kiểm tra trước cache và mọi lượt gọi TTS / ảnh AI / video AI trả phí (không gọi mạng) |
+| `vidgen edit <video.mp4>` | tự động cắt khoảng lặng, punch-in, đóng khung 9:16, chèn B-roll và burn phụ đề động TikTok |
+| `vidgen dissect <video.mp4>` | phân tích nhịp dựng video mẫu thành `beat-sheet.jpg` + `EDIT-ANATOMY.md` + khung `project.json` |
+| `vidgen hooks <project.json>` | dựng nhiều phương án mở đầu A/B (`hook_variants`) tái dùng các cảnh thân |
+| `vidgen voices` | giọng đọc và provider (edge / gemini / openai / fpt) |
 | `vidgen music [gen|add <file> --mood x|list]` | nhạc nền |
 | `vidgen shot <url>` | chụp toàn trang website (dùng cho cảnh `website`) |
 | `vidgen judge <mp4/mp3> [--ref <chuẩn>]` | Gemini nghe/xem và chấm video, hoặc so A/B với mẫu chuẩn (cần `GEMINI_API_KEY`) |

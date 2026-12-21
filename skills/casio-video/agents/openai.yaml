@@ -1,0 +1,4 @@
+interface:
+  display_name: "Video hướng dẫn Casio"
+  short_description: "Dựng video bấm máy Casio fx-580VN X theo lời đọc"
+  default_prompt: "Dùng $casio-video tạo video dọc dạy tìm ước chung lớn nhất của 48 và 80 bằng fx-580VN X."

@@ -1,0 +1,53 @@
+EMPIRE — CÙNG NHIỆT ĐỘ, SAO KIM LOẠI LẠNH HƠN GỖ?
+Ngày kiểm: 21/10/2026
+
+Trạng thái: XONG — đã xuất MP4 và kiểm file xuất thực tế.
+Gate: vidgen compose/build thành công; qa_video.py PASS trên 6 cảnh/18 khung; verify_export.py PASS. Không có cảnh báo build. Không thay đổi engine; không chạy lại toàn bộ suite của các thay đổi khác đang có trong workspace.
+E2E: project.json → Edge TTS → HTML/SVG → Chrome render tuần tự → ffmpeg mix → MP4 → giải mã độc lập → chép H:. Dấu nhận dạng: tiêu đề "Cùng nhiệt độ…", mũi tên tay→vật, đá tan trên hai bề mặt, nhạc volume 0.08.
+Probe: 10 nhóm đạt: định dạng video; giải mã toàn file; đủ nội dung SRT; font thật trong DOM/SVG; khung chữ/phụ đề; tua lùi cho cùng ảnh; hướng đường truyền nhiệt; thứ tự đá tan; mức âm thanh; hash bản chép.
+Đường hỏng: bản HTML sao riêng cố tình làm hỏng URL font bị phép kiểm font thực tế phát hiện; không sửa file nguồn/font. Các lần tua lại cùng mốc cho hash ảnh giống nhau.
+Người thứ hai: n/a — luồng tạo file một người.
+Lưu trữ: đọc lại MP4 trên H: và so SHA-256, trùng tuyệt đối; SRT được chép kèm.
+Chưa chạy: chưa đo độ lệch karaoke từng từ bằng bản căn lời do người nghe gán nhãn; chưa có duyệt của người dùng về phong cách. Gemini đã nghe riêng voice và chép đủ nội dung, nhưng không thay thế kiểm nghe thủ công từng từ.
+Bug đã biết: không có lỗi xuất file/nội dung được xác nhận còn tồn đọng. Video là mô phỏng định tính, không dùng tốc độ hoạt hình làm số đo vật lý.
+Quyết định: khung dọc 9:16; 6 cảnh; giọng nữ Hoài My; logo Empire nhỏ; đồ họa đầu ngón tay và mặt cắt vật liệu viết mới; không dùng footage của nguồn tham khảo.
+Tôi sẽ lo: đã hoàn tất xuất, kiểm và chép bản giao.
+Cần bạn: không cần thao tác thêm để nhận file.
+
+FILE GIAO
+H:/My Drive/VIDEO GEN EMPIRE/Empire-Cung-nhiet-do-kim-loai-va-go-v1.mp4
+H:/My Drive/VIDEO GEN EMPIRE/Empire-Cung-nhiet-do-kim-loai-va-go-v1.srt
+Nguồn trong repo: output/empire-thermal-touch.mp4
+SHA-256: e95183728421c2c390d01e68cd54d2b698316d1027b7889a1fd302ae56131301
+Dung lượng: 12,618,620 bytes.
+Thời lượng: 58.267 s. H.264 1080×1920, nominal 30 fps. AAC 48 kHz stereo.
+Vùng âm thanh: trung bình -18.6 dBFS; đỉnh -4.5 dBFS. Không clipping số ở phép đo peak này.
+Giọng thực tế: edge / vi-VN-HoaiMyNeural / model=null / alignment=engine cho cả 6 cảnh. Không dùng Gemini TTS.
+
+ĐỐI CHIẾU HÌNH VÀ CHUYỂN ĐỘNG
+- Đã xem 18 khung HTML và 18 khung tách từ MP4 cuối, ba mốc mỗi cảnh.
+- Tay chạm trong khoảng 1.2 s đầu; mặt cắt kim loại được zoom, quay về hai vật khi nói đến gỗ; packet nhiệt chạy liên tục theo đường cong; viên đá co và vũng nước lớn lên theo thời gian.
+- Mũi tên tay→vật luôn hướng xuống vật trong các cảnh chạm. Ở phép thử đá, mũi tên vật→đá hướng lên. Không vẽ lạnh truyền vào tay.
+- 25°C là ví dụ ban đầu khi cân bằng với phòng. Nhãn đó được bỏ khỏi vật đã chạm ở cảnh giải thích; không gán 37°C cho da.
+- Thu nhỏ contact sheet làm chữ nguồn rất nhỏ; ảnh đơn 1080×1920 vẫn được giữ trong thư mục review để xem cỡ thật.
+
+ĐÁNH GIÁ ÂM THANH / VIDEO BẰNG DỊCH VỤ
+- Gemini 2.5 Flash nghe riêng voice-review.mp3 không có kịch bản/khung chữ tham chiếu: bản chép khớp nội dung toàn bài, kể cả 25 độ C và câu cuối.
+- Judge bản preview trước sửa: giọng 8/10, hình 7/10; gợi ý giảm nhạc, tăng rõ chuyển động/mũi tên, rà phụ đề.
+- Đã giảm nhạc 0.13→0.08, cho chạm sớm và tăng độ đậm mũi tên. Không coi nhận xét AI là bằng chứng tự động: nhận xét mũi tên đổi chiều ở giây 6 không phù hợp với hướng path thực tế và chuỗi khung MP4 đã kiểm; không đổi hướng vật lý theo nhận xét đó.
+- Phụ đề dùng mốc từ Edge. Sai số từng từ chưa được đo thủ công; không tuyên bố đồng bộ tuyệt đối.
+- Hai request thành công: 19,459 input tokens (3,733 audio; 15,726 text/video), 947 output tokens. Theo đơn giá standard Gemini 2.5 Flash kiểm ngày 21/10/2026: khoảng $0.01082 nếu tài khoản tính phí. Không xác nhận đây là số tiền đã bị trừ; free tier có thể áp dụng.
+- Giá: https://ai.google.dev/gemini-api/docs/pricing
+- Chi tiết: output/empire-thermal-touch-review/judge-audio.txt, judge-video.txt và các file usage.json. Judge không được chạy lại trên bản cuối; phần lời đọc giữ nguyên, nhạc đã hạ và hình đã kiểm lại.
+
+NGUỒN NỘI DUNG
+https://openstax.org/books/college-physics-2e/pages/13-1-temperature
+https://www.exploratorium.edu/snacks/cold-metal
+https://www.aps.org/learning-resources/getting-warmer-colder
+
+BẰNG CHỨNG
+output/empire-thermal-touch-review/visual-qa.json
+output/empire-thermal-touch-review/export-qa.json
+output/empire-thermal-touch-review/mp4-contact-1.jpg
+output/empire-thermal-touch-review/mp4-contact-2.jpg
+work/empire-thermal-touch/build.json

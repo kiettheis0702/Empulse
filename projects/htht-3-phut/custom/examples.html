@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .ln { position: absolute; left: 7rem; right: 9rem; height: 13rem; background: #fff; border: .5rem solid var(--ink); border-radius: 2rem;
+    box-shadow: 1rem 1rem 0 var(--ink); box-sizing: border-box; }
+  .ln .b { position: absolute; left: 1.8rem; top: 1.8rem; width: 8.4rem; height: 8.4rem; border-radius: 50%; background: var(--ink); color: #fff;
+    font: 900 5rem/8.2rem 'Be Vietnam Pro'; text-align: center; }
+  .ln p { position: absolute; left: 13.5rem; right: 1rem; top: 0; margin: 0; font: 800 4.2rem/12rem 'Be Vietnam Pro'; white-space: nowrap; letter-spacing: -.01em; }
+  .k-pill { padding: .05em .35em; }
+  .v3 { color: var(--good); }
+  .rule { position: absolute; left: 7rem; right: 9rem; top: 101rem; background: var(--ink); color: #fff; border-radius: 2.6rem; padding: 3rem 3.6rem 3.4rem;
+    box-shadow: 1.2rem 1.2rem 0 var(--good); }
+  .rule h3 { margin: 0; font: 900 6.4rem/1.1 'Be Vietnam Pro'; }
+  .rule h3 .g { color: #5BE3A4; }
+  .rule .vv { margin-top: 2.2rem; display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  .rule .vv span { font: 800 3.3rem/1 'Be Vietnam Pro'; background: rgba(255,255,255,.12); border-radius: 1.2rem; padding: 1.2rem 1.6rem; }
+  .rule .vv b { color: #5BE3A4; }
+</style>
+</head>
+<body>
+<script>
+  K.init(2);
+  K.strip(2);
+  K.tag('Ga 02 · Ví dụ', 0);
+  K.head('Một câu, <span class="acc">ba dạng</span>', 0.15);
+
+  const tP = K.T('Ví dụ câu khẳng định', 0.02, 0.1), tN = K.T('Câu phủ định', 0.3), tQ = K.T('Còn câu hỏi', 0.55), tR = K.T('Đặc biệt', 0.78);
+  const pill = (txt, c) => `<span class="k-pill" style="--pc:${c}">${txt}</span>`;
+  const lines = [
+    ['+', 'She ' + pill('has', 'var(--has)') + ' <span class="v3 ul" style="--ul:var(--good)">finished</span> her homework.', tP, 44],
+    ['−', 'She ' + pill('hasn\'t', 'var(--bad)') + ' <span class="v3 ul" style="--ul:var(--good)">finished</span> her homework.', tN, 61],
+    ['?', pill('Has', 'var(--has)') + ' she <span class="v3 ul" style="--ul:var(--good)">finished</span> her homework?', tQ, 78],
+  ];
+  lines.forEach(([s, html, t, top]) => {
+    const l = K.h('div', 'ln', `<div class="b">${s}</div><p>${html}</p>`, { top });
+    K.a(l, 'k-slideR', t + 0.2, 0.5);
+    l.querySelectorAll('.ul').forEach((u) => { u.dataset.t = tR + 0.5; });
+    K.mark(l);
+  });
+  const rule = K.h('div', 'rule', '<h3>have / has + <span class="g">V3</span></h3>' +
+    '<div class="vv"><span>finish → <b>finished</b></span><span>go → <b>gone</b></span><span>see → <b>seen</b></span></div>');
+  K.a(rule, 'k-rise', tR + 0.1, 0.5);
+</script>
+</body>
+</html>

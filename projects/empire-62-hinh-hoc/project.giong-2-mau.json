@@ -1,0 +1,134 @@
+{
+  "title": "62 công thức hình học quét sạch kiến thức – bứt phá điểm toán",
+  "slug": "empire-62-hinh-hoc-giong-2-mau",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "Hải Đăng",
+    "continuous": true,
+    "pause": 0.35,
+    "rate": "+8%",
+    "style": "studio"
+  },
+  "music": {
+    "file": "tech-synth.mp3",
+    "mood": "upbeat",
+    "volume": 0.2
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Empire Team",
+    "series": "62 công thức hình học"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Sáu mươi hai công thức hình học cho Vi-ác và thi tốt nghiệp. Học thuộc lòng từng cái? Sai cách rồi!",
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "Sai cách",
+          "volume": 0.7
+        }
+      ]
+    },
+    {
+      "id": "twist",
+      "kind": "points",
+      "narration": "Thật ra gần hết chỉ là con của năm công thức mẹ. Nắm năm mẹ, các con tự suy ra.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.05,
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "Nắm năm"
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "kind": "formula",
+      "narration": "Mẹ số một: diện tích tam giác bằng một phần hai a b sin C. Mười công thức sinh ra từ đây.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Mười công thức",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p01",
+      "kind": "formula",
+      "narration": "Tam giác bất kỳ: thêm nửa đáy nhân cao, công thức theo bán kính nội tiếp, ngoại tiếp, và Hê-rông.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 5.45
+    },
+    {
+      "id": "m4",
+      "kind": "formula",
+      "narration": "Mẹ số bốn, công thức Xim-xơn: đáy dưới, cộng bốn lần mặt cắt giữa, cộng đáy trên, rồi nhân h phần sáu. Hai mươi bốn khối tính từ một công thức này.",
+      "sfx_cues": [
+        {
+          "type": "riser",
+          "t": 0.02,
+          "volume": 0.3
+        },
+        {
+          "type": "ding",
+          "at": "Hai mươi bốn",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "p36",
+      "kind": "formula",
+      "narration": "Khối cầu: hai đáy bằng không, mặt cắt giữa pi R bình, h bằng hai R. Ra bốn phần ba pi R mũ ba.",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.0,
+          "volume": 0.22
+        }
+      ],
+      "min_duration": 4.4
+    },
+    {
+      "id": "cta",
+      "kind": "outro",
+      "narration": "Empire Team đang có khóa Luyện đề Vi-ác dành cho hai ca chín, muốn bứt phá một nghìn cộng Vi-ác hai không hai bảy. Nhắn tin về kênh để được tư vấn ngay hôm nay!",
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "t": 0.02,
+          "volume": 0.45
+        },
+        {
+          "type": "ding",
+          "at": "Nhắn tin",
+          "volume": 0.55
+        }
+      ]
+    }
+  ],
+  "tail": 0.6,
+  "lead_in": 0.25
+}

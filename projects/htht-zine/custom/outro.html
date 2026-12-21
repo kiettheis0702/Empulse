@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .brand { position: absolute; left: 4rem; right: 4rem; top: 16.5rem; margin: 0; font: italic 800 10rem/1 'Playfair Display'; color: var(--g2); }
+  .cta { position: absolute; left: 5rem; right: 6rem; top: 121rem; background: #0F3A2C; border-radius: 1.6rem; padding: 2.4rem 3rem 2.6rem;
+    box-shadow: 0 1.4rem 2rem rgba(0,0,0,.35); display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+  .cta b { font: 900 4.6rem/1 'Be Vietnam Pro'; color: var(--ink); background: var(--lime); padding: .8rem 1.4rem; border-radius: .8rem; }
+  .cta span { font: 800 3.6rem/1.1 'Be Vietnam Pro'; color: #fff; text-transform: uppercase; }
+  .cta i { font: 800 3.4rem/1 'Be Vietnam Pro'; font-style: normal; color: var(--ink); background: #fff; padding: .8rem 1.4rem; border-radius: .8rem; }
+  .tag { position: absolute; left: 4.4rem; top: 31.5rem; margin: 0; font: 400 4.2rem/1.2 'Pangolin'; color: #2F5A40; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  const p = Z.paper({ left: 6, top: 16, width: 90, height: 45, r: -2, seed: 101 });
+  const crown = Z.h('div', 'z-abs', '<svg viewBox="0 0 130 90" width="100%" height="100%"><path d="M8 80 L16 22 L44 50 L65 8 L86 50 L114 22 L122 80 Z" fill="#FFD84D" stroke="#0F2E1C" stroke-width="5" stroke-linejoin="round"/></svg>', { left: 4.4, top: 3, width: 13, height: 9 }, p.inner);
+  Z.h('h1', 'brand', 'Mai Tiếng Anh', null, p.inner);
+  Z.h('p', 'tag', 'ngữ pháp từ cơ bản đến nâng cao', null, p.inner);
+  Z.tape(10, 14.4, 16, -10, 0.05); Z.tape(78, 15, 15, 8, 0.1);
+  const tS = Z.T('lưu video', 0.2), tF = Z.T('follow', 0.4);
+  Z.pill('Lưu video', { left: 7, top: 66, r: -4, t: tS, bg: '#fff', size: 5 });
+  Z.pill('Follow', { left: 10, top: 82, r: 3, t: tF, bg: 'var(--pink)', size: 5 });
+  Z.sticker('mai-grad.png', { left: 54, top: 62, width: 38, r: 4, t: 0.3, wobble: true });
+  Z.sparkle(44, 64, 6, '#FFD84D', 0.6); Z.sparkle(12, 100, 5, '#fff', 0.9);
+  // course call-to-action, in the same words the channel uses on its covers
+  const cta = Z.h('div', 'cta', '<b>2K12 ĐĂNG KÝ KHÓA VIP</b><span>Chinh phục 10 điểm Tiếng Anh</span><i>Nhắn tin về kênh</i>', { r: -1 });
+  Z.a(cta, 'z-rise', Math.min(tF + 0.5, VG.duration - 2.6), 0.4);
+</script>
+</body>
+</html>

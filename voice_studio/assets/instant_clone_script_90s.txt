@@ -1,0 +1,24 @@
+# Kịch Bản Thu Mẫu Nhanh 90 Giây — Multi-Style Instant Voice Clone (Kiểu ElevenLabs IVC · Không Cần Train Colab)
+# Hướng dẫn thu âm:
+# - Thời lượng đọc tổng cộng: ~75–90 giây (6 câu đại diện cho 4 sắc thái ngữ điệu).
+# - Thu trong phòng kín, tắt quạt gió, để mic/điện thoại cách miệng 15–20 cm.
+# - Giữa mỗi câu nghỉ tự nhiên 1,5 – 2 giây (nếu lỡ vấp chữ ở câu nào, nghỉ 2 giây rồi đọc lại câu đó — máy sẽ tự chấm và chọn bản sạch nhất).
+# - Tất cả con số đã viết sẵn bằng chữ để bộ căn âm vị khớp 100%.
+
+[Câu 1 — Sắc thái Hào hứng / Mở đầu Hook (Đọc nhanh gọn, giàu năng lượng, nhấn chữ cuối)]
+Nghe thì có vẻ vô lý... nhưng chỉ một mẹo nhỏ dưới đây sẽ thay đổi hoàn toàn cách bạn giải bài tập mỗi ngày!
+
+[Câu 2 — Sắc thái Nhấn mạnh / Kịch tính (Đọc dứt khoát, bật rõ phụ âm đầu tr/ch, s/x)]
+Chẳng cần học vẹt hàng chục trang công thức khô khan, chính sự thấu hiểu bản chất mới tạo nên cú bứt phá thật sự vững chắc!
+
+[Câu 3 — Sắc thái Câu hỏi tò mò (Đọc tự nhiên, mở cao giọng nhẹ ở từ "chưa?" và "nhỉ?")]
+Bạn đã bao giờ tự hỏi vì sao chiếc đũa đặt nghiêng trong cốc nước trong suốt lại trông như bị gãy khúc hay chưa?
+
+[Câu 4 — Sắc thái Giảng giải điềm đạm 1 (Đọc vừa phải, tròn vành rõ chữ, giữ đều hơi thở)]
+Thực chất hiện tượng khúc xạ ánh sáng xảy ra khi tia sáng truyền xiên góc qua mặt phân cách giữa hai môi trường trong suốt khác nhau.
+
+[Câu 5 — Sắc thái Kể chuyện trầm ấm 2 (Đọc êm, rõ dấu hỏi/ngã và âm cuối -c/-ch/-nh/-ng)]
+Giữa bầu trời buổi trưa trong trẻo, những đám mây trắng nhẹ trôi lững lờ gợi nhớ biết bao kỷ niệm tuổi học trò trong sáng.
+
+[Câu 6 — Sắc thái Song ngữ Anh–Việt (Đọc tự nhiên, chuyển sang cụm tiếng Anh mượt cùng tông giọng)]
+Chào mừng các bạn quay trở lại cùng Empire Team, hôm nay mình bật mí mẹo nhớ trọn bộ phrasal verbs và cấu trúc look forward to nhé!

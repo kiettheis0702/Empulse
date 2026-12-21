@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .keyb { position: absolute; width: 13rem; height: 13rem; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 1rem 1.4rem rgba(10,40,22,.3); }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('01 · Cách dùng · TH2', 0);
+  Z.head('Đã xảy ra, <span class="acc">kết quả còn đến giờ</span>', { t: 0.05 });
+  const L = Z.line({ top: 63, t: 0.3, now: false });
+  const tAct = Z.T('đã xảy ra', 0.15), tRes = Z.T('để lại kết quả', 0.3), tEx = Z.T('Ví dụ', 0.5);
+  const kb = Z.h('div', 'keyb', '<svg viewBox="0 0 24 24" style="width:8rem;height:8rem" fill="none" stroke="#0F2E1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>', { left: L.X(0.28) - 6.5, top: 45, r: -8 });
+  Z.a(kb, 'z-slap', tAct, 0.45, 'cubic-bezier(.2,.9,.3,1.25)');
+  const arc = Z.svg(L.X(0.28) + 8, 44, 44, 18, '<path d="M10 80 C 120 -20, 320 -20, 420 130 M392 116 L422 132 L430 100" fill="none" stroke="#FF6FAE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>');
+  Z.draw(arc, tRes, 0.8);
+  Z.cap('giờ vẫn chưa thấy!', 52, 69, tRes + 0.8, 'now');
+  Z.card({ left: 6, top: 84, right: 8, r: 1.5, lbl: 'VÍ DỤ', t: tEx + 0.1, tMark: tEx + 0.8, tVi: Z.T('Cô ấy đã làm mất', 0.8),
+    en: 'She <span class="z-mk">has lost</span> her key.', vi: 'Cô ấy làm mất chìa khóa, đến giờ chưa thấy.' });
+  Z.sparkle(10, 122, 5, '#FFD84D', tEx + 1);
+</script>
+</body>
+</html>

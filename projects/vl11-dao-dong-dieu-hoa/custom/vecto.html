@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+@font-face { font-family: 'STIX2'; font-style: normal; src: url('{{SHARED}}/fonts/STIXTwoText-Italic%5Bwght%5D.ttf') format('truetype'); }
+:root {
+  --beam: #4DFF88; --txt: #8DFFB0; --hot: #E6FFEC; --amber: #FFB547;
+  --vg-sub-font: 'Be Vietnam Pro', sans-serif; --vg-sub-size: 4.3rem; --vg-sub-weight: 500;
+  --vg-sub-color: #8DFFB0; --vg-sub-bg: rgba(1, 6, 3, .78); --vg-sub-accent: #E6FFEC; --vg-sub-dim: .45;
+  --vg-sub-shadow: 0 0 1.2rem rgba(77, 255, 136, .35); --vg-sub-radius: 0; --vg-sub-bottom: 11.5%;
+}
+body { background: #010402; }
+canvas { position: absolute; left: 0; top: 0; width: 108rem; height: 192rem; }
+.hud { position: absolute; color: var(--txt); text-shadow: 0 0 .8rem rgba(77, 255, 136, .55); white-space: nowrap; }
+.eq { left: 7rem; top: 15rem; font: 400 6.4rem/1 'STIX2', serif; }
+.ro { right: 7rem; top: 14.6rem; font: 400 3.3rem/1.45 Consolas, monospace; text-align: right; }
+.ro b { font-weight: 400; color: var(--hot); }
+.ro .st { color: var(--amber); text-shadow: 0 0 .8rem rgba(255, 181, 71, .6); }
+.ttl { left: 0; right: 0; top: 37rem; text-align: center; font: italic 500 8.4rem/1.1 'Playfair Display', serif; color: var(--hot);
+  text-shadow: 0 0 1.4rem rgba(77, 255, 136, .8), 0 0 4rem rgba(77, 255, 136, .35); }
+.tag { position: absolute; font: 400 3.6rem/1.15 Consolas, monospace; color: var(--amber); text-shadow: 0 0 .9rem rgba(255, 181, 71, .6); white-space: nowrap; }
+.tag.g { color: var(--txt); text-shadow: 0 0 .9rem rgba(77, 255, 136, .5); }
+.vg-cue { text-align: left; border-left: .4rem solid rgba(141, 255, 176, .8); padding-left: 1.4rem; }
+#flash { position: absolute; inset: 0; background: #FAF9F5; opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud eq" id="eq">x = A cos(ωt + φ)</div>
+<div class="hud ro" id="ro" data-qa-pass></div>
+<div class="hud ttl" id="ttl"></div>
+<div id="tags"></div>
+<div id="flash"></div>
+<script>
+window.__setup = async () => {
+  await Promise.all([document.fonts.load('64px STIX2', 'ωφ'), document.fonts.load('italic 84px "Playfair Display"', 'Vectơ quay')]);
+  const at = (p, fb) => { const v = VG.timeOf(p); return v == null ? fb : v; };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const sm = (t, a, b) => { const x = clamp((t - a) / Math.max(1e-6, b - a), 0, 1); return x * x * (3 - 2 * x); };
+  const io5 = (x) => { x = clamp(x, 0, 1); return x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2; };
+  const D = VG.duration;
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  cv.width = VG.render.width; cv.height = VG.render.height; const K = VG.render.width / 1080;
+
+  // cues from the narration
+  const tTitle = 0.1, tRot = at('một điểm', 1.6), tShadow = at('bóng của', tRot + 1.6), tVT = at('vị trí cân bằng', tShadow + 2.2);
+  const tFast = at('nhanh nhất', tVT + 0.9), tBien = at('ra tới biên', tFast + 1.0), tStop = at('dừng lại', tBien + 0.8), tAcc = at('gia tốc', tStop + 0.8);
+  const HOLD = 1.1;
+  // maths: A = 5 cm drawn as R px; omega = 2 rad/s (T = 3.14 s); the point reaches +A exactly when the voice says "dừng lại"
+  const A = 5, W = 2.0, R = 250, CX = 540, CY = 700;
+  const te = (t) => (t < tRot ? 0 : t < tStop ? t - tRot : t < tStop + HOLD ? tStop - tRot : t - tRot - HOLD);
+  const PH = -W * (tStop - tRot);
+  const th = (t) => W * te(t) + PH;
+  const frozen = (t) => t >= tStop && t < tStop + HOLD;
+
+  // title written by the beam
+  const ttl = document.getElementById('ttl'); const TT = 'Mẹo nhớ: vectơ quay';
+  Array.from(TT).forEach((c) => { const s = document.createElement('span'); s.textContent = c; s.style.whiteSpace = 'pre'; ttl.appendChild(s); });
+  const tags = document.getElementById('tags');
+  const tag = (x, y, html, t0, cls, align) => { const d = document.createElement('div'); d.className = 'tag ' + (cls || ''); d.innerHTML = html;
+    d.style.left = (x / 10) + 'rem'; d.style.top = (y / 10) + 'rem'; if (align === 'c') d.style.transform = 'translateX(-50%)'; tags.appendChild(d); d._t0 = t0; return d; };
+  const tagVT = tag(CX, CY + 70, 'VTCB', tVT, '', 'c');
+  const tagVmax = tag(CX, CY - 400, 'v<sub>max</sub> = ωA', tFast - 0.1, '', 'c');
+  const tagV0 = tag(CX + R, CY - 400, 'v = 0', tStop, '', 'c');
+  const tagAm = tag(CX + R - 40, CY + 140, 'a<sub>max</sub> = ω²A', tAcc, '', 'c');
+  const tagA = tag(CX - R, CY + 70, '−A', tShadow + 0.3, 'g', 'c');
+  const tagA2 = tag(CX + R, CY + 120, '+A', tShadow + 0.3, 'g', 'c');
+  tagA2.style.marginTop = '0'; tagA2.style.top = ((CY + 70) / 10) + 'rem';
+  const allTags = [tagVT, tagVmax, tagV0, tagAm, tagA, tagA2];
+
+  // camera (world -> screen), HUD stays on the glass
+  const cam = (t) => {
+    const keys = [
+      { t: 0, x: 540, y: 700, z: 1.45 }, { t: 0.25, x: 540, y: 700, z: 1.45 }, { t: 1.6, x: 540, y: 830, z: 1.0 },
+      { t: tVT - 0.25, x: 540, y: 830, z: 1.0 }, { t: tVT + 0.5, x: 540, y: 760, z: 1.2 },
+      { t: tBien - 0.2, x: 540, y: 760, z: 1.2 }, { t: tBien + 0.6, x: 640, y: 720, z: 1.32 },
+      { t: Math.max(tAcc + 1.4, D - 1.1), x: 640, y: 720, z: 1.32 }, { t: D - 0.3, x: 540, y: 860, z: 0.9 },
+    ];
+    let a = keys[0];
+    if (t <= a.t) return a;
+    for (let i = 1; i < keys.length; i++) { const b = keys[i]; if (t <= b.t) { const u = io5((t - a.t) / Math.max(1e-6, b.t - a.t));
+      return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, z: Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * u) }; } a = b; }
+    return a;
+  };
+
+  function glowLine(pts, w, col, blur, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha == null ? 1 : alpha; ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = col; ctx.shadowBlur = blur * K;
+    ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore();
+  }
+  function dot(x, y, r, col, blur) { ctx.save(); ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = blur * K; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore(); }
+  function arrow(x0, y0, x1, y1, col, w) {
+    const L = Math.hypot(x1 - x0, y1 - y0); if (L < 6) return; const a = Math.atan2(y1 - y0, x1 - x0), h = Math.min(26, L * .45);
+    glowLine([[x0, y0], [x1, y1]], w, col, 14);
+    glowLine([[x1 - h * Math.cos(a - .45), y1 - h * Math.sin(a - .45)], [x1, y1], [x1 - h * Math.cos(a + .45), y1 - h * Math.sin(a + .45)]], w, col, 14);
+  }
+
+  VG.addSeek((t) => {
+    const c = cam(t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    // screen ambient
+    const g = ctx.createRadialGradient(cv.width / 2, cv.height * .42, 0, cv.width / 2, cv.height * .42, cv.height * .7);
+    g.addColorStop(0, 'rgba(11,36,18,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+    // world transform
+    ctx.setTransform(K * c.z, 0, 0, K * c.z, K * (540 - c.x * c.z), K * (960 - c.y * c.z));
+    // graticule: dotted minor, faint major
+    ctx.save(); ctx.fillStyle = 'rgba(141,255,176,.13)';
+    for (let x = -600; x <= 1680; x += 50) for (let y = -400; y <= 2300; y += 50) ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+    ctx.strokeStyle = 'rgba(141,255,176,.12)'; ctx.lineWidth = 1.5 / c.z;
+    for (let x = CX - 1000; x <= CX + 1000; x += 250) { ctx.beginPath(); ctx.moveTo(x, -400); ctx.lineTo(x, 2300); ctx.stroke(); }
+    ctx.restore();
+    // axis Ox
+    const ax = sm(t, tShadow - 0.2, tShadow + 0.4);
+    if (ax > 0) glowLine([[CX - (R + 90) * ax, CY], [CX + (R + 90) * ax, CY]], 2.2, 'rgba(141,255,176,.75)', 6);
+    // circle written by the beam
+    const cp = 1;
+    if (cp > 0) { const pts = []; for (let i = 0; i <= 120 * cp; i++) { const a = i / 120 * Math.PI * 2; pts.push([CX + R * Math.cos(a), CY - R * Math.sin(a)]); }
+      glowLine(pts, 3, '#4DFF88', 18); }
+    dot(CX, CY, 5, '#8DFFB0', 8);
+    // rotating point with afterglow
+    const showM = t >= 0.9;
+    const th0 = th(t), mx = CX + R * Math.cos(th0), my = CY - R * Math.sin(th0);
+    if (showM) {
+      for (let k = 9; k >= 1; k--) { const tg = t - k * 0.035; if (frozen(t) || tg < tRot) break; const a = th(tg);
+        dot(CX + R * Math.cos(a), CY - R * Math.sin(a), 9 - k * 0.6, `rgba(77,255,136,${(0.5 * Math.pow(1 - k / 10, 1.6)).toFixed(3)})`, 10); }
+      glowLine([[CX, CY], [mx, my]], 3.2, '#E6FFEC', 16);
+      dot(mx, my, 11, '#E6FFEC', 24);
+    }
+    // projection = the oscillator
+    const sh = sm(t, tShadow, tShadow + 0.35);
+    if (sh > 0) {
+      ctx.save(); ctx.setLineDash([10, 10]); glowLine([[mx, my], [mx, CY]], 2, `rgba(141,255,176,${0.7 * sh})`, 4); ctx.restore();
+      ctx.save(); ctx.globalAlpha = sh; ctx.strokeStyle = '#E6FFEC'; ctx.shadowColor = '#4DFF88'; ctx.shadowBlur = 22 * K; ctx.lineWidth = 4;
+      ctx.strokeRect(mx - 26, CY - 26, 52, 52); ctx.fillStyle = 'rgba(77,255,136,.25)'; ctx.fillRect(mx - 26, CY - 26, 52, 52); ctx.restore();
+      // strip chart: time runs down the screen under the axis
+      const y0 = CY + R + 60, speed = 105, age = Math.min(3.6, t - tShadow);
+      const pts = []; for (let s = 0; s <= age; s += 0.02) { pts.push([CX + R * Math.cos(th(t - s)), y0 + s * speed]); }
+      if (pts.length > 1) {
+        for (let i = 1; i < pts.length; i++) { const fade = Math.pow(1 - i / (3.6 / 0.02), 1.3);
+          const steep = Math.abs(pts[i][0] - pts[i - 1][0]) / 2.4; glowLine([pts[i - 1], pts[i]], 3, `rgba(77,255,136,${(fade * (1 - 0.4 * clamp(steep / 6, 0, 1))).toFixed(3)})`, 12); }
+        ctx.save(); ctx.setLineDash([6, 10]); glowLine([[mx, CY + 26], [mx, y0]], 1.6, 'rgba(141,255,176,.35)', 0); ctx.restore();
+        dot(pts[0][0], pts[0][1], 7, '#E6FFEC', 18);
+      }
+    }
+    // velocity (green) and acceleration (amber) on the oscillator
+    const vx = -W * A * Math.sin(th0) * (frozen(t) ? 0 : 1), axx = -W * W * A * Math.cos(th0);
+    const vOn = sm(t, tFast - 0.2, tFast + 0.2), aOn = sm(t, tAcc - 0.1, tAcc + 0.3);
+    if (vOn > 0) arrow(mx, CY - 60, mx + vx * 15 * vOn, CY - 60, '#4DFF88', 4);
+    if (aOn > 0) arrow(mx, CY + 60, mx + axx * 7.5 * aOn, CY + 60, '#FFB547', 4);
+    // amber cursors: VTCB and the turning point
+    const cur = (x, on) => { if (on <= 0) return; ctx.save(); ctx.setLineDash([4, 9]); glowLine([[x, CY - 330], [x, CY + 120]], 2, `rgba(255,181,71,${0.85 * on})`, 8); ctx.restore(); };
+    cur(CX, sm(t, tVT - 0.1, tVT + 0.3)); cur(CX + R, sm(t, tBien - 0.1, tBien + 0.3));
+
+    // HTML tags follow the world camera
+    allTags.forEach((d) => {
+      const on = sm(t, d._t0, d._t0 + 0.25);
+      d.style.opacity = on.toFixed(3);
+      const x = +d.style.left.replace('rem', '') * 10, y = +d.style.top.replace('rem', '') * 10;
+      const sx = 540 + (x - c.x) * c.z, sy = 960 + (y - c.y) * c.z;
+      d.style.transform = `translate(${((sx - x) / 10).toFixed(2)}rem, ${((sy - y) / 10).toFixed(2)}rem) translateX(-50%) scale(${(0.85 + 0.15 * c.z).toFixed(3)})`;
+      d.style.transformOrigin = '0 0';
+    });
+    // title written by the beam, then dims
+    const n = TT.length, tp = clamp((t - tTitle) / 1.1, 0, 1) * n;
+    Array.from(ttl.children).forEach((s, i) => { s.style.opacity = i < tp ? (t < tRot + 0.4 ? 1 : (0.35 * (1 - sm(t, tVT - 0.6, tVT - 0.2)))).toFixed(3) : 0; });
+    // readouts
+    const x = A * Math.cos(th0), v = vx, sgn = (q) => (q >= 0 ? '+' : '−') + Math.abs(q).toFixed(2);
+    document.getElementById('ro').innerHTML = (frozen(t) ? '<span class="st">■ STOP</span>' : 'RUN ▶') + '<br>ω = <b>2.00</b> rad/s<br>x = <b>' + sgn(t >= tRot ? x : A * Math.cos(PH)) + '</b> cm<br>v = <b>' + sgn(t >= tRot ? v : 0) + '</b> cm/s';
+    // match the next sheet: the screen whites out
+    document.getElementById('flash').style.opacity = sm(t, D - 0.32, D - 0.04).toFixed(3);
+  });
+};
+</script>
+</body>
+</html>

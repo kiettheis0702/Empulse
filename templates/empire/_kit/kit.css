@@ -1,0 +1,132 @@
+/* Empire kit — brand chrome shared by every Empire format template.
+ * Canvas 1080x1920, 1rem = 10px. TikTok-safe zones (see references/empire-brand.md):
+ *   0–140 px   app tabs/status bar: background only
+ *   150–1540   content; keep text left of x≈940 below y≈860 (like/comment/share column)
+ *   1540–1920  caption/username overlay: background only
+ */
+:root {
+  --ek-bg: #0b1e33; --ek-bg-hi: #13324f; --ek-bg-lo: #071423;
+  --ek-ink: #f6f1e7; --ek-muted: #9fb2c6; --ek-line: rgba(246, 241, 231, .16);
+  --ek-gold: #f9a619; --ek-gold-hi: #ffc54d; --ek-gold-text: #ffb938;
+  --ek-teal: #3fd0c2; --ek-blue: #5db7ff; --ek-red: #ff6b57; --ek-green: #7bd88f;
+  --ek-grid: rgba(255, 255, 255, .045); --ek-wm: .055; --ek-card: rgba(255, 255, 255, .06);
+  --ek-x: 7.2rem;                                   /* side margin */
+  --vg-sub-color: var(--ek-ink); --vg-sub-accent: var(--ek-gold-hi); --vg-sub-shadow: 0 .3rem 1.6rem rgba(0, 0, 0, .55);
+  --vg-sub-size: 4.5rem; --vg-sub-weight: 800; --vg-sub-bottom: 24.6%; --vg-sub-dim: .5;
+}
+body[data-theme="kem"] {
+  --ek-bg: #fffaf2; --ek-bg-hi: #fffdf8; --ek-bg-lo: #f6eddd;
+  --ek-ink: #01193d; --ek-muted: #5a6b7d; --ek-line: rgba(1, 25, 61, .14);
+  --ek-gold-text: #b65b0c; --ek-teal: #087f8c; --ek-blue: #2f80c9; --ek-red: #d64933; --ek-green: #2f8f4e;
+  --ek-grid: rgba(1, 25, 61, .05); --ek-wm: .07; --ek-card: rgba(1, 25, 61, .04);
+  --vg-sub-shadow: none; --vg-sub-accent: #b65b0c;
+}
+body { background: radial-gradient(130% 75% at 50% 32%, var(--ek-bg-hi) 0%, var(--ek-bg) 55%, var(--ek-bg-lo) 100%);
+  color: var(--ek-ink); font-synthesis: none; }
+svg text { font-family: 'Be Vietnam Pro'; font-synthesis: none; }
+
+/* background: drifting blueprint grid + large crown watermark (the channel's signature) */
+.ek-grid { position: absolute; inset: -6rem 0 0 0; z-index: 0;
+  background-image: linear-gradient(var(--ek-grid) 2px, transparent 2px), linear-gradient(90deg, var(--ek-grid) 2px, transparent 2px);
+  background-size: 6rem 6rem;
+  -webkit-mask-image: radial-gradient(85% 60% at 50% 42%, #000 40%, transparent 100%); mask-image: radial-gradient(85% 60% at 50% 42%, #000 40%, transparent 100%); }
+.ek-wm { position: absolute; left: 50%; top: 92rem; width: 84rem; transform: translate(-50%, -50%); opacity: var(--ek-wm); z-index: 0; }
+.ek-wm path { fill: var(--ek-gold); }
+
+/* stage: full-frame SVG drawn by the project's visual.js, under the text */
+.ek-stage { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; overflow: visible; }
+
+/* real photo/video (scene.image): framed in the stage area, under the visual.js layer so it can be annotated */
+.ek-media { position: absolute; top: 59rem; left: var(--ek-x); right: 13rem; height: 58rem; z-index: 4; overflow: hidden;
+  border-radius: 2.4rem; border: .3rem solid var(--ek-line); background: #000; animation: ek-pop .5s .15s cubic-bezier(.3, 1.4, .5, 1) both; }
+.ek-media img, .ek-media video { width: 100%; height: 100%; object-fit: cover; }
+.ek-credit { position: absolute; right: 1.2rem; bottom: 1.2rem; padding: .4rem .9rem; border-radius: .7rem; background: rgba(0, 0, 0, .5);
+  font: 600 1.7rem/1.2 'Be Vietnam Pro'; color: #fff; }
+
+/* header */
+.ek-badge { position: absolute; top: 19rem; left: var(--ek-x); z-index: 30; display: flex; align-items: center; gap: 1.2rem;
+  font: 800 2.6rem/1 'Be Vietnam Pro'; letter-spacing: .14em; color: var(--ek-ink); }
+.ek-badge .ek-crown-ico { width: 4.2rem; height: auto; }
+.ek-badge .ek-crown-ico path { fill: var(--ek-gold); }
+.ek-badge b { color: var(--ek-gold-text); font-weight: 900; }
+.ek-badge .ek-ep { padding: .55rem 1rem .5rem; border: 2px solid var(--ek-gold); border-radius: .8rem; color: var(--ek-gold-text); letter-spacing: .06em; }
+.ek-logo { position: absolute; top: 19.4rem; right: var(--ek-x); width: 21rem; height: 3.13rem; z-index: 30; }
+
+/* title: two-tone, last line in brand orange; fitted to <= 2 lines */
+.ek-title { position: absolute; top: 26.5rem; left: var(--ek-x); right: var(--ek-x); z-index: 30; margin: 0;
+  font: 900 8.2rem/1.08 'Be Vietnam Pro'; letter-spacing: -.035em; color: var(--ek-ink); }
+.ek-title span { display: block; }
+.ek-title span:last-child:not(:first-child) { color: var(--ek-gold-text); }
+.ek-title.rise span { animation: ek-rise .55s cubic-bezier(.22, 1, .36, 1) both; }
+.ek-title.rise span:nth-child(2) { animation-delay: .1s; }
+.ek-lede { position: absolute; left: var(--ek-x); right: var(--ek-x); z-index: 30; font: 500 2.9rem/1.45 'Be Vietnam Pro'; color: var(--ek-muted); }
+
+/* chapter label above the stage */
+.ek-chapter { position: absolute; top: 55rem; left: var(--ek-x); right: var(--ek-x); z-index: 30; display: flex; align-items: center; gap: 1.4rem;
+  font: 800 2.3rem/1 'Be Vietnam Pro'; letter-spacing: .2em; color: var(--ek-gold-text); animation: ek-fade .4s ease both; }
+.ek-chapter::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, var(--ek-gold), transparent); opacity: .55; }
+.ek-chapter i { width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--ek-gold); box-shadow: 0 0 0 .5rem rgba(249, 166, 25, .18); }
+
+/* mid band: keyword pill / options / crown stamp (y ≈ 1170–1290) */
+.ek-band { position: absolute; top: 121rem; left: var(--ek-x); right: 13rem; z-index: 40; display: flex; justify-content: center; gap: 2rem; }
+.ek-pill { padding: 1.3rem 2.6rem 1.4rem; border: .35rem solid var(--ek-gold); border-radius: 1.4rem; background: rgba(8, 20, 35, .55);
+  font: 800 3.7rem/1.15 'Be Vietnam Pro'; color: var(--ek-gold-hi); text-align: center; animation: ek-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+body[data-theme="kem"] .ek-pill { background: rgba(255, 250, 242, .85); color: var(--ek-gold-text); }
+.ek-opt { flex: 1; padding: 1.6rem 1.8rem; border-radius: 1.6rem; border: .3rem solid var(--ek-line); background: var(--ek-card);
+  font: 800 3.4rem/1.2 'Be Vietnam Pro'; color: var(--ek-ink); text-align: center; animation: ek-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.ek-opt b { display: block; font-size: 2.4rem; letter-spacing: .14em; color: var(--ek-gold-text); margin-bottom: .6rem; }
+.ek-opt.win { border-color: var(--ek-gold); box-shadow: 0 0 0 .6rem rgba(249, 166, 25, .16); }
+.ek-stamp { position: relative; display: flex; align-items: center; gap: 1.8rem; padding: 1.6rem 3rem 1.7rem 2.2rem; border-radius: 1.6rem;
+  background: var(--ek-gold); color: #0b1e33; font: 900 4rem/1.12 'Be Vietnam Pro'; letter-spacing: -.01em;
+  box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, .35); animation: ek-stamp .55s cubic-bezier(.2, 1.5, .4, 1) both; }
+.ek-stamp .ek-crown-ico { width: 6.4rem; flex: none; }
+.ek-stamp .ek-crown-ico path { fill: #0b1e33; }
+.ek-stamp::before { content: ''; position: absolute; inset: -1.2rem; border: .35rem solid var(--ek-gold); border-radius: 2.4rem;
+  animation: ek-ring .7s ease-out both; animation-delay: inherit; }
+.ek-concept { position: absolute; top: 135.5rem; left: var(--ek-x); right: 13rem; z-index: 40; text-align: center;
+  font: 800 2.2rem/1 'Be Vietnam Pro'; letter-spacing: .18em; color: var(--ek-muted); animation: ek-fade .5s ease both; }
+
+/* footer of the safe area: source note + progress with a travelling crown */
+.ek-note { position: absolute; top: 147.5rem; left: var(--ek-x); right: 13rem; z-index: 30; font: 500 1.75rem/1.3 'Be Vietnam Pro'; color: var(--ek-muted); opacity: .85; }
+.ek-progress { position: absolute; top: 151.5rem; left: var(--ek-x); right: var(--ek-x); height: .4rem; border-radius: .2rem; background: var(--ek-line); z-index: 30; }
+.ek-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: .2rem; background: var(--ek-gold); transform-origin: left; }
+.ek-progress .ek-crown-ico { position: absolute; top: -2.6rem; width: 3.4rem; margin-left: -1.7rem; }
+.ek-progress .ek-crown-ico path { fill: var(--ek-gold); }
+
+/* poster: the first frame of the video doubles as the TikTok cover; it slides away by ~0.9 s */
+.ek-poster { position: absolute; inset: 0; z-index: 60; pointer-events: none; animation: ek-poster-out .5s .45s cubic-bezier(.5, 0, .75, 0) both; }
+.ek-poster-badge { position: absolute; top: 37rem; left: var(--ek-x); display: flex; align-items: center; gap: 1.8rem;
+  font: 900 5rem/1 'Be Vietnam Pro'; letter-spacing: .1em; color: var(--ek-gold-text); }
+.ek-poster-badge .ek-crown-ico { width: 9rem; }
+.ek-poster-badge .ek-crown-ico path { fill: var(--ek-gold); }
+.ek-poster-badge span { padding: .7rem 1.4rem .6rem; border: .4rem solid var(--ek-gold); border-radius: 1.2rem; letter-spacing: .04em; }
+.ek-poster-title { position: absolute; top: 50rem; left: var(--ek-x); right: 14rem; margin: 0;
+  font: 900 13rem/1.12 'Be Vietnam Pro'; letter-spacing: -.045em; color: var(--ek-ink); white-space: nowrap; }
+.ek-poster-title span { display: block; }
+.ek-poster-title span:last-child:not(:first-child) { color: var(--ek-gold-text); }
+.ek-poster-bar { position: absolute; left: var(--ek-x); width: 22rem; height: 1.2rem; border-radius: .6rem; background: var(--ek-gold); }
+body.ek-has-poster .ek-badge, body.ek-has-poster .ek-chapter { animation: ek-fade .4s .75s both; }
+body.ek-has-poster .ek-title { animation: ek-fade .01s .6s both; }
+body.ek-has-poster .ek-title span { animation: ek-rise .55s .6s cubic-bezier(.22, 1, .36, 1) both; }
+body.ek-has-poster .ek-title span:nth-child(2) { animation-delay: .7s; }
+body.ek-has-poster .ek-stage { animation: ek-fade .5s .6s both; }
+body.ek-has-poster .ek-wm { animation: ek-wm-in .9s both; }
+
+/* outro */
+.ek-follow { position: absolute; top: 121rem; left: var(--ek-x); right: 13rem; z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+.ek-follow .ek-cta { display: flex; align-items: center; gap: 1.4rem; padding: 1.5rem 3.2rem; border-radius: 99rem; background: var(--ek-gold);
+  font: 900 3.6rem/1 'Be Vietnam Pro'; color: #0b1e33; animation: ek-pop .5s cubic-bezier(.3, 1.4, .5, 1) both; }
+.ek-follow .ek-cta .ek-crown-ico { width: 4.6rem; }
+.ek-follow .ek-cta .ek-crown-ico path { fill: #0b1e33; }
+.ek-follow .ek-next { font: 700 2.6rem/1.3 'Be Vietnam Pro'; color: var(--ek-muted); text-align: center; animation: ek-fade .5s ease both; }
+.ek-follow .ek-next b { color: var(--ek-gold-text); }
+
+.ek-error { position: absolute; left: 6rem; right: 6rem; top: 60rem; z-index: 999; padding: 3rem; background: #b00020; color: #fff; font: 700 3rem/1.3 monospace; white-space: pre-wrap; }
+
+@keyframes ek-rise { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes ek-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ek-pop { from { opacity: 0; transform: translateY(1.6rem) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes ek-stamp { 0% { opacity: 0; transform: scale(1.7) rotate(-4deg); } 60% { opacity: 1; transform: scale(.94) rotate(1deg); } 100% { opacity: 1; transform: none; } }
+@keyframes ek-poster-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8rem); } }
+@keyframes ek-wm-in { 0%, 50% { opacity: calc(var(--ek-wm) * 2.4); } 100% { opacity: var(--ek-wm); } }
+@keyframes ek-ring { 0% { opacity: 0; transform: scale(.8); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(1.25); } }

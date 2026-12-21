@@ -1,0 +1,9 @@
+VÌ SAO? #03 — Chai nước bỏ ngăn đá sao lại phình?
+cảnh | lời đọc (mốc) | vật thể | thay đổi nhìn được | kiến thức
+hook | "Sáng hôm sau" / "còn nứt" | ngăn đá: chai nhựa + lọ thuỷ tinh | nước đông, chai phình, lọ nứt, 8 GIỜ SAU | câu hỏi
+predict | "co lại hay nở ra" / "Nước nở ra" | ống đong 1,00 L | vạch A (co) / B (nở); cột đông và dâng đúng +9% | nước nở khi đông
+molecule | "chen chúc" / "liên kết hiđrô" | kính lúp phóng từ ống đong | phân tử lắc lộn xộn → xếp lưới lục giác, liên kết đứt nét | liên kết hiđrô, lưới rỗng
+bottle | "đẩy vào thành chai" / "có thể nứt" | quay lại ngăn đá | 1 L→1,09 L; mũi tên đẩy thành chai; lọ nứt | áp lực do nở
+float | "khối lượng riêng" | cốc nước + viên đá | đá rơi và nổi, ≈92% chìm (0,917) | khối lượng riêng
+answer | "Nước là" | mặt cắt hồ | lớp băng dày dần ở trên, cá bơi, đáy ≈4°C; con dấu | nước nở ra khi đông đặc
+outro | "đổ đầy tràn khay" | khay đá + ? | Follow + tập sau | vận dụng (chừa chỗ cho nước nở)

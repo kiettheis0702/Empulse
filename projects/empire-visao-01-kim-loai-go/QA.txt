@@ -1,0 +1,17 @@
+EMPIRE TIKTOK — empire-visao-01-kim-loai-go — bản thử v1 (kit Empire + template empire/vi-sao)
+Ngày kiểm: 23/10/2026. Chờ người dùng duyệt hình thức và giọng.
+
+Trạng thái: XONG phần dựng và kiểm file xuất. Chưa đăng TikTok.
+Gate: pytest non-integration 136 đạt; tests/test_empire_kit.py đạt (kèm đối chứng âm: bỏ EK.visual thì test fail đúng chỗ);
+      tests/test_templates_smoke.py đạt (50 template, gồm empire/vi-sao với video thật).
+E2E: project.json + visual.js → Edge TTS liền mạch → HTML (kit) → Chrome render tuần tự → ffmpeg trộn âm → MP4 → giải mã độc lập.
+Probe: tools/empire_review.py OK (29 khung, 7 cảnh: không lỗi JS, không thiếu cue, không chữ ngoài vùng an toàn TikTok);
+       tools/mp4_sheet.py: giải mã toàn file không lỗi, xem chuỗi khung mỗi 2,5 s và khung 0 (ảnh bìa).
+MP4: output/empire-visao-01-kim-loai-go.mp4 · 58,47 s · 24.769.264 byte · H.264 1080×1920 30 fps · AAC 48 kHz stereo · trung bình -18,6 dB, đỉnh -4,5 dB.
+SHA-256: 389bcfb5ee41d9b6d0b1ac663a64817e7250778cac28ef63dfc2605dafec0493
+Giọng thực tế: edge / vi-VN-HoaiMyNeural +4% / alignment=engine (cache cũ của bài 21/10). Nhạc calm-synth 0,08. Không SFX.
+Nội dung: Giữ nguyên lời đọc và giọng bài 'Cùng nhiệt độ' 21/10 để so A/B; chia cảnh outro thành answer + outro. So sánh cạnh nhau: output/final/empire-tiktok-v1/so-sanh-kim-loai-go-cu-moi.mp4.
+Khác biệt nhìn thấy: nền navy + poster bìa + watermark vương miện, bố cục chừa vùng TikTok, nhãn chương, lựa chọn A/B và con dấu; đổi lại hình minh hoạ nhỏ hơn bản cũ.
+Chưa chạy: nghe thủ công từng từ/mốc karaoke; đăng TikTok và đo giữ chân; người dùng chọn giọng (output/final/empire-voice-ab/index.html).
+Bug đã biết: không có lỗi chặn trong các luồng đã kiểm. Ngón tay/vật mờ dần ở chỗ chuyển cảnh có thể trông xám thoáng qua.
+Bằng chứng: work/empire-visao-01-kim-loai-go/review/ (sheet-*.jpg, review.json), output/empire-visao-01-kim-loai-go-review/ (sheet-*.jpg, cover.jpg, mp4.json), STORYBOARD.txt.

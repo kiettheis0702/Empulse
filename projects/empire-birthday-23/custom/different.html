@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+:root{--paper:#fffaf2;--ink:#01193d;--teal:#087f8c;--orange:#f9a619;--vg-sub-color:#01193d;--vg-sub-accent:#985000;--vg-sub-shadow:none;--vg-sub-bottom:12.5%;--vg-sub-size:4rem;--vg-sub-dim:.65}
+body{background:var(--paper);color:var(--ink);font-synthesis:none}
+svg text{font-family:'Be Vietnam Pro';font-synthesis:none}
+.brand{position:absolute;right:6.7rem;top:6rem;width:18rem;height:2.7rem;z-index:8}
+.series{position:absolute;left:6.7rem;top:6rem;font-size:1.9rem;letter-spacing:.15em;font-weight:700;color:#5e6f7d;z-index:8}
+h1{position:absolute;left:6.7rem;right:6.7rem;top:13rem;margin:0;font-size:6.6rem;line-height:1.16;letter-spacing:-.035em;font-weight:900;z-index:5}
+h1 span{display:block}
+h1 span:last-child:not(:first-child){color:#087f8c}
+.stage{position:absolute;inset:0;width:100%;height:100%}
+.model{position:absolute;left:6.7rem;right:6.7rem;top:146rem;font-size:2.1rem;color:#596a78;line-height:1.5}
+.progress{position:absolute;left:6.7rem;right:6.7rem;bottom:8.5%;height:.2rem;background:#01193d12}
+.progress i{display:block;width:100%;height:100%;background:#f9a619;transform-origin:left}
+</style></head><body>
+<div class="series">KHÁM PHÁ · TOÁN</div>
+<svg class="brand" viewBox="102 765 1653 246" aria-label="Empire"><image href="{{SHARED}}/../empire/discovery-light/assets/empire-logo-original.png" width="1875" height="1875"/></svg>
+<h1 id="heading"></h1><svg class="stage" viewBox="0 0 1080 1920" id="stage"></svg>
+<div class="model" id="model">Mô hình: 365 ngày sinh đồng khả năng, độc lập; bỏ qua 29/2.</div>
+<div class="progress"><i id="progress"></i></div>
+<script>
+(()=>{
+const S=VG.scene.data, root=document.getElementById('stage');
+const C={ink:'#01193d',muted:'#647789',teal:'#087f8c',gold:'#f9a619',warm:'#985000',paper:'#fffaf2',line:'#b7cbd0',pale:'#e7f0ee'};
+const clamp=(x)=>Math.max(0,Math.min(1,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const at=(phrase,f)=>VG.timeOf(phrase)??(VG.voiceStart+VG.timing.voice_duration*f);
+const range=(t,a,b)=>clamp((t-a)/Math.max(.15,b-a));
+const pct=(n)=>100*(1-Array.from({length:n},(_,k)=>(365-k)/365).reduce((a,b)=>a*b,1));
+const fmt=(x,d=2)=>x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+function E(tag,attrs,parent=root){const el=VG.svg(tag,attrs);parent.appendChild(el);return el}
+function G(parent=root){return E('g',{},parent)}
+function T(str,x,y,size=36,fill=C.ink,weight=600,parent=root,anchor='middle'){const z=E('text',{x,y,fill,'font-size':size,'font-weight':weight,'text-anchor':anchor},parent);z.textContent=str;return z}
+function line(x1,y1,x2,y2,col=C.line,w=2,parent=root){return E('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w,'stroke-linecap':'round'},parent)}
+function rect(x,y,w,h,fill,rx=15,parent=root){return E('rect',{x,y,width:w,height:h,rx,fill},parent)}
+function opacity(el,v){el.style.opacity=clamp(v)}
+function enter(el,t,start=.1){opacity(el,ease((t-start)/.65));el.setAttribute('transform',`translate(0 ${22*(1-ease((t-start)/.65))})`)}
+function person(x,y,r=34,parent=root){const g=G(parent);g.setAttribute('transform',`translate(${x} ${y})`);const b=E('circle',{r,fill:C.pale,stroke:C.paper,'stroke-width':4},g);E('circle',{cy:-r*.26,r:r*.18,fill:C.ink},g);E('path',{d:`M ${-r*.36} ${r*.39} Q ${-r*.32} ${-r*.04} 0 ${-r*.04} Q ${r*.32} ${-r*.04} ${r*.36} ${r*.39} Z`,fill:C.ink},g);return{g,b,x,y}}
+function graph(cx=540,cy=840,r=333,n=23){const edges=G(),nodes=G();const pts=Array.from({length:n},(_,i)=>({x:cx+r*Math.cos(-Math.PI/2+i*2*Math.PI/n),y:cy+r*Math.sin(-Math.PI/2+i*2*Math.PI/n)}));const links=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=pts[i],b=pts[j];const l=line(a.x,a.y,b.x,b.y,C.teal,1.6,edges);links.push({el:l,i,j})}const people=pts.map(p=>person(p.x,p.y,34,nodes));return{edges,nodes,pts,links,people}}
+function fraction(num,den,x,y,parent=root,size=53){const g=G(parent);T(String(num),x,y,size,C.ink,700,g);line(x-55,y+16,x+55,y+16,C.ink,2,g);T(String(den),x,y+76,size,C.ink,700,g);return g}
+function calendar(y=790){const g=G();const cells=[];for(let k=0;k<365;k++){const x=180+(k%20)*36,yy=y+Math.floor(k/20)*23;cells.push(rect(x,yy,29,16,C.pale,4,g))}return{g,cells}}
+function setCalendar(cal,used){cal.cells.forEach((el,k)=>el.setAttribute('fill',k<used?C.gold:C.pale))}
+const heading=document.getElementById('heading');heading.innerHTML=S.title.split('\n').map(x=>`<span>${VG.esc(x)}</span>`).join('');
+let draw=()=>{};
+if(S.mode==='hook'){
+ const g=graph(540,880,329);const core=G();rect(325,738,430,285,C.paper,34,core);
+ const big=T('23',540,872,150,C.ink,900,core);const sub=T('người trong một nhóm',540,945,32,C.muted,500,core);
+ const tag=T('CÙNG NGÀY + THÁNG',540,1320,29,C.muted,700);const q=T('Vì sao lại dễ trùng?',540,1390,45,C.ink,700);
+ const reveal=at('hơn năm mươi',.43),pair=g.links.find(x=>x.i===3&&x.j===15);
+ draw=t=>{g.links.forEach(l=>opacity(l.el,0));g.people.forEach((p,i)=>{opacity(p.g,ease((t-.15-i*.045)/.6));p.b.setAttribute('fill',t>reveal&&(i===3||i===15)?C.gold:C.pale)});opacity(pair.el,ease((t-reveal)/.7));pair.el.setAttribute('stroke',C.gold);pair.el.setAttribute('stroke-width',7);big.textContent=t<reveal?'23':'>50%';big.setAttribute('font-size',t<reveal?150:113);sub.textContent=t<reveal?'người trong một nhóm':'có ít nhất một cặp trùng';sub.setAttribute('font-size',t<reveal?32:28);enter(core,t,.2);opacity(tag,ease((t-.6)/.7));opacity(q,ease((t-at('vì sao',.82))/.5))};
+}else if(S.mode==='scope'){
+ const cards=G();const c1=G(cards),c2=G(cards);rect(115,405,390,175,'#e7f0ee',24,c1);rect(575,405,390,175,'#fff0d6',24,c2);T('18 / 10',310,483,53,C.ink,800,c1);T('2008',310,537,30,C.muted,500,c1);T('18 / 10',770,483,53,C.ink,800,c2);T('2009',770,537,30,C.muted,500,c2);T('=',540,500,45,C.teal,700,cards);
+ const g=graph(540,1005,271);const middle=G();rect(353,917,374,168,C.paper,25,middle);const label=T('Chỉ so với bạn?',540,974,34,C.muted,700,middle);const label2=T('BẠN',540,1035,49,C.ink,900,middle);const note=T('Một cặp bất kỳ trong nhóm là đủ.',540,1385,33,C.teal,700);
+ const all=at('bất kỳ',.5),pair=g.links.find(l=>l.i===5&&l.j===16);
+ draw=t=>{enter(cards,t,.15);g.people.forEach((p,i)=>{opacity(p.g,ease((t-.5)/.7));p.b.setAttribute('fill',t>=all?(i===5||i===16?C.gold:C.pale):(i===0?C.gold:C.pale))});g.links.forEach(l=>opacity(l.el,t<all?(l.i===0?.4:0):.08));pair.el.setAttribute('stroke',C.gold);pair.el.setAttribute('stroke-width',6);if(t>=all)opacity(pair.el,1);label.textContent=t<all?'Chỉ so với bạn?':'Xét cả nhóm';label2.textContent=t<all?'BẠN':'BẤT KỲ CẶP';label2.setAttribute('font-size',t<all?49:39);enter(middle,t,.5);opacity(note,ease((t-all)/.7))};
+}else if(S.mode==='pairs'){
+ const g=graph(540,835,329);const center=G();rect(335,720,410,230,C.paper,30,center);const count=T('0',540,842,142,C.teal,900,center);const countLabel=T('cặp với người đầu tiên',540,909,28,C.muted,500,center);
+ const formula=G();T('23 × 22',480,1250,59,C.ink,700,formula);line(355,1270,600,1270,C.ink,3,formula);T('2',480,1335,57,C.ink,700,formula);T('= 253',765,1290,74,C.teal,800,formula);T('Mỗi cặp chỉ đếm một lần.',540,1400,28,C.muted,500,formula);
+ const firstEnd=at('hai mươi hai',.15),countStart=at('Đếm mọi cặp',.27),countEnd=at('hai trăm năm mươi ba',.52);
+ draw=t=>{const first=Math.round(22*ease(range(t,.3,firstEnd)));const n=t<countStart?first:22+Math.round(231*ease(range(t,countStart,countEnd)));g.people.forEach(p=>opacity(p.g,ease((t-.1)/.6)));g.links.forEach((l,i)=>{opacity(l.el,i<n?(i>=n-9?.6:.13):0);l.el.setAttribute('stroke-width',i>=n-9?2.8:1.5)});count.textContent=n;countLabel.textContent=t<countStart?'cặp với người đầu tiên':n<253?'đang đếm các cặp':'cặp để so sánh';enter(center,t,.2);opacity(formula,ease((t-countStart)/.7))};
+}else if(S.mode==='different'){
+ const label=T('KHÔNG AI TRÙNG SINH NHẬT',540,400,32,C.teal,800);
+ const people=[person(220,510,49),person(540,510,49),person(860,510,49)];
+ const fs=[fraction(365,365,220,650),fraction(364,365,540,650),fraction(363,365,860,650)];
+ const ts=[T('Người 1',220,595,30,C.muted),T('Người 2',540,595,30,C.muted),T('Người 3',860,595,30,C.muted)];
+ const cal=calendar(835);const cap=T('365 ngày có thể',540,1335,39,C.ink,700);const note=T('Màu cam: ngày đã có người sinh.',540,1405,28,C.muted,500);
+ const starts=[at('Người đầu tiên',.2),at('người thứ hai',.42),at('Người thứ ba',.73)];
+ draw=t=>{const k=t>=starts[2]?2:t>=starts[1]?1:0;setCalendar(cal,k);people.forEach((p,i)=>opacity(p.g,ease((t-starts[i])/.6)));fs.forEach((f,i)=>opacity(f,ease((t-starts[i])/.6)));ts.forEach((f,i)=>opacity(f,ease((t-starts[i])/.6)));opacity(cal.g,ease((t-.15)/.7));cap.textContent=k===0?'365 ngày có thể':`${365-k} ngày còn lại để tránh trùng`;opacity(note,k>0?1:0);opacity(label,ease(t/.6))};
+}else if(S.mode==='multiply'){
+ const fractions=G();fraction(365,365,190,490,fractions,49);T('×',297,535,40,C.muted,600,fractions);fraction(364,365,410,490,fractions,49);T('× ··· ×',590,535,43,C.muted,600,fractions);fraction(343,365,812,490,fractions,49);
+ const cal=calendar(720);const ntext=T('Người thứ 3',540,665,34,C.muted,600);const big=T('99,18%',540,1310,110,C.teal,900);T('xác suất tất cả khác ngày sinh',540,1385,31,C.muted,500);
+ const start=at('người thứ hai mươi ba',.1),end=at('Nhân các tỷ lệ',.4),result=at('bốn mươi chín',.72);
+ draw=t=>{let n=3+Math.round(20*ease(range(t,.2,start)));n=Math.min(23,n);setCalendar(cal,n-1);ntext.textContent=`Người thứ ${n} · còn ${365-(n-1)} ngày để tránh`;opacity(cal.g,ease((t-.1)/.6));opacity(fractions,ease((t-end)/.7));big.textContent=fmt(100-pct(n))+'%';opacity(big,ease((t-end)/.7));big.setAttribute('fill',t>=result?C.teal:C.ink)};
+}else if(S.mode==='answer'){
+ const top=T('50,73%',540,650,146,C.warm,900);const subtitle=T('có ít nhất một cặp trùng',540,730,38,C.ink,600);
+ const y=870,x=100,w=880,h=155;rect(x,y,w,h,'#dce8e6',22);const q=49.2702765676026/100;const right=rect(x+w*q,y,w*(1-q),h,C.gold,0);const leftLabel=T('49,27%',x+w*q/2,y+95,53,C.teal,800);const rightLabel=T('50,73%',x+w*q+w*(1-q)/2,y+95,53,C.ink,800);
+ T('Không ai trùng',x+w*q/2,1090,30,C.teal,600);T('Có cặp trùng',x+w*q+w*(1-q)/2,1090,30,C.warm,600);
+ const formula=T('100% − 49,27% ≈ 50,73%',540,1260,49,C.ink,700);const bottom=T('Nhỉnh hơn một nửa.',540,1380,40,C.teal,700);
+ const reveal=at('ta được',.53),end=at('nhỉnh hơn',.86);
+ draw=t=>{opacity(top,ease((t-reveal)/.6));opacity(subtitle,ease((t-reveal)/.6));right.setAttribute('width',w*(1-q)*ease((t-.2)/1.1));opacity(rightLabel,ease((t-reveal)/.6));opacity(leftLabel,ease((t-.15)/.7));opacity(formula,ease((t-at('Lấy một trăm',.4))/.7));opacity(bottom,ease((t-end)/.5))};
+}else{
+ const nodes=[];for(let i=0;i<30;i++){const col=i%6,row=Math.floor(i/6);nodes.push(person(190+col*140,470+row*137,43))}
+ const arrow=G();T('23',370,1205,80,C.teal,900,arrow);T('30',710,1205,80,C.teal,900,arrow);line(470,1174,600,1174,C.teal,5,arrow);E('path',{d:'M 578 1153 L 600 1174 L 578 1195',fill:'none',stroke:C.teal,'stroke-width':5,'stroke-linecap':'round','stroke-linejoin':'round'},arrow);const question=T('Bạn đoán bao nhiêu %?',540,1315,53,C.ink,800);
+ const model=document.getElementById('model');model.innerHTML='Giả định: sinh nhật độc lập; 365 ngày đồng khả năng.<br>Bỏ qua 29/2. Đây là xác suất, không phải sự chắc chắn.';model.style.top='138rem';
+ const turn=at('Với ba mươi',.71);
+ draw=t=>{nodes.forEach((p,i)=>{p.b.setAttribute('fill',i<23?C.pale:C.gold);opacity(p.g,i<23?ease((t-.1-i*.016)/.6):.15+.85*ease((t-turn-(i-23)*.08)/.6))});opacity(arrow,ease((t-turn)/.6));opacity(question,ease((t-turn-.3)/.6))};
+}
+VG.addSeek(t=>{const h=ease((t-.05)/.65);heading.style.opacity=h;heading.style.transform=`translateY(${20*(1-h)}px)`;draw(t);document.getElementById('progress').style.transform=`scaleX(${clamp((VG.timing.start+t)/VG.timing.total)})`});
+})();
+</script></body></html>

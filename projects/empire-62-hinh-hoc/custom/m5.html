@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<script src="{{PROJECT}}/media/figs.js"></script>
+<script src="{{PROJECT}}/media/formulas.js"></script>
+<script src="{{PROJECT}}/plate.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/refine.css">
+<link rel="stylesheet" href="{{PROJECT}}/motion/reading.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  const D = {"mom": 5, "tex": "V=\\displaystyle\\int_a^b S(x)\\,dx", "label": "Cắt lát · tích phân diện tích mặt cắt", "fig": "56", "count": 46, "kids": [{"no": 47, "name": "Thiết diện hình vuông"}, {"no": 48, "name": "Khối trụ cắt xiên"}, {"no": 49, "name": "Quay parabol quanh Ox"}, {"no": 50, "name": "Khối xuyến"}, {"no": 51, "name": "Giao cầu và trụ (Viviani)"}, {"no": 52, "name": "Giao của ba khối trụ"}, {"no": 53, "name": "Đường hình tim"}, {"no": 54, "name": "Đường sao bốn cánh"}, {"no": 55, "name": "Đường giọt nước"}, {"no": 56, "name": "Một vòm cycloid"}], "kidsAt": "Mười khối"};
+  ST.mom(R, PJ, D);
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitMom(R); };
+</script>
+<script src="{{PROJECT}}/refine.js"></script>
+<script src="{{PROJECT}}/motion/core.js"></script>
+<script src="{{PROJECT}}/motion/accents.js"></script>
+<script src="{{PROJECT}}/motion/reading.js"></script>
+</body>
+</html>

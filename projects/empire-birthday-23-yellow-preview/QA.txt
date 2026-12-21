@@ -1,0 +1,34 @@
+2026-10-25 — Export of the user's approved yellow birthday-paradox preview.
+
+Source: original empire-yellow-crown.html copied unchanged into source.html.
+Source visualization directory:
+C:/Users/ADMIN/.codex/visualizations/2026/10/20/01a15a98-3a30-7672-87df-42ebc34cd823/
+
+Output: output/final/Empire-23-nguoi-trung-sinh-nhat-vang-20s.mp4
+1080 x 1920, H.264 yuv420p, 30 fps, exactly 600 frames / 20 seconds.
+Silent by design; user has not selected a narration voice. No music or TTS.
+Zero paid API requests. Local six-weight Be Vietnam Pro fonts; original crown retained.
+Only export framing changes: remove surrounding player controls, rounded frame and shadow.
+Original typography, text, four chapters, and time-dependent animation preserved.
+
+Validation:
+- Browser preflight at 201 samples, 0.1 seconds apart: no JavaScript errors,
+  text/text bounding-box overlaps or text outside frame.
+- Viewed full-resolution browser frames at 7.8s and 18.4s.
+- FFprobe: correct dimensions, rate, frame count, duration; only video stream.
+- Full FFmpeg decode: success and no error output.
+- 24 actual decoded MP4 frames, including transitions and count-up/ring motion:
+  all distinct; reviewed all three contact sheets. No observed text/image collisions.
+- Mathematical result retained: 1 - product(k/365 for k=365..343) = 0.5072972343.
+- Export process used one browser and one libx264 encoder thread.
+
+Drive copy:
+H:/My Drive/VIDEO GEN EMPIRE/Empire-23-nguoi-trung-sinh-nhat-vang-20s.mp4
+Local and Drive-mounted copies have matching SHA-256:
+c43ee993035a6ff185cf7684d06500aa18cb651baa43e7ff32e9c9473c826d36
+Cloud synchronization was not independently checked.
+
+Evidence: work/empire-birthday-23-yellow-preview/manifest.json,
+preflight.json and mp4-review/report.json plus sheet-1.jpg through sheet-3.jpg.
+Scope: media export only; no shared renderer changes. Repository-wide tests not needed.
+Known limitations: no audio; this is the requested 20-second motion preview.

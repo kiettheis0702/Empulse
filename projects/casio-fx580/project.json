@@ -1,0 +1,74 @@
+{
+  "title": "11 thao tác trên Casio fx-580VN X",
+  "slug": "casio-fx580",
+  "template": "bespoke",
+  "aspect": "9:16",
+  "fps": 30,
+  "stage": {"calculator": "fx-580VN X", "magnifier": true},
+  "voice": {"provider": "edge", "name": "vi-VN-NamMinhNeural", "rate": "+10%", "pitch": "+0Hz", "continuous": false},
+  "music": {"file": "projects/casio-fx580/groove.mp3", "volume": 0.24},
+  "casio_labels": {"an pha": "ALPHA", "síp": "SHIFT", "mê nu": "MENU", "ích": "x", "lô ga rít": "lôgarit"},
+  "sfx": false,
+  "scenes": [
+    {
+      "id": "intro", "kind": "hook", "title": "11 THAO TÁC CASIO",
+      "narration": "Bạn tìm được số dư mà không cần chia nháp không? Cầm máy lên, cùng thử mười một thao tác, từ chia có dư đến giải phương trình.",
+      "sfx_cues": [{"type":"pop","t":0.2,"volume":0.2}]
+    },
+    {
+      "id": "du", "kind": "casio", "op": "remainder", "args": [249, 7], "expect": "35, R=4",
+      "narration": "Chia đều hai trăm bốn mươi chín viên kẹo cho bảy bạn. Nhập hai trăm bốn mươi chín, bấm an pha, rồi phím phân số. Nhập bảy, bấm bằng. Mỗi bạn được ba mươi lăm viên, còn dư bốn viên.",
+      "sync": {"1":"nhập hai", "4":"an pha", "5":"phím phân", "6":"nhập bảy", "7":"bấm bằng"}
+    },
+    {
+      "id": "ucln", "kind": "casio", "op": "gcd", "args": [54, 72], "expect": "18",
+      "narration": "Tìm ước chung lớn nhất của năm mươi tư và bảy mươi hai. Bấm an pha, nhân. Nhập năm mươi tư. Bấm síp rồi đóng ngoặc để gõ dấu phẩy. Nhập bảy mươi hai, đóng ngoặc, bấm bằng. Kết quả là mười tám.",
+      "sync": {"1":"an pha", "2":"nhân", "3":"nhập năm", "5":"síp", "6":"đóng ngoặc để", "7":"nhập bảy", "9":"đóng ngoặc bấm", "10":"bấm bằng"}
+    },
+    {
+      "id": "bcnn", "kind": "casio", "op": "lcm", "args": [8, 12], "expect": "24",
+      "narration": "Hai chuyến xe cứ tám phút và mười hai phút lại có một chuyến. Bấm an pha, chia. Gõ tám, dấu phẩy, mười hai, đóng ngoặc rồi bấm bằng. Nếu vừa xuất phát cùng lúc, sau hai mươi tư phút hai xe lại cùng xuất phát.",
+      "sync": {"1":"an pha", "2":"chia", "3":"gõ tám", "4":"dấu phẩy", "6":"mười hai đóng", "8":"đóng ngoặc", "9":"bấm bằng"}
+    },
+    {
+      "id": "fact", "kind": "casio", "op": "factor", "args": [360], "expect": "2³×3²×5",
+      "narration": "Muốn tách ba trăm sáu mươi thành thừa số nguyên tố? Gõ ba trăm sáu mươi, bấm bằng trước. Sau đó bấm síp, rồi phím độ phút giây. Ta có hai mũ ba, nhân ba bình phương, nhân năm.",
+      "sync": {"1":"gõ ba", "4":"bấm bằng", "5":"síp", "6":"phím độ"}
+    },
+    {
+      "id": "intg", "kind": "casio", "op": "intg", "args": [-3.6], "expect": "-4",
+      "narration": "Số nguyên lớn nhất không vượt quá âm ba phẩy sáu là bao nhiêu? Bấm an pha, trừ. Dùng phím âm, gõ ba phẩy sáu, đóng ngoặc rồi bấm bằng. Đáp án là âm bốn. Âm ba đã lớn hơn số ban đầu.",
+      "sync": {"1":"an pha", "2":"trừ", "3":"phím âm", "4":"gõ ba", "7":"đóng ngoặc", "8":"bấm bằng"}
+    },
+    {
+      "id": "tohop", "kind": "casio", "op": "ncr", "args": [9, 3], "expect": "84",
+      "narration": "Chọn ba bạn trong nhóm chín người, không xét thứ tự. Gõ chín, bấm síp rồi chia để gọi tổ hợp. Gõ ba, bấm bằng. Có tám mươi tư cách chọn.",
+      "sync": {"1":"gõ chín", "2":"síp", "3":"chia để", "4":"gõ ba", "5":"bấm bằng"}
+    },
+    {
+      "id": "tong", "kind": "casio", "op": "sum", "args": ["x²", 1, 10], "expect": "385",
+      "narration": "Cộng các số chính phương từ một bình phương đến mười bình phương. Bấm síp, rồi phím ích. Nhập ích bình phương. Sang phải, điền một. Sang phải lần nữa, điền mười. Bấm bằng, tổng là ba trăm tám mươi lăm.",
+      "sync": {"1":"síp", "2":"phím ích", "3":"nhập ích", "5":"sang phải điền", "6":"điền một", "7":"sang phải lần", "8":"điền mười", "10":"bấm bằng"}
+    },
+    {
+      "id": "tich", "kind": "casio", "op": "product", "args": ["x", 3, 6], "expect": "360",
+      "narration": "Còn nhân các số từ ba đến sáu thì sao? Bấm an pha, rồi phím ích để gọi tích. Nhập ích, sang phải, điền ba. Sang phải lần nữa, điền sáu. Bấm bằng, được ba trăm sáu mươi.",
+      "sync": {"1":"an pha", "2":"phím ích", "3":"nhập ích", "4":"sang phải điền", "5":"điền ba", "6":"sang phải lần", "7":"điền sáu", "8":"bấm bằng"}
+    },
+    {
+      "id": "calc", "kind": "casio", "op": "calc", "args": [3, 4], "expect": "28",
+      "narration": "Để thay số, nhập ích bình phương cộng ba ích. Bấm phím ngay dưới an pha. Khi máy hỏi giá trị của ích, nhập bốn, rồi bấm bằng. Mười sáu cộng mười hai, đúng bằng hai mươi tám.",
+      "sync": {"1":"nhập ích", "3":"cộng ba", "6":"bấm phím", "7":"nhập bốn", "8":"bấm bằng"}
+    },
+    {
+      "id": "solve", "kind": "casio", "op": "solve", "args": [36, 5, -5], "expect": "-6",
+      "narration": "Giải phương trình ích bình phương bằng ba mươi sáu. Gõ ích bình phương, bấm an pha rồi phím ngay bên dưới để nhập dấu bằng. Gõ ba mươi sáu. Bấm síp rồi phím dưới an pha. Thử mốc năm, bấm bằng, máy cho nghiệm sáu. Lặp lại với mốc âm năm, bấm bằng lần nữa, được âm sáu. Mỗi lần máy chỉ cho một nghiệm.",
+      "sync": {"1":"gõ ích", "3":"an pha rồi", "4":"phím ngay", "5":"gõ ba", "7":"síp", "8":"phím dưới", "9":"mốc năm", "10":"bấm bằng máy", "11":"lặp lại", "13":"âm năm", "15":"bấm bằng lần"}
+    },
+    {
+      "id": "fix", "kind": "casio", "op": "round_ln", "args": [5, 2], "expect": "161/100",
+      "narration": "Cuối cùng, làm tròn đến hàng phần trăm. Bấm síp, mê nu, chọn ba, một, rồi hai. Nhập lô ga rít tự nhiên của năm, đóng ngoặc, bấm bằng. Máy hiển thị một phẩy sáu mốt. Để dùng giá trị đã làm tròn, bấm síp, không, rồi phím đáp án, đóng ngoặc và bấm bằng. Một trăm sáu mươi mốt phần một trăm chính là một phẩy sáu mốt.",
+      "sync": {"1":"síp mê", "2":"mê nu", "3":"chọn ba", "4":"một rồi", "5":"rồi hai", "6":"nhập lô", "7":"của năm", "8":"đóng ngoặc bấm", "9":"bấm bằng máy", "10":"síp không", "11":"không rồi", "12":"phím đáp", "13":"đóng ngoặc và", "14":"bấm bằng một"}
+    }
+  ]
+}

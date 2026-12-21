@@ -1,0 +1,11 @@
+{
+  "name": "bespoke",
+  "title": "Bespoke AI Film Studio (Mặc định không gò bó template)",
+  "description": "Chế độ đạo diễn mở mặc định: AI tự thiết kế ngôn ngữ hình ảnh, camera 3D, UI mockup, zine collage, kinetic typography, bản đồ, biểu đồ và chuyển cảnh xuyên suốt qua projects/<slug>/film.js (window.BF + window.MK + window.VG). Mọi chủ đề, mọi beat tự do.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "compare", "timeline", "chart", "gallery", "map", "website"],
+  "free_kinds": true,
+  "lead_in": 0.4,
+  "tail": 0.55,
+  "music_mood": null,
+  "subtitle_max_chars": 30
+}

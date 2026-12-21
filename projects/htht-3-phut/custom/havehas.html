@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .pf { position: absolute; top: 44rem; width: 44rem; height: 50rem; border: .55rem solid var(--ink); border-radius: 2.6rem; background: #fff;
+    box-shadow: 1.2rem 1.2rem 0 var(--ink); overflow: hidden; box-sizing: border-box; }
+  .pf h2 { margin: 0; height: 12rem; font: 900 7rem/12rem 'Be Vietnam Pro'; color: #fff; text-align: center; letter-spacing: -.01em; }
+  .pf.have h2 { background: var(--have); } .pf.has h2 { background: var(--has); }
+  .tok { position: absolute; width: 15rem; height: 15rem; border-radius: 50%; border: .55rem solid var(--ink); background: var(--paper);
+    font: 900 4.4rem/14rem 'Be Vietnam Pro'; text-align: center; box-sizing: border-box; }
+  .pcap { position: absolute; top: 99rem; width: 44rem; margin: 0; text-align: center; font: 800 3.2rem/1.2 'Be Vietnam Pro'; color: var(--muted); }
+  .tip { position: absolute; left: 7rem; right: 10rem; top: 112rem; background: var(--ink); color: #fff; border-radius: 2.4rem; padding: 2.8rem 3.4rem;
+    font: 800 4.4rem/1.25 'Be Vietnam Pro'; margin: 0; box-shadow: 1.2rem 1.2rem 0 var(--has); }
+  .tip b { color: var(--hi); }
+</style>
+</head>
+<body>
+<script>
+  K.init(2);
+  K.strip(2);
+  K.tag('Ga 02 · Have hay Has?', 0);
+  K.head('Ngôi nào, <span class="acc">ga nấy</span>', 0.15);
+
+  const pHave = K.h('div', 'pf have', '<h2>have</h2>', { left: 7 });
+  const pHas = K.h('div', 'pf has', '<h2>has</h2>', { left: 57 });
+  K.a(pHave, 'k-rise', 0.25, 0.5); K.a(pHas, 'k-rise', 0.4, 0.5);
+
+  const tA = K.T('I you we they', 0.15), tB = K.T('he she it', 0.6);
+  const grid = (i) => ({ left: 6 + (i % 2) * 17, top: 15 + Math.floor(i / 2) * 17 });
+  ['I', 'You', 'We', 'They'].forEach((w, i) => {
+    const tk = K.h('div', 'tok', w, grid(i), pHave);
+    K.a(tk, 'k-drop', tA + i * 0.22, 0.45, 'cubic-bezier(.3,1.4,.4,1)');
+  });
+  ['He', 'She', 'It'].forEach((w, i) => {
+    const tk = K.h('div', 'tok', w, i < 2 ? grid(i) : { left: 14.5, top: 32 }, pHas);
+    K.a(tk, 'k-drop', tB + i * 0.22, 0.45, 'cubic-bezier(.3,1.4,.4,1)');
+  });
+  const c1 = K.h('p', 'pcap', 'I + số nhiều', { left: 7 }); K.a(c1, 'k-fade', tA + 0.6, 0.3);
+  const c2 = K.h('p', 'pcap', 'ngôi 3 số ít', { left: 57 }); K.a(c2, 'k-fade', tB + 0.35, 0.3);
+  const tip = K.h('p', 'tip', 'Mẹo: <b>He / She / It</b> → thêm <b>s</b> → ha<b>s</b>');
+  K.a(tip, 'k-rise', Math.min(VG.duration - 2.1, tB + 0.6), 0.4);
+</script>
+</body>
+</html>

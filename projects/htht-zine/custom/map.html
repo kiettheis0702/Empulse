@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .row { position: absolute; left: 4rem; margin: 0; display: flex; align-items: center; gap: 2.4rem; font: 900 5.2rem/1 'Be Vietnam Pro'; white-space: nowrap; }
+  .row i { font-style: normal; width: 7rem; height: 7rem; border-radius: 50%; display: grid; place-items: center; font-size: 3.8rem; color: var(--ink); border: .45rem solid var(--ink); }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('Lộ trình 3 phút', 0);
+  Z.head('5 điều <span class="acc">phải nhớ</span>', { t: 0.05 });
+  const p = Z.paper({ left: 6, top: 35, width: 66, height: 82, r: -1, seed: 21, t: 0.1 });
+  const items = [['Cách dùng', '#C8F25C'], ['Công thức', '#FFB8D9'], ['Since & For', '#FFE96B'], ['Dấu hiệu', '#CDF3D9'], ['Lỗi sai', '#FFC4A8']];
+  items.forEach(([txt, c], i) => {
+    const r = Z.h('p', 'row', '<i style="background:' + c + '">' + (i + 1) + '</i>' + txt, { top: 5 + i * 15.4 }, p.inner);
+    Z.a(r, 'z-rise', 0.2 + i * 0.16, 0.35);
+  });
+  Z.tape(30, 33.4, 16, -4, 0.3);
+  const tF = Z.T('cách dùng', 0.25), t3 = Z.T('ba trường hợp', 0.7);
+  const ring = Z.svg(8, 37.5, 52, 14, '<path d="M40 70 C 20 20, 260 4, 480 30 C 540 40, 520 120, 300 128 C 120 134, 20 120, 46 64" fill="none" stroke="#E0287A" stroke-width="9" stroke-linecap="round"/>');
+  Z.draw(Z.bg(ring), tF, 0.6);
+  ['TH1', 'TH2', 'TH3'].forEach((s, i) => Z.pill(s, { left: 76, top: 36 + i * 9.5, r: i % 2 ? 4 : -4, t: t3 + i * 0.15, bg: '#C8F25C', size: 3.4 }));
+  Z.sticker('mai-chibi-desk.png', { left: 60, top: 106, width: 34, r: 4, t: 0.6, wobble: true });
+</script>
+</body>
+</html>

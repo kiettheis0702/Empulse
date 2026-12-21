@@ -1,0 +1,20 @@
+{
+  "title": "23 người: vì sao trùng sinh nhật dễ đến vậy?",
+  "slug": "empire-birthday-23",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {"provider":"edge","name":"vi-VN-NamMinhNeural","rate":"+0%","pitch":"+0Hz","continuous":true,"pause":0.7,"master":true,"align":true},
+  "music": {"file":"calm-synth.mp3","volume":0.13},
+  "sfx": false,
+  "brand": {"name":"EMPIRE TEAM","kicker":"KHÁM PHÁ · TOÁN","source":"Harvard Physics — The birthday problem; phép tính theo mô hình 365 ngày"},
+  "scenes": [
+    {"id":"hook","kind":"hook","mode":"hook","title":"23 người.\nTrùng sinh nhật?","narration":"Hai mươi ba người, mà xác suất có ít nhất một cặp trùng sinh nhật đã hơn năm mươi phần trăm. Một năm có tận ba trăm sáu mươi lăm ngày, vì sao lại dễ trùng thế?","emphasis":["Hai mươi ba người","hơn năm mươi phần trăm"]},
+    {"id":"any-pair","kind":"compare","mode":"scope","title":"Bất kỳ hai người nào","narration":"Trùng sinh nhật ở đây là trùng ngày và tháng, không cần cùng năm. Và ta xét bất kỳ hai người nào trong nhóm, chứ không chỉ người có sinh nhật giống bạn.","emphasis":["ngày và tháng","bất kỳ hai người"]},
+    {"id":"pairs","kind":"stat","mode":"pairs","title":"23 người.\nCó bao nhiêu cặp?","narration":"Người đầu tiên ghép được với hai mươi hai người còn lại. Đếm mọi cặp, tránh đếm đôi, nhóm này có tới hai trăm năm mươi ba cặp để so. Nhưng muốn tính chính xác, ta cần một cách khác.","emphasis":["tránh đếm đôi","hai trăm năm mươi ba cặp"]},
+    {"id":"different","kind":"steps","mode":"different","title":"Tính điều ngược lại","narration":"Hãy tính khả năng không ai trùng. Người đầu tiên chọn ngày nào cũng được, người thứ hai còn ba trăm sáu mươi tư ngày để tránh. Người thứ ba còn ba trăm sáu mươi ba ngày.","emphasis":["không ai trùng"]},
+    {"id":"multiply","kind":"formula","mode":"multiply","title":"Cả nhóm đều khác ngày","narration":"Tiếp tục như vậy, người thứ hai mươi ba còn ba trăm bốn mươi ba ngày. Nhân các tỷ lệ tránh trùng lại, khả năng tất cả khác ngày sinh còn khoảng bốn mươi chín phẩy hai bảy phần trăm.","emphasis":["Nhân các tỷ lệ","bốn mươi chín phẩy hai bảy"]},
+    {"id":"answer","kind":"stat","mode":"answer","title":"Phần còn lại\nchính là đáp án","narration":"Vậy phần còn lại chính là khả năng có ít nhất một cặp trùng sinh nhật. Lấy một trăm phần trăm trừ đi, ta được năm mươi phẩy bảy ba phần trăm, nhỉnh hơn một nửa.","emphasis":["ít nhất một cặp","năm mươi phẩy bảy ba"]},
+    {"id":"outro","kind":"outro","mode":"outro","title":"Nếu tăng lên 30 người?","narration":"Mô hình này giả sử sinh nhật mọi người độc lập, ba trăm sáu mươi lăm ngày có khả năng như nhau. Bỏ qua ngày nhuận nhé. Với ba mươi người, bạn đoán kết quả thế nào?","emphasis":["độc lập","khả năng như nhau","ba mươi người"]}
+  ]
+}

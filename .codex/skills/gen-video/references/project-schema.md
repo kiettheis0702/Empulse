@@ -4,7 +4,8 @@
 {
   "title": "Loop Engineering là gì?",          // bắt buộc. Dùng làm tiêu đề mặc định và slug
   "slug": "loop-engineering",                  // tuỳ chọn, mặc định slug hoá từ title
-  "template": "news/light",                    // xem `python -m vidgen templates`; "creative" = tự viết HTML
+  "renderer": "html",                         // mặc định html; remotion dùng template empire/remotion (xem docs/REMOTION.md)
+  "template": "bespoke",                       // "bespoke" (mặc định mở: AI tự đạo diễn qua projects/<slug>/film.js, kind tự do); "creative" = tự viết HTML; hoặc xem `python -m vidgen templates`
   "aspect": "9:16",                            // 9:16 (1080x1920) | 16:9 (1920x1080) | 1:1
   "fps": 30,
   "voice": { "provider": "auto", "name": "auto", "rate": "+4%", "pitch": "-5Hz", "continuous": true, "pause": 0.7, "master": true },
@@ -13,9 +14,13 @@
                                                // master = chuẩn hoá -16 LUFS, EQ bass 200 Hz +1,5 dB / treble 9 kHz -2 dB, compressor
                                                // một lượt tổng hợp khi thành công ngay; retry/fallback có thể tạo thêm request. Xem voice thực tế trong build.json.
   "music": { "file": "auto", "volume": 0.32, "mood": null },
-  "sfx": true,                                 // tiếng "whoosh" khi chuyển cảnh
+  "sfx": "rich",                               // true (whoosh chuyển cảnh) | "rich" | "studio" | false; từng cảnh hỗ trợ sfx_cues: [{"type": "whoosh|pop|click|tick|ding|riser|impact|key|shutter|paper|swish", "at": "cụm từ"}]
   "images": { "provider": "auto", "style": "editorial photo, warm light", "quality": "medium", "seed": null },
-                                               // mặc định cho mọi image.prompt: provider auto (openai > gemini > pollinations) | free | openai | gemini
+                                               // mặc định cho mọi image.prompt: provider auto (openai > gemini > pollinations) | free | openai | gemini | higgsfield | fal
+  "videos": { "provider": null, "model": "dop", "camera": "dolly_in", "optics": "35mm_anamorphic", "duration": 5 },
+                                               // mặc định cho image.video_prompt (Higgsfield AI / fal.ai, xem higgsfield-and-ai-video.md)
+  "hook_variants": [ { "id": "alt1", "title": "Tiêu đề mở đầu 2", "narration": "Lời mở đầu thử nghiệm A/B." } ],
+                                               // tuỳ chọn: chạy `python -m vidgen hooks` để xuất nhiều bản mở đầu trên cùng phần thân
   "theme": { "vars": { "--red": "#b45309" }, "css": ".headline{font-size:9rem}" },   // ghi đè biến CSS/CSS của template, áp dụng sau cùng
   "brand": { "name": "Trạm Công Nghệ", "handle": "@tramcongnghe", "kicker": "GÓC AI", "date": "07/09/2026", "source": "VnExpress" },
   "stage": { "left": { "name": "iPhone", "label": "iOS · Apple", "icon": "smartphone", "color": "#38bdf8", "tagline": "Đơn giản & đồng nhất", "chips": ["Mượt", "Bảo mật"] },
@@ -26,6 +31,19 @@
   "scenes": [ /* xem bên dưới */ ]
 }
 ```
+
+Backend Remotion hiện chỉ hỗ trợ 9:16. Ba bộ minh họa riêng dùng `visual` =
+`percent|buoyancy|mass-weight`, `step` = 0..5; bộ chung dùng `visual = "generic"`
+với một ảnh/video hoặc `points`. Không dùng `theme`, `stage`, `mascot`, `images[]`
+của HTML cho backend này. Logo riêng: `brand.logo` tương đối với thư mục project;
+`brand.logo_box` tùy chọn là `[x,y,width,height,imageWidth,imageHeight]`.
+
+Nhánh `visual = "buoyancy-film"` dựng một câu chuyện tàu thép liên tục: phải có
+đúng sáu cảnh với `step` 0..5 theo thứ tự, không trộn visual khác. `motionCues`
+là object ánh xạ hành động sang cụm từ trong narration, ví dụ
+`{"cargo": "khi chất thêm hàng", "balance": "cân bằng trọng lực"}` ở step 3.
+Xem project `empire-buoyancy-continuous` và `docs/REMOTION.md` để biết đầy đủ các
+cue bắt buộc. Bộ hình này dựng riêng cho tàu thép; không tự sinh hình theo chủ đề.
 
 ## Giọng đọc (`voice`)
 
@@ -60,7 +78,8 @@ Một khối media có đúng một nguồn và tuỳ chọn `credit`, `caption`
 | `query` | `"Da Nang skyline"` | ảnh stock: Pexels (`PEXELS_API_KEY`) rồi Pixabay (`PIXABAY_API_KEY`) dự phòng, đều miễn phí; tự ghi credit |
 | `video_query` | `"ocean waves slow"` | video stock dọc/ngang theo aspect: Pexels rồi Pixabay (cần một trong hai key) |
 | `video_url` | `"https://…/clip.mp4"` | video trực tiếp |
-| `prompt` | `"watercolor of Hanoi old quarter"` + `style`, `provider`, `quality`, `seed` (tuỳ chọn, mặc định lấy từ `images` cấp project) | `openai` (gpt-image-1), `gemini`, `pollinations`/`free`. `auto` chọn theo thứ tự key OpenAI → Gemini → Pollinations; kiểm giá/hạn mức/billing của tài khoản và model. Endpoint `free` có thể lỗi hoặc không phục vụ; kiểm tra warning và ảnh thực tế, dùng local/nền đồ hoạ khi cần. Viết prompt tiếng Anh, mô tả phong cách |
+| `prompt` | `"watercolor of Hanoi old quarter"` + `style`, `provider`, `quality`, `seed`, `model` (tuỳ chọn, mặc định lấy từ `images` cấp project) | `openai` (gpt-image-1), `gemini`, `pollinations`/`free`, `higgsfield`, `fal`. `auto` chọn theo thứ tự key OpenAI → Gemini → Pollinations; kiểm giá/hạn mức/billing của tài khoản và model bằng `vidgen plan`. Endpoint `free` có thể lỗi hoặc không phục vụ; kiểm tra warning và ảnh thực tế, dùng local/nền đồ hoạ khi cần. Viết prompt tiếng Anh, mô tả phong cách |
+| `video_prompt` | `"Raindrops splashing on running shoe"` + `provider` (`higgsfield`\|`fal`), `model` (`dop`\|`seedance`\|`kling`\|`wan`…), `keyframe` (ảnh gốc I2V), `camera`, `optics`, `aperture`, `style_preset`, `katana_preset`, `soul_id`, `duration` | Sinh video AI bất đồng bộ có cache theo hash (cần `HF_KEY` hoặc `FAL_KEY`). Luôn chạy `vidgen plan` và xin phép chi phí trước khi build thật. Xem `references/higgsfield-and-ai-video.md` |
 | `website` | `"https://vnexpress.net"` | chụp toàn trang bằng Chrome; template `website` cuộn trong khung điện thoại |
 
 Chuỗi đơn giản cũng được: `"image": "https://…/a.jpg"` hoặc `"image": "media/a.jpg"`.
@@ -79,7 +98,7 @@ nội dung trong thẻ đổi theo cảnh, thẻ của bên không được nh�
 
 ## Cảnh (scene)
 
-Trường chung: `id` (chữ thường, không dấu, duy nhất), `kind`, `narration` (văn nói, 2–3 câu, 20–45 từ; mỗi câu ứng với một khối hiện dần), `emphasis` (1–3 cụm từ để tô màu), `kicker`, `tag` (nhãn nhỏ góc phải, ví dụ "SA PA · 1992"), `image`, `images`.
+Trường chung: `id` (chữ thường, không dấu, duy nhất), `kind`, `narration` (văn nói, 2–3 câu, 20–45 từ; mỗi câu ứng với một khối hiện dần), `emphasis` (1–3 cụm từ để tô màu), `sfx_cues` (mảng hiệu ứng âm thanh theo mốc lời đọc, ví dụ `[{"type": "ding", "at": "chính xác"}, {"type": "pop", "t": 0.4, "volume": 0.3}]`; hỗ trợ `whoosh|pop|click|tick|ding|riser|impact`), `kicker`, `tag` (nhãn nhỏ góc phải, ví dụ "SA PA · 1992"), `image`, `images`.
 
 Sáu kind cơ bản mọi template đều có:
 
@@ -112,6 +131,12 @@ Kind mở rộng (template khai báo hỗ trợ trong `kinds`; xem `python -m vi
 | `specs` | `title, specs[[label, value]], price, image` |
 | `steps` | `title, steps[{title, text, icon}]` (icon = tên Lucide: rocket, brain, home, car, plane, heart-pulse, coins…) |
 | `cards` | `title, cards[{title, text, icon, value}]` |
+| `predict` | `title, chapter, options["A. …","B. …"], options_at, answer, answer_at` — cho người xem đoán (Empire) |
+| `explain` | `title, chapter, pill, pill_at, note` — một bước cơ chế (Empire) |
+| `answer` | `title, chapter, takeaway, takeaway_at` — chốt kiến thức bằng con dấu vương miện (Empire) |
+
+Template Empire (`empire/vi-sao`) còn dùng `cover` (chữ poster/ảnh bìa ở cảnh đầu), `next` (tập sau ở outro),
+`brand.series`, `brand.episode`, `brand.theme` (`navy`|`kem`) và file `projects/<slug>/visual.js`. Xem `empire-brand.md`.
 
 Ví dụ đầy đủ mọi kind: `projects/showcase-kinds/project.json`. Ví dụ ngắn:
 

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .it { position: absolute; left: 4rem; top: 3.4rem; margin: 0; font: italic 700 8.6rem/1 'Playfair Display'; color: var(--ink); }
+  .q { position: absolute; left: 4rem; right: 3rem; top: 15rem; margin: 0; font: 900 4.4rem/1.15 'Be Vietnam Pro'; color: var(--ink); }
+  .q small { display: block; margin-top: 1.4rem; font: 400 3.8rem/1 'Pangolin'; color: #2F5A40; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('05 · Lỗi sai', 0, '#FFB8D9');
+  const tSai = Z.T('là sai', 0.25), tGood = Z.T('phải sửa', 0.35), t3 = Z.T('Lỗi ba', 0.55);
+  const g2 = [];
+  g2.push(Z.dymo('Lỗi 2 · sai dạng động từ', { left: 6, top: 23, r: -2, t: 0, bg: '#C62828', size: 3.2 }));
+  const b = Z.card({ left: 6, top: 36, right: 10, r: -1, lbl: 'CÂU SAI', t: 0.3, en: 'I have <span class="x">went</span>.', tape: false });
+  Z.strike(b.querySelector('.x'), tSai + 0.15);
+  const s1 = Z.stamp('bad', 'SAI', 66, 33, tSai);
+  const g = Z.card({ left: 6, top: 60, right: 10, r: 1, lbl: 'SỬA LẠI', t: tGood, tMark: tGood + 0.5, tape: false, en: 'I have <span class="z-mk" style="--mk:#9BF0C6">gone</span>.' });
+  const s2 = Z.stamp('good', 'ĐÚNG', 62, 57, tGood + 0.35);
+  const v = [['go', -2], ['went', 2], ['gone ✓', -1]].map(([w, r], i) => Z.dymo(w, { left: 6 + i * 22, top: 86, r, t: tGood + 0.7 + i * 0.15, size: 3.6, bg: i === 2 ? '#12A150' : '#141414' }));
+  g2.push(b, g, s1, s2, ...v);
+  g2.forEach((e) => Z.out(e, t3 - 0.1));
+
+  // Lỗi 3
+  Z.dymo('Lỗi 3 · nhầm since / for', { left: 6, top: 23, r: -2, t: t3, bg: '#C62828', size: 3.2 });
+  const ps = Z.paper({ left: 5, top: 38, width: 44, height: 36, r: -2, seed: 81, color: '#CDF3D9', t: Z.T('Since đi với', 0.72) });
+  Z.h('p', 'it', 'since', null, ps.inner); Z.h('p', 'q', '+ mốc thời gian<small>since 2020</small>', null, ps.inner);
+  const pf = Z.paper({ left: 52, top: 39, width: 43, height: 36, r: 2, seed: 83, color: '#FFC6DF', t: Z.T('còn for đi với', 0.86) });
+  Z.h('p', 'it', 'for', null, pf.inner); Z.h('p', 'q', '+ khoảng thời gian<small>for two years</small>', null, pf.inner);
+  Z.sticker('mai-books.png', { left: 66, top: 90, width: 22, r: 6, t: t3 + 0.4, wobble: true });
+</script>
+</body>
+</html>

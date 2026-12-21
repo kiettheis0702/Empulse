@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+/*@CSS paper.css*/
+</style>
+</head>
+<body>
+<div id="world"><div class="dots"></div></div>
+<script>
+/*@JS pen.js*/
+/*@JS page.js*/
+window.__setup = async () => {
+  await Promise.all([
+    document.fonts.load('100px Pangolin', 'ĐIỀU HOÀ'), document.fonts.load('46px "Patrick Hand"', 'biên độ'),
+    document.fonts.load('100px STIX2', 'ωφ'),
+  ]);
+  const P = PEN, at = P.at, world = document.getElementById('world');
+  const D = VG.duration, vEnd = VG.voiceEnd;
+  // word cues
+  const tX = at('ích bằng', 5.0), tBang = at('bằng a', tX + .35), tA = at('a cô', tBang + .3), tCos = at('cô sin', tA + .3);
+  const tO = at('ô mê ga tê', tCos + .5), tT = at('tê cộng', tO + .5), tCong = at('cộng phi', tT + .3), tPhi = at('phi', tCong + .3);
+  const tLA = at('a là biên', tPhi + .8), tLW = at('ô mê ga là', tLA + 1.2), tLP = at('phi là pha', tLW + 1.4);
+  const tScope = at('giờ nhìn', Math.max(tLP + 1.2, vEnd - 1.4)) - 0.1;
+
+  const geo = buildPage(world, {
+    tag: -1, banner: -1, boxB: 0.15, tab2: tScope - 0.05, scope: tScope,
+    formulaParts: [['x', tX], [' = ', tBang], ['A', tA, 'sA'], [' cos', tCos], ['(', tO], ['ω', tO + .05, 'sW'], ['t', tT],
+                   [' + ', tCong], ['φ', tPhi, 'sP'], [')', tPhi + .12]],
+  });
+  // title swash
+  VG.addSeek((t) => { geo.titleHl.style.backgroundSize = (P.ease((t - 0.2) / 0.55) * 100).toFixed(1) + '% 42%'; });
+
+  // measure the written symbols (offsets ignore the camera transform)
+  const k = 1080 / world.offsetWidth, F = geo.formula;
+  const pos = (cls) => { const s = F.querySelector('.' + cls); return { x: (F.offsetLeft + s.offsetLeft + s.offsetWidth / 2) * k }; };
+  const sA = pos('sA'), sW = pos('sW'), sP = pos('sP');
+  geo.labels([tLA, tLW, tLP]);
+
+  // camera: page -> ride the pen along the equation -> pull back -> pan to the scope icon -> dive into its screen
+  const fy = 470, zr = 1.62, half = 540 / zr;
+  const px = (x) => P.clamp(x, half + 40, 1080 - half - 40);
+  P.camera(world, [
+    { t: 0, x: 540, y: 760, z: 1.1 },
+    { t: tX - 0.6, x: 540, y: 740, z: 1.16 },
+    { t: tX, x: px(sA.x - 120), y: fy, z: zr, e: 'q' },
+    { t: tO, x: px(sW.x - 80), y: fy, z: zr },
+    { t: tPhi + 0.3, x: px(sP.x), y: fy, z: zr },
+    { t: tLA - 0.05, x: 540, y: 500, z: 1.16, e: 'q' },
+    { t: tScope - 0.05, x: 540, y: 520, z: 1.16 },
+    { t: tScope + 0.45, x: geo.scope.cx, y: geo.scope.cy + 40, z: 2.0, e: 'q' },
+    { t: Math.max(tScope + 0.7, D - 0.62), x: geo.scope.cx, y: geo.scope.cy + 10, z: 2.2 },
+    { t: D - 0.02, x: geo.scope.ox, y: geo.scope.oy, z: 362 / geo.scope.r, e: 'q' },
+  ]);
+  P.symbolCaptions(P.SYMBOLS);
+  P.run();
+};
+</script>
+</body>
+</html>

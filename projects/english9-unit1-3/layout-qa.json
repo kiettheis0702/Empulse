@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "checked": 3042,
+  "widths": [
+    320,
+    360,
+    736
+  ],
+  "issueCount": 0,
+  "uniqueIssues": [],
+  "seekDeterminismFailures": [],
+  "fontsReady": true,
+  "paidApiRequests": 0
+}

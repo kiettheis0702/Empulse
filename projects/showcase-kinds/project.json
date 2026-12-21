@@ -54,6 +54,12 @@
       "title": "Dự án trong bốn con số", "cards": [ { "title": "Vốn", "value": "2.650 tỷ", "icon": "coins" }, { "title": "Diện tích", "value": "24 ha", "icon": "trees" }, { "title": "Cầu đi bộ", "value": "2", "icon": "bridge" }, { "title": "Hoàn thành", "value": "2030", "icon": "calendar-check" } ] },
     { "id": "video", "kind": "image", "narration": "Video nền mô phỏng dòng chảy của sông Hàn về đêm.",
       "title": "Sông Hàn về đêm", "caption": "Mô phỏng", "image": { "path": "media/clip.mp4", "credit": "Video: mô phỏng" } },
+    { "id": "predict", "kind": "predict", "narration": "Cầu đi bộ nào sẽ đông hơn vào cuối tuần? Bạn đoán thử trước nhé.",
+      "title": "Cầu nào đông hơn?", "chapter": "BẠN ĐOÁN?", "options": ["A. Cầu phía bắc", "B. Cầu phía nam"], "answer": 0 },
+    { "id": "explain", "kind": "explain", "narration": "Cầu phía bắc nối thẳng với khu chợ đêm nên lượng khách đi bộ lớn hơn.",
+      "title": "Vì sao phía bắc?", "chapter": "CƠ CHẾ", "pill": "Nối thẳng chợ đêm" },
+    { "id": "answer", "kind": "answer", "narration": "Vậy vị trí kết nối quyết định lượng người qua cầu.",
+      "title": "Kết nối quyết định", "chapter": "KIẾN THỨC", "takeaway": "Vị trí kết nối = lượng khách" },
     { "id": "outro", "kind": "outro", "narration": "Theo dõi Trạm Công Nghệ để cập nhật quy hoạch mới nhất.",
       "title": "Trạm Công Nghệ", "line": "Cập nhật quy hoạch mỗi tuần", "cta": "Theo dõi ngay" }
   ]

@@ -22,7 +22,54 @@ output/bench-*.srt
 output/bench-*.preview.mp4
 projects/*/bench-*.json
 
+# Optional Remotion renderer and generated demo deliveries
+remotion/node_modules/
+remotion/.cache/
+remotion/dist/
+output/empire-remotion-*
+output/final/empire-remotion/
+output/empire-buoyancy-continuous*
+output/final/empire-buoyancy-continuous/
+
 # Production QA intermediate renders; published package is output/final/production-v2/
 output/bench/
 output/release-*.mp4
 output/release-*.srt
+
+# Third-party TikTok media pulled for research (keep metadata/transcripts, not the media itself)
+research/tiktok-2026-10-23/audio/
+research/tiktok-2026-10-23/frames-*.json
+research/tiktok-2026-10-23/sheet-*.jpg
+
+# Finished renders, delivery bundles and review scratch (publish via GitHub Releases, not git)
+exports/
+output/*-review/
+output/pytest-*/
+output/reference-aurora-*/
+output/empire-*.mp4
+output/empire-*.srt
+output/empire - *.mp4
+output/english9-*.mp4
+output/english9-*.wav
+output/hieu-ung-*.mp4
+output/hieu-ung-*.srt
+
+# Voice audition scratch and raw research captures
+projects/*/voice/
+research/english9-*/
+research/birthday-23-review/
+research/international-*/
+research/tiktok-2026-10-21/
+research/voice-2026-10-23/
+
+# New delivery bundles under output/final (older ones stay tracked)
+output/final/English9-*/
+output/final/birthday-voice-free-*/
+output/final/empire-tiktok-v1/
+output/final/empire-voice-ab/
+output/final/Empire-23-*.mp4
+projects/*/server.*.log
+research/tiktok-2026-10-23/
+
+# ViVoice Studio web UI (dist is committed so users never need npm)
+voice_studio/web/node_modules/

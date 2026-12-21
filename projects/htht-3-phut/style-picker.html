@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn style cho video Hiện tại hoàn thành</title>
+<style>
+@font-face { font-family: 'BVP'; src: url('../../templates/_shared/fonts/BeVietnamPro-Regular.ttf'); font-weight: 400; }
+@font-face { font-family: 'BVP'; src: url('../../templates/_shared/fonts/BeVietnamPro-Medium.ttf'); font-weight: 500; }
+@font-face { font-family: 'BVP'; src: url('../../templates/_shared/fonts/BeVietnamPro-SemiBold.ttf'); font-weight: 600; }
+@font-face { font-family: 'BVP'; src: url('../../templates/_shared/fonts/BeVietnamPro-Bold.ttf'); font-weight: 700; }
+@font-face { font-family: 'BVP'; src: url('../../templates/_shared/fonts/BeVietnamPro-ExtraBold.ttf'); font-weight: 800; }
+@font-face { font-family: 'BVP'; src: url('../../templates/_shared/fonts/BeVietnamPro-Black.ttf'); font-weight: 900; }
+@font-face { font-family: 'Pangolin'; src: url('../../templates/_shared/fonts/Pangolin-Regular.ttf'); }
+@font-face { font-family: 'Patrick'; src: url('../../templates/_shared/fonts/PatrickHand-Regular.ttf'); }
+@font-face { font-family: 'Playfair'; src: url('../../templates/_shared/fonts/PlayfairDisplay-Italic[wght].ttf'); font-style: italic; font-weight: 400 900; }
+
+:root {
+  --bg: #EEECE6; --ink: #17181C; --muted: #565A63; --line: #D6D2C7; --pick: #FF5A1F; --paper: #FAF9F5;
+}
+* { box-sizing: border-box; }
+html { scrollbar-color: #B9B4A6 var(--bg); }
+::selection { background: #FFD43B; color: var(--ink); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 'BVP', sans-serif; padding-bottom: 150px; }
+:focus-visible { outline: 3px solid var(--pick); outline-offset: 3px; border-radius: 6px; }
+
+header { max-width: 1240px; margin: 0 auto; padding: 64px 32px 24px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 48px; align-items: end; }
+header h1 { margin: 0; font-weight: 900; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 52ch; }
+header p b { color: var(--ink); }
+.hint { margin-top: 14px !important; font-size: 14px; }
+
+main { max-width: 1240px; margin: 0 auto; padding: 24px 32px 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); gap: 64px 36px; }
+.style { display: flex; flex-direction: column; gap: 14px; }
+.phone { position: relative; width: 252px; height: 448px; border-radius: 30px; overflow: hidden; margin: 0 auto 6px;
+  box-shadow: 0 1px 2px rgba(23,24,28,.12), 0 18px 40px -12px rgba(23,24,28,.35); outline: 3px solid transparent; outline-offset: 5px; transition: outline-color .2s; isolation: isolate; }
+.style[aria-current="true"] .phone { outline-color: var(--pick); }
+.style h2 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 10px; }
+.style h2 .n { font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.style h2 .tag { white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--pick); }
+.vibe { margin: -6px 0 0; color: var(--muted); font-size: 15px; }
+dl { margin: 0; display: grid; grid-template-columns: 86px 1fr; gap: 6px 10px; font-size: 14px; line-height: 1.45; }
+dt { font-weight: 700; color: var(--ink); }
+dd { margin: 0; color: var(--muted); }
+.pickbtn { margin-top: auto; align-self: flex-start; font: 700 15px/1 'BVP'; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 999px;
+  padding: 11px 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: background .15s, color .15s; }
+.pickbtn:hover { background: var(--ink); color: #fff; }
+.pickbtn svg { width: 16px; height: 16px; display: none; }
+.style[aria-current="true"] .pickbtn { background: var(--pick); border-color: var(--pick); color: #fff; }
+.style[aria-current="true"] .pickbtn svg { display: block; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(23,24,28,.96); color: #fff; z-index: 10; }
+.bar .in { max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 20px; align-items: center; }
+.bar .sel { font-weight: 700; font-size: 15px; }
+.bar .sel span { color: #FFB089; }
+.bar .sel.empty { color: #A9ADB8; font-weight: 500; }
+.bar textarea { width: 100%; height: 54px; resize: none; background: #2A2C33; color: #fff; border: 1px solid #3D4049; border-radius: 12px; padding: 9px 12px; font: 500 14px/1.4 'BVP'; }
+.bar textarea::placeholder { color: #8E929D; }
+.bar button { font: 800 15px/1 'BVP'; background: var(--pick); color: #fff; border: 0; border-radius: 999px; padding: 15px 22px; cursor: pointer; white-space: nowrap; }
+.bar button:disabled { background: #3D4049; color: #8E929D; cursor: not-allowed; }
+.bar .ok { font-size: 13px; color: #8FE3B5; min-height: 1em; grid-column: 1 / -1; margin-top: -10px; }
+
+@media (max-width: 820px) {
+  header { grid-template-columns: 1fr; gap: 16px; padding-top: 40px; }
+  .bar .in { grid-template-columns: 1fr; gap: 10px; }
+  body { padding-bottom: 230px; }
+}
+
+/* ===== shared loop: 3 beats in 8s ===== */
+.m { position: absolute; inset: 0; overflow: hidden; }
+.beat { position: absolute; inset: 0; }
+.beat.a { animation: vA 8s infinite; } .beat.b { animation: vB 8s infinite; } .beat.c { animation: vC 8s infinite; }
+@keyframes vA { 0%, 31% { opacity: 1; } 33%, 98% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes vB { 0%, 31% { opacity: 0; } 33%, 64% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes vC { 0%, 64% { opacity: 0; } 66%, 97% { opacity: 1; } 99%, 100% { opacity: 0; } }
+.ia { animation: inA 8s infinite both; } .ib { animation: inB 8s infinite both; } .ic { animation: inC 8s infinite both; }
+@keyframes inA { 0% { opacity: 0; transform: var(--from, translateY(14px)); } 5%, 100% { opacity: 1; transform: var(--to, none); } }
+@keyframes inB { 0%, 33% { opacity: 0; transform: var(--from, translateY(14px)); } 38%, 100% { opacity: 1; transform: var(--to, none); } }
+@keyframes inC { 0%, 66% { opacity: 0; transform: var(--from, translateY(14px)); } 71%, 100% { opacity: 1; transform: var(--to, none); } }
+.d1 { animation-delay: .25s; } .d2 { animation-delay: .5s; } .d3 { animation-delay: .75s; } .d4 { animation-delay: 1s; } .d5 { animation-delay: 1.3s; }
+.abs { position: absolute; }
+
+/* ===== 1 Metro ===== */
+.s1 { background: #F4F0E6; color: #141A2E; font-family: 'BVP'; }
+.s1 .ghost { position: absolute; inset: 0; }
+.s1 .t1 { left: 20px; top: 70px; font-size: 13px; font-weight: 800; color: #5E6678; }
+.s1 .t2 { left: 18px; top: 88px; font-size: 27px; line-height: 1; font-weight: 900; letter-spacing: -0.03em; }
+.s1 .t2 i { font-style: normal; display: inline-block; margin-top: 4px; background: #FF5A1F; color: #fff; padding: 0 6px 2px; border-radius: 5px; }
+.s1 .car { top: 0; height: 36px; border: 2px solid #141A2E; border-radius: 9px 9px 4px 4px; color: #fff; font: 900 15px/30px 'BVP'; text-align: center; }
+.s1 .car::before, .s1 .car::after { content: ''; position: absolute; bottom: -7px; width: 11px; height: 11px; border-radius: 50%; background: #141A2E; border: 2px solid #F4F0E6; }
+.s1 .car::before { left: 5px; } .s1 .car::after { right: 5px; }
+.s1 .card { left: 16px; right: 18px; top: 200px; background: #fff; border: 2px solid #141A2E; border-radius: 12px; box-shadow: 5px 5px 0 #141A2E; padding: 12px 14px; }
+.s1 .card b { font-size: 18px; font-weight: 800; }
+.s1 .mk { background: linear-gradient(transparent 55%, #FFD43B 55%); }
+
+/* ===== 2 Notebook ===== */
+.s2 { background-color: #FFFDF6; background-image: linear-gradient(#DCE6F5 1px, transparent 1px), linear-gradient(90deg, #DCE6F5 1px, transparent 1px);
+  background-size: 18px 18px; color: #22398F; font-family: 'Pangolin'; }
+.s2 .margin { left: 34px; top: 0; bottom: 0; width: 2px; background: #F09AA0; }
+.s2 .h { left: 46px; right: 14px; top: 74px; font-size: 30px; line-height: 1.12; }
+.s2 .hl { background: linear-gradient(100deg, transparent 2%, #FFE76A 4%, #FFE76A 96%, transparent 98%) no-repeat 0 70% / 100% 55%; }
+.s2 .f { left: 46px; top: 96px; font-size: 24px; }
+.s2 .sticky { left: 50px; top: 170px; width: 186px; background: #FFC9DD; color: #5B2343; padding: 12px 12px 14px; font-size: 15px; line-height: 1.3; transform: rotate(-3deg);
+  box-shadow: 0 8px 14px -6px rgba(91,35,67,.35); }
+.s2 .ex { left: 46px; right: 12px; top: 104px; font-size: 25px; line-height: 1.25; }
+.s2 .note { left: 58px; top: 196px; font-size: 17px; color: #C2410C; }
+
+/* ===== 3 Chat ===== */
+.s3 { background: #EEF1F6; font-family: 'BVP'; color: #111827; }
+.s3 .top { left: 0; right: 0; top: 0; height: 68px; background: #fff; display: flex; align-items: flex-end; gap: 9px; padding: 0 14px 11px; border-bottom: 1px solid #E2E6EE; }
+.s3 .av { width: 30px; height: 30px; border-radius: 50%; background: #2F5BFF; color: #fff; font: 800 14px/30px 'BVP'; text-align: center; }
+.s3 .nm { font-size: 13px; font-weight: 800; line-height: 1.15; } .s3 .nm small { display: block; font-weight: 500; color: #12A150; font-size: 11px; }
+.s3 .bub { max-width: 186px; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; border-radius: 16px; }
+.s3 .me { right: 12px; background: #2F5BFF; color: #fff; border-bottom-right-radius: 5px; }
+.s3 .her { left: 12px; background: #fff; border-bottom-left-radius: 5px; box-shadow: 0 1px 2px rgba(17,24,39,.08); }
+.s3 .fx { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+.s3 .fx em { font-style: normal; color: #2F5BFF; }
+.s3 .typing { left: 12px; top: 140px; background: #fff; border-radius: 16px; padding: 12px 14px; display: flex; gap: 4px; }
+.s3 .typing i { width: 6px; height: 6px; border-radius: 50%; background: #9CA3AF; animation: dot 1s infinite; }
+.s3 .typing i:nth-child(2) { animation-delay: .15s; } .s3 .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 50% { transform: translateY(-3px); background: #4B5563; } }
+.s3 .react { right: 14px; background: #fff; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 700; color: #E11D48; display: flex; gap: 3px; align-items: center; box-shadow: 0 1px 3px rgba(17,24,39,.15); }
+
+/* ===== 4 Quiz ===== */
+.s4 { background: radial-gradient(120% 70% at 50% 0%, #3B2FA8 0%, #17124A 55%, #0D0A2E 100%); color: #fff; font-family: 'BVP'; }
+.s4 .hud { left: 14px; right: 14px; top: 46px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.s4 .hud span:last-child { color: #FFD43B; }
+.s4 .timer { left: 14px; right: 14px; top: 66px; height: 6px; border-radius: 9px; background: rgba(255,255,255,.15); overflow: hidden; }
+.s4 .timer i { display: block; height: 100%; background: #FFD43B; transform-origin: left; animation: tm 8s linear infinite; }
+@keyframes tm { 0% { transform: scaleX(1); } 62% { transform: scaleX(0); background: #FF4D6D; } 100% { transform: scaleX(0); } }
+.s4 .q { left: 16px; right: 16px; top: 98px; text-align: center; }
+.s4 .q small { display: block; font-size: 11px; font-weight: 700; color: #B9B3FF; letter-spacing: .1em; }
+.s4 .q b { display: block; font-size: 25px; font-weight: 900; line-height: 1.15; margin-top: 6px; }
+.s4 .q b u { text-decoration: none; display: inline-block; min-width: 64px; border-bottom: 3px solid #FFD43B; }
+.s4 .opt { left: 22px; right: 22px; height: 44px; border-radius: 12px; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.25); display: flex; align-items: center; gap: 10px;
+  padding: 0 12px; font-weight: 800; font-size: 16px; }
+.s4 .opt i { font-style: normal; width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 12px; }
+.s4 .opt.win { animation: inB 8s infinite both, win 8s infinite; animation-delay: .25s, 0s; }
+@keyframes win { 0%, 66% { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); } 69%, 100% { background: #12A150; border-color: #5BE3A4; } }
+.s4 .plus { right: 34px; top: 280px; font-size: 22px; font-weight: 900; color: #FFD43B; }
+.s4 .rib { left: 22px; right: 22px; top: 372px; text-align: center; font-size: 13px; font-weight: 700; color: #D9D5FF; }
+.s4 .rib b { color: #fff; }
+
+/* ===== 5 Chalkboard ===== */
+.s5 { background: radial-gradient(90% 60% at 30% 20%, #335C45 0%, #24432F 60%, #1C3324 100%); border: 10px solid #8A5A2E; border-radius: 30px; color: #F4F1E6; font-family: 'Patrick'; }
+.s5 .dust { position: absolute; inset: 0; background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.06) 0 40px, transparent 41px), radial-gradient(circle at 70% 70%, rgba(255,255,255,.05) 0 60px, transparent 61px); }
+.s5 .h { left: 20px; right: 12px; top: 72px; font-size: 34px; line-height: 1.05; }
+.s5 .f { left: 18px; top: 92px; font-size: 32px; }
+.s5 .f .y { color: #FFE27A; }
+.s5 .ex { left: 18px; right: 10px; top: 96px; font-size: 28px; line-height: 1.15; }
+.s5 .sub { left: 20px; top: 196px; font-size: 18px; color: #CFE8D6; }
+.s5 svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.s5 .draw { stroke-dasharray: 300; animation: drA 8s infinite; }
+.s5 .drawB { stroke-dasharray: 300; animation: drB 8s infinite; }
+.s5 .drawC { stroke-dasharray: 300; animation: drC 8s infinite; }
+@keyframes drA { 0% { stroke-dashoffset: 300; } 12%, 100% { stroke-dashoffset: 0; } }
+@keyframes drB { 0%, 40% { stroke-dashoffset: 300; } 52%, 100% { stroke-dashoffset: 0; } }
+@keyframes drC { 0%, 72% { stroke-dashoffset: 300; } 84%, 100% { stroke-dashoffset: 0; } }
+
+/* ===== 6 Comic ===== */
+.s6 { background-color: #FFE45C; background-image: radial-gradient(#F2C200 1.6px, transparent 1.7px); background-size: 9px 9px; font-family: 'BVP'; color: #111; }
+.s6 .burst { left: 14px; right: 14px; top: 86px; height: 170px; background: #FF3D57; clip-path: polygon(50% 0, 60% 18%, 82% 6%, 78% 28%, 100% 30%, 84% 48%, 98% 66%, 76% 66%, 80% 92%, 60% 78%, 50% 100%, 40% 78%, 20% 92%, 24% 66%, 2% 66%, 16% 48%, 0 30%, 22% 28%, 18% 6%, 40% 18%); }
+.s6 .bt { left: 40px; right: 40px; top: 143px; text-align: center; color: #fff; font: 900 20px/1.05 'BVP'; letter-spacing: -0.02em; text-shadow: 3px 3px 0 #111; -webkit-text-stroke: 1px #111; }
+.s6 .panel { left: 14px; right: 14px; background: #fff; border: 3px solid #111; }
+.s6 .balloon { background: #fff; border: 3px solid #111; border-radius: 50% / 46%; padding: 14px 16px; text-align: center; font-weight: 800; font-size: 15px; }
+.s6 .sfx { font: 900 30px/1 'BVP'; color: #2F5BFF; -webkit-text-stroke: 1.5px #111; transform: rotate(-12deg); letter-spacing: -0.02em; }
+.s6 .cap { background: #FFF6B8; border: 3px solid #111; padding: 8px 10px; font-weight: 800; font-size: 15px; }
+.s6 .cap .k { background: #FF3D57; color: #fff; padding: 0 4px; }
+
+/* ===== 7 Kinetic ===== */
+.s7 { background: #0E0E10; color: #F5F5F2; font-family: 'BVP'; }
+.s7 .w { left: 18px; font-weight: 900; letter-spacing: -0.045em; line-height: .92; }
+.s7 .y { color: #FFD43B; }
+.s7 .g { color: #55575E; }
+.s7 .snap { animation-timing-function: steps(1, end); }
+.s7 .bar7 { left: 18px; width: 40px; height: 5px; background: #FFD43B; }
+
+/* ===== 8 Zine ===== */
+.s8 { background: #D7C6FF; font-family: 'BVP'; color: #1A1530; }
+.s8 .paper { background: #FFFDF2; clip-path: polygon(0 4%, 8% 0, 22% 3%, 38% 0, 55% 4%, 70% 1%, 86% 4%, 100% 0, 98% 30%, 100% 62%, 97% 100%, 80% 96%, 62% 100%, 44% 97%, 26% 100%, 10% 96%, 0 100%, 3% 64%, 0 32%); }
+.s8 .tape { width: 64px; height: 20px; background: rgba(255, 214, 120, .78); }
+.s8 .ttl { font: italic 800 34px/1 'Playfair'; letter-spacing: -0.02em; }
+.s8 .stk { border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 13px; border: 2px solid #1A1530; background: #B8F36B; }
+.s8 .lab { padding: 8px 12px; font-weight: 900; font-size: 18px; border: 2px solid #1A1530; background: #fff; }
+.s8 .circ { border: 2.5px solid #E5398F; border-radius: 50%; }
+
+/* ===== 9 Mind map ===== */
+.s9 { background: #FFF8EC; font-family: 'BVP'; color: #1F2430; }
+.s9 .nd { display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 999px; font-weight: 800; border: 2px solid currentColor; background: #fff; }
+.s9 .core { background: #1F2430; color: #fff; border-color: #1F2430; font-weight: 900; }
+
+/* ===== 10 News ===== */
+.s10 { background: linear-gradient(160deg, #0B1E3F 0%, #163A6B 60%, #0E2748 100%); font-family: 'BVP'; color: #fff; }
+.s10 .live { left: 14px; top: 44px; display: flex; gap: 6px; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+.s10 .live b { background: #E63946; padding: 3px 6px; border-radius: 3px; }
+.s10 .ticker { left: 0; right: 0; bottom: 0; height: 26px; background: #FFD43B; color: #0B1E3F; overflow: hidden; }
+.s10 .ticker div { white-space: nowrap; font: 900 11px/26px 'BVP'; animation: tick 8s linear infinite; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.s10 .l3 { left: 0; right: 0; top: 352px; height: 58px; }
+.s10 .l3 .blk { position: absolute; left: 0; top: 0; width: 12px; height: 58px; background: #E63946; }
+.s10 .l3 .band { position: absolute; left: 12px; right: 0; top: 0; height: 58px; background: #fff; color: #0B1E3F; padding: 9px 12px; font-size: 13px; font-weight: 800; line-height: 1.3; }
+.s10 .l3 .band small { display: block; font-size: 10px; font-weight: 700; color: #E63946; letter-spacing: .06em; }
+
+/* ===== 11 App lesson ===== */
+.s11 { background: #fff; font-family: 'BVP'; color: #1F2937; }
+.s11 .prog { left: 40px; right: 46px; top: 46px; height: 12px; border-radius: 9px; background: #E5E7EB; overflow: hidden; }
+.s11 .prog i { display: block; height: 100%; width: 62%; background: #22C55E; border-radius: 9px; }
+.s11 .tile { display: inline-block; padding: 7px 9px; border: 2px solid #E5E7EB; border-bottom-width: 4px; border-radius: 11px; font-size: 13.5px; font-weight: 700; background: #fff; }
+.s11 .row { display: flex; gap: 6px; flex-wrap: wrap; }
+.s11 .ln { left: 18px; right: 18px; height: 2px; background: #E5E7EB; }
+.s11 .done { left: 0; right: 0; bottom: 0; height: 150px; background: #DCFCE7; padding: 18px; }
+
+/* ===== 12 Cinema ===== */
+.s12 { background: radial-gradient(90% 60% at 50% 45%, #2A2118 0%, #0B0A09 75%); font-family: 'Playfair'; color: #F3E9D8; }
+.s12 .bars::before, .s12 .bars::after { content: ''; position: absolute; left: 0; right: 0; height: 44px; background: #000; }
+.s12 .bars::before { top: 0; } .s12 .bars::after { bottom: 0; }
+.s12 .grain { position: absolute; inset: 0; opacity: .18; background-image: radial-gradient(rgba(255,255,255,.5) .6px, transparent .8px); background-size: 3px 3px; animation: grain .4s steps(2) infinite; }
+@keyframes grain { 50% { transform: translate(1px, -1px); } }
+.s12 .cap { font-family: 'BVP'; font-size: 10px; font-weight: 700; letter-spacing: .4em; color: #D9B26F; text-align: center; left: 0; right: 0; }
+.s12 .ti { left: 0; right: 0; text-align: center; font-style: italic; font-weight: 600; }
+.s12 .gold { color: #D9B26F; }
+
+/* ===== 13 Pixel ===== */
+.s13 { background-color: #1D1A3A; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 12px 12px; font-family: 'BVP'; color: #fff; }
+.s13 .px { box-shadow: 0 -4px 0 0 #fff, 0 4px 0 0 #fff, -4px 0 0 0 #fff, 4px 0 0 0 #fff; }
+.s13 .hp { left: 18px; top: 46px; display: flex; gap: 3px; align-items: center; font: 900 10px 'BVP'; }
+.s13 .hp i { width: 10px; height: 10px; background: #FF4D6D; }
+.s13 .blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.s13 .item { top: 0; height: 44px; color: #1D1A3A; font: 900 14px/44px 'BVP'; text-align: center; }
+
+/* ===== 14 Tear-off calendar ===== */
+.s14 { background: #EADFCF; font-family: 'BVP'; color: #1F2430; }
+.s14 .pg { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 3px rgba(31,36,48,.1), 0 14px 26px -10px rgba(31,36,48,.35); }
+.s14 .pg .hd { height: 50px; background: #E63946; color: #fff; font-size: 12px; font-weight: 900; letter-spacing: .14em; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 9px; position: relative; }
+.s14 .pg .hd::before, .s14 .pg .hd::after { content: ''; position: absolute; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: #5B1A20; }
+.s14 .pg .hd::before { left: 28%; } .s14 .pg .hd::after { right: 28%; }
+.s14 .pg .hd.sm::before, .s14 .pg .hd.sm::after { top: 5px; width: 8px; height: 8px; } .s14 .pg .hd.sm::before { left: 10%; } .s14 .pg .hd.sm::after { right: 10%; }
+.s14 .tear { animation: tearB 8s infinite; }
+@keyframes tearB { 0%, 33% { transform: none; opacity: 1; } 45%, 100% { transform: translate(70px, 300px) rotate(26deg); opacity: 0; } }
+
+/* ===== 15 Detective board ===== */
+.s15 { background-color: #B9864E; background-image: radial-gradient(rgba(90,55,20,.35) 1px, transparent 1.4px), radial-gradient(rgba(255,230,190,.25) 1px, transparent 1.4px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; font-family: 'BVP'; color: #1F2430; }
+.s15 .cd { background: #FBF7EE; box-shadow: 0 2px 3px rgba(0,0,0,.2), 0 10px 18px -8px rgba(0,0,0,.45); padding: 10px 12px; }
+.s15 .pin { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FF8A8A, #C1121F 60%); box-shadow: 0 2px 2px rgba(0,0,0,.35); }
+.s15 .stamp { border: 3px solid #C1121F; color: #C1121F; font: 900 14px/1 'BVP'; padding: 5px 8px; letter-spacing: .12em; border-radius: 4px; }
+
+/* ===== 16 Clay toy ===== */
+.s16 { background: linear-gradient(170deg, #CFE8FF 0%, #E4D4FF 100%); font-family: 'BVP'; color: #2D2548; }
+.s16 .clay { border-radius: 22px; box-shadow: inset -6px -8px 14px rgba(0,0,0,.12), inset 6px 8px 14px rgba(255,255,255,.75), 0 16px 22px -10px rgba(45,37,72,.4); }
+.s16 .blk { top: 0; height: 64px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; border-radius: 18px; }
+.s16 .drop { animation: dropB 8s infinite both; }
+@keyframes dropB { 0%, 33% { opacity: 0; transform: translateY(-140px); } 37% { opacity: 1; transform: translateY(6px); } 39% { transform: translateY(-5px); } 41%, 100% { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .m *, .m { animation: none !important; }
+  .beat.a, .beat.b { display: none; } .beat.c { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Chọn style cho video “3 phút tổng ôn Hiện tại hoàn thành”</h1>
+  <div>
+    <p>Mỗi màn hình dựng <b>cùng một đoạn nội dung</b>: tiêu đề → công thức <b>S + have/has + V3</b> → ví dụ <b>She has lost her key</b>, lặp lại mỗi 8 giây. So nhịp, màu, cách hiện chữ và cảm giác của từng style.</p>
+    <p class="hint">Bấm <b>Chọn style này</b> (chọn được nhiều cái nếu muốn kết hợp), ghi chú ở thanh dưới, rồi bấm sao chép và dán lại cho Claude.</p>
+  </div>
+</header>
+
+<main id="list">
+
+<!-- 1 Metro (current) -->
+<article class="style" data-name="Tuyến tàu BÂY GIỜ (bản hiện tại)">
+  <div class="phone"><div class="m s1">
+    <svg class="ghost" viewBox="0 0 252 448"><path d="M-10 120 H70 L120 170 H262 M40 -10 V60 L96 116 V460 M190 -10 V90 L236 136 V460" fill="none" stroke="#E4DCCB" stroke-width="5"/></svg>
+    <div class="beat a">
+      <div class="abs t1 ia">Thì</div>
+      <div class="abs t2 ia d1">HIỆN TẠI<br><i>HOÀN THÀNH</i></div>
+      <svg class="abs ia d2" style="left:0;top:190px" width="252" height="60"><line x1="22" y1="30" x2="206" y2="30" stroke="#141A2E" stroke-width="4" stroke-linecap="round"/><circle cx="214" cy="30" r="10" fill="#fff" stroke="#FF5A1F" stroke-width="4"/><circle cx="214" cy="30" r="3.5" fill="#FF5A1F"/></svg>
+      <div class="abs ia d2" style="left:180px;top:228px;font:800 9px 'BVP';color:#FF5A1F;letter-spacing:.1em">BÂY GIỜ</div>
+    </div>
+    <div class="beat b">
+      <div class="abs ib" style="left:18px;top:74px;font:900 20px 'BVP'">Đoàn tàu 3 toa</div>
+      <div class="abs" style="left:18px;top:130px;width:220px;height:30px">
+        <div class="abs car ib" style="left:0;width:38px;background:#141A2E;--from:translateX(60px)">S</div>
+        <div class="abs car ib d1" style="left:44px;width:100px;background:linear-gradient(90deg,#2F5BFF 50%,#FF5A1F 50%);--from:translateX(60px)">have/has</div>
+        <div class="abs car ib d2" style="left:150px;width:46px;background:#0FA968;--from:translateX(60px)">V3</div>
+      </div>
+      <div class="abs ib d3" style="left:18px;top:186px;font:700 12px 'BVP';color:#5E6678">phủ định: chèn toa <b style="color:#E63946">not</b> · câu hỏi: toa have/has lên đầu</div>
+    </div>
+    <div class="beat c">
+      <div class="abs ic" style="left:18px;top:74px;font:900 20px 'BVP'">Kết quả còn đến <span style="color:#2F5BFF">bây giờ</span></div>
+      <svg class="abs ic d1" style="left:0;top:110px" width="252" height="80"><line x1="22" y1="60" x2="206" y2="60" stroke="#141A2E" stroke-width="4"/><circle cx="80" cy="60" r="6" fill="#141A2E"/><path d="M84 50 C110 10, 170 10, 205 44" fill="none" stroke="#FF5A1F" stroke-width="3"/><circle cx="214" cy="60" r="10" fill="#fff" stroke="#FF5A1F" stroke-width="4"/></svg>
+      <div class="abs card ic d2"><b>She <span class="mk">has lost</span> her key.</b><div style="font-size:11px;color:#5E6678;margin-top:4px">Cô ấy làm mất chìa khóa (giờ vẫn chưa thấy).</div></div>
+    </div>
+  </div></div>
+  <h2><span class="n">1</span>Tuyến tàu BÂY GIỜ <span class="tag">bản hiện tại</span></h2>
+  <p class="vibe">Mọi đường ray đều chạy về ga “BÂY GIỜ”. Học theo kiểu sơ đồ, rõ ràng.</p>
+  <dl><dt>Hợp khi</dt><dd>Giải thích bản chất ngữ pháp bằng hình, theo trục thời gian.</dd>
+      <dt>Mạnh</dt><dd>Ẩn dụ xuyên suốt, dễ nhớ; người xem luôn biết đang ở phần nào.</dd>
+      <dt>Lưu ý</dt><dd>Cảm giác hơi “sách giáo khoa”, chưa đủ năng lượng TikTok.</dd>
+      <dt>Công sức</dt><dd>Đã có sẵn.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 2 Notebook -->
+<article class="style" data-name="Sổ tay ô ly">
+  <div class="phone"><div class="m s2">
+    <div class="abs margin"></div>
+    <div class="beat a">
+      <div class="abs h ia">Thì <span class="hl">Hiện tại<br>hoàn thành</span></div>
+      <svg class="abs ia d2" style="left:150px;top:150px" width="70" height="60" viewBox="0 0 70 60"><path d="M35 6 L42 24 L62 25 L46 37 L52 56 L35 45 L18 56 L24 37 L8 25 L28 24 Z" fill="none" stroke="#22398F" stroke-width="2.5" stroke-linejoin="round"/></svg>
+      <div class="abs ia d3" style="left:46px;top:224px;font-size:18px;color:#C2410C">ôn trong 3 phút thôi!</div>
+    </div>
+    <div class="beat b">
+      <div class="abs ib" style="left:46px;top:62px;font-size:17px;color:#6A7BB8">Công thức:</div>
+      <div class="abs f ib d1">S + <span class="hl">have/has</span> + V3</div>
+      <svg class="abs ib d2" style="left:183px;top:88px" width="56" height="44"><ellipse cx="28" cy="22" rx="25" ry="17" fill="none" stroke="#E5398F" stroke-width="2.5" transform="rotate(-6 28 22)"/></svg>
+      <div class="abs sticky ib d3" style="--from:rotate(-3deg) translateY(16px);--to:rotate(-3deg)">I / You / We / They → <b>have</b><br>He / She / It → <b>has</b></div>
+    </div>
+    <div class="beat c">
+      <div class="abs ic" style="left:46px;top:62px;font-size:17px;color:#6A7BB8">Ví dụ:</div>
+      <div class="abs ex ic d1">She <span class="hl">has lost</span> her key.</div>
+      <svg class="abs ic d2" style="left:60px;top:168px" width="40" height="30"><path d="M4 4 C6 18, 14 24, 34 24 M27 17 L34 24 L27 30" fill="none" stroke="#C2410C" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <div class="abs note ic d3">mất rồi, giờ vẫn chưa thấy</div>
+    </div>
+  </div></div>
+  <h2><span class="n">2</span>Sổ tay ô ly</h2>
+  <p class="vibe">Giấy kẻ ô, chữ viết tay, bút dạ quang, giấy nhớ. Kiểu “học cùng chị” trên studytok.</p>
+  <dl><dt>Hợp khi</dt><dd>Ôn tập, tổng hợp kiến thức. Học sinh hay lưu video kiểu này để xem lại.</dd>
+      <dt>Mạnh</dt><dd>Gần gũi, ấm, giống vở ghi thật; chữ tay tạo cảm giác có người dạy.</dd>
+      <dt>Lưu ý</dt><dd>Chữ tay khó đọc nếu quá nhỏ; cần giữ chữ to và ít.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 3 Chat -->
+<article class="style" data-name="Nhắn tin với chị Mai">
+  <div class="phone"><div class="m s3">
+    <div class="abs top"><div class="av">M</div><div class="nm">Chị Mai<small>Đang hoạt động</small></div></div>
+    <div class="beat a">
+      <div class="abs bub me ia" style="top:92px">Chị ơi thì hiện tại hoàn thành dùng khi nào ạ?</div>
+      <div class="abs typing ia d3"><i></i><i></i><i></i></div>
+    </div>
+    <div class="beat b">
+      <div class="abs bub me" style="top:92px;opacity:.55">Chị ơi thì hiện tại hoàn thành dùng khi nào ạ?</div>
+      <div class="abs bub her ib" style="top:152px">Khi việc đã xảy ra mà <b>kết quả còn đến bây giờ</b> nè. Công thức:</div>
+      <div class="abs bub her ib d2" style="top:222px"><span class="fx">S + <em>have/has</em> + V3</span></div>
+    </div>
+    <div class="beat c">
+      <div class="abs bub her" style="top:92px;opacity:.55"><span class="fx">S + <em>have/has</em> + V3</span></div>
+      <div class="abs bub her ic" style="top:140px">Ví dụ: <b>She has lost her key.</b> Mất rồi, giờ vẫn chưa tìm thấy.</div>
+      <div class="abs bub me ic d3" style="top:226px">à em hiểu rồi!</div>
+      <div class="abs react ic d4" style="top:262px"><svg width="12" height="12" viewBox="0 0 24 24" fill="#E11D48"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>chị Mai</div>
+    </div>
+  </div></div>
+  <h2><span class="n">3</span>Nhắn tin với chị Mai</h2>
+  <p class="vibe">Kiến thức kể qua đoạn chat: học sinh hỏi, chị Mai trả lời từng tin nhắn.</p>
+  <dl><dt>Hợp khi</dt><dd>Giải đáp thắc mắc hay nhầm; giọng thân mật, đúng “chị Mai”.</dd>
+      <dt>Mạnh</dt><dd>Rất quen mắt với học sinh; dễ kéo bình luận hỏi tiếp.</dd>
+      <dt>Lưu ý</dt><dd>Công thức dài dễ thành bong bóng chữ dày; cần xen hình minh hoạ.</dd>
+      <dt>Công sức</dt><dd>Nhẹ.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 4 Quiz -->
+<article class="style" data-name="Gameshow đố nhanh">
+  <div class="phone"><div class="m s4">
+    <div class="abs hud"><span>CÂU 3 / 10</span><span>120 ĐIỂM</span></div>
+    <div class="abs timer"><i></i></div>
+    <div class="abs q"><small>ĐIỀN VÀO CHỖ TRỐNG</small><b>She <u>&nbsp;</u> her key.</b><small style="margin-top:8px;letter-spacing:0;font-weight:500">(giờ vẫn chưa tìm thấy)</small></div>
+    <div class="beat a">
+      <div class="abs ia d1" style="left:20px;right:20px;top:230px;text-align:center;font:900 30px/1.05 'BVP';letter-spacing:-0.03em;color:#FFD43B">3 GIÂY<br><span style="color:#fff">CHỌN ĐI!</span></div>
+    </div>
+    <div class="abs opt ib" style="top:218px;--from:translateX(-24px)"><i>A</i>lost</div>
+    <div class="abs opt win ib d1" style="top:270px;--from:translateX(-24px)"><i>B</i>has lost</div>
+    <div class="abs opt ib d2" style="top:322px;--from:translateX(-24px)"><i>C</i>was losing</div>
+    <div class="beat c">
+      <div class="abs plus ic d1" style="--from:scale(.4)">+10</div>
+      <div class="abs rib ic d2">Kết quả còn đến giờ → <b>has + V3</b></div>
+    </div>
+  </div></div>
+  <h2><span class="n">4</span>Gameshow đố nhanh</h2>
+  <p class="vibe">Hỏi trước, giảng sau: câu đố, đồng hồ đếm ngược, đáp án bật xanh và cộng điểm.</p>
+  <dl><dt>Hợp khi</dt><dd>Luyện phân biệt (have/has, since/for, HTHT hay quá khứ đơn).</dd>
+      <dt>Mạnh</dt><dd>Giữ chân tốt nhất vì người xem tự đoán; dễ có bình luận “em chọn B”.</dd>
+      <dt>Lưu ý</dt><dd>Kịch bản phải đổi thành dạng câu hỏi; phần lý thuyết dài cần cắt gọn.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 5 Chalkboard -->
+<article class="style" data-name="Bảng phấn lớp học">
+  <div class="phone"><div class="m s5">
+    <div class="dust"></div>
+    <div class="beat a">
+      <div class="abs h ia">Thì Hiện tại<br>hoàn thành</div>
+      <svg class="abs" style="left:18px;top:148px" width="200" height="20"><path class="draw" d="M4 12 C60 4, 130 16, 196 8" stroke="#FFE27A" stroke-width="3.5"/></svg>
+      <div class="abs ia d3" style="left:20px;top:186px;font-size:20px;color:#CFE8D6">Present Perfect</div>
+    </div>
+    <div class="beat b">
+      <div class="abs ib" style="left:20px;top:58px;font-size:20px;color:#CFE8D6">Công thức</div>
+      <div class="abs f ib d1">S + <span class="y">have/has</span> + V3</div>
+      <svg class="abs" style="left:8px;top:84px" width="236" height="60"><path class="drawB" d="M64 8 H162 V50 H64 Z" stroke="#FFE27A" stroke-width="2.5"/></svg>
+      <div class="abs ib d3" style="left:20px;top:164px;font-size:20px;line-height:1.3;color:#F4F1E6">I, you, we, they → have<br>he, she, it → has</div>
+    </div>
+    <div class="beat c">
+      <div class="abs ic" style="left:20px;top:58px;font-size:20px;color:#CFE8D6">Ví dụ</div>
+      <div class="abs ex ic d1">She has lost<br>her key.</div>
+      <svg class="abs" style="left:6px;top:86px" width="180" height="50"><path class="drawC" d="M12 26 C10 6, 150 2, 164 22 C176 44, 30 50, 14 32" stroke="#FFE27A" stroke-width="2.5"/></svg>
+      <div class="abs sub ic d3">→ mất rồi, giờ vẫn chưa thấy</div>
+    </div>
+  </div></div>
+  <h2><span class="n">5</span>Bảng phấn lớp học</h2>
+  <p class="vibe">Bảng xanh, phấn trắng, nét khoanh vàng tự vẽ. Như chị Mai đang đứng lớp.</p>
+  <dl><dt>Hợp khi</dt><dd>Kênh muốn tạo cảm giác giáo viên thật, tin cậy, dành cho phụ huynh và học sinh.</dd>
+      <dt>Mạnh</dt><dd>Nhận ra ngay là “bài giảng”; nét phấn vẽ dần rất hợp nhịp lời đọc.</dd>
+      <dt>Lưu ý</dt><dd>Dễ cũ và trầm; cần màu nhấn và nhịp nhanh để không buồn ngủ.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 6 Comic -->
+<article class="style" data-name="Truyện tranh tình huống">
+  <div class="phone"><div class="m s6">
+    <div class="beat a">
+      <div class="abs burst ia" style="--from:scale(.3) rotate(-20deg)"></div>
+      <div class="abs bt ia d1">HIỆN TẠI<br>HOÀN THÀNH!</div>
+      <div class="abs ia d3" style="left:0;right:0;top:300px;text-align:center;font:800 14px 'BVP'">Tập 1: Chiếc chìa khóa biến mất</div>
+    </div>
+    <div class="beat b">
+      <div class="abs panel" style="top:58px;height:150px"></div>
+      <div class="abs balloon ib" style="left:30px;right:40px;top:76px;--from:scale(.5)">Ơ! Chìa khóa<br>đâu mất rồi?!</div>
+      <div class="abs sfx ib d2" style="left:108px;top:168px;font-size:22px;--from:scale(2) rotate(-12deg);--to:rotate(-12deg)">LẠCH CẠCH!</div>
+      <div class="abs cap ib d3" style="left:14px;right:14px;top:226px">Công thức: S + <span class="k">have/has</span> + V3</div>
+    </div>
+    <div class="beat c">
+      <div class="abs panel" style="top:58px;height:150px;background:#E9F1FF"></div>
+      <div class="abs balloon ic" style="left:24px;right:30px;top:82px;--from:scale(.5)">She <span style="background:#FF3D57;color:#fff;padding:0 4px">has lost</span> her key!</div>
+      <div class="abs cap ic d2" style="left:14px;right:14px;top:226px">Mất từ trước, đến giờ vẫn chưa thấy → HTHT</div>
+    </div>
+  </div></div>
+  <h2><span class="n">6</span>Truyện tranh tình huống</h2>
+  <p class="vibe">Mỗi cách dùng là một mẩu truyện ngắn: khung tranh, bong bóng thoại, chữ hiệu ứng.</p>
+  <dl><dt>Hợp khi</dt><dd>Dạy qua tình huống đời thường, dễ nhớ bằng câu chuyện.</dd>
+      <dt>Mạnh</dt><dd>Vui, màu rực, nổi bật giữa feed; có thể làm thành series nhân vật.</dd>
+      <dt>Lưu ý</dt><dd>Cần nhân vật vẽ (ảnh AI hoặc vẽ tay) mới đẹp hết mức; tốn công nhất.</dd>
+      <dt>Công sức</dt><dd>Nhiều.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 7 Kinetic -->
+<article class="style" data-name="Chữ động tối giản">
+  <div class="phone"><div class="m s7">
+    <div class="beat a">
+      <div class="abs bar7 ia" style="top:96px;--from:scaleX(0)"></div>
+      <div class="abs w ia" style="top:116px;font-size:52px;--from:translateY(30px)">ĐÃ<br>XẢY RA</div>
+      <div class="abs w ia d3" style="top:232px;font-size:52px;--from:translateY(30px)"><span class="g">ĐẾN</span><br><span class="y">BÂY GIỜ</span></div>
+    </div>
+    <div class="beat b">
+      <div class="abs w ib" style="top:110px;font-size:64px;--from:scale(1.6)">HAVE</div>
+      <div class="abs w ib d1" style="top:172px;font-size:64px;--from:scale(1.6)"><span class="y">HAS</span></div>
+      <div class="abs w ib d3" style="top:252px;font-size:40px;--from:translateX(-40px)"><span class="g">+</span> V3</div>
+    </div>
+    <div class="beat c">
+      <div class="abs w ic" style="top:120px;font-size:38px;line-height:1.02;--from:translateY(24px)"><span class="g">She</span><br><span class="y">has lost</span><br><span class="g">her key.</span></div>
+      <div class="abs ic d3" style="left:18px;top:300px;font:600 13px 'BVP';color:#9C9EA6">mất rồi · giờ vẫn chưa thấy</div>
+    </div>
+  </div></div>
+  <h2><span class="n">7</span>Chữ động tối giản</h2>
+  <p class="vibe">Nền đen, chữ khổng lồ, một màu nhấn, cắt theo từng nhịp đọc. Gọn và mạnh.</p>
+  <dl><dt>Hợp khi</dt><dd>Mẹo nhanh, “3 phút nhớ luôn”, người xem lướt nhanh.</dd>
+      <dt>Mạnh</dt><dd>Rất dễ đọc trên điện thoại, nhịp nhanh, nhìn chuyên nghiệp.</dd>
+      <dt>Lưu ý</dt><dd>Ít hình minh hoạ; khái niệm trục thời gian khó giải thích hơn.</dd>
+      <dt>Công sức</dt><dd>Nhẹ.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 8 Zine -->
+<article class="style" data-name="Cắt dán sticker (zine)">
+  <div class="phone"><div class="m s8">
+    <div class="beat a">
+      <div class="abs paper ia" style="left:16px;right:20px;top:92px;height:150px;--from:rotate(-6deg) translateY(20px);--to:rotate(-2deg)"></div>
+      <div class="abs tape ia d1" style="left:40px;top:82px;--from:rotate(-14deg) scaleX(0);--to:rotate(-14deg)"></div>
+      <div class="abs ttl ia d1" style="left:34px;top:124px">Present<br>Perfect</div>
+      <div class="abs stk ia d2" style="left:84px;top:214px;white-space:nowrap;font-size:12px;--from:scale(.3) rotate(10deg);--to:rotate(8deg)">Hiện tại hoàn thành</div>
+      <svg class="abs ia d3" style="left:190px;top:70px" width="40" height="40" viewBox="0 0 40 40"><path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" fill="#E5398F"/></svg>
+    </div>
+    <div class="beat b">
+      <div class="abs ttl ib" style="left:20px;top:66px;font-size:26px">công thức</div>
+      <div class="abs lab ib d1" style="left:22px;top:130px;--from:rotate(-14deg) scale(.6);--to:rotate(-4deg)">S</div>
+      <div class="abs lab ib d2" style="left:66px;top:150px;background:#B8F36B;--from:rotate(12deg) scale(.6);--to:rotate(3deg)">have/has</div>
+      <div class="abs lab ib d3" style="left:166px;top:128px;background:#FFC9F0;--from:rotate(-12deg) scale(.6);--to:rotate(-5deg)">V3</div>
+      <div class="abs tape ib d3" style="left:92px;top:134px;--from:rotate(8deg) scaleX(0);--to:rotate(8deg)"></div>
+    </div>
+    <div class="beat c">
+      <div class="abs paper ic" style="left:18px;right:18px;top:96px;height:170px;--from:rotate(4deg) translateY(20px);--to:rotate(1deg)"></div>
+      <div class="abs ic d1" style="left:38px;top:136px;font:900 21px/1.25 'BVP'">She has lost<br>her key.</div>
+      <div class="abs circ ic d2" style="left:80px;top:131px;width:96px;height:36px"></div>
+      <div class="abs stk ic d3" style="left:44px;top:224px;background:#FFE27A;--from:scale(.3)">mất rồi, giờ chưa thấy</div>
+    </div>
+  </div></div>
+  <h2><span class="n">8</span>Cắt dán sticker (zine)</h2>
+  <p class="vibe">Giấy xé, băng dính, sticker, chữ nghiêng kiểu tạp chí. Màu pastel kiểu Gen Z.</p>
+  <dl><dt>Hợp khi</dt><dd>Muốn kênh trẻ trung, “có gu”, khác các kênh học tiếng Anh khác.</dd>
+      <dt>Mạnh</dt><dd>Nhìn bắt trend, mỗi khung như một trang sổ trang trí; dễ làm ảnh bìa.</dd>
+      <dt>Lưu ý</dt><dd>Dễ rối nếu nhồi nhiều sticker; cần giữ thứ bậc chữ rõ.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 9 Mind map -->
+<article class="style" data-name="Bản đồ tư duy">
+  <div class="phone"><div class="m s9">
+    <div class="beat a">
+      <svg class="abs ia" style="left:0;top:0" width="252" height="448"><g stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M126 190 C100 150, 80 120, 62 104" stroke="#0EA5A4"/><path d="M126 190 C150 150, 176 124, 194 106" stroke="#F26B5B"/>
+        <path d="M126 210 C100 250, 82 270, 64 284" stroke="#8B5CF6"/><path d="M126 210 C150 250, 172 270, 192 286" stroke="#16A34A"/></g></svg>
+      <div class="abs nd core ia" style="left:40px;top:176px;width:172px;height:46px;font-size:15px;--from:scale(.6)">Hiện tại hoàn thành</div>
+      <div class="abs nd ia d1" style="left:16px;top:82px;width:92px;height:32px;font-size:12px;color:#0EA5A4">Cách dùng</div>
+      <div class="abs nd ia d2" style="left:146px;top:84px;width:92px;height:32px;font-size:12px;color:#F26B5B">Công thức</div>
+      <div class="abs nd ia d3" style="left:16px;top:278px;width:96px;height:32px;font-size:12px;color:#8B5CF6">Since / For</div>
+      <div class="abs nd ia d4" style="left:146px;top:280px;width:92px;height:32px;font-size:12px;color:#16A34A">Dấu hiệu</div>
+    </div>
+    <div class="beat b">
+      <svg class="abs ib d1" style="left:0;top:0" width="252" height="448"><g stroke="#F26B5B" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M126 112 C100 140, 60 150, 50 180"/><path d="M126 112 V180"/><path d="M126 112 C150 140, 196 150, 206 180"/></g></svg>
+      <div class="abs nd ib" style="left:66px;top:74px;width:120px;height:40px;font-size:15px;color:#F26B5B;--from:scale(.6)">Công thức</div>
+      <div class="abs nd ib d2" style="left:24px;top:180px;width:52px;height:38px;font-size:15px;color:#1F2430">S</div>
+      <div class="abs nd ib d3" style="left:82px;top:180px;width:88px;height:38px;font-size:14px;color:#1F2430;background:#FFE1DC">have/has</div>
+      <div class="abs nd ib d4" style="left:178px;top:180px;width:52px;height:38px;font-size:15px;color:#1F2430;background:#DCFCE7">V3</div>
+      <div class="abs ib d5" style="left:20px;right:20px;top:246px;text-align:center;font-size:12px;font-weight:600;color:#5B6070">phủ định thêm <b>not</b> · câu hỏi đảo <b>have/has</b> lên đầu</div>
+    </div>
+    <div class="beat c">
+      <svg class="abs ic d1" style="left:0;top:0" width="252" height="448"><g stroke="#8B5CF6" stroke-width="3" fill="none" stroke-linecap="round"><path d="M126 110 V158"/><path d="M126 222 V256"/></g></svg>
+      <div class="abs nd ic" style="left:86px;top:72px;width:80px;height:38px;font-size:14px;color:#8B5CF6;--from:scale(.6)">Ví dụ</div>
+      <div class="abs ic d2" style="left:18px;right:18px;top:158px;height:64px;border-radius:16px;background:#fff;border:2px solid #8B5CF6;display:grid;place-items:center;font:900 17px 'BVP'">She has lost her key.</div>
+      <div class="abs nd ic d3" style="left:40px;right:40px;top:256px;height:34px;font-size:12px;color:#16A34A;background:#DCFCE7">kết quả còn đến bây giờ</div>
+    </div>
+  </div></div>
+  <h2><span class="n">9</span>Bản đồ tư duy</h2>
+  <p class="vibe">Một nút trung tâm, các nhánh mở dần. Camera đi vào từng nhánh theo lời đọc.</p>
+  <dl><dt>Hợp khi</dt><dd>Video tổng ôn nhiều phần; cuối video thu lại thành một sơ đồ để chụp màn hình.</dd>
+      <dt>Mạnh</dt><dd>Thấy được cả bức tranh; người xem hay lưu sơ đồ cuối để ôn thi.</dd>
+      <dt>Lưu ý</dt><dd>Nhiều nút nhỏ dễ rối trên điện thoại; phải phóng to từng nhánh.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 10 News -->
+<article class="style" data-name="Bản tin ngữ pháp">
+  <div class="phone"><div class="m s10">
+    <div class="abs live"><b>TRỰC TIẾP</b>BẢN TIN NGỮ PHÁP</div>
+    <div class="beat a">
+      <div class="abs ia" style="left:18px;top:112px;font:900 11px 'BVP';background:#E63946;padding:4px 8px;border-radius:3px">NÓNG</div>
+      <div class="abs ia d1" style="left:18px;right:18px;top:140px;font:900 24px/1.15 'BVP';letter-spacing:-0.02em">Thì Hiện tại hoàn thành có mặt trong mọi đề kiểm tra</div>
+      <div class="abs l3 ia d2" style="--from:translateX(-60px)"><div class="blk"></div><div class="band"><small>PHÓNG VIÊN</small>Chị Mai · ôn trọn trong 3 phút</div></div>
+    </div>
+    <div class="beat b">
+      <div class="abs ib" style="left:18px;right:18px;top:108px;height:150px;background:#fff;border-radius:12px;color:#0B1E3F;padding:16px;--from:scale(.9)">
+        <div style="font:900 11px 'BVP';color:#E63946;letter-spacing:.1em">CÔNG THỨC</div>
+        <div style="font:900 26px/1.15 'BVP';margin-top:14px;letter-spacing:-0.02em">S + <span style="color:#2F5BFF">have/has</span><br>+ V3</div>
+      </div>
+      <div class="abs l3 ib d2" style="--from:translateX(-60px)"><div class="blk"></div><div class="band"><small>LƯU Ý</small>He / She / It đi với has</div></div>
+    </div>
+    <div class="beat c">
+      <div class="abs ic" style="left:18px;top:112px;font:900 11px 'BVP';background:#FFD43B;color:#0B1E3F;padding:4px 8px;border-radius:3px">TIN VỪA NHẬN</div>
+      <div class="abs ic d1" style="left:18px;right:18px;top:140px;font:900 26px/1.15 'BVP'">She <span style="color:#FFD43B">has lost</span> her key.</div>
+      <div class="abs ic d2" style="left:18px;right:18px;top:214px;font:500 13px/1.4 'BVP';color:#B9C8E6">Chìa khóa đến giờ vẫn chưa được tìm thấy.</div>
+      <div class="abs l3 ic d3" style="--from:translateX(-60px)"><div class="blk"></div><div class="band"><small>KẾT LUẬN</small>Kết quả còn đến nay → HTHT</div></div>
+    </div>
+    <div class="abs ticker"><div>HAVE/HAS + V3 • SINCE + MỐC THỜI GIAN • FOR + KHOẢNG THỜI GIAN • ALREADY · JUST · YET • HAVE/HAS + V3 • SINCE + MỐC THỜI GIAN • FOR + KHOẢNG THỜI GIAN • ALREADY · JUST · YET •</div></div>
+  </div></div>
+  <h2><span class="n">10</span>Bản tin ngữ pháp</h2>
+  <p class="vibe">Đưa kiến thức như bản tin: tít nóng, thanh tên phóng viên, dòng chữ chạy ở đáy.</p>
+  <dl><dt>Hợp khi</dt><dd>Mở đầu kiểu “tin nóng” để giật hook; series ôn thi theo tuần.</dd>
+      <dt>Mạnh</dt><dd>Hài hước, lạ với kênh học tiếng Anh; dòng chữ chạy giúp nhắc lại công thức.</dd>
+      <dt>Lưu ý</dt><dd>Vùng dưới đáy bị nút TikTok che; thanh chữ chạy phải đặt cao hơn.</dd>
+      <dt>Công sức</dt><dd>Nhẹ.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 11 App lesson -->
+<article class="style" data-name="Bài tập kiểu app">
+  <div class="phone"><div class="m s11">
+    <svg class="abs" style="left:14px;top:44px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    <div class="abs prog"><i></i></div>
+    <svg class="abs" style="right:16px;top:44px" width="20" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>
+    <div class="abs" style="left:18px;top:84px;font:800 18px 'BVP'">Sắp xếp thành câu đúng</div>
+    <div class="abs" style="left:18px;right:18px;top:118px;border:2px solid #E5E7EB;border-radius:14px;padding:10px 12px;font:500 13px/1.4 'BVP';color:#374151">Cô ấy làm mất chìa khóa (giờ vẫn chưa thấy).</div>
+    <div class="abs ln" style="top:228px"></div><div class="abs ln" style="top:275px"></div>
+    <div class="beat a">
+      <div class="abs row ia d1" style="left:18px;right:18px;top:300px"><span class="tile">her key</span><span class="tile">has</span><span class="tile">She</span><span class="tile">lost</span><span class="tile">had</span></div>
+    </div>
+    <div class="beat b">
+      <div class="abs row" style="left:18px;right:18px;top:186px"><span class="tile ib">She</span><span class="tile ib d1">has</span><span class="tile ib d2">lost</span><span class="tile ib d3">her key</span></div>
+      <div class="abs row" style="left:18px;right:18px;top:300px"><span class="tile">had</span></div>
+    </div>
+    <div class="beat c">
+      <div class="abs row" style="left:18px;right:18px;top:186px"><span class="tile">She</span><span class="tile" style="border-color:#22C55E;color:#15803D">has</span><span class="tile" style="border-color:#22C55E;color:#15803D">lost</span><span class="tile">her key</span></div>
+      <div class="abs done ic" style="--from:translateY(150px)">
+        <div style="display:flex;gap:8px;align-items:center;font:900 20px 'BVP';color:#15803D"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Chính xác!</div>
+        <div style="font:600 13px/1.35 'BVP';color:#166534;margin-top:6px">has + V3 vì kết quả còn đến bây giờ</div>
+        <div style="margin-top:14px;background:#22C55E;color:#fff;text-align:center;font:900 14px/40px 'BVP';border-radius:12px;box-shadow:0 4px 0 #15803D">TIẾP TỤC</div>
+      </div>
+    </div>
+  </div></div>
+  <h2><span class="n">11</span>Bài tập kiểu app</h2>
+  <p class="vibe">Màn hình như app học ngôn ngữ: kéo thả từ, thanh tiến độ, báo “Chính xác!”.</p>
+  <dl><dt>Hợp khi</dt><dd>Biến lý thuyết thành bài luyện; người xem làm theo trong đầu.</dd>
+      <dt>Mạnh</dt><dd>Quen tay với học sinh, tương tác cao; dễ làm thành series “luyện 1 phút”.</dd>
+      <dt>Lưu ý</dt><dd>Phải tự thiết kế giao diện riêng, không bắt chước app có thật.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 12 Cinema -->
+<article class="style" data-name="Điện ảnh">
+  <div class="phone"><div class="m s12">
+    <div class="grain"></div>
+    <div class="beat a">
+      <div class="abs cap ia" style="top:148px">CHƯƠNG I</div>
+      <div class="abs ti ia d1" style="top:170px;font-size:36px;line-height:1.05">Hiện tại<br>hoàn thành</div>
+      <div class="abs ia d3" style="left:106px;width:40px;top:264px;height:1px;background:#D9B26F;--from:scaleX(0)"></div>
+    </div>
+    <div class="beat b">
+      <div class="abs cap ib" style="top:152px">CÔNG THỨC</div>
+      <div class="abs ti ib d1" style="top:178px;font-size:30px;line-height:1.2">S + <span class="gold">have/has</span><br>+ V3</div>
+    </div>
+    <div class="beat c">
+      <div class="abs ti ic" style="top:128px;left:20px;right:20px;font-size:13px;line-height:1.35;color:#A89F90;font-weight:400">Một buổi sáng. Chiếc chìa khóa biến mất.</div>
+      <div class="abs ti ic d2" style="top:186px;font-size:28px;line-height:1.15">She <span class="gold">has lost</span><br>her key.</div>
+      <div class="abs ic d3" style="left:0;right:0;top:330px;text-align:center;font:500 12px 'BVP';color:#CFC6B8">(đến giờ vẫn chưa tìm thấy)</div>
+    </div>
+    <div class="bars"></div>
+  </div></div>
+  <h2><span class="n">12</span>Điện ảnh</h2>
+  <p class="vibe">Khung phim, hạt nhiễu, chữ có chân nghiêng màu vàng ấm. Kể ngữ pháp như kể chuyện.</p>
+  <dl><dt>Hợp khi</dt><dd>Muốn video sang, chậm rãi; mở đầu bằng một câu chuyện nhỏ.</dd>
+      <dt>Mạnh</dt><dd>Khác biệt hẳn, dễ gây tò mò; hợp với ảnh hoặc video AI làm nền.</dd>
+      <dt>Lưu ý</dt><dd>Nhịp chậm không hợp video ôn nhanh 3 phút; tối và trầm với học sinh.</dd>
+      <dt>Công sức</dt><dd>Nhiều nếu thêm cảnh quay AI.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 13 Pixel -->
+<article class="style" data-name="Game pixel">
+  <div class="phone"><div class="m s13">
+    <div class="abs hp">HP<i></i><i></i><i></i><i></i><i style="background:#3A3560"></i></div>
+    <div class="abs" style="right:18px;top:45px;font:900 10px 'BVP';color:#FFD43B">LV 3</div>
+    <div class="beat a">
+      <div class="abs px ia" style="left:24px;right:24px;top:122px;background:#2D2A5A;padding:18px 10px;text-align:center;font:900 24px/1.1 'BVP';color:#FFD43B;letter-spacing:-0.01em;--from:scale(.7)">HIỆN TẠI<br>HOÀN THÀNH</div>
+      <div class="abs blink" style="left:0;right:0;top:256px;text-align:center;font:900 12px 'BVP';letter-spacing:.14em">BẤM ĐỂ BẮT ĐẦU</div>
+    </div>
+    <div class="beat b">
+      <div class="abs ib" style="left:0;right:0;top:100px;text-align:center;font:900 12px 'BVP';letter-spacing:.1em">NHẶT ĐỦ 3 VẬT PHẨM</div>
+      <div class="abs" style="left:24px;top:160px;width:210px;height:44px">
+        <div class="abs item px ib" style="left:0;width:44px;background:#6EE7FF;--from:translateY(-90px)">S</div>
+        <div class="abs item px ib d1" style="left:56px;width:96px;background:#FF7AA8;--from:translateY(-90px)">HAVE/HAS</div>
+        <div class="abs item px ib d2" style="left:164px;width:44px;background:#9BF06B;--from:translateY(-90px)">V3</div>
+      </div>
+      <div class="abs ib d4" style="left:0;right:0;top:238px;text-align:center;font:900 18px 'BVP';color:#FFD43B">+3 XP</div>
+    </div>
+    <div class="beat c">
+      <svg class="abs ic" style="left:96px;top:104px" width="60" height="60" viewBox="0 0 15 15" shape-rendering="crispEdges"><g fill="#FFD43B"><rect x="1" y="4" width="5" height="1"/><rect x="0" y="5" width="1" height="5"/><rect x="6" y="5" width="1" height="5"/><rect x="1" y="10" width="5" height="1"/><rect x="7" y="7" width="7" height="1"/><rect x="11" y="8" width="1" height="2"/><rect x="13" y="8" width="1" height="3"/></g></svg>
+      <div class="abs ic d1" style="left:0;right:0;top:176px;text-align:center;font:900 12px 'BVP';color:#FF7AA8;letter-spacing:.08em">CHÌA KHÓA: CHƯA TÌM THẤY</div>
+      <div class="abs px ic d2" style="left:18px;right:18px;top:236px;height:108px;background:#0F0E24;padding:12px;font:700 14px/1.4 'BVP'">CHỊ MAI: <span style="color:#FFD43B">She has lost her key.</span> Mất từ trước, đến giờ vẫn chưa thấy!</div>
+      <svg class="abs blink" style="right:28px;top:326px" width="12" height="8" viewBox="0 0 12 8"><path d="M0 0h12L6 8z" fill="#fff"/></svg>
+    </div>
+  </div></div>
+  <h2><span class="n">13</span>Game pixel</h2>
+  <p class="vibe">Màn chơi 8-bit: thanh máu, lên cấp, nhặt vật phẩm, hộp thoại kiểu game nhập vai.</p>
+  <dl><dt>Hợp khi</dt><dd>Chuỗi bài theo “level”, mỗi lỗi sai là một “boss” phải hạ.</dd>
+      <dt>Mạnh</dt><dd>Học sinh nam rất thích; dễ làm series có tiến trình (LV1 → LV10).</dd>
+      <dt>Lưu ý</dt><dd>Cần font pixel có dấu tiếng Việt (máy chưa có); hiện đang dùng chữ thường.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 14 Tear-off calendar -->
+<article class="style" data-name="Lịch xé">
+  <div class="phone"><div class="m s14">
+    <div class="beat a">
+      <div class="abs pg ia" style="left:34px;right:34px;top:86px;height:260px"><div class="hd">BÀI HỌC HÔM NAY</div>
+        <div style="text-align:center;font:900 110px/1 'BVP';color:#E63946;margin-top:14px">3</div>
+        <div style="text-align:center;font:700 14px 'BVP';margin-top:4px">phút · Hiện tại hoàn thành</div></div>
+    </div>
+    <div class="beat b">
+      <div class="abs pg ib" style="left:34px;right:34px;top:86px;height:260px"><div class="hd">CÔNG THỨC</div>
+        <div style="text-align:center;font:900 27px/1.25 'BVP';margin-top:40px">S +<br><span style="color:#2F5BFF">have/has</span><br>+ V3</div></div>
+      <div class="abs pg tear" style="left:34px;right:34px;top:86px;height:260px"><div class="hd">BÀI HỌC HÔM NAY</div>
+        <div style="text-align:center;font:900 110px/1 'BVP';color:#E63946;margin-top:14px">3</div></div>
+    </div>
+    <div class="beat c">
+      <div class="abs pg ic" style="left:16px;width:104px;top:86px;height:124px;--from:rotate(-4deg) translateY(20px);--to:rotate(-4deg)"><div class="hd sm" style="height:36px;font-size:10px;padding-bottom:6px">THỨ HAI</div>
+        <div style="text-align:center;font:700 13px/1.3 'BVP';margin-top:22px;color:#6B7280">làm mất<br>chìa khóa</div></div>
+      <div class="abs pg ic d2" style="left:132px;width:104px;top:94px;height:124px;--from:rotate(3deg) translateY(20px);--to:rotate(3deg)"><div class="hd sm" style="height:36px;font-size:10px;padding-bottom:6px">HÔM NAY</div>
+        <div style="text-align:center;font:800 13px/1.3 'BVP';margin-top:22px;color:#E63946">vẫn chưa<br>tìm thấy</div></div>
+      <div class="abs ic d3" style="left:18px;right:18px;top:252px;text-align:center;font:900 20px 'BVP'">She <span style="border-bottom:3px solid #E63946">has lost</span> her key.</div>
+    </div>
+  </div></div>
+  <h2><span class="n">14</span>Lịch xé</h2>
+  <p class="vibe">Mỗi ý là một tờ lịch bị xé đi. Hai tờ “hôm trước” và “hôm nay” cho thấy quá khứ nối đến hiện tại.</p>
+  <dl><dt>Hợp khi</dt><dd>Chủ đề về thời gian: HTHT, since/for, so với quá khứ đơn.</dd>
+      <dt>Mạnh</dt><dd>Ẩn dụ đúng bản chất thì; động tác xé lịch tạo nhịp chuyển cảnh vui.</dd>
+      <dt>Lưu ý</dt><dd>Khó dùng lại cho chủ đề không liên quan đến thời gian.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 15 Detective board -->
+<article class="style" data-name="Bảng điều tra">
+  <div class="phone"><div class="m s15">
+    <div class="beat a">
+      <div class="abs cd ia" style="left:26px;right:26px;top:118px;height:150px;background:#E9D3A0;--from:rotate(-3deg) translateY(16px);--to:rotate(-2deg)">
+        <div style="font:900 11px 'BVP';letter-spacing:.14em;color:#6B4E1E">HỒ SƠ VỤ ÁN</div>
+        <div style="font:900 22px/1.15 'BVP';margin-top:10px">Chiếc chìa khóa mất tích</div></div>
+      <div class="abs pin ia" style="left:120px;top:110px"></div>
+      <div class="abs stamp ia d3" style="left:136px;top:222px;--from:scale(2) rotate(-12deg);--to:rotate(-12deg)">MẬT</div>
+    </div>
+    <div class="beat b">
+      <svg class="abs ib d3" style="left:0;top:0" width="252" height="448"><path d="M48 126 L138 178 L218 122" fill="none" stroke="#C1121F" stroke-width="2"/></svg>
+      <div class="abs cd ib" style="left:20px;top:126px;width:56px;height:62px;font:900 22px/42px 'BVP';text-align:center;--from:rotate(-4deg) scale(.7);--to:rotate(-4deg)">S</div>
+      <div class="abs cd ib d1" style="left:90px;top:178px;width:96px;height:62px;font:900 17px/42px 'BVP';text-align:center;color:#2F5BFF;--from:rotate(3deg) scale(.7);--to:rotate(3deg)">have/has</div>
+      <div class="abs cd ib d2" style="left:194px;top:122px;width:46px;height:62px;font:900 20px/42px 'BVP';text-align:center;--from:rotate(5deg) scale(.7);--to:rotate(5deg)">V3</div>
+      <div class="abs pin ib" style="left:42px;top:120px"></div><div class="abs pin ib d1" style="left:132px;top:172px"></div><div class="abs pin ib d2" style="left:212px;top:116px"></div>
+      <div class="abs ib d4" style="left:34px;right:34px;top:276px;background:#FFE76A;padding:10px;font:700 13px/1.35 'BVP';transform:rotate(-1deg)">Manh mối: công thức của thì</div>
+    </div>
+    <div class="beat c">
+      <svg class="abs ic d2" style="left:0;top:0" width="252" height="448"><path d="M126 200 L126 252" fill="none" stroke="#C1121F" stroke-width="2"/></svg>
+      <div class="abs cd ic" style="left:28px;right:28px;top:104px;height:96px;display:grid;place-items:center;text-align:center;font:900 18px/1.25 'BVP';--from:rotate(-2deg) scale(.8);--to:rotate(-2deg)"><span>She <span style="color:#C1121F">has lost</span> her key.</span></div>
+      <div class="abs pin ic" style="left:120px;top:98px"></div>
+      <div class="abs ic d3" style="left:36px;right:36px;top:252px;background:#FFE76A;padding:10px 12px;font:700 13px/1.4 'BVP';--from:rotate(2deg) scale(.8);--to:rotate(2deg)"><b>Kết luận:</b> mất từ trước, giờ vẫn chưa thấy → HTHT</div>
+      <div class="abs pin ic d3" style="left:120px;top:246px"></div>
+    </div>
+  </div></div>
+  <h2><span class="n">15</span>Bảng điều tra</h2>
+  <p class="vibe">Bảng ghim thám tử: hồ sơ, manh mối, dây đỏ nối các chứng cứ thành kết luận.</p>
+  <dl><dt>Hợp khi</dt><dd>Dạng “phá án” chọn thì đúng: tìm dấu hiệu trong câu rồi kết luận.</dd>
+      <dt>Mạnh</dt><dd>Tò mò, có cốt truyện; dạy được kỹ năng đọc ngữ cảnh.</dd>
+      <dt>Lưu ý</dt><dd>Cần viết lại kịch bản theo kiểu điều tra; không hợp đọc lý thuyết thuần.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+<!-- 16 Clay toy -->
+<article class="style" data-name="Khối đồ chơi 3D">
+  <div class="phone"><div class="m s16">
+    <div class="beat a">
+      <div class="abs clay ia" style="left:24px;right:24px;top:132px;height:124px;background:#FFB4A2;display:grid;place-items:center;text-align:center;font:900 26px/1.1 'BVP';color:#5A2A1F;--from:scale(.6)">Hiện tại<br>hoàn thành</div>
+      <div class="abs clay ia d2" style="left:30px;top:92px;width:34px;height:34px;border-radius:50%;background:#A0E7E5;--from:scale(0)"></div>
+      <div class="abs clay ia d3" style="left:196px;top:262px;width:26px;height:26px;border-radius:50%;background:#FFD6A5;--from:scale(0)"></div>
+    </div>
+    <div class="beat b">
+      <div class="abs ib" style="left:0;right:0;top:110px;text-align:center;font:900 16px 'BVP'">Ghép 3 khối</div>
+      <div class="abs" style="left:20px;top:170px;width:220px;height:64px">
+        <div class="abs blk clay drop" style="left:0;width:56px;background:#A0E7E5">S</div>
+        <div class="abs blk clay drop" style="animation-delay:.25s;left:64px;width:100px;background:#FFD6A5;font-size:16px">have/has</div>
+        <div class="abs blk clay drop" style="animation-delay:.5s;left:172px;width:48px;background:#B9FBC0">V3</div>
+      </div>
+    </div>
+    <div class="beat c">
+      <div class="abs clay ic" style="left:22px;right:22px;top:120px;height:128px;background:#fff;display:grid;place-items:center;text-align:center;font:900 20px/1.3 'BVP';--from:scale(.7)"><span>She <span style="background:#FFD6A5;padding:2px 8px;border-radius:10px">has lost</span><br>her key.</span></div>
+      <div class="abs clay ic d2" style="left:46px;right:46px;top:272px;height:38px;border-radius:999px;background:#B9FBC0;display:grid;place-items:center;font:800 13px 'BVP'">còn kết quả đến bây giờ</div>
+    </div>
+  </div></div>
+  <h2><span class="n">16</span>Khối đồ chơi 3D</h2>
+  <p class="vibe">Khối đất sét bo tròn, màu kẹo, rơi xuống nảy nhẹ và ghép thành công thức.</p>
+  <dl><dt>Hợp khi</dt><dd>Học sinh nhỏ tuổi; muốn nhìn dễ thương, mềm mại.</dd>
+      <dt>Mạnh</dt><dd>Công thức thành “khối ghép” rất trực quan; màu dễ chịu, dễ nhận diện kênh.</dd>
+      <dt>Lưu ý</dt><dd>Có thể hơi trẻ con với học sinh lớp 9; cần giữ chữ đậm cho rõ.</dd>
+      <dt>Công sức</dt><dd>Vừa.</dd></dl>
+  <button class="pickbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Chọn style này</span></button>
+</article>
+
+</main>
+
+<div class="bar" role="region" aria-label="Lựa chọn của bạn">
+  <div class="in">
+    <div class="sel empty" id="sel">Chưa chọn style nào</div>
+    <textarea id="note" placeholder="Ghi chú thêm (vd: thích màu của số 2 nhưng nhịp của số 7, muốn có hình chị Mai…)"></textarea>
+    <button id="copy" type="button" disabled>Sao chép để gửi Claude</button>
+    <div class="ok" id="ok" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+  const picked = new Set();
+  const sel = document.getElementById('sel'), note = document.getElementById('note'), copy = document.getElementById('copy'), ok = document.getElementById('ok');
+  const items = [...document.querySelectorAll('.style')];
+  function refresh() {
+    const names = items.filter((a) => picked.has(a)).map((a) => `số ${items.indexOf(a) + 1} · ${a.dataset.name}`);
+    sel.classList.toggle('empty', !names.length);
+    sel.innerHTML = names.length ? 'Đã chọn: <span>' + names.join(' + ') + '</span>' : 'Chưa chọn style nào';
+    copy.disabled = !names.length;
+    ok.textContent = '';
+    return names;
+  }
+  items.forEach((a) => {
+    const b = a.querySelector('.pickbtn');
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      picked.has(a) ? picked.delete(a) : picked.add(a);
+      const on = picked.has(a);
+      a.setAttribute('aria-current', on ? 'true' : 'false');
+      b.setAttribute('aria-pressed', String(on));
+      b.querySelector('span').textContent = on ? 'Đã chọn' : 'Chọn style này';
+      refresh();
+    });
+  });
+  copy.addEventListener('click', async () => {
+    const names = refresh();
+    const text = `Chọn style cho video HTHT: ${names.join(' + ')}.` + (note.value.trim() ? `\nGhi chú: ${note.value.trim()}` : '');
+    try { await navigator.clipboard.writeText(text); ok.textContent = 'Đã sao chép. Dán vào khung chat cho Claude.'; }
+    catch (e) { note.value = text; note.select(); ok.textContent = 'Không sao chép tự động được. Nội dung đã nằm trong ô ghi chú, bấm Ctrl+C.'; }
+  });
+</script>
+</body>
+</html>

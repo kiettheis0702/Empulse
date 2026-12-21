@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .k-head { top: 30rem; }
+</style>
+</head>
+<body>
+<script>
+  K.init(4);
+  K.strip(4);
+  K.tag('Ga 04 · Dấu hiệu', 0);
+  K.head('Thấy chữ này — <span class="acc">nghĩ ngay HTHT</span>', 0.1);
+  K.board([
+    ['already', 'đã… rồi', K.T('already', 0.3)],
+    ['just', 'vừa mới', K.T('just', 0.45)],
+    ['yet', 'chưa', K.T('yet', 0.58)],
+    ['ever', 'đã từng', K.T('ever', 0.72)],
+    ['never', 'chưa bao giờ', K.T('never', 0.86)],
+  ], { top: 46, t: K.T('dấu hiệu nhận biết', 0.12), title: 'DẤU HIỆU NHẬN BIẾT', tagline: '1 / 2' });
+</script>
+</body>
+</html>

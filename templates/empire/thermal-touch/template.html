@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+:root{--paper:#fffaf2;--ink:#01193d;--gold:#f9a619;--teal:#087f8c;--vg-sub-color:#01193d;--vg-sub-accent:#a34b13;--vg-sub-shadow:none;--vg-sub-bottom:12.5%;--vg-sub-size:4rem;--vg-sub-dim:.55}
+body{background:var(--paper);color:var(--ink);font-synthesis:none}
+svg text{font-family:'Be Vietnam Pro';font-synthesis:none}
+.brand{position:absolute;top:6rem;right:6.7rem;width:18rem;height:2.7rem;z-index:20}
+.series{position:absolute;top:6rem;left:6.7rem;font-size:1.9rem;font-weight:700;letter-spacing:.12em;color:#526476}
+.heading{position:absolute;top:14rem;left:6.7rem;right:6.7rem;z-index:10}
+h1{font-size:7.4rem;font-weight:900;line-height:1.15;letter-spacing:-.04em;margin:0}
+h1 span{display:block;animation:rise .7s cubic-bezier(.22,1,.36,1) both}
+h1 span:nth-child(2){color:#a34b13;animation-delay:.12s}
+.lede{font-size:2.9rem;color:#526476;line-height:1.5;margin-top:2rem}
+.note{position:absolute;left:6.7rem;right:6.7rem;top:145rem;font-size:1.8rem;line-height:1.5;color:#647080}
+.progress{position:absolute;bottom:8.5%;left:6.7rem;right:6.7rem;height:2px;background:#01193d15}
+.progress i{display:block;height:100%;background:var(--gold);transform-origin:left}
+.vg-cue{background:#fffaf2e8}
+.diagram{position:absolute;inset:0;width:100%;height:100%}
+@keyframes rise{from{opacity:0;transform:translateY(2rem)}to{opacity:1;transform:translateY(0)}}
+</style></head><body>
+<svg class="diagram" id="diagram" viewBox="0 0 1080 1920"></svg>
+<div class="series">VÌ SAO? · VẬT LÝ</div>
+<svg class="brand" viewBox="102 765 1653 246" aria-label="Empire"><image href="{{SHARED}}/../empire/discovery-light/assets/empire-logo-original.png" width="1875" height="1875"/></svg>
+<div class="heading" id="heading"></div>
+<div class="note" id="note">Mặt cắt minh hoạ · Chấm cam biểu thị truyền nhiệt</div>
+<div class="progress"><i id="progress"></i></div>
+<script>
+(()=>{
+const S=VG.scene,D=S.data||{},T=VG.timing,svg=document.getElementById('diagram');
+const ink='#01193d',orange='#e68725',muted='#526476',teal='#087f8c';
+const clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},at=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,p)=>a+(b-a)*p;
+const sv=(tag,attrs,parent=svg)=>{const e=VG.svg(tag,attrs);parent.append(e);return e};
+const tx=(x,y,str,size=30,color=ink,weight=600,parent=svg)=>{let e=sv('text',{x,y,fill:color,'font-size':size,'font-weight':weight,'text-anchor':'middle'},parent);e.textContent=str;return e};
+const show=(e,p)=>e.setAttribute('opacity',clamp(p));
+const move=(g,x,y,s=1)=>g.setAttribute('transform',`translate(${x} ${y}) scale(${s})`);
+const when=(phrase,fallback)=>VG.timeOf(phrase)??fallback;
+function heading(a,b,lede=''){document.getElementById('heading').innerHTML=`<h1><span>${VG.esc(a)}</span><span>${VG.esc(b)}</span></h1>`+(lede?`<div class="lede">${VG.esc(lede)}</div>`:'')}
+function caption(a,b){return [tx(540,1330,a,43,ink,800),tx(540,1390,b,28,muted,500)]}
+const defs=sv('defs',{});
+function grad(id,stops){const g=sv('linearGradient',{id,x1:0,y1:0,x2:1,y2:.3},defs);stops.forEach(([p,c])=>sv('stop',{offset:p,'stop-color':c},g))}
+grad('metal',[['0%','#9caebc'],['30%','#e2e9eb'],['52%','#b4c3cc'],['72%','#d3dee2'],['100%','#8fa5b5']]);
+grad('wood',[['0%','#d5a46b'],['50%','#ebc893'],['100%','#c89255']]);
+grad('skin',[['0%','#d88765'],['45%','#f7c398'],['85%','#efb389'],['100%','#d88563']]);
+grad('ice',[['0%','#e7fbff'],['45%','#b9e6ee'],['100%','#75becf']]);
+const heat=sv('radialGradient',{id:'heat'},defs);sv('stop',{offset:'0%','stop-color':'#f5a132','stop-opacity':'.85'},heat);sv('stop',{offset:'100%','stop-color':'#f5a132','stop-opacity':'0'},heat);
+const tip=sv('radialGradient',{id:'tip'},defs);sv('stop',{offset:'0%','stop-color':'#a5c4cb','stop-opacity':'.65'},tip);sv('stop',{offset:'100%','stop-color':'#a5c4cb','stop-opacity':'0'},tip);
+const arrow=sv('marker',{id:'arrow',viewBox:'0 0 12 12',refX:9,refY:6,markerWidth:7,markerHeight:7,orient:'auto'},defs);sv('path',{d:'M1 1 L10 6 L1 11 Z',fill:orange},arrow);
+
+function sample(type){
+ const g=sv('g',{'data-sample':type}),clipId='clip-'+type;
+ const clip=sv('clipPath',{id:clipId},defs);sv('rect',{x:-180,y:0,width:360,height:180,rx:9},clip);
+ sv('ellipse',{cx:0,cy:200,rx:200,ry:17,fill:'#01193d0d'},g);
+ sv('path',{d:'M-180 0 L-150 -22 H180 L180 0 Z',fill:type==='metal'?'#dae4e9':'#eed2a6',stroke:type==='metal'?'#76909f':'#b17d43','stroke-width':2},g);
+ sv('rect',{x:-180,y:0,width:360,height:180,rx:9,fill:`url(#${type})`,stroke:type==='metal'?'#6f8b9d':'#ab7944','stroke-width':3},g);
+ const texture=sv('g',{'clip-path':`url(#${clipId})`,opacity:type==='wood'?.4:.25},g);
+ if(type==='wood')for(let i=0;i<9;i++)sv('path',{d:`M-210 ${15+i*22} C-90 ${-10+i*22} -60 ${58+i*22} 55 ${25+i*22} S150 ${18+i*22} 210 ${40+i*22}`,fill:'none',stroke:'#935e2e','stroke-width':2},texture);
+ else for(let i=0;i<15;i++)sv('path',{d:`M-175 ${10+i*12} H175`,stroke:'#f8fcff','stroke-width':1},texture);
+ const spread=sv('ellipse',{cx:0,cy:10,rx:0,ry:0,fill:'url(#heat)','clip-path':`url(#${clipId})`},g);
+ const finger=sv('g',{'data-motion':'finger'},g);
+ sv('path',{d:'M-67 -310 H67 V-76 C67 -25 42 -1 0 -1 C-42 -1 -67 -25 -67 -76 Z',fill:'url(#skin)',stroke:'#b67658','stroke-width':3},finger);
+ sv('path',{d:'M-44 -171 Q0 -190 44 -171 V-105 Q0 -82 -44 -105 Z',fill:'#f9d8be',stroke:'#dcaa8b','stroke-width':2},finger);
+ sv('path',{d:'M-55 -225 Q0 -216 55 -225 M-50 -238 Q0 -230 50 -238',fill:'none',stroke:'#bb7e60','stroke-width':2,opacity:.6},finger);
+ const cooling=sv('ellipse',{cx:0,cy:-30,rx:60,ry:30,fill:'url(#tip)',opacity:0},finger);
+ const flow=sv('g',{'data-motion':'heat-flow','data-direction':'hand-to-object'},g);
+ const paths=[],packets=[];
+ for(let j=0;j<3;j++){
+  const end=(j-1)*(type==='metal'?144:48),depth=type==='metal'?135:65;
+  const path=sv('path',{d:`M${(j-1)*23} -65 C${(j-1)*23} 22 ${end} 50 ${end} ${depth}`,fill:'none',stroke:orange,'stroke-width':4,'stroke-opacity':.6,'marker-end':'url(#arrow)'},flow);
+  paths.push(path);
+  for(let k=0;k<4;k++)packets.push({e:sv('circle',{r:4.5,fill:orange},flow),path,j,k});
+ }
+ const thermometer=sv('g',{'data-motion':'thermometer'},g);
+ sv('path',{d:'M-17 -290 A17 17 0 0 1 17 -290 V-105 A31 31 0 1 1 -17 -105 Z',fill:'#fffaf2',stroke:ink,'stroke-width':3},thermometer);
+ sv('circle',{cx:0,cy:-80,r:21,fill:teal},thermometer);
+ sv('rect',{x:-6,y:-230,width:12,height:155,rx:6,fill:teal},thermometer);
+ for(let i=0;i<6;i++)sv('path',{d:`M24 ${-120-i*29} H${i%2?35:42}`,stroke:muted,'stroke-width':2},thermometer);
+ tx(0,-345,'25°C',65,ink,800,thermometer);
+ const label=tx(0,245,type==='metal'?'KIM LOẠI':'GỖ',32,ink,800,g);
+ const water=sv('ellipse',{cx:0,cy:-3,rx:0,ry:0,fill:'#7ec7da',stroke:'#4499b1','stroke-width':2,'data-motion':'puddle'},g);
+ const ice=sv('g',{'data-motion':'ice'},g);
+ sv('path',{d:'M-67 -151 L-44 -174 H79 L58 -151 Z',fill:'#ecfcff',stroke:'#67aebf','stroke-width':2},ice);
+ sv('path',{d:'M58 -151 L79 -174 V-22 L58 0 Z',fill:'#78c0d0',stroke:'#67aebf','stroke-width':2},ice);
+ sv('rect',{x:-67,y:-151,width:125,height:151,rx:10,fill:'url(#ice)',stroke:'#67aebf','stroke-width':2},ice);
+ sv('path',{d:'M-47 -120 L30 -136 M-39 -93 L12 -104',stroke:'#ffffffb0','stroke-width':7,'stroke-linecap':'round'},ice);
+ const iceFlow=sv('g',{'data-direction':'object-to-ice'},g),up=[];
+ for(let i=0;i<3;i++){
+  sv('path',{d:`M${(i-1)*38} 90 V-65`,fill:'none',stroke:orange,'stroke-width':4,'stroke-opacity':.6,'marker-end':'url(#arrow)'},iceFlow);
+  for(let k=0;k<3;k++)up.push({e:sv('circle',{r:4.5,fill:orange},iceFlow),i,k});
+ }
+ show(finger,0);show(flow,0);show(thermometer,0);show(ice,0);show(iceFlow,0);show(water,0);
+ return {g,finger,flow,spread,cooling,thermometer,label,ice,water,iceFlow,paths,
+  place:(x,y,s=1)=>move(g,x,y,s),
+  hand(t,contact,alpha=1){show(finger,alpha);move(finger,0,-mix(135,0,contact));show(cooling,type==='metal'?contact*.8:contact*.12)},
+  energy(t,start,strength=1){const p=at(t,start,start+1);show(flow,p*strength);show(spread,p*strength);spread.setAttribute('rx',type==='metal'?mix(12,180,at(t,start,start+4)):mix(12,57,at(t,start,start+4)));spread.setAttribute('ry',type==='metal'?mix(10,150,at(t,start,start+4)):mix(10,60,at(t,start,start+4)));packets.forEach(({e,path,j,k})=>{const u=((t-start)*(type==='metal'?.48:.16)+k/4+j*.07)%1;const pt=path.getPointAtLength(clamp(u)*path.getTotalLength());e.setAttribute('cx',pt.x);e.setAttribute('cy',pt.y);show(e,clamp(u/.08)*clamp((1-u)/.08))})},
+  melt(t,start,p){show(ice,1);move(ice,0,-mix(150,0,at(t,start,start+.8)),Math.max(.015,1-p));show(water,at(t,start+.8,start+1.5));water.setAttribute('rx',12+p*150);water.setAttribute('ry',3+p*19);show(iceFlow,at(t,start+1,start+2)*(1-at(p,.87,.99)));up.forEach(({e,i,k})=>{const u=((t-start)*(type==='metal'?.55:.17)+k/3+i*.08)%1;e.setAttribute('cx',(i-1)*38);e.setAttribute('cy',90-clamp(u)*155);show(e,clamp(u/.1)*clamp((1-u)/.1))})}
+ };
+}
+const A=sample('metal'),B=sample('wood');
+let draw=()=>{};
+const pair=()=>{A.place(295,1010);B.place(785,1010)};
+const note=document.getElementById('note');
+const mode=S.id;
+if(mode==='hook'){
+ heading('Cùng nhiệt độ…','sao lại khác cảm giác?','Chạm vào kim loại và gỗ trong cùng một phòng.');
+ const left=tx(295,570,'Lạnh hơn?',46,teal,800),right=tx(785,570,'Ấm hơn?',46,'#a34b13',800);
+ const c=caption('Bàn tay đang cảm nhận điều gì?','Một khác biệt ở tốc độ truyền nhiệt.');
+ const contact=1.2;
+ draw=t=>{pair();const p=at(t,contact-.8,contact+.2);A.hand(t,p);B.hand(t,p);A.energy(t,contact+.3,.7);B.energy(t,contact+.3,.55);show(left,at(t,contact+.6,contact+1.2));show(right,at(t,contact+.6,contact+1.2));c.forEach(e=>show(e,at(t,T.duration-4,T.duration-3)))};
+}else if(mode==='equal'){
+ heading('Cùng một phòng.','Cùng nhiệt độ.','Đủ lâu để cân bằng nhiệt · Tránh nắng và nguồn nhiệt');
+ const room=sv('g',{});svg.insertBefore(room,svg.children[1]);
+ sv('path',{d:'M95 1230 V535 H985 V1230',fill:'none',stroke:'#d9dfdd','stroke-width':3},room);
+ tx(540,590,'NHIỆT ĐỘ BAN ĐẦU',25,muted,700,room);
+ const c=caption('25°C = 25°C','Con số minh hoạ khi đã cân bằng nhiệt với phòng.');
+ note.textContent='Ví dụ giả định 25°C · Không phải kết quả đo thực tế';
+ draw=t=>{pair();[A,B].forEach(m=>{m.hand(t,1-at(t,0,1),1-at(t,.3,1.1));show(m.thermometer,at(t,1,2));move(m.thermometer,0,mix(40,0,at(t,1,2)))});show(room,at(t,.4,1.2));c.forEach(e=>show(e,at(t,when('hai mươi lăm',T.duration-3)-.3,when('hai mươi lăm',T.duration-3)+.4)))};
+}else if(mode==='metal'){
+ heading('Nhiệt rời tay,','lan nhanh vào kim loại.','Da tay ấm hơn vật → nhiệt truyền sang vật.');
+ const c=caption('TAY → KIM LOẠI','Nhiệt lan ra xa chỗ tiếp xúc.');
+ const contact=when('Khi chạm',2.5),start=when('nhiệt truyền',3.5);
+ draw=t=>{const zoom=at(t,0,1.2);A.place(mix(295,540,zoom),mix(1010,950,zoom),mix(1,1.65,zoom));show(A.label,1-zoom);B.place(mix(785,1350,zoom),1010);show(B.g,1-zoom);A.hand(t,at(t,contact-.8,contact));A.energy(t,start);c.forEach(e=>show(e,at(t,start+.3,start+1)));window.__eduState={mode,direction:'hand-to-object',contact:at(t,contact-.8,contact),spread:A.spread.getAttribute('rx')}};
+}else if(mode==='wood'){
+ heading('Gỗ dẫn nhiệt','chậm hơn.','Vùng tiếp xúc ấm lên, nhiệt khó lan ra xa.');
+ const metalTag=tx(295,590,'Nhiệt lan nhanh',30,teal,700),woodTag=tx(785,590,'Ấm tại chỗ',30,'#a34b13',700);
+ const c=caption('Tay mất nhiệt chậm hơn trên gỗ','Cùng nhiệt độ ban đầu ≠ cùng cảm giác.');
+ draw=t=>{const zoom=at(t,0,1.2);A.place(mix(540,295,zoom),mix(950,1010,zoom),mix(1.65,1,zoom));show(A.label,zoom);B.place(mix(1350,785,zoom),1010);show(B.g,zoom);A.hand(t,1);B.hand(t,at(t,.7,1.6));A.energy(t,0);B.energy(t,1.4);show(metalTag,zoom);show(woodTag,at(t,1.8,2.5));c.forEach(e=>show(e,at(t,when('mất nhiệt chậm',5.5)-.3,when('mất nhiệt chậm',5.5)+.4)));window.__eduState={mode,direction:'hand-to-object',metalSpread:+A.spread.getAttribute('rx'),woodSpread:+B.spread.getAttribute('rx')}};
+}else if(mode==='ice'){
+ heading('Sờ thấy lạnh hơn…','lại làm đá tan nhanh hơn?','Phép thử mới · Hai mẫu cùng nhiệt độ ban đầu');
+ const c=caption('VẬT → ĐÁ LẠNH','Kim loại đưa nhiệt đến viên đá nhanh hơn.');
+ const tag=tx(540,570,'HAI VIÊN ĐÁ GIỐNG NHAU',27,muted,700);
+ note.textContent='Mô phỏng định tính · Không theo thời gian thực · Nguồn: APS';
+ const end=T.duration-1.1;
+ draw=t=>{pair();const p=at(t,2,end);A.melt(t,.35,p*.99);B.melt(t,.35,p*.28);show(tag,at(t,.2,.8));c.forEach(e=>show(e,at(t,when('Lần này',T.duration-4)-.2,when('Lần này',T.duration-4)+.6)));window.__eduState={mode,direction:'object-to-ice',metalRemaining:1-p*.99,woodRemaining:1-p*.28}};
+}else if(mode==='outro'){
+ heading('Bàn tay','không phải nhiệt kế.','Cảm giác còn phụ thuộc tốc độ truyền nhiệt.');
+ const c=caption('Vì sao sàn gạch lạnh hơn thảm?','Thử giải thích bằng chiều truyền nhiệt.');
+ const equal=tx(540,680,'≠',95,'#a34b13',800);
+ const labels=[tx(295,570,'NHIỆT ĐỘ',27,muted,700),tx(785,570,'CẢM GIÁC',27,muted,700)];
+ draw=t=>{pair();show(A.thermometer,1);A.hand(t,0,0);B.hand(t,at(t,.4,1.4));B.energy(t,1.4);show(equal,at(t,.6,1.3));labels.forEach(e=>show(e,at(t,.2,.8)));c.forEach(e=>show(e,at(t,when('Thử giải thích',T.duration-4)-.3,when('Thử giải thích',T.duration-4)+.5)))};
+ note.textContent='Kiến thức: OpenStax · Exploratorium · American Physical Society';
+}else{
+ heading(D.title||'Khoa học quanh ta','Sự dẫn nhiệt',D.caption||D.line||D.quote||'');
+ draw=t=>{pair();A.hand(t,1);B.hand(t,1);A.energy(t,1);B.energy(t,1)};
+}
+VG.addSeek(t=>{draw(t);document.getElementById('progress').style.transform=`scaleX(${clamp((T.start+t)/T.total)})`});
+})();
+</script></body></html>

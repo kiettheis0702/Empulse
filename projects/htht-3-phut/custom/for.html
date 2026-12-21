@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .big { position: absolute; left: 8rem; top: 30rem; margin: 0; font: 900 8.4rem/1 'Be Vietnam Pro'; letter-spacing: -.03em; }
+  .big .f { color: var(--for); } .big small { font-size: 5rem; }
+  .brk { position: absolute; top: 61rem; height: 4rem; border: .8rem solid var(--for); border-bottom: none; border-radius: 1rem 1rem 0 0; box-sizing: border-box; }
+  .span { position: absolute; top: 67rem; height: 6rem; border-radius: 3rem; background: var(--for); opacity: .9; transform-origin: left center; }
+  .bl { position: absolute; top: 53rem; font: 900 3.6rem/1 'Be Vietnam Pro'; color: #fff; background: var(--for); border-radius: 1rem; padding: 1rem 1.6rem; white-space: nowrap; }
+  .rc { position: absolute; top: 92rem; width: 41rem; height: 44rem; border: .55rem solid var(--ink); border-radius: 2.6rem; background: #fff;
+    box-shadow: 1.2rem 1.2rem 0 var(--ink); box-sizing: border-box; padding: 3rem; }
+  .rc h3 { margin: 0; font: 900 7rem/1 'Be Vietnam Pro'; }
+  .rc p { margin: 12rem 0 0; font: 900 4.6rem/1.1 'Be Vietnam Pro'; }
+  .rc .vg-icon { position: absolute; right: 3rem; top: 3rem; }
+  .rc.s h3, .rc.s p { color: var(--since); } .rc.f h3, .rc.f p { color: var(--for); }
+</style>
+</head>
+<body>
+<script>
+  K.init(3);
+  K.strip(3);
+  K.tag('Ga 03 · Since & For', 0);
+  const big = K.h('h1', 'big', '<span class="f">for</span> <small>+ khoảng thời gian</small>');
+  K.a(big, 'k-rise', 0.05, 0.45);
+  const tl = K.timeline({ y: 700, x0: 100, x1: 860, t: 0.2 });
+  const X = (f) => tl.X(f) / 10;
+
+  const ex = [['two years', 'for two years', 0.3, 0.97], ['three days', 'for three days', 0.78, 0.97], ['a long time', 'for a long time', 0.04, 0.97]];
+  const tRule = K.T('chỉ cần nhớ', 0.62);
+  ex.forEach(([k, label, f0, f1], i) => {
+    const t = K.T(k, 0.2 + i * 0.12, -0.3);
+    const tEnd = i < 2 ? K.T(ex[i + 1][0], 0.32 + i * 0.12, -0.35) : tRule;
+    const b = K.h('div', 'brk', '', { left: X(f0), width: X(f1) - X(f0) - 3.5 });
+    const s = K.h('div', 'span', '', { left: X(f0), width: X(f1) - X(f0) - 3.5 });
+    const l = K.h('div', 'bl', label, { left: Math.min(X((f0 + f1) / 2) - 13, 62), top: 53 });
+    K.a(s, 'k-grow', t, 0.6, 'cubic-bezier(.6,0,.2,1)'); K.a(b, 'k-fade', t + 0.4, 0.3); K.a(l, 'k-pop', t + 0.4, 0.4);
+    [b, s, l].forEach((e) => K.out(e, tEnd));
+  });
+
+  const rs = K.h('div', 'rc s', '<h3>since</h3><p>từ khi nào?</p>', { left: 7 });
+  rs.appendChild(VG.icon('flag', { size: '9rem', stroke: 2.4 })); rs.style.color = 'var(--since)';
+  const rf = K.h('div', 'rc f', '<h3>for</h3><p>kéo dài bao lâu?</p>', { left: 54 });
+  rf.appendChild(VG.icon('hourglass', { size: '9rem', stroke: 2.4 })); rf.style.color = 'var(--for)';
+  K.a(rs, 'k-rise', K.T('since là bắt đầu', 0.7), 0.45);
+  K.a(rf, 'k-rise', K.T('còn for là', 0.85), 0.45);
+</script>
+</body>
+</html>

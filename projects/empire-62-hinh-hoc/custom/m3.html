@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<script src="{{PROJECT}}/media/figs.js"></script>
+<script src="{{PROJECT}}/media/formulas.js"></script>
+<script src="{{PROJECT}}/plate.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/refine.css">
+<link rel="stylesheet" href="{{PROJECT}}/motion/reading.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  const D = {"mom": 3, "tex": "S=\\dfrac23\\,Dh", "label": "Mảnh parabol · Archimedes", "fig": "17", "count": 17, "kids": [{"no": 18, "name": "Mảnh parabol đối xứng"}, {"no": 19, "name": "Parabol có dây xiên"}, {"no": 20, "name": "Miền giữa hai parabol"}, {"no": 21, "name": "Cánh hoa parabol"}, {"no": 22, "name": "Tam giác đều bo góc parabol"}], "kidsAt": "Năm công thức"};
+  ST.mom(R, PJ, D);
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitMom(R); };
+</script>
+<script src="{{PROJECT}}/refine.js"></script>
+<script src="{{PROJECT}}/motion/core.js"></script>
+<script src="{{PROJECT}}/motion/accents.js"></script>
+<script src="{{PROJECT}}/motion/reading.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name":"empire/science-lab",
+  "title":"Empire — Phòng thí nghiệm chuyển động",
+  "description":"Mẫu thí nghiệm trực quan về sự nổi: vật thể xuyên cảnh, mặt cắt thân tàu, tải trọng, nước chiếm chỗ và hai lực. Các visual dựng riêng cho bài lực đẩy; chủ đề mới cần mô hình tương ứng.",
+  "kinds":["hook","points","stat","quote","image","outro","compare","cards"],
+  "lead_in":0.3,"tail":0.4,"music_mood":"calm","subtitle_max_chars":36
+}

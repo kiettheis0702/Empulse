@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .q { position: absolute; margin: 0; font: 400 9rem/1 'Pangolin'; color: var(--yellow); }
+  .num { position: absolute; margin: 0; font: 900 4rem/1 'Be Vietnam Pro'; color: #fff; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('01 · Cách dùng · TH1', 0);
+  Z.head('Đã xảy ra, <span class="acc">không rõ lúc nào</span>', { t: 0.05 });
+  const L = Z.line({ top: 58, t: 0.3 });
+  const tW = Z.T('không nói rõ', 0.35), tEx = Z.T('Ví dụ', 0.5), tTw = Z.T('twice', 0.68);
+  const qs = [0.15, 0.38, 0.6].map((f, i) => { const q = Z.h('p', 'q', '?', { left: L.X(f) - 2, top: 43 + (i % 2) * 1.5, r: i % 2 ? 10 : -10 }); Z.a(q, 'z-pop', tW + i * 0.15, 0.35); return q; });
+  qs.forEach((q) => Z.out(q, tEx));
+  [0.25, 0.5].forEach((f, i) => {
+    const pin = Z.h('div', 'z-pin', '', { left: L.X(f) - 1.6, top: 56.4 }); Z.a(pin, 'z-drop', tEx + 0.15 + i * 0.15, 0.4);
+    const n = Z.h('p', 'num', String(i + 1), { left: L.X(f) - 1.2, top: 49 }); Z.a(n, 'z-pop', tTw + i * 0.2, 0.3);
+  });
+  Z.card({ left: 6, top: 74, right: 8, r: -1.5, lbl: 'VÍ DỤ', t: tEx + 0.1, tMark: tEx + 0.8, tVi: Z.T('Tôi đã đến', 0.82),
+    en: 'I <span class="z-mk">have visited</span> Da Nang <span style="border-bottom:.6rem solid var(--g)">twice</span>.',
+    vi: 'Tôi đã đến Đà Nẵng hai lần.' });
+  Z.cap('→ chỉ cần biết: <span style="color:var(--yellow)">đã từng</span>!', 8, 112, tTw + 0.4);
+  Z.sparkle(84, 114, 6, '#FFD84D', tTw + 0.6);
+</script>
+</body>
+</html>

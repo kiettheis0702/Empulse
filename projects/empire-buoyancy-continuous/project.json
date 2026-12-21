@@ -1,0 +1,152 @@
+{
+  "title": "Empire | Tàu thép nổi — motion liên tục",
+  "slug": "empire-buoyancy-continuous",
+  "renderer": "remotion",
+  "template": "empire/remotion",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-NamMinhNeural",
+    "rate": "+2%",
+    "pitch": "-3Hz",
+    "continuous": true,
+    "pause": 0.65,
+    "master": true
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.15
+  },
+  "sfx": false,
+  "brand": {
+    "name": "EMPIRE TEAM",
+    "kicker": "VÌ SAO?",
+    "source": "OpenStax · Science World"
+  },
+  "scenes": [
+    {
+      "id": "question",
+      "kind": "hook",
+      "visual": "buoyancy-film",
+      "step": 0,
+      "title": "THÉP CHÌM.\nTÀU THÉP NỔI?",
+      "subtitle": "Cùng vật liệu. Vì sao khác kết quả?",
+      "takeaway": "Minh họa nguyên lý, không theo tỷ lệ thực.",
+      "narration": "Thả một khối thép đặc xuống nước, nó chìm. Nhưng chiếc tàu cũng làm bằng thép lại nổi. Bí quyết nằm ở hình dạng và phần rỗng bên trong.",
+      "emphasis": [
+        "thép đặc",
+        "phần rỗng"
+      ],
+      "motionCues": {
+        "sink": "nó chìm",
+        "arrive": "nhưng chiếc tàu"
+      }
+    },
+    {
+      "id": "shape",
+      "kind": "compare",
+      "visual": "buoyancy-film",
+      "step": 1,
+      "title": "BÍ MẬT Ở\nKHOANG RỖNG.",
+      "subtitle": "Nhìn cả chiếc tàu, không riêng vỏ thép.",
+      "takeaway": "Khoang rỗng làm giảm khối lượng riêng trung bình.",
+      "narration": "Khối thép đặc có thể tích nhỏ so với khối lượng. Thân tàu bao quanh những khoang rỗng lớn, làm khối lượng riêng trung bình của cả tàu giảm xuống.",
+      "emphasis": [
+        "thể tích",
+        "khoang rỗng"
+      ],
+      "motionCues": {
+        "cutaway": "thân tàu",
+        "volume": "khoang rỗng lớn",
+        "density": "khối lượng riêng trung bình"
+      }
+    },
+    {
+      "id": "displacement",
+      "kind": "image",
+      "visual": "buoyancy-film",
+      "step": 2,
+      "title": "NƯỚC CŨNG\nĐẨY TÀU LÊN.",
+      "subtitle": "Lực đẩy bằng trọng lượng nước bị chiếm chỗ.",
+      "takeaway": "Phần chìm của tàu chiếm chỗ của nước.",
+      "narration": "Khi tàu xuống nước, phần chìm chiếm chỗ của một lượng nước. Theo nguyên lý Ác si mét, lực đẩy lên bằng trọng lượng lượng nước bị chiếm chỗ.",
+      "emphasis": [
+        "lực đẩy",
+        "trọng lượng"
+      ],
+      "motionCues": {
+        "water": "chiếm chỗ",
+        "lift": "lực đẩy lên"
+      }
+    },
+    {
+      "id": "balance",
+      "kind": "formula",
+      "visual": "buoyancy-film",
+      "step": 3,
+      "title": "THÊM HÀNG.\nTÀU ĐỔI THẾ NỔI.",
+      "subtitle": "Nặng hơn → cần chiếm chỗ nhiều nước hơn.",
+      "takeaway": "Tàu chìm thêm một phần khi chất thêm hàng.",
+      "narration": "Tàu chìm xuống một phần cho đến khi lực đẩy cân bằng trọng lực. Khi chất thêm hàng, tàu cần chiếm chỗ nhiều nước hơn nên mớn nước tăng.",
+      "emphasis": [
+        "cân bằng",
+        "nhiều nước hơn"
+      ],
+      "motionCues": {
+        "balance": "cân bằng trọng lực",
+        "cargo": "khi chất thêm hàng"
+      }
+    },
+    {
+      "id": "flood",
+      "kind": "alert",
+      "visual": "buoyancy-film",
+      "step": 4,
+      "title": "KHI NƯỚC\nTRÀN VÀO…",
+      "subtitle": "Khối lượng tăng. Hình dạng ngoài không đổi.",
+      "takeaway": "Ngập đủ nhiều có thể khiến tàu không còn nổi.",
+      "narration": "Nếu nước tràn vào các khoang, khối lượng tăng mà hình dạng ngoài không lớn lên tương ứng. Khi ngập đủ nhiều, tàu có thể mất khả năng nổi.",
+      "emphasis": [
+        "nước tràn",
+        "khối lượng tăng"
+      ],
+      "motionCues": {
+        "flood": "nước tràn",
+        "sink": "khi ngập đủ nhiều"
+      }
+    },
+    {
+      "id": "remember",
+      "kind": "outro",
+      "visual": "buoyancy-film",
+      "step": 5,
+      "title": "THÉP VẪN NẶNG.\nCẤU TRÚC KHÁC.",
+      "subtitle": "Bí quyết nằm ở cả chiếc tàu.",
+      "takeaway": "Lưu lại để giải thích cho một người bạn.",
+      "narration": "Vậy hãy xét cả thép và khoang rỗng của chiếc tàu. Khối lượng riêng trung bình và lượng nước bị chiếm chỗ mới giúp giải thích chuyện nổi hay chìm.",
+      "emphasis": [
+        "cả thép",
+        "khoang rỗng"
+      ],
+      "motionCues": {}
+    }
+  ],
+  "sources": [
+    {
+      "title": "Floaters and Sinkers — Science World",
+      "url": "https://www.scienceworld.ca/resource/floaters-and-sinkers/",
+      "supports": "Buoyant force, displaced water, steel ships"
+    },
+    {
+      "title": "Density — American Chemical Society, chapter 3 lesson 4",
+      "url": "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-3/lesson-4/ch3-l4-lesson-plan.pdf",
+      "supports": "Distinction between material density and hollow object's average density"
+    },
+    {
+      "title": "Archimedes’ Principle — OpenStax College Physics 2e",
+      "url": "https://openstax.org/books/college-physics-2e/pages/11-7-archimedes-principle",
+      "supports": "Force balance, hollow steel ships, displaced water"
+    }
+  ]
+}

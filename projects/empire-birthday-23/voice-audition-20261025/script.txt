@@ -1,0 +1,1 @@
+Hai mươi ba người thôi, mà xác suất có ít nhất hai người trùng sinh nhật đã hơn một nửa! Trùng ngày và tháng thôi nhé. Một năm có tận ba trăm sáu mươi lăm ngày. Sao lại dễ trùng thế? Vì ta đang so mọi cặp trong nhóm. Hai mươi ba người có tới hai trăm năm mươi ba cặp để so! Còn muốn tính chính xác? Hãy tính điều ngược lại: khả năng không ai trùng sinh nhật.

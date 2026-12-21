@@ -1,0 +1,31 @@
+{
+  "title": "62 công thức hình học quét sạch kiến thức – bứt phá điểm toán",
+  "slug": "empire-62-hinh-hoc",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": { "provider": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+18%", "pitch": "+0Hz", "continuous": true, "pause": 0.35 },
+  "music": { "file": "auto", "mood": "upbeat", "volume": 0.2 },
+  "sfx": "rich",
+  "brand": { "name": "Empire Team", "series": "62 công thức hình học" },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Học thuộc lòng sáu mươi hai công thức hình học? Sai cách rồi!",
+      "sfx_cues": [{ "type": "impact", "at": "Sai cách", "volume": 0.7 }]
+    },
+    {
+      "id": "twist",
+      "kind": "points",
+      "narration": "Thật ra gần hết chỉ là con của năm công thức mẹ. Nắm năm cái này là đủ.",
+      "sfx_cues": [{ "type": "riser", "t": 0.05, "volume": 0.35 }, { "type": "ding", "at": "Nắm năm" }]
+    },
+    {
+      "id": "me1",
+      "kind": "formula",
+      "narration": "Mẹ số một: S bằng một phần hai a b sin C. Cho góc C bằng chín mươi độ, ta có ngay tam giác vuông.",
+      "sfx_cues": [{ "type": "whoosh", "at": "chín mươi" }, { "type": "pop", "at": "tam giác vuông" }]
+    }
+  ]
+}

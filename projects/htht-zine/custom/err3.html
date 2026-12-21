@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('05 · Lỗi sai', 0, '#FFB8D9');
+  const tSai = Z.T('là sai', 0.55), tGood = Z.T('phải sửa', 0.7);
+  Z.dymo('Lỗi 4 · thời gian đã qua', { left: 6, top: 23, r: -2, t: 0, bg: '#C62828', size: 3.2 });
+  const b = Z.card({ left: 6, top: 36, right: 9, r: -1, lbl: 'CÂU SAI', t: 0.4, tape: false,
+    en: 'I <span class="x">have visited</span> Da Nang <span style="border-bottom:.6rem solid #E5383B">yesterday</span>.' });
+  Z.strike(b.querySelector('.x'), tSai + 0.15);
+  Z.stamp('bad', 'SAI', 68, 33, tSai);
+  Z.card({ left: 6, top: 70, right: 9, r: 1, lbl: 'SỬA LẠI', t: tGood, tMark: tGood + 0.5, tape: false,
+    en: 'I <span class="z-mk" style="--mk:#9BF0C6">visited</span> Da Nang yesterday.' });
+  Z.stamp('good', 'ĐÚNG', 64, 67, tGood + 0.35);
+  Z.pill('yesterday → quá khứ đơn', { left: 6, top: 104, r: -3, t: tGood + 0.9, bg: '#FFE96B', size: 4 });
+  Z.sparkle(86, 108, 5, '#fff', tGood + 1.1);
+</script>
+</body>
+</html>

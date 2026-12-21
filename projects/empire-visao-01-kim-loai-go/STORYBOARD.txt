@@ -1,0 +1,9 @@
+VÌ SAO? #01 — Cùng nhiệt độ, sao kim loại lạnh hơn gỗ? (làm lại bài 21/10 bằng kit mới; giữ nguyên lời + giọng để so A/B)
+cảnh | lời đọc (mốc) | vật thể | thay đổi nhìn được | kiến thức
+hook | "Cùng nhiệt độ…" | ngón tay trên kim loại và gỗ, dấu ? | ngón tay chạm, nhiệt chạy vào kim loại mạnh, vào gỗ yếu | câu hỏi
+equal | "hai mươi lăm độ C" | 2 nhiệt kế | tay nhấc, nhiệt kế hiện 25°C, dấu = | cân bằng nhiệt
+metal | "Khi chạm" / "nhiệt truyền" | camera zoom vào kim loại | tay chạm, chấm nhiệt lan rộng, vùng da lạnh (teal) | dẫn nhiệt nhanh
+wood | "Gỗ dẫn nhiệt kém hơn" | lùi về cặp | gỗ: nhiệt ở tại chỗ | dẫn nhiệt chậm
+ice | "hai viên đá" / "tan nhanh hơn" | 2 viên đá | đá trên kim loại tan hết, trên gỗ còn; mũi tên vật→đá; đáp án A sáng | đảo chiều truyền nhiệt
+answer | "Cảm giác nóng lạnh" | tay trên cả hai | con dấu "Lạnh hay ấm = tốc độ mất nhiệt" | sự dẫn nhiệt
+outro | "sàn gạch lạnh hơn thảm" | khối đổi thành gạch/thảm | Follow + tập sau | vận dụng

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<style>
+  .brand { position: absolute; left: 12rem; top: 17rem; display: flex; align-items: center; gap: 2rem; }
+  .brand img { height: 8.6rem; filter: drop-shadow(0 0 1.8rem rgba(250,164,20,.6)); }
+  .brand span { font: 700 2.2rem/1.25 var(--body); letter-spacing: .2em; color: var(--mute); }
+  .brand span b { display: block; color: var(--gold); font: 900 3.4rem/1 var(--head); letter-spacing: .06em; }
+
+  .big { position: absolute; left: 10rem; top: 25rem; font: 900 46rem/1 var(--disp); letter-spacing: -.02em;
+    background: linear-gradient(180deg, #FFE08A 0%, #FAA414 55%, #C9700A 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 4rem rgba(250,164,20,.45)); font-variant-numeric: tabular-nums; }
+  .orbit { position: absolute; left: 60rem; top: 27rem; width: 36rem; height: 39rem; }
+  .orbit svg { width: 100%; height: 100%; overflow: visible; }
+  .orbit .ln { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+
+  .t1 { position: absolute; left: 12rem; top: 69.5rem; font: 800 11.5rem/1 var(--disp); color: var(--ink); letter-spacing: .01em; }
+  .t2 { position: absolute; left: 12rem; top: 82rem; font: 900 11.5rem/1 var(--disp); color: var(--gold); letter-spacing: .01em; text-shadow: 0 0 3rem rgba(250,164,20,.4); }
+  .bar { position: absolute; left: 12rem; font: 900 4.4rem/1 var(--body); letter-spacing: .02em; color: #000; padding: 1.3rem 2.2rem; border-radius: 1.2rem; transform-origin: left center; }
+  .bar.b1 { top: 96rem; background: var(--c2); box-shadow: 0 0 3rem rgba(61,220,255,.45); }
+  .bar.b2 { top: 104.6rem; background: var(--c3); box-shadow: 0 0 3rem rgba(255,95,162,.45); }
+  @keyframes punch { from { transform: scale(1.14); } to { transform: none; } }
+  @keyframes bar-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  .bar { animation: bar-in .45s cubic-bezier(.22,1,.36,1) both; }
+
+  .parts { position: absolute; left: 12rem; width: 66rem; top: 116rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .pt6 { display: flex; align-items: center; gap: 1.4rem; height: 7.6rem; padding: 0 1.8rem; border-radius: 1.6rem;
+    border: .22rem solid var(--pc); background: rgba(0,0,0,.6); box-shadow: 0 0 1.8rem color-mix(in srgb, var(--pc) 35%, transparent); }
+  .pt6 b { font: 900 4.4rem/1 var(--head); color: var(--pc); min-width: 5rem; }
+  .pt6 span { font: 700 2.1rem/1.15 var(--body); color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root');
+  const PJ = '{{PROJECT}}';
+  ST.background(R, PJ + '/media/logo-gold.png');
+
+  const brand = VG.el('div', 'brand');
+  brand.innerHTML = '<img src="' + PJ + '/media/crown-gold.png" alt=""><span><b>EMPIRE TEAM</b>ÔN THI V-ACT 2027</span>';
+  R.appendChild(brand);
+
+  // "62" đếm lên
+  // khung 0.00s đã có số 62 rõ nét: chỉ "đập" scale nhẹ, không fade từ đen
+  const big = VG.el('div', 'big'); big.textContent = '62'; big.style.animation = 'punch .55s cubic-bezier(.22,1,.36,1) 0s both'; R.appendChild(big);
+
+  // chùm hình học neon vẽ tay bên phải số 62
+  const orb = VG.el('div', 'orbit'); R.appendChild(orb);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 360 460'); orb.appendChild(svg);
+  const add = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  add('polygon', { points: '40,170 180,20 250,170', class: 'ln', stroke: ST.C.y });
+  add('circle', { cx: 250, cy: 270, r: 88, class: 'ln', stroke: ST.C.c });
+  add('line', { x1: 250, y1: 270, x2: 338, y2: 270, class: 'ln', stroke: ST.C.c });
+  add('polyline', { points: '30,300 130,300 130,410 30,410 30,300 70,260 170,260 130,300', class: 'ln', stroke: ST.C.p });
+  add('polyline', { points: '170,260 170,370 130,410', class: 'ln', stroke: ST.C.p });
+  add('ellipse', { cx: 120, cy: 440, rx: 90, ry: 16, class: 'ln', stroke: ST.C.g });
+  VG.draw(svg, 0.15, 1.6);
+  VG.camera(orb, [{ t: 0, rotate: -6, scale: .96 }, { t: 4.5, rotate: 4, scale: 1.04 }]);
+
+  const words = (p, d) => { const t = VG.timeOf(p); return t == null ? d : Math.max(0, t - 0.08); };
+  const t1 = VG.el('div', 't1 a-up'); t1.textContent = 'CÔNG THỨC'; VG.reveal(t1, Math.min(0.06, words('công thức', 0.06))); R.appendChild(t1);
+  const t2 = VG.el('div', 't2 a-up'); t2.textContent = 'HÌNH HỌC'; VG.reveal(t2, Math.min(0.2, words('hình học', 0.2))); R.appendChild(t2);
+  const b1 = VG.el('div', 'bar b1'); b1.textContent = 'QUÉT SẠCH KIẾN THỨC'; VG.reveal(b1, words('quét sạch', 1.4)); R.appendChild(b1);
+  const b2 = VG.el('div', 'bar b2'); b2.textContent = 'BỨT PHÁ ĐIỂM TOÁN'; VG.reveal(b2, words('bứt phá', 2.2)); R.appendChild(b2);
+
+  const grid = VG.el('div', 'parts'); R.appendChild(grid);
+  const tp = words('quét sạch', 1.4) + 0.15;   // chip lên sớm để kịp đọc trước khi chuyển cảnh
+  ST.PARTS.forEach((p, i) => {
+    const e = VG.el('div', 'pt6 a-pop'); e.style.setProperty('--pc', p.c);
+    e.innerHTML = '<b>' + p.n + '</b><span>' + VG.esc(p.name) + '</span>';
+    VG.reveal(e, tp + i * 0.09); grid.appendChild(e);
+  });
+</script>
+</body>
+</html>

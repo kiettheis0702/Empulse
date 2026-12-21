@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+  @font-face { font-family: 'STIX Two Text'; font-style: normal; font-weight: 400 700; src: url('{{SHARED}}/fonts/STIXTwoText%5Bwght%5D.ttf') format('truetype'); }
+  @font-face { font-family: 'STIX Two Text'; font-style: italic; font-weight: 400 700; src: url('{{SHARED}}/fonts/STIXTwoText-Italic%5Bwght%5D.ttf') format('truetype'); }
+  body { background-color: #F3EFE6;
+    background-image: linear-gradient(rgba(21,23,28,.05) 2px, transparent 2px), linear-gradient(90deg, rgba(21,23,28,.05) 2px, transparent 2px);
+    background-size: 4rem 4rem; background-position: -0.1rem -0.1rem; }
+  .pf-root { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+<script>window.PF_LOGO = '{{SHARED}}/../../assets/brand/empire/logo-original.png';</script>
+<script src="{{PROJECT}}/physics.js"></script>
+</head>
+<body>
+<script>
+  VG.subtitles = false;
+  const { C, SANS, el, at, ease, back } = PF;
+  const S0 = PF.start();
+  const svg = PF.root();
+  const osc = PF.osc(svg);
+
+  // cover block: crown + giant 12 + what it is
+  const cover = el('g', {}, svg);
+  const crown = PF.crown(svg, 72, 170, 120);
+  el('text', { x: 62, y: 540, 'font-family': SANS, 'font-weight': 900, 'font-size': 300, 'letter-spacing': -12, fill: C.gold }, cover, '12');
+  el('text', { x: 470, y: 400, 'font-family': SANS, 'font-weight': 900, 'font-size': 66, fill: C.ink }, cover, 'CÔNG THỨC');
+  el('text', { x: 470, y: 486, 'font-family': SANS, 'font-weight': 900, 'font-size': 66, fill: C.ink }, cover, 'VẬT LÝ 11');
+  el('text', { x: 472, y: 540, 'font-family': SANS, 'font-weight': 800, 'font-size': 26, 'letter-spacing': 3, fill: C.teal }, cover, 'ÔN THI CUỐI KÌ 1');
+
+  // header that takes over at the end of the hook (same place as in the next scene)
+  const head = PF.header(svg, 1, 12);
+  head.crown.remove();
+
+  // save prompt
+  const save = el('g', {}, svg);
+  el('rect', { x: 72, y: 1170, width: 640, height: 84, rx: 42, fill: C.ink, 'data-vg-bg': 1 }, save);
+  el('path', { d: 'M116 1190 h28 v44 l-14 -10 l-14 10 z', fill: C.gold }, save);
+  el('text', { x: 166, y: 1224, 'font-family': SANS, 'font-weight': 700, 'font-size': 33, fill: '#FFFDF8' }, save, 'Lưu lại — ôn dần trước giờ thi');
+
+  const cap = PF.caption(svg, 1440);
+  const tSave = VG.voiceStart + 0.9;
+  const D = VG.duration;
+
+  VG.addSeek((t) => {
+    const T = S0 + t;
+    osc.update(T);
+    cap(t);
+    // hand-off to the header in the last .5 s
+    const h = ease(at(t, D - 0.55, D - 0.05));
+    cover.setAttribute('opacity', 1 - h);
+    cover.setAttribute('transform', `translate(0 ${(-40 * h).toFixed(1)})`);
+    crown.place(72, 170, 120 - 44 * h);
+    head.g.setAttribute('opacity', h);
+    head.fill(0);
+    osc.ro.setAttribute('opacity', h);
+    const s = back(at(t, tSave, tSave + 0.45));
+    save.setAttribute('opacity', Math.min(1, s) * (1 - h));
+    save.setAttribute('transform', `translate(72 1212) scale(${(0.6 + 0.4 * s).toFixed(3)}) translate(-72 -1212)`);
+  });
+</script>
+</body>
+</html>

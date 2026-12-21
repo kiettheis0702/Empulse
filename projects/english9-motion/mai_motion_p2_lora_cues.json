@@ -1,0 +1,169 @@
+{
+  "video": "../../output/english9-p2-motion.mp4",
+  "sfx_wav": "../../work/english9-motion/p2-motion-sfx-raw.wav",
+  "out_mp4": "../../output/mai-motion-p2-lora.mp4",
+  "out_srt": "../../output/mai-motion-p2-lora.srt",
+  "job_name": "mai-motion-p2-co-mai-lora-d",
+  "voice": "co-mai-lora-d",
+  "engine": "voxcpm2",
+  "style_preset": "tiktok-viral",
+  "base_tempo": 1.15,
+  "cues": [
+    {
+      "id": "01_hook",
+      "start": 0.15,
+      "end": 6.25,
+      "text": "Phần hai đây! Ôn trọn ngữ pháp cuối kỳ Tiếng Anh 9, bốn chủ điểm từ U nít bốn đến sáu nha!"
+    },
+    {
+      "id": "02_card1",
+      "start": 6.6,
+      "end": 8.55,
+      "text": "Một: thì quá khứ tiếp diễn!"
+    },
+    {
+      "id": "03_pc_f1",
+      "start": 9.0,
+      "end": 16.3,
+      "text": "Công thức: chủ ngữ cộng <en>was</en> hoặc <en>were</en>, rồi cộng vớp ing. Phủ định thêm <en>not</en>, câu hỏi thì đưa <en>was</en> hoặc <en>were</en> lên đầu."
+    },
+    {
+      "id": "04_pc_f2",
+      "start": 16.5,
+      "end": 21.4,
+      "text": "Ghi nhớ nhé: <en>I, he, she, it</en> thì đi với <en>was</en>. Còn <en>you, we, they</en> thì đi với <en>were</en>."
+    },
+    {
+      "id": "05_pc_u1",
+      "start": 22.0,
+      "end": 27.0,
+      "text": "Dùng khi một hành động đang diễn ra trong quá khứ thì có việc khác chen ngang."
+    },
+    {
+      "id": "06_pc_u2",
+      "start": 27.2,
+      "end": 30.0,
+      "text": "Ví dụ như: <en>She was cooking when the phone rang.</en>"
+    },
+    {
+      "id": "07_pc_u3",
+      "start": 30.2,
+      "end": 33.5,
+      "text": "Dấu hiệu: <en>at eight p.m. yesterday, when, while</en>."
+    },
+    {
+      "id": "08_card2",
+      "start": 33.8,
+      "end": 35.75,
+      "text": "Hai: câu ước ở hiện tại!"
+    },
+    {
+      "id": "09_wish_f1",
+      "start": 36.2,
+      "end": 41.6,
+      "text": "Ước điều trái với hiện tại: chủ ngữ cộng <en>wish</en>, cộng chủ ngữ, rồi động từ lùi về quá khứ đơn."
+    },
+    {
+      "id": "10_wish_f2",
+      "start": 41.8,
+      "end": 46.6,
+      "text": "Thực tế đang bận quá, nên mình ước: <en>I wish I had more free time.</en>"
+    },
+    {
+      "id": "11_wish_be1",
+      "start": 47.1,
+      "end": 51.5,
+      "text": "Lưu ý: động từ <en>be</en> trong câu ước dùng <en>were</en> cho tất cả các ngôi."
+    },
+    {
+      "id": "12_wish_be2",
+      "start": 51.7,
+      "end": 54.7,
+      "text": "Ví dụ như: <en>I wish it were Sunday.</en>"
+    },
+    {
+      "id": "13_card3",
+      "start": 55.0,
+      "end": 56.95,
+      "text": "Ba: thì hiện tại hoàn thành!"
+    },
+    {
+      "id": "14_pp_f1",
+      "start": 57.4,
+      "end": 64.7,
+      "text": "Công thức: chủ ngữ cộng <en>have, has</en> cộng động từ cột ba. Phủ định thêm <en>not</en>, câu hỏi thì đảo <en>have, has</en> lên đầu."
+    },
+    {
+      "id": "15_pp_f2",
+      "start": 64.9,
+      "end": 69.8,
+      "text": "Ghi nhớ nhé: <en>I, you, we, they</en> dùng <en>have</en>, còn <en>he, she, it</en> dùng <en>has</en>."
+    },
+    {
+      "id": "16_pp_u1",
+      "start": 70.4,
+      "end": 76.7,
+      "text": "Dùng để kể trải nghiệm, việc đã xảy ra mà không rõ lúc nào, hoặc bắt đầu trong quá khứ kéo dài đến bây giờ."
+    },
+    {
+      "id": "17_pp_u2",
+      "start": 76.9,
+      "end": 81.1,
+      "text": "Dấu hiệu nhận biết: <en>ever, never, already, just, yet, since, for</en>."
+    },
+    {
+      "id": "18_pp_u3",
+      "start": 81.3,
+      "end": 85.9,
+      "text": "Ví dụ như: <en>I have visited</en> Huế <en>twice</en>, tức là đã đến Huế hai lần."
+    },
+    {
+      "id": "19_card4",
+      "start": 86.2,
+      "end": 88.15,
+      "text": "Bốn: tu vớp hay vớp ing!"
+    },
+    {
+      "id": "20_sort_tov",
+      "start": 88.6,
+      "end": 95.6,
+      "text": "Đi với tu vớp: <en>want, hope, decide, plan, agree, need, learn</en> và <en>would like</en>."
+    },
+    {
+      "id": "21_sort_ing",
+      "start": 95.8,
+      "end": 103.9,
+      "text": "Còn đi với vớp ing: <en>enjoy, avoid, finish, mind, keep, practise</en> và <en>suggest</en>."
+    },
+    {
+      "id": "22_both1",
+      "start": 104.6,
+      "end": 109.6,
+      "text": "Dùng được cả hai, nghĩa gần như không đổi: <en>like, love, hate, start, begin, continue</en>."
+    },
+    {
+      "id": "23_both2",
+      "start": 109.8,
+      "end": 116.0,
+      "text": "Ví dụ tổng hợp: <en>He enjoys playing football, and he wants to become a footballer.</en>"
+    },
+    {
+      "id": "24_recap1",
+      "start": 116.6,
+      "end": 126.0,
+      "text": "Tóm lại: quá khứ tiếp diễn dùng <en>was</en> hoặc <en>were</en> cộng vớp ing; câu ước dùng <en>wish</en> cộng quá khứ đơn; hiện tại hoàn thành dùng <en>have</en> hoặc <en>has</en> cộng động từ cột ba."
+    },
+    {
+      "id": "25_recap2",
+      "start": 126.2,
+      "end": 129.1,
+      "text": "Chụp màn hình lại để ôn nha!"
+    },
+    {
+      "id": "26_outro",
+      "start": 129.5,
+      "end": 135.0,
+      "text": "Chúc các bạn bứt phá đạt điểm mười Tiếng Anh cuối kỳ! Bấm <en>follow</en> để ôn thêm cùng mình nhé!"
+    }
+  ]
+}

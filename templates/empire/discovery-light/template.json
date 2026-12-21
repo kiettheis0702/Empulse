@@ -1,0 +1,21 @@
+{
+  "name": "empire/discovery-light",
+  "title": "Empire Khám phá — nền sáng",
+  "description": "Nhận diện Empire: logo cam vàng gốc, nền trắng ấm, chữ Be Vietnam Pro navy, ảnh lớn và bản đồ sáng. Phù hợp kiến thức phổ thông, địa lý và bài học ngắn.",
+  "kinds": ["hook", "points", "stat", "quote", "image", "outro", "map", "compare", "cards"],
+  "lead_in": 0.3,
+  "tail": 0.4,
+  "music_mood": "news",
+  "subtitle_max_chars": 36,
+  "fields": {
+    "hook": "title, title_lines[], subtitle, image",
+    "points": "title, title_lines[], points[]",
+    "stat": "title, value, label, desc",
+    "quote": "quote, author",
+    "image": "title, image, caption",
+    "outro": "title, title_lines[], line, cta",
+    "map": "title, highlight[], focus, figures[[label,value]], note",
+    "compare": "title, left{name,code,points[]}, right{name,code,points[]}, verdict",
+    "cards": "title, cards[{title,text,icon}]"
+  }
+}

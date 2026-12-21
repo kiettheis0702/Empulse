@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/kit.css">
+<script src="{{PROJECT}}/kit.js"></script>
+<style>
+  .ticket { left: 8rem; top: 15rem; }
+  .t-small { position: absolute; left: 8rem; top: 23rem; font: 800 4.6rem/1 'Be Vietnam Pro'; margin: 0; color: var(--muted); }
+  .t-big { position: absolute; left: 7.4rem; right: 4rem; top: 32.5rem; white-space: nowrap; font: 900 11.6rem/1.02 'Be Vietnam Pro'; letter-spacing: -.035em; margin: 0; }
+  .t-big .l2 { display: inline-block; color: #fff; background: var(--c2); padding: 0 .12em .06em; border-radius: .12em; margin-top: .08em; }
+  .t-en { position: absolute; left: 8rem; top: 62rem; font: 700 3.6rem/1 'Be Vietnam Pro'; color: var(--muted); margin: 0; letter-spacing: .02em; }
+  .trap { position: absolute; font: 900 3.8rem/1 'Be Vietnam Pro'; padding: 1.4rem 2.4rem; background: #fff; color: var(--bad);
+    border: .55rem solid var(--bad); border-radius: 1.4rem; box-shadow: .9rem .9rem 0 var(--ink); white-space: nowrap; }
+  .trap .q { color: var(--ink); }
+  .go { position: absolute; left: 8rem; right: 9rem; top: 117rem; background: var(--ink); color: #fff; border-radius: 2.4rem; padding: 3rem 3.6rem;
+    box-shadow: 1.2rem 1.2rem 0 var(--c2); }
+  .go p { margin: 0; font: 900 5.4rem/1.15 'Be Vietnam Pro'; }
+  .go p .y { color: var(--hi); }
+  .go small { display: block; margin-top: 1rem; font: 700 2.8rem/1 'Be Vietnam Pro'; letter-spacing: .14em; text-transform: uppercase; color: #C9CEDA; }
+</style>
+</head>
+<body>
+<script>
+  K.init(0);
+  // frame 0: title already readable
+  const tk = K.chip('<span style="color:var(--c2)">●</span> 3 PHÚT TỔNG ÔN', 8, 15, 0, { size: 3.2, anim: 'k-none', dur: 0.01 });
+  K.h('p', 't-small', 'Thì');
+  const big = K.h('h1', 't-big', 'HIỆN TẠI<br><span class="l2">HOÀN THÀNH</span>');
+  const en = K.h('p', 't-en', 'Present Perfect · have / has + V3');
+
+  // the line: QUÁ KHỨ ──────► BÂY GIỜ
+  const tl = K.timeline({ y: 820, x0: 100, x1: 860, t: 0.15, dur: 1.1 });
+  // train rides the line once
+  const tr = K.s('g', {});
+  tr.innerHTML = `<rect x="-60" y="-26" width="120" height="52" rx="26" fill="#141A2E"/>
+    <rect x="-42" y="-12" width="22" height="18" rx="4" fill="#FFD43B"/><rect x="-11" y="-12" width="22" height="18" rx="4" fill="#FFD43B"/>
+    <rect x="20" y="-12" width="22" height="18" rx="4" fill="#FFD43B"/>`;
+  const st = document.createElement('style');
+  st.textContent = '@keyframes ride { from { transform: translate(100px, 760px); } to { transform: translate(790px, 760px); } }';
+  document.head.appendChild(st);
+  tr.style.animation = 'ride 2.6s cubic-bezier(.45,0,.25,1) 0.4s both';
+
+  // traps — the three classic mistakes drop onto the stage
+  const t1 = K.T('nhầm công thức', 0.33), t2 = K.T('have has', 0.42), t3 = K.T('since for', 0.5);
+  const traps = [
+    K.h('div', 'trap', 'Công thức<span class="q">?</span>', { left: 8, top: 94 }),
+    K.h('div', 'trap', 'have <span class="q">hay</span> has<span class="q">?</span>', { left: 52, top: 92 }),
+    K.h('div', 'trap', 'since <span class="q">hay</span> for<span class="q">?</span>', { left: 26, top: 104.5 }),
+  ];
+  [[traps[0], t1, '-4deg'], [traps[1], t2, '3deg'], [traps[2], t3, '-2deg']].forEach(([el, t, r]) => { el.style.setProperty('--r', r); K.a(el, 'k-drop', t, 0.5, 'cubic-bezier(.3,1.4,.4,1)'); });
+  K.a(K.root, 'k-shake', t1 + 0.35, 0.4, 'linear', 'none');
+
+  // resolution card
+  const tGo = K.T('Cùng chị Mai', 0.82);
+  const tQ = K.T('Vậy làm sao', 0.66);
+  traps.forEach((el) => K.dim(el, tQ));
+  const go = K.h('div', 'go', '<p>Cùng chị Mai ôn trọn<br><span class="y">trong 3 phút</span></p><small>5 ga · 1 tuyến · về đích BÂY GIỜ</small>');
+  K.a(go, 'k-rise', tGo, 0.5);
+  traps.forEach((el) => K.out(el, tGo - 0.1));
+</script>
+</body>
+</html>

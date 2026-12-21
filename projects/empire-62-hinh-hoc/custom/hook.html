@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+<link rel="stylesheet" href="{{PROJECT}}/refine.css">
+<link rel="stylesheet" href="{{PROJECT}}/motion/reading.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  ST.background(R, PJ);
+  ST.brand(R, PJ);
+
+  // khung 0.00s: tiêu đề đã có sẵn
+  const h = VG.el('div', 'h1'); h.style.top = '28rem'; h.style.fontSize = '7.4rem';
+  h.innerHTML = 'HỌC THUỘC <em>62</em> CÔNG THỨC?'; h.style.animation = 'punch .5s cubic-bezier(.22,1,.36,1) 0s both'; R.appendChild(h);
+
+  // bức tường 62 công thức thật (theo thứ tự PDF), lấp đầy trong 0,7 s
+  const W = ST.wall(R);
+  window.__setup = async () => { if (document.fonts) await document.fonts.ready; ST.fitChips(W.chips); };
+  W.chips.forEach((c, i) => { c.el.style.animation = 'pop-in .35s cubic-bezier(.22,1,.36,1) ' + (0.02 + i * 0.011).toFixed(3) + 's both'; });
+
+  // "Sai cách rồi!" → tường mờ đi + rung nhẹ, con dấu đập xuống
+  const tS = (VG.timeOf('Sai cách') ?? 2.2) - 0.05;
+  VG.addSeek((t) => {
+    const k = ST.clamp((t - (tS - 0.16)) / 0.16);
+    W.el.style.opacity = (1 - 0.78 * k).toFixed(3);
+    const s = t > tS && t < tS + 0.35 ? Math.sin((t - tS) * 70) * 0.9 * (1 - (t - tS) / 0.35) : 0;
+    W.el.style.transform = 'translateX(' + s.toFixed(2) + 'rem)';
+  });
+  const st = VG.el('div', 'stamp'); st.textContent = 'SAI CÁCH!';
+  st.style.animation = 'stamp-in .38s cubic-bezier(.3,1.4,.5,1) ' + tS.toFixed(3) + 's both'; R.appendChild(st);
+</script>
+<script src="{{PROJECT}}/refine.js"></script>
+<script src="{{PROJECT}}/reading-cues.js"></script>
+<script src="{{PROJECT}}/motion/core.js"></script>
+<script src="{{PROJECT}}/motion/accents.js"></script>
+<script src="{{PROJECT}}/motion/reading.js"></script>
+</body>
+</html>

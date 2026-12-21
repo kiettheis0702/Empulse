@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="{{PROJECT}}/stage.css">
+<script src="{{PROJECT}}/vendor/katex/katex.min.js"></script>
+<script src="{{PROJECT}}/stage.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  VG.subtitles = false;
+  const R = document.getElementById('root'), PJ = '{{PROJECT}}';
+  const G = ST.GOLD, gold = (s) => '\\textcolor{' + G + '}{' + s + '}';
+  ST.background(R, PJ);
+  ST.brand(R, PJ, 'CÔNG THỨC MẸ SỐ 1');
+
+  const t90 = (VG.timeOf('chín mươi') ?? 3.0) - 0.1;
+  const tKid = (VG.timeOf('tam giác vuông') ?? 4.4) - 0.1;
+  ST.counter(R, (t) => (t >= tKid ? 2 : 1));
+
+  // công thức mẹ: 3 trạng thái nối nhau (tắt hẳn trước khi trạng thái sau hiện)
+  const box = VG.el('div', 'mbig'); R.appendChild(box);
+  const tag = VG.el('div', 'tag'); tag.textContent = 'Diện tích đa giác'; box.appendChild(tag);
+  const states = [
+    { tex: 'S=\\dfrac12\\,ab\\,' + gold('\\sin C'), on: 0, off: t90 },
+    { tex: 'S=\\dfrac12\\,ab\\,' + gold('\\sin 90^\\circ'), on: t90 + 0.14, off: t90 + 1.3 },
+    { tex: 'S=\\dfrac12\\,ab\\,' + gold('\\cdot 1'), on: t90 + 1.44, off: null },
+  ];
+  states.forEach((s) => {
+    const p = VG.el('p', 'fx'); p.innerHTML = ST.tex(s.tex); box.appendChild(p);
+    const a = [];
+    if (s.on > 0) a.push('up-in .32s cubic-bezier(.22,1,.36,1) ' + s.on.toFixed(3) + 's both');
+    if (s.off != null) a.push('fade-out .12s linear ' + (s.off - 0.12).toFixed(3) + 's forwards');
+    p.style.animation = a.join(', ');
+  });
+  const note = VG.el('div', 'note'); note.innerHTML = 'vì sin 90° = 1'; note.style.left = '62rem'; note.style.top = '42rem';
+  note.style.animation = 'fade-in .3s ease ' + (t90 + 1.55).toFixed(3) + 's both'; R.appendChild(note);
+
+  // tam giác: góc C mở từ 58° → 90°
+  const fig = VG.el('div', 'fig'); R.appendChild(fig);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '60 0 720 360'); fig.appendChild(svg);
+  const mk = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  const C = [190, 320], B = [700, 320], L = 250;
+  const fill = mk('polygon', { class: 'fill', 'data-vg-bg': '1' });
+  const eCB = mk('line', { class: 'ln', x1: C[0], y1: C[1], x2: B[0], y2: B[1] });
+  const eCA = mk('line', { class: 'ln', x1: C[0], y1: C[1] });
+  const eAB = mk('line', { class: 'ln' });
+  const arc = mk('path', { class: 'ln acc', 'stroke-width': 4 });
+  const sq = mk('polyline', { class: 'ln acc', 'stroke-width': 4, points: [C[0] + 34, C[1], C[0] + 34, C[1] - 34, C[0], C[1] - 34].join(',') });
+  const tA = mk('text', { class: 'up', 'text-anchor': 'middle' }); tA.textContent = 'A';
+  const tB = mk('text', { class: 'up', x: B[0] + 30, y: B[1] + 12 }); tB.textContent = 'B';
+  const tC = mk('text', { class: 'up g', x: C[0] - 44, y: C[1] + 12 }); tC.textContent = 'C';
+  const la = mk('text', { x: (C[0] + B[0]) / 2, y: C[1] + 52, 'text-anchor': 'middle' }); la.textContent = 'a';
+  const lb = mk('text', { 'text-anchor': 'middle' }); lb.textContent = 'b';
+  const all = [eCB, eCA, eAB];
+  VG.draw({ querySelectorAll: () => all }, 0.05, 0.7);
+  [fill, tA, tB, tC, la, lb].forEach((e, i) => { e.style.animation = 'fade-in .3s ease ' + (0.45 + i * 0.05).toFixed(3) + 's both'; });
+
+  VG.addSeek((t) => {
+    const k = ST.inout((t - t90) / 0.7);
+    const th = (58 + 32 * k) * Math.PI / 180;
+    const A = [C[0] + L * Math.cos(th), C[1] - L * Math.sin(th)];
+    eCA.setAttribute('x2', A[0]); eCA.setAttribute('y2', A[1]);
+    eAB.setAttribute('x1', A[0]); eAB.setAttribute('y1', A[1]); eAB.setAttribute('x2', B[0]); eAB.setAttribute('y2', B[1]);
+    fill.setAttribute('points', [C, A, B].map((p) => p.join(',')).join(' '));
+    tA.setAttribute('x', A[0] - 30 * Math.cos(th) - 30); tA.setAttribute('y', A[1] + 6);   // nhãn A nằm bên trái đỉnh, không chạm công thức phía trên
+    const m = [(C[0] + A[0]) / 2, (C[1] + A[1]) / 2];
+    lb.setAttribute('x', m[0] - 34 * Math.sin(th)); lb.setAttribute('y', m[1] - 34 * Math.cos(th) + 8);
+    const r = 46, ex = C[0] + r * Math.cos(th), ey = C[1] - r * Math.sin(th);
+    arc.setAttribute('d', 'M ' + (C[0] + r) + ' ' + C[1] + ' A ' + r + ' ' + r + ' 0 0 0 ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
+    const right = k > 0.98;
+    arc.style.opacity = t < 0.5 ? 0 : (right ? 0 : 1);
+    sq.style.opacity = right ? 1 : 0;
+  });
+
+  // công thức con rơi ra
+  const kid = VG.el('div', 'kid a-pop');
+  kid.innerHTML = '<span class="no">02</span><span class="nm">Tam giác vuông</span><p class="fx">' + ST.tex('S=\\dfrac12\\,ab') + '</p>';
+  VG.reveal(kid, tKid); R.appendChild(kid);
+
+  // tiến độ trong họ: 10 công thức con
+  const fam = VG.el('div', 'fam'); fam.innerHTML = '<span class="t">Họ số 1 · 10 công thức</span><span class="dots"></span>'; R.appendChild(fam);
+  const dots = fam.querySelector('.dots'); for (let i = 0; i < 10; i++) dots.appendChild(VG.el('i'));
+  VG.addSeek((t) => { const n = t >= tKid ? 2 : 1; Array.from(dots.children).forEach((d, i) => d.classList.toggle('on', i < n)); });
+</script>
+</body>
+</html>

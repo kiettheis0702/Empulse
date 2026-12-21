@@ -1,0 +1,45 @@
+{
+  "title": "Empire | 12 công thức Vật lý 11 cuối kì 1 — bản thử 10 giây, thiết kế mới",
+  "slug": "empire-vl11-v2",
+  "renderer": "html",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+15%",
+    "continuous": true,
+    "pause": 0.45,
+    "master": true,
+    "align": true
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.07
+  },
+  "sfx": false,
+  "brand": {
+    "name": "EMPIRE"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "title": "12 công thức Vật lý 11 cuối kì 1",
+      "narration": "Mười hai công thức Vật lý mười một, phải nhớ trước khi thi cuối kì một."
+    },
+    {
+      "id": "dd1",
+      "kind": "points",
+      "title": "Phương trình dao động điều hoà",
+      "narration": "Dao động điều hoà: li độ x bằng A cos, ô mê ga t cộng phi. A biên độ, ô mê ga tần số góc, phi pha ban đầu."
+    }
+  ],
+  "sources": [
+    {
+      "url": "SGK Vật lí 11 (KNTT / CTST / Cánh Diều) — Chương Dao động, Phương trình dao động điều hoà",
+      "supports": "x = A cos(ωt + φ); A biên độ, ω tần số góc, φ pha ban đầu; T = 2π/ω. Con số 12 công thức là tạm, chốt theo đề cương."
+    }
+  ]
+}

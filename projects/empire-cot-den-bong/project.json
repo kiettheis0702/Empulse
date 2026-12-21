@@ -1,0 +1,79 @@
+{
+  "title": "Đo chiều cao cột đèn bằng bóng (Pilot Empire · Toán THCS)",
+  "slug": "empire-cot-den-bong",
+  "renderer": "html",
+  "template": "empire/vi-sao",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+4%",
+    "continuous": true
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "EMPIRE",
+    "series": "VÌ SAO?",
+    "theme": "kem"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Bạn có thể đo chiều cao cột đèn từ dưới đất, chỉ cần một que cao một mét và hai cái bóng.",
+      "cover": "ĐO CỘT ĐÈN\nBẰNG CÁI BÓNG?",
+      "title": "Đo cột đèn cao từ dưới đất?",
+      "emphasis": [
+        "que cao một mét",
+        "hai cái bóng"
+      ],
+      "image": {
+        "path": "media/streetlamp-photo.png"
+      }
+    },
+    {
+      "id": "measure",
+      "kind": "explain",
+      "narration": "Đặt một que cao một mét thẳng đứng ngay cạnh chân cột đèn. Ví dụ đo cùng một lúc vào buổi chiều, bóng que dài đúng nửa mét, còn bóng cột đèn trải dài ba mét trên mặt sân phẳng.",
+      "chapter": "ĐO CÙNG LÚC",
+      "pill": "Bóng que 0,5 m · Bóng cột 3 m",
+      "title": "Đặt que 1m cạnh cột đèn",
+      "emphasis": [
+        "nửa mét",
+        "ba mét"
+      ],
+      "image": {
+        "path": "media/diagram-measure.png"
+      }
+    },
+    {
+      "id": "compare-shadows",
+      "kind": "explain",
+      "narration": "Tia nắng chiếu gần như song song. Hai tam giác vuông tạo bởi que, cột và hai cái bóng có cùng góc nghiêng, nên chúng đồng dạng.",
+      "chapter": "CƠ CHẾ HÌNH HỌC",
+      "pill": "Cùng góc nắng : 2 tam giác đồng dạng",
+      "title": "Hai tam giác vuông đồng dạng",
+      "emphasis": [
+        "song song",
+        "cùng góc nghiêng",
+        "đồng dạng"
+      ],
+      "image": {
+        "path": "media/diagram-similar-triangles.png"
+      }
+    },
+    {
+      "id": "answer",
+      "kind": "answer",
+      "narration": "Bóng cột dài gấp sáu lần bóng que. Vậy cột cũng cao gấp sáu lần que, tức sáu mét.",
+      "chapter": "CHỐT KIẾN THỨC",
+      "takeaway": "Tỉ lệ chiều cao = Tỉ lệ bóng = 6 m",
+      "title": "Bóng gấp 6 lần, cột cao 6 mét!",
+      "emphasis": [
+        "gấp sáu lần",
+        "sáu mét"
+      ]
+    }
+  ]
+}

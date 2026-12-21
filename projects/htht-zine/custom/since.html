@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<link rel="stylesheet" href="{{PROJECT}}/zkit.css">
+<script src="{{PROJECT}}/zkit.js"></script>
+<style>
+  .z-head { font-size: 11rem; }
+  .z-head .f { color: #fff; opacity: .7; }
+</style>
+</head>
+<body>
+<script>
+  Z.MEDIA = '{{PROJECT}}/media/';
+  Z.init();
+  Z.tab('03 · Since & For', 0);
+  Z.head('<span class="acc">since</span> <span class="f">hay</span> for?', { t: 0.05 });
+  const tW = Z.T('Đây là hai từ', 0.25), tS = Z.T('Since đi với mốc', 0.5);
+  const warn = Z.note('Hai từ <b>dễ nhầm</b> nhất!', { left: 8, top: 40, width: 50, r: -3, t: tW, bg: '#FFB8D9' });
+  Z.out(warn, tS - 0.1);
+  const L = Z.line({ top: 62, t: tS - 0.3 });
+  const pin = Z.h('div', 'z-pin', '', { left: L.X(0.3) - 1.6, top: 60.4 }); Z.a(pin, 'z-drop', tS + 0.2, 0.4);
+  Z.dymo('MỐC', { left: L.X(0.3) - 6, top: 47, r: -4, t: tS + 0.35, bg: '#7A2BD6', size: 3.4 });
+  const dash = Z.svg(L.X(0.3) + 3, 52, L.X(1) - L.X(0.3) - 10, 6, '<path d="M0 30 H ' + ((L.X(1) - L.X(0.3) - 14) * 10) + '" fill="none" stroke="#FFD84D" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20"/>', tS + 0.6, 'z-rise');
+  const ex = [['twenty twenty', 'since 2020', -3], ['Monday', 'since Monday', 3], ['last year', 'since last year', -2]];
+  ex.forEach(([k, txt, r], i) => Z.dymo(txt, { left: 7 + (i % 2) * 6, top: 80 + i * 12, r, t: Z.T(k, 0.62 + i * 0.1), size: 3.8 }));
+  Z.pill('since + mốc thời gian', { left: 6, top: 118, r: -3, t: tS + 0.4, bg: '#C8F25C', size: 4.2 });
+  Z.sticker('mai-witch.png', { left: 62, top: 80, width: 32, r: 5, t: tS + 0.8, wobble: true });
+</script>
+</body>
+</html>

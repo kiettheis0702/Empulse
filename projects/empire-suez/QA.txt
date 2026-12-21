@@ -1,0 +1,36 @@
+BÀN GIAO BẢN THỬ EMPIRE — KÊNH ĐÀO SUEZ
+Ngày kiểm tra: 21/10/2026
+
+Cập nhật sau phản hồi người dùng: bản V1 đạt kiểm kỹ thuật chữ/âm thanh nhưng chuyển động chưa đạt yêu cầu, bị nhận xét giống slide. Không dùng bản này làm chuẩn motion. Bản sửa và bằng chứng chuyển động nằm ở projects/empire-suez-motion/QA.txt.
+
+Trạng thái: XONG — đã dựng và kiểm tra file MP4 thật.
+Gate: .venv/Scripts/python -m pytest -q -m "not integration" --basetemp=<thư mục tạm mới> → 110 passed, 14 deselected. Baseline trước thay đổi cũng 110 passed, 14 deselected. Lần chạy mặc định ban đầu vướng quyền thư mục tạm pytest có sẵn; chạy bằng thư mục tạm riêng đã qua.
+E2E: project.json → cache giọng Charon gốc → HTML Empire → Chrome → FFmpeg → output/empire-suez.mp4. Dấu hiệu bản mới: template empire/discovery-light, logo Empire gốc, nền sáng, tiêu đề “Bản đồ biết kể chuyện”. Đã giải mã toàn bộ MP4 bằng FFmpeg và xem ảnh trích từ cả 6 cảnh.
+Probe: 8 nhóm chạy, 8 đạt: (1) font thực tế và 6 độ đậm; (2) phát hiện font fallback bằng đối chứng lỗi; (3) 24 trạng thái bố cục; (4) giải mã MP4 và xem 6 cảnh sau mã hóa; (5) đối chiếu narration/voice/SRT/timeline gốc; (6) thông số file; (7) loudness/true peak; (8) CLI từ chối mode không hợp lệ. Kiểm tra file cuối chạy lại lần hai vẫn đạt.
+Đường hỏng: cố tình yêu cầu font không tồn tại → bộ kiểm tra nhận ra font hệ thống Consolas thay vì Be Vietnam Pro. Truyền invalid-mode → CLI báo “Use compose, preview or final” và exit 1.
+Người thứ hai: n/a — luồng tạo video cục bộ một người.
+Lưu trữ: mở lại MP4 từ ổ đĩa, giải mã độc lập, so hash voice và đọc lại SRT/build metadata; narration, voice PCM, SRT và timeline giống bản gốc.
+Chưa chạy: không nghe đánh giá lại bằng người thật hoặc mô hình audio trong lượt này; đối chiếu voice PCM trùng bản đã có báo cáo audio và đo bản mix cuối. Chưa thử mọi loại nội dung có thể dùng với template; đã kiểm đủ 6 cảnh của video Suez. Keyboard/mobile browser không áp dụng cho video đầu ra cố định 1080 × 1920.
+Bug đã biết: chưa phát hiện trong các phép kiểm đã chạy. Giới hạn kế thừa: mốc từ karaoke là pause_estimate từ bản gốc, chưa phải forced alignment.
+Quyết định: dùng logo ngang gốc, nền kem #FFFAF2, chữ navy #01193D, điểm nhấn cam theo logo #F9A619, font Be Vietnam Pro đóng gói cục bộ; giữ nguyên giọng Charon để so sánh hình ảnh.
+
+Tôi sẽ lo: các hạng mục trong phạm vi bản thử đã hoàn tất; đã lưu template, project và script kiểm tra để tái sử dụng.
+Cần bạn: không cần thông tin bổ sung để sử dụng bản thử này.
+
+THÔNG SỐ VÀ BẰNG CHỨNG
+- Video: output/empire-suez.mp4
+- Phụ đề: output/empire-suez.srt
+- Độ dài: 52.133 giây
+- Hình: 1080 × 1920, 30 fps, H.264
+- Âm thanh: AAC; -16.0 LUFS; true peak -2.3 dBFS
+- Kích thước: 13,487,599 byte
+- SHA-256: 022a537c03912493b043c8caaef677baf0f48e0ef235167a56d63a38379d28c4
+- Log: output/empire-suez-review/layout-qa.json
+- Log: output/empire-suez-review/release-qa.json
+- Log: output/empire-suez-review/audio-analysis.txt
+- Ảnh kiểm: output/empire-suez-review/final-contact-sheet.jpg
+- Báo cáo audio tham chiếu: docs/audio-review/release-dia-ly-suez.md
+- Logo nguồn: https://drive.google.com/file/d/1aQLhyWQaURu3fnJqfGY6MpeFvM1cN614/view
+- Ảnh kênh đào giữ từ project gốc, có ghi “Ảnh minh họa AI”.
+
+Không gọi API tạo giọng hay tạo ảnh mới cho bản chuyển đổi này.
