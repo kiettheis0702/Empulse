@@ -115,6 +115,8 @@ def selected_take(folder, store, pins, takes, before, key, old_key, text):
     pin = pins.get(key)
     stale = bool((not pin and old_key in pins) or
                  (pin and (pin["stale"] or pin["text_hash"] != ids.text_hash(text))))
+    if stale and pin and pin["take_id"] == tid and before.get("raw_text") != text:
+        wav = None  # A normalization collision must not silently reactivate the old pin.
     pinned = bool(pin and not stale)
     changed = pinned and pin["take_id"] != tid
     if pinned:
@@ -226,6 +228,10 @@ def plan(slug, *, edits=None, locked=False, voice=None):
     if store and store.db.exists():
         pins = {p["scope"]["line_id"]: p for p in store.pins(slug)}
         takes = {t["take_id"]: t for t in store.takes(project_id=slug)}
+    saved_lines = defaultdict(list)
+    if store and hasattr(store, "lines"):
+        for sid, key, text in store.lines(slug):
+            saved_lines[sid].append((key, text))
     rows, sources, counts = [], [], Counter()
     cursor = 0.0
     marks = read(root() / "state" / "project-review" / f"{slug}.json")
@@ -238,19 +244,16 @@ def plan(slug, *, edits=None, locked=False, voice=None):
         if not math.isfinite(start + duration) or duration < 0 or start < 0:
             raise ValueError
         subtitle = sc.get("subtitle", "")
-        lines, seen, used = [], Counter(), set()
+        lines, used = [], set()
         prior = previous[sid]
-        # Prefer text matches over position, so insertion cannot shift every subsequent take.
-        keys = []
-        for ch in by_scene[sid]:
-            key = line_key(slug, sid, ch.raw_text, seen[ch.raw_text])
-            seen[ch.raw_text] += 1
-            keys.append(key)
+        previous_keys = saved_lines[sid] or [(c["line_id"], c["raw_text"]) for c, _ in prior if c.get("line_id")]
+        keys = ids.reconcile_lines(slug, sid, [ch.raw_text for ch in by_scene[sid]], previous_keys)
         for j, ch in enumerate(by_scene[sid]):
             key = keys[j]
             match = next((i for i, (c, _) in enumerate(prior)
-                          if i not in used and (c.get("line_id") == key or c["raw_text"] == ch.raw_text)), None)
-            if match is None and len(prior) == len(keys) and j not in used:
+                          if i not in used and (c["line_id"] == key if c.get("line_id")
+                                                else c["raw_text"] == ch.raw_text)), None)
+            if match is None and len(prior) == len(keys) and j not in used and not prior[j][0].get("line_id"):
                 match = j
             before, span = ({}, {}) if match is None else prior[match]
             used.add(match)

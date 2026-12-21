@@ -33,3 +33,59 @@ def asset_id(file_path: Path | str, root: Path | str, root_key: str = "data") ->
     if root_key not in ROOT_KEYS:
         raise ValueError(f"Unknown asset root key: {root_key!r}")
     return "a_" + _digest(f"{root_key}:{rel_posix(file_path, root)}", 20)
+
+def take_id(wav: Path | str, root: Path | str) -> str:
+    """SHA-1 of the case-folded data-relative POSIX WAV path, truncated to 16 hex digits."""
+    return "t_" + _digest(rel_posix(wav, root), 16)
+
+
+def text_hash(text: str) -> str:
+    """Revision of the exact script (also used by effects)."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def line_id(project_id: str, scene_id: str, text: str, occurrence: int = 0) -> str:
+    """Initial ID from project, scene, original text and its zero-based duplicate count.
+
+    Never use the global chunk number. On edits reconcile_lines carries the original
+    ID forward, so a changed text_hash invalidates a pin without losing its history.
+    """
+    import json
+    return "l_" + _digest(json.dumps([project_id, scene_id, text, occurrence], ensure_ascii=False), 16)
+
+
+def reconcile_lines(project_id, scene_id, texts, previous):
+    """Match exact text first, then pair replacements between unchanged neighbours.
+
+    previous is an ordered sequence of (line_id, text). Reserve old IDs even when
+    the original wording is reinserted next to an edited line.
+    """
+    from collections import defaultdict, deque
+    from difflib import SequenceMatcher
+
+    keys = [None] * len(texts)
+    old = [text for _, text in previous]
+    free = defaultdict(deque)
+    for i, text in enumerate(old):
+        free[text].append(i)
+    used = set()
+    for j, text in enumerate(texts):
+        if free[text]:
+            i = free[text].popleft()
+            used.add(i)
+            keys[j] = previous[i][0]
+    for tag, a, b, c, d in SequenceMatcher(None, old, texts, autojunk=False).get_opcodes():
+        if tag == "replace":
+            for i, j in zip((i for i in range(a, b) if i not in used),
+                            (j for j in range(c, d) if not keys[j])):
+                keys[j] = previous[i][0]
+    reserved = {key for key, _ in previous}
+    for j, text in enumerate(texts):
+        if keys[j]:
+            continue
+        n = 0
+        while (key := line_id(project_id, scene_id, text, n)) in reserved:
+            n += 1
+        keys[j] = key
+        reserved.add(key)
+    return keys

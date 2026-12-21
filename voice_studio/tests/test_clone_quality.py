@@ -550,7 +550,9 @@ def test_sequential_mode_regenerates_takes_with_tone_errors(tmp_path, monkeypatc
     assert len(generated) == 4
     assert res.chunk_results[0].selected.syllable_errors == 0
     assert res.chunk_results[0].selected.seed == generated[3]
-    assert not stale.exists()
+    # B1 preserves older takes, but never includes them in the new review.
+    assert stale.is_file()
+    assert stale.name not in res.review_html_path.read_text("utf8")
     manifest = json.loads(res.manifest_path.read_text(encoding="utf-8"))
     sel = manifest["chunks"][0]["selected"]
     assert sel["syllable_errors"] == 0

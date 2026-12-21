@@ -57,6 +57,10 @@ def main(argv: list[str] | None = None) -> int:
     p_doc.add_argument("--clean-temp", action="store_true", help="Xoá các thư mục/file tạm (pytest_*, vidgen_tts_*) cũ hơn 1 ngày")
     p_doc.add_argument("--older-than-hours", type=float, default=24.0, help="Ngưỡng giờ cho --clean-temp (mặc định: 24.0)")
 
+    selections = sub.add_parser("selections", help="Sao lưu hoặc khôi phục lựa chọn bản đọc")
+    selections.add_argument("action", choices=("export", "import"))
+    selections.add_argument("file", help="Tệp JSON (import thay toàn bộ lựa chọn hiện tại)")
+
     # cache
     p_ca = sub.add_parser("cache", help="Kiểm tra hoặc dọn dẹp cache từng câu (D:\\AI\\VoiceStudio\\cache\\takes)")
     p_ca.add_argument("--prune", action="store_true", help="Xoá các bản take cũ hơn --older-than")
@@ -275,6 +279,16 @@ def _dispatch(args, parser):
             doc_payload["warnings"] = warnings_all
         print(json.dumps(doc_payload, ensure_ascii=False, indent=2))
         return 1 if wm_status.startswith("missing") else 0
+
+    if args.cmd == "selections":
+        import sqlite3
+        from .selections import Selections, data_root
+        try:
+            Selections(data_root()).backup(args.file, restore=args.action == "import")
+        except (OSError, sqlite3.Error, KeyError, ValueError, TypeError):
+            print("Không thể sao lưu hoặc khôi phục lựa chọn. Kiểm tra tệp JSON.", file=sys.stderr)
+            return 1
+        return 0
 
     if args.cmd == "cache":
         days = _parse_age_days(args.older_than)

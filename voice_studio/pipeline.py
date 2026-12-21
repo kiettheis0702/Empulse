@@ -540,6 +540,7 @@ class VoiceStudioPipeline:
         cancel_check: Callable[[], bool] | None = None,
         progress_event: Callable[[dict], None] | None = None,
         selected_chunks: list[SpeechChunk] | None = None,
+        project_id: str | None = None,
     ) -> StudioJobResult:
         cfg = config or SynthesisConfig()
         log = progress_cb or (lambda msg: None)
@@ -600,11 +601,18 @@ class VoiceStudioPipeline:
         stamp = time.strftime("%Y%m%d-%H%M%S")
         slug = slugify_voice_id(job_name or f"{cfg.engine}-{profile.voice_id}-{stamp}")
         job_dir = Path(out_dir) if out_dir else (OUTPUTS_DIR / slug)
+        from uuid import uuid4
+        from .selections import runs, data_root
+        folder = job_dir
+        run_id = uuid4().hex
+        # vidgen copies a single-use temp report, B6 already supplied a private batch folder.
+        private = selected_chunks is not None or folder.resolve().is_relative_to(data_root() / "temp")
+        if not private and (scenes or (folder / "manifest.json").exists() or (folder / "takes").exists()):
+            job_dir = folder / "runs" / run_id
         takes_dir = job_dir / "takes"
         takes_dir.mkdir(parents=True, exist_ok=True)
-        # Project jobs reuse a deterministic job_dir; drop takes from earlier runs so review.html/files agree.
-        for stale in takes_dir.glob("chunk_*.wav"):
-            stale.unlink(missing_ok=True)
+        scopes = runs.scopes(project_id, chunks)
+        pinned = runs.pinned(scopes, chunks)
 
         # Stage 2 & 3: Closed-Loop Self-Healing when VRAM >= 7.2 GiB (engine + Whisper resident together),
         # else sequential safe mode (engine -> Whisper -> engine for retries -> Whisper).
@@ -711,6 +719,9 @@ class VoiceStudioPipeline:
 
             try:
                 for ch, cands in zip(chunks, takes_by_chunk):
+                    if ch.index in pinned:
+                        cands.append(pinned[ch.index])
+                        continue
                     for k in range(max_takes if closed_loop else n_cand):
                         if k >= n_cand:
                             best = max(cands, key=rank)
@@ -747,10 +758,11 @@ class VoiceStudioPipeline:
                     log("4/5 Đang kiểm tra phát âm & thanh điệu bằng Whisper-large-v3-turbo...")
                 for ch, cands in zip(chunks, takes_by_chunk):
                     checkpoint(cancel_check, progress_event, "checking", ch.index, len(chunks))
-                    _score(ch, cands)
+                    if ch.index not in pinned:
+                        _score(ch, cands)
 
                 retry_idx = [
-                    i for i, cands in enumerate(takes_by_chunk) if take_needs_retry(max(cands, key=rank))
+                    i for i, cands in enumerate(takes_by_chunk) if i not in pinned and take_needs_retry(max(cands, key=rank))
                 ]
                 if cfg.enable_asr_rerank and retry_idx and max_takes > n_cand:
                     log(
@@ -1032,6 +1044,7 @@ class VoiceStudioPipeline:
                         else None
                     ),
                     "selected": {
+                        "cache_key": getattr(cr.selected, "_cache_key", None),
                         "seed": cr.selected.seed,
                         "cfg_value": cr.selected.cfg_value,
                         "duration_sec": cr.selected.duration_sec,
@@ -1056,7 +1069,16 @@ class VoiceStudioPipeline:
             "scenes": scene_outputs,
         }
         manifest_path = job_dir / "manifest.json"
-        manifest_path.write_text(json.dumps(manifest_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        manifest_data.update(run_id=run_id, review_html=str(review_html))
+        if project_id:
+            manifest_data.update(kind="project", project_slug=project_id)
+        runs.require_files([assembled.wav_path, review_html, srt_path,
+                            *([assembled.mp3_path] if assembled.mp3_path else []),
+                            *(Path(scene["audio"]) for scene in scene_outputs.values()),
+                            *(job_dir / ref for ref in take_files.values())])
+        check_cancelled(cancel_check)
+        runs.finish(folder, job_dir, manifest_data, chunk_results, take_files, scopes, needs_review,
+                    private=private, cancel_check=cancel_check)
         release_gpu_memory()
 
         return StudioJobResult(
@@ -1117,6 +1139,7 @@ class VoiceStudioPipeline:
             scene_target_durations=sc_targets or None,
             config=config,
             out_dir=out_dir,
+            project_id=slug,
             job_name=f"project-{slug}",
             project=slug,
             progress_cb=progress_cb,

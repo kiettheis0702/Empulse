@@ -80,6 +80,7 @@ def test_effects_job_preserves_source_and_matches_lufs(studio, tmp_path, monkeyp
                         history_id=previous, chain_id=chain["chain_id"])
         assert str(tmp_path) not in json.dumps(result, ensure_ascii=False).replace("\\\\", "\\")
         take = result["take"]
+        assert client.get("/v1/takes", params={"history_id": result["history_id"]}).json()["takes"] == [take]
         assert take["parent_take_id"] == "t_" + hashlib.sha1(b"outputs/original/voice.wav").hexdigest()[:16]
         assert take["effect_chain_id"] == chain["chain_id"]
         assert take["qa"]["audio_flags"][0]["code"] == "music_high"

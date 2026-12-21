@@ -17,6 +17,7 @@ ROUTER_MODULES: list[str] = [
     "voice_studio.routers.projects",
     "voice_studio.routers.lexicon",
     "voice_studio.routers.settings",
+    "voice_studio.routers.pins",
 ]
 
 

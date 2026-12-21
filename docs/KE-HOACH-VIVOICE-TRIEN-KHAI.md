@@ -114,6 +114,14 @@ Gốc: đầu nhánh `feat/vivoice-studio-v2` sau commit "khung đợt B". Luậ
 - `PUT|DELETE /v1/favorites/{history_id}` · `GET /v1/favorites` → `{history_ids: [str]}`. Yêu thích khác ghim; duyệt giọng vẫn là verdict của kho giọng.
 - Loại việc mới: `enroll` (B3), `lora_prep` (B5), `project` (B6), `dub` (B7), `effects` (B9). Mỗi loại trả `result` có `history_id` khi tạo ra bản nghe được.
 
+### B1 · Mã câu, lần dựng và sao lưu lựa chọn
+
+- `ids.take_id(wav, root)` dùng 16 ký tự hex đầu của SHA-1 trên đường WAV tương đối dạng POSIX, không phân biệt hoa thường, thêm tiền tố `t_`. `ids.text_hash` dùng SHA-256 của nguyên văn UTF-8.
+- Khi gặp câu mới, `ids.line_id(project, scene, text, occurrence)` băm mảng JSON gồm dự án, cảnh, lời ban đầu và số lần lời đó đã xuất hiện trong cảnh (từ 0). Mã có tiền tố `l_` và 16 ký tự hex. Khi sửa, `ids.reconcile_lines` đối chiếu trong cùng cảnh, khớp các câu nguyên văn trước, rồi ghép lần lượt những câu thay thế giữa các đoạn khớp. Giữ mã cũ cho câu thay lời để báo `stale`, cấp mã chưa dùng cho câu chèn. Các câu giống hệt nhau phân biệt theo thứ tự xuất hiện. Dùng ID cảnh cố định khi sắp xếp lại cảnh.
+- Lần dựng dự án và dub lưu ở `runs/<run_id>/`. Bản dub tràn khi đã có bản duyệt lưu riêng ở `draft-*/`. Thư viện lấy từng manifest của lần dựng, bỏ qua bản sao hiện hành ở cấp trên. MP4 và SRT theo đường dẫn yêu cầu là bản xuất tương thích. Tệp trong thư mục lần dựng giữ nguyên khi xuất lại.
+- `python -m voice_studio selections export lua-chon.json` sao lưu lựa chọn, lịch sử hoàn tác, danh mục bản đọc và yêu thích từ `state/selections.sqlite3`. Sao lưu cả thư mục âm thanh riêng, giữ đường dẫn tương đối. `python -m voice_studio selections import lua-chon.json` thay toàn bộ dữ liệu lựa chọn trong một giao dịch. Lệnh này không sao lưu WAV hay quyết định duyệt giọng của kho.
+- `python -m voice_studio cache` báo `kept_pinned` cho các bản giữ theo ghim và lịch sử hoàn tác, `kept_referenced` cho các bản đang dùng hoặc yêu thích. Kiểm số liệu trước khi thêm `--prune`.
+
 ### Nghiệm thu đợt B
 
 - B1: ghim bản B, tạo thêm C và D, khởi động lại máy chủ rồi xuất: vẫn lấy B. Đổi lựa chọn ở một cảnh không đổi cảnh khác. Undo về bản trước không gọi engine (test có engine ném lỗi nếu bị gọi). Chạy lại `project` giữ nguyên `takes/` cũ. `prune_takes_cache` không xóa bản ghim. Hủy giữa câu thứ 3 thì 2 câu đầu đã nằm trong cache.
