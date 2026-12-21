@@ -86,9 +86,9 @@ def test_import_boundaries():
                     forbidden = target in ALLOWED and target not in allowed
                 if forbidden:
                     violations.append(f"{path.relative_to(ROOT).as_posix()}:{line}  {source} -> {module}")
-    # This root test must exercise the contract directly, not the compatibility shims.
-    path = ROOT / "tests/test_tts.py"
+    # The TTS test must exercise the voicecard contract directly.
+    path = ROOT / "vidgen/tests/test_tts.py"
     for line, module in sorted(imports(ast.parse(path.read_bytes()))):
         if module in {"vidgen.voice_card", "vidgen.studio_voices"}:
-            violations.append(f"tests/test_tts.py:{line}  tests.test_tts -> {module}")
+            violations.append(f"vidgen/tests/test_tts.py:{line}  vidgen.tests.test_tts -> {module}")
     assert not violations, "Forbidden imports:\n" + "\n".join(violations)

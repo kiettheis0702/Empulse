@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 dependencies = ["edge-tts>=7.3.1", "playwright>=1.50"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "vidgen/tests", "edit_studio/tests", "studio_hub/tests", "media_common/tests"]
 # No fixed --basetemp: concurrent sessions sharing one basetemp wipe each other's tmp files.
-# tests/conftest.py points pytest's numbered per-run temp dirs at work/pytest-tmp instead.
+# conftest.py points pytest's numbered per-run temp dirs at work/pytest-tmp instead.
 markers = ["integration: needs network, Chrome or ffmpeg"]
