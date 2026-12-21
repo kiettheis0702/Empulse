@@ -2,7 +2,10 @@
 import ast
 import re
 import sys
-import tomllib
+
+import pytest
+
+tomllib = pytest.importorskip("tomllib", reason="reading pyproject.toml needs Python 3.11+")
 
 
 PACKAGE_GROUP = {
@@ -13,7 +16,11 @@ PACKAGE_GROUP = {
     "voice_studio": "vivoice",
 }
 LOCAL = {*PACKAGE_GROUP, "voicecard", "tools", "projects", "__future__"}
+# Modules loaded from checkouts outside the repo, not from a distribution.
+EXTERNAL = {"core": "vidgen/lemo.py imports core.audio.sampler from the Lemo-Opuscar checkout"}
 IMPORT_TO_DIST = {"PIL": "pillow", "perth": "resemble-perth"}
+# ast.TryStar (except*) exists from Python 3.11.
+TRY_NODES = tuple(getattr(ast, name) for name in ("Try", "TryStar") if hasattr(ast, name))
 NOT_IN_LOCK = {
     "zipvoice": "tools/engine_spike.py loads a ViZipvoice checkout in .venv-zipvoice",
 }
@@ -29,12 +36,27 @@ def dist_name(requirement):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def catches_import_error(handler):
+def guards_import(handler):
+    """A handler that re-raises still makes the import required."""
+    if any(isinstance(statement, ast.Raise) for statement in handler.body):
+        return False
     if handler.type is None:
         return True
     errors = handler.type.elts if isinstance(handler.type, ast.Tuple) else [handler.type]
     return any(ast.unparse(error) in {"ImportError", "ModuleNotFoundError", "Exception"}
                for error in errors)
+
+
+def dynamic_import(call):
+    """Literal `importlib.import_module("x")` or `__import__("x")`; relative names are local."""
+    func = call.func
+    name = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else None
+    if name not in {"import_module", "__import__"} or not call.args:
+        return None
+    first = call.args[0]
+    if isinstance(first, ast.Constant) and isinstance(first.value, str) and not first.value.startswith("."):
+        return first.value
+    return None
 
 
 def is_worker(node):
@@ -53,7 +75,7 @@ def imports(node, guarded=False):
     elif isinstance(node, ast.If) and ast.unparse(node.test) in {"TYPE_CHECKING", "typing.TYPE_CHECKING"}:
         for child in node.orelse:
             yield from imports(child, guarded)
-    elif isinstance(node, (ast.Try, ast.TryStar)) and any(map(catches_import_error, node.handlers)):
+    elif isinstance(node, TRY_NODES) and any(map(guards_import, node.handlers)):
         for child in node.body:
             yield from imports(child, True)
         for child in [*node.handlers, *node.orelse, *node.finalbody]:
@@ -63,6 +85,8 @@ def imports(node, guarded=False):
         yield from imports(ast.parse(node.value.value), guarded=True)
     else:
         guarded = guarded or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        if isinstance(node, ast.Call) and (module := dynamic_import(node)):
+            yield module, guarded
         for child in ast.iter_child_nodes(node):
             yield from imports(child, guarded)
 
@@ -70,7 +94,7 @@ def imports(node, guarded=False):
 def distributions(tree, *, guarded):
     for module, is_guarded in imports(tree):
         name = module.partition(".")[0]
-        if is_guarded == guarded and name not in sys.stdlib_module_names and name not in LOCAL:
+        if is_guarded == guarded and name not in sys.stdlib_module_names and name not in LOCAL | EXTERNAL.keys():
             yield dist_name(IMPORT_TO_DIST.get(name, name))
 
 
@@ -167,3 +191,29 @@ def test_repo_requirements_cover_repo_venv_groups(pytestconfig):
     required = requirement_names(root / "requirements.txt")
     for group in ("vidgen", "media", "edit", "hub", "dev"):
         assert resolve(group, groups) <= required, group
+
+
+def scan(source):
+    return {name: guarded for name, guarded in imports(ast.parse(source))}
+
+
+def test_scanner_reads_literal_dynamic_imports():
+    found = scan(
+        "import importlib\n"
+        "importlib.import_module('qa_dyn')\n"
+        "__import__('qa_dunder')\n"
+        "importlib.import_module('.local', 'pkg')\n"
+        "def load():\n"
+        "    importlib.import_module('qa_lazy')\n"
+    )
+    assert (found["qa_dyn"], found["qa_dunder"], found["qa_lazy"]) == (False, False, True)
+    assert ".local" not in found
+
+
+def test_reraising_handler_is_not_a_guard():
+    found = scan(
+        "try:\n    import qa_raise\nexcept ImportError:\n    raise\n"
+        "try:\n    import qa_wrap\nexcept ImportError as exc:\n    raise RuntimeError('install it') from exc\n"
+        "try:\n    import qa_soft\nexcept ImportError:\n    qa_soft = None\n"
+    )
+    assert found == {"qa_raise": False, "qa_wrap": False, "qa_soft": True}
