@@ -142,7 +142,34 @@ def test_changed_upload_rejected_before_queue(studio, cid, reason):
     assert not client.get("/v1/jobs").json()["jobs"] and not state["synth"]
 
 
-def test_replay_skips_changed_upload_but_worker_rechecks(studio, monkeypatch):
+@pytest.mark.parametrize("start,end,text,video,reason", [
+    pytest.param(-1, 1.9, "Sao sáng.", False, "Mốc phải hữu hạn", id="negative"),
+    pytest.param(1, .9, "Sao sáng.", False, "Mốc phải hữu hạn", id="reversed"),
+    pytest.param("NaN", 1.9, "Sao sáng.", False, "Mốc phải hữu hạn", id="nonfinite"),
+    pytest.param(0, "NaN", "Sao sáng.", False, "Thời lượng không hợp lệ", id="nonfinite-end"),
+    pytest.param(0, 1.9, "   ", False, "Không có nội dung đọc", id="blank"),
+    pytest.param(0, 5, "Sao sáng.", True, "vượt quá thời lượng video", id="overrun"),
+])
+def test_invalid_cue_rejected_like_audit(studio, tmp_path, start, end, text, video, reason):
+    client, state = studio
+    req = _request(client)
+    if video:
+        req["video_upload_id"] = upload(client, "film.mp4", (tmp_path / "source.mp4").read_bytes())
+    body = confirmed(req, plan(client, req))
+    changed = _request(client, [["a", start, end, text]])
+    audit = client.post("/v1/dub/audit", json={**req, **changed})
+    assert audit.status_code == 422 and reason in audit.json()["detail"]
+    response = client.post("/v1/jobs", json={**body, **changed})
+    assert response.status_code == 422 and response.json()["detail"] == audit.json()["detail"]
+    assert not client.get("/v1/jobs").json()["jobs"] and not state["synth"]
+
+
+@pytest.mark.parametrize("cue,reason", [
+    (["-a", 0, 1.9, "Sao sáng."], "Mã câu"),
+    (["a", -1, 1.9, "Sao sáng."], "Mốc phải hữu hạn"),
+    (["a", 0, 1.9, "   "], "Không có nội dung đọc"),
+])
+def test_replay_skips_changed_upload_but_worker_rechecks(studio, monkeypatch, cue, reason):
     from voice_studio.uploads import upload_path
 
     client, state = studio
@@ -150,12 +177,14 @@ def test_replay_skips_changed_upload_but_worker_rechecks(studio, monkeypatch):
     body = confirmed(req, plan(client, req))
     jid = _stop(client, req, monkeypatch, ("generating", 1))
     path = upload_path(req["cues_upload_id"], formats={".json"})
-    path.write_text(json.dumps([["-a", 0, 1.9, "Sao sáng."]]))
+    path.write_text(json.dumps([cue]))
+    audit = client.post("/v1/dub/audit", json=req)
+    assert audit.status_code == 422 and reason in audit.json()["detail"]
     replay = client.post("/v1/jobs", json=body)
     assert replay.status_code == 202 and replay.json()["job_id"] == jid
     assert client.post(f"/v1/jobs/{jid}/resume").status_code == 200
     job = _wait(client, jid)
-    assert job["state"] == "failed" and "Mã câu" in job["error"]
+    assert job["state"] == "failed" and job["error"] == audit.json()["detail"]
     assert not state["synth"]
 
 
@@ -269,23 +298,50 @@ def _rank_shorter(monkeypatch, state):
     monkeypatch.setattr(cls, "score_candidates", alternatives)
 
 
-def test_rank_full_window_default_budget(studio, tmp_path, monkeypatch):
+def _run_folder(tmp_path, result):
+    return next(p.parent for p in tmp_path.glob("outputs/*/runs/*/manifest.json")
+                if ids.history_id(p, tmp_path / "outputs") == result["history_id"])
+
+
+def _assert_next_build(client, state, tmp_path, req, result):
+    def selection(run):
+        doc = json.loads((_run_folder(tmp_path, run) / "manifest.json").read_bytes())
+        row = _report(client, run)[0]
+        return ([ch["seed"] for ch in doc["chunk_details"]], row["natural_sec"],
+                row["clipped_ms"], run["export_ok"])
+
+    expected = selection(result)
+    before = list(state["synth"])
+    again = _build(client, req, "next")
+    assert selection(again) == expected
+    assert state["synth"] == before
+
+
+@pytest.mark.parametrize("warm", [False, True])
+@pytest.mark.parametrize("action", ["pause", "interrupt"])
+@pytest.mark.parametrize("boundary", [("checking", 2), ("generating", 7)])
+def test_rank_full_window_default_budget(studio, tmp_path, monkeypatch, boundary, action, warm):
     client, state = studio
     req = _request(client, MULTI)
     req["video_upload_id"] = upload(client, "film.mp4", (tmp_path / "source.mp4").read_bytes())
+    if warm:
+        _build(client, req, "warm")
+        state["synth"].clear()
     _rank_shorter(monkeypatch, state)
-    jid = _stop(client, req, monkeypatch, ("generating", 7))
-    result = _continue(client, jid)
+    jid = _stop(client, dict(req, resynth_cues=["m"]) if warm else req, monkeypatch, boundary, action)
+    result = _continue(client, jid, action == "interrupt")
     row = _report(client, result)[0]
     assert len(state["synth"]) == 7
     assert (row["natural_sec"], row["clipped_ms"], result["export_ok"]) == (1.96, 0, True)
+    _assert_next_build(client, state, tmp_path, req, result)
 
 
+@pytest.mark.parametrize("warm", [False, True])
 @pytest.mark.parametrize("action", ["pause", "interrupt"])
 @pytest.mark.parametrize("boundary", [(stage, n) for stage, count in
                                        [("generating", 3), ("checking", 4), ("assembling", 2)]
                                        for n in range(1, count + 1)])
-def test_every_checkpoint(studio, tmp_path, monkeypatch, boundary, action):
+def test_every_checkpoint(studio, tmp_path, monkeypatch, boundary, action, warm):
     """Two attempts for chunk 0, one for chunk 1, then assembly and mix verification."""
     client, state = studio
     render = dubbing.dub_video_from_spec
@@ -295,28 +351,31 @@ def test_every_checkpoint(studio, tmp_path, monkeypatch, boundary, action):
         # Distinct source hashes give both arms identical, independent starting caches.
         req = _request(client, MULTI, b" " if stop else b"")
         with monkeypatch.context() as patch:
-            _build(client, req, f"warm-{stop}")
+            if warm:
+                _build(client, req, f"warm-{stop}")
             _rank_shorter(patch, state)
             state["synth"].clear()
             state["scored"] = 0
-            req["resynth_cues"] = ["m"]
+            request = dict(req, resynth_cues=["m"]) if warm else req
             if stop:
-                jid = _stop(client, req, patch, boundary, action)
+                jid = _stop(client, request, patch, boundary, action)
                 result = _continue(client, jid, action == "interrupt")
             else:
-                result = _build(client, req, "straight")
+                result = _build(client, request, "straight")
         row = _report(client, result)[0]
-        folder = next(p.parent for p in tmp_path.glob("outputs/*/runs/*/manifest.json")
-                      if ids.history_id(p, tmp_path / "outputs") == result["history_id"])
+        folder = _run_folder(tmp_path, result)
         review = (folder / "review.html").read_text(encoding="utf8")
         files = sorted(f.name for f in (folder / "takes").glob("*.wav"))
         assert all(name in review for name in files)
-        return (list(state["synth"]), state["scored"], row["natural_sec"], row["clipped_ms"],
-                result["export_ok"], files)
+        summary = (list(state["synth"]), state["scored"], row["natural_sec"], row["clipped_ms"],
+                   result["export_ok"], files)
+        if stop:
+            _assert_next_build(client, state, tmp_path, req, result)
+        return summary
 
     reference = run(False)
     assert len(reference[0]) == 3 and reference[1:5] == (3, 1.96, 0, True)
-    assert len(reference[-1]) == 5
+    assert len(reference[-1]) == (5 if warm else 3)
     assert run(True) == reference
 
 
