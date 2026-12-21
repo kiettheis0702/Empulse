@@ -178,3 +178,25 @@ for (const cancel of [true, false])
     expect(requests).toHaveLength(1)
     expect(await page.evaluate(() => sessionStorage.getItem('viv.voice'))).toBe('chosen')
   })
+
+test('voice bank pairs a selected row with five detail sections', async ({ page }) => {
+  await setup(page)
+  const main = page.getByRole('main')
+  await expect(main.locator('.btn-primary')).toHaveText('Thêm giọng')
+  await expect(main.locator('.row[data-selected=true] .item-title')).toBeVisible()
+  await expect(main.locator('.avatar')).toHaveCount(0)
+  await expect(main.locator('section.surface h3.item-title')).toHaveCount(5)
+  await page.setViewportSize({ width: 320, height: 720 })
+  await expect(main.locator('.row .item-title').filter({ hasText: 'Nguyễn Thị' })).toHaveAttribute(
+    'title',
+    voices[6].display_name,
+  )
+  expect(await main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+})
+test('voice bank offers recovery when the server is down', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
+  await page.goto('/studio/#/kho-giong')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('alert')).toContainText('Không thể kết nối.')
+  await expect(main.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+})
