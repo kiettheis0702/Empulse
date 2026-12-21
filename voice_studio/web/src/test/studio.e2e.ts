@@ -335,20 +335,78 @@ test('#16 xem cách đọc, tạo theo thẻ, tải lại, hoàn thành và hủ
   expect(errors).toEqual([])
 })
 
-test('voice card actions reveal on hover and focus', async ({ page }) => {
+test('empty composer CTA stays gold and guides', async ({ page }) => {
+  const posts: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST') posts.push(request.url())
+  })
+  await setup(page)
+  const cta = generate(page)
+  await expect(cta).toHaveAttribute('aria-disabled', 'true')
+  await expect(cta).toHaveJSProperty('disabled', false)
+  await expect(cta).toHaveCSS('background-color', 'rgb(201, 162, 74)')
+  await expect(cta).toHaveCSS('box-shadow', 'none')
+  await expect(cta).toHaveCSS('opacity', '1')
+  // Playwright's normal click waits for aria-disabled to clear. Exercise a real pointer click.
+  await cta.click({ force: true })
+  await expect(page.getByLabel('Lời đọc', { exact: true })).toBeFocused()
+  await expect(page.locator('.composer').getByRole('status')).toHaveText('Nhập lời đọc trước.')
+  expect(posts).toEqual([])
+})
+
+test('typing clears the composer hint and enables normal submission', async ({ page }) => {
+  const { sends } = await setup(page)
+  const cta = generate(page)
+  await expect(cta).toHaveAttribute('aria-disabled', 'true')
+  await cta.press('Enter')
+  const script = page.locator('#script')
+  await expect(script).toBeFocused()
+  await expect(page.getByText('Nhập lời đọc trước.')).toBeVisible()
+  await script.fill('Xin chào')
+  await expect(page.getByText('Nhập lời đọc trước.')).toHaveCount(0)
+  await expect(cta).toBeEnabled()
+  await cta.click()
+  await expect(cta).toHaveJSProperty('disabled', true)
+  await expect.poll(() => sends).toMatchObject([{ kind: 'speak', text: 'Xin chào' }])
+})
+
+test('missing voice guides to search and typing dismisses the hint', async ({ page }) => {
+  const { sends } = await setup(page)
+  await page.route('**/v1/library/voices*', (r) => r.fulfill({ json: { voices: [] } }))
+  await page.reload()
+  await page.locator('#script').fill('Xin chào')
+  await expect(generate(page)).toHaveAttribute('aria-disabled', 'true')
+  await generate(page).press('Enter')
+  const search = page.getByRole('searchbox')
+  await expect(search).toBeFocused()
+  await expect(page.locator('.composer').getByRole('status')).toHaveText('Chọn giọng trước.')
+  await search.fill('Mai')
+  await expect(page.getByText('Chọn giọng trước.')).toHaveCount(0)
+  expect(sends).toHaveLength(0)
+})
+
+test('voice card actions are faint at rest and foreground on hover and focus', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await setup(page)
   const card = page.locator('.voice[data-selected=false]').first()
-  const play = card.locator('.listen')
-  await expect(play).toHaveCSS('opacity', '0')
-  await card.hover()
-  await expect(play).toHaveCSS('opacity', '1')
-  await page.mouse.move(1, 1)
-  await expect(play).toHaveCSS('opacity', '0')
+  const actions = card.locator('.actions button')
+  await expect(actions).toHaveCount(2)
+  const buttons = await actions.all()
+  for (const button of buttons) {
+    await expect(button).toHaveCSS('opacity', '1')
+    await expect(button).toHaveCSS('color', 'rgb(116, 110, 102)')
+    await button.hover()
+    await expect(button).toHaveCSS('color', 'rgb(242, 240, 236)')
+    await expect(button).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await page.mouse.move(1, 1)
+    await expect(button).toHaveCSS('color', 'rgb(116, 110, 102)')
+  }
   await card.locator('.selectVoice').focus()
-  await page.keyboard.press('Tab')
-  await expect(play).toBeFocused()
-  await expect(play).toHaveCSS('opacity', '1')
+  for (const button of buttons) {
+    await page.keyboard.press('Tab')
+    await expect(button).toBeFocused()
+    await expect(button).toHaveCSS('color', 'rgb(242, 240, 236)')
+  }
 })
 
 test.describe('touch', () => {
@@ -372,8 +430,9 @@ test('favourited heart stays visible', async ({ page }) => {
   await heart.click()
   await page.getByRole('searchbox').focus()
   await page.mouse.move(1, 1)
-  await expect(card.locator('.listen')).toHaveCSS('opacity', '0')
+  await expect(card.locator('.listen')).toHaveCSS('opacity', '1')
   await expect(heart).toHaveCSS('opacity', '1')
+  await expect(heart).toHaveCSS('color', 'rgb(201, 162, 74)')
 })
 
 test('rights glyph keeps its label', async ({ page }) => {
@@ -442,6 +501,9 @@ test('A/B checkbox reveals and persists', async ({ page }) => {
   await page.locator('.record').first().hover()
   await expect(labels.first()).toHaveCSS('opacity', '1')
   await labels.first().click()
+  await expect(labels.first().locator('input')).toBeChecked()
+  await expect(labels.first().locator('input')).toHaveCSS('background-color', 'rgb(201, 162, 74)')
+  await expect(page.locator('.record').first()).toBeInViewport({ ratio: 1 })
   await page.getByRole('searchbox').focus()
   await page.mouse.move(1, 1)
   for (const label of await labels.all()) await expect(label).toHaveCSS('opacity', '1')

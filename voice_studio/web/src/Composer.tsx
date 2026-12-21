@@ -4,6 +4,7 @@ import * as Popover from '@radix-ui/react-popover'
 import { useQuery } from '@tanstack/react-query'
 import { api, presets, shortName, type Voice, type Config, type Settings, type Preview } from './api'
 import { Listen } from './Player'
+import { FieldSelect } from './FieldSelect'
 import { go } from './app'
 import { describe, type Jobs } from './jobs'
 
@@ -49,11 +50,15 @@ export function FloatingGenerateBox({
   jobs,
   text,
   edit,
+  guiding,
+  guide,
 }: {
   voice?: Voice
   jobs: Jobs
   text: string
   edit: (text: string) => void
+  guiding: boolean
+  guide: () => void
 }) {
   const id = voice?.voice_id
   const config = useQuery({
@@ -96,7 +101,10 @@ export function FloatingGenerateBox({
         : !settings
           ? 'Đang tải cấu hình…'
           : '')
-  const blocked = !!problem || !settings || jobs.busy || !text.trim()
+  const blocked = jobs.busy || !!jobs.problem || (!!id && (!settings || !!config.error))
+  const missing = !text.trim() ? 'script' : !id ? 'voice-search' : null
+  const hint = guiding && !blocked && missing
+  const notice = hint && !id ? '' : problem
   const current = jobs.current
   const progress = current
     ? describe(current)
@@ -133,8 +141,7 @@ export function FloatingGenerateBox({
         placeholder="Nhập lời đọc…"
       />
       <div className="controls flex items-center gap-2">
-        <select
-          className="field"
+        <FieldSelect
           aria-label="Phong cách"
           disabled={!settings}
           value={settings?.style_preset ?? ''}
@@ -148,9 +155,8 @@ export function FloatingGenerateBox({
               {name}
             </option>
           ))}
-        </select>
-        <select
-          className="field"
+        </FieldSelect>
+        <FieldSelect
           aria-label="Tốc độ"
           disabled={!settings}
           value={settings?.tempo ?? ''}
@@ -164,7 +170,7 @@ export function FloatingGenerateBox({
                 {s.toLocaleString('vi-VN')}×
               </option>
             ))}
-        </select>
+        </FieldSelect>
         <Popover.Root>
           <Popover.Trigger
             className="tool"
@@ -257,10 +263,17 @@ export function FloatingGenerateBox({
         <button
           className="btn-primary ml-auto"
           disabled={blocked}
+          aria-disabled={!blocked && missing ? true : undefined}
           aria-label="Tạo giọng"
           title={problem || (!text.trim() ? 'Nhập lời đọc để tạo giọng' : 'Tạo giọng')}
           onClick={() => {
-            if (!blocked && id && config.data)
+            if (blocked) return
+            if (missing) {
+              guide()
+              document.getElementById(missing)?.focus()
+              return
+            }
+            if (id && config.data)
               jobs.submit({
                 kind: 'speak',
                 voice: id,
@@ -273,7 +286,12 @@ export function FloatingGenerateBox({
           Tạo<span> giọng</span>
         </button>
       </div>
-      {(progress || problem || jobs.cancel.error || (settings && settings.tempo > 1.12)) && (
+      {hint && (
+        <p className="meta mt-2" role="status">
+          {hint === 'script' ? 'Nhập lời đọc trước.' : 'Chọn giọng trước.'}
+        </p>
+      )}
+      {(progress || notice || jobs.cancel.error || (settings && settings.tempo > 1.12)) && (
         <div className="notice" role="status">
           {progress && <span>{progress}</span>}
           {created && audio && (
@@ -312,9 +330,9 @@ export function FloatingGenerateBox({
               Hủy
             </button>
           )}
-          {problem && (
+          {notice && (
             <span className="warn">
-              {problem}{' '}
+              {notice}{' '}
               {(jobs.canRetry || config.error) && (
                 <button onClick={() => (jobs.problem ? jobs.retry() : config.refetch())}>Thử lại</button>
               )}

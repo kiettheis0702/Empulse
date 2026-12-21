@@ -280,10 +280,15 @@ label {
   box-shadow: var(--cta-glow);
   font-weight: 600;
 }
-.btn-primary:enabled:hover,
+.btn-primary:enabled:hover:not([aria-disabled='true']),
 a.btn-primary:hover {
   background: var(--gold-hi);
   color: var(--ink);
+}
+button.btn-primary[aria-disabled='true'] {
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: none;
 }
 .btn-primary:disabled {
   opacity: 0.4;
@@ -306,6 +311,11 @@ button.icon-btn[aria-pressed='true'],
 button.icon-btn[data-active='true'] {
   color: var(--gold);
 }
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .chip {
   display: inline-flex;
   align-items: center;
@@ -314,7 +324,7 @@ button.icon-btn[data-active='true'] {
   border-radius: 999px;
   padding: 2px 8px;
   font-size: 0.75rem;
-  line-height: 1.5;
+  line-height: 1.4;
   font-weight: 500;
   color: var(--muted);
 }
@@ -330,6 +340,25 @@ button.icon-btn[data-active='true'] {
 .field:focus {
   border-color: color-mix(in srgb, var(--gold) 55%, var(--faint));
   box-shadow: var(--ring);
+}
+.select-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+select.field {
+  appearance: none;
+  width: 100%;
+  padding: 0 34px 0 10px;
+}
+.select-field > svg {
+  position: absolute;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  pointer-events: none;
 }
 .menu {
   display: grid;
@@ -467,7 +496,7 @@ header {
 main[data-history] :is(header select, .tool, .search) {
   border-color: var(--faint);
 }
-header select {
+header .select-field {
   max-width: 52%;
 }
 .search {
@@ -491,14 +520,21 @@ header select {
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   }
 }
+.profiles {
+  padding-bottom: 48px;
+  scroll-padding-bottom: 48px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
 .profiles .grid {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  align-items: stretch;
 }
 
 .voice {
   display: flex;
   flex-direction: column;
   position: relative;
+  padding: 14px 16px;
 }
 .selectVoice,
 .selectVoice[aria-pressed] {
@@ -506,8 +542,7 @@ header select {
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 10px;
-  padding: 16px 16px 4px;
+  gap: 4px;
   text-align: left;
   color: var(--foreground);
 }
@@ -524,26 +559,15 @@ header select {
   color: var(--gold);
   width: 16px;
 }
-.voice-meta,
-.voice-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px;
-}
 .voice-meta {
-  margin-right: -6px;
-}
-.voice-meta .chip {
-  padding: 2px 3px;
-}
-.voice-status {
-  flex-wrap: nowrap;
-  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
 }
 .rights {
   display: inline-flex;
-  position: relative;
+  flex: none;
   color: var(--faint);
 }
 .rights svg {
@@ -552,9 +576,6 @@ header select {
 }
 .rights[data-state='confirmed'] {
   color: var(--success);
-}
-.rights[data-state='warning'] {
-  color: var(--warning);
 }
 /* Legacy initials are still used by VoiceBank. */
 .avatar {
@@ -585,11 +606,19 @@ header select {
 .tint5 {
   background: #ded5ab;
 }
-.actions {
-  padding: 0 8px 8px;
+.voice .actions {
+  margin: 0 -8px -8px 0;
 }
-.actions button {
+.voice button.icon-btn {
   position: relative;
+  background: transparent;
+}
+.voice :where(.icon-btn):focus {
+  color: var(--foreground);
+}
+.voice .icon-btn svg {
+  width: 16px;
+  height: 16px;
 }
 .listen:not(.icon-btn) {
   border-radius: 50%;
@@ -763,7 +792,33 @@ textarea {
   cursor: pointer;
 }
 .compare-check input {
+  /* Leave room for the full row when the A/B toolbar appears above it. */
+  scroll-margin-block: 48px;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: transparent;
   cursor: pointer;
+}
+.compare-check input:checked {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+.compare-check input:checked::before {
+  content: '';
+  width: 6px;
+  height: 10px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.compare-check input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .job {
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -840,9 +895,6 @@ footer {
 .now {
   width: min(17vw, 240px);
   overflow-wrap: anywhere;
-}
-.now .chip {
-  padding-block: 0;
 }
 .volume {
   color: var(--faint);
@@ -932,7 +984,7 @@ footer {
     min-height: 64px;
   }
   .search,
-  header select {
+  header .select-field {
     max-width: none;
     flex: 1;
   }
@@ -954,15 +1006,15 @@ footer {
     grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
     gap: 8px;
   }
+  .voice-meta {
+    gap: 3px;
+    letter-spacing: -0.01em;
+  }
   .avatar {
     width: 26px;
     height: 26px;
     font-size: 0.78125rem;
   }
-  .voice .selectVoice {
-    padding: 12px 12px 4px;
-  }
-
   .composer {
     padding: 11px;
   }
@@ -973,14 +1025,17 @@ footer {
     padding: 0 9px;
   }
 
-  .controls select {
-    padding: 0 2px;
+  .controls select.field {
+    padding: 0 20px 0 6px;
   }
-  .controls select:first-child {
+  .controls .select-field > svg {
+    right: 3px;
+  }
+  .controls .select-field:first-child {
     flex: 1;
   }
-  .controls select:nth-child(2) {
-    width: 66px;
+  .controls .select-field:nth-child(2) {
+    flex: 0 0 66px;
   }
   .surface.row.record {
     padding: 12px;

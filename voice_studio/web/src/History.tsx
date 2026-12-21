@@ -14,6 +14,7 @@ import {
   type Job,
 } from './api'
 import { Listen } from './Player'
+import { FieldSelect } from './FieldSelect'
 import { useFavorites } from './api/favorites'
 import { go } from './app'
 import { fromHistory } from './api/compare'
@@ -307,7 +308,7 @@ export function HistoryTable({
           <History />
           Lịch sử
         </h2>
-        <select
+        <FieldSelect
           className="flex-1"
           aria-label="Lọc lịch sử theo giọng"
           value={voice}
@@ -319,8 +320,8 @@ export function HistoryTable({
               {shortName(v)}
             </option>
           ))}
-        </select>
-        <select
+        </FieldSelect>
+        <FieldSelect
           className="flex-1"
           name="project"
           aria-label="Lọc lịch sử theo dự án"
@@ -337,7 +338,7 @@ export function HistoryTable({
               {title || slug}
             </option>
           ))}
-        </select>
+        </FieldSelect>
         <button
           title="Làm mới lịch sử"
           aria-label="Làm mới lịch sử"

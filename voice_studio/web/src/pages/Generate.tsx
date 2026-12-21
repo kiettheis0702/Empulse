@@ -10,6 +10,7 @@ import { useApp } from '../app'
 export default function Generate() {
   const { jobs } = useApp()
   const [history, showHistory] = useState(false)
+  const [guiding, setGuiding] = useState(false)
   const [chosen, select] = useState(
     () => sessionStorage.getItem('viv.voice') ?? localStorage.getItem('viv.voice'),
   )
@@ -22,6 +23,7 @@ export default function Generate() {
   const selected =
     voices.find((v) => v.voice_id === chosen) ?? voices.find((v) => v.status !== 'retired')
   function edit(value: string) {
+    setGuiding(false)
     write(value)
     sessionStorage.setItem('viv.draft', value)
   }
@@ -48,7 +50,9 @@ export default function Generate() {
           <ProfileList
             voices={voices}
             selected={selected}
+            onSearch={() => setGuiding(false)}
             choose={(v) => {
+              setGuiding(false)
               select(v.voice_id)
               sessionStorage.setItem('viv.voice', v.voice_id)
               localStorage.setItem('viv.voice', v.voice_id)
@@ -57,7 +61,15 @@ export default function Generate() {
             error={library.error}
             retry={library.refetch}
           />
-          <FloatingGenerateBox key={selected?.voice_id} voice={selected} jobs={jobs} text={text} edit={edit} />
+          <FloatingGenerateBox
+            key={selected?.voice_id}
+            voice={selected}
+            jobs={jobs}
+            text={text}
+            edit={edit}
+            guiding={guiding}
+            guide={() => setGuiding(true)}
+          />
         </section>
         <section className="history flex flex-col min-h-0 min-w-0">
           <HistoryTable voices={voices} jobs={jobs} reuse={reuse} />

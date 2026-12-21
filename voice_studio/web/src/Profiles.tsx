@@ -17,6 +17,7 @@ function favorites(): string[] {
 export function ProfileList({
   voices,
   selected,
+  onSearch,
   choose,
   loading,
   error,
@@ -24,6 +25,7 @@ export function ProfileList({
 }: {
   voices: Voice[]
   selected?: Voice
+  onSearch: () => void
   choose: (v: Voice) => void
   loading: boolean
   error: Error | null
@@ -69,13 +71,17 @@ export function ProfileList({
         <label className="search flex items-center min-w-0 gap-2">
           <Search />
           <input
+            id="voice-search"
             name="voice"
             aria-label="Tìm giọng"
             autoComplete="off"
             type="search"
             placeholder="Tìm giọng…"
             value={q}
-            onChange={(e) => search(e.target.value)}
+            onChange={(e) => {
+              search(e.target.value)
+              onSearch()
+            }}
           />
         </label>
         <button
@@ -156,6 +162,11 @@ export function ProfileList({
               fav = liked.includes(id)
             const sample = v.samples.find((s) => s.kind === 'prompt') ?? v.samples[0]
             const name = names.get(id) ?? id
+            const meta = [
+              v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2',
+              v.accent || 'Chưa rõ vùng',
+              statusLabels[v.status],
+            ].join(' · ')
             const rights = [rightsLabel(v), v.rights.license_warning].filter(Boolean).join(' · ')
             const Shield = v.rights.rights_confirmed ? ShieldCheck : ShieldQuestion
             return (
@@ -172,37 +183,27 @@ export function ProfileList({
                     </strong>
                     {selectedVoice && <Check className="check" />}
                   </span>
-                  <span className="voice-meta">
-                    <span className="chip">{v.engine_default === 'vieneu' ? 'VieNeu' : 'VoxCPM2'}</span>
-                    <span className="chip">{v.accent || 'Chưa rõ vùng'}</span>
-                    <span className="voice-status">
-                      <span className="chip">{statusLabels[v.status]}</span>
-                      <span
-                        className="rights"
-                        data-state={
-                          v.rights.license_warning
-                            ? 'warning'
-                            : v.rights.rights_confirmed
-                              ? 'confirmed'
-                              : undefined
-                        }
-                        role="img"
-                        aria-label={rights}
-                        title={rights}
-                      >
-                        <Shield aria-hidden="true" />
-                      </span>
+                  <span className="voice-meta meta">
+                    <span className="truncate" title={meta}>{meta}</span>
+                    <span
+                      className="rights"
+                      data-state={v.rights.rights_confirmed ? 'confirmed' : undefined}
+                      role="img"
+                      aria-label={rights}
+                      title={rights}
+                    >
+                      <Shield aria-hidden="true" />
                     </span>
                   </span>
                 </button>
                 <div className="actions flex items-center justify-end">
                   <Listen
-                    className="icon-btn reveal"
+                    className="icon-btn"
                     track={sample ? { id: sample.asset_id, title: name, source: 'Mẫu gốc' } : null}
                     label={'mẫu ' + name}
                   />
                   <button
-                    className="icon-btn reveal"
+                    className="icon-btn"
                     aria-label={'Yêu thích ' + name}
                     title={fav ? 'Bỏ yêu thích' : 'Yêu thích'}
                     aria-pressed={fav}

@@ -43,7 +43,7 @@ of at least 1.45 on clamped text. Give truncated content a full `title`.
 | Body | 0.875rem | 400 | 1.55 leading |
 | Labels and buttons | inherited | 500 | 600 for primary |
 | `.meta` or small | 0.78125rem | 400 | Muted, tabular numbers |
-| `.chip` | 0.75rem | 500 | 2px by 8px padding |
+| `.chip` | 0.75rem | 500 | 1.4 leading, 2px by 8px padding |
 
 Use a 4px base, 12px grids, 16px card padding and 24px between sections.
 Keep one filled primary action per page. The separate player has its own play control.
@@ -56,16 +56,29 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
 - `.surface.row` gives a grid with centered items, 12px gap and 14px by 16px padding.
   Supply columns in page CSS. Use both classes, as Lexicon also has local flex rows.
 - `.btn` is a secondary pill. Pair destructive actions with warning text and existing confirmation.
-- `.btn-primary` is a standalone gold pill with `--cta-glow`, 40% opacity when disabled.
-  Add `.round` for the 40px player control. Use the native disabled attribute.
+- `.btn-primary` is a gold pill with `--cta-glow`. Add `.round` for the 40px player control.
+  When required input alone is missing, set `aria-disabled="true"` and keep full gold without glow.
+  Leave the button focusable. Guard submission on click and keyboard activation, focus the missing
+  field and show one line of `.meta` with `role="status"` below the controls. Clear it on input.
+  Use native `disabled` at 40% opacity while busy or blocked by service or configuration errors.
 - `.icon-btn` is 32px, expanding to 44px on coarse pointers. Use Lucide, `aria-label` and
   `title`. Set `aria-pressed` on toggles and `data-active` for playback.
-- `.chip` is a metadata pill. Let groups wrap on narrow screens. Keep the rights shield with status.
+- `.chip` is a metadata pill. Use `.chip-group` for wrapping groups with a 6px gap.
+  Keep the full chip padding on the dock as well.
 - `.field` adds a 10px radius, 38px minimum height and a soft focus ring to native controls.
+  Use `FieldSelect` for selects. It keeps the native option list and replaces the system arrow
+  with a 16px `--muted` Lucide chevron that ignores clicks. Layout classes apply to its wrapper.
+  Match search height (44px on touch) and 10px leading padding, except in tight mobile controls.
+- For history A/B selection use a native checkbox in `label.compare-check.reveal`. Keep its name,
+  title and global gold focus ring. Style the 16px square with a 4px radius, 1px `--border-strong`
+  border and transparent fill. Checked uses `--gold` with an `--ink` tick. Disabled uses 40% opacity.
 - `.reveal` belongs on each secondary action inside a surface. Hover, focus within, playback,
   `data-active="true"` or selection reveal the group. An individual pressed or active action
   stays visible. Keep favourites visible and reveal all comparison boxes once selection begins.
   Coarse pointers always show actions. Preserve Tab order and never remove hidden actions from the DOM.
+- Keep an item's primary actions visible at rest. On voice cards, play and favourite sit at bottom
+  right without `.reveal` or a circle fill. Use 16px glyphs in 32px targets (44px on touch),
+  `--faint` at rest, `--foreground` on hover or focus and `--gold` while playing or favourited.
 - `.menu` goes on Radix Popover.Content inside a Portal. Use 12px collision padding.
   Put buttons and links inside. The 4px inset and 8px item corners leave room for keyboard focus.
   Use `.panel` for larger settings popovers.
@@ -74,6 +87,15 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
 Use the global 2px focus outline and 2px offset. Tooltips ignore pointer events.
 Use `--ease` for 160ms ease-out changes. Respect reduced motion. Keep WebKit scrollbar
 pseudo-elements separate from the standards fallback so Windows Chromium hides the arrows.
+
+## Voice grid
+
+Stretch cards to equal height within each row. Use 14px by 16px padding, a two-line name limit
+and a single plain `.voice-meta.meta` line such as “VieNeu · Bắc · Đã thử”. Truncate the text
+with an ellipsis and keep its full value in `title`. Immediately follow it with a 14px shield
+in `--faint`, or `--success` for confirmed rights. Preserve the rights label and warning in
+`aria-label` and `title`. Never tint the shield orange on this grid.
+Fade the last 40px of the scroller and reserve 48px of bottom padding for the final row.
 
 ## Page skeleton
 
