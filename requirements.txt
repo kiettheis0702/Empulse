@@ -1,8 +1,11 @@
+# Repo .venv only. For voice_studio use voice_studio/requirements-lock.txt.
 edge-tts>=7.3.1
-playwright>=1.50
-pytest>=8
-# Optional: `vidgen lemo score` (sampled-instrument music via the external Lemo-Opuscar library)
 numpy
+pillow
+playwright>=1.50
+psutil
+pytest>=8
+soundfile
+# Optional: `vidgen lemo score` (sampled-instrument music via the external Lemo-Opuscar library)
 scipy
 soxr
-soundfile

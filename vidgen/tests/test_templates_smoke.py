@@ -20,7 +20,7 @@ from vidgen.spec import CORE_KINDS, parse_project
 from vidgen.timing import fallback_words, scene_timeline
 
 pytestmark = pytest.mark.integration
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 SHOWCASE = ROOT / "projects" / "showcase-kinds" / "project.json"
 SEEK_TIMES = (1.0, 6.5, 11.8)
 
