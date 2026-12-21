@@ -129,7 +129,7 @@ test('phát và đổi bản, bố cục, cuộn, giữ lời và vị trí', as
   await expect(page.locator('footer small')).toHaveText('Mẫu gốc')
   await page.getByRole('button', { name: 'Phát bản tạo Mai Phương' }).click()
   await expect(page.locator('footer small')).toHaveText('Bản tạo')
-  await page.locator('footer .primary[aria-label="Tạm dừng"]').click()
+  await page.locator('footer .btn-primary[aria-label="Tạm dừng"]').click()
   await page.getByLabel('Vị trí phát').fill('5')
   await expect(page.locator('.clock')).toContainText('0:05')
   await expect(page.locator('audio')).toHaveCount(1)
@@ -242,7 +242,7 @@ for (const from of ['thẻ giọng', 'trình phát']) {
     await page.route('**/v1/assets/prompt0', (route) => route.abort('internetdisconnected'), { times: 1 })
     await sample(page).click()
     await expect(page.locator('footer small')).toContainText('Không mở được tệp âm thanh')
-    const play = page.locator('footer .primary')
+    const play = page.locator('footer .btn-primary')
     await (from === 'thẻ giọng' ? sample(page) : play).click()
     await expect.poll(() => calls.filter((p) => p === 'assets/prompt0')).toHaveLength(1)
     await expect(page.locator('footer small')).toHaveText('Mẫu gốc')
@@ -461,4 +461,40 @@ test('review warning', async ({ page }) => {
   await expect(row.locator('.review-note')).toHaveText('19 câu cần nghe')
   await expect(row.locator('small.warn')).toHaveCount(0)
   expect(await row.locator('.review-note').evaluate((e) => getComputedStyle(e, '::before').width)).toBe('6px')
+})
+
+test('player dock', async ({ page }) => {
+  await setup(page)
+  await expect(page.locator('footer')).toHaveCount(0)
+  await page.getByLabel('Phát bản tạo Hải Đăng').click()
+  const dock = page.locator('footer')
+  for (const light of [false, true]) {
+    if (light) await page.getByLabel('Chế độ sáng').click()
+    const play = dock.locator('.btn-primary.round')
+    await expect(play).toHaveAccessibleName('Tạm dừng')
+    await expect(play).toHaveCSS('background-color', light ? 'rgb(172, 130, 38)' : 'rgb(201, 162, 74)')
+    await expect(dock.locator('strong')).toHaveText('Hải Đăng')
+    await expect(dock.locator('.chip')).toHaveText('Bản tạo')
+    await expect(dock.locator('.wave canvas').first()).toBeVisible()
+    expect(await dock.locator('.wave > div').evaluate((el) => el.clientHeight)).toBeGreaterThanOrEqual(30)
+  }
+  const bar = page.locator('.record .listen path').first()
+  await expect(bar).toHaveCSS('animation-name', 'levels')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(bar).toHaveCSS('animation-name', 'none')
+})
+
+test('dock does not cover composer at 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await setup(page)
+  await page.getByLabel('Lời đọc').fill('Xin chào')
+  await page.locator('.voice').first().locator('.listen').click()
+  await expect(page.locator('footer small')).toHaveText('Mẫu gốc')
+  const dock = await page.locator('footer').boundingBox()
+  const button = await generate(page).boundingBox()
+  expect(button!.y + button!.height).toBeLessThanOrEqual(dock!.y)
+  expect(await generate(page).evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect()
+    return document.elementFromPoint(x + width / 2, y + height / 2)?.closest('button') === el
+  })).toBe(true)
 })

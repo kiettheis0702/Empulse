@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AudioLines, Sun, Moon } from 'lucide-react'
@@ -22,7 +22,8 @@ function AppFrame() {
   const current = findPage(route.page)
   const Page = current.page
   const theme = light ? 'Chế độ tối' : 'Chế độ sáng'
-  useEffect(() => {
+  // Apply the theme before WaveSurfer reads the computed palette in its effect.
+  useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', !light)
     document
       .querySelector('meta[name="theme-color"]')
