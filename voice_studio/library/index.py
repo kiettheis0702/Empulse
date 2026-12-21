@@ -255,6 +255,18 @@ class Library:
             with closing(sqlite3.connect(self.db)) as conn, conn:
                 return self._sync(conn)
 
+    def voice_chunks(self, voice_id):
+        """Read the latest library snapshot without walking outputs for each inspector click."""
+        if not self.db.exists():
+            self.sync()
+        with self.lock, closing(sqlite3.connect(self.db)) as conn:
+            rows = conn.execute(
+                "SELECT chunks FROM history WHERE json_extract(item, '$.voice_id')=? AND chunks!='null'",
+                (voice_id,),
+            ).fetchall()
+        for (raw,) in rows:
+            yield from json.loads(raw)
+
     def history(self, voice_id="", project="", kind="", q="", cursor="", limit=50, debug=False):
         self.sync()
         query = search_key(q)

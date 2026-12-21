@@ -47,6 +47,7 @@ from .config import (
     resolve_whisper_path,
 )
 from .normalizer import VietnameseTextNormalizer
+from .runtime.errors import checkpoint
 
 VIDEO_EXTS = {".mp4", ".mkv", ".mov", ".webm", ".avi", ".ts"}
 
@@ -667,6 +668,8 @@ def enroll_voice(
     lora_path: str | Path | None = None,
     notes: str = "",
     extra: dict | None = None,
+    cancel_check=None,
+    progress_event=None,
 ) -> VoiceProfile:
     """End-to-end enrollment: drop ANY audio/video file (or folder/list of clips of the same speaker)
     and get a ready-to-synthesize VoiceProfile with cloneability grading."""
@@ -687,6 +690,7 @@ def enroll_voice(
     if not sources:
         raise FileNotFoundError(f"Không tìm thấy file media hợp lệ trong: {media_path}")
 
+    checkpoint(cancel_check, progress_event, "generating", 0, 5)
     primary_src = sources[0]
     name = (display_name or primary_src.stem).strip()
     vid = slugify_voice_id(voice_id or name)
@@ -713,6 +717,7 @@ def enroll_voice(
         tmp_stereo = TEMP_DIR / f"enroll_{vid}_{tmp_hash}_44k.wav"
         try:
             _extract_audio_44k_stereo(src, tmp_stereo)
+            checkpoint(cancel_check, progress_event, "generating", 1, 5)
             sep_mode = "always" if (separate_vocals == "auto" and src.suffix.lower() in VIDEO_EXTS) else separate_vocals
             mono_raw, raw_sr, used_sep, bgm_ratio = _separate_vocals_hdemucs(tmp_stereo, mode=sep_mode)
         finally:
@@ -744,6 +749,7 @@ def enroll_voice(
         all_scored = limited_scored
     all_scored.sort(key=lambda x: x[0], reverse=True)
 
+    checkpoint(cancel_check, progress_event, "checking", 2, 5)
     # Guard multi-clip / long-form Instant Cloning against contaminating secondary speakers via ECAPA-TDNN
     total_seg_sec = sum(len(seg) / sr for _, seg in all_scored)
     do_spk_filter = (
@@ -794,6 +800,7 @@ def enroll_voice(
     bgm_final = round(float(np.mean(bgm_vals)), 4) if bgm_vals else 0.0
     raw_clip_final = round(float(np.max(raw_clip_vals)), 5) if raw_clip_vals else 0.0
 
+    checkpoint(cancel_check, progress_event, "checking", 3, 5)
     manual_tx = (transcript or "").strip()
     whole_file_is_prompt = (
         trusted_seed_prompt is None
@@ -907,6 +914,7 @@ def enroll_voice(
     else:
         raise RuntimeError("Không trích xuất được đoạn giọng nói hợp lệ.")
 
+    checkpoint(cancel_check, progress_event, "assembling", 4, 5)
     # Build reference_timbre strictly capped at <= MAX_REF_DURATION_SEC (18.0s).
     # When skip_ref_idx == -1, prompt_samples already spans the single short file, so avoid duplicating sub-slices.
     max_ref_samples = int(MAX_REF_DURATION_SEC * sr)
@@ -1029,6 +1037,7 @@ def enroll_voice(
         notes=notes,
         extra=merged_extra,
     )
+    checkpoint(cancel_check, progress_event, "assembling", 4, 5)
     profile.save()
     return profile
 

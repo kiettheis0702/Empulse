@@ -311,7 +311,7 @@ def public_pack_file(voice_id: str, file: str, version: str | None = None):
     return FileResponse(path)
 
 
-_VERDICT_LOCK = threading.Lock()
+_VERDICT_LOCK = bank.CARD_LOCK
 
 
 @app.post("/bank/{voice_id}/verdict")

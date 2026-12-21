@@ -58,12 +58,17 @@ def profiles(data: Path, voice_id: str | None = None):
             yield SimpleNamespace(**{**p, "dir": folder, "voice_id": folder.name, "extra": extra})
 
 
-def sample_files(data: Path, profile):
+def sample_files(data: Path, profile, *, styles=True):
     folder = profile.dir
     refs = [("prompt", "Mẫu giọng", getattr(profile, "prompt_wav", None)),
             ("reference", "Tham chiếu", getattr(profile, "reference_wav", None))]
     refs.extend(("held_out", f"Mẫu kiểm tra {i}", path)
                 for i, path in enumerate(bank.held_out_paths(profile), 1))
+    prompts = profile.extra.get("prompt_bank")
+    if styles and isinstance(prompts, dict):
+        labels = {"calm": "Nhẹ nhàng", "energetic": "Sôi nổi", "question": "Câu hỏi", "bilingual": "Song ngữ"}
+        refs.extend(("style", labels.get(key, key), entry.get("wav"))
+                    for key, entry in prompts.items() if isinstance(entry, dict))
     for kind, label, ref in refs:
         if not isinstance(ref, (str, Path)) or not ref or str(ref).startswith(("\\\\", "//")):
             continue
@@ -74,7 +79,7 @@ def sample_files(data: Path, profile):
 
 def samples(data: Path, profile) -> list[dict]:
     return [dict(asset_id=aid, kind=kind, label=label, duration_sec=duration(path))
-            for aid, path, kind, label in sample_files(data, profile)]
+            for aid, path, kind, label in sample_files(data, profile, styles=False)]
 
 
 def list_voices(data: Path, include_retired: bool = False) -> list[dict]:

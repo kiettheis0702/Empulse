@@ -88,9 +88,15 @@ class JobStore:
 
     def enqueue(self, request: dict) -> dict:
         with self._db() as db:
-            db.execute("""INSERT INTO jobs(job_id,client_request_id,request,created_at)
+            added = db.execute("""INSERT INTO jobs(job_id,client_request_id,request,created_at)
                           VALUES(?,?,?,?) ON CONFLICT(client_request_id) DO NOTHING""",
                        (uuid4().hex, request["client_request_id"], json.dumps(request), _now()))
+            # Validate reservations under the insert's write lock, never on idempotent replays.
+            if added.rowcount:
+                kind = get_kind(request.get("kind"))
+                guard = getattr(kind.request_model, "check_reservation", None) if kind else None
+                if guard:
+                    guard(db, request)
             job_id = db.execute("SELECT job_id FROM jobs WHERE client_request_id=?",
                                 (request["client_request_id"],)).fetchone()[0]
         return self.get(job_id)
