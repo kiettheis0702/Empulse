@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { tokenColor } from './tokenColor'
 import { test, expect, type Page } from '@playwright/test'
 import { wav } from './fixtures/library'
@@ -220,10 +221,10 @@ test('Công cụ có thao tác thử lại khi máy chủ lỗi', async ({ page 
     route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
   )
   await page.goto('/studio/#/cong-cu')
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'Chưa kết nối được dịch vụ tạo giọng.' }),
-  ).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  await expectConnectionNotice(page)
+  await page.locator('select[name=mode]').selectOption('pool')
+  await expect(page.getByText('Chưa tải được.', { exact: true })).toHaveCount(2)
+  await expectConnectionNotice(page)
 })
 
 test('Lỗi theo dõi việc tạo giọng không khóa biểu mẫu công cụ', async ({ page }) => {

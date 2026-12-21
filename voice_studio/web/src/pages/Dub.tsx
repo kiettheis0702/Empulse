@@ -211,13 +211,13 @@ function Setup() {
             </>
           )}
           {ours && !jobs.busy && !lastId && <span role="status">{describe(ours)}</span>}
-          {jobs.canRetry && (
+          {!jobs.offline && jobs.canRetry && (
             <button className="btn" onClick={() => jobs.retry()}>
               Kết nối lại
             </button>
           )}
         </div>
-        {[check.error?.message, jobs.issue, jobs.problem, jobs.cancel.error?.message].map(
+        {[check.error?.message, jobs.issue, !jobs.offline && jobs.problem, jobs.cancel.error?.message].map(
           (e, i) =>
             e && (
               <p key={i} role="alert" className="mt-3 whitespace-pre-line">

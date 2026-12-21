@@ -368,11 +368,17 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
       {jobId ? (
         <div className="mt-6" aria-live="polite">
           {poll.error ? (
-            <p role="alert">
-              {poll.error.message}{' '}
-              <button className="btn" onClick={() => poll.refetch()}>
-                Thử lại
-              </button>
+            <p role={jobs.offline ? undefined : 'alert'}>
+              {jobs.offline ? (
+                <span className="meta">Chưa tải được.</span>
+              ) : (
+                <>
+                  {poll.error.message}{' '}
+                  <button className="btn" onClick={() => poll.refetch()}>
+                    Thử lại
+                  </button>
+                </>
+              )}
               <button
                 onClick={() => {
                   sessionStorage.removeItem(enrollKey)
@@ -531,7 +537,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
                 {submit.error.message}
               </p>
             )}
-            {jobs.problem && (
+            {!jobs.offline && jobs.problem && (
               <p role="alert">
                 {jobs.problem}{' '}
                 <button className="btn" type="button" onClick={() => jobs.retry()}>

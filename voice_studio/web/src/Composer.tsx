@@ -106,7 +106,7 @@ export function FloatingGenerateBox({
   const blocked = jobs.busy || !!jobs.problem || (!!id && (!settings || !!config.error))
   const missing = !text.trim() ? 'script' : !id ? 'voice-search' : null
   const hint = guiding && !blocked && missing
-  const notice = hint && !id ? '' : problem
+  const notice = jobs.offline || (hint && !id) ? '' : problem
   const current = jobs.current
   const progress = current
     ? describe(current)

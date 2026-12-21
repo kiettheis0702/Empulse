@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 import { voices } from './fixtures/library'
 import type { Entry } from '../api/lexicon'
@@ -110,8 +111,7 @@ test('Phát âm có thao tác thử lại khi máy chủ lỗi', async ({ page }
     route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
   )
   await page.goto('/studio/#/phat-am')
-  await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  await expectConnectionNotice(page)
 })
 
 for (const touch of [false, true]) {

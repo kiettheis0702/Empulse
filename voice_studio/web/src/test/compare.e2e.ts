@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -153,7 +154,5 @@ test('comparison offers a route to the composer and one primary choice action in
 test('comparison offers recovery when the server is down', async ({ page }) => {
   await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
   await page.goto('/studio/#/so-ab')
-  const main = page.getByRole('main')
-  await expect(main.getByRole('alert')).toContainText('Không thể kết nối.')
-  await expect(main.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+  await expectConnectionNotice(page)
 })

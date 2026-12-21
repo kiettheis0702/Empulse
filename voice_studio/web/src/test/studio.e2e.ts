@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { tokenColor } from './tokenColor'
 import { test, expect, type Locator, type Page } from '@playwright/test'
 import { join } from 'node:path'
@@ -491,14 +492,36 @@ test('long names clamp without clipping', async ({ page }) => {
   expect(metrics.leading).toBeGreaterThanOrEqual(1.45)
 })
 
-test('server down offers retries for voices and history', async ({ page }) => {
-  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Máy chủ gặp lỗi.' } }))
-  await page.goto('/studio/')
-  for (const list of ['.profiles', '.records']) {
-    const alert = page.locator(list).getByRole('alert').filter({ hasText: 'Thử lại' })
-    await expect(alert).toHaveText(/.+ Thử lại/)
-    await expect(alert.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
-  }
+test('UP-002 one retry recovers all failed sections', async ({ page }) => {
+  const { calls } = await setup(page)
+  const down = '**/v1/**'
+  const fail = (route: import('@playwright/test').Route) => route.fulfill({ status: 500 })
+  await page.route(down, fail)
+  await page.reload()
+  await expectConnectionNotice(page)
+  await expect(page.getByText('Chưa tải được.', { exact: true })).toHaveCount(2)
+  const retry = page.getByRole('button', { name: 'Thử lại', exact: true })
+  await page.unroute(down, fail)
+  calls.length = 0
+  await retry.click()
+  await expect(page.locator('.voice')).toHaveCount(54)
+  await expect(page.locator('.records .record')).toHaveCount(12)
+  await expect(retry).toHaveCount(0)
+  expect(calls).toEqual(expect.arrayContaining(['jobs', 'library/voices', 'projects', 'favorites', 'history']))
+})
+
+test('UP-002 mobile history shares recovery, isolated errors remain local', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await setup(page)
+  await page.route('**/v1/history?*', (route) => route.fulfill({ status: 500, json: { detail: 'Lỗi lịch sử.' } }))
+  await page.reload()
+  await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+  await expect(page.locator('.records').getByRole('alert')).toContainText('Lỗi lịch sử.')
+  await page.route('**/v1/**', (route) => route.abort())
+  await page.reload()
+  await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+  await expectConnectionNotice(page)
+  await expect(page.locator('.history').getByText('Chưa tải được.')).toBeVisible()
 })
 
 test('history menu is keyboard reachable', async ({ page }) => {

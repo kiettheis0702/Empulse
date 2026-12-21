@@ -1,3 +1,4 @@
+import { QueryFailure } from '../PageState'
 import { displayScript, displayVoice, joinMeta } from '../display'
 import './Effects.css'
 import { FieldSelect } from '../FieldSelect'
@@ -464,13 +465,7 @@ export default function EffectsPage() {
       <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
         <h2>Hiệu ứng & sắc thái</h2>
         {(loadError || jobs.canRetry) && (
-          <div className="surface padded flex flex-wrap gap-3 items-center" role="alert">
-            <CircleAlert aria-hidden className="text-(--faint)" />
-            <p className="warn">{loadError?.message || jobs.problem}</p>
-            <button className="btn" onClick={retry}>
-              Thử lại
-            </button>
-          </div>
+          <QueryFailure message={loadError?.message || jobs.problem} retry={retry} />
         )}
         <section className="surface padded">
           <h3 className="item-title mb-3">

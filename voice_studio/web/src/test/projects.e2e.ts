@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 import { voices, wav } from './fixtures/library'
 
@@ -157,7 +158,5 @@ test('project directory groups rows and clears an empty search at 320px', async 
 test('project directory offers recovery when the server is down', async ({ page }) => {
   await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
   await page.goto('/studio/#/du-an')
-  const main = page.getByRole('main')
-  await expect(main.getByRole('alert')).toContainText('Không thể kết nối.')
-  await expect(main.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+  await expectConnectionNotice(page)
 })

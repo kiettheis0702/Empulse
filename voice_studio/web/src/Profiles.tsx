@@ -3,6 +3,8 @@ import { Heart, Search, ShieldCheck, ShieldQuestion, Check, SlidersHorizontal } 
 import * as Popover from '@radix-ui/react-popover'
 import { cardNames, matches, rightsLabel, type Voice } from './api'
 import { FieldSelect } from './FieldSelect'
+import { LoadFailure } from './PageState'
+import { useApp } from './app'
 import { Listen } from './Player'
 
 const statusLabels = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
@@ -32,6 +34,7 @@ export function ProfileList({
   error: Error | null
   retry: () => void
 }) {
+  const { jobs } = useApp()
   const [q, search] = useState('')
   const [region, setRegion] = useState('')
   const [rights, setRights] = useState('')
@@ -147,6 +150,8 @@ export function ProfileList({
       <div className="profiles flex-1 min-h-0 overflow-y-auto" aria-label="Danh sách giọng">
         {loading ? (
           <p role="status">Đang tải giọng…</p>
+        ) : error && jobs.offline ? (
+          <LoadFailure />
         ) : error ? (
           <p role="alert">
             {error.message} <button onClick={retry}>Thử lại</button>

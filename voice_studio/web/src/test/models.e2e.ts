@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 test('Mô hình hiển thị hai bảng có trạng thái và nút kiểm tra', async ({ page }) => {
   const models = ['yes', 'unknown'].map((loadable) => ({
@@ -26,6 +27,5 @@ test('Mô hình có thao tác thử lại khi máy chủ lỗi', async ({ page }
     route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
   )
   await page.goto('/studio/#/mo-hinh')
-  await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Kiểm tra lại' })).toBeEnabled()
+  await expectConnectionNotice(page)
 })

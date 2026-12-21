@@ -41,6 +41,17 @@ function AppFrame() {
             Đến ô nhập lời
           </a>
         )}
+        {jobs.offline && (
+          <div role="alert" className="surface flex flex-wrap items-center justify-center gap-2 p-2 mx-2 mt-2">
+            <span className="warn">Không kết nối được máy chủ ViVoice.</span>
+            <button
+              className="btn"
+              onClick={() => client.refetchQueries({ type: 'active', predicate: (q) => q.state.status === 'error' })}
+            >
+              Thử lại
+            </button>
+          </div>
+        )}
         <div className="workspace flex flex-1 min-h-0">
           <nav aria-label="Điều hướng">
             <AudioLines className="brand" aria-label="ViVoice" />

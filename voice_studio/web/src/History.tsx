@@ -15,6 +15,7 @@ import {
   type Job,
 } from './api'
 import { Listen } from './Player'
+import { LoadFailure } from './PageState'
 import { FieldSelect } from './FieldSelect'
 import { useFavorites } from './api/favorites'
 import { go } from './app'
@@ -357,12 +358,12 @@ export function HistoryTable({
           <RefreshCw />
         </button>
       </header>
-      {projects.isError && (
+      {!jobs.offline && projects.isError && (
         <p role="alert" className="warn">
           Không tải được danh sách dự án. Hãy làm mới lịch sử.
         </p>
       )}
-      {favorites.list.isError ? (
+      {!jobs.offline && favorites.list.isError ? (
         <p className="warn" role="alert">
           Chưa tải được bản yêu thích. <button onClick={() => favorites.list.refetch()}>Thử lại</button>
         </p>
@@ -419,6 +420,8 @@ export function HistoryTable({
         ))}
         {history.isPending ? (
           <p role="status">Đang tải lịch sử…</p>
+        ) : history.isError && jobs.offline ? (
+          <LoadFailure />
         ) : history.isError ? (
           <p role="alert">
             {history.error.message} <button onClick={() => history.refetch()}>Thử lại</button>

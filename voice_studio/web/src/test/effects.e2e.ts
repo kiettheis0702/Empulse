@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 import { records, wav, job } from './fixtures/library'
 
@@ -151,8 +152,7 @@ test('Hiệu ứng có thao tác thử lại khi máy chủ lỗi', async ({ pag
     route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
   )
   await page.goto('/studio/#/hieu-ung')
-  await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  await expectConnectionNotice(page)
 })
 
 test('UP-004 effects options lead with voice, short excerpt and time', async ({ page }) => {

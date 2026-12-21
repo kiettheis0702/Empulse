@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 test('Cài đặt tách lựa chọn giao diện và dịch vụ trên máy', async ({ page }) => {
   await page.route('**/v1/**', (route) =>
@@ -25,6 +26,5 @@ test('Cài đặt có thao tác thử lại khi máy chủ lỗi', async ({ page
     route.fulfill({ status: 500, json: { detail: 'Không tải được dữ liệu.' } }),
   )
   await page.goto('/studio/#/cai-dat')
-  await expect(page.getByRole('alert').filter({ hasText: 'Không tải được dữ liệu.' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Thử lại' })).toBeEnabled()
+  await expectConnectionNotice(page)
 })

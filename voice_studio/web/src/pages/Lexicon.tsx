@@ -1,3 +1,4 @@
+import { QueryFailure } from '../PageState'
 import { displayScript, displayVoice, joinMeta } from '../display'
 import { FieldSelect } from '../FieldSelect'
 import { useRef, useState } from 'react'
@@ -453,19 +454,13 @@ export default function LexiconPage() {
           </a>
         </div>
         {loadError && (
-          <div role="alert" className="surface padded flex flex-wrap items-center gap-3">
-            <CircleAlert aria-hidden className="text-(--faint)" />
-            <p className="warn">{loadError.message}</p>
-            <button
-              className="btn"
-              onClick={() => {
-                if (dictionary.error) dictionary.refetch()
-                if (library.error) library.refetch()
-              }}
-            >
-              Thử lại
-            </button>
-          </div>
+          <QueryFailure
+            message={loadError.message}
+            retry={() => {
+              if (dictionary.error) dictionary.refetch()
+              if (library.error) library.refetch()
+            }}
+          />
         )}
         <div className="columns">
           <section className="surface padded">

@@ -1,3 +1,4 @@
+import { expectConnectionNotice } from './connection'
 import { test, expect, type Locator } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
@@ -194,9 +195,7 @@ test('dub groups files and recent reports and guides missing input', async ({ pa
 test('dubbing offers recovery when the server is down', async ({ page }) => {
   await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
   await page.goto('/studio/#/long-tieng')
-  const main = page.getByRole('main')
-  await expect(main.getByRole('alert')).toContainText('Không thể kết nối.')
-  await expect(main.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+  await expectConnectionNotice(page)
 })
 
 test('recent dubs omit empty voice metadata and script tags', async ({ page }) => {

@@ -1,10 +1,10 @@
 import { joinMeta } from '../display'
 import './Tools.css'
-import { PageState } from '../PageState'
+import { PageState, QueryFailure } from '../PageState'
 import { FieldSelect } from '../FieldSelect'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AudioLines, CircleAlert, Download, Files, FolderOpen, Package, ScanLine } from 'lucide-react'
+import { AudioLines, Download, Files, FolderOpen, Package, ScanLine } from 'lucide-react'
 import { api, states } from '../api'
 import { type Pool, type ToolJob, type ToolResult, number, startTool } from '../api/tools'
 import { useApp, useRoute } from '../app'
@@ -180,14 +180,7 @@ function DatasetFields() {
               ))}
             </FieldSelect>
           </label>
-          {pool.isError && (
-            <p className="warn" role="alert">
-              {pool.error.message}{' '}
-              <button type="button" className="btn" onClick={() => pool.refetch()}>
-                Thử lại
-              </button>
-            </p>
-          )}
+          {pool.isError && <QueryFailure message={pool.error.message} retry={() => pool.refetch()} />}
           <small className="empty:hidden">{selected?.license_note}</small>
         </>
       ) : (
@@ -384,15 +377,7 @@ export default function Tools() {
             {id && query.isPending && (
               <PageState compact icon={AudioLines} message="Đang tìm việc gần nhất…" />
             )}
-            {query.isError && (
-              <p role="alert" className="warn">
-                <CircleAlert aria-hidden className="text-(--faint) inline mr-2" />
-                {query.error.message}{' '}
-                <button className="btn" onClick={() => query.refetch()}>
-                  Thử lại
-                </button>
-              </p>
-            )}
+            {query.isError && <QueryFailure message={query.error.message} retry={() => query.refetch()} />}
             {job && !message && (
               <>
                 <p className="mb-2 font-semibold wrap-anywhere">

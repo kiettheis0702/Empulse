@@ -1,5 +1,6 @@
+import { QueryFailure } from '../PageState'
 import { joinMeta } from '../display'
-import { CircleAlert, Settings2 } from 'lucide-react'
+import { Settings2 } from 'lucide-react'
 import './Settings.css'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../api'
@@ -41,15 +42,7 @@ export default function SettingsPage() {
             Đang đọc cài đặt…
           </p>
         )}
-        {q.isError && (
-          <div className="surface padded flex flex-wrap items-center gap-3" role="alert">
-            <CircleAlert aria-hidden className="text-(--faint)" />
-            <span className="warn">{q.error.message}</span>
-            <button className="btn" onClick={() => q.refetch()}>
-              Thử lại
-            </button>
-          </div>
-        )}
+        {q.isError && <QueryFailure message={q.error.message} retry={() => q.refetch()} />}
         {data && !q.isError && (
           <>
             <section className="surface padded">

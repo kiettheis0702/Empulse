@@ -1,3 +1,5 @@
+import { LoadFailure } from '../PageState'
+import { useApp } from '../app'
 import './Models.css'
 import { useQuery } from '@tanstack/react-query'
 import { Box, CircleAlert, RefreshCw } from 'lucide-react'
@@ -14,6 +16,7 @@ const statusClass = { loaded: 'chip success', yes: 'chip success', no: 'chip war
 const languages = new Intl.DisplayNames(['vi'], { type: 'language' })
 
 export default function Models() {
+  const { jobs } = useApp()
   const q = useQuery({ queryKey: ['models'], queryFn: () => api<Inventory>('models') })
   const r = q.data?.resources
   return (
@@ -44,7 +47,9 @@ export default function Models() {
             {q.isFetching ? 'Đang kiểm tra…' : 'Kiểm tra lại'}
           </button>
         </div>
-        {q.isError && (
+        {q.isError && jobs.offline ? (
+          <LoadFailure />
+        ) : q.isError && (
           <div role="alert" className="surface padded flex items-center gap-3">
             <CircleAlert aria-hidden className="text-(--faint)" />
             <p className="warn">
