@@ -214,7 +214,10 @@ def _write_review_html(
   h1 {{ margin: 0 0 8px; font-size: 22px; }}
   .notice {{ background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; font-size: 13.5px; margin: 12px 0; border-radius: 6px; }}
   .card {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 12px; }}
+  /* Cue ids and titles can be one long unbroken token: wrap them instead of widening the page. */
+  .hero, .card {{ overflow-wrap: anywhere; }}
   .meta {{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; font-size: 13px; color: #475569; margin-bottom: 8px; }}
+  .meta > span {{ min-width: 0; max-width: 100%; }}
   .badge {{ padding: 2px 8px; border-radius: 99px; font-weight: 600; }}
   .badge.good {{ background: #dcfce7; color: #166534; }}
   .badge.warn {{ background: #fef3c7; color: #92400e; }}
