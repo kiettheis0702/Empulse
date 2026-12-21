@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+from vidgen.studio_voices import studio_shortcut
 
 from .. import dubbing, ids
 from ..identifiers import Identifier
@@ -28,6 +29,17 @@ class DubInput(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     voice: str = Field(pattern=r"^[\w-]+$", max_length=128)
     cues_upload_id: str = Field(pattern=r"^[a-f0-9]{32}\.(json|srt)$")
+
+    @field_validator("voice", mode="before")
+    @classmethod
+    def _card_nickname(cls, value):
+        """A card nickname selects its voice ID here too, as in the CLI (VV2-043)."""
+        if isinstance(value, str) and value.strip():
+            try:
+                return studio_shortcut(value.strip(), dubbing.VOICES_DIR) or value
+            except (OSError, ValueError):
+                return value
+        return value
     video_upload_id: str | None = Field(None, pattern=r"^[a-f0-9]{32}\.mp4$")
     resynth_cues: list[Identifier] = Field(default_factory=list)
     project: Identifier | None = None

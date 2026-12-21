@@ -24,6 +24,7 @@ import soundfile as sf
 from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
+from . import lexicon
 from .dub_journal import DubJournal
 from .engines.base import CandidateTake, ChunkSynthResult
 from .duration_planner import Calibration, calibrate, count_units, forecast
@@ -208,9 +209,19 @@ def validate_cue_texts(cues: list[CueEntry], *, voice: str, project: str | None 
         voice_id = resolve_voice(voice, voices_dir=VOICES_DIR).voice_id
     except (OSError, ValueError, KeyError):
         voice_id = voice  # the worker reports an unknown voice itself
-    chunker = _cue_chunker(voice_id, project)
+    try:
+        lexicon.load()  # cached; the normalizer would otherwise fail on it mid-check (VV2-044)
+        chunker = _cue_chunker(voice_id, project)
+    except (OSError, ValueError) as exc:
+        raise JobInputError("Không đọc được từ điển phát âm. Hãy sửa hoặc khôi phục tệp lexicon.json "
+                            "rồi thử lại.") from exc
     for cue in cues:
-        _speech_chunks(chunker, cue)
+        try:
+            _speech_chunks(chunker, cue)
+        except JobInputError:
+            raise
+        except (OSError, ValueError) as exc:  # same fallback wording as the audit route
+            raise JobInputError("Kiểm tra định dạng JSON hoặc SRT, thời gian và lời từng câu.") from exc
 
 
 def _prepare_dub_cache(

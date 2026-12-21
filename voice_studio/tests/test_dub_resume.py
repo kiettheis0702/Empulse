@@ -229,6 +229,41 @@ def test_submit_names_missing_video_like_audit(studio, tmp_path):
     assert not client.get("/v1/jobs").json()["jobs"] and not state["synth"]
 
 
+@pytest.mark.parametrize("alias", ["sao-mai", "Sao Mai"])
+def test_card_nickname_selects_the_voice_in_dub_api(studio, tmp_path, alias):
+    """BUG-VV2-043: the card decides for IDs and nicknames alike, as the CLI already does."""
+    from vidgen.voice_card import VoiceCard, save_card
+
+    client, state = studio
+    req = _request(client)
+    save_card(tmp_path / "voices", VoiceCard(req["voice"], aliases=[alias]))
+    by_id = plan(client, req)
+    by_alias = plan(client, dict(req, voice=alias))
+    assert by_alias["plan_id"] == by_id["plan_id"]
+    post = client.post("/v1/jobs", json=confirmed(dict(req, voice=alias), by_alias))
+    assert post.status_code == 202, post.text
+    job = _wait(client, post.json()["job_id"])
+    assert job["state"] == "done", job
+    assert job["request"]["voice"] == req["voice"]
+
+
+def test_broken_lexicon_rejected_at_submit_not_500(studio):
+    """BUG-VV2-044: a damaged lexicon file must give a controlled 422 and no job."""
+    from voice_studio import lexicon
+
+    client, state = studio
+    req = dict(_request(client), project="qa7")
+    body = confirmed(req, plan(client, req))
+    path = lexicon._path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{", encoding="utf-8")
+    response = client.post("/v1/jobs", json=body)
+    assert response.status_code == 422 and "từ điển phát âm" in response.json()["detail"], response.text
+    assert not client.get("/v1/jobs").json()["jobs"] and not state["synth"]
+    path.unlink()
+    assert client.post("/v1/jobs", json=body).status_code == 202
+
+
 @pytest.mark.parametrize("meta,owned", [
     ('{"job_id": "job-a"}', True),
     ('{"job_id": "job-b"}', False),
