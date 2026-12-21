@@ -158,3 +158,14 @@ websockets==17.4
 wetext==0.2.1
 xxhash==4.1.0
 yarl==1.25.1
+
+# scoring (optional, torch 2.10 cu128)
+timm==1.0.32
+torchvision==0.25.0+cu128
+utmosv2 @ git+https://github.com/sarulab-speech/UTMOSv2.git@cc2700db57bb83ee13dc31ebe1b868c254e15d09
+# sarulab-speech/UTMOSv2: models/utmosv2/fold0_s42_best_model.pth
+
+# spike — separate environments only, not dependencies of voice_studio
+# .venv-moss: OpenMOSS/MOSS-TTS@6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0 [torch-runtime]
+# .venv-zipvoice: iamdinhthuan/ViZipvoice@7c09abc215c775ea0c6377bd018e90aa45bddcc8
+# torch / torchaudio 2.9.1+cu128. Model revisions in tools/engine_spike.py.

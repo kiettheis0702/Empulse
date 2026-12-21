@@ -71,6 +71,7 @@ class SpeechChunk:
     pause_after: float
     syllable_estimate: int
     style_hint: str = ""
+    prompt_style: str | None = None
     voice_id: str | None = None
     speaker_label: str | None = None
     tempo_mul: float = 1.0
@@ -107,6 +108,11 @@ def _estimate_syllables(text: str) -> int:
 COMMA_PAUSE_SEC = 0.22
 
 
+def _sentence_tail(text: str) -> str:
+    """Look through a final language tag without changing the text sent to TTS."""
+    return re.sub(r"</(?:en|math)>$", "", text.strip(), flags=re.IGNORECASE).rstrip()
+
+
 def classify_intent(
     raw_text: str,
     index: int,
@@ -121,7 +127,7 @@ def classify_intent(
     never blindly by position 0 on a calm declarative clause. Clauses ending with `,`/`;` or split at a
     conjunction mid-sentence always receive `COMMA_PAUSE_SEC` (<= 0.3s) regardless of position.
     """
-    s = raw_text.strip()
+    s = _sentence_tail(raw_text)
     is_last = index == total - 1
     is_first = index == 0
     ends_comma = s.endswith((",", ";", "\u2014", "\u2013")) or is_mid_sentence
@@ -410,10 +416,12 @@ class ProsodicChunker:
         normalizer: VietnameseTextNormalizer | None = None,
         max_words_per_chunk: int = 28,
         min_words_per_chunk: int = 5,
+        merge_short: bool = True,
     ) -> None:
         self.normalizer = normalizer or VietnameseTextNormalizer()
         self.max_words = max_words_per_chunk
         self.min_words = min_words_per_chunk
+        self.merge_short = merge_short
         self.last_warnings: list[str] = []
 
     def chunk_text(
@@ -485,18 +493,23 @@ class ProsodicChunker:
 
             # Protect <en>...</en> and <math>...</math> BEFORE sentence splitting so internal periods
             # (e.g. "<en>look at. Look at the board.</en>" or "<en>6 a.m.</en>") never cleave XML tags in half!
-            sent_tags: list[str] = []
+            sent_tags: dict[str, str] = {}
 
             def _stash_sent_tag(m: re.Match[str]) -> str:
-                sent_tags.append(m.group(0))
-                return f"__SENTTAG{len(sent_tags) - 1}__"
+                # Keep the final boundary visible for "...?</en> Câu tiếp theo".
+                # All internal punctuation, including abbreviations, stays protected.
+                tail = _sentence_tail(m.group(0))[-1:]
+                mark = tail if tail in (".", "!", "?", "…") else ""
+                key = f"__SENTTAG{len(sent_tags)}__{mark}"
+                sent_tags[key] = m.group(0)
+                return key
 
             p_masked = re.sub(r"<(?:en|math)>.*?</(?:en|math)>", _stash_sent_tag, p_clean, flags=re.IGNORECASE | re.DOTALL)
             sentences_masked = [s.strip() for s in RE_SENT_BOUNDARY.split(p_masked) if s.strip()]
             sentences: list[str] = []
             for sm in sentences_masked:
-                for idx_t, raw_tag in enumerate(sent_tags):
-                    sm = sm.replace(f"__SENTTAG{idx_t}__", raw_tag)
+                for key, raw_tag in sent_tags.items():
+                    sm = sm.replace(key, raw_tag)
                 sentences.append(sm)
             clauses: list[tuple[str, bool]] = []
             for sent in sentences:
@@ -505,9 +518,9 @@ class ProsodicChunker:
             merged: list[tuple[str, bool]] = []
             for c, is_mid in clauses:
                 if (
-                    merged
+                    self.merge_short and merged
                     and _estimate_syllables(c) < 3
-                    and not c.endswith(("?", "!"))
+                    and not _sentence_tail(c).endswith(("?", "!"))
                     and not RE_PAUSE_TAG.search(c)
                     and not RE_OVERLAP_TAG.search(c)
                 ):
@@ -540,7 +553,7 @@ class ProsodicChunker:
                         ov_sec if sub_idx == 0 else 0.0,
                         sub_is_mid,
                     ))
-                    if sub_txt.endswith((".", "!", "?")):
+                    if _sentence_tail(sub_txt).endswith((".", "!", "?")):
                         carry_styles = []
 
             for j, (sub_txt, lead_p, exp_after, st_tags, ov_s, sub_is_mid) in enumerate(expanded_clauses):
@@ -559,7 +572,7 @@ class ProsodicChunker:
         total = len(raw_units)
         chunks: list[SpeechChunk] = []
         for idx, (clause, is_para_end, v_id, s_lbl, lead_p, exp_after, st_tags, ov_s, is_mid) in enumerate(raw_units):
-            norm = self.normalizer.normalize(clause, auto_en=auto_en)
+            norm = self.normalizer.normalize(clause, auto_en=auto_en, voice_id=v_id)
             if not norm.voxcpm_text.strip():
                 continue
             ends_comma = clause.strip().endswith((",", ";", "\u2014", "\u2013")) or is_mid

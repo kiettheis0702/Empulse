@@ -14,14 +14,19 @@ from __future__ import annotations
 import difflib
 import re
 import unicodedata
+from itertools import zip_longest
 
 import numpy as np
 from rapidfuzz.distance import Levenshtein
 
+from .audio_flags import detect_flags
 from .chunker import SpeechChunk
 from .config import check_hardware, release_gpu_memory, resolve_whisper_path
 from .engines.base import CandidateTake
-from .normalizer import VI_LETTER_NAMES, VietnameseTextNormalizer, is_plausible_vietnamese_ascii_syllable
+from .normalizer import (
+    STEM_SYMBOL_MAP, VI_LETTER_NAMES, VietnameseTextNormalizer, is_plausible_vietnamese_ascii_syllable,
+    normalize_products,
+)
 
 _PUNCT_STRIP = re.compile(r"[^\wÀ-ỹ\s]+", re.UNICODE)
 _ASR_NORM_SINGLETON: VietnameseTextNormalizer | None = None
@@ -42,11 +47,12 @@ TIMBRE_PENALTY_MAX = 40.0
 def _get_asr_normalizer() -> VietnameseTextNormalizer:
     global _ASR_NORM_SINGLETON
     if _ASR_NORM_SINGLETON is None:
-        _ASR_NORM_SINGLETON = VietnameseTextNormalizer()
+        _ASR_NORM_SINGLETON = VietnameseTextNormalizer(for_asr=True)
     return _ASR_NORM_SINGLETON
 
 
-_ASR_UNIT_WORDS: dict[str, str] = {
+# Transcript-only aliases. Never merge pronunciation exceptions into this table.
+asr_aliases: dict[str, str] = {
     "km": "ki lô mét",
     "cm": "xăng ti mét",
     "mm": "mi li mét",
@@ -132,7 +138,13 @@ def _is_english_asr_near_match(exp_w: str, act_w: str, *, english_words: set[str
 def _expand_asr_spoken_equivalents(text: str) -> str:
     """Convert Whisper's written digits, units, and algebraic shorthand ('343m', '54 km', '25 độ C', '4AC')
     into their spoken Vietnamese word equivalents so accurate readings get CER = 0.0."""
-    s = unicodedata.normalize("NFC", text or "")
+    s = unicodedata.normalize("NFC", text or "").replace("−", " trừ ")
+    s = normalize_products(s)
+    if re.search(r"[×²³]", s):
+        return _get_asr_normalizer().normalize(s, auto_en=False).voxcpm_text
+    # Expand compound units before single-letter names turn m/s into "mét trên ét".
+    for pattern, replacement in STEM_SYMBOL_MAP:
+        s = pattern.sub(replacement, s)
     s = re.sub(r"\bđộ\s+c\b", "độ xê", s, flags=re.IGNORECASE)
     s = re.sub(r"\b(\d+)\s*m\s+bình\s+phương\b", r"\1 mét bình phương", s, flags=re.IGNORECASE)
     # Expand attached or spaced numeric units ('343m', '54 km', '20s', '5g') BEFORE algebraic variables,
@@ -140,8 +152,8 @@ def _expand_asr_spoken_equivalents(text: str) -> str:
     def _expand_num_suffix(m: re.Match[str]) -> str:
         num_s, sep_s, word_s = m.group(1), m.group(2), m.group(3)
         low_w = word_s.lower()
-        if low_w in _ASR_UNIT_WORDS:
-            return f"{num_s} {_ASR_UNIT_WORDS[low_w]}"
+        if low_w in asr_aliases:
+            return f"{num_s} {asr_aliases[low_w]}"
         if sep_s and word_s.islower() and is_plausible_vietnamese_ascii_syllable(low_w):
             return m.group(0)
         return f"{num_s} " + " ".join(VI_LETTER_NAMES.get(ch.lower(), ch) for ch in word_s)
@@ -169,53 +181,167 @@ def normalize_for_compare(text: str, *, expand_asr: bool = False) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+def _expand_bilingual_digits(transcript: str, chunk: SpeechChunk) -> str:
+    """Disambiguate digits inside English phrases before Vietnamese ASR normalization.
+
+    Keep Whisper's actual numbers. Use the surrounding English text in the same
+    span, including paired numbers joined by "and", "or" or "to".
+    """
+    if not chunk.normalized.has_english or not re.search(r"\d", transcript):
+        return transcript
+    contexts = [
+        normalize_for_compare(span.text).split()
+        for span in chunk.normalized.spans if span.lang == "en"
+    ]
+
+    def number_pair(m: re.Match[str]) -> str:
+        left, joiner, right = m.groups()
+        if not any(joiner.lower() in words[1:-1] for words in contexts):
+            return m.group(0)
+        if any(int(n) > 100 or str(int(n)) != n for n in (left, right)):
+            return m.group(0)
+        tag = f"<en>{left} {joiner} {right}</en>"
+        return _get_asr_normalizer().normalize(tag, auto_en=False).voxcpm_text
+
+    transcript = re.sub(r"(?<![\d.,])\b(\d{1,3})\s+(and|or|to)\s+(\d{1,3})\b(?![.,]\d)",
+                        number_pair, transcript, flags=re.IGNORECASE)
+
+    def expand(m: re.Match[str]) -> str:
+        before, digits, after = m.groups()
+        if int(digits) > 100 or str(int(digits)) != digits:
+            return m.group(0)
+        for words in contexts:
+            if any(w == before.lower() and after.lower() in words[i + 2:i + 4] for i, w in enumerate(words)):
+                spoken = _get_asr_normalizer().normalize(f"<en>{digits}</en>", auto_en=False).voxcpm_text
+                return f"{before} {spoken}"
+        return m.group(0)
+
+    # The following word can also be the start of the next match.
+    return re.sub(
+        r"\b([a-zA-Z]+)\s+(\d{1,3})(?=\s+([a-zA-Z]+)\b)",
+        expand,
+        transcript,
+    )
+
+
+_NUMBERS = set("""
+    không một mốt hai ba bốn tư năm lăm sáu bảy bẩy tám chín mười mươi trăm nghìn ngàn triệu tỷ tỉ lẻ linh phẩy
+    zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen
+    seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand million
+""".split())
+_OPERATORS = set("nhân × chia cộng trừ bằng lớn nhỏ hơn trên phần mũ".split())
+_UNITS = {word for name in asr_aliases.values() for word in name.split()}
+_UNITS.update("vuông khối độ phút ngày tấn tạ yến đồng ôm ampe niu tơn jun".split())
+_OPERANDS = _NUMBERS | set(VI_LETTER_NAMES.values()) | {"pi", "bình", "căn", "sin", "cos", "tan", "góc"}
+_CALL_TO_ACTION = re.compile(r"\b(?:đăng k[ýí] kênh|subscribe|like và share)\b")
+
+
+def _between_operands(words: list[str], i: int) -> bool:
+    return 0 < i < len(words) - 1 and words[i - 1] in _OPERANDS and words[i + 1] in _OPERANDS
+
+
+def _comparison_tokens(expected: str, actual: str, expand_asr: bool) -> tuple[list[str], list[str]]:
+    # The pipeline supplies spoken text. Also accept written expressions in standalone comparisons.
+    written = expand_asr and bool(re.search(r"\d|\b[xX]\b|[+×*÷=−²³]|[<>](?!/?[a-z]+>)", expected))
+    exp = normalize_for_compare(expected, expand_asr=written).split()
+    if not expand_asr:
+        return exp, normalize_for_compare(actual).split()
+
+    # Preserve the distinction between a written x and a literal spoken "ích".
+    # Only the source can authorize interpreting either symbol as multiplication.
+    pieces = re.split(r"(\b[xX]\b|×)", actual) if "nhân" in exp or "×" in actual else [actual]
+    act = []
+    written_x = set()
+    for n, piece in enumerate(pieces):
+        if n % 2:
+            written_x.add(len(act))
+            act.append("×" if piece == "×" else "ích")
+        else:
+            act.extend(normalize_for_compare(piece, expand_asr=True).split())
+
+    if written_x or "sin" in exp:
+        matcher = difflib.SequenceMatcher(a=exp, b=act, autojunk=False)
+        for tag, i, end, j, stop in matcher.get_opcodes():
+            if tag != "replace":
+                continue
+            for a, b in zip(range(i, end), range(j, stop)):
+                if exp[a] == "nhân" and b in written_x:
+                    if _between_operands(exp, a) and _between_operands(act, b):
+                        act[b] = "nhân"
+                elif exp[a] == "sin" and act[b] == "xin":
+                    if a + 1 < len(exp) and exp[a + 1] in _OPERANDS:
+                        act[b] = "sin"
+    return exp, act
+
+
+def _protected_rule(words: list[str], index: int) -> str | None:
+    word = words[index]
+    if word.isnumeric() or word in _NUMBERS:
+        return "number"
+    if word in _OPERATORS:
+        return "operator"
+    if word in _UNITS or words[index:index + 3] == ["xen", "ti", "mét"]:
+        return "unit"
+    if index and words[index - 1] == "độ" and word in {"xê", "ép", "ca"}:
+        return "unit"
+    if word in {"bình", "phương"} and "giây" in words[max(0, index - 2):index]:
+        return "unit"
+    return None
+
+
+def _regional_variant(expected: str, heard: str, protected: str | None) -> bool:
+    if {expected, heard} == {"trừ", "chừ"}:
+        return True
+    return not protected and _is_regional_onset_homophone(expected, heard)
+
+
+def _word_changes(exp: list[str], act: list[str]):
+    matcher = difflib.SequenceMatcher(a=exp, b=act, autojunk=False)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag != "equal":
+            yield i1, j1, exp[i1:i2], act[j1:j2]
+
+
+def _diff_note(exp: list[str], act: list[str]) -> str:
+    return f"'{' '.join(exp) or '∅'}' → ASR nghe '{' '.join(act) or '∅'}'"
+
+
 def diff_words(expected: str, actual: str, *, expand_asr: bool = False) -> list[str]:
     """Return concrete word-by-word mismatches for transparent QA reporting."""
-    exp_toks = normalize_for_compare(expected).split()
-    act_toks = normalize_for_compare(actual, expand_asr=expand_asr).split()
-    matcher = difflib.SequenceMatcher(a=exp_toks, b=act_toks)
-    diffs: list[str] = []
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag == "equal":
-            continue
-        exp_seg = " ".join(exp_toks[i1:i2]) or "∅"
-        act_seg = " ".join(act_toks[j1:j2]) or "∅"
-        diffs.append(f"'{exp_seg}' → ASR nghe '{act_seg}'")
-    return diffs
+    exp, act = _comparison_tokens(expected, actual, expand_asr)
+    return [_diff_note(e, a) for _, _, e, a in _word_changes(exp, act)]
 
 
 def _syllable_errors_detail(
-    expected: str,
-    actual: str,
-    *,
-    expand_asr: bool = True,
+    exp_toks: list[str],
+    act_toks: list[str],
     english_words: set[str] | None = None,
-) -> tuple[float, list[str], int]:
-    exp_toks = normalize_for_compare(expected).split()
-    act_toks = normalize_for_compare(actual, expand_asr=expand_asr).split()
-    matcher = difflib.SequenceMatcher(a=exp_toks, b=act_toks, autojunk=False)
+) -> tuple[float, list[str], int, list[dict]]:
     total = 0.0
     en_near_miss = 0
-    notes: list[str] = []
-    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
-        if tag == "equal":
-            continue
-        exp_seg = exp_toks[i1:i2]
-        act_seg = act_toks[j1:j2]
-        for k in range(max(len(exp_seg), len(act_seg))):
-            if k < len(exp_seg) and k < len(act_seg) and _is_regional_onset_homophone(exp_seg[k], act_seg[k]):
+    notes = []
+    mismatches = []
+    for i, j, exp_seg, act_seg in _word_changes(exp_toks, act_toks):
+        notes.append(_diff_note(exp_seg, act_seg))
+        for k, (e, a) in enumerate(zip_longest(exp_seg, act_seg, fillvalue="")):
+            protected = _protected_rule(exp_toks, i + k) if e else None
+            if not protected and a:
+                protected = _protected_rule(act_toks, j + k)
+            if _regional_variant(e, a, protected):
+                severity, rule = "soft", "regional_onset"
                 total += REGIONAL_ONSET_WEIGHT
-            elif (
-                k < len(exp_seg)
-                and k < len(act_seg)
-                and _is_english_asr_near_match(exp_seg[k], act_seg[k], english_words=english_words)
-            ):
+            elif protected:
+                severity, rule = "critical", protected
+                total += 1.0
+            elif _is_english_asr_near_match(e, a, english_words=english_words):
+                severity, rule = "info", "english_near_match"
                 total += EN_PHONETIC_WEIGHT
                 en_near_miss += 1
             else:
+                severity, rule = "soft", "word_difference"
                 total += 1.0
-        notes.append(f"'{' '.join(exp_seg) or '∅'}' → ASR nghe '{' '.join(act_seg) or '∅'}'")
-    return round(total, 3), notes, en_near_miss
+            mismatches.append(dict(expected=e, heard=a, severity=severity, rule=rule))
+    return round(total, 3), notes, en_near_miss, mismatches
 
 
 def syllable_errors(
@@ -226,14 +352,25 @@ def syllable_errors(
     english_words: set[str] | None = None,
 ) -> tuple[float, list[str]]:
     """Weighted syllable errors between the script and an ASR transcript, plus concrete word pairs."""
-    total, notes, _ = _syllable_errors_detail(
-        expected, actual, expand_asr=expand_asr, english_words=english_words
-    )
+    exp, act = _comparison_tokens(expected, actual, expand_asr)
+    total, notes, _, _ = _syllable_errors_detail(exp, act, english_words)
     return total, notes
 
 
+def listen_only(take: CandidateTake) -> bool:
+    """Do not infer a speech defect from a dubious transcript or regional spelling alone."""
+    if getattr(take, "asr_unreliable", False):
+        return True
+    differences = getattr(take, "mismatches", [])
+    return (bool(differences) and all(item["rule"] == "regional_onset" for item in differences)
+            and not take.acoustic_penalty
+            and (take.timbre_similarity is None or take.timbre_similarity >= TIMBRE_WARN))
+
+
 def take_needs_retry(take: CandidateTake) -> bool:
-    """True when a take is below the 'good' bar: audible syllable errors, English near-miss, timbre drift or acoustic faults."""
+    """Only request another seed on reliable evidence."""
+    if listen_only(take):
+        return False
     if take.total_score < GOOD_SCORE:
         return True
     if int(getattr(take, "en_near_miss", 0)) > 0:
@@ -241,9 +378,39 @@ def take_needs_retry(take: CandidateTake) -> bool:
     return take.timbre_similarity is not None and take.timbre_similarity < TIMBRE_WARN
 
 
-def rank_key(take: CandidateTake) -> tuple:
+def take_needs_review(take: CandidateTake) -> bool:
+    """Listening cues are independent from the decision to synthesize another seed."""
+    return (take.needs_review or take_needs_retry(take) or getattr(take, "asr_unreliable", False)
+            or bool(getattr(take, "audio_flags", [])) or bool(getattr(take, "mismatches", [])))
+
+
+def restore_qa_details(take: CandidateTake, meta: dict) -> None:
+    """Attach the same diagnostics to scored takes and restored WAVs."""
+    take.asr_text_raw = meta.get("asr_text_raw", take.asr_text)
+    take.asr_text_compared = meta.get("asr_text_compared", "")
+    take.asr_unreliable = bool(meta.get("asr_unreliable"))
+    take.mismatches = list(meta.get("mismatches") or [])
+    take.audio_flags = list(meta.get("audio_flags") or [])
+
+
+def qa_details(take: CandidateTake) -> dict:
+    """Shared additive fields for both caches and both manifest formats."""
+    return {
+        "asr_text_raw": getattr(take, "asr_text_raw", take.asr_text),
+        "asr_text_compared": getattr(take, "asr_text_compared", ""),
+        "asr_unreliable": getattr(take, "asr_unreliable", False),
+        "mismatches": getattr(take, "mismatches", []),
+        "audio_flags": getattr(take, "audio_flags", []),
+    }
+
+
+def rank_key(take: CandidateTake, *, naturalness_rerank: bool = False) -> tuple:
     """Sort key (use with reverse=True): best score, zero English near-miss, closest timbre, fewest errors, shortest."""
     timbre = take.timbre_similarity if take.timbre_similarity is not None else 0.0
+    if naturalness_rerank:
+        # Within each bucket a cleaner transcript always wins the MOS tie-break.
+        return (round(take.total_score/5), -take.en_near_miss, -take.syllable_errors,
+                take.naturalness or 0., timbre, -take.cer_score, -take.duration_sec)
     return (
         take.total_score,
         -int(getattr(take, "en_near_miss", 0)),
@@ -252,6 +419,27 @@ def rank_key(take: CandidateTake) -> tuple:
         -take.cer_score,
         -take.duration_sec,
     )
+
+
+def _isolated_splice_tail(take: CandidateTake) -> float | None:
+    """Locate a short voiced island after the English line. Never strip audio here."""
+    if not take.mode_used.startswith("voxcpm2:bilingual_splice"):
+        return None
+    hop = max(1, take.sample_rate // 100)
+    samples = take.samples[-2 * take.sample_rate:]
+    frames = samples[:len(samples) // hop * hop].reshape(-1, hop)
+    if len(frames) < 60:
+        return None
+    levels = np.sqrt(np.mean(frames ** 2, axis=1))
+    active = np.flatnonzero(levels > max(0.006, float(levels.max()) * 0.045))
+    breaks = np.flatnonzero(np.diff(active) >= 31)
+    if not len(breaks):
+        return None
+    tail = active[breaks[-1] + 1:]
+    # A separate burst at speech level after >=300 ms silence can escape Whisper.
+    if 10 <= tail[-1] - tail[0] + 1 <= 42 and len(tail) >= 8 and levels[tail].max() > levels.max() * 0.22:
+        return (len(take.samples) - len(samples) + int(tail[0]) * hop) / take.sample_rate
+    return None
 
 
 def evaluate_acoustics(take: CandidateTake, expected_syllables: int) -> tuple[float, list[str]]:
@@ -321,6 +509,7 @@ class PronunciationReranker:
         use_asr: bool = True,
         ref_embedding: np.ndarray | None = None,
         speaker_encoder=None,
+        naturalness_rerank: bool = False,
     ) -> list[CandidateTake]:
         """Populate QA fields on all takes and return them sorted best-first.
 
@@ -328,8 +517,6 @@ class PronunciationReranker:
         without them `timbre_similarity` stays None (unknown) instead of pretending to be a perfect match.
         """
         expected = chunk.normalized.voxcpm_text
-        exp_norm = normalize_for_compare(expected)
-        exp_toks = exp_norm.split()
         en_words: set[str] = set()
         for sp in chunk.normalized.spans:
             if sp.lang == "en":
@@ -340,6 +527,12 @@ class PronunciationReranker:
 
         for take in takes:
             ac_pen, ac_notes = evaluate_acoustics(take, chunk.syllable_estimate)
+            spans = chunk.normalized.spans
+            if spans and spans[-1].lang == "en" and len(spans[-1].text.split()) >= 4:
+                tail = _isolated_splice_tail(take)
+                if tail is not None:
+                    ac_pen += 10.0
+                    ac_notes.append(f"Nghi có tiếng thừa sau câu tiếng Anh ở giây {tail:.2f}, cần nghe lại")
             take.timbre_similarity = None
             if ref_embedding is not None and speaker_encoder is not None and len(take.samples) > 0:
                 try:
@@ -357,6 +550,12 @@ class PronunciationReranker:
             take.qa_notes = list(ac_notes)
             take.syllable_errors = 0.0
             take.en_near_miss = 0
+            take.asr_text = ""
+            take.cer_score = 0.0
+            restore_qa_details(take, {})
+            take.audio_flags = detect_flags(take.samples, take.sample_rate)
+            for flag in take.audio_flags[:4]:
+                take.qa_notes.append(f"Nghe lại ở {flag['start_sec']:.3f} s — {flag['detail']}")
 
             cer = 0.0
             if use_asr and self._asr is not None and ac_pen < 80.0:
@@ -370,16 +569,25 @@ class PronunciationReranker:
                     return_timestamps=False,
                     generate_kwargs=gen_kw,
                 )
-                take.asr_text = str(res.get("text", "")).strip()
-                act_norm = normalize_for_compare(take.asr_text, expand_asr=True)
-                act_toks = act_norm.split()
+                take.asr_text_raw = str(res.get("text", ""))
+                take.asr_text = take.asr_text_raw.strip()
+                extra = set(_CALL_TO_ACTION.findall(normalize_for_compare(take.asr_text))) - set(
+                    _CALL_TO_ACTION.findall(normalize_for_compare(expected))
+                )
+                take.asr_unreliable = bool(extra)
+                if extra:
+                    take.qa_notes.append("Bản chép có thể bịa lời kêu gọi, cần nghe đối chiếu trước khi quyết định.")
+                spoken_asr = _expand_bilingual_digits(take.asr_text, chunk)
+                exp_toks, act_toks = _comparison_tokens(expected, spoken_asr, True)
+                exp_norm = " ".join(exp_toks)
+                act_norm = take.asr_text_compared = " ".join(act_toks)
 
-                # Relax ONLY pure regional homophone spellings ('trọn' vs 'chọn', 'giây' vs 'dây')
+                # Relax ONLY pure regional homophone spellings ('trọn' vs 'chọn')
                 # where vowel, coda, and Vietnamese tone mark are 100% identical!
                 if len(exp_toks) == len(act_toks) and exp_toks != act_toks:
                     canonical_act = [
-                        e_w if _is_regional_onset_homophone(e_w, a_w) else a_w
-                        for e_w, a_w in zip(exp_toks, act_toks)
+                        e_w if _regional_variant(e_w, a_w, _protected_rule(exp_toks, i) or _protected_rule(act_toks, i))
+                        else a_w for i, (e_w, a_w) in enumerate(zip(exp_toks, act_toks))
                     ]
                     canon_str = " ".join(canonical_act)
                     raw_cer = float(Levenshtein.normalized_distance(exp_norm, act_norm)) if exp_norm else 0.0
@@ -389,18 +597,61 @@ class PronunciationReranker:
                     cer = float(Levenshtein.normalized_distance(exp_norm, act_norm)) if exp_norm else 0.0
 
                 take.cer_score = round(cer, 4)
-                syl_err, mismatches, en_nm = _syllable_errors_detail(
-                    expected,
-                    take.asr_text,
-                    expand_asr=True,
+                syl_err, notes, en_nm, take.mismatches = _syllable_errors_detail(
+                    exp_toks, act_toks,
                     english_words=en_words if chunk.normalized.has_english else None,
                 )
                 take.syllable_errors = syl_err
                 take.en_near_miss = en_nm
-                if mismatches:
-                    take.qa_notes.extend(mismatches[:4])
+                take.qa_notes.extend(notes[:4])
 
             # Total score out of 100: syllable errors (tone errors included) + acoustic/timbre penalties
             take.total_score = round(max(0.0, 100.0 - SYLLABLE_ERROR_POINTS * take.syllable_errors - ac_pen), 2)
 
-        return sorted(takes, key=rank_key, reverse=True)
+        if naturalness_rerank:
+            score_naturalness(takes)
+        return sorted(takes, key=lambda t: rank_key(t, naturalness_rerank=naturalness_rerank), reverse=True)
+
+
+def score_naturalness(takes) -> None:
+    from .naturalness import get_scorer
+    scorer = get_scorer()
+    if scorer.backend in ("utmosv2", "dnsmos"):
+        for take in takes:
+            if take.naturalness is None:
+                take.naturalness = scorer.score(take.samples, take.sample_rate)
+
+
+def probe_english_spans(take: CandidateTake, chunk: SpeechChunk, asr) -> list[str]:
+    """Listen again in English using the selected take's aligned word times. Never adjust Vietnamese scores."""
+    from difflib import SequenceMatcher
+
+    wrong = []
+    raw = re.sub(r"\[[^\]]+\]|</?math>", "", chunk.raw_text, flags=re.I)
+    for match in re.finditer(r"<en>(.*?)</en>", raw, re.I | re.S):
+        expected = normalize_for_compare(match.group(1)).split()
+        if len(expected) < 3:
+            continue
+        start = len(re.sub(r"</?en>", "", raw[:match.start()], flags=re.I).split())
+        last = start + len(match.group(1).split()) - 1
+        if not asr or last >= len(take.word_times):
+            take.needs_review = True
+            take.qa_notes.append("Thiếu mốc từ để kiểm tra đoạn tiếng Anh.")
+            continue
+        a = max(0, round((take.word_times[start][0] - .04) * take.sample_rate))
+        b = round((take.word_times[last][1] + .05) * take.sample_rate)
+        try:
+            response = asr({"array": take.samples[a:b], "sampling_rate": take.sample_rate},
+                           batch_size=1, num_workers=0, return_timestamps=False,
+                           generate_kwargs={"language": "en", "task": "transcribe"})
+            actual = normalize_for_compare(response["text"]).split()
+        except (RuntimeError, ValueError, KeyError) as exc:
+            take.qa_notes.append(f"Không kiểm tra được đoạn tiếng Anh: {exc}")
+            take.needs_review = True
+            continue
+        for tag, i, j, m, n in SequenceMatcher(a=expected, b=actual).get_opcodes():
+            if tag != "equal":
+                wrong.extend(expected[i:j] or actual[m:n])
+                take.qa_notes.append(f"Nghe lại tiếng Anh: {' '.join(expected[i:j])} / ASR: {' '.join(actual[m:n])}")
+                take.needs_review = True
+    return wrong

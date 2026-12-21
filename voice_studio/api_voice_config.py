@@ -1,0 +1,98 @@
+"""Read-only voice settings and text preview. No synthesis pipeline required."""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Callable
+
+from fastapi import APIRouter, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.routing import APIRoute
+from pydantic import BaseModel, Field, ValidationError
+
+from vidgen.voice_card import normalize_alias, valid_id
+
+from .chunker import ProsodicChunker
+from .lexicon import WINDOWS_PATH
+from .voice_config import ResolvedVoice, Selection, resolve_voice
+
+
+class TextRoute(APIRoute):
+    def get_route_handler(self):
+        handler = super().get_route_handler()
+
+        async def localized(request):
+            try:
+                return await handler(request)
+            except RequestValidationError as exc:
+                raise HTTPException(422, "Yêu cầu không hợp lệ. Hãy kiểm tra các trường đã nhập.") from exc
+            except TimeoutError as exc:
+                raise HTTPException(422, "Biểu thức mất quá nhiều thời gian. Hãy rút gọn mẫu.") from exc
+            except (OSError, ValidationError) as exc:
+                raise HTTPException(503, "Không thể truy cập dữ liệu phát âm. Hãy kiểm tra lại.") from exc
+
+        return localized
+
+
+class PreviewRequest(BaseModel):
+    voice: str
+    text: str
+    project: str | None = Field(default=None, pattern=r"^[\w-]{1,128}$")
+
+
+def check_text(*values: str):
+    if any(WINDOWS_PATH.search(value) for value in values):
+        raise HTTPException(422, "Lời đọc không hợp lệ. Hãy bỏ đường dẫn tệp.")
+
+
+def _profile(name: str, root: Path, selection: Selection = "card") -> ResolvedVoice:
+    # Synthesis accepts uploaded paths. These endpoints accept library voices only.
+    if valid_id(normalize_alias(name)):
+        resolved = resolve_voice(name, voices_dir=root, selection=selection)
+        folder = root / resolved.voice_id
+        if (valid_id(resolved.voice_id) and folder.resolve().is_relative_to(root.resolve())
+                and (folder / "profile.json").is_file()):
+            return resolved
+    raise HTTPException(404, "Không tìm thấy giọng trong kho. Hãy chọn lại giọng.")
+
+
+def voice_config_router(voices_dir: Callable[[], Path]) -> APIRouter:
+    router = APIRouter(route_class=TextRoute)
+
+    @router.get("/v1/voices/{voice_id}/config")
+    def voice_config(voice_id: str, selection: Selection = "card") -> dict:
+        root = voices_dir()
+        resolved = _profile(voice_id, root, selection)
+        legacy = resolve_voice(resolved.voice_id, voices_dir=root)
+        fields = ("voice_id", "engine", "pause_scale", "style_preset", "candidates_per_chunk",
+                  "enable_asr_rerank", "tempo")
+        return {
+            **{key: getattr(resolved, key) for key in fields},
+            "source": {key: resolved.source[key] for key in fields},
+            "legacy_id_engine": legacy.engine,
+        }
+
+    @router.post("/v1/text/preview")
+    def text_preview(req: PreviewRequest) -> dict:
+        root = voices_dir()
+        resolved = _profile(req.voice, root)
+        check_text(req.text)
+        chunker = ProsodicChunker()
+        chunker.normalizer.project = req.project
+        lexicon = root / resolved.voice_id / "lexicon.json"
+        if lexicon.resolve().is_relative_to(root.resolve()):
+            chunker.normalizer.set_voice_lexicon(lexicon)
+        chunks = []
+        applied = []
+        for chunk in chunker.chunk_text(req.text, auto_en=True):
+            check_text(chunk.normalized.voxcpm_text)
+            applied.extend(chunk.normalized.applied)
+            langs = {span.lang for span in chunk.normalized.spans}
+            chunks.append({
+                "index": chunk.index, "raw_text": chunk.raw_text,
+                "normalized_text": chunk.normalized.voxcpm_text,
+                "lang": "mixed" if len(langs) > 1 else next(iter(langs), "vi"),
+            })
+        return {"normalized": " ".join(c["normalized_text"] for c in chunks), "chunks": chunks,
+                "applied": applied}
+
+    return router

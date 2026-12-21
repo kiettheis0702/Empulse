@@ -28,9 +28,12 @@ from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk
 from .config import LORAS_DIR, OUTPUTS_DIR, STUDIO_DATA_ROOT, VOICES_DIR, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
+from .runtime.errors import check_cancelled, checkpoint
 from .enroll import VoiceProfile, enroll_voice, ensure_default_profiles, find_ffmpeg, slugify_voice_id
 from .mastering import AssembledAudio, assemble_and_master
-from .qa import TIMBRE_WARN, PronunciationReranker, rank_key, take_needs_retry
+from .qa import (
+    TIMBRE_WARN, PronunciationReranker, qa_details, rank_key, restore_qa_details, take_needs_retry, take_needs_review,
+)
 from .rights import license_warning
 from .speaker import get_speaker_encoder
 
@@ -42,7 +45,7 @@ VieNeuV3TurboEngine = None
 # Total takes per chunk (first pass + self-heal retries) when ASR verification is on.
 MAX_TAKES_PER_CHUNK = 4
 TAKE_SYNTH_VERSION = "1"   # bump when synthesis logic changes (invalidates cached WAVs)
-TAKE_QA_VERSION = "1"      # bump when QA scoring logic changes (rescores cached WAVs without GPU TTS)
+TAKE_QA_VERSION = "5"      # Contextual ASR comparison and time-localized listening flags
 
 
 @dataclass
@@ -163,7 +166,7 @@ def _write_review_html(
         sel = cr.selected
         sel_file = take_files.get((cr.chunk_index, 0), "")
         notes = " · ".join(sel.qa_notes) if sel.qa_notes else "Khớp chữ & âm học tốt"
-        badge_cls = "warn" if take_needs_retry(sel) else "good"
+        badge_cls = "warn" if take_needs_review(sel) else "good"
         if sel.total_score < 78:
             badge_cls = "bad"
 
@@ -211,7 +214,10 @@ def _write_review_html(
   h1 {{ margin: 0 0 8px; font-size: 22px; }}
   .notice {{ background: #fffbeb; border-left: 4px solid #f59e0b; padding: 10px 14px; font-size: 13.5px; margin: 12px 0; border-radius: 6px; }}
   .card {{ background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 12px; }}
+  /* Cue ids and titles can be one long unbroken token: wrap them instead of widening the page. */
+  .hero, .card {{ overflow-wrap: anywhere; }}
   .meta {{ display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; font-size: 13px; color: #475569; margin-bottom: 8px; }}
+  .meta > span {{ min-width: 0; max-width: 100%; }}
   .badge {{ padding: 2px 8px; border-radius: 99px; font-weight: 600; }}
   .badge.good {{ background: #dcfce7; color: #166534; }}
   .badge.warn {{ background: #fef3c7; color: #92400e; }}
@@ -259,7 +265,7 @@ def profile_cache_fingerprint(profile: VoiceProfile) -> str:
         str(_mtime_ns(Path(profile.reference_wav))) if profile.reference_wav else "0",
     ]
     try:
-        for bw in sorted(profile.dir.glob("prompt_*_48k.wav")):
+        for bw in sorted([*profile.dir.glob("prompt_*_48k.wav"), *(profile.dir / "prompts").glob("*_48k.wav")]):
             parts.append(f"{bw.name}:{_mtime_ns(bw)}")
     except OSError:
         pass
@@ -351,6 +357,7 @@ def _take_cache_key(
         spans_s,
         ch.intent,
         ch.style_hint,
+        *([f"prompt={cfg.prompt_style}"] if cfg.prompt_style else []),
         cfg.cloning_mode,
         cfg.bilingual_mode,
         str(getattr(cfg, "bilingual_min_en_words", 3)),
@@ -370,6 +377,7 @@ def _load_cached_take(
     allow_qa: bool,
     use_asr: bool,
     has_timbre: bool,
+    bilingual: bool = True,
 ) -> CandidateTake | None:
     wav_p = cache_dir / f"{key}.wav"
     json_p = cache_dir / f"{key}.json"
@@ -398,6 +406,7 @@ def _load_cached_take(
             and bool(meta.get("qa_has_timbre")) == bool(has_timbre)
         ):
             tk.asr_text = str(meta.get("asr_text") or "")
+            restore_qa_details(tk, meta)
             tk.cer_score = float(meta.get("cer_score") or 0.0)
             tk.syllable_errors = float(meta.get("syllable_errors") or 0.0)
             tk.en_near_miss = int(meta.get("en_near_miss") or 0)
@@ -443,6 +452,7 @@ def _save_cached_take(
             "qa_use_asr": bool(use_asr),
             "qa_has_timbre": bool(has_timbre),
             "asr_text": tk.asr_text,
+            **qa_details(tk),
             "cer_score": tk.cer_score,
             "syllable_errors": tk.syllable_errors,
             "en_near_miss": int(getattr(tk, "en_near_miss", 0)),
@@ -484,6 +494,7 @@ def _synth_take(
             allow_qa=allow_cached_qa,
             use_asr=cfg.enable_asr_rerank,
             has_timbre=has_timbre,
+            bilingual=ch.normalized.has_english,
         )
         if hit is not None:
             log(f"  [Cache]{spk_tag} Câu {ch.index + 1}/{n_chunks} · take {k + 1} (trúng cache)")
@@ -511,6 +522,7 @@ class VoiceStudioPipeline:
 
     def __init__(self) -> None:
         self.chunker = ProsodicChunker()
+        self.loaded_engine: str | None = None
 
     def synthesize(
         self,
@@ -522,27 +534,40 @@ class VoiceStudioPipeline:
         config: SynthesisConfig | None = None,
         out_dir: Path | None = None,
         job_name: str | None = None,
+        project: str | None = None,
         voice_transcript: str | None = None,
         lora_path: str | Path | None = None,
         use_take_cache: bool = True,
         rescore_qa: bool = False,
         progress_cb: Callable[[str], None] | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+        progress_event: Callable[[dict], None] | None = None,
+        selected_chunks: list[SpeechChunk] | None = None,
+        project_id: str | None = None,
     ) -> StudioJobResult:
         cfg = config or SynthesisConfig()
         log = progress_cb or (lambda msg: None)
+        check_cancelled(cancel_check)
 
-        if not text and not scenes:
+        if not text and not scenes and not selected_chunks:
             raise ValueError("Cần cung cấp `text` hoặc danh sách `scenes`.")
 
         log("1/5 Đang nạp / chuẩn hóa hồ sơ giọng clone...")
         profile = resolve_or_enroll_voice(voice, transcript=voice_transcript, lora_path=lora_path)
+        # Dialogue shares the primary voice's lexicon, reset on every request.
+        self.chunker.normalizer.set_voice_lexicon(profile.dir / "lexicon.json")
+        self.chunker.normalizer.project = project
         if (profile.extra or {}).get("prompt_text_review"):
             log("  ⚠ prompt_text của giọng này có chữ số/ký hiệu: nghe prompt_48k.wav và sửa prompt_text.txt nếu đọc khác.")
         if profile.lora_path:
             log(f"  LoRA sẽ dùng: {profile.lora_path}")
 
         log("2/5 Đang chuẩn hóa văn bản tiếng Việt, công thức & chia nhịp hơi thở...")
-        if scenes:
+        if selected_chunks is not None:
+            # Project jobs keep the original dialogue context, even for a single replacement.
+            from dataclasses import replace
+            chunks = [replace(chunk, index=i) for i, chunk in enumerate(selected_chunks)]
+        elif scenes:
             chunks: list[SpeechChunk] = self.chunker.chunk_scenes(scenes, auto_en=True)
         else:
             chunks = self.chunker.chunk_text(text or "", auto_en=True)
@@ -558,8 +583,10 @@ class VoiceStudioPipeline:
         if w0:
             rights_list.append(w0)
         for ch in chunks:
+            check_cancelled(cancel_check)
             if not ch.voice_id or ch.voice_id == profile.voice_id:
                 ch.voice_id = profile.voice_id
+                ch.prompt_style = cfg.prompt_style
                 continue
             if ch.voice_id not in profiles_by_id:
                 sub_prof = resolve_or_enroll_voice(ch.voice_id)
@@ -577,11 +604,18 @@ class VoiceStudioPipeline:
         stamp = time.strftime("%Y%m%d-%H%M%S")
         slug = slugify_voice_id(job_name or f"{cfg.engine}-{profile.voice_id}-{stamp}")
         job_dir = Path(out_dir) if out_dir else (OUTPUTS_DIR / slug)
+        from uuid import uuid4
+        from .selections import runs, data_root
+        folder = job_dir
+        run_id = uuid4().hex
+        # vidgen copies a single-use temp report, B6 already supplied a private batch folder.
+        private = selected_chunks is not None or folder.resolve().is_relative_to(data_root() / "temp")
+        if not private and (scenes or (folder / "manifest.json").exists() or (folder / "takes").exists()):
+            job_dir = folder / "runs" / run_id
         takes_dir = job_dir / "takes"
         takes_dir.mkdir(parents=True, exist_ok=True)
-        # Project jobs reuse a deterministic job_dir; drop takes from earlier runs so review.html/files agree.
-        for stale in takes_dir.glob("chunk_*.wav"):
-            stale.unlink(missing_ok=True)
+        scopes = runs.scopes(project_id, chunks)
+        pinned = runs.pinned(scopes, chunks)
 
         # Stage 2 & 3: Closed-Loop Self-Healing when VRAM >= 7.2 GiB (engine + Whisper resident together),
         # else sequential safe mode (engine -> Whisper -> engine for retries -> Whisper).
@@ -623,8 +657,14 @@ class VoiceStudioPipeline:
         def _has_timbre_for(ch: SpeechChunk) -> bool:
             return ref_emb_by_id.get(ch.voice_id or profile.voice_id, ref_emb) is not None
 
+        def rank(take):
+            return rank_key(take, naturalness_rerank=cfg.naturalness_rerank)
+
         def _score(ch: SpeechChunk, takes: list[CandidateTake]) -> None:
             unscored = [t for t in takes if rescore_qa or not getattr(t, "_qa_cached", False)]
+            if cfg.naturalness_rerank:
+                from .qa import score_naturalness
+                score_naturalness(takes)
             if not unscored:
                 return
             if cfg.enable_asr_rerank and reranker._asr is None:
@@ -667,6 +707,7 @@ class VoiceStudioPipeline:
             if not engine_loaded:
                 engine.load()
                 engine_loaded = True
+                self.loaded_engine = cfg.engine
                 if getattr(engine, "lora_report", None):
                     rep = engine.lora_report
                     log(f"  LoRA: {rep['path']} (nạp {rep['loaded']} tensor, bỏ qua {rep['skipped']})")
@@ -681,12 +722,16 @@ class VoiceStudioPipeline:
 
             try:
                 for ch, cands in zip(chunks, takes_by_chunk):
+                    if ch.index in pinned:
+                        cands.append(pinned[ch.index])
+                        continue
                     for k in range(max_takes if closed_loop else n_cand):
                         if k >= n_cand:
-                            best = max(cands, key=rank_key)
+                            best = max(cands, key=rank)
                             if not take_needs_retry(best):
                                 break
                             log(f"  ↻ [Self-Heal] Câu {ch.index + 1}: {_retry_reason(best)} → thử seed mới #{k + 1}...")
+                        checkpoint(cancel_check, progress_event, "generating", ch.index, len(chunks))
                         tk = _synth_take(
                             engine,
                             cfg,
@@ -702,10 +747,12 @@ class VoiceStudioPipeline:
                             ensure_loaded=_ensure_engine_loaded,
                         )
                         if closed_loop:
+                            checkpoint(cancel_check, progress_event, "checking", ch.index, len(chunks))
                             _score(ch, [tk])
                         cands.append(tk)
             finally:
                 if engine_loaded:
+                    self.loaded_engine = None
                     engine.unload()
                     engine_loaded = False
 
@@ -713,10 +760,12 @@ class VoiceStudioPipeline:
                 if cfg.enable_asr_rerank:
                     log("4/5 Đang kiểm tra phát âm & thanh điệu bằng Whisper-large-v3-turbo...")
                 for ch, cands in zip(chunks, takes_by_chunk):
-                    _score(ch, cands)
+                    checkpoint(cancel_check, progress_event, "checking", ch.index, len(chunks))
+                    if ch.index not in pinned:
+                        _score(ch, cands)
 
                 retry_idx = [
-                    i for i, cands in enumerate(takes_by_chunk) if take_needs_retry(max(cands, key=rank_key))
+                    i for i, cands in enumerate(takes_by_chunk) if i not in pinned and take_needs_retry(max(cands, key=rank))
                 ]
                 if cfg.enable_asr_rerank and retry_idx and max_takes > n_cand:
                     log(
@@ -726,7 +775,8 @@ class VoiceStudioPipeline:
                     aligner._asr = None
                     reranker.unload()
                     try:
-                        for i in retry_idx:
+                        for done, i in enumerate(retry_idx):
+                            checkpoint(cancel_check, progress_event, "generating", done, len(retry_idx))
                             for k in range(n_cand, max_takes):
                                 takes_by_chunk[i].append(
                                     _synth_take(
@@ -746,16 +796,19 @@ class VoiceStudioPipeline:
                                 )
                     finally:
                         if engine_loaded:
+                            self.loaded_engine = None
                             engine.unload()
                             engine_loaded = False
-                    for i in retry_idx:
+                    for done, i in enumerate(retry_idx):
+                        checkpoint(cancel_check, progress_event, "checking", done, len(retry_idx))
                         _score(chunks[i], takes_by_chunk[i][n_cand:])
 
             chunk_results: list[ChunkSynthResult] = []
             take_files: dict[tuple[int, int], str] = {}
 
             for ch, cands in zip(chunks, takes_by_chunk):
-                ranked = sorted(cands, key=rank_key, reverse=True)
+                check_cancelled(cancel_check)
+                ranked = sorted(cands, key=rank, reverse=True)
                 selected = ranked[0]
                 alts = ranked[1:]
                 cr = ChunkSynthResult(
@@ -786,6 +839,7 @@ class VoiceStudioPipeline:
                     sf.write(str(alt_path), alt.samples, alt.sample_rate, subtype="PCM_24")
                     take_files[(ch.index, a_idx)] = f"takes/{alt_path.name}"
 
+            checkpoint(cancel_check, progress_event, "assembling", len(chunks), len(chunks))
             log(f"5/5 Đang ghép nối hơi thở, mastering 48 kHz ({cfg.style_preset}) & căn mốc từng từ...")
             master_wav = job_dir / "voice_48k.wav"
             assembled: AssembledAudio = assemble_and_master(
@@ -827,6 +881,21 @@ class VoiceStudioPipeline:
                 assembled.chunk_spans,
                 use_whisper_words=cfg.enable_asr_rerank,
             )
+            if cfg.enable_asr_rerank:
+                from .qa import probe_english_spans
+                for ch, cr, span in zip(chunks, chunk_results, assembled.chunk_spans):
+                    check_cancelled(cancel_check)
+                    if "<en>" not in ch.raw_text.lower():
+                        continue
+                    take = cr.selected
+                    scale = take.duration_sec / max(.001, span.end_sec - span.start_sec)
+                    take.word_times = [((w.t0-span.start_sec)*scale, (w.t1-span.start_sec)*scale)
+                                       for w in words if span.start_sec <= (w.t0+w.t1)/2 < span.end_sec]
+                    if not any(len(x.split()) >= 3 for x in re.findall(r"<en>(.*?)</en>", ch.raw_text, re.I)):
+                        continue
+                    if aligner._asr is None and reranker._asr is None:
+                        reranker.load()
+                    probe_english_spans(take, ch, aligner._asr or reranker._asr)
             al_counts = dict(aligner.last_aligner_counts)
             used_parts = [f"{k}={v}" for k, v in al_counts.items() if v > 0]
             if used_parts:
@@ -899,9 +968,9 @@ class VoiceStudioPipeline:
             sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4
         )
         timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
-        needs_review = [cr.chunk_index for cr in chunk_results if take_needs_retry(cr.selected)]
+        needs_review = [cr.chunk_index for cr in chunk_results if take_needs_review(cr.selected)]
         if needs_review:
-            log(f"  ⚠ {len(needs_review)} câu vẫn dưới chuẩn sau tự sửa: {[i + 1 for i in needs_review]} — nghe lại trong review.html.")
+            log(f"  ⚠ {len(needs_review)} câu cần nghe đối chiếu: {[i + 1 for i in needs_review]} — nghe lại trong review.html.")
 
         review_html = job_dir / "review.html"
         _write_review_html(
@@ -978,17 +1047,20 @@ class VoiceStudioPipeline:
                         else None
                     ),
                     "selected": {
+                        "cache_key": getattr(cr.selected, "_cache_key", None),
                         "seed": cr.selected.seed,
                         "cfg_value": cr.selected.cfg_value,
                         "duration_sec": cr.selected.duration_sec,
                         "generation_sec": cr.selected.generation_sec,
                         "mode_used": cr.selected.mode_used,
                         "asr_text": cr.selected.asr_text,
+                        **qa_details(cr.selected),
                         "cer_score": cr.selected.cer_score,
                         "syllable_errors": cr.selected.syllable_errors,
                         "en_near_miss": int(getattr(cr.selected, "en_near_miss", 0)),
                         "timbre_similarity": cr.selected.timbre_similarity,
                         "total_score": cr.selected.total_score,
+                        "naturalness": cr.selected.naturalness,
                         "qa_notes": cr.selected.qa_notes,
                         "file": take_files.get((cr.chunk_index, 0)),
                     },
@@ -996,10 +1068,20 @@ class VoiceStudioPipeline:
                 for cr in chunk_results
             ],
             "words": [asdict(w) for w in words],
+            "chunk_spans": [asdict(sp) for sp in assembled.chunk_spans],
             "scenes": scene_outputs,
         }
         manifest_path = job_dir / "manifest.json"
-        manifest_path.write_text(json.dumps(manifest_data, ensure_ascii=False, indent=2), encoding="utf-8")
+        manifest_data.update(run_id=run_id, review_html=str(review_html))
+        if project_id:
+            manifest_data.update(kind="project", project_slug=project_id)
+        runs.require_files([assembled.wav_path, review_html, srt_path,
+                            *([assembled.mp3_path] if assembled.mp3_path else []),
+                            *(Path(scene["audio"]) for scene in scene_outputs.values()),
+                            *(job_dir / ref for ref in take_files.values())])
+        check_cancelled(cancel_check)
+        runs.finish(folder, job_dir, manifest_data, chunk_results, take_files, scopes, needs_review,
+                    private=private, cancel_check=cancel_check)
         release_gpu_memory()
 
         return StudioJobResult(
@@ -1060,7 +1142,9 @@ class VoiceStudioPipeline:
             scene_target_durations=sc_targets or None,
             config=config,
             out_dir=out_dir,
+            project_id=slug,
             job_name=f"project-{slug}",
+            project=slug,
             progress_cb=progress_cb,
         )
 

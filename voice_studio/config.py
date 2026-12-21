@@ -252,8 +252,11 @@ def clean_temp_dir(older_than_hours: float = 24.0, temp_dir: Path | None = None)
 
     tdir = temp_dir or Path(os.environ.get("VOICE_STUDIO_ROOT", str(STUDIO_DATA_ROOT))) / "temp"
     if not tdir.exists():
-        return {"temp_dir": str(tdir), "removed_entries": 0, "freed_mb": 0.0}
+        return {"temp_dir": str(tdir), "removed_entries": 0, "kept_pinned": 0, "freed_mb": 0.0}
 
+    from .selections.retention import protected
+    pins, active = protected()
+    kept_pinned = 0
     cutoff = time.time() - (older_than_hours * 3600.0)
     prefixes = ("pytest", "vidgen_tts_", "vidgen_sc_", "upload_", "vieneu_ref_")
     removed = 0
@@ -264,6 +267,12 @@ def clean_temp_dir(older_than_hours: float = 24.0, temp_dir: Path | None = None)
         try:
             st = entry.stat()
             if older_than_hours > 0 and st.st_mtime > cutoff:
+                continue
+            resolved = entry.resolve()
+            if any(p.is_relative_to(resolved) for p in pins):
+                kept_pinned += 1
+                continue
+            if any(p.is_relative_to(resolved) for p in active):
                 continue
             if entry.is_dir():
                 size = sum(f.stat().st_size for f in entry.rglob("*") if f.is_file())
@@ -278,6 +287,7 @@ def clean_temp_dir(older_than_hours: float = 24.0, temp_dir: Path | None = None)
     return {
         "temp_dir": str(tdir),
         "removed_entries": removed,
+        "kept_pinned": kept_pinned,
         "freed_mb": round(freed_bytes / (1024 ** 2), 2),
     }
 
@@ -295,8 +305,12 @@ def prune_takes_cache(
         Path(os.environ.get("VOICE_STUDIO_TAKES_CACHE") or (Path(os.environ.get("VOICE_STUDIO_ROOT", str(STUDIO_DATA_ROOT))) / "cache" / "takes"))
     )
     if not cdir.exists():
-        return {"cache_dir": str(cdir), "total_takes": 0, "total_mb": 0.0, "removed_takes": 0, "freed_mb": 0.0}
+        return {"cache_dir": str(cdir), "total_takes": 0, "kept_pinned": 0, "kept_referenced": 0,
+                "total_mb": 0.0, "removed_takes": 0, "freed_mb": 0.0}
 
+    from .selections.retention import protected
+    pins, active = protected(cdir)
+    kept_pinned = kept_referenced = 0
     cutoff = time.time() - (older_than_days * 86400.0)
     wavs = sorted(cdir.glob("*.wav"))
     total_bytes = sum(f.stat().st_size for f in cdir.glob("*") if f.is_file())
@@ -308,6 +322,13 @@ def prune_takes_cache(
         except OSError:
             continue
         if older_than_days > 0 and st.st_mtime > cutoff:
+            continue
+        resolved = w.resolve()
+        if resolved in pins:
+            kept_pinned += 1
+            continue
+        if resolved in active:
+            kept_referenced += 1
             continue
         meta = w.with_suffix(".json")
         pair_bytes = st.st_size + (meta.stat().st_size if meta.exists() else 0)
@@ -321,6 +342,14 @@ def prune_takes_cache(
         "total_takes": len(wavs),
         "total_mb": round(total_bytes / (1024 ** 2), 2),
         "removed_takes": removed,
+        "kept_pinned": kept_pinned,
+        "kept_referenced": kept_referenced,
         "freed_mb": round(freed / (1024 ** 2), 2),
         "dry_run": dry_run,
     }
+
+
+def studio_gpu_lock():
+    """Coordinate local CLI and HTTP synthesis even across separate Python processes."""
+    from filelock import FileLock
+    return FileLock(str(TEMP_DIR / "synthesis.lock"))

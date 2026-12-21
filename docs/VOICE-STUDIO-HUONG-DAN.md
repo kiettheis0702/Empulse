@@ -2,6 +2,20 @@
 
 Tài liệu hướng dẫn đầy đủ cách sử dụng hệ thống **ViVoice Studio** (`voice_studio/` + `colab/`), danh sách đường dẫn các bản nghe thử thực tế, nguồn gốc các giọng mẫu, mẹo viết kịch bản để đọc hay nhất và quy trình huấn luyện giọng độc quyền (LoRA) trên Google Colab.
 
+## Mở ViVoice Studio mới
+
+Chạy `.\voice_studio\vs.ps1 studio` hoặc mở `voice_studio\run_studio_next.bat`. Lệnh `python -m voice_studio studio` chạy giao diện và API trong cùng một tiến trình, mặc định mở [Studio](http://127.0.0.1:7866/studio/) trên máy này. Dùng `--port` để đổi cổng hoặc `--no-browser` để bỏ qua bước mở trình duyệt.
+
+### Chọn giao diện cho cổng 7865
+
+Nút ViVoice của Studio Hub, `run_studio_ui.bat` và `.\voice_studio\vs.ps1 ui` cùng dùng lựa chọn trong **Cài đặt** cho lần mở kế tiếp. Nếu đã mở cổng 7865, hãy đóng cửa sổ máy chủ đó trước khi đổi giao diện. Hub chuyển tới dự án đang chọn ở `/studio/#/du-an?slug=<slug>` khi dùng bản mới.
+
+- Đặt `$env:VIVOICE_UI='next'` hoặc `$env:VIVOICE_UI='gradio'` trước khi chạy lệnh hoặc khởi động Hub để ưu tiên lựa chọn trong phiên. Dùng `Remove-Item Env:VIVOICE_UI` để quay về lựa chọn đã lưu. Mở riêng giao diện cũ bằng `.\voice_studio\vs.ps1 ui --gradio --port 7867`.
+- Khi chưa chọn, mặc định vẫn là Gradio. Còn thiếu đối chiếu thực tế mẫu, SRT, mốc và điều kiện xuất trên cùng cấu hình, cùng kiểm hồi quy đủ năm chức năng Gradio và bản ghi cũ (điều 2–3, mục 5 kế hoạch UI).
+- Trang Cài đặt hiển thị tên thư mục dữ liệu, cổng máy chủ, hàng chờ và tiến trình giữ GPU. Đường dẫn đầy đủ do `VOICE_STUDIO_ROOT` xác định trên máy. Đổi giao diện chỉ ghi `state/settings.json`, giữ nguyên giọng, quyền và dữ liệu. Sao lưu bằng cách chép tệp đó và `state/jobs.sqlite3` khi đã dừng các máy chủ, hoặc dùng chức năng backup của SQLite nếu hàng việc đang mở.
+
+Studio đọc lịch sử từ các tệp `manifest.json` trong `outputs` và cập nhật chỉ mục khi mở lịch sử. Gọi `POST /v1/library/reindex` để quét lại. Có thể dừng máy chủ rồi xóa riêng `<VOICE_STUDIO_ROOT>/state/library.sqlite3` để dựng lại chỉ mục. Thao tác này giữ nguyên bản thu và manifest gốc.
+
 ## Bản Đồ Toàn Bộ Tài Liệu `.md` Trong Dự Án (`gen-video` + `ViVoice Studio`)
 
 | Nhóm | File `.md` | Nội dung chính |
@@ -29,6 +43,14 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 - **Chốt chặn chống ngọng tự động (Closed-Loop Self-Healing):** Dùng `whisper-large-v3-turbo` nghe kiểm lại ngay từng câu vừa sinh; nếu trệch dấu hoặc nuốt chữ sẽ tự động đổi `seed`/`CFG` sinh lại trước khi qua câu mới.
 - **Hậu kỳ, Spectral Ducking & Căn mốc từ `MMS_FA` CTC (độ phân giải khung `20 ms`) cho Video:** Cân bằng âm lượng từng câu (`±0.35 dB` Voiced RMS), mastering chuẩn phát sóng (`-16 / -14 LUFS`, `48 kHz / 24-bit`), căn mốc từng từ bằng mạng CTC Viterbi **`MMS_FA` độ phân giải khung `20 ms`** (tự bung số liệu `343 m/s`, `20°C`, `THPT`, ghi nhận rõ bộ căn mốc thực chạy trong `manifest.json`), xuất `.wav`, `.mp3`, phụ đề `.srt`, cắt file từng cảnh và trộn nhạc nền **3-Band Linkwitz-Riley Spectral Ducking** trong `vidgen/audio.py` giữ nguyên bass/treble nhạc nền khi giọng đọc vang lên.
 
+### Cách chọn cấu hình giọng
+
+CLI, API, Gradio, hàng việc, vidgen và dub tra cùng thẻ `voices/<id>/card.json` cho cả mã lẫn biệt danh. Các giá trị bạn ghi rõ được ưu tiên trước thông số trên thẻ cùng engine, sau đó mới đến mặc định chung. Khi không có thẻ, Studio dùng VoxCPM2, hệ số nghỉ 1,0, preset `studio` và tốc độ 1,00×. “Hải Đăng” và `vieneu-hai-dang` đều chọn VieNeu, nghỉ 0,45, `studio` và 1,00×. Riêng `dub` mặc định preset `tiktok-viral` và tốc độ 1,15× cho mọi giọng, gọi bằng mã hay biệt danh như nhau; engine và hệ số nghỉ vẫn theo thẻ. Xem [kết quả rà các dự án gọi bằng mã](VOICE-ADAM-HAI-DANG.md#dự-án-có-thể-đổi-engine-khi-gọi-bằng-mã).
+
+- Để giữ VoxCPM2, dùng `--engine voxcpm2` với `speak`, `project` hoặc `dub`. Dự án Studio đọc `voice.engine` trước khóa cũ `voice.model`. Lệnh `project` cũng đọc `voice.style` và `voice.rate` (phần trăm). Cờ CLI được ưu tiên hơn giá trị trong tệp.
+- Với API, dùng `engine` trong `/v1/studio/synthesize`, `model` trong `/v1/audio/speech` hoặc `overrides.engine` trong `/v1/jobs`. Trong Gradio, chọn lại engine trước khi tạo.
+- `GET /v1/voices/{voice_id}/config` chấp nhận cả `selection=auto` và `selection=card` với cùng kết quả. Khóa tương thích `legacy_id_engine` trả engine hiện tại khi gọi bằng mã. Mỗi giá trị trong `source` thuộc một trong ba nhóm `override`, `card`, `default`.
+
 ### Sơ đồ thư mục (Không chiếm ổ `C:`)
 
 | Đường dẫn | Vai trò |
@@ -44,6 +66,10 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
 ---
 
 ## 2. Đường Dẫn Nghe Thử Có Sẵn & Nguồn Gốc Các Giọng Chuẩn
+
+**Gọi giọng nam bằng tên** — [Adam bựa và Hải Đăng](VOICE-ADAM-HAI-DANG.md). Có thể viết không dấu. Dùng đúng tên đầy đủ để tránh nhầm với Adam miền Nam hoặc `hf-adam-tiktok-vn`.
+
+**Bộ ba giọng giảng bài** — [Quốc Huy Pro, Hải Đăng và Thanh Long Beta](VOICE-BA-GIONG-NAM.md). Có bản nghe mù hai bài, mẫu gốc, cấu hình từng giọng và kết quả kiểm tra.
 
 ### 2.1. Các bản Demo đã gen sẵn trên máy (Mở nghe đối chiếu ngay)
 
@@ -78,27 +104,32 @@ Hệ thống kết hợp các công nghệ mã nguồn mở mạnh nhất hiện
    - Bao gồm 6 Tab đầy đủ:
      1. **12 Video Viral TikTok & Shorts đa ngách** (`@tiemtoantuduy` 2.2M, `@bailearn.toan` 1.1M & 489K, `@29education` 512K, `@aiducation.official0` 202K, TikTok Song Ngữ, `KIẾN THỨC THÚ VỊ Official` 5.7M & 1.22M, `Davo's Lingo` 1.25M, `Spiderum` 245K, `Dòng Máu Việt` 134K, `Vật Vờ Studio` 168K) — mỗi thẻ phát đối chiếu cả **Bản Mix gốc** lẫn **Stem giọng sạch 48 kHz tách bằng GPU `HDemucs`**.
      2. **24 Giọng ElevenLabs Tiếng Việt bản địa** (đủ Bắc – Trung – Nam: `DangTungDuy 2`, `Thắm`, `MC Anh Đức`, `Hung Tran`, `An Nhiên`, `MinhTrung`, `Hai Ly`, `Ninh Đôn`, `Thảo`, `Ngan`, `Jade Đà Nẵng`...) kèm Voice ID & link MP3 Google Storage trực tiếp.
-     3. **Kho 39 Giọng 48 kHz Đã Nạp Sẵn (`D:\AI\VoiceStudio\voices\`)**: gồm **8 giọng kho mở HuggingFace** (`hf-adam-tiktok-vn` từ kho 50h Adam Viral TikTok + 7 giọng đơn sạch từ kho 1000h `dolly-vn`), **14 giọng `VieNeu v3 Turbo` Native**, **10 giọng `Vbee 2.0/Beta`** và bộ giọng Empire.
+     3. **Kho 55 hồ sơ giọng** · [Mở trang nghe và duyệt](http://127.0.0.1:8010/bank) sau khi chạy `serve`.
      4. **8 Bản Demo Clone Kiểm Chứng GPU** (trên cả kho mở HuggingFace, Vbee 2.0 & VieNeu v3).
      5. **13 Mẫu Google Gemini 3.8 Flash (`vi-VN`), Multi-Emotion & Microsoft Azure Neural** kèm hướng dẫn mở thư viện FPT.AI / Viettel AI.
      6. **28 Mẫu S3 Chính Thức Vbee (`2.0 / Beta / 1.0`)**.
 
 ---
 
-### 2.2. Kho 39 Giọng 48 kHz Nạp Sẵn (`D:\AI\VoiceStudio\voices\`) & Các Nguồn Ngoài Vbee/VieNeu
+### 2.2. Kho 55 Giọng 48 kHz Nạp Sẵn (`D:\AI\VoiceStudio\voices\`) & Các Nguồn Ngoài Vbee/VieNeu
 
-Gõ `.\voice_studio\vs.ps1 voices` để xem danh sách đầy đủ. Các nhóm chính gồm:
+Ngày 19/12/2026 kho có 55 hồ sơ. 45 giọng đang nháp, 4 giọng đã thử bằng thiết lập trước đây, 6 mẫu VieNeu v1 dưới 8 giây đã ngừng dùng. Chưa có giọng nào được duyệt theo bộ 60 câu. Bốn giọng chờ nghe là Quốc Huy Pro, Hải Đăng, Thanh Long Beta và Adam bựa. Trạng thái này không đồng nghĩa được đăng kênh.
 
-1. **Nhóm Kho Mở HuggingFace (`hf-*` — 8 giọng đơn chuẩn 48 kHz, sẵn sàng Clone ngay & có kho gốc 50h–1000h để Train LoRA):**
+Thẻ `voices/<id>/card.json` lưu bí danh, trạng thái, cấu hình, nguồn, quyền, điểm đo và ý kiến nghe. Hồ sơ `profile.json` giữ nguyên. Ưu tiên tệp và thư mục hồ sơ có thật, sau đó mới tra bí danh đủ tên. Adam, Adam bựa và `hf-adam-tiktok-vn` là ba giọng riêng. Khi không có thẻ, mặc định là VoxCPM2, hai ứng viên, mức nghỉ 1,0 và nền phòng thu nếu có. Thẻ hỏng sinh cảnh báo. Đổi điểm hoặc nhận xét giữ cache, đổi cấu hình hoặc từ điển làm mới âm thanh cuối.
+
+Các nhóm chính gồm
+
+1. **Hugging Face, 8 giọng chỉ thử nội bộ.** [Dolly](https://huggingface.co/datasets/dolly-vn/dolly-audio-1000h-vietnamese) giới hạn nghiên cứu phi thương mại. [Adam](https://huggingface.co/datasets/Phitran21/Vietnamese-Adam-TTS-50h) ghi CC BY 4.0, còn phải xác minh quyền của nguồn tổng hợp.
    - `hf-adam-tiktok-vn`: **Adam Viral TikTok VN** (từ tập dữ liệu mở `Phitran21/Vietnamese-Adam-TTS-50h`, giọng nam Bắc thuyết minh/review phim/giải mã kinh điển trên TikTok).
    - 7 giọng đơn chuẩn trích lọc từ `dolly-vn/dolly-audio-1000h-vietnamese` (đã lọc 1 câu đơn nguyên vẹn 1 người nói, không ghép lẫn nhiều người): `hf-nam-thuyet-minh` *(Nam Bắc trầm)*, `hf-nam-tin-cay` *(Nam Nam đĩnh đạc)*, `hf-hoc-gia-tram-am` *(Trầm tĩnh kể chuyện)*, `hf-nam-tre-nang-dong`, `hf-nam-than-thien`, `hf-nu-tu-tin` *(Nữ Bắc sắc sảo)*, `hf-nu-em-diu` *(Nữ podcast nhẹ nhàng)*.
 
-2. **Nhóm `VieNeu v3 Turbo` Native Presets (14 giọng tuyển chọn 48 kHz · Bắc / Trung / Nam — chạy native trực tiếp trên `vieneu` và zero-shot dài 9–11s trên `voxcpm2`):**
+2. **VieNeu v3 Turbo, 25 preset 48 kHz.**
    - **Nam Bắc:** `vieneu-adam-bua` *(Trẻ, review TikTok tự nhiên)*, `vieneu-hai-dang` *(Minh Quân Pro · Sáng, giảng bài)*, `vieneu-thien-minh` *(Trầm ấm, kể chuyện)*, `vieneu-thien-tam-duc` *(Sâu lắng, triết lý/chữa lành)*, `vieneu-minh-duc` *(Đĩnh đạc, tin tức/khoa học)*, `vieneu-quoc-tuan` *(Thuyết minh)*.
    - **Nữ Bắc:** `vieneu-truc-ly` *(Trong trẻo, tự nhiên)*, `vieneu-mai-anh` *(Sắc nét, điểm tin/kiến thức)*, `vieneu-quynh-anh` *(Truyền cảm, kể chuyện)*.
    - **Miền Trung:** `vieneu-quang-son` *(Nam Trung)*, `vieneu-ngoc-tran` *(Nữ Trung)*.
    - **Miền Nam:** `vieneu-thuy-dung` *(Nữ Nam rõ chữ)*, `vieneu-thai-son` *(Nam Nam ấm áp)*, `vieneu-my-duyen` *(Nữ Nam đọc truyện/podcast)*.
-   - *(Lưu ý giấy phép gốc `VieNeu`: CC BY-NC 4.0 — phi thương mại & ghi nguồn `pnnbao-ump`).*
+   - Mới nhập Xuân Vĩnh, Thanh Bình, Ngọc Linh, Đoan Trang, Thục Đoan, Minh Triết, Đức Trí, Kim Thanh, Adam, Ngọc Huyền và Phạm Tuyên. Hai giọng cuối chỉ thử nội bộ.
+   - [Trang model VieNeu v3 Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo) ghi Apache-2.0. Giữ ghi công pnnbao-ump và kiểm tra quyền người đọc trước khi xuất bản. Các mẫu cũ v1 không kế thừa giấy phép v3.
 
 3. **Nhóm Mẫu Audition Thế Hệ Mới Vbee `2.0 / Beta` (`24k-st` / `24k-stl` — kèm 28 file gốc + link S3 mở trực tiếp tại `D:\AI\VoiceStudio\sources\vbee\vbee_official_catalog.json`):**
    - **Nữ Bắc:** `ngoc-huyen-2-0` *(VIP Kể chuyện/Podcast)*, `ngoc-huyen-beta` *(Review TikTok/Song ngữ)*, `ngoc-huyen-1-0` *(Tin tức nhanh)*.
@@ -153,6 +184,35 @@ Mở PowerShell tại thư mục gốc `c:\Users\ADMIN\Documents\ChatGPT\gen-vid
 .\voice_studio\vs.ps1 voices
 ```
 
+#### Thao tác với kho và đo giọng
+
+Từ thư mục gốc của nhánh có kho giọng, chạy bằng PowerShell.
+
+```powershell
+.\voice_studio\vs.ps1 bank audit
+.\voice_studio\vs.ps1 bank audit --json
+.\voice_studio\vs.ps1 serve
+.\voice_studio\vs.ps1 lint-script "Hải Đăng" projects\hieu-ung-zeigarnik-2026\project.json
+```
+
+Mở [trang kho mặc định](http://127.0.0.1:8010/bank). Trong lần bàn giao này dùng [cổng 8011](http://127.0.0.1:8011/bank) với lệnh `serve --port 8011`. Nếu dùng máy chủ này từ vidgen, đặt `$env:VOICE_STUDIO_URL='http://127.0.0.1:8011'` trong phiên làm việc. Chọn giọng để nghe mẫu gốc. Khi gói nghe mù đã có, nghe cả tám cặp. Nhãn A/B cố định trong một gói. Chọn mẫu yêu thích để lưu nhận xét. Nút **Đạt** xác nhận cấu hình đang lưu trên thẻ. Nếu thích bản khác, chọn **Cần sửa** và ghi lý do để so lại trước khi chốt. **Loại** ẩn giọng khỏi danh sách mặc định và tra cứu bí danh, vẫn giữ hồ sơ. Chỉ người đã nghe mới ghi phán quyết. Có thể dùng `bank verdict <id> dat|can-sua|loai --note "..."`. Quyền sử dụng là điều kiện độc lập.
+
+`bank migrate` chỉ bổ sung thẻ thiếu. `--overwrite` đặt lại cả thẻ kể cả phán quyết, chỉ dùng sau khi sao lưu. `bank import-presets` bỏ qua giọng đã có. `bank hold-out <id> <file.wav> --start 20 --end 30` cắt đoạn đối chiếu 6–15 giây. Chỉ dùng `--force` sau khi kiểm tra nguồn thiếu mốc, không dùng một đoạn đã làm mẫu. Mốc do VieNeu tự đọc mang nhãn `native_render`.
+
+Sau khi duyệt [60 câu](../voice_studio/assets/bench/bench-vi-v1.json), chạy lần lượt trên GPU cục bộ.
+
+```powershell
+.\voice_studio\vs.ps1 bench "Quốc Huy Pro" --quick
+.\voice_studio\vs.ps1 bench "Quốc Huy Pro" --seeds 42,1337
+.\voice_studio\vs.ps1 bench "Quốc Huy Pro" --seeds 7,99
+.\voice_studio\vs.ps1 certify "Quốc Huy Pro"
+.\voice_studio\vs.ps1 certify --queue draft --limit 12
+```
+
+- `bench` ghi `report.json` và `index.html` dưới `outputs/bench`. Chỉ lượt đủ đúng cấu hình mới cập nhật thẻ. 54 câu Việt quyết định điểm. Sáu câu song ngữ báo riêng. MOS dự đoán chỉ để so cấu hình trong cùng giọng. Chưa bật mặc định `--naturalness-rerank`. Dùng `--engine`, `--steps`, `--cfg`, `--pause-scale` nếu muốn đo biến thể.
+- `certify` dò 20 câu rồi đo đủ hai cấu hình. Lệnh lưu sau từng cấu hình và tự tiếp tục khi chạy lại. `--no-resume` bỏ qua điểm cũ. Đặt mẫu ngoài cùng lời tại `outputs/certify/<id>/baseline/<mã-câu>.wav` nếu có. Mỗi gói nằm tại `pack/<pack_id>`. Đáp án lưu riêng, không phục vụ trên web. Lệnh chỉ đặt trạng thái đã thử, không tự duyệt.
+- `--queue` ghi `outputs/certify/queue-log.jsonl`, chờ tối đa 6 lần × 5 phút khi RAM trống dưới 8 GiB. Giọng vượt 10 lỗi trên 1.000 âm tiết Việt bị chuyển sang ngừng dùng trong hàng đợi. Chạy vào giờ máy rảnh, theo dõi dung lượng ổ D. Lệnh không đặt lịch tự động.
+
 ### 4.2. Đọc văn bản ra file âm thanh (`speak`)
 ```powershell
 # Đọc một câu/đoạn văn bản bằng giọng có sẵn trong kho
@@ -170,14 +230,14 @@ Mở PowerShell tại thư mục gốc `c:\Users\ADMIN\Documents\ChatGPT\gen-vid
 ```
 
 **Các tuỳ chọn nâng cao của lệnh `speak`:**
-- `--engine voxcpm2` *(mặc định)* hoặc `--engine vieneu`
+- `--engine voxcpm2` hoặc `--engine vieneu` để ghi đè thẻ giọng.
 - `--preset studio|tiktok-viral|edu-clear|story-podcast`:
   - `studio`: Chuẩn phát sóng cân bằng (`-16 LUFS`, tốc độ `1.0x`).
   - `tiktok-viral`: Tối ưu theo công thức âm học kênh triệu view (`-14 LUFS`, nén nghỉ ngắn `0.62x`, đẩy nhẹ nhịp `1.07x` giữ nguyên cao độ, tăng độ nét thoại `3.6 kHz` nổi bật trên loa điện thoại).
   - `edu-clear`: Rõ chữ cho Toán/Lý/Anh (`-15 LUFS`, `1.02x`, nghỉ `0.80x`).
   - `story-podcast`: Trầm ấm, thư thái (`-16 LUFS`, `0.98x`, nghỉ `1.15x`).
 - `--tempo 1.0`: Ghi đè tốc độ nói giữ nguyên cao độ (`0.85` đến `1.25`)
-- `--pause-scale 0.45`: Nhân khoảng nghỉ giữa các câu (mặc định `1.0` theo preset). Đo ngày 19/11 trên giọng giảng bài cô Mai: giọng thật nghỉ 0,31–0,46 s, mặc định cho 0,65 s, còn `0.45` cho 0,42 s.
+- `--pause-scale 0.45`: Nhân khoảng nghỉ giữa các câu (theo thẻ với preset `studio`, nếu thiếu dùng `1.0`). Đo ngày 19/11 trên giọng giảng bài cô Mai: giọng thật nghỉ 0,31–0,46 s, mặc định cho 0,65 s, còn `0.45` cho 0,42 s.
 - `--no-level`: Không san độ to các câu về bằng nhau. Giọng thật chênh 1,1–2,5 dB giữa các câu, còn mặc định chỉ chênh 0,34 dB, nghe đều như máy.
 - `--candidates 2`: Số bản sinh thử mỗi câu (mặc định `2`). Câu nào còn âm tiết sai (kể cả chỉ sai dấu) hoặc lệch màu giọng (ECAPA < 0,55) được tự sinh thêm tới tổng 4 bản, kể cả khi VRAM không đủ chạy song song (khi đó máy luân phiên engine ↔ Whisper). Xem mục 4.6.
 - `--steps 24`: Số bước giải hội tụ âm thanh của VoxCPM2 (`16` = nhanh hơn, `24–30` = chi tiết phòng thu tối đa)
@@ -241,7 +301,34 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 .\voice_studio\vs.ps1 dub projects\english9-motion\mai_motion_cues.json --resynth 15_pv1,20_pv6
 ```
 - Xem mẫu cấu hình chuẩn 36 mốc khóa thời gian tại [`projects/english9-motion/mai_motion_cues.json`](../projects/english9-motion/mai_motion_cues.json).
-- Nếu 1 mốc thoại dài hơn cửa sổ `[t0, t1 - guard_sec]`, bộ `dub` tự nén nhẹ `atempo` cục bộ (tối đa `max_fit_atempo`, mặc định `1.14x`) và cảnh báo rõ mốc bị tràn nếu vượt ngưỡng để rút gọn câu thay vì đọc đè sang cảnh kế tiếp.
+- Tệp mốc cho phép ghi đè `engine`, `style_preset`, `base_tempo` và `pause_scale`. Hệ số nghỉ nhân với khoảng nghỉ giữa các đoạn trong cùng mốc (160 ms, rút còn 100 ms khi cần). Thời điểm bắt đầu từng mốc được giữ nguyên. Khi không ghi, `dub` dùng `tiktok-viral` và 1,15× như trước.
+- Khi câu quá dài, `dub` tăng tốc riêng câu đó đến `max_tempo` (mặc định 1,35×). Trong kết quả CLI và `manifest.json`, `run_status: "completed"` cho biết lệnh đã chạy xong. Kiểm tra thêm `status`, `export_ok` (cùng giá trị với `ok`) và `review_reasons` trước khi dùng bản xuất.
+
+| `status` | `export_ok` | Mã thoát | Cách xử lý |
+|---|---|---|---|
+| `ok` | `true` | 0 | Không có cờ cắt lời, tốc độ hay lỗi đoạn đọc. Vẫn cần người nghe duyệt trước khi đăng. |
+| `needs_review` | `true` | 0 | Đọc cảnh báo ở stderr. Nghe các đoạn bị QA đánh dấu và các mốc trong `listen_required_cues` có tốc độ vượt `listen_tempo_threshold` (mặc định 1,12× trong cấu hình dub). |
+| `clipped` | `false` | 3 | Bản nháp bị cắt lời. Xem số mili giây thiếu và đường dẫn trong `clipped_details`. Nghe cả câu sau tăng tốc, trước khi cắt ở `natural/<cue_id>.wav` (48 kHz), rút 2–4 từ rồi dựng lại. |
+
+Nếu manifest cũ có `human_listening_approved: true` hoặc `approved: true`, lần dựng bị cắt lời sẽ giữ bộ tệp cũ và lưu bản mới trong `job_dir/draft-YYYYmmdd-HHMMSS/` (`kept_approved_output: true`).
+
+#### Đọc kế hoạch `dub --audit-only`
+
+Chạy với cùng tệp cấu hình và các tùy chọn `--voice`, `--tempo`, `--resynth` dự định dùng khi dựng. Lệnh chỉ đọc hồ sơ, cache và mốc hình trên CPU. Lệnh không chạy TTS, Whisper, tạo hồ sơ hay di chuyển cache cũ.
+
+`plan_summary` đếm theo mốc. Mỗi dòng `plan` có `cue_id`, `action` và lý do `reason`.
+
+| `action` | Ý nghĩa |
+|---|---|
+| `reuse` | Dùng lại WAV và điểm QA. |
+| `rescore` | Giữ WAV, chấm lại do phiên bản QA thay đổi. |
+| `remix` | Giữ WAV, ghép lại vì đổi mốc, tốc độ hoặc cấu hình trộn. Manifest cũ chỉ đối chiếu được mốc và tốc độ đã lưu. |
+| `resynth` | Cần đọc lại ít nhất một đoạn do thiếu WAV phù hợp, đổi lời, giọng, model hoặc chọn `--resynth`. |
+| `shorten` | Đề nghị rút lời khi tốc độ cần thiết vượt `listen_tempo_threshold` (mặc định 1,12×). Xem `cache_action` để biết nếu giữ nguyên lời thì cache dùng được đến đâu. |
+
+`measured_sec` là số giây đo trực tiếp trên WAV gốc (`measured=true`). Nếu thiếu WAV, `forecast_sec` cộng thời lượng các đoạn đã đo với dự báo phần thiếu. Cả hai đều ở tốc độ tự nhiên, chưa tính nghỉ giữa đoạn. Từ 5 WAV khác nhau khớp bài hiện tại, chương trình lấy trung vị tốc độ âm tiết và ký tự, dùng âm tiết để dự báo. Dưới 5 mẫu, `calibrated=false` và `rate_source=default_4.25` cho biết mức mặc định 4,25 âm tiết/giây. Tốc độ này không lưu vào hồ sơ giọng. Biên dự phòng p90 chỉ bật khi gọi hàm Python `forecast(..., margin="p90")`.
+
+So `est_sec_at_base_tempo` với `window_sec`. `fits_at_tempo` kiểm tra ở tốc độ đã chọn, còn `needed_tempo` là tốc độ tối thiểu ước tính khi chừa 30 ms cuối mốc và 100 ms nhân với `pause_scale` giữa hai đoạn. Nếu đặt tốc độ cao hơn ngưỡng nghe, một câu có thể vừa khung và vẫn được khuyên rút lời. Audit giữ nguyên mốc, chữ, số và phép toán. Khi sửa kịch bản, hãy chạy lại audit trước khi tạo giọng.
 
 ### 4.5. Chạy bảng đấu A/B giữa 2 Engine trên bất kỳ giọng nào (`ab`)
 ```powershell
@@ -256,10 +343,14 @@ Khi đã có một video render sẵn (Remotion, Bespoke, After Effects, CapCut 
 | `syllable_errors` | Số âm tiết Whisper nghe khác kịch bản. Sai dấu (`nồi` → `nội`) tính đủ 1; khác chính tả vùng miền (`trọn`/`chọn`) hoặc chính tả gần âm của Whisper trên từ Tiếng Anh `<en>` (`phrasal`/`phresal`) tính 0,2. Mỗi lỗi trừ 10 điểm, nên 1 lỗi dấu tiếng Việt đã rơi khỏi mức "tốt" (≥ 92). |
 | `timbre_similarity` | Độ giống người nói so với `reference_48k.wav`, đo bằng ECAPA-TDNN (VoxCeleb) chạy CPU. Câu đúng giọng thường đạt 0,6–0,9; hai người khác nhau trung bình khoảng 0,26. Dưới **0,55** bị đánh dấu lệch giọng và tự sinh lại. `null` nghĩa là chưa đo (thiếu checkpoint `speechbrain/spkrec-ecapa-voxceleb`). |
 | `cer_score` | Tỉ lệ lỗi ký tự, chỉ để tham khảo; không còn dùng để chấm. |
-| `qa_summary.needs_review_chunks` | Các câu vẫn dưới chuẩn sau khi tự sửa: phải nghe lại trước khi dùng. |
-| `voice_profile.license_warning` | Cảnh báo nguồn giọng: CC BY-NC (`vieneu-*`), mẫu demo Vbee, giọng bên thứ ba (TikTok/ElevenLabs/Gemini/Azure), dataset HF chưa ghi giấy phép. |
+| `asr_text_raw` / `asr_text_compared` | Bản chép gốc và lời dùng để so sau chuẩn hóa. Ví dụ, khi lời nguồn là “bê nhân hát”, `B x H` được so là “bê nhân hát”. Biến `x` trong `x + 2` vẫn đọc “ích”. |
+| `mismatches` | Mỗi chênh lệch có lời nguồn (`expected`), lời máy nghe (`heard`), quy tắc (`rule`) và mức (`severity`). `critical` ưu tiên nghe vì lệch số, phép toán hoặc đơn vị. `soft` cần đối chiếu, kể cả “trừ”/“chừ”. `info` ghi nhận cách ghi gần âm tiếng Anh. |
+| `asr_unreliable` | Nếu `true`, máy có thể đã tự thêm lời kêu gọi đăng ký kênh. Nghe bản gốc và đoạn liền kề. Hệ thống không tự thử thêm seed dựa trên bản chép này. |
+| `audio_flags` | Mốc `start_sec`–`end_sec` tính từ đầu WAV của từng bản đọc. `detached_onset` là cụm âm đầu tách rời, có thể là hơi thở. `clipping` báo từ hai mẫu liên tiếp đạt −0,1 dBFS, `long_internal_silence` báo nghỉ giữa lời quá 900 ms, `invalid_samples` báo NaN/vô cực. Cờ chỉ hướng dẫn nghe, không cắt âm hay thay đổi điểm. |
+| `qa_summary.needs_review_chunks` | Các câu cần nghe trước khi dùng, kể cả khi điểm cao. Với dub, xem `needs_review_chunks_1based` và các trường trên trong `chunk_details[]`. |
+| `voice_profile.license_warning` | Xem `card.rights`, kiểm tra nguồn và xác nhận đồng ý trước khi đăng kênh. |
 
-Khi đã có quyền với một giọng (giọng của chính bạn, host đã đồng ý bằng văn bản, đã mua license), thêm `"rights_confirmed": true` vào mục `extra` trong `D:\AI\VoiceStudio\voices\<voice_id>\profile.json` để tắt cảnh báo. Lệnh `doctor` báo rõ trạng thái của cả bộ đo màu giọng (`speaker_similarity`) lẫn bộ gắn watermark 48 kHz (`vieneu_watermark`).
+Chỉ dùng công khai khi có bằng chứng và `extra.rights_confirmed: true`. Với thẻ hiện có, kiểm tra thêm `commercial_ok`, `internal_only`, `consent_file` và điều khoản nguồn. Không sửa cờ để vượt cảnh báo. Giữ bản nháp cho tới khi đã nghe duyệt.
 
 ---
 
@@ -295,6 +386,8 @@ Khi đã có quyền với một giọng (giọng của chính bạn, host đã 
    - **Số nguyên và dấu chấm câu bên trong `<en>...</en>` đã được bảo vệ cứng:** Bộ `chunker.py` và `normalizer.py` tự giữ nguyên khối `<en>...</en>` không bị chẻ đôi ở dấu chấm và tự đổi số `0..100` bên trong `<en>` sang chữ Tiếng Anh (`<en>at 6 a.m.</en>` $\rightarrow$ `<en>at six a.m.</en>`). Chạy `.\voice_studio\vs.ps1 dub <cues.json> --audit-only` sẽ tự phát hiện trước mọi câu vi phạm các quy tắc trên.
 
 ### 5.2. Tự thêm từ viết tắt / tên riêng vào từ điển (Không cần sửa code)
+Thứ tự từ điển là `custom_lexicon.json` của kênh, `voices/<id>/lexicon.json` của giọng chính, rồi tệp dự án từ `VOICE_STUDIO_LEXICON`. Khóa trùng lấy giá trị lớp sau. Khi có biến dự án, `vidgen` dùng CLI cục bộ để đúng từ điển cho từng video. Chạy `lint-script` trước khi sinh giọng. Với tệp JSON, lệnh kiểm tra `scenes[].narration`.
+
 Nếu kênh có tên riêng nước ngoài muốn phiên âm cố định hoặc từ viết tắt mới, bạn chỉ cần tạo file JSON tại `D:\AI\VoiceStudio\custom_lexicon.json` theo mẫu:
 
 ```json
@@ -312,7 +405,7 @@ Mọi lần chạy tiếp theo sẽ tự động áp dụng ngay!
 
 | Tình huống sử dụng | Khuyên chọn Engine | Lý do thực tế |
 |---|---|---|
-| **Clone giọng thật của Host / Giáo viên / Trailer sự kiện / Video chính của kênh** | **`voxcpm2`** *(Mặc định)* | Kiến trúc *tokenizer-free* 2B giữ được gần như nguyên vẹn độ ấm, độ dày thanh quản, nhịp lấy hơi và nhấn nhá tinh tế của người thật; nối Tiếng Anh cùng màu giọng rất tự nhiên |
+| **Clone giọng thật của Host / Giáo viên / Trailer sự kiện / Video chính của kênh** | **`voxcpm2`** *(mặc định khi thiếu thẻ)* | Kiến trúc *tokenizer-free* 2B giữ được gần như nguyên vẹn độ ấm, độ dày thanh quản, nhịp lấy hơi và nhấn nhá tinh tế của người thật; nối Tiếng Anh cùng màu giọng rất tự nhiên |
 | **Cần tốc độ gen siêu nhanh số lượng lớn hoặc cần hiệu ứng `[cười]`, `[thở dài]`** | **`vieneu`** | Tốc độ sinh nhanh gấp ~3–4 lần nhờ mạng gọn nhẹ chuyên biệt 10.000h Việt–Anh, hỗ trợ sẵn tag phi ngôn ngữ |
 | **Phân vân với một giọng mẫu mới** | Chạy lệnh **`ab`** | Mất ~3 phút để xuất trang `index.html` nghe đối chiếu cả hai bằng tai thật rồi chốt |
 
@@ -404,6 +497,33 @@ Khi muốn để `gen-video` hoặc script khác gọi tự động qua HTTP n�
   }
   ```
   Trả về đường dẫn `wav_path`, `srt_path`, mảng mốc từng từ `words` và các file cắt sẵn từng cảnh `scenes`!
+
+### Hàng việc và khóa GPU
+
+CLI, Gradio và API dùng chung khóa `%LOCALAPPDATA%\ViVoice\gpu.lock`, độc lập với thư mục dữ liệu. Có thể đặt `VIVOICE_GPU_LOCK` thành cùng một đường dẫn tuyệt đối cho mọi tiến trình (cần thiết khi chạy bằng các tài khoản khác nhau). Mỗi tiến trình còn lấy khóa cũ `<VOICE_STUDIO_ROOT>/temp/synthesis.lock`. Xem `GET /v1/status` để biết tiến trình giữ GPU (`gpu_holder`) và số việc chờ (`queue_length`). Hai API tạo giọng đồng bộ ở trên vẫn trả kết quả trực tiếp.
+
+Với script Python ngoài Studio, bọc phần dùng GPU trong một phiên. Dùng nhãn ngắn, tránh ghi đường dẫn hay nội dung riêng tư vì nhãn hiện trong trạng thái dịch vụ.
+
+```python
+from voice_studio import gpu_session
+
+with gpu_session("Lồng tiếng Mai"):
+    result = pipeline.synthesize(voice=voice, text=text, config=config)
+```
+
+`serve` (8010), `studio` (7866) và `ui` bản mới đều phục vụ cùng ứng dụng FastAPI. Dùng cùng `VOICE_STUDIO_ROOT` để chia sẻ hàng việc. Tiến trình API đầu tiên nhận việc GPU giữ quyền nạp mô hình đến khi thoát. Máy chủ phụ vẫn nhận việc qua hàng đợi. Hai endpoint tổng hợp đồng bộ ở máy chủ phụ trả HTTP 409 để tránh nhân đôi mô hình hoặc vô tình chuyển văn bản và đường dẫn riêng sang máy chủ khác. Nếu dùng hai kho dữ liệu, hàng chờ của kho thứ hai phải đợi tiến trình giữ quyền thoát.
+
+Gửi `POST /v1/jobs` để xếp việc. Trường tùy chọn `priority` là số nguyên từ -100 đến 100, mặc định 0. Số lớn hơn chạy trước, cùng mức xử lý theo thứ tự nhận. Máy chủ trả HTTP 202 cùng `job_id`. Dùng lại cùng `client_request_id` nếu mất kết nối để lấy đúng việc cũ. Đổi mã khi muốn tạo bản mới.
+
+```json
+{"client_request_id":"bai-01-lan-1","kind":"speak","voice":"empire-nam","text":"Xin chào các bạn!","overrides":{}}
+```
+
+- Xem `GET /v1/jobs?active=true` hoặc `GET /v1/jobs/{job_id}`. Khi xong, tra bản đọc bằng `result.history_id`.
+- Gửi `POST /v1/jobs/{job_id}/cancel`. Việc đang chờ bị hủy ngay. Việc đang chạy dừng ở biên câu hoặc trước khi ghép. Nếu đã qua điểm kiểm cuối, việc có thể hoàn thành.
+- Gửi `POST /v1/jobs/{job_id}/pause` để tạm dừng. Khi đang xử lý, `pause_requested` chuyển thành đúng cho đến biên câu, mốc hoặc tệp kế tiếp. Dùng `/resume` cho việc `paused`, `/retry` cho việc `interrupted`. Cả hai dùng lại mã việc và cache còn hợp lệ. Việc chưa có cache phải tính lại. Việc đã xong không tự chạy lại.
+- Hàng việc lưu tại `state/jobs.sqlite3`. Lược đồ v2 tự nâng từ v1. Khởi động lại giữ nguyên việc đang chờ và tạm dừng. Khi tiến trình mất khóa hoặc thoát ngang, việc mất chủ chuyển sang `interrupted`. Dùng `GET /v1/jobs?active=true&recoverable=true` để xem cả các việc có thể chạy lại.
+- Khi RAM trống dưới 8 GiB, VRAM trống không đủ hoặc không đo được bằng `nvidia-smi`, việc nặng tiếp tục xếp hàng với `stage=waiting_resources` và lý do ở `wait_reason`. Mốc ước lượng VRAM là 6 GiB cho VoxCPM2, 2 GiB cho VieNeu và 1 GiB dự phòng khi đã nạp đúng mô hình.
 
 ---
 

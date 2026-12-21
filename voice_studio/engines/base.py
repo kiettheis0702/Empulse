@@ -10,6 +10,7 @@ import numpy as np
 @dataclass
 class SynthesisConfig:
     engine: Literal["voxcpm2", "vieneu"] = "voxcpm2"
+    prompt_style: str | None = None
     # VoxCPM2 controls
     cloning_mode: Literal["auto", "continuation", "controllable"] = "auto"
     bilingual_mode: Literal["auto_switch", "unified_ref", "continuation_only"] = "auto_switch"
@@ -27,6 +28,7 @@ class SynthesisConfig:
     tempo: float = 1.0                      # Pitch-preserving speaking speed multiplier (0.85..1.25)
     candidates_per_chunk: int = 2           # Best-of-N candidates generated & scored per chunk
     enable_asr_rerank: bool = True          # Verify pronunciation via Whisper-large-v3-turbo
+    naturalness_rerank: bool = False
     base_seed: int = 42
     pause_scale: float = 1.0                # Multiplier on natural inter-clause pauses
     target_duration_sec: float | None = None  # Optional exact target duration (elastic pauses + bounded atempo)
@@ -53,6 +55,9 @@ class CandidateTake:
     timbre_similarity: float | None = None  # ECAPA speaker cosine vs reference; None = not measured
     acoustic_penalty: float = 0.0           # Penalty for clipping, runaway duration, or truncation
     total_score: float = 100.0              # Higher is better
+    naturalness: float | None = None
+    needs_review: bool = False
+    word_times: list[tuple[float, float]] = field(default_factory=list)
     qa_notes: list[str] = field(default_factory=list)
 
 

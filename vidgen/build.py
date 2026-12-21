@@ -153,6 +153,16 @@ def prepare(project_path: Path, log=print) -> Prepared:
                 t_obj.voice_offset = 0.0
                 t_obj.duration = round(max(float(td_val), t_obj.voice_duration), 4)
             cur_start += t_obj.duration
+    # scenes[].min_duration: hold a scene (e.g. a formula sheet to read/screenshot) without changing the voice;
+    # the extra time is silence after the narration, music keeps playing
+    if any(s.data.get("min_duration") for s in project.scenes):
+        cur_start = 0.0
+        for sc_obj, t_obj in zip(project.scenes, timeline):
+            t_obj.start = round(cur_start, 4)
+            md = sc_obj.data.get("min_duration")
+            if md and t_obj.duration < float(md):
+                t_obj.duration = round(float(md), 4)
+            cur_start += t_obj.duration
     _frame_align(timeline, project.fps)
     total = total_duration(timeline)
     log(f"[2/6] Timeline: {total:.2f}s")

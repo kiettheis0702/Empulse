@@ -15,6 +15,7 @@ Khi người dùng đưa nội dung cần tạo video mà **không chỉ định
 1. **Cách quyết định Phong cách Mỹ thuật (`Style Direction`)**:
    - **Khi người dùng chỉ đưa nội dung (không nói gì về style)**: Tự phân tích thể loại, cảm xúc và đối tượng xem để thiết kế phong cách riêng cho video đó — ví dụ: sáng tối giản (`apple-clean` / `swiss-grid`) cho sản phẩm, công nghệ, sức khỏe; điện ảnh ấm (`warm-cinema` + ảnh/B-roll thực tế `backdropMedia` + `bokeh`) cho kể chuyện, du lịch, ẩm thực, chữa lành; giấy báo tư liệu (`editorial-paper` + bản đồ `VG.map` / biểu đồ) cho lịch sử, kinh tế, thời sự; tươi sáng gần gũi (`pastel-play` / `zine-collage`) cho mẹo đời sống, văn hóa; sân khấu tối tương phản cao (`midnight-stage` / `dark-glass`) cho khoa học, tâm lý, xác suất; hoặc truyền object bảng màu + CSS tùy biến `theme: { bg, ink, accent, fontHead, customCss }` + `BF.shader(...)` riêng hoàn toàn!
    - **Khi người dùng đưa style mong muốn (mô tả bằng lời, gửi ảnh mẫu hoặc video mẫu)**:
+     - Khi người dùng chỉ định **Kurzgesagt / In a Nutshell**, đọc `research/kurzgesagt/README.md` từ gốc repo. Chọn đoạn chính chủ cùng khổ và cơ chế, so hành động, lớp hình, nhịp lời và âm thanh trên chuỗi khung. Xem `research/kurzgesagt/GITHUB.md` khi cần công cụ hỗ trợ. Không mặc định dùng mẫu Mai hoặc một bảng màu chung.
      - Có **video mẫu**: chạy `PY -m vidgen dissect <video.mp4>` để rút bảng màu hex, nhịp cắt cảnh và xem `beat-sheet.jpg` bằng Vision, rồi tái hiện đúng bảng màu, tỷ lệ hình–chữ và kiểu chuyển cảnh vào `film.js`.
      - Có **ảnh mẫu / link / mô tả lời**: phân tích màu chủ đạo, độ sáng nền, kiểu chữ (`sans` / `serif` / `hand` / `mono`), chất liệu và nhịp chuyển động để cấu hình trực tiếp vào `BF.film({ theme: { ... } })`.
 2. **Nguyên lý Giữ chân Thị giác Phổ quát (Áp dụng cho MỌI style)**:
@@ -26,17 +27,29 @@ Khi người dùng đưa nội dung cần tạo video mà **không chỉ định
 
 ## Nhánh riêng kênh Empire (CHỈ dùng khi người dùng nêu rõ làm cho Empire)
 
-Chỉ khi người dùng yêu cầu rõ làm video cho thương hiệu **Empire** (hoặc chọn `--template empire/vi-sao`), mới đọc
-[`references/empire-edu.md`](references/empire-edu.md), [`empire-brand.md`](references/empire-brand.md),
-[`empire-visual.md`](references/empire-visual.md), [`empire-content.md`](references/empire-content.md). Không áp đặt nhận diện hay bố cục Empire sang các video chủ đề chung khác.
-Quy trình một video Empire:
-1. Chọn đề tài + nguồn theo `empire-content.md`; viết `projects/<slug>/STORYBOARD.txt` (lời đọc → vật thể → thay đổi → kiến thức).
-2. `project.json` với `template: "empire/<dạng>"` (hiện có `empire/vi-sao`), `brand.series/episode`, trường cảnh theo `empire-brand.md`, `sources`.
-3. Viết `projects/<slug>/visual.js` (EK.visual) theo `empire-visual.md` và [`motion-simulation-kit.md`](references/motion-simulation-kit.md) (`K.cameraRig`, `K.axes`, `K.scaleBalance`, `K.lens`, `K.brace`, `K.gauge`, `K.flowGraph`): một vật thể xuyên suốt, trạng thái là hàm của thời gian toàn video. Có thể khởi tạo nhanh bằng `PY -m vidgen scaffold <slug> --mode empire --title "..."`.
-4. `PY -m vidgen compose …` → `PY -m vidgen qa projects/<slug>/project.json --widths 320,360,736` (kiểm tự động đè chữ–chữ, chữ–hình kể cả stroke/xoay và tràn vòng tròn/nhãn) + `PY tools/empire_review.py projects/<slug>/project.json` (phải `OK`) → xem `work/<slug>/qa/qa-sheet.jpg`, sửa.
-5. `PY -m vidgen build …` (từng video, RAM ≥ 8 GB) → `PY tools/mp4_sheet.py output/<slug>.mp4` → xem chuỗi khung MP4 thật.
-6. Ghi `projects/<slug>/QA.txt` (nguồn, giọng thực tế, kết quả kiểm); giao bản chép vào thư mục Drive của người dùng và so hash.
-Không sửa nhận diện trong từng video; thành phần dùng chung thêm vào `templates/empire/_kit/`.
+**Mặc định từ 19/12/2026: mỗi video Empire tự thiết kế mới từ đầu.** Người dùng đã nhiều lần chê video Empire
+"giống template", "mở chat nào cũng ra một kiểu này, đặc biệt là thanh nửa phần trên kèm màu". Vì vậy:
+- Dùng `template: "creative"` (HTML riêng từng cảnh) hoặc `bespoke`. **Không** dùng `templates/empire/*`, `_kit`,
+  `--mode empire`, không chép CSS/JS/bố cục từ `projects/empire-*` cũ, trừ khi người dùng gọi tên template đó.
+  Pipeline (giọng, render, qa, mp4_sheet) vẫn dùng bình thường.
+- Nhận diện chỉ cần logo/vương miện gốc `assets/brand/empire/logo-original.png` (không vẽ lại), đặt ở **một khoảnh khắc
+  có chủ đích** (con dấu, cảnh kết, vật thể trong cảnh) và đủ to để thấy. "Nhớ có logo Empire" **không** có nghĩa là thanh header cố định.
+- Các dấu hiệu "template Empire" đã bị chê, **không dùng mặc định**:
+  - thanh trên cùng cố định gồm logo + pill/nhãn ("TUYỂN SINH 2027", series) + thanh tiến độ;
+  - nền navy / xanh đêm kẻ lưới + một màu nhấn vàng-cam Empire (vàng chỉ cần có trong logo; bảng màu chọn theo chủ đề);
+  - mọi cảnh cùng khuôn slide "nhãn nhỏ → tiêu đề 2 dòng to → khối thẻ bên dưới";
+  - watermark vương miện nền, badge series góc trái, thanh tiến độ có vương miện chạy.
+- Trước khi dựng: đọc [`docs/EMPIRE-STYLE-LOG.md`](../../docs/EMPIRE-STYLE-LOG.md) (đường dẫn từ gốc repo), chọn bảng màu và
+  định dạng (một cú máy liền mạch, tin nhắn, bàn học nhìn từ trên, báo giấy, bản đồ, mô phỏng, quiz…) **khác** các video gần nhất.
+  Khi người dùng chưa chỉ định, đưa 2–3 hướng hình khác hẳn nhau để chọn. Ghi "thẻ phong cách" (bảng màu, font, định dạng,
+  chỗ đặt logo) vào `projects/<slug>/PLAN.md` và thêm một dòng vào log khi giao.
+- Nội dung vẫn theo [`empire-content.md`](references/empire-content.md) (đề tài, nguồn, kịch bản); vùng an toàn TikTok vẫn giữ.
+
+**Template cũ (chỉ khi người dùng gọi tên `empire/vi-sao` / kit Empire):** đọc [`empire-edu.md`](references/empire-edu.md),
+[`empire-brand.md`](references/empire-brand.md), [`empire-visual.md`](references/empire-visual.md):
+1. STORYBOARD.txt → 2. `project.json` với `template: "empire/<dạng>"`, `brand.series/episode` → 3. `projects/<slug>/visual.js`
+theo `empire-visual.md` + [`motion-simulation-kit.md`](references/motion-simulation-kit.md) → 4. compose, `vidgen qa`, `tools/empire_review.py`
+→ 5. build, `tools/mp4_sheet.py` → 6. `QA.txt`, giao Drive và so hash.
 
 ## 0. Chuẩn bị (một lần)
 
@@ -54,7 +67,7 @@ Tham số trong câu lệnh (tất cả tuỳ chọn):
   health, beauty, travel, auto, education, entertainment, cinematic, podcast, whiteboard, compare, geo, mindful, creative…).
   `creative` = bạn tự viết HTML từng cảnh (`references/creative-contract.md`).
 - `--aspect 9:16|16:9|1:1`, `--voice auto` (mặc định: Gemini Aoede khi có GEMINI_API_KEY, không thì Edge HoaiMy),
-  `--voice studio:empire-nam` / `voice.provider = "studio"` (**ViVoice Studio 48 kHz Offline** trên `D:\AI\VoiceStudio` — kho khoảng 40 giọng hoặc clone thẳng từ file `.mp4`/`.wav`; đặt `style = "tiktok-viral"`, `rate = "+15%"` để đọc nhanh kiểu TikTok giữ cao độ kèm mốc từ Whisper — xem `docs/VOICE-STUDIO-HUONG-DAN.md`. **Quyền dùng giọng:** video xuất bản chỉ dùng giọng có `rights_confirmed`; `ngoc-huyen-*`/`vbee-*` (demo Vbee), `vieneu-*` (CC BY-NC) và `hf-*` chưa ghi giấy phép chỉ để thử nội bộ. Người dùng chỉ định giọng có `license_warning` thì vẫn làm nhưng nêu cảnh báo và gắn nhãn bản nháp — xem AGENTS.md mục Voice),
+  `--voice studio:empire-nam` / `voice.provider = "studio"` (**ViVoice Studio 48 kHz Offline** trên `D:\AI\VoiceStudio` — kho 55 hồ sơ hoặc clone thẳng từ file `.mp4`/`.wav`; đặt `style = "tiktok-viral"`, `rate = "+15%"` để đọc nhanh kiểu TikTok giữ cao độ kèm mốc từ Whisper — xem `docs/VOICE-STUDIO-HUONG-DAN.md`. **Quyền dùng giọng:** video xuất bản chỉ dùng giọng có `rights_confirmed`; `ngoc-huyen-*`/`vbee-*` (demo Vbee), preset VieNeu chưa xác nhận quyền người đọc và `hf-*` chỉ để thử nội bộ. Người dùng chỉ định giọng có `license_warning` thì vẫn làm nhưng nêu cảnh báo và gắn nhãn bản nháp — xem AGENTS.md mục Voice),
   `--voice gemini:Charon` (nam), `--voice namminh|hoaimy` (Edge), `--voice fpt:banmai`, `--voice openai:nova`.
   `rate`/`pitch` dùng với Edge; `studio` đổi `rate` thành `tempo` giữ nguyên cao độ; OpenAI đổi `rate` thành `speed`, FPT đổi `rate` thành mức tốc độ −3…3;
   Gemini bỏ qua cả hai, OpenAI/FPT/`studio` bỏ qua `pitch`. Với Gemini, dùng `style` và cách viết câu để đổi nhịp.
@@ -197,5 +210,6 @@ Xem chi tiết tại [`references/auto-edit-and-dissect.md`](references/auto-edi
   Tự động cắt khoảng lặng có đệm hơi thở, punch-in che vết cắt jump-cut, chèn B-roll giữ tiếng gốc, chuẩn hóa `-16 LUFS` và đóng phụ đề động trong vùng an toàn TikTok.
 - **Giải phẫu nhịp dựng video mẫu thành Beat Sheet**:
   `PY -m vidgen dissect <video.mp4>` → xuất `work/dissect-<slug>/beat-sheet.jpg`, `EDIT-ANATOMY.md` và khung `project.json` (sao chép ngữ pháp nhịp cắt/bố cục, không sao chép nội dung bản quyền).
+- **Soát trước khi sinh giọng ViVoice.** Chạy `.\voice_studio\vs.ps1 lint-script "<tên giọng>" <project.json hoặc file.txt>`. Kiểm tra `bank audit` và `card.json`, nghe đúng mẫu ở [kho giọng](http://127.0.0.1:8010/bank). Từ điển kênh → giọng chính → dự án. Không tự ghi phán quyết đạt. `bench` và `certify` chỉ đo và đề xuất cấu hình. Xem mục 4 trong `docs/VOICE-STUDIO-HUONG-DAN.md`.
 - **Lồng tiếng khóa mốc thời gian cho video đã dựng sẵn (`ViVoice Studio Dubbing`)**:
   Khi video đã có hình cố định thời lượng (như video Remotion `mai-motion.mp4`, `mai-quiz.mp4` hoặc clip xuất sẵn có SFX), **không** ghép 1 file đọc liền mạch (sẽ trôi lệch hình). Lập file `cues.json` (`[{id, start, end, text}]` theo từng mốc hiệu ứng hình, tuân thủ cấu trúc 2 vế `[Cụm Việt >= 3 từ] <en>[Cụm Anh]</en>`; từ Anh ngắn trùng mặt chữ Việt thì bọc `<en>can</en>` nếu muốn đọc giọng Anh, hoặc viết phiên âm Việt như `tu vớp` nếu người dùng muốn — theo `AGENTS.md`), kiểm trước bằng `.\voice_studio\vs.ps1 dub <cues.json> --audit-only`, rồi chạy `.\voice_studio\vs.ps1 dub <cues.json>` (mẫu thực tế: `projects/english9-motion/mai_motion_cues.json`). Hệ thống tự cache từng câu, nén nhịp TikTok `1.15x` WSOLA, trộn ducking SFX `-14 LUFS` Stereo và xuất `.mp4` + `.srt` + `review.html`.
