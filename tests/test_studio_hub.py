@@ -15,6 +15,28 @@ from studio_hub.jobs import JobManager
 from studio_hub.server import create_server, srt_to_vtt
 
 
+def test_vidgen_launches_hub_with_current_python(monkeypatch):
+    import subprocess
+    import sys
+
+    from vidgen import cli
+
+    calls = []
+
+    def run(cmd, *, cwd):
+        calls.append((cmd, cwd))
+        return subprocess.CompletedProcess(cmd, 7)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert cli.main(["ui"]) == 7
+    assert cli.main(["hub", "--host", "localhost", "--port", "8123", "--no-browser"]) == 7
+    prefix = [sys.executable, "-m", "studio_hub"]
+    assert calls == [
+        (prefix + ["--host", "127.0.0.1", "--port", "8888"], REPO_ROOT),
+        (prefix + ["--host", "localhost", "--port", "8123", "--no-browser"], REPO_ROOT),
+    ]
+
+
 class _InMemorySocket:
     def __init__(self, raw_request: bytes) -> None:
         self._in = io.BytesIO(raw_request)
