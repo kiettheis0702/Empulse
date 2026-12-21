@@ -49,7 +49,7 @@ export const PAGES: PageDef[] = [
     id: 'so-ab',
     label: 'So A/B',
     icon: Columns2,
-    enabled: false,
+    enabled: true,
     hidden: true,
     page: lazy(() => import('./pages/Compare')),
   },

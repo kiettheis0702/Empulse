@@ -4,11 +4,18 @@ import WaveSurfer from 'wavesurfer.js'
 import { create } from 'zustand'
 import { asset, time } from './api'
 
-export type Track = { id: string; title: string; source: 'Mẫu gốc' | 'Bản tạo'; effectsHistory?: string }
+export type Track = {
+  id: string
+  title: string
+  source: 'Mẫu gốc' | 'Bản tạo' | 'So A/B'
+  gainDb?: number
+  startAt?: number
+  effectsHistory?: string
+}
 interface Playback {
   track: Track | null
   playing: boolean
-  player: Pick<WaveSurfer, 'pause' | 'playPause'> | null
+  player: (Pick<WaveSurfer, 'pause' | 'playPause'> & { getCurrentTime?: () => number }) | null
   select: (track: Track | null) => void
 }
 export const usePlayback = create<Playback>((set, get) => ({
@@ -80,6 +87,24 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
       normalize: true,
     })
     wave.current = ws
+    let context: AudioContext | undefined
+    if (track.gainDb != null) {
+      try {
+        context = new AudioContext()
+        const gain = context.createGain()
+        gain.gain.value = 10 ** (track.gainDb / 20)
+        context.createMediaElementSource(ws.getMediaElement()).connect(gain).connect(context.destination)
+        void context.resume().catch(() => {
+          if (live) setError('Không bật được âm thanh. Hãy kiểm tra quyền phát.')
+        })
+      } catch {
+        void context?.close()
+        ws.destroy()
+        wave.current = null
+        setError('Trình duyệt chưa hỗ trợ cân độ lớn.')
+        return
+      }
+    }
     usePlayback.setState({ player: ws })
     ws.on('play', () => usePlayback.setState({ playing: true }))
     ws.on('pause', () => usePlayback.setState({ playing: false }))
@@ -87,6 +112,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
     ws.on('ready', (seconds) => {
       if (!live) return
       setDuration(seconds)
+      if (track.startAt && track.startAt < seconds) ws.setTime(track.startAt)
       setReady(true)
       void ws.play().catch(() => {
         if (live) setError('Nhấn phát để nghe.')
@@ -101,6 +127,7 @@ export function AudioPlayer({ track, light }: { track: Track; light: boolean }) 
     return () => {
       live = false
       ws.destroy()
+      void context?.close()
       wave.current = null
     }
   }, [track])
