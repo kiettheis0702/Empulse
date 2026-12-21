@@ -136,7 +136,7 @@
   padding: 8px 10px;
   font-size: 0.8125rem;
 }
-.projects .project-timeline button:hover {
+.projects .project-timeline button:enabled:hover {
   background: var(--hover);
 }
 .projects .project-timeline span {

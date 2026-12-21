@@ -618,3 +618,65 @@ test('Lấy lại lời restores the raw script behind the clean preview', async
   await page.getByLabel('Lấy lại lời').click()
   await expect(page.locator('#script')).toHaveValue(text)
 })
+
+// Sample the rendered background inside the padding, including the composer's gradient.
+async function disabledContrast(button: Locator) {
+  const image = (await button.screenshot()).toString('base64')
+  return button.evaluate(async (el, data) => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + data
+    await img.decode()
+    const ctx = document.createElement('canvas').getContext('2d')!
+    ctx.drawImage(img, -4, -Math.floor(img.height / 2))
+    const bg = ctx.getImageData(0, 0, 1, 1).data
+    const style = getComputedStyle(el)
+    const fg = style.color.match(/\d+/g)!.map(Number)
+    const rgb = fg.map((v, i) => bg[i] + (v - bg[i]) * Number(style.opacity))
+    function luminance(channels: ArrayLike<number>) {
+      return [0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+        const c = channels[i] / 255
+        return sum + weight * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+      }, 0.05)
+    }
+    const ratio = luminance(rgb) / luminance(bg)
+    return Math.max(ratio, 1 / ratio)
+  }, image)
+}
+
+for (const theme of ['dark', 'light']) {
+  test('UP-001 disabled contrast in ' + theme, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('viv.theme', t), theme)
+    await setup(page)
+    const compare = page.locator('.compare-link')
+    await expect(compare).toBeDisabled()
+    expect.soft(await disabledContrast(compare)).toBeGreaterThanOrEqual(3)
+    await page.getByLabel('Cách đọc và thông số').click()
+    const preview = page.getByRole('button', { name: 'Xem cách đọc' })
+    await expect(preview).toBeDisabled()
+    expect.soft(await disabledContrast(preview)).toBeGreaterThanOrEqual(3)
+    await page.keyboard.press('Escape')
+    await page.goto('/studio/#/phat-am')
+    const trial = page.getByRole('button', { name: 'Xem lời chuẩn hóa' })
+    await expect(trial).toBeDisabled()
+    await expect(trial).toHaveClass('btn')
+    expect(await disabledContrast(trial)).toBeGreaterThanOrEqual(3)
+    await expect(trial).toHaveCSS('color', await tokenColor(page, '--faint'))
+
+    // The Effects CTA can be both natively disabled and missing required input.
+    await page.route('**/v1/**', (route) =>
+      route.fulfill({ json: { jobs: [], items: [], next_cursor: null, controls: {}, chains: [] } }),
+    )
+    await page.goto('/studio/#/hieu-ung')
+    const blocked = page.locator('.btn-primary:disabled[aria-disabled=true]').first()
+    await expect(blocked).toHaveCSS('color', await tokenColor(page, '--faint'))
+    await expect(blocked).toHaveCSS('background-color', await tokenColor(page, '--field'))
+  })
+}
+
+test('UP-006 composer uses the global keyboard outline', async ({ page }) => {
+  await setup(page)
+  const script = page.getByLabel('Lời đọc', { exact: true })
+  await script.focus()
+  await expect(script).toHaveCSS('outline-width', '2px')
+  await expect(script).toHaveCSS('outline-offset', '2px')
+})

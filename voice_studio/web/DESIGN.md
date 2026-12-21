@@ -19,7 +19,7 @@ Read colors through CSS variables, including in waveform code.
 | `--border-strong` | #34312c | #cfc8bb | Hover, chips, quiet outlines and waveform |
 | `--foreground` | #f2f0ec | #1b1915 | Names and body |
 | `--muted` | #958e86 | #6a6359 | Secondary text, excerpts and placeholders |
-| `--faint` | #746e66 | #887f73 | Idle icons and interactive outlines only |
+| `--faint` | #746e66 | #887f73 | Idle icons, disabled labels and interactive outlines |
 | `--gold` | #c9a24a | #ac8226 | Primary fill, focus, selection, playing and pressed icons |
 | `--gold-hi` | #ddb963 | #c9a03c | Primary hover |
 | `--ink` | #1a1304 | #1a1304 | Text on gold |
@@ -67,7 +67,7 @@ Use `--border-strong` at rest when an icon, placeholder or value with a chevron 
 control. This applies to search, icon tools and all `.field` inputs, textareas and selects.
 Use `--faint` on hover and keep the gold focus ring. When the outline is the only cue
 (checkbox, radio or toggle), keep at least 3:1 contrast. The A/B checkbox uses `--faint`.
-The composer retains its own border and focus treatment.
+The composer retains its own border. Its textarea uses the global focus outline.
 
 Use a 4px base, 12px grids, 16px card padding and 24px between sections.
 Keep one filled primary action per page. The separate player has its own play control.
@@ -79,13 +79,16 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
   Set `data-selected="true"` for a gold edge with `--selected-wash`.
 - `.surface.row` gives a grid with centered items, 12px gap and 14px by 16px padding.
   Use `.row.divided` inside a panel for a top hairline and no side padding. Supply columns locally.
-- `.btn` is a secondary pill. Pressed buttons have a gold edge and disabled buttons use muted text.
+- `.btn` is a secondary pill. Pressed buttons have a gold edge.
   Use `.btn.warn` or `.icon-btn.warn` for destructive actions and keep existing confirmation.
 - `.btn-primary` is a gold pill with `--cta-glow`. Add `.round` for the 40px player control.
   When required input alone is missing, set `aria-disabled="true"` and keep full gold without glow.
   Leave the button focusable. Guard submission on click and keyboard activation, focus the missing
   field and show one line of `.meta` with `role="status"` below the controls. Clear it on input.
-  Use native `disabled` at 40% opacity while busy or blocked by service or configuration errors.
+  Use native `disabled` while busy or blocked by service or configuration errors.
+- Native disabled buttons keep full opacity. Use `--faint` for labels and icons (at least 3:1),
+  `--border` for borders and a not-allowed cursor. Keep hover unchanged. Disabled primary
+  buttons use the field background without glow. The focusable gold CTA keeps its aria-disabled style.
 - `.icon-btn` is 32px, expanding to 44px on coarse pointers. Use Lucide, `aria-label` and
   `title`. Set `aria-pressed` on toggles and `data-active` for playback.
 - `.chip` is a metadata pill. Use `.chip-group` for wrapping groups with a 6px gap.
