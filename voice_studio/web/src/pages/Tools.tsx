@@ -1,4 +1,5 @@
 import './Tools.css'
+import { PageState } from '../PageState'
 import { FieldSelect } from '../FieldSelect'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -86,7 +87,7 @@ function FileField({
 }) {
   const [names, setNames] = useState<string[]>([])
   return (
-    <span className="file-control">
+    <span className="file-picker">
       <span className="btn" aria-hidden>
         <FolderOpen aria-hidden />
         Chọn tệp
@@ -95,7 +96,6 @@ function FileField({
         {names.length > 1 ? names.length + ' tệp đã chọn' : names[0] || 'Chưa chọn tệp'}
       </span>
       <input
-        className="absolute inset-0 w-full min-w-0 opacity-0 cursor-pointer"
         type="file"
         name={name}
         accept={accept}
@@ -220,8 +220,8 @@ function DatasetFields() {
             </FieldSelect>
           </label>
           <small className="self-center lg:col-auto!">
-            Cần ít nhất 45 giây lời sạch. Nếu có nhiều người nói, hệ thống chọn giọng chiếm nhiều thời
-            gian nhất.
+            Cần ít nhất 45 giây lời sạch. Nếu có nhiều người nói, hệ thống chọn giọng chiếm nhiều thời gian
+            nhất.
           </small>
         </>
       )}
@@ -235,8 +235,7 @@ function CloneFields() {
     <>
       <input type="hidden" name="kind" value="clone_check" />
       <p className="notice">
-        So bản sao với giọng thật chưa dùng để tạo giọng. Dùng tệp WAV dài từ 4 giây, tối đa 100 MiB mỗi
-        tệp.
+        So bản sao với giọng thật chưa dùng để tạo giọng. Dùng tệp WAV dài từ 4 giây, tối đa 100 MiB mỗi tệp.
       </p>
       <label>
         Bản sao cần kiểm
@@ -313,7 +312,7 @@ export default function Tools() {
         </div>
         <div className="grid gap-6 items-start lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <form
-            className="surface"
+            className="surface padded"
             ref={form}
             onChange={(e) => {
               const target = e.currentTarget
@@ -326,10 +325,8 @@ export default function Tools() {
               if (!busy) send.mutate(new FormData(e.currentTarget))
             }}
           >
-            <fieldset disabled={busy}>
-              <legend className="item-title mb-4">
-                {clone ? 'Kiểm giọng sao chép' : 'Đóng gói LoRA'}
-              </legend>
+            <fieldset className="form-grid" disabled={busy}>
+              <legend className="item-title mb-4">{clone ? 'Kiểm giọng sao chép' : 'Đóng gói LoRA'}</legend>
               {clone ? <CloneFields /> : <DatasetFields />}
             </fieldset>
             <button className="btn-primary mt-4 ml-auto" disabled={busy} aria-disabled={incomplete}>
@@ -347,7 +344,7 @@ export default function Tools() {
               </p>
             )}
           </form>
-          <section className="surface">
+          <section className="surface padded">
             <h3 className="item-title mb-4">Tiến độ và kết quả</h3>
             {message && (
               <p role="status">
@@ -362,21 +359,17 @@ export default function Tools() {
             {!id &&
               !message &&
               (jobs.canRetry ? (
-                <div role="alert" className="tool-state">
-                  <CircleAlert aria-hidden />
-                  <p className="warn">{jobs.problem}</p>
-                  <button className="btn" onClick={() => jobs.retry()}>
-                    Thử lại
-                  </button>
-                </div>
+                <PageState compact message={jobs.problem} retry={() => jobs.retry()} />
               ) : (
-                <div className="tool-state">
-                  <AudioLines aria-hidden />
-                  <p className="meta">
-                    {clone
+                <PageState
+                  compact
+                  icon={AudioLines}
+                  message={
+                    clone
                       ? 'Điểm so giọng sẽ hiện ở đây.'
-                      : 'Sau khi lọc, bạn có thể xem thời lượng giữ lại, lý do loại từng nhóm và tải gói ZIP.'}
-                  </p>
+                      : 'Sau khi lọc, bạn có thể xem thời lượng giữ lại, lý do loại từng nhóm và tải gói ZIP.'
+                  }
+                >
                   <button
                     className="btn"
                     onClick={() =>
@@ -385,13 +378,10 @@ export default function Tools() {
                   >
                     {clone ? 'Đến tệp bản sao' : 'Nhập tên người nói'}
                   </button>
-                </div>
+                </PageState>
               ))}
             {id && query.isPending && (
-              <p className="tool-state meta" role="status">
-                <AudioLines aria-hidden />
-                Đang tìm việc gần nhất…
-              </p>
+              <PageState compact icon={AudioLines} message="Đang tìm việc gần nhất…" />
             )}
             {query.isError && (
               <p role="alert" className="warn">
@@ -405,19 +395,14 @@ export default function Tools() {
             {job && !message && (
               <>
                 <p className="mb-2 font-semibold wrap-anywhere">
-                  {job.kind === 'clone_check'
-                    ? 'Kiểm giọng sao chép'
-                    : 'LoRA · ' + job.request.speaker_name}
+                  {job.kind === 'clone_check' ? 'Kiểm giọng sao chép' : 'LoRA · ' + job.request.speaker_name}
                 </p>
                 <div role="status">
                   {running(job) ? (
                     <>
                       <p>
-                        {job.state === 'queued'
-                          ? 'Đang xếp hàng'
-                          : (phases[job.stage ?? ''] ?? 'Đang xử lý')}{' '}
-                        {job.progress.total != null &&
-                          ' · ' + job.progress.done + '/' + job.progress.total}
+                        {job.state === 'queued' ? 'Đang xếp hàng' : (phases[job.stage ?? ''] ?? 'Đang xử lý')}{' '}
+                        {job.progress.total != null && ' · ' + job.progress.done + '/' + job.progress.total}
                       </p>
                       <progress
                         aria-label="Tiến độ"
@@ -428,9 +413,7 @@ export default function Tools() {
                       <button
                         className="btn warn"
                         disabled={cancelling || jobs.cancel.isPending}
-                        onClick={() =>
-                          jobs.cancel.mutate(job.job_id, { onSuccess: () => query.refetch() })
-                        }
+                        onClick={() => jobs.cancel.mutate(job.job_id, { onSuccess: () => query.refetch() })}
                       >
                         {cancelling ? 'Đang hủy…' : 'Hủy việc'}
                       </button>

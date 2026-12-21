@@ -10,6 +10,7 @@ const status = {
   no: 'Chưa thể nạp',
   unknown: 'Chưa xác định',
 }
+const statusClass = { loaded: 'chip success', yes: 'chip success', no: 'chip warn', unknown: 'chip' }
 const languages = new Intl.DisplayNames(['vi'], { type: 'language' })
 
 export default function Models() {
@@ -44,7 +45,7 @@ export default function Models() {
           </button>
         </div>
         {q.isError && (
-          <div role="alert" className="surface flex items-center gap-3">
+          <div role="alert" className="surface padded flex items-center gap-3">
             <CircleAlert aria-hidden className="text-(--faint)" />
             <p className="warn">
               {q.error.message} {r && 'Đang hiển thị lần kiểm tra trước.'}
@@ -52,7 +53,7 @@ export default function Models() {
           </div>
         )}
         {q.isPending && (
-          <p className="surface meta flex items-center gap-3" role="status">
+          <p className="surface padded meta flex items-center gap-3" role="status">
             <Box aria-hidden className="text-(--faint)" />
             Đang kiểm tra tệp và thư viện trên máy…
           </p>
@@ -61,10 +62,10 @@ export default function Models() {
           <>
             <div className="grid lg:grid-cols-2 gap-3 empty:hidden">
               {q.data.models.map((m) => (
-                <section key={m.id} className="surface min-w-0">
+                <section key={m.id} className="surface padded">
                   <div className="flex items-center justify-between gap-3 flex-wrap mb-2">
                     <h3 className="item-title">{m.label}</h3>
-                    <span className="chip" data-status={m.loadable}>
+                    <span className={statusClass[m.loadable]} data-status={m.loadable}>
                       {status[m.loadable]}
                     </span>
                   </div>
@@ -110,7 +111,7 @@ export default function Models() {
               ))}
             </div>
             {!q.data.models.length && (
-              <p className="surface meta flex items-center gap-3">
+              <p className="surface padded meta flex items-center gap-3">
                 <Box aria-hidden className="text-(--faint)" />
                 Chưa có mô hình nào trong danh sách.
               </p>

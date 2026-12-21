@@ -32,13 +32,7 @@
   margin-inline-start: 12px;
 }
 .projects .project-row {
-  display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 12px;
-  padding: 14px 0;
-  border-radius: 0;
-  border-top: 1px solid var(--border);
-  color: var(--foreground);
 }
 .projects .project-row svg {
   color: var(--faint);
@@ -54,9 +48,7 @@
   gap: 12px;
 }
 .projects .project-grid section {
-  min-width: 0;
   overflow: auto;
-  padding: 16px;
 }
 .projects .scene-row,
 .projects .line-row {
@@ -76,12 +68,9 @@
   min-width: 22px;
   text-align: right;
 }
-.projects button:not(.icon-btn)[aria-pressed='true'] {
+.projects :is(.line-row, .scene-row, .project-timeline button)[aria-pressed='true'] {
   border-color: var(--gold);
   color: var(--foreground);
-}
-.projects .btn.warn {
-  color: var(--warning);
 }
 .projects .listen svg {
   fill: none;
@@ -108,9 +97,6 @@
 }
 .projects .project-grid textarea {
   min-height: 96px;
-  font-size: 0.875rem;
-  margin: 4px 0 0;
-  font-weight: 400;
 }
 .projects .project-grid label {
   font-weight: 500;

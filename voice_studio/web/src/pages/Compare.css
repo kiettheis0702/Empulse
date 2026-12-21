@@ -3,10 +3,6 @@
   display: grid;
   place-items: center;
 }
-.page-compare article .btn[aria-pressed='true'] {
-  border-color: var(--gold);
-  color: var(--foreground);
-}
 .page-compare .field[name='reason'] {
   margin: 4px 0 0;
   font-size: 0.875rem;

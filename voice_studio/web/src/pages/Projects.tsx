@@ -28,7 +28,7 @@ import {
 import { describe } from '../jobs'
 import { Listen, usePlayback, type Track } from '../Player'
 import { FieldSelect } from '../FieldSelect'
-import { PageState } from './PageState'
+import { PageState } from '../PageState'
 import './Projects.css'
 
 const clock = (s: number) => time(s) + ',' + String(Math.floor(s * 100) % 100).padStart(2, '0')
@@ -66,7 +66,7 @@ function Directory() {
           />
         </label>
       </div>
-      <section className="surface p-4">
+      <section className="surface padded">
         <h3 className="item-title mb-3">Danh sách dự án</h3>
         {list.isPending ? (
           <PageState message="Đang đọc danh sách…" />
@@ -90,7 +90,7 @@ function Directory() {
         ) : (
           items.map((p) => (
             <a
-              className="row project-row"
+              className="row divided project-row"
               key={p.slug}
               href={'#/du-an?' + new URLSearchParams({ slug: p.slug })}
             >
@@ -331,7 +331,7 @@ function Editor({ slug }: { slug: string }) {
         )}
       </div>
       <div className="project-grid">
-        <section className="surface" aria-label="Danh sách cảnh">
+        <section className="surface padded" aria-label="Danh sách cảnh">
           <h3 className="item-title mb-3">{data.scenes.length} cảnh</h3>
           {data.scenes.map((s, i) => (
             <button
@@ -352,7 +352,7 @@ function Editor({ slug }: { slug: string }) {
             </button>
           ))}
         </section>
-        <section className="surface" aria-label="Lời của cảnh">
+        <section className="surface padded" aria-label="Lời của cảnh">
           {data.video_id && (
             <video
               ref={video}
@@ -364,7 +364,7 @@ function Editor({ slug }: { slug: string }) {
               aria-label="Video đã xuất"
             />
           )}
-          <div className="grid gap-3 lg:grid-cols-2 mb-4">
+          <div className="form-grid mb-4">
             <label className="meta min-w-0">
               Chữ hiển thị
               <textarea
@@ -400,7 +400,7 @@ function Editor({ slug }: { slug: string }) {
             </button>
           ))}
         </section>
-        <section className="surface" aria-label="Thông tin câu">
+        <section className="surface padded" aria-label="Thông tin câu">
           {line ? (
             <>
               <div className="flex items-center gap-3">

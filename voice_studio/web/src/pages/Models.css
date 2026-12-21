@@ -1,12 +1,3 @@
-.page-models .surface {
-  padding: 16px;
-}
-.page-models .chip:is([data-status='yes'], [data-status='loaded']) {
-  color: var(--success);
-}
-.page-models .chip[data-status='no'] {
-  color: var(--warning);
-}
 .page-models table {
   width: 100%;
   text-align: left;

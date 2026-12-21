@@ -6,7 +6,7 @@ import { api, rankVoices, time, type Voice } from '../api'
 import { checkVoices, createMissing, sessionPath, type Item, type Label, type Session } from '../api/compare'
 import { usePlayback } from '../Player'
 import { FieldSelect } from '../FieldSelect'
-import { PageState } from './PageState'
+import { PageState } from '../PageState'
 import './Compare.css'
 
 function Prepare({ first }: { first: string }) {
@@ -59,10 +59,10 @@ function Prepare({ first }: { first: string }) {
       </section>
     )
   return (
-    <section className="surface p-4 grid gap-3">
+    <section className="surface padded grid gap-3">
       <h3 className="item-title">Lời đọc</h3>
       <p className="max-h-40 overflow-auto whitespace-pre-wrap wrap-anywhere max-w-[75ch]">{text}</p>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="form-grid compact">
         <div className="min-w-0">
           <small className="font-medium">Giọng đã chọn</small>
           <strong className="block py-2 wrap-anywhere">{current.display_name}</strong>
@@ -215,7 +215,7 @@ function Audition({ session }: { session: Session }) {
             <article
               key={item.label}
               aria-label={'Bản ' + item.label}
-              className="surface grid gap-3 p-4 min-w-0"
+              className="surface padded grid gap-3"
               data-selected={selected}
             >
               <div className="flex gap-3 items-center">
@@ -256,7 +256,7 @@ function Audition({ session }: { session: Session }) {
       <small className="mt-3">
         Nhấn A hoặc B để đổi bản tại vị trí đang nghe. Phím cách để phát hoặc tạm dừng.
       </small>
-      <section className="surface mt-6 p-4">
+      <section className="surface padded mt-6">
         <label className="meta font-medium">
           Lý do chọn (không bắt buộc)
           <textarea

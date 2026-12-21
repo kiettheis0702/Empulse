@@ -35,13 +35,13 @@ export default function SettingsPage() {
       <div className="grid max-w-3xl gap-6 wrap-anywhere">
         <h2>Cài đặt</h2>
         {q.isPending && (
-          <p className="surface meta flex items-center gap-3" role="status">
+          <p className="surface padded meta flex items-center gap-3" role="status">
             <Settings2 aria-hidden className="text-(--faint)" />
             Đang đọc cài đặt…
           </p>
         )}
         {q.isError && (
-          <div className="surface flex flex-wrap items-center gap-3" role="alert">
+          <div className="surface padded flex flex-wrap items-center gap-3" role="alert">
             <CircleAlert aria-hidden className="text-(--faint)" />
             <span className="warn">{q.error.message}</span>
             <button className="btn" onClick={() => q.refetch()}>
@@ -51,13 +51,14 @@ export default function SettingsPage() {
         )}
         {data && !q.isError && (
           <>
-            <section className="surface">
+            <section className="surface padded">
               <fieldset className="min-w-0" disabled={save.isPending}>
                 <legend className="item-title">Giao diện khi mở cổng {data.ports.ui}</legend>
                 <div className="flex gap-x-6 flex-wrap my-1">
                   {(['next', 'gradio'] as const).map((mode) => (
                     <label key={mode} className="inline-flex items-center gap-2 min-h-11 cursor-pointer">
                       <input
+                        className="radio"
                         type="radio"
                         name="ui"
                         value={mode}
@@ -82,7 +83,7 @@ export default function SettingsPage() {
                 )}
               </fieldset>
             </section>
-            <section className="surface">
+            <section className="surface padded">
               <h3 className="item-title mb-1">Dịch vụ trên máy</h3>
               <dl className="tabular-nums">
                 {(

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 type Props = {
   message: string
+  compact?: boolean
   icon?: LucideIcon
   retry?: () => void
   children?: ReactNode
@@ -10,14 +11,17 @@ type Props = {
 
 export function PageState({
   message,
+  compact,
   retry,
   icon: Icon = retry ? CircleAlert : LoaderCircle,
   children,
 }: Props) {
   return (
-    <div className="grid justify-items-center gap-3 px-4 py-8 text-center wrap-anywhere">
-      <Icon aria-hidden className="text-(--faint)" />
-      <p role={retry ? 'alert' : 'status'}>{message}</p>
+    <div className={compact ? 'page-state compact' : 'page-state'}>
+      <Icon aria-hidden />
+      <p className={compact ? (retry ? 'warn' : 'meta') : undefined} role={retry ? 'alert' : 'status'}>
+        {message}
+      </p>
       {retry && (
         <button className="btn" onClick={retry}>
           Thử lại

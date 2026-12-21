@@ -27,7 +27,7 @@ import {
   type Report,
 } from '../api/dub'
 import { FieldSelect } from '../FieldSelect'
-import { PageState } from './PageState'
+import { PageState } from '../PageState'
 import './Dub.css'
 
 const stamp = (s: number) => time(s) + ',' + String(Math.round(s * 1000) % 1000).padStart(3, '0')
@@ -105,12 +105,9 @@ function Setup() {
       <p className="notice mt-1">
         Kiểm tra mốc và thời lượng trước khi tạo giọng. Bỏ trống phim để chỉ xuất âm thanh và phụ đề.
       </p>
-      <section className="surface p-4 mt-6">
+      <section className="surface padded mt-6">
         <h3 className="item-title mb-3">Tệp và giọng đọc</h3>
-        <fieldset
-          disabled={check.isPending || jobs.busy}
-          className="grid gap-3 lg:grid-cols-2 min-w-0 items-end"
-        >
+        <fieldset disabled={check.isPending || jobs.busy} className="form-grid compact items-end">
           <label className={field}>
             Bảng mốc JSON hoặc SRT
             <span className="field file-picker">
@@ -125,7 +122,6 @@ function Setup() {
                 ref={tableInput}
                 aria-label="Bảng mốc JSON hoặc SRT"
                 type="file"
-                className="absolute inset-0 w-full opacity-0 cursor-pointer"
                 accept=".json,.srt"
                 onChange={(e) => {
                   reset()
@@ -147,7 +143,6 @@ function Setup() {
               <input
                 aria-label="Phim MP4"
                 type="file"
-                className="absolute inset-0 w-full opacity-0 cursor-pointer"
                 accept=".mp4"
                 onChange={(e) => {
                   reset()
@@ -231,7 +226,7 @@ function Setup() {
         )}
       </section>
       {audit && source && (
-        <section className="surface mt-6 p-4">
+        <section className="surface padded mt-6">
           <h3 className="item-title mb-3">Kế hoạch · {audit.plan.length} câu</h3>
           {audit.errors.map((e, i) => (
             <p key={i} role="alert">
@@ -278,6 +273,7 @@ function Setup() {
                 {r.measured_sec != null && (
                   <label className="flex gap-2 items-center min-h-11">
                     <input
+                      className="form-check"
                       type="checkbox"
                       disabled={jobs.busy}
                       checked={forced.includes(r.cue_id)}
@@ -306,6 +302,7 @@ function Setup() {
             ) : (
               <label className="flex items-center gap-2 min-h-11">
                 <input
+                  className="form-check"
                   type="checkbox"
                   checked={confirmed}
                   disabled={jobs.busy}
@@ -333,7 +330,7 @@ function Setup() {
           </div>
         </section>
       )}
-      <section className="surface mt-6 p-4">
+      <section className="surface padded mt-6">
         <h3 className="item-title mb-3">Bản lồng tiếng gần đây</h3>
         {history.error && <PageState message={history.error.message} retry={() => history.refetch()} />}
         {history.isPending && <PageState message="Đang tải lịch sử…" />}
@@ -352,7 +349,7 @@ function Setup() {
           <a
             key={h.history_id}
             href={'#/long-tieng?history=' + encodeURIComponent(h.history_id)}
-            className="row dub-record"
+            className="row divided dub-record"
           >
             <span className="min-w-0">
               <span className="block truncate" title={h.text_preview || h.job_label}>
@@ -466,9 +463,14 @@ function Review({ id }: { id: string }) {
                 {issue && <p role="alert">{issue}</p>}
               </div>
             )}
-            <div className="surface p-4 min-w-0 lg:row-start-1 mt-4">
+            <div className="surface padded lg:row-start-1 mt-4">
               <label className="flex items-center gap-2 min-h-12">
-                <input type="checkbox" checked={onlyFlags} onChange={(e) => setFilter(e.target.checked)} />
+                <input
+                  className="form-check"
+                  type="checkbox"
+                  checked={onlyFlags}
+                  onChange={(e) => setFilter(e.target.checked)}
+                />
                 Chỉ hiện cảnh báo ({report.cues.filter(flagged).length}/{report.cues.length})
               </label>
               {report.cues

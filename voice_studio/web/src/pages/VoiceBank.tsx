@@ -32,7 +32,7 @@ import {
 import { useApp, go, useRoute } from '../app'
 import { Listen } from '../Player'
 import { FieldSelect } from '../FieldSelect'
-import { PageState } from './PageState'
+import { PageState } from '../PageState'
 import './VoiceBank.css'
 
 const statuses = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
@@ -43,7 +43,7 @@ const usage = {
 }
 const verdicts: Record<string, string> = { dat: 'Đạt', 'can-sua': 'Cần sửa', loai: 'Loại' }
 const seconds = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' giây'
-const group = 'surface mt-6 p-4'
+const group = 'surface padded mt-6'
 const heading = 'item-title mb-2'
 const editClass = 'grid gap-1 min-w-0 meta font-medium'
 const panel = 'min-w-0 overflow-y-auto overscroll-contain px-1 pb-12'
@@ -101,7 +101,7 @@ function Settings({ detail: d }: { detail: Detail }) {
           Cập nhật thẻ giọng
         </h2>
         <p className="meta mb-4">{d.voice_id}</p>
-        <div className="grid gap-3">
+        <div className="form-grid single">
           <label className={editClass}>
             Trạng thái
             <FieldSelect
@@ -359,7 +359,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
   }, [job, jobId, busy, onChange, cache])
   const steps = ['Tách âm thanh', 'Lọc giọng', 'Kiểm tra người nói', 'Xử lý lời mẫu', 'Lưu hồ sơ']
   return (
-    <div className="surface p-4">
+    <div className="surface padded">
       <h2 className="whitespace-normal">Thêm giọng mới vào kho</h2>
       <p className="mt-2 meta">
         Mẫu tải lên sẽ tạo một hồ sơ mới khi bạn bấm lưu. Giọng đang chọn ở Tạo giọng vẫn giữ nguyên.
@@ -445,7 +445,7 @@ function Enroll({ onChange }: { onChange: (id: string) => void }) {
           }}
         >
           <fieldset
-            className="grid lg:grid-cols-2 gap-3 mt-6 min-w-0 items-start"
+            className="form-grid mt-6 items-start"
             disabled={submit.isPending}
           >
             <label className={editClass + ' cursor-pointer col-span-full'}>

@@ -158,10 +158,10 @@ function Editor({
     edit([...steps, { key: crypto.randomUUID(), type, params }])
   }
   return (
-    <section className="surface">
+    <section className="surface padded">
       <h3 className="item-title mb-4">Chuỗi hiệu ứng</h3>
       <fieldset disabled={save.isPending} className="min-w-0">
-        <div className="fx-fields">
+        <div className="form-grid fx-fields items-end">
           <div>
             <label className="block mb-1" htmlFor="fx-chain">
               Bộ đã lưu
@@ -203,7 +203,7 @@ function Editor({
               id="fx-name"
               name="chain_name"
               autoComplete="off"
-              className="field w-full mt-1"
+              className="field"
               value={name}
               maxLength={80}
               placeholder="Ví dụ, Giọng kể ấm…"
@@ -446,7 +446,7 @@ export default function EffectsPage() {
       <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
         <h2>Hiệu ứng & sắc thái</h2>
         {(loadError || jobs.canRetry) && (
-          <div className="surface flex flex-wrap gap-3 items-center" role="alert">
+          <div className="surface padded flex flex-wrap gap-3 items-center" role="alert">
             <CircleAlert aria-hidden className="text-(--faint)" />
             <p className="warn">{loadError?.message || jobs.problem}</p>
             <button className="btn" onClick={retry}>
@@ -454,7 +454,7 @@ export default function EffectsPage() {
             </button>
           </div>
         )}
-        <section className="surface">
+        <section className="surface padded">
           <h3 className="item-title mb-3">
             <label htmlFor="fx-source">Bản trong lịch sử</label>
           </h3>
@@ -542,13 +542,13 @@ export default function EffectsPage() {
           {catalog.data ? (
             <Editor catalog={catalog.data} apply={run} blocked={blocked} />
           ) : (
-            <p className="surface meta flex items-center gap-3" role="status">
+            <p className="surface padded meta flex items-center gap-3" role="status">
               <SlidersHorizontal aria-hidden className="text-(--faint)" />
               {catalog.isLoading ? 'Đang tải hiệu ứng…' : 'Chưa có bộ hiệu ứng.'}
             </p>
           )}
           <div className="grid gap-6 min-w-0">
-            <section className="surface">
+            <section className="surface padded">
               <h3 className="item-title mb-3">Nghe A/B</h3>
               {shown ? (
                 <Audition key={shown.history_id} result={shown} />
@@ -566,7 +566,7 @@ export default function EffectsPage() {
                 </div>
               )}
             </section>
-            <section className="surface">
+            <section className="surface padded">
               <div className={row + ' justify-between'}>
                 <h3 className="item-title">Sắc thái theo câu</h3>
                 <button

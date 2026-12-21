@@ -75,11 +75,12 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
 
 ## Shared classes
 
-- `.surface` gives a 12px radius and 1px hairline. Add padding in page CSS.
+- `.surface` gives a 12px radius and 1px hairline. Use `.surface.padded` for 16px padding.
   Set `data-selected="true"` for a gold edge with `--selected-wash`.
 - `.surface.row` gives a grid with centered items, 12px gap and 14px by 16px padding.
-  Supply columns in page CSS. Use both classes, as Lexicon also has local flex rows.
-- `.btn` is a secondary pill. Pair destructive actions with warning text and existing confirmation.
+  Use `.row.divided` inside a panel for a top hairline and no side padding. Supply columns locally.
+- `.btn` is a secondary pill. Pressed buttons have a gold edge and disabled buttons use muted text.
+  Use `.btn.warn` or `.icon-btn.warn` for destructive actions and keep existing confirmation.
 - `.btn-primary` is a gold pill with `--cta-glow`. Add `.round` for the 40px player control.
   When required input alone is missing, set `aria-disabled="true"` and keep full gold without glow.
   Leave the button focusable. Guard submission on click and keyboard activation, focus the missing
@@ -88,11 +89,19 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
 - `.icon-btn` is 32px, expanding to 44px on coarse pointers. Use Lucide, `aria-label` and
   `title`. Set `aria-pressed` on toggles and `data-active` for playback.
 - `.chip` is a metadata pill. Use `.chip-group` for wrapping groups with a 6px gap.
-  Keep the full chip padding on the dock as well.
+  Keep full padding on the dock. Use `.chip.success` or `.chip.warn` with a status label.
 - `.field` adds a 10px radius, 38px minimum height and a soft focus ring to native controls.
   Use `FieldSelect` for selects. It keeps the native option list and replaces the system arrow
   with a 14px `--muted` Lucide chevron that ignores clicks. Layout classes apply to its wrapper.
   Match search height (44px on touch) and 10px leading padding, except in tight mobile controls.
+- `.form-grid` places labels above controls in two columns from 1024px. Use `.single` to keep one
+  column, `.compact` to keep the default 13px select text or `.select-field.large` for 14px outside forms.
+- Use `.file-picker` with a nested `.btn` or `.field.file-picker` for a full-width field.
+  Keep the native input inside so the entire picker accepts clicks and shows focus.
+- Use `.radio` and `.form-check` on native inputs. Use `.segments` around route links with
+  `aria-current` on the active link.
+- Use `PageState` for centered loading, empty and error messages. Supply an icon, optional action
+  or retry callback. Use `compact` for a narrow results panel (`.page-state.compact`).
 - For history A/B selection use a native checkbox in `label.compare-check.reveal`. Keep its name,
   title and global gold focus ring. Style the 16px square with a 4px radius, 1px `--faint`
   border (3:1, so the empty box stays visible) and transparent fill. Checked uses `--gold` with an `--ink` tick. Disabled uses 40% opacity.

@@ -76,7 +76,7 @@ function Trial({
   const trial = useMutation({ mutationFn: () => preview(voice, text, project) })
   return (
     <form
-      className="surface"
+      className="surface padded form-grid single"
       autoComplete="off"
       onChange={() => trial.reset()}
       onSubmit={(e) => {
@@ -184,7 +184,7 @@ function Editor({
   )
   return (
     <form
-      className="surface"
+      className="surface padded form-grid single"
       autoComplete="off"
       onSubmit={(e) => {
         e.preventDefault()
@@ -206,7 +206,7 @@ function Editor({
         onInvalid={() => setHint(true)}
         onChange={() => setHint(false)}
         disabled={busy}
-        className="grid gap-3 min-w-0 lg:grid-cols-2"
+        className="form-grid"
       >
         <label>
           Từ hoặc cụm từ
@@ -223,6 +223,7 @@ function Editor({
         <label className="row">
           <input
             name="regex"
+            className="form-check"
             type="checkbox"
             checked={draft.regex}
             onChange={(e) => edit({ regex: e.target.checked })}
@@ -288,7 +289,7 @@ function Editor({
             />
           </label>
         )}
-        <div className="grid lg:grid-cols-2 gap-3 col-span-full">
+        <div className="form-grid col-span-full">
           <label>
             Ngôn ngữ
             <FieldSelect
@@ -325,7 +326,7 @@ function Editor({
             onChange={(e) => edit({ note: e.target.value })}
           />
         </label>
-        <div className="diff grid gap-3 col-span-full lg:grid-cols-[minmax(0,1fr)_auto] items-end">
+        <div className="diff form-grid single col-span-full lg:grid-cols-[minmax(0,1fr)_auto] items-end">
           <label>
             Dự án cần kiểm tra
             <input
@@ -450,7 +451,7 @@ export default function LexiconPage() {
           </a>
         </div>
         {loadError && (
-          <div role="alert" className="surface flex flex-wrap items-center gap-3">
+          <div role="alert" className="surface padded flex flex-wrap items-center gap-3">
             <CircleAlert aria-hidden className="text-(--faint)" />
             <p className="warn">{loadError.message}</p>
             <button
@@ -465,12 +466,13 @@ export default function LexiconPage() {
           </div>
         )}
         <div className="columns">
-          <section className="surface">
+          <section className="surface padded">
             <div className="row mb-4">
               <h3 className="mr-auto item-title">
                 Từ điển {dictionary.data && <span className="meta ml-1">{rows.length}</span>}
               </h3>
               <FieldSelect
+                className="large"
                 aria-label="Lọc phạm vi"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
@@ -488,7 +490,7 @@ export default function LexiconPage() {
             )}
             {!draft && <Problem error={change.error} />}
             {dictionary.data && !rows.length && (
-              <div className="grid justify-items-center gap-3 text-center py-8">
+              <div className="page-state">
                 <BookOpen aria-hidden className="text-(--faint)" />
                 <p className="notice">
                   {filter

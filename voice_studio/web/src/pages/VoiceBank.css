@@ -47,13 +47,6 @@
   height: 14px;
   fill: none;
 }
-.page-voicebank .btn.warn {
-  color: var(--warning);
-}
-.page-voicebank label.meta .field {
-  font-size: 0.875rem;
-  font-weight: 400;
-}
 .page-voicebank fieldset > p {
   grid-column: 1/-1;
 }

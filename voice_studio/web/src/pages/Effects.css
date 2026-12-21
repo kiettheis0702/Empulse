@@ -1,49 +1,20 @@
-.page-effects .surface {
-  padding: 16px;
-  min-width: 0;
-}
-.page-effects .fx-fields {
-  display: grid;
-  align-items: end;
-  gap: 12px;
-}
 .page-effects .fx-fields label,
 .page-effects li label {
   font-size: 0.75rem;
   color: var(--muted);
 }
-.page-effects .fx-fields input {
-  font-size: 0.875rem;
-  font-weight: 400;
-}
 .page-effects h3 label {
   font-weight: inherit;
-}
-.page-effects .btn-primary svg {
-  width: 18px;
-  height: 18px;
-}
-.page-effects .btn:disabled {
-  opacity: 1;
-  color: var(--muted);
-  border-color: var(--border-strong);
-  background: var(--field);
-}
-.page-effects .warn:is(.btn, .icon-btn) {
-  color: var(--warning);
 }
 .page-effects .select-field {
   max-width: 100%;
   flex-basis: 130px;
 }
-.page-effects .field:placeholder-shown:not(:hover, :focus) {
-  border-color: var(--border-strong);
-}
 .page-effects input[type='range'] {
   min-height: 32px;
 }
 @media (min-width: 1024px) {
-  .page-effects .fx-fields {
+  .page-effects .fx-fields.form-grid {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
 }
