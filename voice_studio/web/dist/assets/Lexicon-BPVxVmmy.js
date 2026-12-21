@@ -1,1 +1,0 @@
-import{j as a}from"./index-C25m4j6f.js";function r(){return a.jsx("main",{className:"page","aria-label":"Phát âm",children:a.jsx("p",{role:"status",children:"Trang Phát âm đang được làm."})})}export{r as default};
