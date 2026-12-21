@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import subprocess
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+
+from media_common.video import ffmpeg_bin, ffprobe_bin, probe_media
 
 from . import beats
 from .catalog import ROOT, AssetCatalog
@@ -31,14 +32,6 @@ BROLL_MODES = ("fullscreen", "pip_card", "split_top")
 _SILENCE_START = re.compile(r"silence_start:\s*([0-9.+-]+)")
 _SILENCE_END = re.compile(r"silence_end:\s*([0-9.+-]+)")
 _HAS_NUMBER_OR_EMPH = re.compile(r"(\d+[.,]?\d*\s*%?|\b(?:vì sao|bí mật|sự thật|kết quả|đáp án)\b|[?!])", re.IGNORECASE)
-
-
-def ffmpeg_bin() -> str:
-    return shutil.which("ffmpeg") or "ffmpeg"
-
-
-def ffprobe_bin() -> str:
-    return shutil.which("ffprobe") or "ffprobe"
 
 
 @dataclass
@@ -277,30 +270,6 @@ class EditProject:
             sfx_cues=sfxs,
             captions=caps,
         )
-
-
-def probe_media(path: Path) -> dict[str, Any]:
-    proc = subprocess.run(
-        [ffprobe_bin(), "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", check=True,
-    )
-    info = json.loads(proc.stdout)
-    v = next((s for s in info.get("streams", []) if s.get("codec_type") == "video"), None)
-    a = next((s for s in info.get("streams", []) if s.get("codec_type") == "audio"), None)
-    if v is None:
-        raise RuntimeError(f"Không tìm thấy luồng video trong {path}")
-    fps_raw = v.get("avg_frame_rate") or v.get("r_frame_rate") or "30/1"
-    num, _, den = fps_raw.partition("/")
-    fps = float(num) / max(1.0, float(den or 1)) if num else 30.0
-    fps = min(60.0, max(12.0, round(fps, 3)))
-    dur = float(info.get("format", {}).get("duration") or v.get("duration") or 0.0)
-    return {
-        "width": int(v["width"]),
-        "height": int(v["height"]),
-        "fps": fps,
-        "duration": round(max(0.05, dur), 4),
-        "has_audio": a is not None,
-    }
 
 
 def detect_silences(media_path: Path, noise_db: float = -38.0, min_silence: float = 0.42) -> list[tuple[float, float]]:

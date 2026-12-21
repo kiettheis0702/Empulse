@@ -1261,7 +1261,7 @@ def harvest_media_sources(
                 if progress.fetch_with_progress:
                     progress.fetch_with_progress(spec, tmp_dl)
                 else:
-                    from edit_studio.fetcher import fetch_video
+                    from media_common.video import fetch_video
                     fetch_video(spec, tmp_dl, start=slice_start, duration=slice_duration, max_height=720)
                 media_path = tmp_dl
             else:

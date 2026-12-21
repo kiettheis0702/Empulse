@@ -94,7 +94,7 @@ def _phrase_time(timing: SceneTiming, phrase: str) -> float | None:
 def _lookup_studio_sfx(kind_or_id: str) -> tuple[Path, float] | None:
     """Resolve an ID or alias against the 73-sound 48kHz Stereo CC0 library (`assets/sfx/manifest.json`)."""
     try:
-        from edit_studio.catalog import AssetCatalog
+        from .catalog import AssetCatalog
         entry = AssetCatalog().get_sfx(kind_or_id)
         if entry and entry.path.is_file():
             return entry.path, entry.default_gain
