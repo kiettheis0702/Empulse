@@ -34,6 +34,7 @@ class JobContext:
     cancelled: Callable[[], bool]
     progress: Callable[[dict], None]  # {"stage": str, "done": int, "total": int | None}
     configure: Callable[[dict], None]  # stores the resolved config shown as Job.resolved_config
+    reservation: str | None = None
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class JobKind:
     needs_gpu: bool = True
     failure_message: str = "Không thể hoàn tất công việc. Xem nhật ký máy chủ."
     heavy: bool = True
+    retry_states: tuple[str, ...] = ("interrupted",)
 
 
 KINDS: dict[str, JobKind] = {}

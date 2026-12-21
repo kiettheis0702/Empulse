@@ -24,6 +24,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import unicodedata
 from dataclasses import asdict, dataclass, field
@@ -101,10 +102,18 @@ class VoiceProfile:
     def dir(self) -> Path:
         return VOICES_DIR / self.voice_id
 
-    def save(self) -> Path:
+    def save(self, *, exclusive: bool = False) -> Path:
         self.dir.mkdir(parents=True, exist_ok=True)
         out = self.dir / "profile.json"
-        out.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+        content = json.dumps(asdict(self), ensure_ascii=False, indent=2)
+        if exclusive:
+            # A job publishes a complete profile exactly once; never replace a concurrent writer.
+            with tempfile.TemporaryDirectory(dir=self.dir) as stage:
+                temp = Path(stage) / "profile.tmp"
+                temp.write_text(content, encoding="utf-8")
+                out.hardlink_to(temp)
+        else:
+            out.write_text(content, encoding="utf-8")
         return out
 
     @classmethod
@@ -566,10 +575,11 @@ def _build_multi_style_prompt_bank(
     primary_wav_path: Path,
     profile_dir: Path,
     sr: int,
+    reserve_output=None,
 ) -> dict[str, dict]:
     """Select up to 4 prosody-matched, loudness-equalized prompt clips (`calm`, `energetic`, `question`, `bilingual`)."""
     prompts_dir = profile_dir / "prompts"
-    if prompts_dir.is_dir():
+    if reserve_output is None and prompts_dir.is_dir():
         for old_w in prompts_dir.glob("*_48k.wav"):
             old_w.unlink(missing_ok=True)
 
@@ -638,6 +648,8 @@ def _build_multi_style_prompt_bank(
         else:
             prompts_dir.mkdir(parents=True, exist_ok=True)
             wav_out = prompts_dir / f"{slot}_48k.wav"
+            if reserve_output:
+                reserve_output(wav_out)
             sf.write(str(wav_out), item["samples"], sr, subtype="PCM_24")
         bank_meta[slot] = {
             "wav": str(wav_out),
@@ -670,6 +682,7 @@ def enroll_voice(
     extra: dict | None = None,
     cancel_check=None,
     progress_event=None,
+    reserve_output=None,
 ) -> VoiceProfile:
     """End-to-end enrollment: drop ANY audio/video file (or folder/list of clips of the same speaker)
     and get a ready-to-synthesize VoiceProfile with cloneability grading."""
@@ -696,8 +709,9 @@ def enroll_voice(
     vid = slugify_voice_id(voice_id or name)
     profile_dir = VOICES_DIR / vid
     profile_dir.mkdir(parents=True, exist_ok=True)
-    for stale_vn in profile_dir.glob("vieneu_ref*_48k.wav"):
-        stale_vn.unlink(missing_ok=True)
+    if reserve_output is None:
+        for stale_vn in profile_dir.glob("vieneu_ref*_48k.wav"):
+            stale_vn.unlink(missing_ok=True)
 
     sr = 48000
     all_scored: list[tuple[float, np.ndarray]] = []
@@ -944,6 +958,9 @@ def enroll_voice(
     ref_wav_path = profile_dir / "reference_48k.wav"
     room_wav_path = profile_dir / "room_tone_48k.wav"
 
+    if reserve_output:
+        for path in (prompt_wav_path, ref_wav_path, room_wav_path, profile_dir / "prompt_text.txt"):
+            reserve_output(path)
     sf.write(str(prompt_wav_path), prompt_samples, sr, subtype="PCM_24")
     sf.write(str(ref_wav_path), ref_samples, sr, subtype="PCM_24")
     sf.write(str(room_wav_path), room_tone_final, sr, subtype="PCM_24")
@@ -956,6 +973,7 @@ def enroll_voice(
             primary_wav_path=prompt_wav_path,
             profile_dir=profile_dir,
             sr=sr,
+            reserve_output=reserve_output,
         )
 
     # Normalize digits/symbols in prompt_text so VoxCPM2 Continuation aligns 1-to-1 with spoken syllables
@@ -1038,7 +1056,7 @@ def enroll_voice(
         extra=merged_extra,
     )
     checkpoint(cancel_check, progress_event, "assembling", 4, 5)
-    profile.save()
+    profile.save(exclusive=reserve_output is not None)
     return profile
 
 

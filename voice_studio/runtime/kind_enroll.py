@@ -1,20 +1,62 @@
 """Store a new, uniquely named voice using the existing GPU enrollment pipeline."""
 from __future__ import annotations
 
+import json
+import os
 import re
-import shutil
+import tempfile
 from pathlib import Path
 from typing import Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from vidgen.voice_card import VoiceCard, save_card, valid_id
+from vidgen.voice_card import VoiceCard, atomic_json, save_card, valid_id
 from .. import enroll
 from ..library.voices import public
 from ..uploads import upload_path
 from .errors import check_cancelled
 from .kinds import JobContext, JobKind, register
+
+_PENDING = ".enroll-pending.json"
+_RETRY = ("interrupted", "failed", "cancelled")
+_OUTPUTS = {
+    "card.json", "prompt_text.txt", "prompt_48k.wav", "reference_48k.wav", "room_tone_48k.wav",
+    *(f"prompts/{style}_48k.wav" for style in ("calm", "energetic", "question", "bilingual")),
+}
+
+
+def _pending(target):
+    """Fail closed on a complete voice, links, unknown drafts or malformed ownership data."""
+    try:
+        marker = target / _PENDING
+        if (target.resolve() != target.parent.resolve() / target.name
+                or os.path.lexists(target / "profile.json") or marker.is_symlink()):
+            return None
+        data = json.loads(marker.read_text(encoding="utf-8"))
+        if (isinstance(data, dict) and isinstance(data.get("job_id"), str)
+                and isinstance(data.get("files"), dict) and data["files"].keys() <= _OUTPUTS
+                and all(type(inode) is int and inode > 0 for inode in data["files"].values())):
+            return data
+    except (OSError, ValueError, RuntimeError):
+        pass
+    return None
+
+
+def _clean(target, owner):
+    draft = _pending(target)
+    if not draft or draft["job_id"] != owner:
+        raise FileExistsError(target)
+    for name, inode in draft["files"].items():
+        path = target / name
+        if path.resolve() != target.resolve() / name:
+            raise FileExistsError(path)
+        if path.is_file() and path.stat().st_ino == inode:
+            path.unlink()
+    prompts = target / "prompts"
+    if (any(name.startswith("prompts/") for name in draft["files"])
+            and prompts.is_dir() and not any(prompts.iterdir())):
+        prompts.rmdir()
 
 
 class EnrollRequest(BaseModel):
@@ -55,10 +97,24 @@ class EnrollRequest(BaseModel):
             SELECT 1 FROM jobs WHERE state IN ('queued','running','paused') AND client_request_id != ?
             AND json_extract(request,'$.kind')='enroll' AND json_extract(request,'$.voice_id')=?
         """, (request["client_request_id"], vid)).fetchone()
-        if busy or (enroll.VOICES_DIR / vid).exists():
-            raise HTTPException(409, "Mã giọng đã có trong kho hoặc đang được thêm. Hãy chọn mã khác.")
+        if busy:
+            raise HTTPException(409, "Đang có việc tạo giọng khác dùng mã này.")
+        target = enroll.VOICES_DIR / vid
+        owner = None
+        if os.path.lexists(target):
+            draft = _pending(target)
+            row = draft and db.execute("""
+                SELECT state, client_request_id FROM jobs WHERE job_id=?
+                AND json_extract(request,'$.kind')='enroll' AND json_extract(request,'$.voice_id')=?
+            """, (draft["job_id"], vid)).fetchone()
+            same_attempt = (row and row["state"] in ("paused", "running")
+                            and row["client_request_id"] == request["client_request_id"])
+            if not row or (row["state"] not in _RETRY and not same_attempt):
+                raise HTTPException(409, "Mã giọng đã có trong kho. Hãy chọn mã khác.")
+            owner = draft["job_id"]
         if not upload_path(request["upload_id"]).is_file():
             raise HTTPException(404, "Không tìm thấy mẫu. Hãy tải tệp lên lại.")
+        return owner
 
 
 def run_enroll(ctx: JobContext) -> dict:
@@ -66,25 +122,54 @@ def run_enroll(ctx: JobContext) -> dict:
     vid = req["voice_id"]
     target = enroll.VOICES_DIR / vid
     check_cancelled(ctx.cancelled)
-    target.mkdir(parents=True, exist_ok=False)
+    if ctx.reservation:
+        _clean(target, ctx.reservation)
+    else:
+        target.mkdir(parents=True, exist_ok=False)
+    marker = target / _PENDING
+    draft = {"job_id": ctx.job_id, "files": {}}
+    atomic_json(marker, draft)
+
+    def publish(source, path):
+        # Record the file identity *before* making its name visible. link() never replaces a file.
+        relative = path.relative_to(target)
+        if path.resolve() != target.resolve() / relative or relative.as_posix() not in _OUTPUTS:
+            raise FileExistsError(path)
+        draft["files"][relative.as_posix()] = source.stat().st_ino
+        atomic_json(marker, draft)
+        os.link(source, path)
+
+    def reserve_output(path):
+        with tempfile.NamedTemporaryFile(dir=target, delete=False) as f:
+            temp = Path(f.name)
+        try:
+            publish(temp, path)
+        finally:
+            temp.unlink(missing_ok=True)
+
     try:
         # Make the draft card available before profile.json makes the voice visible.
-        save_card(enroll.VOICES_DIR, VoiceCard(vid))
+        with tempfile.TemporaryDirectory(dir=target) as stage:
+            publish(save_card(Path(stage), VoiceCard(vid)), target / "card.json")
         profile = enroll.enroll_voice(
             upload_path(req["upload_id"]), voice_id=vid, display_name=req["display_name"],
             transcript=req.get("transcript"), accent=req["accent"],
-            cancel_check=ctx.cancelled, progress_event=ctx.progress,
+            cancel_check=ctx.cancelled, progress_event=ctx.progress, reserve_output=reserve_output,
         )
         if profile.voice_id != vid or not (target / "profile.json").is_file():
             raise ValueError("Chưa lưu được hồ sơ.")
     except Exception:
-        # Only the directory created exclusively above belongs to this attempt.
-        shutil.rmtree(target)
+        if _pending(target):
+            _clean(target, ctx.job_id)
+            if set(target.iterdir()) == {marker}:
+                marker.unlink()
+                target.rmdir()
         raise
+    marker.unlink()
     return {"voice_id": vid, "manual_transcript_ignored": bool(profile.extra.get("manual_transcript_ignored"))}
 
 
 ENROLL = register(JobKind(
-    name="enroll", request_model=EnrollRequest, run=run_enroll, needs_gpu=True,
+    name="enroll", request_model=EnrollRequest, run=run_enroll, needs_gpu=True, retry_states=_RETRY,
     failure_message="Không lưu được giọng. Kiểm tra độ rõ của mẫu và thử lại.",
 ))

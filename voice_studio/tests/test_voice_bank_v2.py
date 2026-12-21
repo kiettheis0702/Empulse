@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+import sys
 import threading
 import time
 import wave
@@ -16,6 +17,8 @@ from voice_studio.library import api
 from voice_studio.library.index import Library
 from voice_studio.runtime.errors import JobCancelled, checkpoint
 from voice_studio.runtime.gpu_lock import current_holder
+from voice_studio.runtime.jobs import JobStore
+from voice_studio.uploads import upload_path
 
 
 def write(path, obj):
@@ -172,7 +175,8 @@ def test_enroll_job_retry_conflict_progress_cancel(lib, monkeypatch):
         url = "/v1/jobs/" + first.json()["job_id"]
         assert started.wait(6)
         assert client.get(url).json()["progress"] == {"done": 2, "total": 5}
-        assert post(client_request_id="dup1").status_code == 409
+        busy = post(client_request_id="dup1")
+        assert busy.status_code == 409 and "Đang có việc tạo giọng khác dùng mã này" in busy.text
         client.post(url + "/cancel")
         wait(client, url, "cancelled")
         assert not (enroll.VOICES_DIR / "cancel").exists()
@@ -181,7 +185,140 @@ def test_enroll_job_retry_conflict_progress_cancel(lib, monkeypatch):
         assert wait(client, "/v1/jobs/" + jid, "done")["result"]["voice_id"] == "new"
         assert client.get("/v1/voices/new").json()["status"] == "draft"
         assert post().json()["job_id"] == jid
-        assert post(client_request_id="dup2").status_code == 409
+        taken = post(client_request_id="dup2")
+        assert taken.status_code == 409 and "Mã giọng đã có" in taken.text
+
+
+@pytest.fixture
+def draft(lib, monkeypatch):
+    uid = "a" * 32 + ".wav"
+    wav(upload_path(uid))
+    req = dict(kind="enroll", client_request_id="draft", voice_id="mai", display_name="Mai",
+               upload_id=uid, accent="Bắc")
+    folder = lib.data / "voices/mai"
+
+    def finish(source, *, voice_id, **kwargs):
+        assert source.is_file() and current_holder()
+        assert not (folder / "prompt_48k.wav").exists()
+        write(folder / "profile.json", dict(voice_id=voice_id))
+        return SimpleNamespace(voice_id=voice_id, extra={})
+
+    monkeypatch.setattr(enroll, "enroll_voice", finish)
+    return req, folder
+
+
+@pytest.mark.parametrize("action", ["retry", "new"])
+def test_enroll_after_worker_exit(draft, action):
+    req, folder = draft
+    store = JobStore()
+    jid = store.enqueue(req)["job_id"]
+    script = """
+import os, sys
+from voice_studio import enroll
+from voice_studio.runtime.jobs import JobStore, JobWorker
+from voice_studio.runtime.gpu_lock import gpu_lock
+from voice_studio.runtime.kinds import get_kind
+
+def crash(*args, **kwargs):
+    os._exit(17)
+
+enroll.enroll_voice = crash
+store = JobStore()
+jid = sys.argv[1]
+with gpu_lock("enroll:" + jid):
+    assert store.claim(jid)
+    JobWorker(store, None)._execute(jid, get_kind("enroll"))
+"""
+    assert subprocess.run([sys.executable, "-c", script, jid], timeout=60).returncode == 17
+    assert (folder / "card.json").is_file() and not (folder / "profile.json").exists()
+    assert store.get(jid)["state"] == "interrupted"
+    note = write(folder / "notes.json", {"keep": True})
+    with TestClient(server.app) as client:
+        if action == "retry":
+            res = client.post(f"/v1/jobs/{jid}/retry")
+            assert res.status_code == 200 and res.json()["job_id"] == jid, res.text
+        else:
+            res = client.post("/v1/jobs", json=dict(req, client_request_id="new"))
+            assert res.status_code == 202 and res.json()["job_id"] != jid, res.text
+        wait(client, "/v1/jobs/" + res.json()["job_id"], "done")
+        assert (folder / "profile.json").is_file() and (folder / "card.json").is_file()
+        assert not (folder / ".enroll-pending.json").exists()
+        assert json.loads(note.read_text()) == {"keep": True}
+
+
+@pytest.mark.parametrize("state", ["failed", "cancelled"])
+def test_enroll_retry_after_stop(draft, monkeypatch, state):
+    req, folder = draft
+    with TestClient(server.app) as client:
+        def stop(*args, **kwargs):
+            kwargs["reserve_output"](folder / "prompt_48k.wav")
+            wav(folder / "prompt_48k.wav")
+            (folder / "prompts").mkdir()
+            kwargs["reserve_output"](folder / "prompts/calm_48k.wav")
+            replaced = folder / "prompts/question_48k.wav"
+            kwargs["reserve_output"](replaced)
+            # Another writer replaces a generated filename with its own file.
+            replacement = folder / "outside.wav"
+            replacement.write_bytes(b"keep")
+            replacement.replace(replaced)
+            write(folder / "notes.json", {"keep": True})
+            if state == "cancelled":
+                server.app.state.jobs.cancel(server.app.state.jobs.list_jobs()[0]["job_id"])
+                raise JobCancelled()
+            raise ValueError("Mẫu lỗi")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(enroll, "enroll_voice", stop)
+            jid = client.post("/v1/jobs", json=req).json()["job_id"]
+            url = "/v1/jobs/" + jid
+            wait(client, url, state)
+        assert not (folder / "prompts/calm_48k.wav").exists()
+        res = client.post(url + "/retry")
+        assert res.status_code == 200 and res.json()["job_id"] == jid, res.text
+        wait(client, url, "done")
+        assert json.loads((folder / "notes.json").read_text()) == {"keep": True}
+        assert (folder / "prompts/question_48k.wav").read_bytes() == b"keep"
+        assert (folder / "profile.json").is_file()
+
+
+def test_enroll_failure_after_profile_never_removes_voice(draft, monkeypatch):
+    req, folder = draft
+
+    def late_failure(*args, **kwargs):
+        write(folder / "profile.json", {"voice_id": "mai"})
+        raise ValueError("Lỗi sau khi lưu")
+
+    monkeypatch.setattr(enroll, "enroll_voice", late_failure)
+    with TestClient(server.app) as client:
+        jid = client.post("/v1/jobs", json=req).json()["job_id"]
+        url = "/v1/jobs/" + jid
+        wait(client, url, "failed")
+        assert client.post(url + "/retry").status_code == 409
+        assert client.post("/v1/jobs", json=dict(req, client_request_id="again")).status_code == 409
+        assert json.loads((folder / "profile.json").read_text()) == {"voice_id": "mai"}
+        assert (folder / "card.json").is_file()
+
+
+@pytest.mark.parametrize("owner", ["unknown", "other-voice"])
+def test_enroll_marker_must_match_store(draft, owner):
+    req, folder = draft
+    if owner == "other-voice":
+        store = JobStore()
+        owner = store.enqueue(dict(req, client_request_id="old", voice_id="other"))["job_id"]
+        store.cancel(owner)
+    write(folder / ".enroll-pending.json", {"job_id": owner, "files": {}})
+    with TestClient(server.app) as client:
+        assert client.post("/v1/jobs", json=req).status_code == 409
+
+
+@pytest.mark.parametrize("file", ["notes.json", "card.json", "profile.json"])
+def test_enroll_preserves_existing_files(draft, file):
+    req, folder = draft
+    original = write(folder / file, {"keep": True})
+    with TestClient(server.app) as client:
+        res = client.post("/v1/jobs", json=req)
+        assert res.status_code == 409 and "Mã giọng đã có" in res.text
+        assert json.loads(original.read_text()) == {"keep": True}
 
 
 def test_real_enroll_cancel_before_separation(lib, monkeypatch):

@@ -129,6 +129,7 @@ class JobStore:
                 kind = get_kind(request.get("kind"))
                 guard = getattr(kind.request_model, "check_reservation", None) if kind else None
                 if guard:
+                    self._recover(db)
                     guard(db, request)
             job_id = db.execute("SELECT job_id FROM jobs WHERE client_request_id=?",
                                 (request["client_request_id"],)).fetchone()[0]
@@ -137,11 +138,15 @@ class JobStore:
     def get(self, job_id: str) -> dict | None:
         with self._db() as db:
             self._recover(db)
-            row = db.execute("""SELECT *, CASE WHEN state='queued' THEN
-                (SELECT count(*) FROM jobs q WHERE q.state='queued' AND
-                    (q.priority>jobs.priority OR (q.priority=jobs.priority AND q.seq<=jobs.seq)))
-                END AS position FROM jobs WHERE job_id=?""", (job_id,)).fetchone()
-            return _public_job(row, row["position"]) if row else None
+            return self._read_job(db, job_id)
+
+    @staticmethod
+    def _read_job(db, job_id):
+        row = db.execute("""SELECT *, CASE WHEN state='queued' THEN
+            (SELECT count(*) FROM jobs q WHERE q.state='queued' AND
+                (q.priority>jobs.priority OR (q.priority=jobs.priority AND q.seq<=jobs.seq)))
+            END AS position FROM jobs WHERE job_id=?""", (job_id,)).fetchone()
+        return _public_job(row, row["position"]) if row else None
 
     def list_jobs(self, active=False, recoverable=False) -> list[dict]:
         where = "WHERE state IN ('queued','running','paused')" if active else ""
@@ -188,17 +193,22 @@ class JobStore:
             raise ValueError("Chỉ có thể tiếp tục việc đã tạm dừng hoặc bị gián đoạn.")
         with self._db() as db:
             db.execute("BEGIN IMMEDIATE")
-            row = db.execute("SELECT * FROM jobs WHERE job_id=? AND state=?", (job_id, expected)).fetchone()
+            self._recover(db)
+            row = db.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
             if row:
                 request = json.loads(row["request"])
                 kind = get_kind(request["kind"])
+                allowed = kind.retry_states if kind and expected == "interrupted" else (expected,)
+                if row["state"] not in allowed:
+                    return self._read_job(db, job_id)
                 guard = getattr(kind.request_model, "check_reservation", None) if kind else None
                 if guard:
                     guard(db, request)
                 db.execute("""UPDATE jobs SET state='queued',finished_at=NULL,started_at=NULL,error=NULL,
                               pause_requested=0,cancel_requested=0,owner_pid=NULL,owner_birth=NULL
                               WHERE job_id=?""", (job_id,))
-        return self.get(job_id)
+            # Return the accepted state before a fast worker can finish and turn retry into HTTP 409.
+            return self._read_job(db, job_id)
 
     def waiting(self, job_id, reason):
         with self._db() as db:
@@ -345,8 +355,15 @@ class JobWorker:
             return self.stopping.is_set() or store.cancelled(job_id)
 
         try:
+            request = store.get(job_id)["request"]
+            guard = getattr(kind.request_model, "check_reservation", None)
+            reservation = None
+            if guard:
+                # A queued job may wait across restarts. Revalidate ownership just before writing.
+                with store._db() as db:
+                    reservation = guard(db, request)
             ctx = JobContext(
-                job_id=job_id, request=store.get(job_id)["request"], pipeline=self.pipeline,
+                job_id=job_id, request=request, pipeline=self.pipeline, reservation=reservation,
                 cancelled=cancelled, progress=lambda event: store.progress(job_id, event),
                 configure=lambda resolved: store.configure(job_id, resolved),
             )
