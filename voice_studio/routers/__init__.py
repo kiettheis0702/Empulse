@@ -12,6 +12,7 @@ ROUTER_MODULES: list[str] = [
     "voice_studio.routers.voices",
     "voice_studio.routers.tools",
     "voice_studio.routers.models",
+    "voice_studio.routers.effects",
 ]
 
 

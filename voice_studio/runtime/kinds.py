@@ -17,6 +17,7 @@ KIND_MODULES = [
     "voice_studio.runtime.kind_speak",
     "voice_studio.runtime.kind_enroll",
     "voice_studio.runtime.kind_lora",
+    "voice_studio.runtime.kind_effects",
 ]
 
 
