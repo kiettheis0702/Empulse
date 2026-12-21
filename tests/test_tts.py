@@ -76,9 +76,9 @@ def test_studio_config_matches_card_for_alias_id_and_override(tmp_path, monkeypa
     for name in ("v", "sao-mai"):
         cfg = tts._studio_config(name, "studio", None)
         assert cfg == resolve_voice(name, voices_dir=root, selection="card")
-        assert tts._studio_config(name, "studio", "auto") == cfg
         assert (cfg.voice_id, cfg.engine, cfg.pause_scale, cfg.candidates_per_chunk) == ("v", "vieneu", 0.4, 3)
         override = tts._studio_config(name, "studio", "voxcpm2")
+        assert tts._studio_config(name, "studio", "auto") == override
         assert (override.voice_id, override.engine, override.pause_scale, override.candidates_per_chunk) == (
             "v", "voxcpm2", 1.0, 2)
 

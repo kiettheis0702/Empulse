@@ -722,10 +722,8 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
 
 def _studio_config(voice: str, provider: str, model: str | None):
     engine = None
-    if provider == "vieneu" or "vieneu" in (model or "").lower():
-        engine = "vieneu"
-    elif provider == "voxcpm2" or "voxcpm2" in (model or "").lower():
-        engine = "voxcpm2"
+    if provider != "studio" or model:
+        engine = "vieneu" if provider == "vieneu" or "vieneu" in (model or "").lower() else "voxcpm2"
     return resolve_studio_voice(
         voice or DEFAULT_NAMES[engine or "studio"], voices_dir=_studio_root() / "voices",
         overrides={"engine": engine},
