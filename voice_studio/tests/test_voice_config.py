@@ -1,52 +1,126 @@
-"""Offline contracts for the documented legacy mode and the card-driven UI."""
+"""Offline contracts for card-driven synthesis across Studio and vidgen."""
 from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from vidgen import tts
-from vidgen.studio_voices import default_pause_scale, settings, shortcut_engine, studio_shortcut
-from vidgen.voice_card import Tuning, VoiceCard, save_card
+from vidgen.voice_card import Tuning, VoiceCard, load_card, save_card
 from voice_studio.engines.base import SynthesisConfig
 from voice_studio.voice_config import build_synthesis_config, resolve_voice
 
 
-@pytest.mark.parametrize("alias,vid,native,pause", [
+VOICES = [
     ("Adam bựa", "vieneu-adam-bua", "vieneu", 0.45),
     ("Hải Đăng", "vieneu-hai-dang", "vieneu", 0.45),
     ("Quốc Huy Pro", "vbee-quoc-huy-pro", "voxcpm2", 0.35),
     ("Thanh Long Beta", "vbee-thanh-long-beta", "voxcpm2", 0.45),
     (None, "my-mic", "voxcpm2", 1.0),
-])
+]
+
+
+@pytest.mark.parametrize("alias,vid,native,pause", VOICES)
 @pytest.mark.parametrize("explicit", [False, True])
-def test_legacy_matrix(named_cards, tmp_path, alias, vid, native, pause, explicit):
+def test_card_matrix(named_cards, tmp_path, monkeypatch, alias, vid, native, pause, explicit):
+    from voice_studio import cli, dubbing, pipeline, server, ui
+    from voice_studio.runtime import job_config
+    from voice_studio.tests.test_clone_quality import _fake_speak_result, _profile
+
+    for module in (cli, dubbing, server, ui, job_config):
+        monkeypatch.setattr(module, "VOICES_DIR", tmp_path)
+    # vidgen normally looks for cards under ROOT/voices.
+    monkeypatch.setattr(tts, "_studio_root", lambda: tmp_path)
+    for card in tmp_path.glob("*/card.json"):
+        save_card(tmp_path / "voices", load_card(tmp_path, card.parent.name))
+    seen = {}
+
+    def capture(self, *args, voice, config, **kwargs):
+        seen[route] = (voice, config)
+        return _fake_speak_result(tmp_path, config, voice)
+
+    class Captured(Exception):
+        pass
+
+    def dub_config(resolved, **kwargs):
+        seen["dub"] = (resolved.voice_id, build_synthesis_config(resolved, **kwargs))
+        raise Captured
+
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize", capture)
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize_project", capture)
+    monkeypatch.setattr(dubbing, "_probe_media_duration", lambda _: 4.0)
+    monkeypatch.setattr(pipeline, "resolve_or_enroll_voice", lambda v: _profile(voice_id=v))
+    monkeypatch.setattr(dubbing, "build_synthesis_config", dub_config)
+    (tmp_path / "source.mp4").touch()
+    spec = tmp_path / "dub.json"
+    project = tmp_path / "project.json"
+    project.write_text("{}")
+    engine = ("voxcpm2" if native == "vieneu" else "vieneu") if explicit else None
+    overrides = {"engine": engine} if explicit else {}
+    flags = ["--engine", engine] if explicit else []
     for name in (vid, alias) if alias else (vid,):
-        shortcut = studio_shortcut(name, tmp_path)
-        override = ("voxcpm2" if native == "vieneu" else "vieneu") if explicit else None
-        # The incoming branch applied the native engine even to full IDs.
-        # Only those VieNeu IDs diverge from the documented auto contract.
-        before = override or shortcut_engine(shortcut or name, tmp_path)
-        engine = override or shortcut_engine(shortcut, tmp_path)
-        assert (before != engine) == (not explicit and name == vid and native == "vieneu")
-        old = settings(vid, engine, tmp_path)
-        expected = SynthesisConfig(
-            engine=engine, cfg_scale=old.cfg_scale, inference_timesteps=old.steps,
-            temperature=old.temperature, top_k=old.top_k, prompt_style=old.prompt_style,
-            pause_scale=0.0 if explicit else default_pause_scale(vid, engine, "studio", tmp_path),
-            candidates_per_chunk=1 if explicit else old.candidates, enable_asr_rerank=not explicit,
-            tempo=1.08 if explicit else 1.0,
-        )
-        overrides = (dict(engine=override, pause_scale=0, candidates_per_chunk=1,
-                          enable_asr_rerank=False, tempo=1.08, base_tempo_dub=1.08) if explicit else {})
-        result = resolve_voice(name, voices_dir=tmp_path, overrides=overrides)
-        assert result.voice_id == vid
-        assert build_synthesis_config(result) == expected
-        assert result.base_tempo_dub == (1.08 if explicit else 1.0 if name == alias else 1.15)
-        assert result.dub_preset == ("studio" if name == alias else "tiktok-viral")
-        assert all(result.source[k] == "override" for k in overrides)
-        card = resolve_voice(name, voices_dir=tmp_path, selection="card")
-        assert (card.voice_id, card.engine, card.pause_scale) == (vid, native, pause)
-        assert card.source["engine"] == ("card" if alias else "default")
+        route = "speak"
+        cli.main(["speak", "--voice", name, "--text", "Thử.", *flags])
+        route = "project"
+        cli.main(["project", str(project), "--voice", name, *flags])
+        route = "studio"
+        server.studio_synthesize(server.StudioSynthesizeRequest(voice=name, text="Thử.", **overrides))
+        route = "speech"
+        server.openai_compatible_speech(server.OpenAISpeechRequest(
+            voice=name, input="Thử.", **({"model": engine} if explicit else {})))
+        selected, scale, count = ui._voice_defaults(name, engine=engine)
+        seen["gradio"] = (vid, ui._ui_config(name, selected, "studio", count, scale))
+        seen["jobs"] = job_config.build_job_config(name, overrides)[:2]
+        vg = tts._studio_config(name, "studio", engine)
+        seen["vidgen"] = (vg.voice_id, vg)
+        spec.write_text(json.dumps(dict(voice=name, video="source.mp4", job_dir="job",
+                                        cues=[dict(id="c", start=0, end=3, text="Thử.")], **overrides)))
+        with pytest.raises(Captured):
+            cli.main(["dub", str(spec), *flags])
+        actual = {k: (v, c.engine, c.pause_scale, c.style_preset, c.tempo) for k, (v, c) in seen.items()}
+        expected = (vid, engine or native, 1.0 if explicit else pause, "studio", 1.0)
+        assert actual == dict.fromkeys(("speak", "project", "studio", "speech", "gradio", "jobs", "vidgen", "dub"), expected)
+        assert seen["speech"][1].candidates_per_chunk == 1
+        assert not seen["speech"][1].enable_asr_rerank
+        seen.clear()
+
+
+@pytest.mark.integration
+def test_installed_cards():
+    root = Path(os.environ["VOICE_STUDIO_ROOT"]) / "voices"
+    for alias, vid, engine, pause in VOICES[:-1]:
+        for name in (alias, vid):
+            cfg = tts._studio_config(name, "studio", None)
+            assert cfg == resolve_voice(name, voices_dir=root, selection="card")
+            assert (cfg.voice_id, cfg.engine, cfg.pause_scale, cfg.dub_preset, cfg.base_tempo_dub) == (
+                vid, engine, pause, "studio", 1.0)
+
+
+def test_project_engine_override(named_cards, tmp_path, monkeypatch):
+    from voice_studio import cli, project_plan
+    from voice_studio.runtime import job_config
+    from voice_studio.tests.test_clone_quality import _fake_speak_result
+
+    seen = []
+
+    def capture(self, *args, voice, config, **kwargs):
+        seen.append((voice, config.engine, config.style_preset, config.tempo))
+        return _fake_speak_result(tmp_path, config, voice)
+
+    monkeypatch.setattr(cli, "VOICES_DIR", tmp_path)
+    monkeypatch.setattr(job_config, "VOICES_DIR", tmp_path)
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize_project", capture)
+    vid = "vieneu-hai-dang"
+    project = tmp_path / "project.json"
+    doc = {"voice": {"provider": "studio", "name": vid, "engine": "voxcpm2", "style": "edu-clear", "rate": "+8%"}}
+    project.write_text(json.dumps(doc))
+    cli.main(["project", str(project)])
+    cli.main(["project", str(project), "--voice", vid, "--engine", "vieneu", "--preset", "studio", "--tempo", "1"])
+    assert seen == [(vid, "voxcpm2", "edu-clear", 1.08), (vid, "vieneu", "studio", 1.0)]
+    assert project_plan.settings(doc, {}, None)[1].engine == "voxcpm2"
 
 
 def test_invalid_card_uses_default_sources(tmp_path):
@@ -59,35 +133,6 @@ def test_invalid_card_uses_default_sources(tmp_path):
     assert set(result.source.values()) == {"default"}
 
 
-@pytest.mark.parametrize("engine", [None, "vieneu"])
-def test_full_id_through_cli_and_synthesis_apis(named_cards, tmp_path, monkeypatch, engine):
-    from voice_studio import cli, config, server
-    from voice_studio.tests.test_clone_quality import _fake_speak_result
-
-    vid = "vieneu-hai-dang"
-    seen = []
-
-    def capture(self, *args, voice, config, **kwargs):
-        seen.append((voice, config))
-        return _fake_speak_result(tmp_path, config, voice)
-
-    monkeypatch.setattr(config, "TEMP_DIR", tmp_path)
-    monkeypatch.setattr(cli, "VOICES_DIR", tmp_path)
-    monkeypatch.setattr(server, "VOICES_DIR", tmp_path)
-    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize", capture)
-    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize_project", capture)
-    flags = ["--engine", engine] if engine else []
-    cli.main(["speak", "--voice", vid, "--text", "Thử.", *flags])
-    cli.main(["project", "p.json", "--voice", vid, *flags])
-    server.studio_synthesize(server.StudioSynthesizeRequest(
-        voice=vid, text="Thử.", **({"engine": engine} if engine else {})))
-    server.openai_compatible_speech(server.OpenAISpeechRequest(
-        voice=vid, input="Thử.", **({"model": engine} if engine else {})))
-    expected = dict(engine=engine or "voxcpm2", pause_scale=0.45 if engine else 1.0)
-    assert seen[:3] == [(vid, SynthesisConfig(**expected))] * 3
-    assert seen[3] == (vid, SynthesisConfig(**expected, candidates_per_chunk=1, enable_asr_rerank=False))
-
-
 def test_tuning_is_engine_and_preset_specific(tmp_path, monkeypatch):
     root = tmp_path / "voices"
     save_card(root, VoiceCard("v", aliases=["Tên"], tuning=Tuning(
@@ -95,7 +140,7 @@ def test_tuning_is_engine_and_preset_specific(tmp_path, monkeypatch):
         prompt_style="calm", cfg_scale=1.2, pause_scale_studio=0.4,
     )))
     monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
-    assert tts._studio_target("v", "studio", None) == ("voxcpm2", "v")
+    assert tts._studio_target("v", "studio", None) == ("vieneu", "v")
     assert tts._studio_config("Tên", "studio", None).candidates_per_chunk == 3
     assert tts._studio_config("Tên", "studio", "voxcpm2").candidates_per_chunk == 2
     result = resolve_voice("Tên", voices_dir=root, overrides={"engine": "voxcpm2"})
@@ -110,6 +155,9 @@ def test_tuning_is_engine_and_preset_specific(tmp_path, monkeypatch):
     assert (cfg.cfg_scale, cfg.inference_timesteps, cfg.temperature, cfg.top_k) == (0, 30, 0.6, 12)
     assert (cfg.prompt_style, cfg.bilingual_mode) == ("calm", "unified_ref")
     assert set(result.to_dict()) == set(result.source) | {"source"}
+    manual = dict(tempo=1.08, base_tempo_dub=1.08, pause_scale=0, candidates_per_chunk=1, enable_asr_rerank=False)
+    result = resolve_voice("Tên", voices_dir=root, overrides=manual)
+    assert all(result.source[k] == "override" and getattr(result, k) == v for k, v in manual.items())
 
 
 @pytest.fixture
@@ -126,14 +174,17 @@ def client(named_cards, tmp_path, monkeypatch):
     return TestClient(server.app)
 
 
-def test_card_and_legacy_config(client):
+def test_card_and_auto_config(client):
     url = "/v1/voices/vieneu-hai-dang/config"
     card = client.get(url).json()
     assert card["engine"] == "vieneu" and card["pause_scale"] == 0.45
-    assert card["legacy_id_engine"] == "voxcpm2"
     assert card["source"]["engine"] == card["source"]["pause_scale"] == "card"
     auto = client.get(url, params={"selection": "auto"}).json()
-    assert auto["engine"] == "voxcpm2" and auto["pause_scale"] == 1.0
+    named = client.get("/v1/voices/Hải Đăng/config").json()
+    assert set(named["source"].values()) <= {"override", "card", "default"}
+    assert named["source"]["voice_id"] == "card"
+    assert card["legacy_id_engine"] == "vieneu"
+    assert auto == card
     assert client.get("/v1/voices/my-mic/config").json()["source"]["engine"] == "default"
     assert client.get(url, params={"selection": "other"}).status_code == 422
 

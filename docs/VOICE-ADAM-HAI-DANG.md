@@ -43,11 +43,22 @@ Với lời mới, lệnh dưới đây dùng tên ngắn để chọn trực ti
 .\voice_studio\vs.ps1 speak --voice "Hải Đăng" --text "Lấy mười tám chia cho bốn mươi, mình được bốn mươi lăm phần trăm."
 ```
 
-- Với `vidgen`, dùng `"voice": {"provider":"studio","name":"Hải Đăng","model":"vieneu","style":"studio","rate":"+0%"}`. Đổi tên thành `"Adam bựa"` cho bản đố vui. Nếu chỉ ghi `provider` là `studio` và dùng tên ngắn, dự án tự chọn VieNeu.
-- Với video đã dựng, dùng `dub` theo mốc hình. Ghi tên trong `voice`, đặt `engine` là `vieneu`, kiểm `--audit-only` trước khi lồng tiếng. Khi thay giọng trong một cấu hình cũ, kiểm lại `engine` và `base_tempo` trong tệp vì các giá trị ghi rõ được ưu tiên.
-- Khi nhập **mã hồ sơ đầy đủ** trong CLI, ghi thêm `--engine vieneu` để chọn preset gốc. Mã cũ vẫn giữ hành vi mặc định VoxCPM2. Với thẻ thoại nhiều người, dùng `[voice:vieneu-adam-bua]:` và `[voice:vieneu-hai-dang]:` cùng engine `vieneu`.
+- Mã hồ sơ và biệt danh đều đọc cấu hình từ `card.json`. Với hai giọng trên, CLI, API, Gradio, hàng việc, vidgen và dub cùng dùng VieNeu, hệ số nghỉ 0,45, preset `studio` và tốc độ 1,00×. Khi không có thẻ, mặc định là VoxCPM2, hệ số nghỉ 1,0, `studio` và 1,00×.
+- Với `vidgen`, dùng `"voice": {"provider":"studio","name":"vieneu-hai-dang"}`. Có thể thay mã bằng `"Hải Đăng"`, `"Adam bựa"` hoặc `"vieneu-adam-bua"`.
+- Muốn giữ VoxCPM2, thêm `--engine voxcpm2` cho `speak`, `project` hoặc `dub`. Dự án dùng `voice.engine` hoặc khóa cũ `voice.model`. Đổi sang engine khác sẽ bỏ các thông số riêng của engine trên thẻ. Thẻ thoại nhiều người như `[voice:vieneu-adam-bua]:` dùng chung engine của lần dựng.
+- Với video đã dựng, kiểm `dub --audit-only` trước khi lồng tiếng. Các trường `engine`, `style_preset`, `base_tempo` và `pause_scale` trong tệp mốc ghi đè mặc định. Muốn giữ nhịp dub cũ khi gọi bằng mã, đặt `"style_preset":"tiktok-viral","base_tempo":1.15,"pause_scale":1.0`. Hệ số nghỉ chỉ áp dụng giữa các đoạn trong cùng mốc.
 - Bộ tên rút gọn ưu tiên tệp và hồ sơ riêng đã tồn tại. Nếu máy có hồ sơ cá nhân trùng `adam-bua` hoặc `hai-dang`, dùng mã đầy đủ như trên. Không rút gọn thành “Adam”.
 - Khi GPU đang bận và máy đã lưu bộ trọng số PyTorch, có thể chạy cục bộ bằng CPU. Đặt `CUDA_VISIBLE_DEVICES=-1`, `VOICE_STUDIO_VIENEU_CPU_BACKEND=pytorch` và `HF_HUB_OFFLINE=1` trong riêng tiến trình gọi `vs.ps1`. Cách này chậm hơn và tránh phải tải thêm bộ ONNX. Để chạy lại đúng các bài trên, trong thư mục cha của `qa-v2` có `boc-tham.txt` và `anh-viet.txt` dùng với `--script-file`.
+
+## Dự án có thể đổi engine khi gọi bằng mã
+
+Ngày 21/12/2026, đối chiếu 55 thẻ trên máy với 36 tệp `projects/*/project.json`, 78 tệp Python và 2 tệp PowerShell trong `projects/` ở mốc `ca00f8e`. Có 13 thẻ dùng VieNeu. Không tìm thấy mã nào trong số đó được ghi trực tiếp trong các tệp đã quét.
+
+| Dự án | Mã giọng | Engine cũ → mới |
+|---|---|---|
+| Không có dự án khớp | — | — |
+
+Nếu script nhận mã từ tham số lúc chạy hoặc từ tệp ngoài phạm vi quét, kiểm tra cấu hình trước khi dựng lại.
 
 ## Cách kiểm trước khi giao
 

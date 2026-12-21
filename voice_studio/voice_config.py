@@ -12,7 +12,7 @@ from vidgen.voice_card import Tuning, has_card, load_card
 if TYPE_CHECKING:
     from .engines.base import SynthesisConfig
 
-Source = Literal["override", "card", "nickname", "default"]
+Source = Literal["override", "card", "default"]
 Selection = Literal["auto", "card"]
 
 
@@ -38,8 +38,6 @@ class ResolvedVoice:
 
     @property
     def dub_preset(self) -> str:
-        if self.source["style_preset"] == "default" and self.source["voice_id"] != "nickname":
-            return "tiktok-viral"
         return self.style_preset
 
 
@@ -47,13 +45,13 @@ def resolve_voice(
     name_or_id: str | Path, *, voices_dir: Path, overrides: Mapping | None = None,
     selection: Selection = "auto",
 ) -> ResolvedVoice:
-    """In auto mode a nickname opts into the card engine, a full ID keeps VoxCPM2."""
+    """Both selection spellings use the card for IDs and aliases. Explicit overrides win."""
     if selection not in ("auto", "card"):
         raise ValueError("Chế độ chọn giọng phải là auto hoặc card.")
     overrides = overrides or {}
     shortcut = studio_shortcut(name_or_id, voices_dir)
     voice_id = shortcut or str(name_or_id)
-    source: dict[str, Source] = {"voice_id": "nickname" if shortcut else "default"}
+    source: dict[str, Source] = {"voice_id": "card" if shortcut else "default"}
 
     def pick(field, default, origin: Source = "default"):
         if overrides.get(field) is not None:
@@ -68,10 +66,7 @@ def resolve_voice(
     except (OSError, TypeError, ValueError, OverflowError):
         warnings.warn(f"Thẻ giọng {voice_id} lỗi. Dùng mặc định.", stacklevel=2)
         use_card, tuning = False, Tuning()
-    if use_card and (selection == "card" or shortcut):
-        engine = pick("engine", tuning.engine, "card" if selection == "card" else "nickname")
-    else:
-        engine = pick("engine", "voxcpm2")
+    engine = pick("engine", tuning.engine, "card" if use_card else "default")
     if engine != tuning.engine:
         tuning = Tuning()
         use_card = False
@@ -92,7 +87,7 @@ def resolve_voice(
         temperature=tuned("temperature", tuning.temperature),
         top_k=tuned("top_k", tuning.top_k),
         prompt_style=tuned("prompt_style", tuning.prompt_style),
-        base_tempo_dub=pick("base_tempo_dub", 1.0, "nickname") if shortcut else pick("base_tempo_dub", 1.15),
+        base_tempo_dub=pick("base_tempo_dub", 1.0),
         source=source,
     )
 

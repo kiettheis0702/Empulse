@@ -159,6 +159,8 @@ class Library:
             # vidgen archives may retain the original temporary path in audio.*.
             if path.is_relative_to(self.data / "temp"):
                 path = folder / path.name
+            if kind == "review_html" and not path.is_relative_to(folder):
+                continue
             if not (path.is_relative_to(self.outputs) or path.is_relative_to(self.projects)):
                 continue
             watched[str(path)] = _stamp(path)
@@ -175,6 +177,9 @@ class Library:
         for path in paths:
             try:
                 doc = json.loads(path.read_text(encoding="utf-8-sig"), parse_constant=_invalid_number)
+                # JSON escapes may decode to lone surrogates even in valid UTF-8 files.
+                # Reject the whole record before merging any fields or asset paths.
+                json.dumps(doc, ensure_ascii=False, allow_nan=False).encode("utf-8")
                 fields = _metadata(doc, path.parent)
                 found = self._files(doc, path.parent, watched)
                 if path == parent:
@@ -219,6 +224,10 @@ class Library:
         conn.execute("""CREATE TABLE IF NOT EXISTS assets (
             history TEXT, id TEXT, path TEXT, PRIMARY KEY(id, history))""")
         old = {row[0]: row[1:] for row in conn.execute("SELECT id,stamp,watched,errors FROM history")}
+        if conn.execute("PRAGMA user_version").fetchone()[0] == 0:
+            # Revalidate pre-UTF-8-check cache entries, even if their mtime is unchanged.
+            old = dict.fromkeys(old)
+            conn.execute("PRAGMA user_version=1")
         indexed = skipped = 0
         errors = []
         for paths in _groups(self.outputs):
@@ -305,6 +314,29 @@ class Library:
             if debug:
                 item["debug_path"] = row[2]
             return item
+
+    def review_media(self, page: Path, ref: str) -> tuple[str, Path] | None:
+        """Resolve a relative media reference without crossing into another run."""
+        relative = Path(ref)
+        if (relative.anchor or ":" in ref or "\0" in ref or ".." in relative.parts
+                or relative.suffix.lower() not in (".wav", ".mp3", ".mp4", ".srt")):
+            return None
+        path = page.parent / relative
+        try:
+            aid = self._asset(path)
+            if aid and not any((page.parent / parent / "manifest.json").is_file()
+                               for parent in relative.parents if parent != Path(".")):
+                return aid, path
+        except (OSError, ValueError, RuntimeError):
+            pass
+        return None
+
+    def register_review_media(self, review_id: str, media: dict[str, Path]):
+        """Grant only the referenced files, tied to the indexed review's lifetime."""
+        with self.lock, closing(sqlite3.connect(self.db)) as conn, conn:
+            conn.executemany("""INSERT OR IGNORE INTO assets (history, id, path)
+                                SELECT history, ?, ? FROM assets WHERE id=?""",
+                             [(aid, str(path), review_id) for aid, path in media.items()])
 
     def asset(self, aid):
         # A saved URL can be opened before the history page, or after an export was removed.

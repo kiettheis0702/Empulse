@@ -162,6 +162,8 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
     voice_user = dict(data.get("voice") or {})
     voice = {**DEFAULT_VOICE, **voice_user}
     if str(voice.get("provider") or "").strip().lower() in STUDIO_VOICE_PROVIDERS:
+        if voice.get("engine") in ("voxcpm2", "vieneu"):
+            voice["model"] = voice["engine"]
         if "rate" not in voice_user:
             voice["rate"] = "+0%"
         if "pitch" not in voice_user:

@@ -1,9 +1,11 @@
 """Same-origin endpoints for Studio v2."""
 from __future__ import annotations
 
+import html
 import re
 import sqlite3
 from pathlib import Path
+from urllib.parse import unquote
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
@@ -75,6 +77,29 @@ def reindex():
     return library.sync()
 
 
+# Generated review pages use quoted audio/source src and download href attributes.
+_REVIEW_LINK = re.compile(r"""(<(?:audio|video|source|a)\b[^<>]*?)\s+(src|href)\s*=\s*(["'])(.*?)\3""", re.I)
+
+
+def _review_html(page: Path, review_id: str) -> str:
+    media = {}
+
+    def rewrite(match):
+        tag, attr, _, value = match.groups()
+        ref = unquote(html.unescape(value).split("#", 1)[0].split("?", 1)[0])
+        item = library.review_media(page, ref)
+        if not item:
+            return tag
+        aid, path = item
+        media[aid] = path
+        return f'{tag} {attr}="/v1/assets/{aid}"'
+
+    result = _REVIEW_LINK.sub(rewrite, page.read_text(encoding="utf-8-sig", errors="replace"))
+    if media:
+        library.register_review_media(review_id, media)
+    return result
+
+
 @router.get("/assets/{asset_id}")
 def asset(asset_id: str):
     path = None
@@ -88,6 +113,7 @@ def asset(asset_id: str):
     headers = {"X-Content-Type-Options": "nosniff"}
     if path.suffix.lower() == ".html":
         headers["Content-Security-Policy"] = "sandbox allow-scripts"
+        return HTMLResponse(_review_html(path, asset_id), headers=headers)
     # Starlette FileResponse handles byte ranges (including suffixes and 416).
     return FileResponse(path, media_type=MEDIA[path.suffix.lower()], headers=headers)
 

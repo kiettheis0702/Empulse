@@ -3,10 +3,26 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Literal
 
 from .voice_card import Tuning, alias_index, load_card, normalize_alias, valid_id
+
+
+def project_overrides(voice: dict) -> dict:
+    """Translate explicit Studio project fields for CLI and queued projects."""
+    overrides = {}
+    for key in ("engine", "model", "provider"):
+        if voice.get(key) in ("voxcpm2", "vieneu"):
+            overrides["engine"] = voice[key]
+            break
+    if voice.get("style") in ("studio", "tiktok-viral", "edu-clear", "story-podcast"):
+        overrides["style_preset"] = voice["style"]
+    rate = str(voice.get("rate", ""))
+    if re.fullmatch(r"[+-]?\d+%", rate):
+        overrides["tempo"] = 1 + int(rate[:-1]) / 100
+    return overrides
 
 
 def studio_voices_dir() -> Path:
