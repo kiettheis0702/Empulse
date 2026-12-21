@@ -574,6 +574,19 @@ footer {
     left: auto;
     right: 0;
   }
+  @supports (position-try-fallbacks: flip-inline) {
+    [data-tip] {
+      anchor-name: --nav-item;
+      anchor-scope: --nav-item;
+    }
+    [data-tip]:is(:focus-visible, :hover):after {
+      position: fixed;
+      position-anchor: --nav-item;
+      top: anchor(bottom);
+      right: anchor(right);
+      position-try-fallbacks: flip-inline;
+    }
+  }
   .tabs {
     display: flex;
     margin: 0 var(--pad);

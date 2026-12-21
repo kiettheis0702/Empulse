@@ -104,6 +104,29 @@ async function setup(page: Page) {
   }
 }
 
+test('Nhãn Công cụ nằm trọn trong màn hình khi thanh điều hướng xuống dòng', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/studio/#/cong-cu')
+  const selector = 'nav [data-tip="Công cụ"]'
+  await page.locator(selector).hover()
+  await page.evaluate(() => document.fonts.ready)
+
+  // Playwright locators cannot measure the generated ::after box directly.
+  const cdp = await page.context().newCDPSession(page)
+  const { root } = await cdp.send('DOM.getDocument')
+  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector })
+  const { node } = await cdp.send('DOM.describeNode', { nodeId })
+  const tip = node.pseudoElements?.find((el) => el.pseudoType === 'after')
+  expect(tip).toBeDefined()
+  const { model } = await cdp.send('DOM.getBoxModel', { backendNodeId: tip!.backendNodeId })
+  const [left, top, right, , , bottom] = model.border
+  expect(left).toBeGreaterThanOrEqual(0)
+  expect(right).toBeLessThanOrEqual(390)
+  expect(top).toBeGreaterThanOrEqual(0)
+  expect(bottom).toBeLessThanOrEqual(844)
+})
+
 test('Mô hình phân biệt kiểm tra sơ bộ và tệp thiếu mà không tạo việc', async ({ page }, info) => {
   const { sends } = await setup(page)
   await page.goto('/studio/#/mo-hinh')
