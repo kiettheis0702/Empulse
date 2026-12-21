@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Eye, EyeOff, Pause, Play } from 'lucide-react'
+import { ArrowLeft, AudioLines, Headphones, Eye, EyeOff, Pause, Play } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { go, useApp, useRoute } from '../app'
 import { api, rankVoices, time, type Voice } from '../api'
 import { checkVoices, createMissing, sessionPath, type Item, type Label, type Session } from '../api/compare'
 import { usePlayback } from '../Player'
+import { FieldSelect } from '../FieldSelect'
+import { PageState } from './PageState'
+import './Compare.css'
 
 function Prepare({ first }: { first: string }) {
   const { jobs } = useApp()
@@ -15,6 +18,7 @@ function Prepare({ first }: { first: string }) {
   })
   const voices = rankVoices(library.data?.voices ?? []).filter((v) => v.status !== 'retired')
   const text = sessionStorage.getItem('viv.draft') ?? ''
+  const [missing, setMissing] = useState(false)
   const [other, setOther] = useState('')
   const [progress, report] = useState('')
   const controller = useRef(new AbortController())
@@ -41,24 +45,40 @@ function Prepare({ first }: { first: string }) {
   })
   const current = voices.find((v) => v.voice_id === first)
   const error = run.error || create.error
-  if (library.isPending) return <p role="status">Đang tải giọng…</p>
+  if (library.isPending) return <PageState message="Đang tải giọng…" />
+  if (library.error) return <PageState message={library.error.message} retry={() => library.refetch()} />
   if (!text.trim() || !current)
-    return <p role="alert">{library.error?.message || 'Hãy chọn giọng và nhập lời ở trang Tạo giọng.'}</p>
+    return (
+      <section className="surface compare-empty">
+        <PageState icon={Headphones} message="Hãy chọn giọng và nhập lời ở trang Tạo giọng.">
+          <a className="btn-primary" href="#/tao-giong" aria-label="Về Tạo giọng">
+            <AudioLines aria-hidden />
+            Tạo giọng
+          </a>
+        </PageState>
+      </section>
+    )
   return (
-    <div className="grid gap-5">
-      <p className="max-h-40 overflow-auto whitespace-pre-wrap wrap-anywhere text-base">{text}</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <section className="surface p-4 grid gap-3">
+      <h3 className="item-title">Lời đọc</h3>
+      <p className="max-h-40 overflow-auto whitespace-pre-wrap wrap-anywhere max-w-[75ch]">{text}</p>
+      <div className="grid gap-3 lg:grid-cols-2">
         <div className="min-w-0">
-          <small>Giọng đã chọn</small>
+          <small className="font-medium">Giọng đã chọn</small>
           <strong className="block py-2 wrap-anywhere">{current.display_name}</strong>
         </div>
-        <label className="min-w-0">
+        <label className="min-w-0 meta font-medium grid content-start gap-1">
           So với
-          <select
-            className="block mt-1 w-full"
+          <FieldSelect
+            title={
+              other === first
+                ? 'Bản khác của cùng giọng'
+                : voices.find((v) => v.voice_id === other)?.display_name
+            }
             value={other}
             disabled={run.isPending || create.isPending}
             onChange={(e) => {
+              setMissing(false)
               setOther(e.target.value)
               run.reset()
               create.reset()
@@ -74,7 +94,7 @@ function Prepare({ first }: { first: string }) {
                   {v.display_name}
                 </option>
               ))}
-          </select>
+          </FieldSelect>
         </label>
       </div>
       {plan ? (
@@ -90,7 +110,7 @@ function Prepare({ first }: { first: string }) {
             {jobs.problem && <p className="warn">{jobs.problem}</p>}
           </div>
           <button
-            className="primary justify-self-start"
+            className="btn-primary justify-self-end"
             disabled={create.isPending || !!jobs.problem}
             onClick={() => create.mutate()}
           >
@@ -99,19 +119,32 @@ function Prepare({ first }: { first: string }) {
         </>
       ) : (
         <button
-          className="primary justify-self-start"
-          disabled={!other || run.isPending}
-          onClick={() => run.mutate()}
+          className="btn-primary justify-self-end"
+          disabled={run.isPending}
+          aria-disabled={!other}
+          onClick={(e) => {
+            if (!other) {
+              setMissing(true)
+              e.currentTarget.closest('section')?.querySelector('select')?.focus()
+              return
+            }
+            run.mutate()
+          }}
         >
           {run.isPending ? 'Đang kiểm tra…' : 'Tìm bản có sẵn'}
         </button>
+      )}
+      {missing && (
+        <p className="meta" role="status">
+          Hãy chọn giọng để so sánh.
+        </p>
       )}
       {error && (
         <p className="warn" role="alert">
           {error.message}
         </p>
       )}
-    </div>
+    </section>
   )
 }
 
@@ -127,6 +160,7 @@ function Audition({ session }: { session: Session }) {
   const cache = useQueryClient()
   const track = usePlayback((s) => s.track)
   const playing = usePlayback((s) => s.playing)
+  const [missing, setMissing] = useState(false)
   const [reason, setReason] = useState(choice?.reason ?? '')
   const [winner, setWinner] = useState<Label | undefined>(choice?.winner)
   const update = useMutation({
@@ -164,9 +198,11 @@ function Audition({ session }: { session: Session }) {
   const saved = choice && choice.winner === winner && (choice.reason ?? '') === reason
   return (
     <>
-      <div className="flex gap-3 items-center justify-between mb-4">
-        <p>Đã cân độ lớn <span className="hidden sm:inline">· Giữ tốc độ gốc</span></p>
-        <button className="tool" disabled={update.isPending} onClick={() => update.mutate('visibility')}>
+      <div className="flex flex-wrap gap-3 items-center justify-between mb-3">
+        <p className="meta">
+          Đã cân độ lớn <span className="hidden sm:inline">· Giữ tốc độ gốc</span>
+        </p>
+        <button className="btn" disabled={update.isPending} onClick={() => update.mutate('visibility')}>
           {blind ? <Eye /> : <EyeOff />}
           {blind ? 'Hiện tên giọng' : 'Ẩn tên giọng'}
         </button>
@@ -179,23 +215,23 @@ function Audition({ session }: { session: Session }) {
             <article
               key={item.label}
               aria-label={'Bản ' + item.label}
-              className={
-                'grid gap-2 sm:gap-4 rounded-xl border p-3 sm:p-6 ' +
-                (selected ? 'bg-(--selected) border-(--accent)' : 'bg-(--card) border-(--border)')
-              }
+              className="surface grid gap-3 p-4 min-w-0"
+              data-selected={selected}
             >
               <div className="flex gap-3 items-center">
                 <button
-                  className="primary round"
+                  className="icon-btn"
+                  title={(active ? 'Tạm dừng bản ' : 'Phát bản ') + item.label}
+                  data-active={active}
                   data-listen="true"
                   aria-keyshortcuts={item.label}
                   aria-label={(active ? 'Tạm dừng bản ' : 'Phát bản ') + item.label}
                   onClick={() => play(item)}
                 >
-                  {active ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+                  {active ? <Pause aria-hidden /> : <Play aria-hidden />}
                 </button>
                 <div className="min-w-0">
-                  <h2>Bản {item.label}</h2>
+                  <h3 className="item-title">Bản {item.label}</h3>
                   {!blind && <p className="wrap-anywhere">{item.voice_name}</p>}
                 </div>
               </div>
@@ -203,10 +239,13 @@ function Audition({ session }: { session: Session }) {
                 {time(item.duration_sec)} · {level.format(item.lufs)} LUFS · {level.format(item.gain_db)} dB
               </small>
               <button
-                className="tool self-end"
+                className="btn self-end"
                 aria-pressed={selected}
                 disabled={update.isPending}
-                onClick={() => setWinner(item.label)}
+                onClick={() => {
+                  setMissing(false)
+                  setWinner(item.label)
+                }}
               >
                 Chọn bản {item.label}
               </button>
@@ -217,27 +256,43 @@ function Audition({ session }: { session: Session }) {
       <small className="mt-3">
         Nhấn A hoặc B để đổi bản tại vị trí đang nghe. Phím cách để phát hoặc tạm dừng.
       </small>
-      <div className="mt-4 sm:mt-8">
-        <label>
+      <section className="surface mt-6 p-4">
+        <label className="meta font-medium">
           Lý do chọn (không bắt buộc)
           <textarea
             name="reason"
             rows={2}
             maxLength={2000}
-            className="border border-(--border) bg-(--card) px-3!"
+            className="field"
             value={reason}
             disabled={update.isPending}
             onChange={(e) => setReason(e.target.value)}
           />
         </label>
-        <div className="mt-4 flex flex-wrap gap-3 items-center">
+        <div className="mt-4 flex flex-wrap gap-3 items-center justify-end">
           <button
-            className="primary"
-            disabled={!winner || update.isPending || !!saved}
-            onClick={() => update.mutate('choice')}
+            className="btn-primary"
+            aria-disabled={!winner}
+            disabled={update.isPending || !!saved}
+            onClick={(e) => {
+              if (!winner) {
+                setMissing(true)
+                e.currentTarget
+                  .closest('main')
+                  ?.querySelector<HTMLButtonElement>('article button[aria-pressed]')
+                  ?.focus()
+                return
+              }
+              update.mutate('choice')
+            }}
           >
             {scope ? 'Lưu và ghim cho câu này' : 'Lưu lựa chọn'}
           </button>
+          {missing && (
+            <p className="meta" role="status">
+              Hãy chọn bản A hoặc B.
+            </p>
+          )}
           {saved && (
             <p role="status">
               Đã lưu bản {winner}
@@ -250,7 +305,7 @@ function Audition({ session }: { session: Session }) {
             </p>
           )}
         </div>
-      </div>
+      </section>
     </>
   )
 }
@@ -272,24 +327,29 @@ export default function ComparePage() {
     }
   }, [id])
   return (
-    <main aria-label="So A/B" className="flex-1 min-w-0 min-h-0 overflow-y-auto">
-      <div className="max-w-3xl mx-auto pb-8 px-1">
-        <div className="flex items-center gap-3 py-3 sm:py-6">
-          <button aria-label="Về Tạo giọng" onClick={() => go('tao-giong')}>
-            <ArrowLeft />
-          </button>
-          <h1>So A/B</h1>
+    <main aria-label="So A/B" className="page page-compare wrap-anywhere">
+      <div className="max-w-[1200px]">
+        <div className="flex items-center gap-3 mb-6">
+          {(id || first) && (
+            <button
+              className="icon-btn"
+              title="Về Tạo giọng"
+              aria-label="Về Tạo giọng"
+              onClick={() => go('tao-giong')}
+            >
+              <ArrowLeft aria-hidden />
+            </button>
+          )}
+          <h2>So A/B</h2>
         </div>
         {!id ? (
           <Prepare key={first} first={first} />
         ) : session.data ? (
           <Audition key={id} session={session.data} />
         ) : session.error ? (
-          <p className="warn" role="alert">
-            {session.error.message}
-          </p>
+          <PageState message={session.error.message} retry={() => session.refetch()} />
         ) : (
-          <p role="status">Đang mở phiên so…</p>
+          <PageState message="Đang mở phiên so…" />
         )}
       </div>
     </main>

@@ -1,0 +1,64 @@
+.page-dub .file-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+  border-color: var(--border-strong);
+}
+.page-dub .file-picker:hover {
+  border-color: var(--faint);
+}
+.page-dub .file-picker:focus-within {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.page-dub .file-picker svg {
+  color: var(--muted);
+}
+.page-dub .dub-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: stretch;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--foreground);
+  gap: 12px;
+}
+.page-dub .report-link {
+  font-weight: 500;
+}
+.page-dub .dub-record:is(:hover, :focus-visible) .report-link {
+  color: var(--foreground);
+  text-decoration: underline;
+}
+.page-dub .report-link svg {
+  color: var(--muted);
+}
+.page-dub .warn {
+  color: var(--warning);
+}
+.page-dub input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: var(--gold);
+}
+@media (max-width: 600px) {
+  .page-dub .dub-record {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .page-dub .report-link {
+    justify-content: space-between;
+  }
+  .page-dub .dub-record .truncate {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.55;
+  }
+}

@@ -136,3 +136,28 @@ test('Mở dự án, nghe và sửa lời trước khi chạy đúng kế hoạc
   await page.getByRole('link', { name: /62 công/ }).click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
 })
+
+test('project directory groups rows and clears an empty search at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  const title = 'Ở Ỗ Ữ Cô Mai (thử clone ngắn từ Unit 1) dài dài'
+  await page.route('**/v1/**', (r) =>
+    r.fulfill({
+      json: { jobs: [], projects: [{ title, slug: 'vieneu-rust-ab-20261220', scene_count: 71 }] },
+    }),
+  )
+  await page.goto('/studio/#/du-an')
+  const main = page.getByRole('main')
+  const row = main.locator('section.surface a.row')
+  await expect(row.locator('.item-title')).toHaveText(title)
+  expect(await main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+  await main.locator('.field input').fill('abcxyz')
+  await main.getByRole('button', { name: 'Bỏ lọc' }).click()
+  await expect(row).toBeVisible()
+})
+test('project directory offers recovery when the server is down', async ({ page }) => {
+  await page.route('**/v1/**', (r) => r.fulfill({ status: 500, json: { detail: 'Không thể kết nối.' } }))
+  await page.goto('/studio/#/du-an')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('alert')).toContainText('Không thể kết nối.')
+  await expect(main.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+})
