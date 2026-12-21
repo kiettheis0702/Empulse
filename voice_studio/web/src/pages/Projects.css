@@ -1,7 +1,6 @@
 .projects {
   display: flex;
   flex-direction: column;
-  overflow-wrap: anywhere;
 }
 .projects > :only-child {
   width: 100%;

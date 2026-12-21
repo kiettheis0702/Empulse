@@ -1,0 +1,4 @@
+# Vite copies these inputs into dist. Keep text reproducible without converting fonts.
+voice_studio/web/index.html text eol=lf
+voice_studio/web/THIRD_PARTY.md text eol=lf
+voice_studio/web/dist/** text=auto eol=lf

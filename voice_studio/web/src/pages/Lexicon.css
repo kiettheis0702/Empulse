@@ -1,7 +1,6 @@
 .lexicon {
   max-width: 1550px;
   margin-inline: auto;
-  overflow-wrap: anywhere;
 }
 .lexicon .columns {
   display: grid;

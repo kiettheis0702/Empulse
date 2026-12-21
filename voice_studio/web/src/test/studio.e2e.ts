@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { voices, records, wav, job } from './fixtures/library'
@@ -73,6 +73,54 @@ const generate = (page: Page) => page.locator('.composer .primary')
 const sample = (page: Page) => page.getByRole('button', { name: 'Phát mẫu Hải Đăng' })
 const shot = (page: Page, name: string) =>
   page.screenshot({ path: join(tmpdir(), 'viv-w7-' + name + '.png') })
+
+// A locator click can approach from outside the tooltip and miss the overlapping hit area.
+async function clickThroughTip(page: Page, target: Locator, viaLeftEdge = false) {
+  const { x, y } = await target.evaluate((button, viaLeftEdge) => {
+    const rect = button.getBoundingClientRect()
+    return { x: viaLeftEdge ? 80 : rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+  }, viaLeftEdge)
+  if (viaLeftEdge) await page.mouse.move(32, y, { steps: 8 })
+  await page.mouse.move(x, y, { steps: viaLeftEdge ? 10 : 16 })
+  const hit = await target.evaluate(
+    (button, { x, y }) => document.elementFromPoint(x, y)?.closest('button') === button,
+    { x, y },
+  )
+  await page.mouse.click(x, y)
+  expect(hit, `Click at (${x}, ${y})`).toBe(true)
+}
+
+for (const width of [320, 360, 390, 414]) {
+  test(`Tooltip không chặn tab Giọng đọc ở ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await setup(page)
+    await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
+    const voices = page.getByRole('button', { name: 'Giọng đọc', exact: true })
+    await expect(voices).toHaveAttribute('aria-pressed', 'false')
+    await page.locator('nav').getByLabel(width <= 360 ? 'Hiệu ứng' : 'Công cụ').hover()
+    await clickThroughTip(page, voices, true)
+    await expect(voices).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.profiles')).toBeVisible()
+  })
+
+  test(`Tooltip không chặn hàng điều hướng thứ hai ở ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await setup(page)
+    const nav = page.locator('nav')
+    for (const [source, target, route] of [
+      ['Tạo giọng', 'Công cụ', 'cong-cu'],
+      ['Tạo giọng', 'Mô hình', 'mo-hinh'],
+      ['Dự án', 'Cài đặt', 'cai-dat'],
+    ]) {
+      await page.goto('/studio/#/cong-cu')
+      await expect(nav.getByLabel('Công cụ')).toHaveAttribute('aria-current', 'page')
+      await nav.getByLabel(source, { exact: true }).hover()
+      await clickThroughTip(page, nav.getByLabel(target, { exact: true }))
+      await expect(page).toHaveURL(`/studio/#/${route}`)
+    }
+  })
+}
+
 test('phát và đổi bản, bố cục, cuộn, giữ lời và vị trí', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   const { sends, errors } = await setup(page)

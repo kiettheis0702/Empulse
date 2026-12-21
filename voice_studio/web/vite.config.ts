@@ -3,18 +3,22 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+// Git can retain CRLF inputs when switching from a checkout predating .gitattributes.
+const normalizeLF = (text: string) => text.replace(/\r\n/g, '\n')
+
 export default defineConfig({
   base: '/studio/',
   plugins: [
     react(),
     tailwindcss(),
     {
-      name: 'notices',
+      name: 'studio-text-assets',
+      transformIndexHtml: { order: 'pre', handler: normalizeLF },
       generateBundle() {
         this.emitFile({
           type: 'asset',
           fileName: 'THIRD_PARTY.txt',
-          source: readFileSync('THIRD_PARTY.md'),
+          source: normalizeLF(readFileSync('THIRD_PARTY.md', 'utf8')),
         })
       },
     },

@@ -224,6 +224,7 @@ nav .theme {
 }
 [data-tip]:is(:focus-visible, :hover):after {
   content: attr(data-tip);
+  pointer-events: none;
   position: absolute;
   left: 110%;
   white-space: nowrap;
@@ -236,6 +237,10 @@ nav .theme {
 }
 .tabs {
   display: none;
+}
+.lexicon,
+.projects {
+  overflow-wrap: anywhere;
 }
 main {
   padding: 0 var(--pad);
@@ -573,6 +578,19 @@ footer {
     top: 100%;
     left: auto;
     right: 0;
+  }
+  @supports (position-try-fallbacks: flip-inline) {
+    [data-tip] {
+      anchor-name: --nav-item;
+      anchor-scope: --nav-item;
+    }
+    [data-tip]:is(:focus-visible, :hover):after {
+      position: fixed;
+      position-anchor: --nav-item;
+      top: anchor(bottom);
+      right: anchor(right);
+      position-try-fallbacks: flip-inline;
+    }
   }
   .tabs {
     display: flex;
