@@ -38,7 +38,7 @@ markers = ["integration: needs network, Chrome or ffmpeg"]
 
 [tool.setuptools.packages.find]
 include = ["voicecard*", "media_common*", "vidgen*", "edit_studio*", "studio_hub*", "voice_studio*", "studio_app*"]
-exclude = ["voice_studio.web*", "*.tests", "*.tests.*"]
+exclude = ["*.tests", "*.tests.*"]
 
 [tool.setuptools.package-data]
 voicecard = ["term_packs/*.json"]

@@ -38,7 +38,7 @@ app.include_router(voice_config_router(lambda: VOICES_DIR))
 app.include_router(library_router)
 for _router in feature_routers():
     app.include_router(_router)
-app.mount("/studio", StudioFiles(Path(__file__).parent / "web/dist"), name="studio")
+app.mount("/studio", StudioFiles(Path(__file__).resolve().parents[1] / "web/dist"), name="studio")
 
 _pipeline = VoiceStudioPipeline()
 app.include_router(jobs_router(_pipeline))
