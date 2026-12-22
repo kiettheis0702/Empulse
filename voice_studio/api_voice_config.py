@@ -13,6 +13,8 @@ from voicecard.card import normalize_alias, valid_id
 
 from .chunker import ProsodicChunker
 from .lexicon import WINDOWS_PATH
+from .normalizer import VietnameseTextNormalizer
+from .script_check import ScriptReport, check_script
 from .voice_config import ResolvedVoice, Selection, resolve_voice
 
 
@@ -37,6 +39,16 @@ class PreviewRequest(BaseModel):
     voice: str
     text: str
     project: str | None = Field(default=None, pattern=r"^[\w-]{1,128}$")
+
+
+class CheckScene(BaseModel):
+    id: str = Field(pattern=r"\S")
+    text: str = Field(pattern=r"\S")
+
+
+class CheckRequest(PreviewRequest):
+    text: str | None = Field(default=None, pattern=r"\S")
+    scenes: list[CheckScene] | None = Field(default=None, min_length=1)
 
 
 def check_text(*values: str):
@@ -70,6 +82,21 @@ def voice_config_router(voices_dir: Callable[[], Path]) -> APIRouter:
             "source": {key: resolved.source[key] for key in fields},
             "legacy_id_engine": legacy.engine,
         }
+
+    @router.post("/v1/text/check")
+    def text_check(req: CheckRequest) -> ScriptReport:
+        if (req.text is None) == (req.scenes is None):
+            raise HTTPException(422, "Hãy nhập lời đọc hoặc danh sách cảnh.")
+        scenes = [(s.id, s.text) for s in req.scenes] if req.scenes else [(None, req.text)]
+        for sid, text in scenes:
+            check_text(sid or "", text)
+        root = voices_dir()
+        resolved = _profile(req.voice, root)
+        report = check_script(scenes, voice_id=resolved.voice_id, voices_dir=root,
+                              normalizer=VietnameseTextNormalizer(project=req.project))
+        for chunk in report.chunks:
+            check_text(chunk["normalized_text"])
+        return report
 
     @router.post("/v1/text/preview")
     def text_preview(req: PreviewRequest) -> dict:

@@ -19,7 +19,7 @@ def _case_param(case):
 
 
 @pytest.mark.parametrize("case", [_case_param(case) for case in CASES])
-def test_script_case(case):
+def test_script_case(case, tmp_path):
     chunks = ProsodicChunker().chunk_text(case["text"])
     assert chunks
     expected = case["expect"]
@@ -35,7 +35,9 @@ def test_script_case(case):
         config = SynthesisConfig(**case.get("config", {}))
         assert [planned_mode(c.normalized.spans, config) for c in chunks] == expected["modes"]
     if "issues" in expected:
-        pytest.fail("Task 5 must compare issues from check_script")
+        from voice_studio.script_check import check_script
+        report = check_script([("scene", case["text"])], voice_id="v", voices_dir=tmp_path)
+        assert [i.code for i in report.issues if i.scene_id == "scene"] == expected["issues"]
 
 
 def test_engine_uses_planned_mode(monkeypatch):

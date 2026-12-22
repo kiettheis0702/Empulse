@@ -44,6 +44,7 @@ from .qa import (
     PronunciationReranker, listen_only, qa_details, rank_key, restore_qa_details, take_needs_retry, take_needs_review,
 )
 from .rights import license_warning
+from .script_check import sandwich_warning
 from .speaker import get_speaker_encoder
 
 SR = 48000
@@ -535,15 +536,8 @@ def audit_cues(
             )
 
         res = norm.normalize(cue.text, auto_en=True)
-        # Detect English-opening sandwich (<en>...</en> + 1-3 Vi words + >=3-word <en>...</en>) that pulls Vietnamese tones
-        if len(res.spans) >= 3 and res.spans[0].lang == "en" and res.spans[1].lang == "vi" and res.spans[2].lang == "en":
-            mid_words = [w for w in res.spans[1].text.split() if re.search(r"[\wÀ-ỹ]", w)]
-            en2_words = [w for w in res.spans[2].text.split() if re.search(r"[A-Za-z]", w)]
-            if 1 <= len(mid_words) <= 3 and len(en2_words) >= 3:
-                warnings.append(
-                    f"[{cue.id}] Mở câu bằng Tiếng Anh rồi kẹp cụm Việt ngắn '{res.spans[1].text.strip()}' trước câu Tiếng Anh dài dễ bị kéo giọng lơ lớ. "
-                    f"Khuyên đổi sang cấu trúc 2 vế '[Cụm Việt >= 3 từ] <en>[Cụm Anh]</en>' để kích hoạt bilingual_splice."
-                )
+        if message := sandwich_warning(res.spans):
+            warnings.append(f"[{cue.id}] {message}")
 
         syl, _ = count_units(res.vieneu_text)
         if not syl and cue.text.strip():

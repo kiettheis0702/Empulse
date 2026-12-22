@@ -1,6 +1,11 @@
 """Voice bank commands, shared by the PowerShell launcher and python -m voice_studio."""
 import json
+import re
+import unicodedata
+from dataclasses import asdict
 from pathlib import Path
+
+from voicecard.studio_voices import project_overrides
 
 from . import bank
 
@@ -41,13 +46,34 @@ def register(sub):
     verdict.add_argument("--note", default="")
 
 
+def project_scenes(project: dict) -> list[tuple[str, str]]:
+    scenes = [(str(s.get("id") or f"s{i}"), s["narration"]) for i, s in enumerate(project["scenes"], 1)]
+    # vidgen.hooks inherits the first scene when a variant only changes visuals.
+    for i, hook in enumerate(project.get("hook_variants") or [], 1):
+        if "narration" in hook:
+            name = str(hook.get("id") or f"v{i}").lower().replace("đ", "d")
+            name = unicodedata.normalize("NFD", name).encode("ascii", "ignore").decode()
+            slug = re.sub("[^a-z0-9]+", "-", name).strip("-")[:24].strip("-") or "video"
+            scenes.append((f"hook_{slug}", hook["narration"]))
+    return scenes
+
+
 def run(args, root):
     if args.cmd == "lint-script":
+        from .normalizer import VietnameseTextNormalizer
+        from .script_check import check_script
+        from .voice_config import build_synthesis_config, resolve_voice
+
         text = args.script.read_text(encoding="utf-8-sig")
-        if args.script.suffix.lower() == ".json":
-            scenes = json.loads(text)["scenes"]
-            text = "\n".join(str(s.get("narration") or "") for s in scenes)
-        result = bank.lint_script(args.voice, text)
+        project = json.loads(text) if args.script.suffix.lower() == ".json" else {}
+        scenes = project_scenes(project) if project else [(None, text)]
+        overrides = project_overrides(project.get("voice") or {})
+        voice = resolve_voice(bank.resolve_id(args.voice, root), voices_dir=root, overrides=overrides)
+        report = check_script(scenes, voice_id=voice.voice_id, voices_dir=root,
+                              normalizer=VietnameseTextNormalizer(project=project.get("slug")),
+                              config=build_synthesis_config(voice))
+        print(json.dumps(asdict(report), ensure_ascii=False, indent=2))
+        return 0 if report.ok else 2
     elif args.cmd == "certify":
         from .certify import certify_queue, certify_voice
         runs = (certify_queue(args.queue, limit=args.limit, resume=not args.no_resume) if args.queue else
