@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from voicecard.terms import TermError
+
 from .config import VOICES_DIR, audit_external_dependencies, check_hardware, clean_temp_dir, prune_takes_cache
 from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles, upgrade_voice_profile
@@ -115,8 +117,12 @@ def main(argv: list[str] | None = None) -> int:
     p_sp.add_argument("--no-master", action="store_true", help="Tắt chuỗi EQ/Compressor/-16 LUFS")
     p_sp.add_argument("--out-dir", type=Path, default=None, help="Thư mục lưu kết quả")
 
+    bank_cli.add_readings(p_sp)
+    p_sp.add_argument("--project", help="Mã dự án để áp dụng từ điển riêng")
+
     # project
     p_pr = sub.add_parser("project", help="Xuất trọn bộ voice + cắt cảnh + word timestamps cho project.json của gen-video")
+    bank_cli.add_readings(p_pr)
     p_pr.add_argument("project_json", type=Path, help="Đường dẫn tới projects/<slug>/project.json")
     p_pr.add_argument("--voice", help="ID giọng hoặc đường dẫn file mẫu")
     p_pr.add_argument("--engine", choices=["voxcpm2", "vieneu"])
@@ -209,6 +215,21 @@ def main(argv: list[str] | None = None) -> int:
     p_sv.add_argument("--port", type=int, default=8010)
 
     args = parser.parse_args(argv)
+    if args.cmd in ("speak", "project", "lint-script"):
+        try:
+            if args.cmd == "lint-script":
+                return bank_cli.run(args, VOICES_DIR)
+            voice = {}
+            if args.cmd == "project" and args.project_json.is_file():
+                voice = json.loads(args.project_json.read_text(encoding="utf-8-sig")).get("voice") or {}
+                if not isinstance(voice, dict):
+                    parser.error("Trường voice phải là một đối tượng.")
+            args.readings = bank_cli.readings(args, voice)
+            args.project_voice = voice
+        except TermError as exc:
+            parser.error(str(exc))
+        except (OSError, ValueError):
+            parser.error("Không đọc được kịch bản. Hãy kiểm tra tệp đầu vào.")
     uses_gpu = (args.cmd in {"speak", "project", "bench", "certify", "enroll", "upgrade-voice", "ab"}
                 or args.cmd in {"prepare-lora", "collect-lora"}
                 or (args.cmd == "dub" and not args.audit_only)
@@ -222,16 +243,14 @@ def main(argv: list[str] | None = None) -> int:
 
 def _dispatch(args, parser):
     from . import bank_cli
-    if args.cmd in ("bank", "bench", "certify", "lint-script"):
+    if args.cmd in ("bank", "bench", "certify"):
         return bank_cli.run(args, VOICES_DIR)
     if args.cmd == "project":
         from voicecard.studio_voices import project_overrides
 
-        voice = {}
-        if args.project_json.is_file():
-            voice = json.loads(args.project_json.read_text(encoding="utf-8-sig")).get("voice") or {}
-            if not isinstance(voice, dict) or voice.get("provider") not in (None, "studio", "voxcpm2", "vieneu"):
-                voice = {}
+        voice = args.project_voice
+        if voice.get("provider") not in (None, "studio", "voxcpm2", "vieneu"):
+            voice = {}
         name = voice.get("name")
         args.voice = args.voice or (name if name and name not in ("auto", "default") else "empire-nam")
         project = project_overrides(voice)
@@ -388,6 +407,8 @@ def _dispatch(args, parser):
         res = pipe.synthesize(
             voice=args.voice,
             text=txt,
+            project=args.project,
+            terms=args.readings,
             config=cfg,
             out_dir=args.out_dir,
             lora_path=args.lora,
@@ -414,6 +435,7 @@ def _dispatch(args, parser):
         pipe = VoiceStudioPipeline()
         res = pipe.synthesize_project(
             args.project_json,
+            terms=args.readings,
             voice=args.voice,
             config=cfg,
             out_dir=args.out_dir,

@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from voicecard.terms import load_terms
 
 from ..config import OUTPUTS_DIR
 from ..ids import history_id
@@ -30,6 +32,13 @@ class SpeakRequest(BaseModel):
     voice: str = Field(pattern=r"^[^/\\:]+$")
     text: str = Field(pattern=r"\S")
     overrides: Overrides = Field(default_factory=Overrides)
+    terms: dict | None = None
+    packs: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _validate_readings(self):
+        load_terms(self.terms, self.packs)
+        return self
 
     @field_validator("voice")
     @classmethod
@@ -44,9 +53,11 @@ def run_speak(ctx: JobContext) -> dict:
     voice, config, resolved = build_job_config(request["voice"], request.get("overrides") or {})
     ctx.configure(resolved)
     check_cancelled(ctx.cancelled)
+    terms = load_terms(request.get("terms"), request.get("packs", ()))
     res = ctx.pipeline.synthesize(
         voice=voice, text=request["text"], config=config, job_name=f"speak-{ctx.job_id}",
         cancel_check=ctx.cancelled, progress_event=ctx.progress,
+        terms=terms,
     )
     return {
         "history_id": history_id(res.job_dir / "manifest.json", OUTPUTS_DIR),
