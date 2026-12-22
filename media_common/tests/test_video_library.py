@@ -77,6 +77,23 @@ def test_srt_and_same_named_export_keep_their_own_links(output):
     assert _data(page)[0]["versions"][0]["file"] == "exports/film/film.mp4"
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows Explorer path limits")
+def test_deep_checkout_keeps_long_similar_versions_and_subtitles(output):
+    # Source names fit, but adding the channel, title and sidecar folder exceeds MAX_PATH.
+    prefix = "mai-qkht-".ljust(222 - len(str(output)), "x")
+    sources = []
+    for i in (1, 2):
+        movie = _make(output / f"{prefix}.v{i}.mp4", 100 + i)
+        sources.extend([movie, _make(movie.with_suffix(".srt"), 100 + i)])
+    for _ in range(2):
+        page = library.refresh(output.parent)
+        files = [f for f in (page.parent / library.PROJECTS).rglob("*") if f.is_file()]
+        assert len(files) == len(sources)
+        assert all(any(f.samefile(src) for f in files) for src in sources)
+        assert all(len(str(f).encode("utf-16-le")) < 520 for f in files)
+        assert len(_data(page)[0]["versions"]) == 2
+
+
 def test_title_is_data_and_unmanaged_files_are_never_replaced(output):
     movie = _make(output / "film.mp4", 100)
     config = output.parent / "projects" / "film" / "project.json"

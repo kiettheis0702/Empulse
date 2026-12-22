@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import re
@@ -170,9 +171,38 @@ def _collect(root: Path, cache: dict, log, trial: Path | None = None):
     return sorted(projects.values(), key=lambda p: -p["versions"][0]["stamp"][2]), updated
 
 
+def _explorer_link(library: Path, dest: Path, slug: str) -> Path:
+    """Keep ordinary names, shorten only the hard-link alias on deep Windows checkouts."""
+    if os.name != "nt":
+        return dest
+
+    def units(path: Path) -> int:
+        return len(str(path).encode("utf-16-le")) // 2
+
+    def fits(relative: Path) -> bool:
+        # Win32 reserves the terminator and extra space when creating a directory.
+        return units(library / relative) < 260 and units(library / relative.parent) < 248
+
+    if fits(dest):
+        return dest
+    section = Path(dest.parts[0])
+    if dest.parts[0] == PROJECTS:
+        # Drop the repeated title and channel before shortening a version's filename.
+        short = section / slug / Path(*dest.parts[3:])
+        if fits(short):
+            return short
+    tag = hashlib.sha256(dest.as_posix().encode()).hexdigest()[:12]
+    tail = f"-{tag}{dest.suffix}"
+    room = 259 - units(library / section / tail)
+    stem = dest.stem.encode("utf-16-le")[:2 * max(0, room)].decode("utf-16-le", "ignore")
+    return section / (stem + tail)
+
+
 def _view_paths(root: Path, projects: list) -> dict[Path, Path]:
-    links = {}
+    library = root / "output" / LIBRARY
+    aliases = {}
     for project in projects:
+        links = {}
         name = _safe(project["title"])
         key = _safe(project["key"], 45)
         folder = Path(PROJECTS) / project["channel"] / f"{name} ({key})"
@@ -194,7 +224,10 @@ def _view_paths(root: Path, projects: list) -> dict[Path, Path]:
                 side = path.with_name(path.stem + suffix)
                 if side.is_file() and not side.is_symlink():
                     links[sub / "Kèm theo" / (dest.stem + suffix)] = side
-    return links
+        for dest, source in links.items():
+            alias = _explorer_link(library, dest, key)
+            aliases[alias] = source
+    return aliases
 
 
 def _sync_links(library: Path, wanted: dict, previous: dict, log) -> dict:
