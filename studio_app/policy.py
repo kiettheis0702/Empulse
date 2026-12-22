@@ -41,14 +41,16 @@ _SENSITIVE = re.compile(r"""
     (?<![\w.-])(?:
         \.env(?!\.example(?![\w.-]))[\w.-]*
         | \.(?:git-credentials|netrc|npmrc|pypirc|claude\.json|ssh|gnupg)
-        | \.? (?:credentials?|secrets?(?=[._-])|auth|tokens?|oauth_creds|google_accounts|
+        # "token", "auth" or "secret" is also an ordinary video topic. Require a data file.
+        | \.? (?:credentials?|secrets?|auth|tokens?|oauth_creds|google_accounts|
                   application_default_credentials|(?:api|private)[_-]?keys?|client[_-]?secret|service[_-]?account)
-          (?:[._-][\w.-]+)?
+          (?:[._-][\w-]+)*\.(?:json|txt|ya?ml|toml|ini|cfg|conf|db|sqlite3?|csv|enc|bak)
         | keys?\.(?:txt|json|ya?ml|toml)
         | id_(?:rsa|dsa|ed25519|ecdsa)[\w.-]*
         | cookies?(?:[._-][\w.-]+)? | login[ ]data | local[ ]state | logins\.json | key[34]\.db
     )(?![\w-])
     | [._-](?:credentials|secrets|private[_-]?key|api[_-]?key)\.(?:json|txt|ya?ml|toml)
+    | (?:^|[\s\\/])(?:credentials?|secrets?)(?=[\s\\/]|$)
     | \.env(?!\.example(?![\w.-]))(?!\w)
     | \.(?:key|pem|ppk|p12|pfx|jks|kdbx)(?![\w-])
 """, re.I | re.X)
@@ -284,6 +286,9 @@ def _ffmpeg(args: list[str], paths: _Paths, *, probe: bool) -> bool:
 _LIST_FLAGS = {
     "ls": {"-a", "-l", "-la", "-al", "-lh", "-Force", "-Name"},
     "dir": {"-Force", "-Name"},
+    "cat": {"-n"},
+    "type": set(),
+    "get-content": {"-Raw"},
     "rg": {"-n", "-i", "-l", "-F", "-w", "-c", "--files", "--line-number",
            "--ignore-case", "--fixed-strings", "--files-with-matches"},
     "git": {"-s", "-b", "-p", "-u", "--short", "--branch", "--porcelain", "--stat",
@@ -303,6 +308,9 @@ def _simple(words: list[str], paths: _Paths) -> bool:
         return _studio("vs", args, paths)
     if name in {"ffmpeg", "ffprobe"}:
         return _ffmpeg(args, paths, probe=name == "ffprobe")
+    if name == "mkdir":
+        folders = [a for a in args if a != "-p"]
+        return bool(folders) and all(paths.writable(a) for a in folders)
     if name not in _LIST_FLAGS:
         return False
     if name == "git":
@@ -321,6 +329,28 @@ def _simple(words: list[str], paths: _Paths) -> bool:
     if name == "rg" and "--files" not in args:
         return len(operands) >= 2 and not any(p.is_dir() for p in operands[1:])
     return True
+
+
+def _local_tool(command: str, paths: _Paths) -> bool:
+    """A single media or project-script command. It needs consent, but may be remembered."""
+    # Quoted filter graphs contain ; and []. Both shells keep these literals intact.
+    bare = re.sub(r"'[^']*'|\"[^\"$`]*\"", " _ ", command)
+    if re.search(r"[;|&<>$`(){}\r\n'\"]", bare):
+        return False
+    exe, *args = bare.split() or [""]
+    name = exe.lower().removesuffix(".exe")
+    if name in {"ffmpeg", "ffprobe"}:
+        return True
+    if paths.trusted(exe, "voice_studio/vs.ps1"):  # bank and enroll change the voice library
+        return args[:1] != [] and args[0] in _COMMANDS["vs"]
+    if name != "python" and not paths.trusted(name + ".exe", ".venv/Scripts/python.exe"):
+        return False
+    while args and args[0] in {"-X", "utf8", "-Xutf8", "-B", "-u"}:
+        args = args[1:]
+    if args[:1] == ["-m"]:
+        return args[1:2] != [] and args[1] in _COMMANDS and args[1] != "vs"
+    script = paths.local(args[0]) if args else None
+    return bool(script and script.suffix == ".py" and paths.writable(args[0]))
 
 
 def judge(action: Action, *, mode: str, repo: Path, voice_root: Path,
@@ -361,7 +391,10 @@ def judge(action: Action, *, mode: str, repo: Path, voice_root: Path,
             return _PLAN
         if action.kind == "command":
             if not _simple(words, paths):
-                return Verdict("ask", "Lệnh này có thể thay đổi dữ liệu trên máy. Cần bạn duyệt.", "high")
+                if not _local_tool(command, paths):
+                    return Verdict("ask", "Lệnh này có thể thay đổi dữ liệu trên máy. Cần bạn duyệt.", "high")
+                return _AUTO if command in remembered else Verdict(
+                    "ask", "AI muốn chạy công cụ dựng video hoặc mã riêng của dự án.", "low")
             return _AUTO if mode == "auto" or command in remembered else _ASK
         if mode == "auto":
             if action.kind == "write" and action.paths and all(paths.writable(p) for p in action.paths):

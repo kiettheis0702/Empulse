@@ -355,3 +355,50 @@ def test_implicit_output_and_executable_junction(repo, check):
             assert check(cmd).decision == "ask"
         finally:
             link.rmdir()
+
+
+@pytest.mark.parametrize("path", [
+    "projects/token-ai/project.json", "projects/auth-la-gi/film.js", "projects/secret-garden/film.js",
+    "projects/banh-cookies-bo/project.json", "work/tokens/scene.html",
+])
+def test_ordinary_topics_are_not_secrets(check, path):
+    assert check(Action("write", (path,))).decision == "allow"
+
+
+@pytest.mark.parametrize("path", [
+    "projects/tokens.json", "work/auth.json", "projects/x/credentials", "work/secrets/a.txt",
+    "projects/api_key.txt", "work/client-secret-1.json",
+])
+def test_secret_data_files_stay_denied(check, path):
+    assert check(Action("write", (path,))).decision == "deny"
+
+
+@pytest.mark.parametrize("cmd", [
+    "python projects/x/make.py --draft", "python -m vidgen compose projects/x/project.json",
+    'ffmpeg -i work/a.mp4 -filter_complex "[0:v]scale=360:-1;[0:a]volume=2" work/b.mp4',
+])
+def test_project_tools_can_be_remembered(check, cmd):
+    assert (check(cmd).decision, check(cmd).risk) == ("ask", "low")
+    assert check(cmd, "auto", cmd).decision == "allow"
+    assert check(cmd + " ", "auto", cmd).decision == "ask"
+    assert check(cmd, "plan", cmd).decision == "deny"
+
+
+@pytest.mark.parametrize("cmd", [
+    "python projects/x/make.py; git push", "python projects/x/make.py > a", "python tools/sync_skills.py",
+    "python projects/../tools/run_tests.py", "python -c pass", "python -m pip install a",
+    'ffmpeg -i a.mp4 "$(git push)" work/b.mp4', "ffmpeg -i a.mp4 work/b.mp4 & git push",
+    "voice_studio/vs.ps1 enroll a b", "voice_studio/vs.ps1 bank verdict", "ffmpeg -i a.mp4 'x",
+])
+def test_other_commands_stay_high_risk(check, cmd):
+    result = check(cmd, "auto", cmd)
+    assert (result.decision, result.risk) == ("ask", "high")
+
+
+def test_plain_reads_and_folders(check):
+    for cmd in ("cat projects/x/project.json", "Get-Content -Raw projects/a.json", "mkdir -p projects/a"):
+        assert check(cmd).decision == "allow"
+    for cmd in ("cat ../outside.txt", "mkdir vidgen/a", "mkdir"):
+        assert check(cmd).decision == "ask"
+    for cmd in ("cat .env", "type projects/tokens.json"):
+        assert check(cmd).decision == "deny"
