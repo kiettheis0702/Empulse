@@ -8,6 +8,7 @@ import { go, useRoute } from './route'
 import { NAV, findPage, groupOf } from './nav'
 import { startVideoChat, conversationsKey } from '../features/chat/drafts'
 import type { Conversation } from '../features/chat/api/chat'
+import { useBuilding } from '../features/video/api'
 import { PageTabs } from './PageTabs'
 import './shell.css'
 import '../features/video/Videos.css'
@@ -27,6 +28,7 @@ export function AppFrame() {
     ])
     go('tro-chuyen', { id: row.id, compose: '1' })
   }
+  const building = useBuilding(current.id === 'video')
   const group = groupOf(current.id)
   const remembered = useRef<Record<string, string>>({})
   useLayoutEffect(() => {
@@ -88,7 +90,10 @@ export function AppFrame() {
                 key={id}
                 className="rail-item"
                 data-group={id}
-                data-busy={false}
+                data-busy={id === 'video' && building > 0}
+                aria-label={
+                  id === 'video' && building ? 'Video, đang dựng ' + building + ' video' : undefined
+                }
                 aria-current={id === group.id ? 'page' : undefined}
                 onClick={() => go(remembered.current[id] ?? pages[0].id)}
               >
