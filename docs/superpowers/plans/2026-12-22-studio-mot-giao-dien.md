@@ -14,6 +14,8 @@
 
 Hiện thanh bên có 10 biểu tượng ngang hàng, không có chữ, và không có chỗ xem lại video đã dựng.
 
+Giao diện do Claude thiết kế, nằm ở [bản mẫu bấm được](../../mockups/studio/index.html). **Khi sơ đồ dưới đây khác bản mẫu thì theo bản mẫu.**
+
 ```text
 ┌────────┬────────────────────────────────────────────────────────────┐
 │   ▣    │ Video                         [Tìm video…]  [Mới nhất ▾]   │
@@ -23,7 +25,7 @@ Hiện thanh bên có 10 biểu tượng ngang hàng, không có chữ, và khô
 │chuyện  │ │ ảnh  │ │      │ │      │ │      │ │      │             │
 │  ▷     │ └──────┘ └──────┘ └──────┘ └──────┘ └──────┘             │
 │Video   │ Tên video                                                  │
-│  🎙    │ Đã xong · 1:02 · 22/12 · 4 bản                             │
+│  🎙    │ 22/12 · 4 bản                                              │
 │Giọng   ├────────────────────────────────────────────────────────────┤
 │đọc     │ Giọng đọc:  Tạo giọng │ Kho giọng │ Phát âm │ Hiệu ứng │ …  │
 │  🔧    │ (mục con là hàng tab ở đầu trang, luôn thấy đủ)            │
@@ -42,7 +44,7 @@ Hiện thanh bên có 10 biểu tượng ngang hàng, không có chữ, và khô
 | Cài đặt (`cai-dat`) | `Settings` | `cai-dat` |
 
 - `so-ab` vẫn ẩn khỏi thanh bên. Khi mở, nó sáng mục Giọng đọc.
-- Từ 1024 px: thanh bên rộng 84 px, biểu tượng 20 px, chữ 12 px ngay dưới. Dưới 1024 px: một hàng ngang trên cùng, đủ 5 mục có chữ, không xuống dòng ở 320 px (cỡ này được ẩn logo).
+- Từ 1024 px: thanh bên trái rộng 88 px, biểu tượng 20 px, chữ 12 px ngay dưới. Dưới 1024 px: thanh dưới đáy màn hình, đủ 5 mục có chữ, không xuống dòng ở 320 px.
 - Nhóm có từ hai trang trở lên thì hiện hàng tab. Màn hẹp thì hàng tab cuộn ngang và tự đưa tab đang mở vào vùng thấy.
 - `/studio/` không kèm trang thì mở **Trò chuyện**.
 - Giữ nguyên bảng màu, font, mức dùng màu vàng, tên ViVoice Studio và logo theo `DESIGN.md` của web.
@@ -149,15 +151,24 @@ Nhánh `feat/studio-web-t3-library-api`.
 
 ## Đợt 2: sau khi người tích hợp gộp đợt 1
 
-### Task 4: Điều hướng 5 mục và trang Video
+### Task 4: Dựng giao diện đúng theo bản mẫu
 
-Nhánh `feat/studio-web-t4-ui`. Đọc `web/DESIGN.md`, `skills/impeccable/SKILL.md`, `skills/ui-ux-pro-max/SKILL.md`, `skills/web-design-guidelines/SKILL.md` trước.
+Nhánh `feat/studio-web-t4-ui`.
+
+**Claude đã thiết kế xong. Việc của Task này là đưa bản mẫu vào mã thật, không thiết kế lại.**
+
+- Bản mẫu: `docs/mockups/studio/index.html` (bấm được). Mở `?theme=light`, `?state=loading|empty|error|missing|building|player`, rồi `#/video?key=<key>`.
+- `docs/mockups/studio/studio.css` là nguồn chuẩn cho CSS. Mục 1–2 chép nguyên vào `src/shell/shell.css`, mục 3–6 vào `src/features/video/Videos.css`. `.setting-row`, `.segments button` và `.editor header .search` đặt cạnh trang Cài đặt và Tạo giọng. Không đổi giá trị, không thêm màu, bóng, bo góc hay cỡ chữ.
+- `mock.js` là chuẩn cho cấu trúc HTML, tên class, câu chữ, thứ tự, `aria-*` và biểu tượng. Phần mã vẽ trang của nó thì không dùng lại; viết bằng React.
+- `base.css` là bản chụp CSS hiện có để bản mẫu tự chạy, không chép vào `web/`. Khi thêm `.rail`, xóa mọi luật `nav …` cũ trong `index.css`, nếu không hàng tab sẽ thành cột dọc.
+- Nội dung các trang cũ (Trò chuyện, sáu trang Giọng đọc, Công cụ, Mô hình, phần còn lại của Cài đặt) giữ nguyên. Chỉ đổi khung bao quanh.
+- Chỗ nào bản mẫu không nói tới, hoặc làm đúng bản mẫu thì hỏng chức năng: **dừng phần đó, ghi câu hỏi kèm ảnh trong báo cáo.** Không tự chọn phương án.
 
 **Files (cấu trúc đích của `web/src/`):**
 
 | Thư mục | Chứa |
 |---|---|
-| `shell/` | `AppFrame`, `nav`, `route` (từ `app.tsx`), `PageTabs`, `PageState` |
+| `shell/` | `AppFrame`, `nav`, `route` (từ `app.tsx`), `PageTabs`, `PageState`, `shell.css` |
 | `features/chat/` | `Chat.tsx`, `Chat.css`, `chat/*`, `api/chat.ts` |
 | `features/video/` | `Videos.tsx`, `Videos.css`, `VideoCard.tsx`, `VideoViewer.tsx`, `api.ts` |
 | `features/voice/` | Tạo giọng, Kho giọng, Phát âm, Hiệu ứng, Lồng tiếng, Dự án giọng, So A/B, cùng thành phần và API của chúng |
@@ -170,17 +181,18 @@ Một nhóm trong `features/` không import nhóm khác; dùng chung thì đưa 
 **Interfaces — Consumes:** API Task 3. **Produces:** `NAV: Group[]` với `Group = {id, label, icon, pages: PageDef[]}`; `findPage(id): PageDef`; `groupOf(id): Group`.
 
 - [ ] **Step 1:** Commit dời tệp, chưa đổi hành vi. Vitest và e2e cũ xanh.
-- [ ] **Step 2:** Test trước cho điều hướng: đủ 5 mục đúng nhãn, đúng thứ tự; mọi id trang cũ mở đúng trang và sáng đúng nhóm, giữ tham số; bấm một nhóm mở trang con dùng gần nhất, lần đầu mở trang con đầu tiên; `/studio/` mở Trò chuyện; id lạ mở Trò chuyện. Test cũ vào `/studio/` để tạo giọng thì đổi sang `/studio/#/tao-giong`.
-- [ ] **Step 3:** Cài thanh bên và hàng tab theo Thiết kế. Mục con là liên kết có `aria-current="page"`. Đi được bằng bàn phím. Tiêu đề trang không lặp lại chữ của tab ngay phía trên: giữ `h2`, bỏ phần trùng về mặt nhìn bằng cách bố trí, không bằng cách bỏ khỏi trình đọc màn hình. Trang đang nhập dở (lời đọc, tin nhắn) không mất nội dung khi đổi mục rồi quay lại.
-- [ ] **Step 4:** Trang Video: lưới thẻ 9:16, thẻ ngang giữ đúng tỉ lệ trong khung. Mỗi thẻ có ảnh, tên (tối đa hai dòng), một dòng phụ "Đã xong · 1:02 · 22/12 · 4 bản". Tìm không phân biệt dấu và hoa thường. Lọc trạng thái kèm số đếm, lọc kênh, sắp Mới nhất hoặc Tên. Bộ lọc nằm trên địa chỉ trang để tải lại vẫn còn.
-- [ ] **Step 5:** Bấm thẻ mở khung xem: trình phát có phụ đề bật tắt, danh sách phiên bản chia Bản chính và Bản thử, nút **Chat để sửa** (nút chính duy nhất), **Tải MP4**, **Tải SRT**, **Mở thư mục**. Esc đóng và trả tiêu điểm về thẻ. Địa chỉ `#/video?key=…` mở thẳng khung xem.
-- [ ] **Step 6:** **Chat để sửa** mở hội thoại mới với ô nhập điền sẵn `Sửa video <tên> (projects/<slug>): `, không tự gửi. Nếu ô nhập đang có nháp thì giữ nháp và chèn câu này lên đầu. `slug` là `null` thì điền tên tệp thay thư mục. Thẻ Chưa dựng có nút **Chat để dựng** theo cùng cách.
-- [ ] **Step 7:** Trạng thái phải có: đang quét lần đầu, trống, không khớp bộ lọc (kèm nút xóa lọc), lỗi, mất tệp, đang dựng. Danh sách 200 video vẫn cuộn mượt; ảnh tải trễ; mỗi lúc chỉ một video phát.
-- [ ] **Step 8:** Cập nhật `web/DESIGN.md` (điều hướng, hàng tab, thẻ video). Chụp Trò chuyện, Video, khung xem, Tạo giọng, Kho giọng, Công cụ, Cài đặt ở 1920, 1366, 768, 390, 320, sáng và tối, lưu vào `%TEMP%\studio-web-t4\`. Tự xem ảnh, sửa chỗ tràn chữ, lệch hàng, chồng chữ.
-- [ ] **Step 9:** Chạy bộ `web`, toàn bộ e2e và `studio_app`. Commit mã, rồi `build(web): refresh studio bundle` riêng cho `web/dist`.
+- [ ] **Step 2:** Test trước cho điều hướng: đủ 5 mục đúng nhãn, đúng thứ tự; mọi id trang cũ mở đúng trang và sáng đúng nhóm, giữ tham số; bấm một nhóm mở trang con dùng gần nhất, lần đầu mở trang con đầu tiên; `/studio/` và id lạ mở Trò chuyện. Test cũ vào `/studio/` để tạo giọng thì đổi sang `/studio/#/tao-giong`.
+- [ ] **Step 3:** Khung chung theo mục 1, 2, 6 của `studio.css`. Từ 1024 px là cột trái 88 px; dưới 1024 px là thanh dưới đáy, trình phát âm thanh nằm ngay trên thanh này. Hàng tab tự đưa tab đang mở vào vùng thấy. Trang có tab giữ `h2` dạng `sr-only`; nút ở đầu trang giữ chỗ bên phải. Dưới 1024 px nút đổi màu nằm trong Cài đặt, mục "Màu giao diện". Nội dung đang nhập dở (lời đọc, tin nhắn) không mất khi đổi mục rồi quay lại.
+- [ ] **Step 4:** Trang Video theo `videoPage` và `card`. Tìm không phân biệt dấu và hoa thường, cả tên lẫn `key`. Trạng thái, kênh, sắp xếp, từ khóa nằm trên địa chỉ trang để tải lại vẫn còn. Số đếm tính trên toàn kho. Ngày lấy từ `updated`, theo giờ máy.
+- [ ] **Step 5:** Khung xem theo `viewer`: từ 1100 px là cột phải 416 px, lưới bên trái vẫn dùng được; nhỏ hơn là `dialog` toàn màn hình. Esc hoặc nút Đóng trả tiêu điểm về thẻ. `#/video?key=…` mở thẳng khung xem. Bấm phiên bản thì đổi video, thông số và ba nút tải theo phiên bản đó. Tên phiên bản theo `versionName`. Đổi SRT sang WebVTT ngay trong trình duyệt để hiện phụ đề. Mỗi lúc chỉ một thứ phát: mở video thì dừng trình phát giọng và ngược lại.
+- [ ] **Step 6:** **Chat để sửa** / **Chat để dựng** mở hội thoại mới, điền sẵn `Sửa video “<tên>” (projects/<slug>): ` hoặc `Dựng video …`, con trỏ ở cuối, không tự gửi. Ô nhập đang có nháp thì giữ nháp và chèn câu này lên đầu. `slug` là `null` thì điền tên tệp thay cho `projects/<slug>`. **Video mới** mở hội thoại mới, giữ nháp đang có.
+- [ ] **Step 7:** Trạng thái theo bản mẫu: đọc lần đầu (`items` rỗng và `refreshing`), trống, không khớp bộ lọc, lỗi, mất tệp, đang dựng. Có lỗi nhưng còn danh sách cũ thì vẫn hiện danh sách. Phiên bản tải lỗi 404 thì báo mất tệp ở đúng phiên bản đó. Chấm vàng ở mục Video hiện trên mọi trang khi có video đang dựng. Hỏi lại kho mỗi 3 giây khi `refreshing`, mỗi 10 giây khi có video đang dựng, còn lại chỉ khi mở trang Video hoặc cửa sổ được chọn lại; không hỏi khi cửa sổ bị ẩn. Danh sách 200 video vẫn cuộn mượt, ảnh tải trễ.
+- [ ] **Step 8:** So với bản mẫu. Chạy `docs/mockups/studio/shots.mjs` (mỗi màu một tiến trình), rồi chụp ứng dụng thật ở **đúng danh sách màn, trạng thái, cỡ và màu trong tệp đó**, dùng dữ liệu giả lấy từ `data.js` và `posters/`. Ghép từng cặp mẫu | thật vào `%TEMP%\studio-web-t4\`. Tự xem từng cặp. Vị trí và kích thước của thanh bên, tab, đầu trang, bộ lọc, thẻ, khung xem và nút không lệch quá 2 px. Mọi khác biệt còn lại phải được liệt kê kèm lý do.
+- [ ] **Step 9:** Cập nhật `web/DESIGN.md` (điều hướng, hàng tab, thẻ video, khung xem) đúng theo bản mẫu. Chạy bộ `web`, toàn bộ e2e và `studio_app`. Commit mã, rồi `build(web): refresh studio bundle` riêng cho `web/dist`.
 
 ### Task 5: QA độc lập và bàn giao (người tích hợp điều phối)
 
+- [ ] **Step 0:** Claude so từng cặp ảnh mẫu | thật của Task 4. Lệch thì trả lại Codex sửa.
 - [ ] **Step 1:** Codex khác QA trên bản đã gộp: chạy mọi bộ test, thử năm điểm Review Focus bằng tay trên trình duyệt, so từng trang cũ với `master` để tìm chức năng bị mất.
 - [ ] **Step 2:** Lỗi thì sửa rồi QA lại, tối đa ba vòng.
 - [ ] **Step 3:** Người dùng xem ảnh và bản chạy thử, sau đó mở PR vào `master`.
