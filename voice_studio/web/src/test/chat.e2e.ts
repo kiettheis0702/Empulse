@@ -46,6 +46,7 @@ async function setup(page: Page, initial: Row[] = [], fail = false) {
     const url = new URL(req.url())
     const path = url.pathname
     const json = (body: unknown, status = 200) => route.fulfill({ json: body, status })
+    if (/media\/(gone|busy)$/.test(path)) return json({}, path.endsWith('gone') ? 404 : 500)
     if (path === '/v1/jobs') return json({ jobs: [] })
     if (path.endsWith('/conversations'))
       return json(req.method() === 'POST' ? { ...conv, id: 'new' } : [conv])
@@ -399,6 +400,19 @@ test('tin đầu gửi lỗi vẫn thuộc hội thoại vừa tạo, không nh�
   await button(page, 'Gửi').click()
   await expect.poll(() => api.sent.length).toBe(2)
   expect(api.sent[1]).toEqual(api.sent[0])
+})
+test('bản dựng cũ đã dọn thì nói rõ, lỗi khác vẫn giữ khung phát', async ({ page }) => {
+  const probe = page.waitForResponse((r) => r.url().endsWith('/busy') && r.request().resourceType() === 'fetch')
+  await setup(page, [
+    ['turn_start', message],
+    ['artifact', { id: 'a', kind: 'video', title: 'Bản nháp 1', url: '/v1/videos/a/media/gone' }],
+    ['artifact', { id: 'b', kind: 'video', title: 'Bản nháp 2', url: '/v1/videos/a/media/busy' }],
+  ])
+  await probe
+  const log = page.getByRole('log')
+  await expect(log.getByText('Tệp này không còn trên máy')).toHaveCount(1)
+  await expect(log.getByLabel('Bản nháp 1', { exact: true })).toHaveCount(0)
+  await expect(log.getByLabel('Bản nháp 2', { exact: true })).toBeVisible()
 })
 test('thẻ hết hạn khi trả lời muộn và thẻ tệp chịu được trường mới', async ({ page }) => {
   await setup(page, [
