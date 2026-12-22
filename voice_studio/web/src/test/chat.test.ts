@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { reduceChat, initialChat, threadItems, type ChatEvent } from '../pages/chat/events'
 import { shortTitle } from '../pages/chat/MessageInput'
 
-function replay(...rows: [string, object, (number | null)?, string?][]) {
+function replay(...rows: [string, object, (number | null)?, (string | null)?][]) {
   return rows.reduce(
     (state, [type, data, seq, turn_id = 't'], i) =>
       reduceChat(state, { type, data, seq: seq === undefined ? i + 1 : seq, turn_id } as ChatEvent),
@@ -79,13 +79,13 @@ it('giữ tin xếp hàng ở lượt sau khi lượt trước còn phát chữ'
 
 it('bỏ qua trường phụ của tệp và việc dựng khi phân loại tin', () => {
   const state = replay(
-    ['artifact', { artifact_id: 'a', kind: 'video', title: 'Bản nháp', type: 'question' }],
-    ['job', { job_id: 'j', type: 'render', status: 'queued' }],
-    ['job', { job_id: 'j', status: 'running' }],
+    ['artifact', { id: 'a', url: '/v1/videos/a/media/a', kind: 'video', title: 'Bản nháp', type: 'question' }],
+    ['job', { job_id: 'j', type: 'render', state: 'queued' }],
+    ['job', { job_id: 'j', state: 'running' }],
   )
   expect(threadItems(state.events)).toMatchObject([
     { type: 'artifact', title: 'Bản nháp' },
-    { type: 'job', status: 'running' },
+    { type: 'job', state: 'running' },
   ])
 })
 it('đặt tên hội thoại theo câu đầu và không cắt giữa từ', () => {
@@ -94,4 +94,39 @@ it('đặt tên hội thoại theo câu đầu và không cắt giữa từ', ()
   const long = shortTitle('Tôi muốn một video thật dài giải thích vì sao bầu trời có màu xanh vào ban ngày')
   expect(long).toBe('Tôi muốn một video thật dài giải thích vì sao bầu trời có…')
   expect(shortTitle('a'.repeat(90))).toHaveLength(61)
+})
+
+it('việc dựng chạy ngoài lượt đứng đúng chỗ và cập nhật tại chỗ', () => {
+  const job = { job_id: 'j', slug: 'a', preview: true, step: 0, total: 6, reason: '' }
+  const question = { request_id: 'q', next_message: true, questions: [{ question: 'Màu?', options: [] }] }
+  let state = replay(
+    start,
+    ['job', { ...job, state: 'queued' }, 2, null],
+    ['question', question, 3, null],
+    ['turn_end', { status: 'done' }],
+  )
+  expect(state).toMatchObject({ running: false, building: true })
+  // The answer to this question arrives as the next message, so the turn end must keep it open.
+  expect(threadItems(state.events).at(-1)).toMatchObject({ type: 'question', request_id: 'q' })
+  expect(threadItems(state.events).at(-1)).not.toHaveProperty('expired', true)
+  const more: [string, object, number, string | null][] = [
+    ['notice', { kind: 'queued', role: 'system', client_id: 's', text: 'Đã dựng' }, 5, 'u'],
+    ['turn_start', { role: 'system', client_id: 's', text: 'Đã dựng' }, 6, 'u'],
+    ['turn_end', { status: 'done' }, 7, 'u'],
+    ['approval', { request_id: 'p' }, 8, null],
+    ['job', { ...job, state: 'done' }, 9, null],
+    ['answered', { request_id: 'p', allow: true }, 10, null],
+    ['notice', { kind: 'queued', client_id: 'b', text: 'Xanh' }, 11, 'v'],
+  ]
+  for (const [type, data, seq, turn_id] of more)
+    state = reduceChat(state, { type, data, seq, turn_id } as ChatEvent)
+  expect(state.building).toBe(false)
+  expect(threadItems(state.events)).toMatchObject([
+    { type: 'user' },
+    { type: 'job', state: 'done' },
+    { type: 'question', answer: { allow: true } },
+    { type: 'user', role: 'system' },
+    { type: 'approval', answer: { allow: true } },
+    { type: 'user', text: 'Xanh' },
+  ])
 })

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUpLeft, Clapperboard, Link2, Mic, Scissors, Video } fro
 import type { Message, VideoContext } from '../../api/chat'
 import { threadItems } from './events'
 import { ArtifactCard } from './ArtifactCard'
+import { JobCard } from './JobCard'
 import { ApprovalCard } from './ApprovalCard'
 import { QuestionCard } from './QuestionCard'
 import { ToolStep } from './ToolStep'
@@ -51,14 +52,6 @@ const Reply = memo(function Reply({ text }: { text: string }) {
 export function contextLabel(ctx: VideoContext) {
   const sec = Math.floor(ctx.at_sec)
   return 'Cảnh ' + ctx.scene_id + ' · ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
-}
-const jobLabels: Record<string, string> = {
-  queued: 'Đang xếp hàng',
-  running: 'Đang dựng',
-  done: 'Đã dựng xong',
-  failed: 'Dựng thất bại',
-  interrupted: 'Bị ngắt',
-  cancelled: 'Đã hủy',
 }
 
 export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message>) => void }) {
@@ -111,6 +104,12 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
               const { key } = item
               switch (item.type) {
                 case 'user':
+                  if (item.role === 'system')
+                    return (
+                      <p key={key} className="meta">
+                        Tự xem lại bản vừa dựng
+                      </p>
+                    )
                   return (
                     <div key={key} className="chat-user">
                       {item.context && <small>{contextLabel(item.context)}</small>}
@@ -138,6 +137,12 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
                       </div>
                     )
                   }
+                  if (item.type === 'question' && item.next_message && item.answer)
+                    return (
+                      <p key={key} className="meta">
+                        {item.questions[0].question}
+                      </p>
+                    )
                   if (item.expired || item.answer) {
                     const label = item.expired
                       ? 'Đã hết hiệu lực'
@@ -160,20 +165,26 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
                       key={key}
                       id={item.request_id}
                       questions={item.questions}
-                      answer={chat.answer}
+                      answer={
+                        item.next_message
+                          ? (rid, body) =>
+                              chat.send({
+                                // The question can be answered once, even after a double click.
+                                client_id: 'answer-' + rid,
+                                text: 'answers' in body ? Object.values(body.answers).join('\n') : 'Bỏ qua',
+                                attachments: [],
+                              })
+                          : chat.answer
+                      }
                     />
                   ) : (
                     <ApprovalCard key={key} data={item} answer={chat.answer} />
                   )
                 }
                 case 'artifact':
-                  return <ArtifactCard key={key} title={item.title} />
+                  return <ArtifactCard key={key} item={item} />
                 case 'job':
-                  return (
-                    <p key={key} className="meta">
-                      {item.title} {jobLabels[item.status ?? ''] ?? 'Tác vụ video'}
-                    </p>
-                  )
+                  return <JobCard key={key} job={item} />
                 case 'limit':
                   return (
                     <p className="warn" key={key}>

@@ -384,7 +384,7 @@ test('tin đầu gửi lỗi vẫn thuộc hội thoại vừa tạo, không nh�
 test('thẻ hết hạn khi trả lời muộn và thẻ tệp chịu được trường mới', async ({ page }) => {
   await setup(page, [
     ['turn_start', message],
-    ['artifact', { artifact_id: 'a', kind: 'video', title: 'Bản nháp', extra: 'v2' }],
+    ['artifact', { id: 'a', kind: 'video', title: 'Bản nháp', url: '/v1/videos/a/media/a', extra: 'v2' }],
     ['approval', approval],
   ])
   await page.route('**/answers/*', (route) => route.fulfill({ status: 409, json: { detail: 'Đã đóng' } }))

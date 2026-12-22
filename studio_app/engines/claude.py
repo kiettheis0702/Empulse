@@ -126,8 +126,16 @@ TOOLS = {
     "WebSearch": ("web", "query", "Tra web"),
     "WebFetch": ("web", "url", "Đọc trang web"),
     "AskUserQuestion": ("other", "", "Hỏi bạn"),
+    "ToolSearch": ("other", "query", "Chuẩn bị công cụ"),
+    "Task": ("other", "description", "Giao việc phụ"),
 }
 STUDIO = "mcp__studio__"
+TOOLS |= {STUDIO + name: ("mcp", field, label) for name, field, label in (
+    ("video_list", "", "Tìm video"), ("video_open", "slug", "Mở video"),
+    ("video_check", "slug", "Kiểm tra video"), ("video_build", "slug", "Dựng video"),
+    ("job_status", "", "Xem tiến độ"), ("voice_search", "query", "Tìm giọng"),
+    ("voice_check", "voice", "Soát lời đọc"), ("voice_speak", "text", "Tạo giọng"),
+    ("show", "title", "Đưa lên màn hình"), ("ask_user", "question", "Hỏi bạn"))}
 
 
 def action_for(tool, inputs):

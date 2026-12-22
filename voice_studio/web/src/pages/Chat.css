@@ -187,6 +187,30 @@
 .chat-tools pre {
   margin: 6px 0;
 }
+.chat-artifact {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.chat-artifact :is(video, img) {
+  display: block;
+  max-width: min(100%, 420px);
+  max-height: min(56dvh, 520px);
+  border-radius: 12px;
+  background: var(--field);
+}
+.chat-artifact audio {
+  width: min(100%, 420px);
+}
+.chat-job {
+  display: grid;
+  gap: 6px;
+}
+.chat-job progress {
+  width: min(100%, 420px);
+  height: 4px;
+  accent-color: var(--gold);
+}
 .chat-end {
   display: flex;
   align-items: center;

@@ -132,6 +132,17 @@ def repo_file(repo: Path, raw: str) -> Path:
     raise ValueError("Đường dẫn không được phép.")
 
 
+def only_lists(action: Action) -> bool:
+    """Looking at another project must neither lock it nor bind the conversation to it."""
+    words = _words(action.command)
+    if action.kind != "command" or not words:
+        return False
+    name, args = words[0].lower().removesuffix(".exe"), words[1:]
+    if name not in _LIST_FLAGS or (name == "git" and args[:1] not in (["status"], ["diff"], ["log"], ["show"])):
+        return False
+    return all(not a.startswith("-") or a in _LIST_FLAGS[name] for a in args)
+
+
 def action_projects(repo: Path, action: Action):
     """Use the same operand grammar as the shell policy for project locks."""
     words = _words(action.command)

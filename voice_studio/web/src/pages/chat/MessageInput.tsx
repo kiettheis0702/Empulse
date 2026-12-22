@@ -344,7 +344,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
             </FieldSelect>
           </div>
           <div className="ml-auto flex gap-2">
-            {chat.running && (
+            {(chat.running || chat.building) && (
               <button className="btn" onClick={stop}>
                 <Square aria-hidden />
                 Dừng

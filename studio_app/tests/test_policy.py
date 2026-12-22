@@ -402,3 +402,15 @@ def test_plain_reads_and_folders(check):
         assert check(cmd).decision == "ask"
     for cmd in ("cat .env", "type projects/tokens.json"):
         assert check(cmd).decision == "deny"
+
+
+@pytest.mark.parametrize("command,expected", [
+    ("ls projects/demo", True), ("cat -n projects/demo/film.js", True), ("git status --short", True),
+    ("rg -n title projects/demo", True),
+    ("git checkout projects/demo", False), ("git diff --output=projects/demo/x", False),
+    ("rg --pre tool x", False), ("cat a > projects/demo/x", False), ("cat a; rm projects/demo/x", False),
+    ("mkdir projects/demo/x", False), ("", False),
+])
+def test_only_lists(command, expected):
+    from studio_app.policy import Action, only_lists
+    assert only_lists(Action("command", command=command)) is expected

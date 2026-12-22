@@ -118,3 +118,39 @@ def test_busy_project_read_only(setup_video):
     wait_for(lambda: events(runner.store, a, "turn_end"))
     assert not runner.open_project(b, "demo")["read_only"]
     assert runner._decide(b, allow, write).decision == "allow"
+
+
+def test_looking_neither_binds_nor_waits_and_chat_continues_during_build(setup_video, tmp_path):
+    from studio_app.policy import Action, Verdict
+
+    runner, cid = setup_video
+    allow = lambda action: Verdict("allow", "", "low")
+    look = Action("command", command="ls projects/demo")
+    assert runner._decide(cid, allow, look).decision == "allow"
+    assert not runner.store.get(cid)["project_slug"]
+
+    runner.open_project(cid, "demo")
+    (tmp_path / "hang").touch()
+    jid = runner.lane.submit("demo", preview=True, conv_id=cid)["job_id"]
+    wait_for((tmp_path / "pids").exists)
+    assert runner._decide(cid, allow, look).decision == "allow"
+    assert runner._decide(cid, allow, Action("command", command="git checkout projects/demo")).decision == "deny"
+    assert runner._decide(cid, allow, Action("write", ("projects/demo/film.js",))).decision == "deny"
+    runner.submit(cid, dict(client_id="talk", text="plain"))
+    wait_for(lambda: events(runner.store, cid, "turn_end"))
+    assert events(runner.store, cid, "turn_end")[0]["data"]["status"] == "done"
+    runner.lane.cancel(jid)
+    wait_for(lambda: not runner.lane.active("demo"))
+
+
+def test_repo_option_points_studio_at_another_checkout(tmp_path, monkeypatch):
+    import uvicorn
+    from studio_app import __main__
+    from studio_app.routers import chat
+
+    monkeypatch.setattr(chat, "REPO", chat.REPO)
+    monkeypatch.setattr(uvicorn, "run", lambda *a, **k: None)
+    __main__.main(["--no-browser", "--repo", str(tmp_path)])
+    assert chat.REPO == tmp_path.resolve()
+    with pytest.raises(OSError):
+        __main__.main(["--no-browser", "--repo", str(tmp_path / "missing")])

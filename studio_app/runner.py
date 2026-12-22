@@ -13,7 +13,7 @@ from voice_studio.runtime import state_dir
 from .engines.base import Decide, Engine, EngineSession, SessionSpec, UserTurn
 from .engines.claude import IMAGES
 from .events import Event
-from .policy import Verdict, action_projects, judge
+from .policy import Verdict, action_projects, judge, only_lists
 from .projects import Projects, check_name
 from .render_lane import RenderLane
 from .store import Store
@@ -90,7 +90,8 @@ class Runner:
 
     def _decide(self, cid, decide, action):
         verdict = decide(action)
-        if verdict.decision == "deny" or action.kind not in ("write", "command", "delete"):
+        if (verdict.decision == "deny" or action.kind not in ("write", "command", "delete")
+                or only_lists(action)):
             return verdict
         # Called under the engine's lock. Never take the runner lock here.
         with self.store.lock:
@@ -172,7 +173,8 @@ class Runner:
                 tid = message["turn_id"]
                 chat.stopping = False
                 slug = self.store.get(cid)["project_slug"]
-                if slug and (self.busy(slug, cid) or self.lane.active(slug)):
+                # The user may keep talking during a build. _decide still refuses edits until it ends.
+                if slug and self.busy(slug, cid):
                     self.store.finish(cid, tid, Event("turn_end", dict(status="failed", retryable=True,
                                       error="Dự án đang bận, chỉ được đọc.")))
                     continue
