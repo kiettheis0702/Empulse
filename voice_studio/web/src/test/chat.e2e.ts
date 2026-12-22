@@ -289,6 +289,25 @@ test('không kéo xuống khi đang đọc tin cũ, mất kết nối, hạn m�
   await page.evaluate(() => window.dispatchEvent(new Event('disconnect')))
   await expect(page.getByText(/Mất kết nối/)).toBeVisible()
 })
+test('cuộn lên giữa lúc chữ đang chạy không bị kéo về cuối', async ({ page }) => {
+  await setup(page, [
+    ['turn_start', message],
+    ['text', { message_id: 'm', text: 'Đoạn văn.\n\n'.repeat(100) }],
+  ])
+  const log = page.getByRole('log')
+  await expect(log).toContainText('Đoạn văn.')
+  // Text grows every frame, as in a fast reply. The reader moves up in the middle of it.
+  await log.evaluate(async (el) => {
+    for (let i = 0; i < 30; i++) {
+      const data = { message_id: 'n', text: 'Dòng mới.\n\n'.repeat(i + 1) }
+      window.dispatchEvent(new CustomEvent('row', { detail: ['text', data] }))
+      if (i === 10) el.scrollTop = 200
+      await new Promise(requestAnimationFrame)
+    }
+  })
+  expect(await log.evaluate((el) => el.scrollTop)).toBe(200)
+  await expect(button(page, 'Tới tin mới nhất')).toBeVisible()
+})
 test('vẫn theo tin mới khi video tải xong và cao thêm', async ({ page }) => {
   await setup(page, [
     ['turn_start', message],

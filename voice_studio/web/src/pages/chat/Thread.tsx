@@ -57,7 +57,13 @@ export function contextLabel(ctx: VideoContext) {
 export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message>) => void }) {
   const items = useMemo(() => threadItems(chat.events), [chat.events])
   const log = useRef<HTMLDivElement>(null)
-  const [follow, setFollow] = useState(true)
+  const [follow, showFollow] = useState(true)
+  // Read by the resize observer in the same frame as a scroll, before React renders again.
+  const following = useRef(true)
+  function setFollow(on: boolean) {
+    following.current = on
+    showFollow(on)
+  }
   const lastPrompt = useRef<Element | null>(null)
   const lastTop = useRef(0)
   function latest() {
@@ -66,9 +72,14 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
     lastTop.current = el.scrollTop
     setFollow(true)
   }
+  /** Still following, unless the reader has moved up and the scroll event is yet to come. */
+  function keeps(el: HTMLElement) {
+    if (el.scrollTop < lastTop.current && el.scrollHeight - el.scrollTop - el.clientHeight >= 48) setFollow(false)
+    return following.current
+  }
   useLayoutEffect(() => {
-    if (!follow) return
     const el = log.current!
+    if (!follow || !keeps(el)) return
     const card = el.querySelector<HTMLElement>('.chat-prompt')
     if (card && lastPrompt.current !== card) {
       card.focus({ preventScroll: true })
@@ -83,7 +94,7 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
     const el = log.current!
     if (!follow || !el.firstElementChild) return
     const observer = new ResizeObserver(() => {
-      if (!el.querySelector('.chat-prompt')) latest()
+      if (keeps(el) && !el.querySelector('.chat-prompt')) latest()
     })
     observer.observe(el.firstElementChild)
     return () => observer.disconnect()
