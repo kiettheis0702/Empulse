@@ -53,3 +53,11 @@ def test_engine_uses_planned_mode(monkeypatch):
             mode = planned_mode(chunk.normalized.spans, config)
             take = engine.synthesize_take(chunk, None, config, seed=42)
             assert take.mode_used.startswith("voxcpm2:" + mode), case["id"]
+
+def test_custom_reading_overrides_new_abbreviations(tmp_path):
+    from voice_studio.normalizer import VietnameseTextNormalizer
+
+    path = tmp_path / "terms.json"
+    path.write_text(json.dumps({"HSA": "hát sa", "V-SAT": "vê sát"}), encoding="utf8")
+    normalizer = VietnameseTextNormalizer(custom_lexicon_path=path)
+    assert normalizer.normalize("HSA và V-SAT").voxcpm_text == "Hát sa và vê sát"

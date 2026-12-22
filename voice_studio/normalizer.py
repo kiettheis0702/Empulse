@@ -27,6 +27,12 @@ from . import lexicon
 # ---------------------------------------------------------------------------
 
 DEFAULT_VI_ABBREVIATIONS: dict[str, str] = {
+    "HSA": "hát ét a",
+    "TSA": "tê ét a",
+    "V-SAT": "vi sát",
+    "TCN": "trước công nguyên",
+    "M-TP": "em ti pi",
+    "MV": "em vi",
     "THPT": "trung học phổ thông",
     "THCS": "trung học cơ sở",
     "SGK": "sách giáo khoa",
@@ -101,13 +107,6 @@ STEM_SYMBOL_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bkm²\b"), "ki lô mét vuông"),
     (re.compile(r"\bm³\b"), "mét khối"),
     (re.compile(r"\bm²\b"), "mét vuông"),
-    (re.compile(r"Δ"), " đen ta "),
-    (re.compile(r"π"), " pi "),
-    (re.compile(r"α"), " an pha "),
-    (re.compile(r"β"), " bê ta "),
-    (re.compile(r"γ"), " gam ma "),
-    (re.compile(r"ω"), " ô mê ga "),
-    (re.compile(r"Ω"), " ôm "),
     (re.compile(r"≥"), " lớn hơn hoặc bằng "),
     (re.compile(r"≤"), " nhỏ hơn hoặc bằng "),
     (re.compile(r"≠"), " khác "),
@@ -117,6 +116,25 @@ STEM_SYMBOL_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"⇒|->|→"), ", suy ra "),
     (re.compile(r"⇔|<->|↔"), " tương đương "),
 ]
+
+GREEK_NAMES = {
+    "Δ": "đen ta", "π": "pi", "α": "an pha", "β": "bê ta", "γ": "gam ma",
+    "ω": "ô mê ga", "Ω": "ôm", "λ": "lam đa", "ρ": "rô", "θ": "tê ta",
+}
+GREEK_CHARS = "".join(GREEK_NAMES)
+RE_GREEK = re.compile(f"([{GREEK_CHARS}])([²³]?)")
+RE_CLAUSE = re.compile(r"(?:[^,.;!?\n]|(?<=\d)[.,](?=\d)|(?<=\b[A-Za-z])\.(?=[A-Za-z]\b))+")
+RE_FORCE = re.compile(r"\b(?:F|(?i:lực|trọng\s+lượng))\b")
+
+
+def _expand_contextual_units(match: re.Match[str]) -> str:
+    clause = match.group()
+    if RE_FORCE.search(clause):
+        clause = re.sub(r"\b(\d+(?:[.,]\d+)?)\s*N\b", r"\1 niu tơn", clause)
+    if "=" in clause:
+        clause = re.sub(r"(?<=\b[A-Za-z])\.(?=[A-Za-z]\b)", " nhân ", clause)
+    return clause
+
 
 SUBSCRIPT_MAP = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
@@ -219,7 +237,7 @@ RE_SPEAKER_PREFIX = re.compile(
 RE_ASCII_WORD = re.compile(r"\b[A-Za-z](?:[A-Za-z'-]{0,23}[A-Za-z])?\b")
 RE_ROMAN_STANDALONE = re.compile(r"^[IVXLCDM]{2,8}$")
 RE_ROMAN_CONTEXT = re.compile(
-    r"\b([Tt]hế\s+[Kk][ỷỉ]|[Cc]hương|[Pp]hần|[Kk]ho[áa]|[Tt]ập|[Bb]ài|[Mm]ục|[Ll]oại|[Cc]ấp|[Qq]uyển|[Hh]ồi|[Đđ]ại\s+[Hh]ội|[Ll]ần(?:\s+thứ)?|[Tt]hế\s+hệ)\s+([IVXLCDM]{1,8})\b"
+    r"\b([Tt]hế\s+[Kk][ỷỉ]|[Đđ]ịnh\s+luật|[Cc]hương|[Pp]hần|[Kk]ho[áa]|[Tt]ập|[Bb]ài|[Mm]ục|[Ll]oại|[Cc]ấp|[Qq]uyển|[Hh]ồi|[Đđ]ại\s+[Hh]ội|[Ll]ần(?:\s+thứ)?|[Tt]hế\s+hệ)\s+([IVXLCDM]{1,8})\b"
 )
 RE_EMAIL = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)\b")
 RE_URL_DOMAIN = re.compile(
@@ -514,6 +532,11 @@ class VietnameseTextNormalizer:
 
     def _expand_abbreviations_and_stem(self, text: str) -> str:
         out = unicodedata.normalize("NFC", text)
+        if "N" in out or "=" in out:
+            out = RE_CLAUSE.sub(_expand_contextual_units, out)
+        out = re.sub(r"\b(\d+(?:[.,]\d+)?)M(?=\s+(?i:views?|lượt|người|đồng|USD|subs?|follows?)\b)",
+                     r"\1 triệu", out)
+        out = re.sub(r"\btriệu\s+USD\b", "triệu đô la", out)
         # Convert variable subscripts like x₁ -> x 1
         out = re.sub(
             r"\b([a-zA-Z])([₀₁₂₃₄₅₆₇₈₉]+)\b",
@@ -622,7 +645,7 @@ class VietnameseTextNormalizer:
             word = match.group(0)
             if word.startswith("__PROT") and word.endswith("__"):
                 return word
-            if word.startswith("__URLSHIELD") and word.endswith("__"):
+            if word.startswith("__LITERALSHIELD") and word.endswith("__"):
                 return word
             if RE_ROMAN_STANDALONE.fullmatch(word) and _roman_to_int(word) is not None:
                 return word
@@ -733,7 +756,7 @@ class VietnameseTextNormalizer:
         # Step 1: Expand Vietnamese abbreviations and STEM symbols outside protected <en>, <math>, and email/URL spans
         en_saved: list[str] = []
         math_saved: list[str] = []
-        url_saved: list[str] = []
+        literal_saved: list[str] = []
 
         def _save_en(m: re.Match[str]) -> str:
             en_saved.append(m.group(1).strip())
@@ -744,12 +767,12 @@ class VietnameseTextNormalizer:
             return f"__MATHBLOCK{len(math_saved) - 1}__"
 
         def _save_email(m: re.Match[str]) -> str:
-            url_saved.append(_format_spoken_email(m))
-            return f"__URLSHIELD{len(url_saved) - 1}__"
+            literal_saved.append(_format_spoken_email(m))
+            return f"__LITERALSHIELD{len(literal_saved) - 1}__"
 
         def _save_url(m: re.Match[str]) -> str:
-            url_saved.append(_format_spoken_url(m))
-            return f"__URLSHIELD{len(url_saved) - 1}__"
+            literal_saved.append(_format_spoken_url(m))
+            return f"__LITERALSHIELD{len(literal_saved) - 1}__"
 
         applied = []
         source = raw if self.for_asr else self._apply_rules(raw, voice_id, applied)
@@ -757,7 +780,16 @@ class VietnameseTextNormalizer:
         masked = RE_MATH_TAG.sub(_save_math, masked)
         masked = RE_EMAIL.sub(_save_email, masked)
         masked = RE_URL_DOMAIN.sub(_save_url, masked)
-        expanded = self._expand_abbreviations_and_stem(normalize_products(masked))
+        # Shield spoken Greek names like URLs: sea-g2p spells out short words beside "=".
+        def _save_greek(m: re.Match[str]) -> str:
+            power = {"": "", "²": " bình phương", "³": " lập phương"}[m[2]]
+            literal_saved.append(GREEK_NAMES[m[1]] + power)
+            return f" __LITERALSHIELD{len(literal_saved) - 1}__ "
+
+        masked = normalize_products(masked)
+        masked = re.sub(rf"(=\s*)[-−]\s*(?=[{GREEK_CHARS}\d]|[a-zA-Z]\b)", r"\1 trừ ", masked)
+        masked = RE_GREEK.sub(_save_greek, masked)
+        expanded = self._expand_abbreviations_and_stem(masked)
         for i, val in enumerate(math_saved):
             expanded = expanded.replace(f"__MATHBLOCK{i}__", f"<math>{val}</math>")
         for i, val in enumerate(en_saved):
@@ -802,7 +834,7 @@ class VietnameseTextNormalizer:
 
         # Step 3: Preserve emotion tags while running sea-g2p normalizer on Vietnamese segments
         warnings = []
-        audit_probe = RE_EMOTION_TAG.sub("", re.sub(r"__(?:ENSEASHIELD|URLSHIELD)\d+__", " ", tagged_shielded))
+        audit_probe = RE_EMOTION_TAG.sub("", re.sub(r"__(?:ENSEASHIELD|LITERALSHIELD)\d+__", " ", tagged_shielded))
         audited = self._sea.audit(audit_probe)
         if audited:
             warnings.append(f"Ký tự đặc biệt đã lọc bỏ khi chuẩn hóa: {''.join(audited)}")
@@ -835,14 +867,15 @@ class VietnameseTextNormalizer:
                         alpha_map[key_a] = f"<en>{en_shield[i_n]}</en>"
                         return key_a
 
-                    def _to_url_alpha_tok(m_u: re.Match[str]) -> str:
+                    def _to_literal_alpha_tok(m_u: re.Match[str]) -> str:
                         i_u = int(m_u.group(1))
-                        key_u = f"qxzurl{_idx_to_alpha(i_u)}qxz"
-                        alpha_map[key_u] = url_saved[i_u]
+                        # An ASCII-only expression makes sea-g2p read operators in English.
+                        key_u = f"qxzchữ{_idx_to_alpha(i_u)}qxz"
+                        alpha_map[key_u] = literal_saved[i_u]
                         return key_u
 
                     sp_alpha = re.sub(r"__ENSEASHIELD(\d+)__", _to_alpha_tok, sp)
-                    sp_alpha = re.sub(r"__URLSHIELD(\d+)__", _to_url_alpha_tok, sp_alpha)
+                    sp_alpha = re.sub(r"__LITERALSHIELD(\d+)__", _to_literal_alpha_tok, sp_alpha)
                     sp_norm = self._sea.normalize(sp_alpha, punc_norm=False).strip()
                     sp_cased = _preserve_original_token_casing(sp_alpha, sp_norm)
                     sp_restored = sp_cased
@@ -858,8 +891,8 @@ class VietnameseTextNormalizer:
                     part.replace("__ELLIPSIS__", "..."),
                 )
                 orig_restored = re.sub(
-                    r"__URLSHIELD(\d+)__",
-                    lambda m_u: url_saved[int(m_u.group(1))],
+                    r"__LITERALSHIELD(\d+)__",
+                    lambda m_u: literal_saved[int(m_u.group(1))],
                     orig_restored,
                 )
                 norm_p = self._restore_expressive_punctuation_and_case(orig_restored, joined_ell)
