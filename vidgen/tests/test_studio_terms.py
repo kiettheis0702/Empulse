@@ -1,6 +1,7 @@
 """End-to-end build contracts, with no network, model or real audio."""
 import io
 import json
+import urllib.error
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -115,11 +116,17 @@ def test_warning_and_partial_cache(studio):
     assert studio.checks[-1]["scenes"] == [{"id": "s1", "text": "Đọc V-ACT."}]
 
 
-def test_offline_check_cli(studio, tmp_path, monkeypatch):
+@pytest.mark.parametrize("server", ["down", "older"])
+def test_offline_check_cli(studio, tmp_path, monkeypatch, server):
     exe = tmp_path / ".venv/Scripts/python.exe"
     exe.parent.mkdir(parents=True)
     exe.touch()
-    monkeypatch.setattr(tts, "_studio_server_up", lambda url: False)
+    if server == "down":
+        monkeypatch.setattr(tts, "_studio_server_up", lambda url: False)
+    else:
+        def missing(req, timeout):
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, io.BytesIO(b"{}"))
+        monkeypatch.setattr(tts.urllib.request, "urlopen", missing)
 
     def run(cmd, **kwargs):
         assert cmd[3:5] == ["lint-script", "demo"]

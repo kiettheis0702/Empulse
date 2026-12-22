@@ -41,7 +41,8 @@ def _report(voice, engine, scenes, options):
             with urllib.request.urlopen(req, timeout=60) as response:
                 return json.loads(response.read())
         except urllib.error.HTTPError as exc:
-            raise tts.TTSError(f"ViVoice không soát được lời ({exc.code}): {tts._http_error_detail(exc)}") from exc
+            if exc.code != 404:  # a server started before this check existed: use the CLI below
+                raise tts.TTSError(f"ViVoice không soát được lời ({exc.code}): {tts._http_error_detail(exc)}") from exc
 
     python = Path(env.get("VOICE_STUDIO_PYTHON") or tts._studio_root() / ".venv/Scripts/python.exe")
     if not python.is_file():
