@@ -47,7 +47,7 @@ VieNeuV3TurboEngine = None
 # Total takes per chunk (first pass + self-heal retries) when ASR verification is on.
 MAX_TAKES_PER_CHUNK = 4
 TAKE_SYNTH_VERSION = "1"   # bump when synthesis logic changes (invalidates cached WAVs)
-TAKE_QA_VERSION = "6"      # Position-specific accepted ASR readings
+TAKE_QA_VERSION = "7"      # English probes on individual WAVs
 
 
 @dataclass
@@ -695,6 +695,16 @@ class VoiceStudioPipeline:
             reranker.score_candidates(
                 ch, unscored, use_asr=cfg.enable_asr_rerank, ref_embedding=ch_emb, speaker_encoder=speaker_enc
             )
+            if cfg.enable_asr_rerank and ch.normalized.has_english:
+                from .qa import check_english_spans
+                for t in unscored:
+                    check_cancelled(cancel_check)
+                    t.english_spans = check_english_spans(t, ch, reranker._asr)
+                    for span in t.english_spans:
+                        if span.verdict == "suspect":
+                            t.qa_notes.append(f"Cần nghe lại tiếng Anh “{span.text}”, máy nghe “{span.heard}”.")
+                        elif span.verdict == "unmeasured":
+                            t.qa_notes.append(f"Chưa đo được đoạn tiếng Anh “{span.text}”.")
             if use_take_cache and cache_dir is not None:
                 for t in unscored:
                     ck = getattr(t, "_cache_key", None)
@@ -712,6 +722,8 @@ class VoiceStudioPipeline:
 
         def _retry_reason(t: CandidateTake) -> str:
             bits = []
+            if any(s.verdict == "suspect" for s in t.english_spans):
+                bits.append("cần đối chiếu tiếng Anh")
             if t.syllable_errors:
                 bits.append(f"{t.syllable_errors:g} âm tiết sai")
             if int(getattr(t, "en_near_miss", 0)) > 0:
@@ -904,21 +916,6 @@ class VoiceStudioPipeline:
                 use_whisper_words=cfg.enable_asr_rerank,
                 normalizer=chunker.normalizer,
             )
-            if cfg.enable_asr_rerank:
-                from .qa import probe_english_spans
-                for ch, cr, span in zip(chunks, chunk_results, assembled.chunk_spans):
-                    check_cancelled(cancel_check)
-                    if "<en>" not in ch.raw_text.lower():
-                        continue
-                    take = cr.selected
-                    scale = take.duration_sec / max(.001, span.end_sec - span.start_sec)
-                    take.word_times = [((w.t0-span.start_sec)*scale, (w.t1-span.start_sec)*scale)
-                                       for w in words if span.start_sec <= (w.t0+w.t1)/2 < span.end_sec]
-                    if not any(len(x.split()) >= 3 for x in re.findall(r"<en>(.*?)</en>", ch.raw_text, re.I)):
-                        continue
-                    if aligner._asr is None and reranker._asr is None:
-                        reranker.load()
-                    probe_english_spans(take, ch, aligner._asr or reranker._asr)
             al_counts = dict(aligner.last_aligner_counts)
             used_parts = [f"{k}={v}" for k, v in al_counts.items() if v > 0]
             if used_parts:

@@ -1503,10 +1503,15 @@ def test_probe_flags_wrong_english_word():
         assert 1 < len(inp["array"]) / inp["sampling_rate"] < 1.6
         return {"text": "Look at the boat."}
     before = take.total_score
-    assert "board" in qa.probe_english_spans(take, chunk, asr)
-    assert take.needs_review and take.total_score == before
+    from voice_studio.align import AlignedWord
+    times = [AlignedWord("", a, b) for a, b in take.word_times]
+    take.english_spans = qa.check_english_spans(take, chunk, asr, align=lambda *a: times)
+    assert "board" in take.english_spans[0].text
+    assert qa.take_needs_review(take) and take.total_score == before
 
 
-def test_probe_ignores_short_spans():
+def test_probe_without_asr_does_not_retry():
     chunk = ProsodicChunker().chunk_text("Đọc từ này <en>should</en>")[0]
-    assert qa.probe_english_spans(_take(), chunk, None) == []
+    take = _take()
+    take.english_spans = qa.check_english_spans(take, chunk, None)
+    assert not qa.take_needs_retry(take)

@@ -131,7 +131,7 @@ def test_pipeline_cache_and_isolation(monkeypatch, tmp_path, engine, golden):
     assert "vi ây xi ti" in a[0] and "Vi-ác" in b[0]
     assert len({a[1], b[1], golden}) == 3
     assert run(None)[1] == run(load_terms({}))[1] == golden
-    assert pipeline.TAKE_SYNTH_VERSION == "1" and pipeline.TAKE_QA_VERSION == "6"
+    assert pipeline.TAKE_SYNTH_VERSION == "1" and pipeline.TAKE_QA_VERSION == "7"
 
 
 def score(terms, text, heard):

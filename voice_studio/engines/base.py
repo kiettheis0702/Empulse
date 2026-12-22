@@ -38,6 +38,15 @@ class SynthesisConfig:
     watermark: bool = True                  # Keep VieNeu's inaudible provenance watermark (needs resemble-perth)
 
 
+@dataclass(frozen=True)
+class EnglishSpan:
+    text: str
+    heard: str
+    start: float
+    end: float
+    verdict: Literal["ok", "suspect", "unmeasured"]
+
+
 @dataclass
 class CandidateTake:
     seed: int
@@ -59,6 +68,7 @@ class CandidateTake:
     needs_review: bool = False
     word_times: list[tuple[float, float]] = field(default_factory=list)
     qa_notes: list[str] = field(default_factory=list)
+    english_spans: list[EnglishSpan] = field(default_factory=list)
 
 
 @dataclass
