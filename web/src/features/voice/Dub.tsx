@@ -13,7 +13,8 @@ import {
   Save,
 } from 'lucide-react'
 import { api, asset, time, type Voice, type HistoryPage } from '../../shared/api'
-import { useApp, useRoute, go } from '../../shell/app'
+import { useApp } from '../../shell/app'
+import { useRoute, go } from '../../shell/route'
 import { describe } from '../../shared/jobs'
 import { usePlayback } from '../../shared/Player'
 import {
@@ -87,7 +88,7 @@ function Setup() {
   if (library.error && history.error && !library.data && !history.data)
     return (
       <>
-        <h2 className="mb-6">Lồng tiếng</h2>
+        <h2 className="sr-only">Lồng tiếng</h2>
         <section className="surface">
           <PageState
             message={library.error.message}
@@ -102,7 +103,7 @@ function Setup() {
     )
   return (
     <>
-      <h2>Lồng tiếng</h2>
+      <h2 className="sr-only">Lồng tiếng</h2>
       <p className="notice mt-1">
         Kiểm tra mốc và thời lượng trước khi tạo giọng. Bỏ trống phim để chỉ xuất âm thanh và phụ đề.
       </p>

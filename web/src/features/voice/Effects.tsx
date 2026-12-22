@@ -17,7 +17,8 @@ import {
   Undo2,
 } from 'lucide-react'
 import { api, asset, shortName, states, type HistoryItem, type HistoryPage } from '../../shared/api'
-import { useApp, useRoute } from '../../shell/app'
+import { useApp } from '../../shell/app'
+import { useRoute } from '../../shell/route'
 import { active } from '../../shared/jobs'
 import { Listen, usePlayback } from '../../shared/Player'
 import {
@@ -464,7 +465,7 @@ export default function EffectsPage() {
   return (
     <main className="page page-effects" aria-label="Hiệu ứng">
       <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
-        <h2>Hiệu ứng & sắc thái</h2>
+        <h2 className="sr-only">Hiệu ứng & sắc thái</h2>
         {(loadError || jobs.canRetry) && (
           <QueryFailure message={loadError?.message || jobs.problem} retry={retry} />
         )}

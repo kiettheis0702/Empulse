@@ -23,7 +23,7 @@ export default function Models() {
     <main className="page page-models">
       <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
         <div className="model-header">
-          <h2>Mô hình</h2>
+          <h2 className="sr-only">Mô hình</h2>
           {r && (
             <div className="meta flex gap-x-6 gap-y-1 flex-wrap">
               <p>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PanelLeft, PanelRight, Video, X } from 'lucide-react'
-import { go, useRoute } from '../../shell/app'
+import { go, useRoute } from '../../shell/route'
 import { PageState } from '../../shell/PageState'
 import { conversations, type Conversation } from './api/chat'
 import { ConversationList } from './chat/ConversationList'

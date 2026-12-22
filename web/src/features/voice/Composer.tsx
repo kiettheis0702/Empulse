@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, presets, shortName, type Voice, type Config, type Settings, type Preview } from '../../shared/api'
 import { Listen } from '../../shared/Player'
 import { FieldSelect } from '../../shared/FieldSelect'
-import { go } from '../../shell/app'
+import { go } from '../../shell/route'
 import { describe, type Jobs } from '../../shared/jobs'
 
 function Reading({ voice, text }: { voice: string; text: string }) {

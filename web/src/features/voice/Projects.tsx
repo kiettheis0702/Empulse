@@ -14,7 +14,8 @@ import {
   Undo2,
   AudioLines,
 } from 'lucide-react'
-import { go, useRoute, useApp } from '../../shell/app'
+import { useApp } from '../../shell/app'
+import { go, useRoute } from '../../shell/route'
 import { api, normalize, time, type Voice } from '../../shared/api'
 import {
   changePin,
@@ -52,8 +53,8 @@ function Directory() {
   const items = list.data?.projects.filter((p) => normalize(p.title + ' ' + p.slug).includes(normalize(term)))
   return (
     <div className="max-w-[1200px]">
-      <div className="project-bar mb-6">
-        <h2>Dự án</h2>
+      <div className="project-bar mb-6 justify-end">
+        <h2 className="sr-only">Dự án</h2>
         <label className="search field flex items-center gap-2">
           <Search aria-hidden />
           <input

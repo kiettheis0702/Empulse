@@ -5,7 +5,8 @@ import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BookOpen, CircleAlert, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { api, rankVoices, type Voice } from '../../shared/api'
-import { savedVoice, useRoute } from '../../shell/app'
+import { savedVoice } from '../../shell/app'
+import { useRoute } from '../../shell/route'
 import {
   contexts,
   languages,
@@ -430,8 +431,8 @@ export default function LexiconPage() {
   return (
     <main className="page lexicon" aria-label="Phát âm">
       <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
-        <div className="row">
-          <h2 className="mr-auto">Phát âm</h2>
+        <div className="row justify-end">
+          <h2 className="sr-only">Phát âm</h2>
           <input
             type="file"
             hidden

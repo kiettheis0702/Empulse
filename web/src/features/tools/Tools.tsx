@@ -7,7 +7,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AudioLines, Download, Files, FolderOpen, Package, ScanLine } from 'lucide-react'
 import { api, states } from '../../shared/api'
 import { type Pool, type ToolJob, type ToolResult, number, startTool } from './api/tools'
-import { useApp, useRoute } from '../../shell/app'
+import { useApp } from '../../shell/app'
+import { useRoute } from '../../shell/route'
 
 const phases: Record<string, string> = {
   sources: 'Đọc nguồn',
@@ -291,8 +292,8 @@ export default function Tools() {
   return (
     <main className="page page-tools">
       <div className="max-w-[1200px] grid gap-6 wrap-anywhere">
-        <div className="flex items-center flex-wrap gap-3 justify-between">
-          <h2>Công cụ</h2>
+        <div className="flex items-center flex-wrap gap-3 justify-end">
+          <h2 className="sr-only">Công cụ</h2>
           <div className="segments">
             <a href="#/cong-cu" aria-current={!clone ? 'page' : undefined}>
               <Files aria-hidden />

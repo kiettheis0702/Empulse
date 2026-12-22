@@ -69,9 +69,7 @@ export function ProfileList({
   return (
     <>
       <header className="flex items-center gap-2">
-        <h1 translate="no">
-          ViVoice <span>Studio</span>
-        </h1>
+        <h2 className="sr-only">Tạo giọng</h2>
         <label className="search flex items-center min-w-0 gap-2">
           <Search />
           <input

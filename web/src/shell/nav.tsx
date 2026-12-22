@@ -1,61 +1,115 @@
 import { lazy, type ComponentType } from 'react'
-import {
-  AudioWaveform,
-  Clapperboard,
-  Columns2,
-  Cpu,
-  Film,
-  Library,
-  MessageSquare,
-  Mic,
-  Settings,
-  SpellCheck,
-  Wrench,
-  type LucideIcon,
-} from 'lucide-react'
+import { Clapperboard, MessageSquare, Mic, Settings, Wrench, type LucideIcon } from 'lucide-react'
 import Generate from '../features/voice/Generate'
 
-/**
- * Pages of the studio, in sidebar order. A workstream owns one page file under ./pages and flips its
- * own `enabled` here when the page works end to end. Disabled pages are not shown (plan: only show
- * what already works); `fallback` keeps an existing tool reachable meanwhile. `hidden` pages are
- * opened from other screens or by link, never from the sidebar.
- */
 export interface PageDef {
   id: string
   label: string
-  icon: LucideIcon
-  enabled: boolean
-  hidden?: boolean
-  fallback?: string
   page: ComponentType
 }
-export const PAGES: PageDef[] = [
-  { id: 'tao-giong', label: 'Tạo giọng', icon: Mic, enabled: true, page: Generate },
-  { id: 'tro-chuyen', label: 'Trò chuyện', icon: MessageSquare, enabled: true, page: lazy(() => import('../features/chat/Chat')) },
-  { id: 'du-an', label: 'Dự án', icon: Clapperboard, enabled: true, page: lazy(() => import('../features/voice/Projects')) },
-  { id: 'long-tieng', label: 'Lồng tiếng', icon: Film, enabled: true, page: lazy(() => import('../features/voice/Dub')) },
+export interface Group {
+  id: string
+  label: string
+  icon: LucideIcon
+  pages: PageDef[]
+}
+const compare: PageDef = {
+  id: 'so-ab',
+  label: 'So A/B',
+  page: lazy(() => import('../features/voice/Compare')),
+}
+export const NAV: Group[] = [
   {
-    id: 'kho-giong',
-    label: 'Kho giọng',
-    icon: Library,
-    enabled: true,
-    page: lazy(() => import('../features/voice/VoiceBank')),
+    id: 'tro-chuyen',
+    label: 'Trò chuyện',
+    icon: MessageSquare,
+    pages: [
+      {
+        id: 'tro-chuyen',
+        label: 'Trò chuyện',
+        page: lazy(() => import('../features/chat/Chat')),
+      },
+    ],
   },
-  { id: 'phat-am', label: 'Phát âm', icon: SpellCheck, enabled: true, page: lazy(() => import('../features/voice/Lexicon')) },
-  { id: 'hieu-ung', label: 'Hiệu ứng', icon: AudioWaveform, enabled: true, page: lazy(() => import('../features/voice/Effects')) },
-  { id: 'cong-cu', label: 'Công cụ', icon: Wrench, enabled: true, page: lazy(() => import('../features/tools/Tools')) },
-  { id: 'mo-hinh', label: 'Mô hình', icon: Cpu, enabled: true, page: lazy(() => import('../features/tools/Models')) },
-  { id: 'cai-dat', label: 'Cài đặt', icon: Settings, enabled: true, page: lazy(() => import('../features/settings/Settings')) },
   {
-    id: 'so-ab',
-    label: 'So A/B',
-    icon: Columns2,
-    enabled: true,
-    hidden: true,
-    page: lazy(() => import('../features/voice/Compare')),
+    id: 'video',
+    label: 'Video',
+    icon: Clapperboard,
+    pages: [
+      {
+        id: 'video',
+        label: 'Video',
+        page: lazy(() => import('../features/video/Videos')),
+      },
+    ],
+  },
+  {
+    id: 'giong-doc',
+    label: 'Giọng đọc',
+    icon: Mic,
+    pages: [
+      { id: 'tao-giong', label: 'Tạo giọng', page: Generate },
+      {
+        id: 'kho-giong',
+        label: 'Kho giọng',
+        page: lazy(() => import('../features/voice/VoiceBank')),
+      },
+      {
+        id: 'phat-am',
+        label: 'Phát âm',
+        page: lazy(() => import('../features/voice/Lexicon')),
+      },
+      {
+        id: 'hieu-ung',
+        label: 'Hiệu ứng',
+        page: lazy(() => import('../features/voice/Effects')),
+      },
+      {
+        id: 'long-tieng',
+        label: 'Lồng tiếng',
+        page: lazy(() => import('../features/voice/Dub')),
+      },
+      {
+        id: 'du-an',
+        label: 'Dự án giọng',
+        page: lazy(() => import('../features/voice/Projects')),
+      },
+    ],
+  },
+  {
+    id: 'cong-cu-nhom',
+    label: 'Công cụ',
+    icon: Wrench,
+    pages: [
+      {
+        id: 'cong-cu',
+        label: 'Công cụ',
+        page: lazy(() => import('../features/tools/Tools')),
+      },
+      {
+        id: 'mo-hinh',
+        label: 'Mô hình',
+        page: lazy(() => import('../features/tools/Models')),
+      },
+    ],
+  },
+  {
+    id: 'cai-dat',
+    label: 'Cài đặt',
+    icon: Settings,
+    pages: [
+      {
+        id: 'cai-dat',
+        label: 'Cài đặt',
+        page: lazy(() => import('../features/settings/Settings')),
+      },
+    ],
   },
 ]
+export function groupOf(id: string): Group {
+  const target = id === compare.id ? 'tao-giong' : id
+  return NAV.find((g) => g.pages.some((p) => p.id === target)) ?? NAV[0]
+}
 export function findPage(id: string): PageDef {
-  return PAGES.find((p) => p.id === id && p.enabled) ?? PAGES[0]
+  return id === compare.id ? compare : (groupOf(id).pages.find((p) => p.id === id) ?? NAV[0].pages[0])
 }

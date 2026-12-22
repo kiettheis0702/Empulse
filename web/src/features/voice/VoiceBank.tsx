@@ -30,7 +30,8 @@ import {
   type Detail,
   type EnrollJob,
 } from './api/voices'
-import { useApp, go, useRoute } from '../../shell/app'
+import { useApp } from '../../shell/app'
+import { go, useRoute } from '../../shell/route'
 import { Listen } from '../../shared/Player'
 import { FieldSelect } from '../../shared/FieldSelect'
 import { PageState } from '../../shell/PageState'
@@ -592,8 +593,8 @@ export default function VoiceBank() {
     <main aria-label="Kho giọng" className="page page-voicebank wrap-anywhere">
       <div className="bank-layout">
         <section className={(show ? 'hidden md:flex' : 'flex') + ' flex-col min-h-0 min-w-0 gap-3'}>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="mr-auto">
+          <div className="flex flex-wrap items-center gap-2 justify-end">
+            <h2 className="sr-only">
               Kho giọng <span className="text-(--muted)">{list.length}</span>
             </h2>
             <button className={adding ? 'btn' : 'btn-primary'} onClick={() => go('kho-giong', { add: '1' })}>

@@ -1,0 +1,117 @@
+/* 1. Rail: five labelled groups. Replaces every `nav …` rule in index.css. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  width: 88px;
+  padding: 20px 0 16px;
+  background: var(--background);
+  border-right: 1px solid var(--border);
+}
+.rail .brand {
+  width: 30px;
+  height: 30px;
+  stroke-width: 2.5;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.rail-item {
+  position: relative;
+  flex-direction: column;
+  gap: 5px;
+  width: 76px;
+  min-height: 58px;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.rail-item svg {
+  width: 20px;
+  height: 20px;
+}
+.rail-item[aria-current] {
+  color: var(--foreground);
+  background: var(--raised);
+}
+.rail-item[aria-current] svg {
+  color: var(--gold);
+}
+/* Work in progress in that group. The count is in the accessible name. */
+.rail-item[data-busy='true']::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: calc(50% + 10px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--background);
+  box-sizing: content-box;
+}
+.rail .theme {
+  margin-top: auto;
+  width: 44px;
+  height: 44px;
+  color: var(--faint);
+}
+.rail .theme svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* 2. Tabs: pages of a group. Shown only when a group has two pages or more. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.page-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 0 calc(var(--pad) - 12px);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.page-tabs::-webkit-scrollbar {
+  display: none;
+}
+.page-tabs a {
+  position: relative;
+  flex: none;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 0;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.page-tabs a:hover {
+  background: none;
+  color: var(--foreground);
+}
+.page-tabs a:focus-visible {
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+.page-tabs a[aria-current] {
+  color: var(--foreground);
+}
+.page-tabs a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--gold);
+}

@@ -1,6 +1,7 @@
 import { QueryFailure } from '../../shell/PageState'
 import { joinMeta } from '../../shared/display'
-import { Settings2 } from 'lucide-react'
+import { useApp } from '../../shell/app'
+import { Moon, Sun, Settings2 } from 'lucide-react'
 import './Settings.css'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../shared/api'
@@ -19,6 +20,7 @@ interface Settings {
 }
 const names = { next: 'ViVoice Studio', gradio: 'Gradio' }
 export default function SettingsPage() {
+  const { light, setLight } = useApp()
   const cache = useQueryClient()
   const q = useQuery({
     queryKey: ['settings'],
@@ -35,7 +37,23 @@ export default function SettingsPage() {
   return (
     <main className="page page-settings" aria-label="Cài đặt">
       <div className="grid max-w-3xl gap-6 wrap-anywhere">
-        <h2>Cài đặt</h2>
+        <h1>Cài đặt</h1>
+        <section className="surface padded setting-row">
+          <div>
+            <h3 className="item-title">Màu giao diện</h3>
+            <p className="meta">Áp dụng ngay trên trình duyệt này.</p>
+          </div>
+          <div className="segments" role="group" aria-label="Màu giao diện">
+            <button data-theme="dark" aria-pressed={!light} onClick={() => setLight(false)}>
+              <Moon aria-hidden />
+              Tối
+            </button>
+            <button data-theme="light" aria-pressed={light} onClick={() => setLight(true)}>
+              <Sun aria-hidden />
+              Sáng
+            </button>
+          </div>
+        </section>
         {q.isPending && (
           <p className="surface padded meta flex items-center gap-3" role="status">
             <Settings2 aria-hidden className="text-(--faint)" />
