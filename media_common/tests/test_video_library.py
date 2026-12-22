@@ -28,6 +28,40 @@ def _data(page):
     return json.loads(re.search(r'id="data">(.*?)</script>', html)[1])
 
 
+def test_scan_only_updates_cache_and_shares_it_with_refresh(output, monkeypatch):
+    source = _make(output / "phim & nhạc #1.mp4", 100)
+    _make(output.parent / "exports/phim & nhạc #1.preview.mp4", 200)
+    original = list(output.iterdir())
+    items = library.scan(output.parent)
+    assert list(output.iterdir()) == original
+    assert len(items) == 1 and len(items[0]["versions"]) == 2
+    monkeypatch.setattr(library, "_inspect", lambda _: pytest.fail("cache miss"))
+    page = library.refresh(output.parent, trial=source)
+    before = {p: p.stat().st_mtime_ns for p in output.rglob("*")}
+    assert library.scan(output.parent) == _data(page)
+    assert {p: p.stat().st_mtime_ns for p in output.rglob("*")} == before
+
+
+def test_scan_external_cache_and_incomplete_files(output, monkeypatch):
+    _make(output / "broken.mp4", 100)
+    _make(output / "moving.mp4", 100)
+    _make(output / "ok.mp4", 100)
+
+    def inspect(path):
+        if path.stem == "broken":
+            raise RuntimeError("not ready")
+        if path.stem == "moving":
+            path.unlink()
+        return dict(duration=5, width=320, height=240, poster="")
+
+    monkeypatch.setattr(library, "_inspect", inspect)
+    cache = output.parent / "cache"
+    item, = library.scan(output.parent, cache_dir=cache)
+    assert item["key"] == "ok"
+    assert not (output.parent / "work").exists()
+    assert (cache / "refresh.lock").is_file() and (cache / "cache.json").is_file()
+
+
 def test_latest_skips_trials_reuses_metadata_and_keeps_versions(output, monkeypatch):
     first = _make(output / "mai-qkht.mp4", 100)
     cut = _make(output / "mai-qkht-kurz-video4.mp4", 200)

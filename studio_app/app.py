@@ -9,7 +9,7 @@ from .engines.codex import CodexEngine
 from .engines.antigravity import AntigravityEngine
 from .guard import ChatGuard
 from . import mcp
-from .routers import chat, video
+from .routers import chat, library, video
 from .runner import Runner
 from .store import Store
 
@@ -34,5 +34,6 @@ async def lifespan(application):
 chat.router.lifespan_context = lifespan
 app.include_router(chat.router)
 app.include_router(video.router)
+app.include_router(library.router)
 app.include_router(mcp.router)
 app.add_middleware(ChatGuard)

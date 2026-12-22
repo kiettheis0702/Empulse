@@ -2,14 +2,17 @@
 from __future__ import annotations
 
 import base64
+import errno
 import hashlib
 import json
 import os
 import re
 import subprocess
+from concurrent.futures import CancelledError
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from threading import Event
 from urllib.parse import quote
 
 from .video import ffmpeg_bin, probe_media
@@ -30,7 +33,7 @@ def _read(path: Path) -> dict:
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
+    except (OSError, ValueError, RecursionError):
         return {}
 
 
@@ -41,37 +44,69 @@ def _write(path: Path, text: str) -> None:
 
 
 @contextmanager
-def _lock(work: Path):
+def _lock(work: Path, stop: Event | None = None):
     """Serialize only the index refresh. The OS releases the lock on exit."""
     work.mkdir(parents=True, exist_ok=True)
-    with (work / "refresh.lock").open("wb") as handle:
-        if os.name == "nt":
-            import msvcrt
-            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+    stop = stop or Event()
+    with (work / "refresh.lock").open("a+b") as handle:
+        handle.seek(0)
+        # LK_LOCK gives up after ten attempts, shorter than a cold scan.
+        while not stop.is_set():
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                stop.wait(.2)
         else:
-            import fcntl
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            raise CancelledError
         yield
 
 
-def _groups(root: Path) -> dict:
+def _aliases() -> dict:
     # Older packages, ad hoc filenames and channel-specific aliases.
     mapping = {}
     for key, (channel, title, *aliases) in _read(Path(__file__).with_name("video_groups.json")).items():
         for alias in [key, *aliases]:
             mapping[alias] = (key, channel, title)
+    return mapping
+
+
+def project_catalog(root: Path):
+    """Match render names to real project directories, including historical aliases."""
+    aliases = _aliases()
     for path in (root / "projects").glob("*/project.json"):
+        try:
+            if path.resolve(strict=True) != path or not path.is_file():
+                continue
+            updated = path.stat().st_mtime
+        except (OSError, RuntimeError):
+            continue
         data = _read(path)
         slug = str(data.get("slug") or path.parent.name).lower()
-        if TRIAL.search(slug):
-            continue
         brand = data.get("brand")
         name = str(brand.get("name", "") if isinstance(brand, dict) else brand).lower()
         channel = ("Empire" if "empire" in name or slug.startswith("empire-") else
                    "Mai Tiếng Anh" if "mai tiếng anh" in name or slug.startswith("mai-") else
                    "Casio" if slug.startswith("casio-") else "Chủ đề khác")
         title = str(data.get("title") or slug).removeprefix("Empire | ")
-        mapping.setdefault(slug, (slug, channel, title))
+        key, channel, title = aliases.get(slug, (slug, channel, title))
+        yield dict(key=key, slug=path.parent.name, render_slug=slug, channel=channel, title=title,
+                   aspect=data.get("aspect"), updated=updated)
+
+
+def _groups(root: Path) -> dict:
+    mapping = _aliases()
+    for project in project_catalog(root):
+        slug = project["render_slug"]
+        if not TRIAL.search(slug):
+            mapping.setdefault(slug, (project["key"], project["channel"], project["title"]))
     return dict(sorted(mapping.items(), key=lambda item: -len(item[0])))
 
 
@@ -101,19 +136,29 @@ def _identify(path: Path, groups: dict) -> tuple[str, str, str, str]:
     return key, "Chủ đề khác", key.replace("-", " ").replace("_", " ").capitalize(), kind
 
 
-def _videos(root: Path):
+def extended_path(path: Path) -> Path:
+    """Use Win32 extended paths even when long paths are disabled in the registry."""
+    if os.name != "nt" or str(path).startswith("\\\\?\\"):
+        return path
+    name = str(path)
+    return Path("\\\\?\\UNC\\" + name[2:] if name.startswith("\\\\") else "\\\\?\\" + name)
+
+
+def _videos(root: Path, stop: Event | None = None):
     # Prune QA trees and our own hard links before descending, even on a second run.
     for base in (root / "output", root / "exports"):
         if base.resolve() != base:
             continue
         for folder, dirs, files in os.walk(base):
+            if stop and stop.is_set():
+                raise CancelledError
             dirs[:] = [d for d in dirs if d.lower() not in (LIBRARY.lower(), "reference", "bench", "qa", "work", "assets")
                        and not d.lower().startswith((".", "_", *SKIP)) and not d.lower().endswith("-review")
                        and (Path(folder) / d).resolve() == Path(folder) / d]
             for name in sorted(files):
                 if name.lower().endswith((".mp4", ".mov", ".webm")) and not name.lower().startswith((".", *SKIP)):
                     path = Path(folder) / name
-                    if not path.is_symlink() and path.is_file() and path.stat().st_size:
+                    if not path.is_symlink():
                         yield path
 
 
@@ -137,19 +182,37 @@ def _safe(text: str, limit=58) -> str:
     return "_" + name if re.match(r"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", name, re.I) else name
 
 
-def _collect(root: Path, cache: dict, log, trial: Path | None = None):
+def subtitle_path(path: Path) -> Path | None:
+    """vidgen writes <slug>.srt alongside <slug>.preview.mp4."""
+    srt = path.with_suffix(".srt")
+    if path.stem.endswith(".preview") and not srt.exists():
+        srt = path.with_suffix("").with_suffix(".srt")
+    return srt if not srt.is_symlink() and srt.is_file() else None
+
+
+def _collect(root: Path, cache: dict, log, trial: Path | None = None, stop: Event | None = None):
     groups, projects, updated = _groups(root), {}, {}
-    for path in _videos(root):
+    root = extended_path(root)
+    if trial is not None:
+        trial = extended_path(trial)
+    for path in _videos(root, stop):
+        if stop and stop.is_set():
+            raise CancelledError
         relative = path.relative_to(root).as_posix()
-        stat = path.stat()
-        stamp = [stat.st_ino, stat.st_size, stat.st_mtime_ns]
-        meta = cache.get(relative, {})
-        if meta.get("stamp") != stamp:
-            try:
-                meta = dict(_inspect(path), stamp=stamp)
-            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
-                log(f"Bỏ qua video chưa đọc được {relative} ({exc})")
+        try:
+            stat = path.stat()
+            if not stat.st_size or not path.is_file():
                 continue
+            stamp = [stat.st_ino, stat.st_size, stat.st_mtime_ns]
+            meta = cache.get(relative, {})
+            if meta.get("stamp") != stamp:
+                meta = dict(_inspect(path), stamp=stamp)
+                after = path.stat()
+                if stamp != [after.st_ino, after.st_size, after.st_mtime_ns]:
+                    continue
+        except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            log(f"Bỏ qua video chưa đọc được {relative} ({exc})")
+            continue
         if path == trial:
             meta["trial"] = True
         updated[relative] = meta
@@ -157,12 +220,12 @@ def _collect(root: Path, cache: dict, log, trial: Path | None = None):
         if meta.get("trial") and kind == "Video":
             kind = "Bản thử"
         project = projects.setdefault(key, dict(key=key, channel=channel, title=title, versions=[]))
-        srt = path.with_suffix(".srt")
+        srt = subtitle_path(path)
         review = path.with_suffix(".review.html")
         project["versions"].append(dict(
             file=relative, url="../../" + quote(relative), kind=kind, size=round(stat.st_size / 1e6, 1),
             date=datetime.fromtimestamp(stat.st_mtime).strftime("%d/%m/%Y %H:%M"),
-            srt="../../" + quote(srt.relative_to(root).as_posix()) if srt.is_file() else None,
+            srt="../../" + quote(srt.relative_to(root).as_posix()) if srt else None,
             review="../../" + quote(review.relative_to(root).as_posix()) if review.is_file() else None,
             **meta,
         ))
@@ -261,6 +324,22 @@ def _sync_links(library: Path, wanted: dict, previous: dict, log) -> dict:
     return result
 
 
+def _scan_locked(root, work, log, trial=None, stop=None):
+    projects, cache = _collect(root, _read(work / "cache.json"), log, trial, stop)
+    if stop and stop.is_set():
+        raise CancelledError
+    _write(work / "cache.json", json.dumps(cache))
+    return projects
+
+
+def scan(root: Path, log=print, *, cache_dir: Path | None = None, stop: Event | None = None) -> list[dict]:
+    """Read renders without touching the Explorer views or any source directories."""
+    root = root.resolve()
+    work = cache_dir or root / "work" / "video-library"
+    with _lock(work, stop):
+        return _scan_locked(root, work, log, stop=stop)
+
+
 def refresh(root: Path = ROOT, log=print, *, trial: Path | None = None) -> Path:
     root = root.resolve()
     library = root / "output" / LIBRARY
@@ -269,8 +348,7 @@ def refresh(root: Path = ROOT, log=print, *, trial: Path | None = None) -> Path:
         raise ValueError("Thư mục kho video phải nằm trong output")
     with _lock(work):
         library.mkdir(parents=True, exist_ok=True)
-        projects, cache = _collect(root, _read(work / "cache.json"), log, trial)
-        _write(work / "cache.json", json.dumps(cache))
+        projects = _scan_locked(root, work, log, trial)
         manifest = library / ".links.json"
         previous = _read(manifest)
         links = _sync_links(library, _view_paths(root, projects), previous, log)
@@ -282,7 +360,8 @@ def refresh(root: Path = ROOT, log=print, *, trial: Path | None = None) -> Path:
         payload = json.dumps(projects, ensure_ascii=False).replace("<", "\\u003c")
         _write(library / PAGE, template.replace("__PROJECTS__", payload))
     count = sum(p["versions"][0]["kind"] == "Video" for p in projects)
-    log(f"Kho video ({count} bản mới nhất, {len(cache)} tệp) → {library / PAGE}")
+    files = sum(len(p["versions"]) for p in projects)
+    log(f"Kho video ({count} bản mới nhất, {files} tệp) → {library / PAGE}")
     return library / PAGE
 
 
