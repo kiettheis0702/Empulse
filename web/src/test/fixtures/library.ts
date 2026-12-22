@@ -1,4 +1,4 @@
-import type { Voice, HistoryItem, Job, Submission } from '../../api'
+import type { Voice, HistoryItem, Job, Submission } from '../../shared/api'
 export const voices: Voice[] = Array.from({ length: 55 }, (_, i) => ({
   voice_id: 'test-voice-' + i,
   display_name:

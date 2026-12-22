@@ -45,7 +45,7 @@ test('QA17 nhận việc từ cửa sổ khác sau khi hàng đợi rỗng', asy
     return route.fulfill({ json: { voices } })
   })
   const ready = page.waitForResponse((r) => r.url().includes('jobs?active=true'))
-  await page.goto('/studio/')
+  await page.goto('/studio/#/tao-giong')
   await (await ready).finished()
   await expect(page.locator('.voice').first()).toBeVisible()
   await expect(page.locator('.job')).toHaveCount(0)

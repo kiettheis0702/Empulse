@@ -337,7 +337,10 @@ for (const width of [1920, 1366, 768, 390, 320]) {
           await page.mouse.move(1, 1)
           const path = join(tmpdir(), 's5-chat', width + '-' + theme + '-' + state + '.png')
           await page.screenshot({ path, animations: 'disabled' })
+          const size = page.viewportSize()!
+          if (width < 1024) await page.setViewportSize({ ...size, width: 1100 })
           await button(page, theme === 'dark' ? 'Chế độ sáng' : 'Chế độ tối').click()
+          if (width < 1024) await page.setViewportSize(size)
         }
       }
       await expect(button(page, 'Tạo giọng đọc')).toBeVisible()

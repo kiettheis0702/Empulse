@@ -112,13 +112,13 @@ test('Lồng tiếng xác nhận kế hoạch, nghe đúng mốc và lưu quyế
     }
     return route.fulfill({ status: 404 })
   })
-  await page.goto('/studio/')
-  await page.getByRole('button', { name: 'Lồng tiếng', exact: true }).click()
+  await page.goto('/studio/#/tao-giong')
+  await page.getByRole('link', { name: 'Lồng tiếng', exact: true }).click()
   await page
     .getByLabel('Bảng mốc JSON')
     .setInputFiles({ name: 'one.srt', mimeType: 'text/plain', buffer: Buffer.from(text) })
   await page.getByLabel('Phim MP4').setInputFiles({ name: 'film.mp4', mimeType: 'video/mp4', buffer: media })
-  await page.getByLabel('Giọng đọc').selectOption(voices[0].voice_id)
+  await page.locator('main').getByLabel('Giọng đọc').selectOption(voices[0].voice_id)
   await page.getByRole('button', { name: 'Kiểm tra mốc' }).click()
   await expect(page.getByText('Không vừa mốc.')).toBeVisible()
   const start = page.getByRole('button', { name: 'Bắt đầu lồng tiếng' })
@@ -191,7 +191,7 @@ test('dub groups files and recent reports and guides missing input', async ({ pa
     .setInputFiles({ name: 'a.srt', mimeType: 'text/plain', buffer: Buffer.from('test') })
   await primary.focus()
   await page.keyboard.press('Space')
-  await expect(page.getByLabel('Giọng đọc')).toBeFocused()
+  await expect(page.locator('main').getByLabel('Giọng đọc')).toBeFocused()
 })
 test('UP-009 disabled file pickers stop reacting to hover', async ({ page }) => {
   await page.route('**/v1/**', (r) => r.fulfill({ json: { voices, items: [], jobs: [] } }))

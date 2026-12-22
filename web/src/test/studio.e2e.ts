@@ -4,7 +4,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { voices, records, wav, job } from './fixtures/library'
-import type { Job, Submission } from '../api'
+import type { Job, Submission } from '../shared/api'
 
 async function setup(page: Page, offline = false) {
   const calls: string[] = []
@@ -57,7 +57,7 @@ async function setup(page: Page, offline = false) {
     if (path.startsWith('jobs/test-job') && current) return json(current)
     return route.fulfill({ status: 404, json: { detail: 'Không tìm thấy' } })
   })
-  await page.goto('/studio/')
+  await page.goto('/studio/#/tao-giong')
   await expect(page.locator('.voice')).toHaveCount(54)
   await page.evaluate(() => document.fonts.ready)
   return {
@@ -94,35 +94,27 @@ async function clickThroughTip(page: Page, target: Locator, viaLeftEdge = false)
 }
 
 for (const width of [320, 360, 390, 414]) {
-  test(`Tooltip không chặn tab Giọng đọc ở ${width}px`, async ({ page }) => {
+  test(`Thanh dưới không chặn tab Giọng đọc ở ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await setup(page)
     await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
-    const voices = page.getByRole('button', { name: 'Giọng đọc', exact: true })
+    const voices = page.locator('.tabs').getByRole('button', { name: 'Giọng đọc', exact: true })
     await expect(voices).toHaveAttribute('aria-pressed', 'false')
-    await page
-      .locator('nav')
-      .getByLabel(width <= 360 ? 'Hiệu ứng' : 'Công cụ')
-      .hover()
+    await page.locator('.rail-item').last().hover()
     await clickThroughTip(page, voices, true)
     await expect(voices).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('.profiles')).toBeVisible()
   })
 
-  test(`Tooltip không chặn hàng điều hướng thứ hai ở ${width}px`, async ({ page }) => {
+  test(`Chuyển nhóm trên thanh dưới ở ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 })
     await setup(page)
-    const nav = page.locator('nav')
-    for (const [source, target, route] of [
-      ['Tạo giọng', 'Công cụ', 'cong-cu'],
-      ['Tạo giọng', 'Mô hình', 'mo-hinh'],
-      ['Dự án', 'Cài đặt', 'cai-dat'],
-    ]) {
-      await page.goto('/studio/#/cong-cu')
-      await expect(nav.getByLabel('Công cụ')).toHaveAttribute('aria-current', 'page')
-      await nav.getByLabel(source, { exact: true }).hover()
-      await clickThroughTip(page, nav.getByLabel(target, { exact: true }))
-      await expect(page).toHaveURL(`/studio/#/${route}`)
+    const nav = page.locator('.rail')
+    for (const [target, route] of [['Công cụ','cong-cu'],['Cài đặt','cai-dat'],['Giọng đọc','tao-giong']]) {
+      await nav.getByText('Video').hover()
+      await clickThroughTip(page, nav.getByText(target))
+      await expect(page).toHaveURL('/studio/#/'+route)
+      await expect(nav.locator('[aria-current]')).toHaveText(target)
     }
   })
 }
@@ -170,10 +162,10 @@ test('phát và đổi bản, bố cục, cuộn, giữ lời và vị trí', as
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Lịch sử', exact: true }).click()
   await expect(page.locator('.clock')).toContainText('0:05')
-  await page.getByRole('button', { name: 'Giọng đọc' }).click()
+  await page.locator('.tabs').getByRole('button', { name: 'Giọng đọc' }).click()
   await expect(page.locator('textarea')).toHaveValue(/Một ngày/)
-  await page.getByRole('button', { name: 'Chế độ sáng' }).click()
   await page.setViewportSize({ width: 1366, height: 768 })
+  await page.getByRole('button', { name: 'Chế độ sáng' }).click()
   await page.locator('.profiles').evaluate((e) => (e.scrollTop = 0))
   await page.waitForFunction(() => document.getAnimations().length === 0)
   await page.locator('.wave canvas').first().waitFor()
@@ -478,7 +470,7 @@ test('long names clamp without clipping', async ({ page }) => {
   await page.route('**/v1/library/voices*', (r) =>
     r.fulfill({ json: { voices: [{ ...voices[0], display_name: name }] } }),
   )
-  await page.goto('/studio/')
+  await page.goto('/studio/#/tao-giong')
   const title = page.locator('.voice strong')
   await expect(title).toHaveAttribute('title', name)
   await page.evaluate(() => document.fonts.ready)

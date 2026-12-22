@@ -1,7 +1,7 @@
 import { it, expect, vi, afterEach } from 'vitest'
-import { cardNames, initials, matches, normalize, rankVoices, shortName, statuses, time, type Voice } from '../api'
-import { resume, restoreTicket, saveTicket } from '../jobs'
-import { usePlayback } from '../Player'
+import { cardNames, initials, matches, normalize, rankVoices, shortName, statuses, time, type Voice } from '../shared/api'
+import { resume, restoreTicket, saveTicket } from '../shared/jobs'
+import { usePlayback } from '../shared/Player'
 import { voices, job, request } from './fixtures/library'
 
 afterEach(() => vi.unstubAllGlobals())

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { displayScript, joinMeta } from '../display'
+import { displayScript, joinMeta } from '../shared/display'
 
 test('script previews keep words, punctuation and line breaks', () => {
   expect(displayScript('  Đọc  <en>hello <em>world</em></en>!\n<vi>Xin chào.</vi>')).toBe(

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { reduceChat, initialChat, threadItems, type ChatEvent } from '../pages/chat/events'
-import { shortTitle } from '../pages/chat/MessageInput'
+import { reduceChat, initialChat, threadItems, type ChatEvent } from '../features/chat/chat/events'
+import { shortTitle } from '../features/chat/chat/MessageInput'
 
 function replay(...rows: [string, object, (number | null)?, (string | null)?][]) {
   return rows.reduce(

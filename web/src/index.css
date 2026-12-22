@@ -604,72 +604,14 @@ select.field {
     min-width: 44px;
   }
 }
-nav {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  background: var(--background);
-  flex: none;
-  width: 74px;
-  padding: 24px 0;
-  border-right: 1px solid var(--border);
-}
-nav .brand {
-  color: var(--gold);
-  width: 34px;
-  height: 34px;
-  stroke-width: 2.5;
-  margin-bottom: 18px;
-}
-nav button,
-nav a {
-  width: 40px;
-  height: 40px;
-  color: var(--faint);
-  border-radius: 12px;
-  position: relative;
-}
 .round {
   width: 40px;
   height: 40px;
   border-radius: 999px;
 }
-nav a svg,
-nav button svg,
 h2 svg {
   width: 18px;
   height: 18px;
-}
-nav [aria-current] {
-  color: var(--gold);
-  background: var(--raised);
-}
-nav .theme {
-  margin-top: auto;
-}
-@media (min-width: 1024px) and (max-height: 700px) {
-  nav {
-    padding: 8px 0;
-    gap: clamp(2px, calc(10dvh - 56px), 10px);
-  }
-  nav .brand {
-    margin-bottom: 0;
-  }
-}
-
-[data-tip]:is(:focus-visible, :hover):after {
-  content: attr(data-tip);
-  pointer-events: none;
-  position: absolute;
-  left: 110%;
-  white-space: nowrap;
-  padding: 6px 10px;
-  color: var(--foreground);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  z-index: 3;
 }
 .tabs {
   display: none;
@@ -1113,49 +1055,6 @@ footer {
   }
 }
 @media (max-width: 1023px) {
-  .workspace {
-    flex-direction: column;
-  }
-  nav {
-    flex-direction: row;
-    width: 100%;
-    min-height: 54px;
-    flex-wrap: wrap;
-    padding: 4px var(--pad);
-    border-right: 0;
-    gap: 8px;
-  }
-  nav .brand {
-    margin: 0 auto 0 0;
-  }
-  nav:before {
-    content: 'ViVoice Studio';
-    font-size: 1.1rem;
-    font-weight: 600;
-    position: absolute;
-    left: calc(43px + var(--pad));
-  }
-  nav .theme {
-    margin: 0;
-  }
-  [data-tip]:is(:focus-visible, :hover):after {
-    top: 100%;
-    left: auto;
-    right: 0;
-  }
-  @supports (position-try-fallbacks: flip-inline) {
-    [data-tip] {
-      anchor-name: --nav-item;
-      anchor-scope: --nav-item;
-    }
-    [data-tip]:is(:focus-visible, :hover):after {
-      position: fixed;
-      position-anchor: --nav-item;
-      top: anchor(bottom);
-      right: anchor(right);
-      position-try-fallbacks: flip-inline;
-    }
-  }
   .tabs {
     display: flex;
     margin: 0 var(--pad);
@@ -1287,17 +1186,6 @@ footer {
   footer button[aria-pressed] {
     grid-column: 4;
     grid-row: 2;
-  }
-}
-@media (max-width: 730px) {
-  nav {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px;
-    justify-items: center;
-  }
-  nav:before {
-    content: none;
   }
 }
 @media (max-width: 385px) {

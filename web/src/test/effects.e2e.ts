@@ -88,7 +88,7 @@ test('hậu kỳ từ lịch sử, nghe cùng độ lớn, xác nhận sắc th�
   await expect(page.locator('#fx-source')).toHaveAttribute('title', new RegExp('^' + text + ' .* · Bài đọc$'))
   await expect(page.locator('#fx-source option:checked')).toHaveText(new RegExp('^' + text + ' · '))
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click({ timeout: 4000 })
-  await expect(page.getByRole('button', { name: 'Hiệu ứng' })).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('link', { name: 'Hiệu ứng' })).toHaveAttribute('aria-current', 'page')
   await page.getByLabel('Tên bộ hiệu ứng').fill('Giọng ấm')
   await click('Thêm bước')
   await page.getByLabel('Mức chỉnh bước 1').press('ArrowRight')
@@ -146,7 +146,7 @@ test('Hiệu ứng chia bốn vùng và dẫn tới tạo giọng khi chưa có 
   await expect(page.locator('section.surface')).toHaveCount(4)
   await expect(page.locator('.btn-primary')).toHaveText('Áp lên bản gốc')
   await expect(page.locator('.btn-primary')).toBeDisabled()
-  await expect(page.getByRole('link', { name: 'Tạo giọng' })).toHaveAttribute('href', '#/tao-giong')
+  await expect(page.locator('main').getByRole('link', { name: 'Tạo giọng' })).toHaveAttribute('href', '#/tao-giong')
 })
 
 test('Hiệu ứng có thao tác thử lại khi máy chủ lỗi', async ({ page }) => {

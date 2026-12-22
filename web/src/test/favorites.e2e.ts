@@ -22,7 +22,7 @@ test('yêu thích bản đọc lưu trên máy chủ, tải lại và báo lỗi
     await route.fulfill({ status: 404 })
   })
   await page.setViewportSize({ width: 1366, height: 768 })
-  await page.goto('/studio/')
+  await page.goto('/studio/#/tao-giong')
   const buttons = page.getByRole('button', { name: /Yêu thích bản đọc/ })
   await buttons.first().click()
   await expect(buttons.first()).toHaveAttribute('aria-pressed', 'true')
