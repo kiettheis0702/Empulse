@@ -24,13 +24,16 @@ class ChatGuard:
         if host not in hosts or len(headers.getlist("host")) != 1:
             return False
         origins = headers.getlist("origin")
-        if origins or req.method not in ("GET", "HEAD"):
+        mcp = req.scope["path"] == "/mcp"
+        if origins or not mcp and req.method not in ("GET", "HEAD"):
             if origins != [f"http://{host}"]:
                 return False
         if bootstrap:
             return True
         if headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
             return False
+        if mcp:
+            return True  # Bearer authentication at the MCP endpoint.
         return secrets.compare_digest(req.cookies.get(COOKIE, "").encode(), self.token.encode())
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
@@ -38,15 +41,18 @@ class ChatGuard:
             return await self.app(scope, receive, send)
         path = scope["path"]
         bootstrap = scope["method"] == "GET" and path in ("/studio/", "/studio/index.html")
-        if not bootstrap and not path.startswith(PREFIX):
+        if not bootstrap and path != "/mcp" and not path.startswith((PREFIX, "/v1/videos")):
             return await self.app(scope, receive, send)
         if not self.trusted(Request(scope), bootstrap):
             return await Response(status_code=403)(scope, receive, send)
+        runner = getattr(scope["app"].state, "chat_runner", None)
+        if runner:
+            runner.url = f"http://127.0.0.1:{scope['server'][1]}"
 
         async def with_cookie(message):
             if message["type"] == "http.response.start":
                 cookie = Response()
-                cookie.set_cookie(COOKIE, self.token, httponly=True, samesite="strict", path=PREFIX)
+                cookie.set_cookie(COOKIE, self.token, httponly=True, samesite="strict", path="/v1")
                 message["headers"].append((b"set-cookie", cookie.headers["set-cookie"].encode()))
                 message["headers"].append((b"x-frame-options", b"DENY"))
             await send(message)

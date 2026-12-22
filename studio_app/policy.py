@@ -39,7 +39,7 @@ _WRITABLE = ("projects", "work", "output", "exports", "input/studio")
 # Also scan unparsed commands, including quoted paths inside Python and HEAD:path.
 _SENSITIVE = re.compile(r"""
     (?<![\w.-])(?:
-        \.env(?!\.example(?![\w.-]))[\w.-]*
+        mcp-token | \.env(?!\.example(?![\w.-]))[\w.-]*
         | \.(?:git-credentials|netrc|npmrc|pypirc|claude\.json|ssh|gnupg)
         # "token", "auth" or "secret" is also an ordinary video topic. Require a data file.
         | \.? (?:credentials?|secrets?|auth|tokens?|oauth_creds|google_accounts|
@@ -119,6 +119,36 @@ class _Paths:
 # Deliberately much smaller than either shell. Accept only whole quoted words
 # or bare literals. Backslashes are Windows separators, never quoting syntax.
 _WORD = re.compile(r"""(?:"([^"]+)"|'([^']+)'|([^ "'\t]+))(?=[ \t]|$)""")
+
+
+def repo_file(repo: Path, raw: str) -> Path:
+    """Only unambiguous local paths, including for files about to be created."""
+    try:
+        path = _Paths(repo, repo).local(raw)
+        if path and ".." not in PureWindowsPath(raw).parts:
+            return path
+    except _SensitivePath:
+        pass
+    raise ValueError("Đường dẫn không được phép.")
+
+
+def action_projects(repo: Path, action: Action):
+    """Use the same operand grammar as the shell policy for project locks."""
+    words = _words(action.command)
+    if len(words) >= 4 and words[-3:-1] == ["vidgen", "scaffold"]:
+        yield words[-1]
+    paths = _Paths(repo, repo)
+    for raw in (*action.paths, *words[1:]):
+        try:
+            option, sep, value = raw.partition("=")
+            path = paths.local(value if sep and option in _OUTPUTS else raw)
+            if path is None:
+                continue
+            parts = path.relative_to(repo / "projects").parts
+        except (ValueError, _SensitivePath):
+            continue
+        if parts:
+            yield parts[0]
 
 
 def _words(command: str) -> list[str]:
