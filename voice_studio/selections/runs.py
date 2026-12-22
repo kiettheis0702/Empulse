@@ -64,10 +64,13 @@ def publish(folder, run, doc, exports=None, *, folder_relative=False, cancel_che
             if selected.get("file") and not folder_relative:
                 selected["file"] = (run / selected["file"]).relative_to(folder).as_posix()
         manifests = [(saved, doc), (active, active_doc)]
+        if (run / "review.json").is_file() and "chunks" in active_doc:
+            from ..review_report import build_review
+            manifests.insert(0, (folder / "review.json", build_review(active_doc)))
         if legacy:
             manifests.insert(0, legacy)
         for dest, value in manifests:
-            tmp = staged[dest] = dest.with_name(token + ".tmp")
+            tmp = staged[dest] = dest.with_name(token + "-" + dest.name + ".tmp")
             tmp.write_bytes(payload(value))
         check_cancelled(cancel_check)
         for dest, tmp in staged.items():

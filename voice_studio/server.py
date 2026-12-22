@@ -238,6 +238,7 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
         "mean_score": res.mean_score,
         "mean_cer": res.mean_cer,
         "needs_review_chunks": res.needs_review,
+        "review": getattr(res, "review", None),
         "license_warning": res.license_warning,
         "words": [asdict(w) for w in res.words],
         "scenes": res.scene_outputs,
