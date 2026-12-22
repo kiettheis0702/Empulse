@@ -12,7 +12,7 @@ from itertools import islice
 from pathlib import Path, PureWindowsPath
 from typing import Literal
 
-from .shell import looks, segments
+from .shell import looks, opens_listed, segments
 
 
 @dataclass(frozen=True)
@@ -413,7 +413,7 @@ def _simple(words: list[str], paths: _Paths) -> bool:
         if arg in _LIST_FLAGS[name] or (name == "git" and re.fullmatch(r"-\d+", arg)):
             continue
         path = paths.local(arg)
-        if arg.startswith("-") or not path:
+        if arg.startswith("-") or not path or "," in arg:  # two paths in PowerShell
             return False
         operands.append(path)
     # An implicit recursive search can read credentials under an innocent directory.
@@ -491,7 +491,7 @@ def judge(action: Action, *, mode: str, repo: Path, voice_root: Path,
         if action.kind == "command":
             commands = segments(command)
             if not _simple(words, paths) and not (
-                    commands and all(looks(c, paths) or _simple(c, paths) for c in commands)):
+                    commands and not opens_listed(commands) and all(looks(c, paths) or _simple(c, paths) for c in commands)):
                 if _edits_text(command):
                     return _EDIT
                 if not _local_tool(command, paths):

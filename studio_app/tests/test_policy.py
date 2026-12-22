@@ -500,3 +500,35 @@ def test_copy_reaches_as_far_as_writing(docs, check):
                 "cp -t docs work/a", "cp work/a studio_app/policy.py"):
         assert check(cmd).decision == "ask", cmd
     assert check("cp .env work/x").decision == "deny"
+
+
+@pytest.mark.parametrize("cmd", [
+    "Test-Path -LiteralPath projects -PathType Container; Get-Content -LiteralPath 'projects/a/film.js' -Raw -Encoding UTF8",
+    "Get-Content projects/a/film.js -TotalCount 40",
+    "Get-Content projects/a/film.js | Select-String -Pattern 'nền' -Context 2 | Select-Object -First 5",
+    "Get-ChildItem projects/a -Recurse -File | Select-Object -ExpandProperty Name",
+    "Select-String -Path projects/a/film.js -Pattern 'color' -SimpleMatch",
+    "Get-ChildItem projects; git status --short",
+])
+def test_powershell_reads_do_not_interrupt(docs, check, cmd):
+    assert check(cmd).decision == "allow"
+
+
+@pytest.mark.parametrize("cmd", [
+    "Get-ChildItem -Force | Get-Content", "ls | cat", "Get-Item projects/* | Select-String x",
+    "Get-ChildItem projects -Recurse | Select-Object -First 3 | Get-Content -Raw",
+    "Get-ChildItem Env:", "Get-Content Env:PATH", "Get-Content projects/a/film.js,../other.txt",
+    "cat projects/a/film.js,../../other.txt", "Get-Content -Path:../x.txt", "Get-Content ../x.txt",
+    "Get-Content projects/a/film.js -Stream x", "Get-Content projects/a/film.js -Wait",
+    "Get-Content projects/a/film.js | Set-Content projects/b.js", "Get-Content projects/a/film.js > x.js",
+    "Get-ChildItem projects | Remove-Item", "Get-Content (Get-ChildItem projects)",
+    "Get-ChildItem projects | ForEach-Object { $_.Delete() }", "Select-String -Pattern x -Path ../x.txt",
+    "Get-Content projects/a/film.js\nRemove-Item projects",
+])
+def test_powershell_beyond_reading_still_asks(docs, check, cmd):
+    assert check(cmd).decision == "ask"
+
+
+def test_powershell_never_reaches_secrets(check):
+    for cmd in ("Get-Content -LiteralPath projects/a,.env", "Get-ChildItem | Select-String x -Path .env"):
+        assert check(cmd).decision == "deny"

@@ -1,7 +1,7 @@
 """Codex app-server v2, one stdio connection per conversation."""
 import json
 from pathlib import Path
-import re
+import shlex
 import threading
 from uuid import uuid4
 
@@ -11,6 +11,8 @@ from .rpc import LocalEngine, RpcSession, blocks, environment
 
 INIT = dict(clientInfo=dict(name="studio", version="1"), capabilities=dict(experimentalApi=True))
 TOKEN_VAR = "STUDIO_MCP_TOKEN"
+# The person's own plugins and connected apps reach mail, files and the desktop.
+PRIVATE = ("plugins", "apps")
 
 
 class CodexEngine(LocalEngine):
@@ -19,10 +21,11 @@ class CodexEngine(LocalEngine):
     question = ("Khi cần lựa chọn, dùng request_user_input. Nếu không có, dùng công cụ MCP ask_user "
                 "rồi kết thúc lượt.")
     files = ("Tạo và sửa tệp bằng apply_patch. Không dùng mã Python trong lệnh để sửa tệp. "
-             "Không đọc khóa, tệp .env hay dữ liệu đăng nhập. Chỉ chạy lệnh khi cần.")
+             "Không đọc khóa, tệp .env hay dữ liệu đăng nhập. Chỉ chạy lệnh khi cần. Đọc tệp bằng Get-Content, "
+             "tìm bằng rg, viết lệnh thẳng, không dùng biến hay vòng lặp, để người dùng không phải duyệt lệnh đọc.")
 
     def command(self):
-        return self.cli() + ["app-server", "-c", "mcp_servers={}"]
+        return self.cli() + ["app-server", *(x for name in PRIVATE for x in ("-c", f"features.{name}=false"))]
 
     def discover(self, info):
         done = threading.Event()
@@ -72,15 +75,21 @@ def changed_files(item):
     return Action(kind, tuple(paths), tool="apply_patch")
 
 
+def unwrap(command):
+    """The CLI joins argv as a POSIX shell would. Unwrap only the shell it starts itself."""
+    try:
+        exe, *options, script = shlex.split(command)
+    except ValueError:
+        exe, options, script = "", [], ""
+    name = exe.replace("\\", "/").rpartition("/")
+    if (name[0] and name[2].lower() in ("pwsh.exe", "powershell.exe")
+            and options in (["-Command"], ["-NoProfile", "-Command"])):
+        return script
+    return command
+
+
 def shell_command(params, cwd):
-    """Unwrap only an exact single command mirrored by the CLI, never a parsed subcommand."""
-    command = params.get("command") or ""
-    actions = params.get("commandActions") or []
-    if len(actions) == 1:
-        prefix = r'"[^"]*\\(?:pwsh|powershell)\.exe" -Command '
-        match = re.fullmatch(prefix + "'([^']+)'", command, re.I)
-        if match and match[1] == actions[0].get("command"):
-            command = match[1]
+    command = unwrap(params.get("command") or "")
     if command and Path(params.get("cwd") or cwd) != cwd:
         command = f"cd {params['cwd']}\n{command}"
     return command
@@ -89,7 +98,7 @@ def shell_command(params, cwd):
 def tool_info(item):
     kind = item["type"]
     if kind == "commandExecution":
-        return "Chạy lệnh", item.get("command", "")
+        return "Chạy lệnh", unwrap(item.get("command") or "")
     if kind == "fileChange":
         return "Sửa tệp", json.dumps(item.get("changes", []), ensure_ascii=False)
     if kind == "imageView":
@@ -113,6 +122,11 @@ class CodexSession(RpcSession):
 
     def _initialized(self, _):
         self.notify("initialized", {})
+        self.call("config/read", {}, self._configured)
+
+    def _configured(self, result):
+        # An empty mcp_servers is merged with the person's config, so switch each server off by name.
+        self.others = list((result.get("config") or {}).get("mcp_servers") or {})
         self.call("account/read", dict(refreshToken=False), self._start)
 
     def _start(self, result):
@@ -120,12 +134,14 @@ class CodexSession(RpcSession):
             self.end("failed", "Chưa đăng nhập. Chạy codex login.")
             return
         spec = self.spec
-        servers = {}
+        servers = {name: dict(enabled=False) for name in self.others}
         if spec.mcp_url and spec.mcp_token:
             servers["studio"] = dict(url=spec.mcp_url, bearer_token_env_var=TOKEN_VAR)
         # workspace-write/on-request lets the CLI edit the repo without a Studio decision.
         config = dict(mcp_servers=servers, shell_environment_policy=dict(exclude=[TOKEN_VAR]),
-                      features=dict(multi_agent=False, image_generation=False, default_mode_request_user_input=True))
+                      # This table replaces the one from the command line.
+                      features=dict(dict.fromkeys(PRIVATE, False), multi_agent=False, image_generation=False,
+                                    default_mode_request_user_input=True))
         params = dict(cwd=str(spec.cwd), config=config, approvalPolicy="untrusted", approvalsReviewer="user",
                       sandbox="read-only", developerInstructions=spec.system_append)
         if spec.model:
@@ -139,8 +155,22 @@ class CodexSession(RpcSession):
             self.end("failed", "Codex không áp dụng được giới hạn quyền của Studio.")
             return
         self.native_id = result["thread"]["id"]
-        self.ready = True
-        self.prompt()
+        self._list_servers()
+
+    def _list_servers(self, cursor=None):
+        params = dict(threadId=self.native_id, detail="toolsAndAuthOnly")
+        if cursor:
+            params["cursor"] = cursor
+        self.call("mcpServerStatus/list", params, self._listed)
+
+    def _listed(self, result):
+        if any(s["name"] != "studio" and s.get("tools") for s in result["data"]):
+            self.end("failed", "Codex đang mở công cụ ngoài Studio nên chưa thể chạy an toàn. Hãy báo lỗi này.")
+        elif result.get("nextCursor"):
+            self._list_servers(result["nextCursor"])
+        else:
+            self.ready = True
+            self.prompt()
 
     def prompt(self):
         self.items = {}

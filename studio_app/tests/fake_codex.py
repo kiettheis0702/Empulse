@@ -1,3 +1,5 @@
+import os
+
 from fake_rpc import lost, read, replay, result, signed_in
 
 while True:
@@ -9,9 +11,19 @@ while True:
         continue
     elif method == "account/read":
         result(msg, account={"type": "chatgpt"} if signed_in else None)
+    elif method == "config/read":
+        result(msg, config=dict(mcp_servers=dict(mail=dict(command="mail"))))
+    elif method == "mcpServerStatus/list":
+        tools = dict(send={}) if os.environ.get("FAKE_EXTRA_TOOLS") else {}
+        if params.get("cursor"):
+            result(msg, data=[dict(name="mail", tools=tools)])
+        else:
+            result(msg, data=[dict(name="studio", tools=dict(show={}))], nextCursor="2")
     elif method == "model/list":
         result(msg, data=[dict(id="local-model")])
     elif method in ("thread/start", "thread/resume"):
+        assert params["config"]["mcp_servers"]["mail"] == dict(enabled=False)
+        assert params["config"]["features"].items() >= dict(plugins=False, apps=False).items()
         assert params["sandbox"] == "read-only" and params["approvalPolicy"] == "untrusted"
         if params.get("threadId") == "gone":
             lost(msg, "no rollout found for thread id gone")

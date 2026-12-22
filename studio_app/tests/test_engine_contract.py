@@ -230,6 +230,22 @@ def test_confirm_restrictions_and_one_mcp_call(client, monkeypatch):
     wait_for(lambda: events(runner.store, cid, "turn_end"))
 
 
+def test_codex_never_runs_with_other_connected_tools(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("FAKE_EXTRA_TOOLS", "1")
+    out = Queue()
+    cli = fake(CodexEngine, "codex").open(
+        SessionSpec("c", tmp_path, None, None, "auto", None, "", "http://127.0.0.1:7898/mcp", "test-bearer"),
+        out.put, lambda action: judge(action, mode="auto", repo=tmp_path, voice_root=tmp_path / "voice"))
+    try:
+        cli.send(UserTurn("plain"))
+        end = receive(out)[-1].data
+        assert end["status"] == "failed" and "ngoài Studio" in end["error"]
+        assert "turn/start" not in str(wire(tmp_path))
+    finally:
+        cli.close()
+
+
 def test_only_strip_exact_powershell_wrapper(tmp_path):
     from studio_app.engines.codex import shell_command
     params = dict(command=r'"C:\Program Files\PowerShell\7\pwsh.exe" -Command ' + "'git status'",
@@ -237,6 +253,13 @@ def test_only_strip_exact_powershell_wrapper(tmp_path):
     assert shell_command(params, tmp_path) == "git status"
     params["command"] = params["command"].replace("git status", "git status; cat .env")
     assert ".env" in shell_command(params, tmp_path)
+    # A real 0.179 request, with a quote inside the script.
+    params["command"] = r'''"C:\\Apps\\pwsh.exe" -Command "Get-Content -LiteralPath 'a b.md' -Raw"'''
+    assert shell_command(params, tmp_path) == "Get-Content -LiteralPath 'a b.md' -Raw"
+    for other in (r'"C:\Apps\pwsh.exe" -EncodedCommand abc', r'"C:\Apps\bash.exe" -Command ls', 'pwsh.exe -Command ls',
+                  r'"C:\Apps\pwsh.exe" -Command ls extra', '"unclosed'):
+        params["command"] = other
+        assert shell_command(params, tmp_path) == other
 
 
 @pytest.mark.parametrize("cls,name", [(CodexEngine, "codex"), (AntigravityEngine, "agy")])

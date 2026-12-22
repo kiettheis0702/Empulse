@@ -50,7 +50,6 @@ _READERS = {
     "dir": ("", "", {"-Force", "-Name"}),
     "cat": ("nAbs", "", set()),
     "type": ("", "", set()),
-    "get-content": ("", "", {"-Raw"}),
     "head": ("q", "nc", set()),
     "tail": ("q", "nc", set()),
     "wc": ("lwcm", "", set()),
@@ -65,7 +64,54 @@ _READERS = {
     "find": ("", "", set()),
     "echo": ("", "", set()),
 }
+# PowerShell cmdlets: (switches, options that take a value). -Path and -LiteralPath name files.
+_CMDLETS = {
+    "get-content": ({"-raw"}, {"-encoding", "-totalcount", "-tail"}),
+    "get-childitem": ({"-force", "-name", "-recurse", "-file", "-directory"},
+                      {"-filter", "-include", "-exclude", "-depth"}),
+    "select-string": ({"-simplematch", "-casesensitive", "-list", "-notmatch", "-allmatches"},
+                      {"-pattern", "-context", "-encoding"}),
+    "test-path": (set(), {"-pathtype"}),
+    "get-item": ({"-force"}, set()),
+    "resolve-path": ({"-relative"}, set()),
+    "get-location": (set(), set()),
+}
+_ALIASES = {"cat": "get-content", "type": "get-content", "ls": "get-childitem", "dir": "get-childitem"}
+# These only shape what the pipeline gives them.
+_SHAPERS = {"select-object", "sort-object", "measure-object", "format-table", "format-list",
+            "out-string", "convertfrom-json", "write-output"}
 _FIND = {"-name", "-iname", "-type", "-maxdepth", "-mindepth", "-size", "-path"}
+
+
+def _cmdlet_files(name: str, args: list[str]) -> list[str] | None:
+    switches, valued = _CMDLETS[name]
+    files, options, pattern = [], iter(args), False
+    for arg in options:
+        option = arg.lower()
+        if option in ("-path", "-literalpath") or option in valued:
+            value = next(options, "-")
+            if value.startswith("-"):
+                return None
+            pattern |= option == "-pattern"
+            if option not in valued:
+                files.append(value)
+        elif arg.startswith("-"):
+            if option not in switches:
+                return None
+        elif name == "select-string" and not pattern:
+            pattern = True
+        else:
+            files.append(arg)
+    return files
+
+
+def opens_listed(commands: list[list[str]]) -> bool:
+    """In PowerShell `ls | cat` opens every listed file, though the command names none of them."""
+    names = [(_ALIASES.get(n, n), words[1:]) for words in commands
+             for n in [words[0].lower().removesuffix(".exe")]]
+    return (any(n in ("get-childitem", "get-item", "resolve-path") for n, _ in names)
+            and any(n in ("get-content", "select-string") and not _cmdlet_files(n, args)
+                    for n, args in names))
 
 
 def _operands(name: str, args: list[str]) -> list[str] | None:
@@ -99,7 +145,9 @@ def looks(words: list[str], paths=None) -> bool:
     name, args = words[0].lower().removesuffix(".exe"), words[1:]
     if name == "cd" and paths:
         return len(args) == 1 and paths.local(args[0]) == paths.repo
-    if name not in _READERS:
+    if name in _SHAPERS:
+        return True
+    if name not in _READERS and name not in _CMDLETS:
         return False
     if name in ("echo", "tr"):  # neither opens a file
         return True
@@ -112,7 +160,11 @@ def looks(words: list[str], paths=None) -> bool:
                 return False
             args.pop(0)
     else:
-        files = _operands(name, args)
+        files = _operands(name, args) if name in _READERS else None
+        if files is None and (cmdlet := _ALIASES.get(name, name)) in _CMDLETS:
+            files = _cmdlet_files(cmdlet, args)
+            # A comma separates two paths in PowerShell.
+            files = files and [part for file in files for part in {file, *file.split(",")}]
         if files is None:
             return False
         if name == "uniq" and files:  # its second operand is an output file
