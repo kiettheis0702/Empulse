@@ -466,6 +466,7 @@ def test_search_never_opens_a_folder_holding_secrets(docs, check):
     (docs / "docs/deep/.env").write_text("SECRET=1")
     assert check("grep -rn foo docs").decision == "ask"
     assert check("rg foo docs").decision == "ask"
+    assert check("rg --no-ignore --hidden foo docs").decision == "ask"
     assert check("cat docs/deep/.*").decision == "deny"
     assert check("cat docs/a.md; cat docs/deep/.env").decision == "deny"
 
@@ -508,7 +509,7 @@ def test_copy_reaches_as_far_as_writing(docs, check):
     "Get-Content projects/a/film.js | Select-String -Pattern 'nền' -Context 2 | Select-Object -First 5",
     "Get-ChildItem projects/a -Recurse -File | Select-Object -ExpandProperty Name",
     "Select-String -Path projects/a/film.js -Pattern 'color' -SimpleMatch",
-    "Get-ChildItem projects; git status --short",
+    "Get-ChildItem projects; git status --short", "rg --files --no-ignore docs/", "rg --hidden --no-ignore foo docs",
 ])
 def test_powershell_reads_do_not_interrupt(docs, check, cmd):
     assert check(cmd).decision == "allow"

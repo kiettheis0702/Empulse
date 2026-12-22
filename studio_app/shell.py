@@ -59,7 +59,9 @@ _READERS = {
     "tr": ("", "", set()),
     "grep": ("nEiFclvowhHrRqsP", "ABCme", {"--include", "--exclude", "--exclude-dir", "--color"}),
     "rg": ("niFwclovU", "ABCmgte", {"--files", "--line-number", "--ignore-case", "--fixed-strings",
-                                   "--files-with-matches", "--no-heading"}),
+                                   "--files-with-matches", "--no-heading",
+                                   # Folders are checked for secrets with every hidden file included.
+                                   "--no-ignore", "--hidden"}),
     "sed": ("nE", "", set()),
     "find": ("", "", set()),
     "echo": ("", "", set()),
