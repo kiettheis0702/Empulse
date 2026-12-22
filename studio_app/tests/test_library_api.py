@@ -160,7 +160,8 @@ def test_stream_download_sidecars_reveal_and_missing(library, tmp_path, monkeypa
     url = BASE + "/media/" + key
     assert video == dict(id=key, name=path.name, kind="Video", duration=42, width=1080, height=1920,
                          size_mb=0.0, updated=pytest.approx(path.stat().st_mtime, abs=.00001),
-                         url=url, poster=url + "/poster", srt=url + "/srt")
+                         url=url, poster=url + "/poster", srt=video["srt"])
+    assert video["srt"].startswith(url + "/srt?v=")
     response = library.get(url, headers={"range": "bytes=2-4"})
     assert response.status_code == 206 and response.content == b"234"
     assert response.headers["content-range"] == "bytes 2-4/10"

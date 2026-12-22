@@ -18,6 +18,10 @@ def _stamp(path: Path) -> list[int]:
     return [stat.st_ino, stat.st_size, stat.st_mtime_ns]
 
 
+def _digest(stamp: list[int]) -> str:
+    return hashlib.sha256(repr(stamp).encode()).hexdigest()[:12]
+
+
 @dataclass(frozen=True)
 class Media:
     path: Path
@@ -52,7 +56,8 @@ def _version(root, row, media):
                 width=row["width"], height=row["height"], size_mb=row["size"],
                 updated=row["stamp"][2] / 1e9, url=url,
                 poster=url + "/poster" if row["poster"] else None,
-                srt=url + "/srt" if srt else None)
+                # A new address for changed subtitles, so that an open player reads them again.
+                srt=f"{url}/srt?v={_digest(srt_stamp)}" if srt else None)
 
 
 def _aspect(version):

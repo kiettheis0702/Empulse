@@ -29,6 +29,7 @@ export function versionName(video: Video, version: Version) {
 }
 const size = (x: Version) => (x.size_mb === null ? '—' : String(x.size_mb).replace('.', ',') + ' MB')
 const noSrt = 'Bản này không có tệp phụ đề'
+const lostSrt = 'Không còn tệp phụ đề trên máy.'
 
 export function webVtt(srt: string) {
   return (
@@ -39,6 +40,9 @@ export function webVtt(srt: string) {
       .replace(/^(\d+:\d\d:\d\d),(\d{3})\s+-->\s+(\d+:\d\d:\d\d),(\d{3})/gm, '$1.$2 --> $3.$4')
   )
 }
+
+// At least one complete time line followed by words. An unfinished file has none.
+const cue = /^(\d+:)?\d\d:\d\d\.\d{3}[ \t]+-->[ \t]+(\d+:)?\d\d:\d\d\.\d{3}.*\n.*\S/m
 
 // Sound and captions stay as chosen across versions and videos.
 const useChoices = create(() => ({ muted: false, captions: true }))
@@ -64,8 +68,9 @@ function useSubtitles(url: string | null, read: number) {
       })
       .then((text) => {
         if (controller.signal.aborted) return
-        if (!text.includes('-->')) throw new Error()
-        src = URL.createObjectURL(new Blob([webVtt(text)], { type: 'text/vtt' }))
+        const vtt = webVtt(text)
+        if (!cue.test(vtt)) throw new Error()
+        src = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }))
         setSource(src)
       })
       .catch(() => {
@@ -111,6 +116,17 @@ export function VideoViewer({ video: v, read, close, missing, markMissing, chat 
     }
   }, [])
   useEffect(() => usePlayback.getState().player?.pause(), [])
+  // Take the message back once the lost subtitles can be downloaded again.
+  useEffect(() => {
+    if (problem !== lostSrt || !x?.srt) return
+    let current = true
+    void probe(x.srt).then((status) => {
+      if (current && status && status < 400) report('')
+    })
+    return () => {
+      current = false
+    }
+  }, [read])
   // The same element serves as side panel and full-screen dialog, so resizing never restarts the film.
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -264,10 +280,11 @@ function Playback({ video: v, read, version: x, missing, markMissing, edit, repo
     }
   }, [missing, broken])
   // Without the `default` attribute, which would show captions again on every new version.
+  // A film that comes back has a new element, so its track needs the choice as well.
   useEffect(() => {
     const track = ref.current?.textTracks[0]
     if (track) track.mode = captions ? 'showing' : 'disabled'
-  }, [captions, source])
+  }, [captions, source, idle])
   function toggle() {
     const el = ref.current
     if (!el) return
@@ -296,7 +313,7 @@ function Playback({ video: v, read, version: x, missing, markMissing, edit, repo
     const status = await probe(url)
     if (status === 404) {
       if (url !== x.srt) markMissing()
-      else report('Không còn tệp phụ đề trên máy.')
+      else report(lostSrt)
       return
     }
     if (status >= 400 || !status) {

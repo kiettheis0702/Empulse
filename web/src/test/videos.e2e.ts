@@ -249,6 +249,7 @@ test('Ảnh bìa hoặc phụ đề hỏng không khóa video', async ({ page })
   await reread()
   await expect(captions).toBeEnabled()
   await expect(card.locator('img')).toHaveCount(1)
+  await expect(page.locator('.viewer p[role=alert]')).toHaveCount(0)
   // The list drops the file, then has it again.
   const url = first.srt
   first.srt = null
@@ -261,6 +262,36 @@ test('Ảnh bìa hoặc phụ đề hỏng không khóa video', async ({ page })
   await expect(captions).toHaveAttribute('title', 'Phụ đề')
 })
 
+test('Phụ đề sửa lại được đọc ngay trong khung đang mở, tệp ghi dở không báo bật', async ({ page }) => {
+  const { data } = await setup(page)
+  const [first] = data.items[0].versions
+  const url = first.srt!
+  let text = '1\n00:00:00,000 --> 00:00:09,000\nCâu cũ\n'
+  await page.route((u) => u.pathname === url, (r) => r.fulfill({ body: text }))
+  await page.goto('/studio/#/video?key=thu-bau-troi-xanh')
+  const reread = () => page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  const shown = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('video')
+      const track = el?.textTracks[0]
+      return [track?.mode, (track?.cues?.[0] as VTTCue | undefined)?.text]
+    })
+  await expect.poll(shown).toEqual(['showing', 'Câu cũ'])
+  await page.locator('video').evaluate((el) => el.setAttribute('data-same', ''))
+  text = text.replace('cũ', 'mới')
+  first.srt = url + '?v=2'
+  await reread()
+  await expect.poll(shown).toEqual(['showing', 'Câu mới'])
+  await expect(page.locator('video[data-same]')).toHaveCount(1)
+  text = '1\n00:00:00,000 --> \nĐang viết\n'
+  first.srt = url + '?v=3'
+  await reread()
+  const captions = page.getByLabel('Phụ đề', { exact: true })
+  await expect(captions).toBeDisabled()
+  await expect(captions).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByText('Tải SRT')).toBeEnabled()
+})
+
 test('Tệp video trở lại đúng chỗ thì xem được sau khi đọc lại kho', async ({ page }) => {
   const { data, missing } = await setup(page)
   const [first] = data.items[0].versions
@@ -270,6 +301,9 @@ test('Tệp video trở lại đúng chỗ thì xem được sau khi đọc lạ
   missing.delete(first.id)
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await expect(page.locator('video')).toBeVisible()
+  await expect
+    .poll(() => page.locator('video').evaluate((el: HTMLVideoElement) => el.textTracks[0]?.mode))
+    .toBe('showing')
   await expect(page.locator('.video-card').first()).toHaveAttribute('data-missing', 'false')
 })
 
