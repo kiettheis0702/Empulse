@@ -62,10 +62,10 @@ def poster(entry=Depends(_media)):
 
 
 @router.get("/media/{id}/srt")
-def subtitles(entry=Depends(_media)):
+def subtitles(request: Request, id: str):
     try:
-        path = entry.check(subtitle=True)
-    except (OSError, RuntimeError):
+        path = request.app.state.video_library.media(id).check(subtitle=True)
+    except (KeyError, OSError, RuntimeError):
         raise HTTPException(404, "Không còn tệp") from None
     return FileResponse(path, headers=HEADERS, media_type="application/x-subrip", filename=path.name)
 

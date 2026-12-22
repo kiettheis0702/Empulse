@@ -82,7 +82,7 @@ def test_single_background_refresh_keeps_last_result_on_failure(library, tmp_pat
         calls.append(1)
         entered.set()
         assert release.wait(5)
-        raise OSError("scan failed")
+        raise FileExistsError(183, "scan failed", str(tmp_path / "work"))
 
     monkeypatch.setattr(video_library, "scan", fail)
     try:
@@ -93,7 +93,8 @@ def test_single_background_refresh_keeps_last_result_on_failure(library, tmp_pat
     finally:
         release.set()
     result = ready(library)
-    assert result["items"] == first["items"] and "scan failed" in result["error"]
+    assert result["items"] == first["items"] 
+    assert "Kho video chưa quét được" in result["error"] and str(tmp_path) not in result["error"]
     assert calls == [1]
 
 
@@ -180,9 +181,10 @@ def test_stream_download_sidecars_reveal_and_missing(library, tmp_path, monkeypa
     make(tmp_path / "output/unindexed.mp4")
     unknown = hashlib.sha256(b"output/unindexed.mp4").hexdigest()
     assert library.get(BASE + "/media/" + unknown).status_code == 404
-    sub.unlink()
-    assert library.get(video["srt"]).status_code == 404
     path.unlink()
+    assert library.get(url).status_code == 404
+    assert library.get(video["srt"]).content == b"captions"
+    sub.unlink()
     for endpoint in (url, video["poster"], video["srt"], url + "/reveal"):
         response = library.request("POST" if endpoint.endswith("/reveal") else "GET", endpoint)
         assert response.status_code == 404 and "Không còn tệp" in response.json()["detail"]

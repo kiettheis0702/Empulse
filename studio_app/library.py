@@ -21,17 +21,19 @@ class Media:
     srt: Path | None
 
     def check(self, *, subtitle=False) -> Path:
-        """A handle must still refer to the indexed render, through real directories."""
+        """A handle must still refer to the indexed file, through real directories."""
+        if subtitle:
+            # Subtitles outlive a deleted render and can still be downloaded.
+            path = self.srt
+            if not path or path.resolve(strict=True) != path or not path.is_file():
+                raise FileNotFoundError
+            return path
         path = self.path
         if path.resolve(strict=True) != path or not path.is_file():
             raise FileNotFoundError
         stat = path.stat()
         if self.stamp != [stat.st_ino, stat.st_size, stat.st_mtime_ns]:
             raise FileNotFoundError
-        if subtitle:
-            path = self.srt
-            if not path or path.resolve(strict=True) != path or not path.is_file():
-                raise FileNotFoundError
         return path
 
 
@@ -124,7 +126,10 @@ class Library:
         except Exception as exc:
             LOG.exception("Không thể quét kho video")
             with self._lock:
-                self._error = f"Không thể quét kho video. {exc}"
+                # The exception names absolute paths, so it stays in the server log.
+                self._error = ("Thư mục output đang bị chương trình khác giữ. Đóng chương trình đó rồi thử lại."
+                               if isinstance(exc, PermissionError) else
+                               "Kho video chưa quét được. Cửa sổ máy chủ có ghi chi tiết.")
         finally:
             with self._lock:
                 self._next_scan = monotonic() + 30
