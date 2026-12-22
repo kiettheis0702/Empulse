@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 
+from media_common.video_library import after_render
+
 from . import assets, audio, build as build_mod, compose, render, tts
 from .spec import SpecError, load_project, parse_project, slugify
 from .subtitles import to_srt
@@ -131,4 +133,6 @@ def build_hook_variants(project_path: Path, preview: bool = False, force: bool =
         log(f"  -> {out_mp4} ({var_total:.1f}s)")
         results.append(build_mod.BuildResult(out_mp4, out_srt, var_total, len(var_tl), []))
 
+    if results:
+        after_render(results[-1].mp4, log)
     return results

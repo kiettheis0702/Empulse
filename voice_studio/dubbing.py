@@ -21,6 +21,8 @@ from uuid import uuid4
 import numpy as np
 import soundfile as sf
 
+from media_common.video_library import after_render
+
 from .align import AlignedWord, ChunkForcedAligner, export_srt
 from .chunker import ProsodicChunker, SpeechChunk
 from .config import OUTPUTS_DIR, TEMP_DIR, VOICES_DIR, check_hardware, release_gpu_memory
@@ -1335,6 +1337,8 @@ def dub_video_from_spec(
                         if not (folder / ref).exists()})
     runs.finish(folder, job_dir, doc, chunk_results, take_files, scopes, {i - 1 for i in needs_review},
                 exports, cancel_check=cancel_check)
+    if video_path and not kept_approved_output:
+        after_render(target_mp4, log)
     return summary
 
 

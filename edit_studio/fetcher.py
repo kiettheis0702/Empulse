@@ -8,6 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from media_common.video import fetch_video, ffmpeg_bin, probe_media
+from media_common.video_library import after_render
 
 from .catalog import ROOT
 
@@ -77,4 +78,5 @@ def render_ab_comparison(
             str(out_mp4),
         ]
         subprocess.run(cmd, check=True)
+    after_render(out_mp4, trial=True)
     return out_mp4

@@ -22,6 +22,8 @@ Tóm tắt kỹ thuật:
 - Danh sách template (dùng khi được yêu cầu): `python -m vidgen templates`. Kiểm tra môi trường: `python -m vidgen doctor`.
 - Khi cần đọc link bài báo, dùng công cụ web của bạn; chỉ dùng số liệu có trong bài.
 - `work/` và `output/` là file sinh ra, không sửa tay, không commit.
+- **Kho video sau mỗi lần giao**. Người dùng chọn xem bản mới nhất của từng dự án trước. Xuất video vào `output/` hoặc gói bàn giao vào `exports/`. Giữ mã dự án ở đầu tên tệp, ví dụ `<slug>.v2.mp4`, `<slug>.<giọng>.mp4`. Đặt tên bản thử với `.preview`, `.draft` hoặc `.scene-<cảnh>`. Nếu cần giữ cả hai phiên bản thì đặt tên khác nhau trước khi xuất.
+- Sau bước cuối cùng, nhất là khi có ghép FFmpeg, đổi tên, thêm phụ đề hoặc dùng script riêng, chạy `.venv\Scripts\python -X utf8 -m media_common.video_library`. Kiểm đúng tệp trong `output/00 - Kho video/01 - Mới nhất/` hoặc mục bản thử tương ứng và gửi link MP4 kèm [Kho video](output/00%20-%20Kho%20video/00%20-%20Tìm%20video.html). Nếu có nhiều tên cũ cho cùng một bài, khai báo trong `media_common/video_groups.json`. Không ghi video trực tiếp vào `00 - Kho video` vì đó là liên kết cứng đến tệp nguồn. Vị trí trong kho không thay thế duyệt giọng, quyền dùng hoặc QA.
 - `python tools/run_tests.py` chạy lần lượt từng bộ test bằng đúng venv. Thêm `--package <tên>` để chạy một gói. `python -m pytest -q -m "not integration"` vẫn chạy các gói dùng `.venv` của repo.
 - Bản gốc của skill nằm ở `skills/` và `commands/`; `.codex/`, `.claude/` và `.agents/` là bản sao đồng bộ qua `python tools/sync_skills.py`.
 

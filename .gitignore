@@ -43,6 +43,7 @@ research/tiktok-2026-10-23/sheet-*.jpg
 
 # Finished renders, delivery bundles and review scratch (publish via GitHub Releases, not git)
 exports/
+output/00 - Kho video/
 output/*-review/
 output/pytest-*/
 output/reference-aurora-*/

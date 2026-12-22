@@ -7,6 +7,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+from media_common.video_library import after_render
+
 from .catalog import ROOT, AssetCatalog
 from .timeline import CaptionCue, ClipSegment, EditProject, ffmpeg_bin, ffprobe_bin, probe_media
 
@@ -833,4 +835,5 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
     if qa_sheet:
         qa_path = render_safezone_sheet(out_mp4, out_mp4.with_suffix(".safezone.jpg"), catalog=cat)
         log(f"      QA Safe-Zone Sheet -> {qa_path}")
+    after_render(out_mp4, log, trial=preview)
     return out_mp4, qa_path

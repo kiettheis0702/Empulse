@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho video</title>
+<style>
+@font-face{font-family:BeVietnamPro;src:url("../../templates/_shared/fonts/BeVietnamPro-Regular.ttf");font-display:swap}
+@font-face{font-family:BeVietnamPro;src:url("../../templates/_shared/fonts/BeVietnamPro-SemiBold.ttf");font-weight:600;font-display:swap}
+@font-face{font-family:BeVietnamPro;src:url("../../templates/_shared/fonts/BeVietnamPro-Bold.ttf");font-weight:700;font-display:swap}
+:root{--ink:#12161d;--muted:#556070;--line:#d4dbe5;--active:#b8331a;--well:#0d1015;--signal:#ff6b52;--light:#f3f5f8;--sub:#afb8c6;scrollbar-color:#b2bdcc var(--light);caret-color:var(--active)}
+*{box-sizing:border-box}
+::selection{background:#fbece8;color:var(--ink)}
+[hidden]{display:none!important}
+body{margin:0;font: .9375rem/1.5 BeVietnamPro,"Segoe UI",sans-serif;color:var(--ink);background:var(--light);display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,28vw,440px);font-variant-numeric:tabular-nums}
+main,aside{min-width:0}
+main{padding:24px 28px 48px}
+button,a,select,input{font:inherit;color:inherit;touch-action:manipulation}
+button,a,select{cursor:pointer;font-weight:600}
+button{background:none;padding:0;border:0;text-align:left}
+a{text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--active);outline-offset:3px}
+.skip:not(:focus){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1,h2{line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:1.625rem;display:flex;gap:12px;align-items:center}
+h1 svg{width:32px;height:32px}
+header,.filters,.bar,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.search{position:relative;flex:1;max-width:440px;min-width:min(280px,100%)}
+.search svg{position:absolute;left:14px;top:12px;color:var(--muted)}
+input,select{min-height:44px;background:white;border:1px solid #b2bdcc;border-radius:4px}
+input{width:100%;padding:8px 12px 8px 44px}
+input::placeholder{color:var(--muted)}
+select{padding:6px 12px;font-size:.84375rem;max-width:100%}
+input:hover,select:hover{border-color:var(--ink)}
+.filters{border-bottom:1px solid var(--line);margin:20px 0}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav button{color:var(--muted);min-height:52px;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}
+nav [aria-pressed=true]{border-color:var(--active);color:var(--active)}
+.filters select{margin-bottom:8px}
+.bar{margin-bottom:16px;color:var(--muted);font-size:.84375rem}
+#count{color:var(--ink);font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(166px,100%),1fr));gap:24px 16px;align-items:start}
+.tile{min-width:0;display:grid;gap:5px;border-radius:4px;overflow-wrap:anywhere}
+.poster{position:relative;display:block;aspect-ratio:9/16;border-radius:4px;background:var(--well);margin-bottom:5px;overflow:hidden}
+.poster img{width:100%;height:100%;display:block;object-fit:contain}
+.duration{position:absolute;bottom:8px;right:8px;color:white;background:#0d1015ed;padding:2px 6px;border-radius:4px;font:600 .8125rem/1.4 Consolas,monospace}
+.tile[aria-pressed=true] .poster{outline:2px solid var(--active);outline-offset:2px}
+.tile:hover,.tile[aria-pressed=true]{color:var(--active)}
+.tile strong{line-height:1.4;min-height:2.8em;font-weight:600;text-wrap:pretty}
+.tile small{display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:space-between}
+.tile time{white-space:nowrap}
+small,.marked{color:var(--muted);font-weight:400;font-size:.8125rem;line-height:1.5}
+.marked{color:var(--active);font-weight:600}
+.tile:active{opacity:.8}
+#empty{margin:48px 0}
+#reset{min-height:44px;text-decoration:underline;color:var(--active)}
+#reset:hover{color:var(--ink)}
+aside{background:var(--well);color:white;position:sticky;top:0;height:100dvh;overflow:auto;padding:20px;color-scheme:dark;scrollbar-color:#556070 var(--well)}
+aside :focus-visible{outline-color:var(--signal)}
+aside h2{font-size:1.125rem;margin:4px 0 12px}
+video{width:100%;height:min(49dvh,640px);background:#050608;display:block;border-radius:4px;object-fit:contain}
+#spec,#path,#error,aside small,#feedback{font-size:.8125rem;color:var(--sub);overflow-wrap:anywhere}
+#spec{margin:12px 0 6px;display:flex;gap:4px 12px;justify-content:space-between;flex-wrap:wrap}
+#spec span:last-child{text-align:right;white-space:nowrap;margin-left:auto}
+#path{font-family:Consolas,monospace;user-select:all}
+.actions{gap:8px;justify-content:start;margin:14px 0 8px}
+.actions>*{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;flex:auto;padding:8px 10px;border:1px solid #556070;font-size:.84375rem;border-radius:4px;text-decoration:none}
+.actions>*:hover,#back:hover{background:#2a3240}
+#open{background:white;color:var(--ink);border-color:white}
+#open:hover{background:#d4dbe5}
+#error{margin-top:12px;color:var(--signal)}
+h3{font-size:.9375rem;margin:20px 0 8px}
+.version{display:grid;gap:4px;width:100%;border-top:1px solid #2a3240;padding:12px 8px;font-size:.84375rem;overflow-wrap:anywhere}
+.version:hover,.version[aria-pressed=true]{background:#1c222c}
+.version[aria-pressed=true] span{color:var(--signal)}
+#back{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .poster{transition:transform .16s ease-out}
+  .tile:hover .poster{transform:translateY(-2px)}
+}
+@media(max-width:900px){
+  body{display:block}
+  main{padding:20px 16px 36px}
+  aside{display:none;position:static;padding:16px;min-height:100dvh;height:auto}
+  body.viewing main{display:none}
+  body.viewing aside{display:block}
+  #back{display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:8px}
+  video{height:56dvh}
+}
+@media(max-width:640px){
+  h1{font-size:1.375rem}
+  .search{max-width:none;flex-basis:100%}
+  .filters{margin:12px 0;gap:8px}
+  .filters select{width:100%}
+  nav{column-gap:16px;row-gap:0;font-size:.84375rem}
+  nav button{min-height:44px}
+  #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
+  .bar{gap:4px}
+}
+</style>
+<body>
+<main>
+  <a class="skip" href="#grid">Đến danh sách video</a>
+  <header>
+    <h1><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="21" rx="3"/><path d="M8 2h16M13 12l8 4.5-8 4.5z"/></svg>Kho video</h1>
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" name="q" id="query" aria-label="Tìm dự án, tên tệp hoặc giọng đọc" placeholder="Tìm dự án, tên tệp, giọng đọc…" autocomplete="off">
+    </label>
+  </header>
+  <div class="filters">
+    <nav aria-label="Loại bản dựng">
+      <button data-mode="latest" aria-pressed="true">Mới nhất</button>
+      <button data-mode="other" aria-pressed="false">Bản thử và so sánh</button>
+      <button data-mode="all" aria-pressed="false">Tất cả</button>
+    </nav>
+    <select id="channel" name="channel" aria-label="Lọc theo nhóm"><option value="">Tất cả nhóm</option></select>
+  </div>
+  <div class="bar"><span id="count" role="status"></span><span id="summary"></span></div>
+  <div id="grid" tabindex="-1"></div>
+  <div id="empty" hidden><p>Không tìm thấy video phù hợp.</p><button id="reset">Xóa bộ lọc và xem tất cả</button></div>
+</main>
+<aside aria-label="Xem video" hidden>
+  <button id="back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Về kho video</button>
+  <h2 id="title"></h2>
+  <video controls playsinline preload="metadata" aria-labelledby="title"></video>
+  <p id="error" role="alert" hidden>Không phát được video. Hãy mở tệp gốc hoặc chạy lại Kho video.cmd nếu tệp đã đổi chỗ.</p>
+  <p id="spec"><span></span><span></span></p>
+  <p id="path" translate="no"></p>
+  <div class="actions">
+    <a id="open" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14m0-9H4v15h15v-6"/></svg>Mở tệp</a>
+    <button id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>Chép đường dẫn</button>
+    <a id="sub" download>Phụ đề</a>
+    <a id="review" target="_blank" rel="noopener">Xem trang duyệt</a>
+  </div>
+  <p id="feedback" role="status"></p>
+  <h3 id="heading"></h3>
+  <div id="versions"></div>
+</aside>
+<template id="tile">
+  <button class="tile"><span class="poster"><span class="duration"></span></span>
+    <strong></strong><small></small><small class="meta"></small></button>
+</template>
+<script type="application/json" id="data">__PROJECTS__</script>
+<script>
+const $ = selector => document.querySelector(selector);
+const projects = JSON.parse($('#data').textContent);
+const grid = $('#grid'), stage = $('aside'), player = $('video'), query = $('#query'), channel = $('#channel');
+const mobile = matchMedia('(max-width:900px)');
+const clean = s => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/[^\p{L}\d]+/gu,' ').trim();
+const duration = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+const poster = v => v.poster ? 'data:image/jpeg;base64,' + v.poster : '';
+const groups = [...new Set(projects.map(p => p.channel))].sort((a,b) => a.localeCompare(b,'vi'));
+for (const group of groups) channel.add(new Option(group,group));
+const visibleTiles = new Map();
+let mode = 'latest', currentTile, originTile, scrollPosition;
+function selectVideo(project, v, tile, play) {
+  if (currentTile) currentTile.setAttribute('aria-pressed',false);
+  originTile = tile;
+  currentTile = visibleTiles.get(v.file) || (mode === 'latest' ? originTile : null);
+  currentTile?.setAttribute('aria-pressed',true);
+  stage.hidden = false;
+  $('#title').textContent = project.title;
+  $('#spec span').textContent = (v.kind === 'Video' ? project.channel : v.kind) + ' · ' + v.date;
+  $('#spec span:last-child').textContent = v.width+'×'+v.height+' · '+v.size.toLocaleString('vi')+' MB';
+  $('#path').textContent = v.file;
+  $('#open').href = v.url;
+  for (const [id, link] of [['#sub', v.srt],['#review',v.review]]) {
+    $(id).hidden = !link;
+    if (link) $(id).href = link;
+    else $(id).removeAttribute('href');
+  }
+  $('#feedback').textContent = '';
+  $('#error').hidden = true;
+  player.poster = poster(v);
+  player.src = v.url;
+  if (play) player.play().catch(() => {});
+  $('#heading').textContent = 'Các phiên bản (' + project.versions.length + ')';
+  const list = $('#versions');
+  if (list.dataset.project !== project.key) {
+    list.dataset.project = project.key;
+    list.replaceChildren();
+    for (const version of project.versions) {
+      const btn = document.createElement('button');
+      btn.className = 'version';
+      const text = document.createElement('span'), details = document.createElement('small');
+      text.textContent = version.file.split('/').pop();
+      const info = version.kind === 'Video' && version === project.versions[0] ? 'Mới nhất' : version.kind;
+      const source = version.file.startsWith('exports/') ? 'exports' : version.file.startsWith('output/final/') ? 'final' : '';
+      details.textContent = [info, version.date, duration(version.duration), source].filter(Boolean).join(' · ');
+      btn.append(text,details);
+      btn.onclick = () => selectVideo(project,version,originTile,true);
+      list.append(btn);
+    }
+  }
+  project.versions.forEach((version,i) => list.children[i].setAttribute('aria-pressed', version === v));
+  if (play && mobile.matches) {
+    if (!document.body.classList.contains('viewing')) scrollPosition = window.scrollY;
+    document.body.classList.add('viewing');
+    $('#back').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  stage.scrollTop = 0;
+}
+function render() {
+  player.pause();
+  grid.replaceChildren();
+  visibleTiles.clear();
+  const terms = clean(query.value).split(' ').filter(Boolean);
+  const latest = mode === 'latest' && !terms.length;
+  const hits = [];
+  for (const project of projects) {
+    if (channel.value && channel.value !== project.channel) continue;
+    const context = [project.channel,project.title,project.key].join(' ');
+    for (const v of project.versions) {
+      if (mode === 'other' && v.kind === 'Video') continue;
+      if (latest && v.kind !== 'Video') continue;
+      const text = clean(context + ' ' + v.file);
+      if (!terms.every(term => text.includes(term))) continue;
+      hits.push({project,v});
+      if (mode === 'latest') break;
+    }
+  }
+  hits.sort((a,b) => b.v.stamp[2] - a.v.stamp[2]);
+  $('#count').textContent = hits.length + (mode === 'latest' ? ' dự án' : ' video');
+  $('#summary').textContent = latest ? 'Mỗi dự án một bản mới nhất' : mode === 'latest' ? 'Bản khớp gần nhất của mỗi dự án' : 'Xếp theo ngày xuất gần nhất';
+  $('#empty').hidden = hits.length !== 0;
+  stage.hidden = !hits.length;
+  hits.forEach(({project,v},i) => {
+    const tile = $('#tile').content.firstElementChild.cloneNode(true);
+    if (v.poster) {
+      const img = new Image(288,512);
+      img.alt = '';
+      if (i >= 6) img.loading = 'lazy';
+      img.src = poster(v);
+      tile.querySelector('.poster').prepend(img);
+    }
+    tile.setAttribute('aria-pressed', false);
+    tile.title = v.file;
+    tile.querySelector('.duration').textContent = duration(v.duration);
+    tile.querySelector('strong').textContent = project.title;
+    const date = document.createElement('time');
+    date.textContent = v.date.slice(0,10);
+    date.dateTime = date.textContent.split('/').reverse().join('-');
+    tile.querySelector('small').append(project.channel,date);
+    const meta = tile.querySelector('.meta');
+    meta.textContent = latest ? project.versions.length + ' phiên bản' : v.file.split('/').pop();
+    if (v.kind !== 'Video') {
+      meta.textContent = v.kind + ' · ' + meta.textContent;
+      meta.classList.add('marked');
+    }
+    tile.onclick = () => selectVideo(project,v,tile,true);
+    visibleTiles.set(v.file,tile);
+    grid.append(tile);
+    if (!i) selectVideo(project,v,tile,false);
+  });
+}
+function switchMode(next) {
+  mode = next;
+  for (const btn of document.querySelectorAll('nav button')) btn.setAttribute('aria-pressed', mode === btn.dataset.mode);
+  render();
+}
+for (const btn of document.querySelectorAll('nav button')) btn.onclick = () => switchMode(btn.dataset.mode);
+query.oninput = channel.onchange = render;
+$('#reset').onclick = () => { query.value = channel.value = ''; switchMode('all'); query.focus(); };
+$('#back').onclick = () => {
+  player.pause();
+  document.body.classList.remove('viewing');
+  originTile.focus({preventScroll:true});
+  window.scrollTo(0,scrollPosition);
+};
+$('#copy').onclick = async () => {
+  let value = decodeURIComponent(new URL($('#open').href).pathname);
+  if (/^\/[A-Za-z]:\//.test(value)) value = value.slice(1).replaceAll('/','\\');
+  try {
+    await navigator.clipboard.writeText(value);
+    $('#feedback').textContent = 'Đã chép đường dẫn';
+  } catch {
+    $('#path').textContent = value;
+    getSelection().selectAllChildren($('#path'));
+    $('#feedback').textContent = 'Nhấn Ctrl+C để chép đường dẫn đã chọn.';
+  }
+};
+player.onerror = () => { $('#error').hidden = false; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) player.pause(); });
+render();
+</script>
+</body>
+</html>

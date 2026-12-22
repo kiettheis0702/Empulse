@@ -7,6 +7,8 @@ import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from media_common.video_library import after_render
+
 from . import assets, audio, compose, render, tts
 from .spec import DEFAULT_VOICE, Project, load_project
 from .subtitles import to_srt
@@ -315,5 +317,6 @@ def build(project_path: Path, preview: bool = False, force: bool = False, log=pr
                         "media": str(prep.media[t.id].path) if prep.media.get(t.id) else None} for t in timeline],
             "warnings": warnings,
         }, ensure_ascii=False, indent=1), encoding="utf-8")
+    after_render(out_mp4, log)
     log(f"Xong trong {time.time() - t_all:.0f}s -> {out_mp4}")
     return BuildResult(out_mp4, out_srt, active_total, len(active_tl), warnings)

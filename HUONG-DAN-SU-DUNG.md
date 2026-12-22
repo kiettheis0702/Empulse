@@ -1,5 +1,15 @@
 # Cẩm Nang Sử Dụng Toàn Dự Án `gen-video` (Từ Ý Tưởng → Giọng Đọc → Video → Hậu Kỳ CapCut/TikTok)
 
+## Tìm lại video đã dựng
+
+Nháy đúp **[Kho video.cmd](Kho%20video.cmd)** để cập nhật danh sách và mở kho trong trình duyệt. Có thể mở thẳng [trang tìm video](output/00%20-%20Kho%20video/00%20-%20Tìm%20video.html) khi đã cập nhật. Kho chạy trên máy và không cần bật Studio Hub.
+
+- **Mới nhất** hiển thị một bản mỗi dự án, xếp theo thời gian sửa tệp video, bỏ qua bản thử, so sánh và bản cũ có đánh dấu. Chọn một video để xem các phiên bản, chép đường dẫn hoặc lấy phụ đề nếu có. Đây là thứ tự xuất tệp, chưa xác nhận duyệt đăng.
+- Gõ tên bài có dấu hoặc không dấu, tên tệp hoặc tên giọng trong tên tệp. Ví dụ `qua khu hoan thanh` hoặc `ngoc huyen`. Khi tìm kiếm, mỗi dự án hiện bản khớp gần nhất. Chọn **Tất cả** để thấy từng tệp.
+- Trong [thư mục kho](output/00%20-%20Kho%20video/), **01 - Mới nhất** chỉ chứa video. **02 - Theo dự án** nhóm theo kênh và bài, kèm các phiên bản, bản thử và phụ đề. Các tệp là liên kết cứng trên cùng ổ đĩa. Hãy sao chép ra nơi khác trước khi chỉnh sửa vì ghi đè nội dung qua liên kết có thể thay đổi tệp gốc.
+
+Các lệnh dựng, hậu kỳ và lồng tiếng của dự án cập nhật kho khi xuất video vào `output/` hoặc `exports/`. Với tệp chép tay hay script riêng, mở lại **Kho video.cmd**. Để giữ nhiều lần xuất, dùng tên như `bai-hoc.v1.mp4`, `bai-hoc.v2.mp4` và `bai-hoc.preview.mp4`. Kho không lưu lịch sử khi ghi đè cùng tên.
+
 Tài liệu này gom trọn cách dùng **cả 3 phân hệ** đang có trong dự án để bạn tra cứu tại một nơi duy nhất:
 
 | Phân hệ | Nhiệm vụ chính | Môi trường chạy | Khi nào dùng? |

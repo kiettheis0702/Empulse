@@ -15,6 +15,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from media_common.video_library import after_render
+
 from . import audio, ffmpeg, render
 from .spec import ASPECTS
 from .subtitles import to_srt
@@ -505,4 +507,5 @@ def render_edit(plan: EditPlan, out_mp4: Path, work_dir: Path, *,
     log(f"[4/4] Xuất MP4 hoàn chỉnh -> {out_mp4}")
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     render.mux(final_video, master_wav, out_mp4)
+    after_render(out_mp4, log, trial=preview)
     return out_mp4, out_srt
