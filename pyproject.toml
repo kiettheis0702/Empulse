@@ -18,7 +18,7 @@ edit = ["gen-video[vidgen]"]
 edit-extra = ["onnxruntime", "torch", "transformers"]
 # studio_hub in the repo venv.
 hub = ["gen-video[edit]", "psutil"]
-# voice_studio in the dedicated VoiceStudio venv.
+# voice_studio and studio_app share the dedicated VoiceStudio venv.
 vivoice = [
     "gen-video[media]", "accelerate", "fastapi", "filelock", "gradio",
     "httpx", "huggingface-hub", "librosa", "numpy", "psutil", "pydantic",

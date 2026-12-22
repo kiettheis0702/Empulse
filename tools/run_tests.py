@@ -30,6 +30,7 @@ SUITES = (
     Suite("studio_hub", "studio_hub/tests", "repo"),
     Suite("media_common", "media_common/tests", "repo"),
     Suite("voice_studio", "voice_studio/tests", "voice"),
+    Suite("studio_app", "studio_app/tests", "voice"),
 )
 
 
