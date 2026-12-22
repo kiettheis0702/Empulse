@@ -69,7 +69,9 @@ def patch(cid: str, request: Request, body: Patch):
 
 @router.delete("/conversations/{cid}")
 def delete(cid: str, request: Request):
-    checked(request, cid).delete(cid)
+    checked(request, cid)
+    if not request.app.state.chat_runner.delete(cid):
+        raise HTTPException(409, "Hội thoại đang chạy.")
     return {"ok": True}
 
 
@@ -91,23 +93,31 @@ def attachment(cid, name):
 
 @router.post("/conversations/{cid}/messages", status_code=202)
 def send(cid: str, request: Request, body: Message):
-    db = checked(request, cid)
+    checked(request, cid)
+    if not body.text.strip() and not body.attachments:
+        raise HTTPException(422, "Tin nhắn trống.")
     for name in body.attachments:
         attachment(cid, name)
-    tid, fresh = db.enqueue(cid, body.model_dump())
+    tid, fresh = request.app.state.chat_runner.submit(cid, body.model_dump())
     return {"turn_id": tid, "duplicate": not fresh}
 
 
 @router.post("/conversations/{cid}/stop")
 def stop(cid: str, request: Request):
     checked(request, cid)
-    return {"stopped": False}
+    return {"stopped": request.app.state.chat_runner.stop(cid)}
 
 
 @router.post("/conversations/{cid}/answers/{request_id}")
 def answer(cid: str, request_id: str, request: Request, body: dict):
     checked(request, cid)
-    raise HTTPException(409, "Yêu cầu đã hết hiệu lực.")
+    try:
+        request.app.state.chat_runner.answer(cid, request_id, body)
+    except KeyError:
+        raise HTTPException(409, "Yêu cầu đã hết hiệu lực.") from None
+    except ValueError:
+        raise HTTPException(422, "Câu trả lời không hợp lệ.") from None
+    return {"ok": True}
 
 
 async def stream(db, cid, after):

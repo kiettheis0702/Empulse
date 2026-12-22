@@ -32,7 +32,10 @@ class Store:
                 turn_id TEXT, type TEXT, data TEXT);
             CREATE INDEX IF NOT EXISTS replay ON events(conv_id,seq);
         """)
-        with self.db:
+        self.interrupt_pending()
+
+    def interrupt_pending(self):
+        with self.lock, self.db:
             # Do not silently launch queued work after a restart.
             for c in self.conversations():
                 cid = c["id"]
