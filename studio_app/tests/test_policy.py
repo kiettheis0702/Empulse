@@ -492,3 +492,11 @@ def test_text_editing_is_sent_back_to_the_edit_tool(check, cmd):
 ])
 def test_other_code_still_asks(check, cmd):
     assert check(cmd).decision == "ask"
+
+
+def test_copy_reaches_as_far_as_writing(docs, check):
+    assert check("cp -n projects/x/film.js projects/x/film.v1.js && cp docs/a.md work/a.md").decision == "allow"
+    for cmd in ("cp docs/a.md docs/b.md", "cp ../outside work/x", "cp -r projects/x work/x", "cp docs/a.md",
+                "cp -t docs work/a", "cp work/a studio_app/policy.py"):
+        assert check(cmd).decision == "ask", cmd
+    assert check("cp .env work/x").decision == "deny"

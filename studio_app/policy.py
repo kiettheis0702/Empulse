@@ -398,6 +398,10 @@ def _simple(words: list[str], paths: _Paths) -> bool:
     if name == "mkdir":
         folders = [a for a in args if a != "-p"]
         return bool(folders) and all(paths.writable(a) for a in folders)
+    if name == "cp":  # the same reach as the Write tool
+        files = [a for a in args if a not in ("-n", "-p", "-v")]
+        return (len(files) >= 2 and not any(f.startswith("-") for f in files)
+                and all(map(paths.readable, files[:-1])) and paths.writable(files[-1]))
     if name not in _LIST_FLAGS:
         return False
     if name == "git":
