@@ -5,7 +5,7 @@ import subprocess
 import warnings
 
 
-def _run_windows(cmd, cwd):
+def _windows_job():
     import ctypes as ct
     from ctypes.wintypes import DWORD, HANDLE, LARGE_INTEGER, ULONG
 
@@ -29,14 +29,82 @@ def _run_windows(cmd, cwd):
     limits = ExtendedLimits()
     limits.BasicLimitInformation.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
     job = kernel.CreateJobObjectW(None, None)
+    if not job:
+        raise ct.WinError(ct.get_last_error())
+    if not kernel.SetInformationJobObject(job, 9, ct.byref(limits), ct.sizeof(limits)):
+        error = ct.WinError(ct.get_last_error())
+        kernel.CloseHandle(job)
+        raise error
+    return kernel, job
+
+
+def _assign(kernel, job, child):
+    import ctypes as ct
+
+    if not kernel.AssignProcessToJobObject(job, child._handle):
+        raise ct.WinError(ct.get_last_error())
+
+
+class ProcessTree:
+    """Interactive child with mandatory containment on Windows. Close even after EOF."""
+
+    def __init__(self, cmd, **options):
+        self._job = None
+        if os.name != "nt":
+            self.child = subprocess.Popen(cmd, start_new_session=True, **options)
+            return
+
+        import ctypes as ct
+        from ctypes.wintypes import HANDLE
+
+        # Popen closes the primary thread handle. Resume the suspended process only
+        # after assigning the job, so even a fast launcher cannot escape via a fork.
+        resume = ct.WinDLL("ntdll").NtResumeProcess
+        resume.argtypes = (HANDLE,)
+        resume.restype = ct.c_long
+        kernel, job = _windows_job()
+        try:
+            self.child = subprocess.Popen(cmd, creationflags=0x00000004, **options)  # CREATE_SUSPENDED
+            try:
+                _assign(kernel, job, self.child)
+                if resume(self.child._handle) != 0:
+                    raise OSError("Could not resume child process")
+            except BaseException:
+                self.child.kill()
+                self.child.wait()
+                raise
+            self._job = kernel, job
+        except BaseException:
+            kernel.CloseHandle(job)
+            raise
+
+    def close(self):
+        if os.name == "nt":
+            if self._job:
+                kernel, job = self._job
+                self._job = None
+                kernel.CloseHandle(job)
+        else:
+            try:
+                os.killpg(self.child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        self.child.wait()
+
+
+def _run_windows(cmd, cwd):
+    job = None
     try:
-        # JobObjectExtendedLimitInformation = 9. Configure before spawning the child.
-        ready = job and kernel.SetInformationJobObject(job, 9, ct.byref(limits), ct.sizeof(limits))
-        if not ready:
-            warnings.warn(f"Cannot configure launcher job: {ct.WinError(ct.get_last_error())}")
+        try:
+            kernel, job = _windows_job()
+        except OSError as exc:
+            warnings.warn(f"Cannot configure launcher job: {exc}")
         with subprocess.Popen(cmd, cwd=cwd) as child:
-            if ready and not kernel.AssignProcessToJobObject(job, child._handle):
-                warnings.warn(f"Cannot assign child to launcher job: {ct.WinError(ct.get_last_error())}")
+            if job:
+                try:
+                    _assign(kernel, job, child)
+                except OSError as exc:
+                    warnings.warn(f"Cannot assign child to launcher job: {exc}")
             try:
                 return child.wait()
             except KeyboardInterrupt:

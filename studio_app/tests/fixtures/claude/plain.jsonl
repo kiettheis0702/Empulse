@@ -1,0 +1,6 @@
+{"type":"system","subtype":"init"}
+{"type":"stream_event","event":{"type":"message_start","message":{"id":"msg"}}}
+{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Xin "}}}
+{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"chào"}}}
+{"type":"assistant","message":{"id":"msg","content":[{"type":"text","text":"Xin chào"}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"Xin chào"}

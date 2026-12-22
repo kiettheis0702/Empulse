@@ -1,0 +1,53 @@
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Literal, Protocol
+
+from ..events import Event
+
+
+@dataclass(frozen=True)
+class SessionSpec:
+    conv_id: str
+    cwd: Path
+    model: str | None
+    effort: str | None
+    mode: Literal["auto", "ask", "plan"]
+    native_id: str | None
+    system_append: str
+    mcp_url: str | None
+    mcp_token: str | None
+
+
+@dataclass(frozen=True)
+class UserTurn:
+    text: str
+    images: tuple[Path, ...] = ()
+    files: tuple[Path, ...] = ()
+
+
+class Action(Protocol):
+    kind: str
+    paths: tuple[str, ...]
+    command: str
+    tool: str
+
+
+Decide = Callable[[Action], Literal["allow", "ask", "deny"]]
+
+
+class EngineSession(Protocol):
+    native_id: str | None
+
+    def send(self, turn: UserTurn) -> None: ...
+    def interrupt(self) -> None: ...
+    def answer(self, request_id: str, answer: dict) -> None: ...
+    def close(self) -> None: ...
+
+
+class Engine(Protocol):
+    id: str
+    label: str
+
+    def probe(self) -> dict: ...
+    def open(self, spec: SessionSpec, emit: Callable[[Event], None], decide: Decide) -> EngineSession: ...

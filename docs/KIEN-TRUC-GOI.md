@@ -4,6 +4,7 @@ Mũi tên `A → B` nghĩa là A được phép import B. Sơ đồ chỉ liệt
 
 ```text
 studio_hub   → mọi gói bên dưới
+studio_app   → voice_studio, media_common, voicecard
 edit_studio  → vidgen, media_common, voicecard
 voice_studio → media_common, voicecard
 vidgen       → media_common, voicecard
@@ -29,6 +30,9 @@ Chạy `python -m pytest -q tests/test_import_boundaries.py` để kiểm tra im
 | `edit_studio` | `.venv` của repo | `edit_studio/tests/` | `edit` | `python -m edit_studio` |
 | `studio_hub` | `.venv` của repo | `studio_hub/tests/` | `hub` | `python -m studio_hub` |
 | `voice_studio` | `D:\AI\VoiceStudio\.venv` | `voice_studio/tests/` | `vivoice` | `python -m voice_studio` |
+| `studio_app` | `D:\AI\VoiceStudio\.venv` | `studio_app/tests/` | `vivoice` | `python -m studio_app` |
+
+`studio_app` gắn router vào ứng dụng ViVoice. Khi cần chạy `vidgen` hoặc `edit_studio`, gọi tiến trình con bằng Python của repo với `-X utf8`. Không import hai gói này vào venv ViVoice.
 
 Test riêng nằm trong `<gói>/tests/` và tuân theo ranh giới import của gói. Thư mục `tests/` ở gốc chỉ chứa test xuyên gói về ranh giới import, tương thích thẻ giọng, khai báo thư viện và công cụ chạy test. `tests/test_package_deps.py` đối chiếu import với các nhóm thư viện. Nhóm `dev` chứa pytest. Các nhóm có đuôi `-extra` chứa thư viện tùy chọn.
 

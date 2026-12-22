@@ -14,6 +14,7 @@ PACKAGE_GROUP = {
     "edit_studio": "edit",
     "studio_hub": "hub",
     "voice_studio": "vivoice",
+    "studio_app": "vivoice",
 }
 LOCAL = {*PACKAGE_GROUP, "voicecard", "tools", "projects", "__future__"}
 # Modules loaded from checkouts outside the repo, not from a distribution.
