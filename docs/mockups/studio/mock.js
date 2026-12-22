@@ -132,9 +132,9 @@ function viewer(v) {
         <button class="icon-btn" title="Phát" aria-label="Phát" ${v.missing ? 'disabled' : ''}>${icon('play')}</button>
         <input type="range" min="0" max="${x.duration}" value="0" aria-label="Vị trí phát" ${v.missing ? 'disabled' : ''} />
         <span class="clock">0:00 / ${clock(x.duration)}</span>
-        <button class="icon-btn" data-captions aria-pressed="${x.srt && view.captions}" ${x.srt ? '' : 'disabled'} title="${x.srt ? 'Phụ đề' : 'Bản này không có tệp phụ đề'}" aria-label="Phụ đề">${icon('captions')}</button>
-        <button class="icon-btn" title="Tắt tiếng" aria-label="Tắt tiếng">${icon('volume-2')}</button>
-        <button class="icon-btn" title="Toàn màn hình" aria-label="Toàn màn hình">${icon('maximize')}</button>
+        <button class="icon-btn" data-captions aria-pressed="${x.srt && !v.missing && view.captions}" ${x.srt && !v.missing ? '' : 'disabled'} title="${x.srt ? 'Phụ đề' : 'Bản này không có tệp phụ đề'}" aria-label="Phụ đề">${icon('captions')}</button>
+        <button class="icon-btn" title="Tắt tiếng" aria-label="Tắt tiếng" ${v.missing ? 'disabled' : ''}>${icon('volume-2')}</button>
+        <button class="icon-btn" title="Toàn màn hình" aria-label="Toàn màn hình" ${v.missing ? 'disabled' : ''}>${icon('maximize')}</button>
       </div>
       <div class="viewer-actions">
         <button class="btn-primary" data-chat="edit">${icon('message-square')}Chat để sửa</button>

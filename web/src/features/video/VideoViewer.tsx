@@ -14,9 +14,10 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
+import { create } from 'zustand'
 import { usePlayback } from '../../shared/Player'
 import { api, ApiError } from '../../shared/api'
-import { clock, date, labels, stamp, type Video, type Version } from './api'
+import { clock, date, labels, probe, stamp, type Video, type Version } from './api'
 
 export function versionName(video: Video, version: Version) {
   const stem = version.name.replace(/\.[^.]+$/, '')
@@ -39,33 +40,35 @@ export function webVtt(srt: string) {
   )
 }
 
-// The status alone, without buffering an entire MP4 in memory.
-async function probe(url: string) {
-  const res = await fetch(url, { headers: { Range: 'bytes=0-0' } })
-  await res.body?.cancel()
-  return res.status
-}
+// Sound and captions stay as chosen across versions and videos.
+const useChoices = create(() => ({ muted: false, captions: true }))
 
 function useSubtitles(url: string | null) {
   const [source, setSource] = useState('')
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!url) return
     const controller = new AbortController()
     let src = ''
     fetch(url, { signal: controller.signal })
-      .then((res) => (res.ok ? res.text() : ''))
+      .then((res) => {
+        if (!res.ok) throw new Error()
+        return res.text()
+      })
       .then((text) => {
-        if (!text || controller.signal.aborted) return
+        if (controller.signal.aborted) return
         src = URL.createObjectURL(new Blob([webVtt(text)], { type: 'text/vtt' }))
         setSource(src)
       })
-      .catch(() => setSource(''))
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true)
+      })
     return () => {
       controller.abort()
       if (src) URL.revokeObjectURL(src)
     }
   }, [url])
-  return source
+  return { source, failed }
 }
 
 interface Props {
@@ -93,12 +96,15 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
     media.addEventListener('change', resize)
     return () => media.removeEventListener('change', resize)
   }, [])
+  useEffect(() => usePlayback.getState().player?.pause(), [])
+  // The same element serves as side panel and full-screen dialog, so resizing never restarts the film.
   useLayoutEffect(() => {
-    const modal = dialog.current
-    modal?.showModal()
-    title.current?.focus()
-    usePlayback.getState().player?.pause()
-    return () => modal?.close()
+    const el = dialog.current!
+    const focused = el.contains(document.activeElement) ? document.activeElement : title.current
+    if (panel) el.show()
+    else el.showModal()
+    ;(focused as HTMLElement | null)?.focus()
+    return () => el.close()
   }, [panel])
   useEffect(() => {
     if (!panel) return
@@ -196,16 +202,11 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
       </div>
     </>
   )
-  const props = {
-    className: 'viewer',
-    'aria-labelledby': 'viewer-title',
-    'data-aspect': x ? (x.width > x.height ? 'wide' : 'tall') : undefined,
-  }
-  return panel ? (
-    <aside {...props}>{content}</aside>
-  ) : (
+  return (
     <dialog
-      {...props}
+      className="viewer"
+      aria-labelledby="viewer-title"
+      data-aspect={x ? (x.width > x.height ? 'wide' : 'tall') : undefined}
       ref={dialog}
       onCancel={(e) => {
         e.preventDefault()
@@ -229,10 +230,11 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
   const ref = useRef<HTMLVideoElement>(null)
   const [position, seek] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [muted, mute] = useState(false)
-  const [captions, show] = useState(true)
+  const { muted, captions } = useChoices()
   const [broken, setBroken] = useState(false)
-  const source = useSubtitles(x.srt)
+  const { source, failed } = useSubtitles(x.srt)
+  const idle = missing || broken
+  const srtProblem = !x.srt ? noSrt : failed ? 'Không đọc được tệp phụ đề' : ''
   const play = playing ? 'Tạm dừng' : 'Phát'
   const sound = muted ? 'Bật tiếng' : 'Tắt tiếng'
   useEffect(() => {
@@ -259,7 +261,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
   }
   // A lost file and a codec the browser cannot play raise the same media error.
   async function diagnose() {
-    const status = await probe(x.url).catch(() => 0)
+    const status = await probe(x.url)
     if (status === 404) markMissing()
     else setBroken(true)
   }
@@ -274,7 +276,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
   }
   async function download(url: string) {
     report('')
-    const status = await probe(url).catch(() => 0)
+    const status = await probe(url)
     if (status === 404) {
       if (url !== x.srt) markMissing()
       else report('Không còn tệp phụ đề trên máy.')
@@ -360,7 +362,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
         </dl>
       </div>
       <div className="transport">
-        <button className="icon-btn" title={play} aria-label={play} disabled={missing || broken} onClick={toggle}>
+        <button className="icon-btn" title={play} aria-label={play} disabled={idle} onClick={toggle}>
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <input
@@ -369,7 +371,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
           max={x.duration}
           value={position}
           aria-label="Vị trí phát"
-          disabled={missing || broken}
+          disabled={idle}
           onChange={(e) => {
             if (ref.current) ref.current.currentTime = +e.target.value
           }}
@@ -380,21 +382,28 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
         <button
           className="icon-btn"
           data-captions=""
-          aria-pressed={!!x.srt && captions}
-          disabled={!x.srt}
-          title={x.srt ? 'Phụ đề' : noSrt}
+          aria-pressed={!!source && !idle && captions}
+          disabled={!source || idle}
+          title={srtProblem || 'Phụ đề'}
           aria-label="Phụ đề"
-          onClick={() => show(!captions)}
+          onClick={() => useChoices.setState({ captions: !captions })}
         >
           <Captions aria-hidden />
         </button>
-        <button className="icon-btn" title={sound} aria-label={sound} onClick={() => mute(!muted)}>
+        <button
+          className="icon-btn"
+          title={sound}
+          aria-label={sound}
+          disabled={idle}
+          onClick={() => useChoices.setState({ muted: !muted })}
+        >
           {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
         </button>
         <button
           className="icon-btn"
           title="Toàn màn hình"
           aria-label="Toàn màn hình"
+          disabled={idle}
           onClick={() => ref.current?.requestFullscreen?.().catch(() => {})}
         >
           <Maximize aria-hidden />
@@ -411,8 +420,8 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
         </button>
         <button
           className="btn"
-          disabled={!x.srt}
-          title={x.srt ? undefined : noSrt}
+          disabled={!!srtProblem}
+          title={srtProblem || undefined}
           onClick={() => x.srt && download(x.srt)}
         >
           <Download aria-hidden />

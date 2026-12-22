@@ -363,9 +363,17 @@
   display: flex;
   flex-direction: column;
   flex: none;
+  position: static;
   width: 416px;
+  max-width: none;
+  height: auto;
   min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-left: 1px solid var(--border);
+  color: var(--foreground);
   background: var(--surface);
 }
 .viewer-head {
@@ -401,7 +409,8 @@
 .viewer-screen {
   position: relative;
   flex: none;
-  height: clamp(300px, 46dvh, 460px);
+  /* The 100vw cap leaves room for the facts on a narrow, tall phone. */
+  height: min(clamp(300px, 46dvh, 460px), 100vw);
   aspect-ratio: 9 / 16;
   overflow: hidden;
   border-radius: 12px;

@@ -94,7 +94,7 @@ test('Tìm, lọc và tải lại kho 200 video, khôi phục tiêu điểm', as
   const card = page.locator('.video-card')
   await expect(card).toHaveCount(1)
   await card.click()
-  await expect(page.locator('aside.viewer')).toHaveCSS('width', '416px')
+  await expect(page.locator('.viewer')).toHaveCSS('width', '416px')
   await page.keyboard.press('Escape')
   await expect(card).toBeFocused()
   await page.locator('#video-search').fill('THU-BAU')
@@ -175,6 +175,76 @@ test('Bản không phát được vẫn tải được, lỗi thao tác hiện n
   await expect(page.locator('.library-note')).toHaveText('Chưa tạo được hội thoại.')
 })
 
+test('Đổi cỡ cửa sổ và đổi bản giữ nguyên lúc phát, tiếng và phụ đề', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.goto('/studio/#/video?key=thu-bau-troi-xanh')
+  const state = () =>
+    page.locator('video').evaluate((v) => {
+      const film = v as HTMLVideoElement
+      return { muted: film.muted, paused: film.paused, caption: film.textTracks[0]?.mode }
+    })
+  await expect(page.getByLabel('Phụ đề', { exact: true })).toBeEnabled()
+  await page.getByLabel('Phụ đề', { exact: true }).click()
+  await page.getByLabel('Tắt tiếng').click()
+  await page.locator('.big-play').click()
+  await page.locator('video').evaluate((v) => v.setAttribute('data-same', 'yes'))
+  for (const width of [1099, 1100]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(page.locator('.viewer')).toHaveCSS('position', width < 1100 ? 'fixed' : 'static')
+    await expect(page.locator('video')).toHaveAttribute('data-same', 'yes')
+    expect(await state()).toEqual({ muted: true, paused: false, caption: 'disabled' })
+  }
+  await page.locator('.versions summary').click()
+  await page.locator('[data-version="1"]').click()
+  await expect(page.getByLabel('Bật tiếng')).toBeVisible()
+  await expect(page.getByLabel('Phụ đề', { exact: true })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('Ảnh bìa hoặc phụ đề hỏng không khóa video', async ({ page }) => {
+  const { data } = await setup(page)
+  const [first] = data.items[0].versions
+  await page.route('**' + first.poster, (r) => r.abort('connectionreset'))
+  await page.route('**' + first.srt, (r) => r.fulfill({ status: 404 }))
+  await page.goto('/studio/#/video')
+  const card = page.locator('.video-card').first()
+  await expect(card.locator('img')).toHaveCount(0)
+  await expect(card).toHaveAttribute('data-missing', 'false')
+  await card.click()
+  await expect(page.locator('.big-play')).toBeVisible()
+  await expect(page.getByText('Tải MP4')).toBeEnabled()
+  await expect(page.getByText('Tải SRT')).toBeDisabled()
+  await expect(page.getByLabel('Phụ đề', { exact: true })).toBeDisabled()
+  await expect(page.getByLabel('Phụ đề', { exact: true })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('Back đóng khung xem, đóng khung không thêm lịch sử, thông số vừa màn hẹp', async ({ page }) => {
+  await setup(page)
+  await page.goto('/studio/#/cai-dat')
+  await page.locator('[data-group=video]').click()
+  const viewer = page.locator('.viewer')
+  await page.locator('.video-card').first().click()
+  await expect(viewer).toBeVisible()
+  await page.goBack()
+  await expect(viewer).toHaveCount(0)
+  await page.locator('.video-card').first().click()
+  await page.locator('.video-card').nth(1).click()
+  await page.locator('[data-status=done]').click()
+  await page.locator('[data-close]').dblclick()
+  await expect(viewer).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/video\?status=done$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/#\/cai-dat$/)
+  await page.setViewportSize({ width: 320, height: 1000 })
+  await page.goto('/studio/#/video?key=thu-bau-troi-xanh')
+  const body = page.locator('.viewer-body')
+  await expect(body).toBeVisible()
+  expect(await body.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0)
+  await page.locator('[data-close]').click()
+  await expect(viewer).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/video$/)
+})
+
 test('Mở video dừng giọng, phát giọng dừng video, quay lại còn lời', async ({ page }) => {
   await setup(page)
   await page.goto('/studio/#/tao-giong')
@@ -220,17 +290,22 @@ test('Hỏi lại sau 3 và 10 giây, chấm đang dựng ngoài kho, giữ danh
   const { data, calls } = await setup(page, 'loading')
   const reads = () => calls.filter((c) => c === 'GET /v1/videos-library').length
   await page.clock.install()
+  const answered = page.waitForResponse((r) => r.url().endsWith('/videos-library'))
   await page.goto('/studio/#/video')
+  await answered
   await expect(page.locator('.skeleton.video-thumb')).toHaveCount(14)
   const initial = reads()
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true })
+    // React Query reads this one before each scheduled read.
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })
     document.dispatchEvent(new Event('visibilitychange'))
   })
   await page.clock.fastForward(6000)
   expect(reads()).toBe(initial)
   await page.evaluate(() => {
     Reflect.deleteProperty(document, 'hidden')
+    Reflect.deleteProperty(document, 'visibilityState')
     document.dispatchEvent(new Event('visibilitychange'))
   })
   await expect.poll(reads).toBe(initial + 1)

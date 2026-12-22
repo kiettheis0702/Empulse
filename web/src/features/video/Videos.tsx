@@ -50,6 +50,30 @@ export default function Videos() {
       else next.delete(key)
     replaceRoute('video', next)
   }
+  // Opening adds one history entry, so Back closes the viewer. Closing takes that entry away again
+  // and keeps the filters chosen meanwhile. A viewer opened from a link has no entry to go back to.
+  const closing = useRef(false)
+  function show(key: string) {
+    if (open) return update({ key })
+    go('video', { ...Object.fromEntries(params), key })
+    history.replaceState({ viewer: true }, '')
+  }
+  function close() {
+    if (closing.current) return
+    if (!history.state?.viewer) return update({ key: '' })
+    closing.current = true
+    const rest = new URLSearchParams(params)
+    rest.delete('key')
+    addEventListener(
+      'hashchange',
+      () => {
+        closing.current = false
+        replaceRoute('video', rest)
+      },
+      { once: true },
+    )
+    history.back()
+  }
   const { newChat } = useApp()
   const starting = useRef(false)
   const [problem, report] = useState('')
@@ -206,7 +230,7 @@ export default function Videos() {
                   current={v === open}
                   missing={!!v.versions[0] && missing.has(stamp(v.versions[0]))}
                   markMissing={markMissing}
-                  open={() => go('video', { ...Object.fromEntries(params), key: v.key })}
+                  open={() => show(v.key)}
                 />
               ))}
             </div>
@@ -219,7 +243,7 @@ export default function Videos() {
           video={open}
           missing={missing}
           markMissing={markMissing}
-          close={() => update({ key: '' })}
+          close={close}
           chat={(version) =>
             start(
               (version ? 'Sửa' : 'Dựng') +

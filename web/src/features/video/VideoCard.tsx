@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Clapperboard, FileX2 } from 'lucide-react'
-import { clock, date, labels, type Version, type Video } from './api'
+import { clock, date, labels, probe, stamp, type Version, type Video } from './api'
 
 interface Props {
   video: Video
@@ -10,6 +11,12 @@ interface Props {
 }
 export function VideoCard({ video: v, current, missing, open, markMissing }: Props) {
   const first = v.versions[0]
+  const [failed, setFailed] = useState('')
+  // A poster can fail on its own. Only the server can say that the film is gone.
+  async function diagnose(x: Version) {
+    setFailed(stamp(x))
+    if ((await probe(x.url)) === 404) markMissing(x)
+  }
   const meta = missing
     ? 'Không còn tệp'
     : v.building
@@ -30,8 +37,8 @@ export function VideoCard({ video: v, current, missing, open, markMissing }: Pro
       <span className="video-thumb">
         {missing ? (
           <FileX2 aria-hidden />
-        ) : first?.poster ? (
-          <img src={first.poster} alt="" loading="lazy" onError={() => markMissing(first)} />
+        ) : first?.poster && failed !== stamp(first) ? (
+          <img src={first.poster} alt="" loading="lazy" onError={() => diagnose(first)} />
         ) : (
           <Clapperboard aria-hidden />
         )}

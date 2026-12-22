@@ -29,7 +29,7 @@ export function useRoute(): Route {
 }
 export function replaceRoute(page: string, params: URLSearchParams) {
   const query = params.toString()
-  history.replaceState(null, '', '#/' + encodeURIComponent(page) + (query ? '?' + query : ''))
+  history.replaceState(history.state, '', '#/' + encodeURIComponent(page) + (query ? '?' + query : ''))
   window.dispatchEvent(new HashChangeEvent('hashchange'))
 }
 export function go(page: string, params?: Record<string, string>) {

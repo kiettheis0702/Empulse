@@ -33,6 +33,17 @@ interface Library {
   refreshing: boolean
   error: string | null
 }
+// The status alone, without buffering an entire MP4 in memory. 0 means that the server did not answer.
+export async function probe(url: string) {
+  try {
+    const res = await fetch(url, { headers: { Range: 'bytes=0-0' } })
+    await res.body?.cancel()
+    return res.status
+  } catch {
+    return 0
+  }
+}
+
 const key = ['videos-library']
 const fetchLibrary = () => api<Library>('videos-library')
 
