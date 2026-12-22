@@ -327,7 +327,8 @@ def test_preprod_source_path_fits_mobile(monkeypatch) -> None:
 
 
 def test_pro_edit_endpoints_and_higgsfield_compiler(tmp_path) -> None:
-    from studio_hub.preprod import PreprodManager
+    from studio_hub.inventory import file_url, vtt_url
+    from vidgen.preprod import PreprodManager
 
     jm = JobManager()
     pillar, _, argv, _ = jm.build_command(
@@ -365,7 +366,7 @@ def test_pro_edit_endpoints_and_higgsfield_compiler(tmp_path) -> None:
     }
     (proj_folder / "edit-project.json").write_text(json.dumps(seed_proj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    preprod_mgr = PreprodManager(work_root=work_dir)
+    preprod_mgr = PreprodManager(work_root=work_dir, file_url=file_url, vtt_url=vtt_url)
     httpd = create_server(host="127.0.0.1", port=0, job_manager=jm, preprod_manager=preprod_mgr)
     handler_cls = httpd.RequestHandlerClass
     try:

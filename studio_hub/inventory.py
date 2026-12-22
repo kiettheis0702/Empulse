@@ -1580,7 +1580,7 @@ def scan_skills_and_pages() -> dict[str, Any]:
 
 
 def build_bootstrap_payload(force_doctor: bool = False) -> dict[str, Any]:
-    from .preprod import PreprodManager, get_pilot_templates
+    from vidgen.preprod import PreprodManager, get_pilot_templates
 
     doctor = scan_doctor(force=force_doctor)
     templates_data = scan_templates()
@@ -1590,7 +1590,7 @@ def build_bootstrap_payload(force_doctor: bool = False) -> dict[str, Any]:
     edit = scan_edit_studio()
     pro_edit = scan_pro_edit()
     meta = scan_skills_and_pages()
-    preprod_sessions = PreprodManager().list_sessions()
+    preprod_sessions = PreprodManager(file_url=file_url, vtt_url=vtt_url).list_sessions()
     preprod_active = sum(1 for s in preprod_sessions if s.get("has_preprod"))
 
     rendered_count = sum(1 for p in projects if p["mp4_url"])

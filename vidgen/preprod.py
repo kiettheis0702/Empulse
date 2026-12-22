@@ -1,4 +1,4 @@
-"""Preproduction, Storyboard, Revision Animatic & Frame-Accurate Review Engine (`studio_hub.preprod`).
+"""Preproduction, Storyboard, Revision Animatic & Frame-Accurate Review Engine (`vidgen.preprod`).
 
 Implements the end-to-end preproduction workflow before committing to full motion rendering or paid APIs:
 1. Open existing `project.json` non-destructively OR start from a structured Brief + References + Shared Assets.
@@ -20,12 +20,15 @@ import os
 import shutil
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from media_common.ml_env import STUDIO_DATA_ROOT
 from vidgen import plan as vidgen_plan
 from vidgen.scaffold import BESPOKE_FILM_STARTER, EMPIRE_VISUAL_STARTER
+from vidgen.scaffold import ROOT as REPO_ROOT
 from vidgen.spec import CORE_KINDS, KINDS, load_project, parse_project, slugify
 
 from .animatic import (
@@ -36,8 +39,9 @@ from .animatic import (
     resolve_local_path,
     validate_local_media_file,
 )
-from .inventory import REPO_ROOT, VOICE_STUDIO_PYTHON, VOICE_STUDIO_ROOT, file_url, vtt_url
 
+PathUrl = Callable[[Path | str | None], str | None]
+VOICE_STUDIO_PYTHON = STUDIO_DATA_ROOT / ".venv" / "Scripts" / "python.exe"
 SCHEMA_VERSION = 1
 REVIEW_STATUSES = ("pending", "needs_work", "approved")
 REVIEW_LABELS_VI = {
@@ -268,6 +272,10 @@ def get_pilot_templates() -> list[dict[str, Any]]:
     ]
 
 
+def _path_string(path: Path | str | None) -> str | None:
+    return str(path) if path is not None else None
+
+
 def check_local_voice_readiness(
     engine: str = "voxcpm2",
     voice_id: str = "empire-nam",
@@ -275,9 +283,10 @@ def check_local_voice_readiness(
     vs_root: Path | None = None,
     vs_python: Path | None = None,
     voxcpm_model_dirs: list[Path] | None = None,
+    file_url: PathUrl | None = None,
 ) -> dict[str, Any]:
     """Verify local runtime, voice profile, and offline model weights BEFORE attempting local TTS."""
-    root = vs_root if vs_root is not None else VOICE_STUDIO_ROOT
+    root = vs_root if vs_root is not None else STUDIO_DATA_ROOT
     vpy = vs_python if vs_python is not None else VOICE_STUDIO_PYTHON
 
     if not vpy.is_file():
@@ -320,6 +329,8 @@ def check_local_voice_readiness(
         }
 
     prompt_wav = Path(prof.get("prompt_wav") or (prof_json.parent / "prompt_48k.wav"))
+    if file_url is None:
+        file_url = _path_string
     sample_url = file_url(prompt_wav) if prompt_wav.is_file() else None
     notes = str(prof.get("notes") or "")
     official_url = None
@@ -556,16 +567,20 @@ class PreprodManager:
 
     def __init__(
         self,
-        *,
         projects_root: Path | None = None,
         work_root: Path | None = None,
         vs_root: Path | None = None,
         vs_python: Path | None = None,
+        *,
+        file_url: PathUrl | None = None,
+        vtt_url: PathUrl | None = None,
     ) -> None:
         self.projects_root = (projects_root or (REPO_ROOT / "projects")).resolve()
         self.work_root = (work_root or (REPO_ROOT / "work")).resolve()
-        self.vs_root = vs_root if vs_root is not None else VOICE_STUDIO_ROOT
+        self.vs_root = vs_root if vs_root is not None else STUDIO_DATA_ROOT
         self.vs_python = vs_python if vs_python is not None else VOICE_STUDIO_PYTHON
+        self._file_url = file_url if file_url is not None else _path_string
+        self._vtt_url = vtt_url if vtt_url is not None else _path_string
         self._global_lock = threading.Lock()
         self._slug_locks: dict[str, threading.RLock] = {}
 
@@ -591,7 +606,7 @@ class PreprodManager:
     def _url_for_file(self, path: Path | None) -> str | None:
         if path is None or not path.is_file():
             return None
-        u = file_url(path)
+        u = self._file_url(path)
         if u:
             return u
         try:
@@ -1373,6 +1388,7 @@ class PreprodManager:
             voice_id=voice_id,
             vs_root=self.vs_root,
             vs_python=self.vs_python,
+            file_url=self._file_url,
         )
         if not readiness.get("ready"):
             raise ValueError(f"{readiness['message']} {readiness['fallback_hint']}".strip())
@@ -2091,6 +2107,7 @@ class PreprodManager:
             voice_id=str(vc.get("voice_id") or "empire-nam"),
             vs_root=self.vs_root,
             vs_python=self.vs_python,
+            file_url=self._file_url,
         )
 
         corrupted_items: list[dict[str, Any]] = []
@@ -2233,7 +2250,7 @@ class PreprodManager:
             rev["artifact_exists"] = exists
             rev["needs_rerender"] = rev.get("status") == "ready" and not exists
             rev["mp4_url"] = self._url_for_file(mp4_p) if exists else None
-            rev["vtt_url"] = vtt_url(srt_p) if (srt_p and srt_p.is_file()) else None
+            rev["vtt_url"] = self._vtt_url(srt_p) if (srt_p and srt_p.is_file()) else None
             rev["sheet_url"] = self._url_for_file(sh_p) if (sh_p and sh_p.is_file()) else None
             rev["is_viewed"] = rev["revision_id"] in viewed_set
             rev["matches_working_draft"] = rev.get("inputs_fingerprint") == working_fp

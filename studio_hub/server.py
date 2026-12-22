@@ -24,6 +24,8 @@ from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 from edit_studio.shorts import ShortsManager
+from vidgen.preprod import PreprodManager, check_local_voice_readiness, get_pilot_templates
+
 from .inventory import (
     PRO_EDIT_ARCHETYPES,
     REPO_PYTHON,
@@ -41,7 +43,6 @@ from .inventory import (
     vtt_url,
 )
 from .jobs import JobManager, _repo_env, _voice_studio_env
-from .preprod import PreprodManager, check_local_voice_readiness, get_pilot_templates
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -123,7 +124,7 @@ def create_server(
     shorts_manager: ShortsManager | None = None,
 ) -> ThreadingHTTPServer:
     jobs = job_manager or JobManager()
-    preprod = preprod_manager or PreprodManager()
+    preprod = preprod_manager or PreprodManager(file_url=file_url, vtt_url=vtt_url)
     shorts_mgr = shorts_manager or ShortsManager(
         work_root=preprod.work_root,
         output_root=getattr(preprod, "output_root", preprod.work_root.parent / "output"),
@@ -436,6 +437,7 @@ def create_server(
                         voice_id=voice_id,
                         vs_root=preprod.vs_root,
                         vs_python=preprod.vs_python,
+                        file_url=file_url,
                     )
                 )
                 return
@@ -661,6 +663,7 @@ def create_server(
                     voice_id=voice_id,
                     vs_root=preprod.vs_root,
                     vs_python=preprod.vs_python,
+                    file_url=file_url,
                 )
                 if not readiness.get("ready"):
                     self._send_json({"ok": False, "error": readiness["message"], "voice_readiness": readiness}, status=400)

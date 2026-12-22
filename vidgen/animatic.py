@@ -1,4 +1,4 @@
-"""100% Offline Local Animatic Builder for Studio Hub Preproduction (`studio_hub.animatic`).
+"""100% Offline Local Animatic Builder for Studio Hub Preproduction (`vidgen.animatic`).
 
 Design guarantees:
 - Zero outbound network or paid API calls even when API keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `HF_KEY`, etc.) exist.
@@ -21,11 +21,11 @@ from typing import Any
 from PIL import Image, ImageDraw, ImageFont
 
 from vidgen import ffmpeg
+from vidgen.scaffold import ROOT as REPO_ROOT
 from vidgen.spec import ASPECTS
 from vidgen.subtitles import to_srt
 from vidgen.timing import Cue, SceneTiming, Word, build_cues, fallback_words
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
 FONTS_DIR = REPO_ROOT / "templates" / "_shared" / "fonts"
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
