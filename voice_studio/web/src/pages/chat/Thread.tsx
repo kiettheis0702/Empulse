@@ -1,0 +1,218 @@
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { ArrowDown, ArrowUpLeft, Clapperboard, Link2, Mic, Scissors, Video } from 'lucide-react'
+import type { Message, VideoContext } from '../../api/chat'
+import { threadItems } from './events'
+import { ArtifactCard } from './ArtifactCard'
+import { ApprovalCard } from './ApprovalCard'
+import { QuestionCard } from './QuestionCard'
+import { ToolStep } from './ToolStep'
+import type { Chat } from './useConversation'
+
+const entries = [
+  [Clapperboard, 'Làm video từ ý tưởng', 'Tôi muốn làm video về '],
+  [Link2, 'Từ bài viết hoặc link', 'Làm video từ bài viết này giúp tôi. Đây là nội dung hoặc đường dẫn: '],
+  [Video, 'Sửa video có sẵn', 'Tôi muốn sửa video đính kèm. Hãy '],
+  [Scissors, 'Cắt video dài thành Shorts', 'Hãy tìm các đoạn hay trong video đính kèm để cắt thành Shorts. '],
+  [Mic, 'Tạo giọng đọc', 'Tạo giọng đọc cho đoạn sau: '],
+] as const
+
+const Reply = memo(function Reply({ text }: { text: string }) {
+  return (
+    <div className="chat-prose">
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ node, href, children }) =>
+            href && /^https?:\/\//i.test(href) ? (
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                {children}
+              </a>
+            ) : (
+              <span>
+                {node?.position ? text.slice(node.position.start.offset, node.position.end.offset) : children}
+              </span>
+            ),
+          img: ({ alt }) => <span>{alt}</span>,
+          table: ({ children }) => (
+            <div className="overflow-auto">
+              <table>{children}</table>
+            </div>
+          ),
+        }}
+      >
+        {text}
+      </Markdown>
+    </div>
+  )
+})
+
+export function contextLabel(ctx: VideoContext) {
+  const sec = Math.floor(ctx.at_sec)
+  return 'Cảnh ' + ctx.scene_id + ' · ' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
+}
+const jobLabels: Record<string, string> = {
+  queued: 'Đang xếp hàng',
+  running: 'Đang dựng',
+  done: 'Đã dựng xong',
+  failed: 'Dựng thất bại',
+  interrupted: 'Bị ngắt',
+  cancelled: 'Đã hủy',
+}
+
+export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message>) => void }) {
+  const items = useMemo(() => threadItems(chat.events), [chat.events])
+  const log = useRef<HTMLDivElement>(null)
+  const [follow, setFollow] = useState(true)
+  const lastPrompt = useRef<Element | null>(null)
+  function latest() {
+    const el = log.current!
+    el.scrollTop = el.scrollHeight
+    setFollow(true)
+  }
+  useLayoutEffect(() => {
+    if (!follow) return
+    const el = log.current!
+    const card = el.querySelector<HTMLElement>('.chat-prompt')
+    if (card && lastPrompt.current !== card) {
+      card.focus({ preventScroll: true })
+      el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top - 12
+    } else if (!card) latest()
+    lastPrompt.current = card
+  }, [items, follow])
+  return (
+    <div className="chat-reader">
+      <div
+        className="chat-log"
+        role="log"
+        aria-label="Tin nhắn trong hội thoại"
+        ref={log}
+        tabIndex={0}
+        onScroll={(e) => {
+          const el = e.currentTarget
+          setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 48)
+        }}
+      >
+        {!items.length ? (
+          <div className="chat-intro">
+            <h2>Bạn muốn bắt đầu từ đâu?</h2>
+            {entries.map(([Icon, title, text]) => (
+              <button key={title} onClick={() => fill({ text })}>
+                <Icon aria-hidden />
+                {title}
+                <ArrowUpLeft aria-hidden />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="chat-messages">
+            {items.map((item) => {
+              const { key } = item
+              switch (item.type) {
+                case 'user':
+                  return (
+                    <div key={key} className="chat-user">
+                      {item.context && <small>{contextLabel(item.context)}</small>}
+                      <p>{item.text}</p>
+                      {item.attachments?.map((f) => (
+                        <small key={f}>{f.replace(/^[a-f0-9]{32}-/, '')}</small>
+                      ))}
+                      {item.queued && <small>Đang xếp hàng</small>}
+                    </div>
+                  )
+                case 'text':
+                  return <Reply key={key} text={item.text} />
+                case 'steps':
+                  return <ToolStep key={key} steps={item.steps} ended={item.ended} />
+                case 'question':
+                case 'approval': {
+                  if (item.expired || item.answer) {
+                    const label = item.expired
+                      ? 'Đã hết hiệu lực'
+                      : item.answer && 'answers' in item.answer
+                        ? Object.values(item.answer.answers).join(' · ')
+                        : item.answer?.allow
+                          ? 'Đã cho phép'
+                          : item.type === 'approval'
+                            ? 'Đã từ chối'
+                            : 'Đã bỏ qua'
+                    return (
+                      <p key={key} className="meta">
+                        {item.type === 'approval'
+                          ? item.title
+                          : item.questions.map((q) => q.question).join(' ')}{' '}
+                        · {label}
+                      </p>
+                    )
+                  }
+                  return item.type === 'question' ? (
+                    <QuestionCard
+                      key={key}
+                      id={item.request_id}
+                      questions={item.questions}
+                      answer={chat.answer}
+                    />
+                  ) : (
+                    <ApprovalCard key={key} data={item} answer={chat.answer} />
+                  )
+                }
+                case 'artifact':
+                  return <ArtifactCard key={key} title={item.title} />
+                case 'job':
+                  return (
+                    <p key={key} className="meta">
+                      {item.title} {jobLabels[item.status ?? ''] ?? 'Tác vụ video'}
+                    </p>
+                  )
+                case 'limit':
+                  return (
+                    <p className="warn" key={key}>
+                      Hết hạn mức.
+                      {item.resets_at
+                        ? ' Có thể dùng lại lúc ' +
+                          new Date(item.resets_at * 1000).toLocaleString('vi-VN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            day: '2-digit',
+                            month: '2-digit',
+                          }) +
+                          '.'
+                        : ''}
+                    </p>
+                  )
+                case 'turn_end':
+                  return (
+                    <div className="chat-end meta" key={key}>
+                      <span className={item.status === 'stopped' ? '' : 'warn'}>
+                        {item.status === 'interrupted'
+                          ? 'Lượt này bị ngắt.'
+                          : item.status === 'stopped'
+                            ? 'Đã dừng.'
+                            : item.error || 'Không thể hoàn thành lượt này.'}
+                      </span>
+                      {(item.status === 'interrupted' || item.retryable) && item.message && (
+                        <button className="btn" onClick={() => fill(item.message!)}>
+                          {item.status === 'interrupted' ? 'Tiếp tục' : 'Soạn lại'}
+                        </button>
+                      )}
+                    </div>
+                  )
+              }
+            })}
+            {chat.running &&
+              !items.some(
+                (i) => (i.type === 'question' || i.type === 'approval') && !i.expired && !i.answer,
+              ) && <p className="meta">Đang làm…</p>}
+          </div>
+        )}
+      </div>
+      {!follow && items.length > 0 && (
+        <button className="btn chat-latest" onClick={latest}>
+          <ArrowDown aria-hidden />
+          Tới tin mới nhất
+        </button>
+      )}
+    </div>
+  )
+}
