@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PanelLeft, PanelRight, Video, X } from 'lucide-react'
-import { go, useRoute } from '../../shell/route'
+import { go, replaceRoute, useRoute } from '../../shell/route'
 import { PageState } from '../../shell/PageState'
 import { conversations, type Conversation } from './api/chat'
 import { ConversationList } from './chat/ConversationList'
 import { Thread } from './chat/Thread'
 import { MessageInput, useDraft } from './chat/MessageInput'
 import { useConversation } from './chat/useConversation'
+import { conversationsKey as key, last } from './drafts'
 import './Chat.css'
 
 export { attachContext, useConversation } from './chat/useConversation'
-
-import {conversationsKey as key,last} from './drafts'
 
 function Drawer({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -34,7 +33,15 @@ function Drawer({ title, close, children }: { title: string; close: () => void; 
   )
 }
 
-function Workspace({ current, items }: { current?: Conversation; items: Conversation[] }) {
+function Workspace({
+  current,
+  items,
+  compose,
+}: {
+  current?: Conversation
+  items: Conversation[]
+  compose: boolean
+}) {
   const id = current?.id ?? ''
   const client = useQueryClient()
   const chat = useConversation(id)
@@ -49,13 +56,13 @@ function Workspace({ current, items }: { current?: Conversation; items: Conversa
   const [drawer, setDrawer] = useState<'list' | 'stage' | null>(null)
   useEffect(() => {
     if (id) sessionStorage.setItem(last, id)
-    if (id && location.hash.endsWith('&compose=1')) {
-      const input=editor.field.current
+    if (id && compose) {
+      const input = editor.field.current
       input?.focus()
-      input?.setSelectionRange(input.value.length,input.value.length)
-      history.replaceState(null,'',location.hash.slice(0,-10))
+      input?.setSelectionRange(input.value.length, input.value.length)
+      replaceRoute('tro-chuyen', new URLSearchParams({ id }))
     }
-  }, [id])
+  }, [id, compose, editor.field])
   useEffect(() => {
     if (chat.events.at(-1)?.type === 'turn_end') client.invalidateQueries({ queryKey: key })
   }, [client, chat.running, chat.events.at(-1)?.type])
@@ -142,7 +149,12 @@ export default function ChatPage() {
   return (
     <main className="page chat-page" aria-label="Trò chuyện">
       {list.data ? (
-        <Workspace key={current?.id} current={current} items={list.data} />
+        <Workspace
+          key={current?.id}
+          current={current}
+          items={list.data}
+          compose={route.params.has('compose') && current?.id === id}
+        />
       ) : list.error ? (
         <PageState message={list.error.message} retry={() => list.refetch()} />
       ) : (

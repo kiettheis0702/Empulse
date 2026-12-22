@@ -24,5 +24,7 @@ export default defineConfig({
     },
   ],
   build: { outDir: process.env.STUDIO_TEST_DIST || 'dist' },
+  // Browser-managed downloads can bypass Playwright route interception.
+  preview: process.env.STUDIO_E2E ? { proxy: {} } : undefined,
   server: { proxy: { '/v1': 'http://127.0.0.1:8010', '/bank': 'http://127.0.0.1:8010' } },
 })

@@ -240,7 +240,21 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
       else window.alert((e as Error).message)
     }
   }
-  function download(url: string) {
+  async function download(url: string) {
+    // Verify the file still exists without buffering the entire MP4 in memory.
+    try {
+      const res = await fetch(url, { headers: { Range: 'bytes=0-0' } })
+      await res.body?.cancel()
+      if (res.status === 404) {
+        if (url !== x.srt) markMissing()
+        else window.alert('Không còn tệp')
+        return
+      }
+      if (!res.ok) throw new Error()
+    } catch {
+      window.alert('Không tải được tệp. Hãy thử lại.')
+      return
+    }
     const a = document.createElement('a')
     a.href = url
     a.download = ''
@@ -347,7 +361,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
           className="icon-btn"
           title="Toàn màn hình"
           aria-label="Toàn màn hình"
-          onClick={() => ref.current?.requestFullscreen()}
+          onClick={() => ref.current?.requestFullscreen?.().catch(() => {})}
         >
           <Maximize aria-hidden />
         </button>

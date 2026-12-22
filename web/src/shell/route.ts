@@ -7,8 +7,14 @@ export interface Route {
 }
 function parse(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#\/?/, '').split('?')
+  let page = ''
+  try {
+    page = decodeURIComponent(path)
+  } catch {
+    // Malformed saved URLs fall back to the default page.
+  }
   return {
-    page: decodeURIComponent(path || ''),
+    page,
     params: new URLSearchParams(query),
   }
 }
@@ -20,6 +26,11 @@ export function useRoute(): Route {
     return () => removeEventListener('hashchange', update)
   }, [])
   return route
+}
+export function replaceRoute(page: string, params: URLSearchParams) {
+  const query = params.toString()
+  history.replaceState(null, '', '#/' + encodeURIComponent(page) + (query ? '?' + query : ''))
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
 }
 export function go(page: string, params?: Record<string, string>) {
   const query = params ? new URLSearchParams(params).toString() : ''

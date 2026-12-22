@@ -54,9 +54,9 @@ export function AppFrame() {
     <AppContext.Provider value={{ newChat, jobs, light, setLight: toggle }}>
       <div className="frame flex flex-col">
         {current.id === 'tao-giong' && (
-          <a className="skip" href="#script">
+          <button className="skip" onClick={() => document.getElementById('script')?.focus()}>
             Đến ô nhập lời
-          </a>
+          </button>
         )}
         {current.id === 'tro-chuyen' && (
           <button className="skip" onClick={() => document.getElementById('chat-input')?.focus()}>

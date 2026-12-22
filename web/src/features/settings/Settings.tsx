@@ -36,7 +36,7 @@ export default function SettingsPage() {
   const holder = data?.gpu_holder
   return (
     <main className="page page-settings" aria-label="Cài đặt">
-      <div className="grid max-w-3xl gap-6 wrap-anywhere">
+      <div className="grid max-w-3xl gap-6">
         <h1>Cài đặt</h1>
         <section className="surface padded setting-row">
           <div>
@@ -63,7 +63,7 @@ export default function SettingsPage() {
         {q.isError && <QueryFailure message={q.error.message} retry={() => q.refetch()} />}
         {data && !q.isError && (
           <>
-            <section className="surface padded">
+            <section className="surface padded wrap-anywhere">
               <fieldset className="min-w-0" disabled={save.isPending}>
                 <legend className="item-title">Giao diện khi mở cổng {data.ports.ui}</legend>
                 <div className="flex gap-x-6 flex-wrap my-1">
@@ -95,7 +95,7 @@ export default function SettingsPage() {
                 )}
               </fieldset>
             </section>
-            <section className="surface padded">
+            <section className="surface padded wrap-anywhere">
               <h3 className="item-title mb-1">Dịch vụ trên máy</h3>
               <dl className="tabular-nums">
                 {(

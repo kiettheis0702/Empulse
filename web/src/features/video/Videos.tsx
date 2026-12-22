@@ -2,7 +2,7 @@ import { useState, useLayoutEffect, useRef } from 'react'
 import { VideoViewer } from './VideoViewer'
 import { Clapperboard, CircleAlert, RefreshCw, Plus, Search } from 'lucide-react'
 import { useApp } from '../../shell/app'
-import { go, useRoute } from '../../shell/route'
+import { go, replaceRoute, useRoute } from '../../shell/route'
 import { FieldSelect } from '../../shared/FieldSelect'
 import { labels, useLibrary, stamp, type Version } from './api'
 import { VideoCard } from './VideoCard'
@@ -48,9 +48,7 @@ export default function Videos() {
     for (const [key, value] of Object.entries(patch))
       if (value) next.set(key, value)
       else next.delete(key)
-    const query = next.toString()
-    history.replaceState(null, '', '#/video' + (query ? '?' + query : ''))
-    window.dispatchEvent(new HashChangeEvent('hashchange'))
+    replaceRoute('video', next)
   }
   const { newChat } = useApp()
   const starting = useRef(false)

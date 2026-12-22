@@ -17,8 +17,7 @@ import {
 } from '../api/chat'
 import type { Chat } from './useConversation'
 import { contextLabel } from './Thread'
-
-import {persist,readDraft,draftKey,blank,type Draft} from '../drafts'
+import { persist, readDraft, draftKey, blank, type Draft } from '../drafts'
 
 // First sentence, cut between words.
 export function shortTitle(text: string) {

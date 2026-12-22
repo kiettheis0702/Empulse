@@ -44,6 +44,7 @@ export function useBuilding(onVideo: boolean) {
     enabled: () => !document.hidden,
     refetchInterval: (query) => {
       const list = query.state.data
+      if (document.hidden) return false
       return list?.refreshing ? 3000 : list?.items?.some((item) => item.building) ? 10000 : false
     },
   })
