@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from voicecard.card import load_card, valid_id
 from . import bank
 from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
-from .api_voice_config import voice_config_router
+from .api_voice_config import ReadingRequest, voice_config_router
 from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles
 from .library.api import StudioFiles, router as library_router
@@ -72,7 +72,7 @@ class OpenAISpeechRequest(BaseModel):
     instructions: str | None = None
 
 
-class StudioSynthesizeRequest(BaseModel):
+class StudioSynthesizeRequest(ReadingRequest):
     voice: str = "empire-nam"
     text: str | None = None
     scenes: list[tuple[str, str]] | list[tuple[str, str, str | None]] | None = None
@@ -195,6 +195,7 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
 
 @app.post("/v1/studio/synthesize")
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
+    terms = req.readings()
     resolved = resolve_voice(req.voice, voices_dir=VOICES_DIR, overrides=req.model_dump(exclude_unset=True))
     cfg = build_synthesis_config(
         resolved, target_duration_sec=req.target_duration_sec,
@@ -205,6 +206,8 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
             res = _pipeline.synthesize(
                 voice=resolved.voice_id,
                 text=req.text,
+                project=req.project,
+                terms=terms,
                 scenes=req.scenes,
                 scene_target_durations=req.scene_target_durations,
                 config=cfg,
@@ -235,6 +238,7 @@ def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
         "mean_score": res.mean_score,
         "mean_cer": res.mean_cer,
         "needs_review_chunks": res.needs_review,
+        "review": getattr(res, "review", None),
         "license_warning": res.license_warning,
         "words": [asdict(w) for w in res.words],
         "scenes": res.scene_outputs,

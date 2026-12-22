@@ -49,6 +49,7 @@ cue bắt buộc. Bộ hình này dựng riêng cho tàu thép; không tự sinh
 
 | provider | name | ghi chú |
 |---|---|---|
+| `studio` · `voxcpm2` · `vieneu` | Mã hoặc tên giọng ViVoice | `studio` dùng engine trên thẻ giọng. Hai lựa chọn còn lại ép engine. |
 | `edge` (dự phòng không key) | `vi-VN-HoaiMyNeural` (nữ) · `vi-VN-NamMinhNeural` (nam) · alias `hoaimy` / `namminh` | engine trả mốc từ; từ được đọc thành dạng khác như số/viết tắt có thể cần nội suy. Dùng `rate` và `pitch`; không dùng `style`. |
 | `gemini` (mặc định khi có key) | `Aoede` (nữ), `Charon` (nam), `Puck`, `Orus`, `Kore`, `Leda`, `Zephyr`… | cần `GEMINI_API_KEY`; mặc định `gemini-3.1-flash-tts-preview`, thử `gemini-2.5-flash-preview-tts` khi 404/429. Chỉ ép một model nếu khai báo `voice.model`. Dùng `style`; bỏ qua `rate`/`pitch`. |
 | `fpt` | `banmai`, `thuminh`, `myan`, `lannhi`, `linhsan` (nữ), `leminh`, `giahuy`, `minhquang` (nam) | cần `FPT_API_KEY`; `rate` được chia 10, làm tròn và giới hạn thành speed −3…3. Không dùng `pitch`/`style`. Chưa test dịch vụ thật trong đợt QA này. |
@@ -56,9 +57,16 @@ cue bắt buộc. Bộ hình này dựng riêng cho tàu thép; không tự sinh
 
 Các tên giọng trên là lựa chọn của pipeline, không xác nhận nhà cung cấp hoặc độ trùng giọng với Trạm AI. Giá và hạn mức phụ thuộc tài khoản/model; kiểm tra thông tin hiện hành, không quy đổi cố định thành video/ngày.
 
-Provider ngoài `edge` không trả mốc từ. Với `voice.align=true` (mặc định), pipeline thử Whisper khi có `OPENAI_API_KEY`; nếu không có kết quả thì ước lượng bằng dấu câu và khoảng lặng, nội suy các từ trong đoạn. `align=false` dùng nội suy toàn bài cho provider ngoài Edge. Đây không phải bảo đảm phụ đề khớp từng từ: vẫn có ngoại lệ lệch hơn một giây. Xem `docs/VOICE-ALIGNMENT-AUDIT.md` của repo để biết mẫu đo và sai số.
+Với ViVoice, viết lời trong `narration` như phụ đề. Bốn trường sau nằm trong `voice`.
 
-**Retry và fallback:** Edge thử tối đa 8 lần. Gemini/OpenAI thử tối đa 4 lần với lỗi tạm thời (503, timeout, giới hạn ngắn hạn…), chờ 1/2/4 giây hoặc Retry-After/RetryInfo tối đa 30 giây mỗi lần. Không thử lại lỗi xác thực, quota ngày/không còn quyền sử dụng trong vòng chờ ngắn. Build có thể dùng Edge sau khi provider đã chọn vẫn thất bại; đọc `warnings` và giọng thực tế.
+- `terms` đặt cách đọc riêng, phân biệt hoa thường. Ví dụ `{"V-ACT":"vi ây xi ti","Simpson":{"say":"Xim-xơn","heard":["simpson"]}}`. `heard` liệt kê cách chép được chấp nhận khi soát tiếng.
+- `packs` bật các gói theo chủ đề, ví dụ `["english-grammar"]`. Mặc định không bật gói nào. `terms` được ưu tiên hơn gói và giữ nguyên chữ trên phụ đề.
+- `check` mặc định `"strict"`, dừng trước khi tạo giọng nếu lời chưa có trong cache có lỗi. `"warn"` chỉ cảnh báo, `"off"` bỏ qua bước soát.
+- `fallback` chỉ đặt `"edge"` khi cho phép đổi giọng nếu ViVoice gặp lỗi tổng hợp. Mặc định build dừng và báo nguyên nhân. Lỗi soát lời ở chế độ `"strict"` luôn dừng build.
+
+ViVoice và `edge` có thể trả mốc từ. Với `voice.align=true` (mặc định), pipeline thử Whisper khi có `OPENAI_API_KEY`; nếu không có kết quả thì ước lượng bằng dấu câu và khoảng lặng, nội suy các từ trong đoạn. `align=false` dùng nội suy toàn bài cho provider ngoài Edge. Đây không phải bảo đảm phụ đề khớp từng từ: vẫn có ngoại lệ lệch hơn một giây. Xem `docs/VOICE-ALIGNMENT-AUDIT.md` của repo để biết mẫu đo và sai số.
+
+**Retry và fallback:** Edge thử tối đa 8 lần. Gemini/OpenAI thử tối đa 4 lần với lỗi tạm thời (503, timeout, giới hạn ngắn hạn…), chờ 1/2/4 giây hoặc Retry-After/RetryInfo tối đa 30 giây mỗi lần. Không thử lại lỗi xác thực, quota ngày/không còn quyền sử dụng trong vòng chờ ngắn. Với các provider ngoài ViVoice, build có thể dùng Edge nếu lần thử cuối vẫn thất bại; đọc `warnings` và giọng thực tế.
 
 **Cache và kết quả thực tế:** raw audio giữ nguyên khi thay pause/căn lời; cache nén và cắt cảnh gồm pause, phiên bản aligner, mốc từ và ranh giới cảnh. `work/<slug>/build.json` ghi cấu hình trong `voice_requested`, còn `scenes[].tts` ghi `provider`, `voice`, `model`, `alignment`, `cached`. `model=null` trên cache cũ nghĩa là chưa biết, không phải model mặc định. `alignment` có các giá trị `engine`, `whisper`, `pause_estimate`, `proportional_estimate`.
 

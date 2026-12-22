@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import env, providers, tts
+from . import env, providers, studio_check, tts
 from .spec import Project, load_project
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,15 +77,6 @@ def _join_script(scenes: list[tuple[str, str]], provider: str = "edge", voice: s
     return full
 
 
-def _tts_cached(cache_dir: Path, text: str, voice: str, rate: str, pitch: str, provider: str,
-                style: str | None, model: str | None) -> bool:
-    key = tts.tts_cache_key(text, voice, rate, pitch, provider=provider, style=style, model=model)
-    meta_file = cache_dir / f"{key}.json"
-    if not meta_file.is_file():
-        return False
-    return any((cache_dir / f"{key}{ext}").is_file() for ext in (".mp3", ".wav"))
-
-
 def plan_project(project_path: Path | Project, work_root: Path = WORK_ROOT) -> ProjectPlan:
     project = load_project(project_path) if not isinstance(project_path, Project) else project_path
     plan = ProjectPlan(
@@ -112,9 +103,16 @@ def plan_project(project_path: Path | Project, work_root: Path = WORK_ROOT) -> P
     tts_model = str(model or (tts.GEMINI_TTS_MODEL if prov == "gemini" else (tts.OPENAI_TTS_MODEL if prov == "openai" else name)))
     tts_paid = prov in ("openai", "gemini", "fpt")
     continuous = bool(v.get("continuous", True)) and len(project.scenes) > 1
-    if continuous:
+    options = studio_check.readings(project) if is_studio else {}
+    if is_studio and (batch := studio_check.scene_batch(project)):
+        paths, signature = tts.studio_scene_files(batch, name, cache_dir, rate=rate, style=style, model=model,
+                                                  provider=prov, **options)
+        hit = bool(tts.cached_studio_scenes(paths, signature))
+        plan.actions.append(PlannedAction("tts", "all-scenes", prov, f"{name}/{tts_model}", hit, False,
+                                          f"ViVoice theo cảnh ({len(batch)} cảnh)"))
+    elif continuous:
         full_text = _join_script([(s.id, s.narration) for s in project.scenes], provider=prov, voice=name)
-        hit = _tts_cached(cache_dir, full_text, name, rate, pitch, prov, style, model)
+        hit = studio_check.cached(cache_dir, full_text, name, rate, pitch, prov, style, model, **options)
         plan.actions.append(PlannedAction("tts", "all-scenes", prov, f"{name}/{tts_model}", hit, tts_paid,
                                           f"continuous {len(full_text)} ký tự"))
         if not hit and prov not in ("edge", *tts.STUDIO_PROVIDERS) and bool(v.get("align", True)) and bool(env.get("OPENAI_API_KEY")):
@@ -122,7 +120,7 @@ def plan_project(project_path: Path | Project, work_root: Path = WORK_ROOT) -> P
                                               "căn mốc từng từ cho audio mới"))
     else:
         for sc in project.scenes:
-            hit = _tts_cached(cache_dir, sc.narration.strip(), name, rate, pitch, prov, style, model)
+            hit = studio_check.cached(cache_dir, sc.narration.strip(), name, rate, pitch, prov, style, model, **options)
             plan.actions.append(PlannedAction("tts", sc.id, prov, f"{name}/{tts_model}", hit, tts_paid,
                                               f"{len(sc.narration)} ký tự"))
             if not hit and prov not in ("edge", *tts.STUDIO_PROVIDERS) and bool(v.get("align", True)) and bool(env.get("OPENAI_API_KEY")):

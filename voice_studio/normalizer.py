@@ -19,6 +19,8 @@ from typing import Literal
 
 from sea_g2p import Normalizer as SeaNormalizer
 
+from voicecard.terms import Term, TermSet
+
 from .config import STUDIO_DATA_ROOT
 from . import lexicon
 
@@ -27,6 +29,12 @@ from . import lexicon
 # ---------------------------------------------------------------------------
 
 DEFAULT_VI_ABBREVIATIONS: dict[str, str] = {
+    "HSA": "hát ét a",
+    "TSA": "tê ét a",
+    "V-SAT": "vi sát",
+    "TCN": "trước công nguyên",
+    "M-TP": "em ti pi",
+    "MV": "em vi",
     "THPT": "trung học phổ thông",
     "THCS": "trung học cơ sở",
     "SGK": "sách giáo khoa",
@@ -101,13 +109,9 @@ STEM_SYMBOL_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bkm²\b"), "ki lô mét vuông"),
     (re.compile(r"\bm³\b"), "mét khối"),
     (re.compile(r"\bm²\b"), "mét vuông"),
-    (re.compile(r"Δ"), " đen ta "),
-    (re.compile(r"π"), " pi "),
-    (re.compile(r"α"), " an pha "),
-    (re.compile(r"β"), " bê ta "),
-    (re.compile(r"γ"), " gam ma "),
-    (re.compile(r"ω"), " ô mê ga "),
-    (re.compile(r"Ω"), " ôm "),
+    (re.compile(r"(?<=\d)\s*[µμ]F\b"), " mi crô pha ra"),
+    (re.compile(r"(?<=\d)\s*[µμ]s\b"), " mi crô giây"),
+    (re.compile(r"µ(?![A-Za-z])"), "μ"),  # sea-g2p drops the lone micro sign
     (re.compile(r"≥"), " lớn hơn hoặc bằng "),
     (re.compile(r"≤"), " nhỏ hơn hoặc bằng "),
     (re.compile(r"≠"), " khác "),
@@ -117,6 +121,26 @@ STEM_SYMBOL_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"⇒|->|→"), ", suy ra "),
     (re.compile(r"⇔|<->|↔"), " tương đương "),
 ]
+
+GREEK_NAMES = {
+    "Δ": "đen ta", "π": "pi", "α": "an pha", "β": "bê ta", "γ": "gam ma",
+    "ω": "ô mê ga", "Ω": "ôm", "λ": "lam đa", "ρ": "rô", "θ": "tê ta",
+}
+GREEK_CHARS = "".join(GREEK_NAMES)
+RE_GREEK = re.compile(f"([{GREEK_CHARS}])([²³]?)")
+RE_CLAUSE = re.compile(r"(?:[^,.;!?\n]|(?<=\d)[.,](?=\d)|(?<=\b[A-Za-z])\.(?=[A-Za-z]\b))+")
+RE_FORCE = re.compile(r"\b(?:F|(?i:lực|trọng\s+lượng))\b")
+
+
+def _expand_contextual_units(match: re.Match[str]) -> str:
+    clause = match.group()
+    if RE_FORCE.search(clause):
+        clause = re.sub(r"\b(\d+(?:[.,]\d+)?)\s*N\b", r"\1 niu tơn", clause)
+    clause = re.sub(r"(=\s*\d+(?:[.,]\d+)?)\s*N\b", r"\1 niu tơn", clause)
+    if "=" in clause:
+        clause = re.sub(r"(?<=\b[A-Za-z])\.(?=[A-Za-z]\b)", " nhân ", clause)
+    return clause
+
 
 SUBSCRIPT_MAP = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
@@ -144,7 +168,7 @@ VI_LETTER_NAMES = {
 ASSIMILATED_LOANWORDS = {
     "video", "videos", "logo", "alo", "ok", "okay", "cafe", "coffee", "auto",
     "studio", "mini", "pro", "vip", "top", "fan", "app", "web", "link", "wifi",
-    "tik", "tok", "tiktok", "youtube", "facebook", "zalo", "google", "internet",
+    "tik", "tok", "tiktok", "youtube", "facebook", "zalo", "internet",
     "email", "gmail", "camera", "micro", "pin", "gas", "sô", "kê", "hit",
     "hot", "trend", "clip", "view", "like", "share", "comment", "vlog", "blog",
     "game", "gamer", "admin", "group", "page", "post", "tag", "tip", "tips",
@@ -157,6 +181,7 @@ ASSIMILATED_LOANWORDS = {
 # Multi-word or brand/academic English terms that MUST be pronounced in clean English
 FORCE_ENGLISH_PHRASES = [
     "Empire Team",
+    "every day",
     "phrasal verbs",
     "phrasal verb",
     "modal verbs",
@@ -216,10 +241,15 @@ RE_SPEAKER_PREFIX = re.compile(
     r"^\s*(?:\[\s*voice\s*:\s*([A-Za-z0-9_-]+)\s*\]\s*:?\s*|\[\s*([^:\]\n]{1,28})\s*:\s*([A-Za-z0-9_-]+)\s*\]\s*:?\s*|\[\s*([^:\]\n]{1,28})\s*\]\s*:\s*)",
     re.IGNORECASE,
 )
-RE_ASCII_WORD = re.compile(r"\b[A-Za-z](?:[A-Za-z'-]{0,23}[A-Za-z])?\b")
+EN_CONTRACTION = re.compile(r"\b[A-Za-z]+(?:n['’]t|['’](?:ll|re|ve|d|m|s))\b", re.IGNORECASE | re.ASCII)
+EN_GLUE = frozenset("the is are was were it not of and you she we they my your his her "
+                    "will would did does have has had if".split())
+EN_AMBIGUOUS = frozenset("a an am be can do he i in may me on or to up at go so no".split())
+RE_ASCII_WORD = re.compile(r"\b[A-Za-z](?:[A-Za-z'’-]{0,23}[A-Za-z])?\b")
+RE_EN_TOKEN = re.compile(r"__PROT(\d+)__|" + RE_ASCII_WORD.pattern)
 RE_ROMAN_STANDALONE = re.compile(r"^[IVXLCDM]{2,8}$")
 RE_ROMAN_CONTEXT = re.compile(
-    r"\b([Tt]hế\s+[Kk][ỷỉ]|[Cc]hương|[Pp]hần|[Kk]ho[áa]|[Tt]ập|[Bb]ài|[Mm]ục|[Ll]oại|[Cc]ấp|[Qq]uyển|[Hh]ồi|[Đđ]ại\s+[Hh]ội|[Ll]ần(?:\s+thứ)?|[Tt]hế\s+hệ)\s+([IVXLCDM]{1,8})\b"
+    r"\b([Tt]hế\s+[Kk][ỷỉ]|[Đđ]ịnh\s+luật|[Cc]hương|[Pp]hần|[Kk]ho[áa]|[Tt]ập|[Bb]ài|[Mm]ục|[Ll]oại|[Cc]ấp|[Qq]uyển|[Hh]ồi|[Đđ]ại\s+[Hh]ội|[Ll]ần(?:\s+thứ)?|[Tt]hế\s+hệ)\s+([IVXLCDM]{1,8})\b"
 )
 RE_EMAIL = re.compile(r"\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)\b")
 RE_URL_DOMAIN = re.compile(
@@ -230,6 +260,11 @@ RE_URL_DOMAIN = re.compile(
 _RULE_BOUNDARY = re.compile(
     "|".join((r"<(?P<tag>en|math)>(?P<body>.*?)</(?P=tag)>", RE_EMOTION_TAG.pattern,
               RE_EMAIL.pattern, RE_URL_DOMAIN.pattern)), re.IGNORECASE | re.DOTALL,
+)
+_TERM_BOUNDARY = re.compile(
+    r"\b(?:[a-z][a-z0-9+.-]*://|www\.|(?:[\w-]+\.)+[a-z]{2,}(?=[:/?#]))[^\s<>]+|"
+    r"\b[\w.%+-]+@[\w.-]+\.\w+\b|" + _RULE_BOUNDARY.pattern,
+    _RULE_BOUNDARY.flags,
 )
 
 _DOMAIN_PART_SPOKEN: dict[str, str] = {
@@ -377,6 +412,7 @@ class NormalizedResult:
     has_english: bool = False
     warnings: list[str] = field(default_factory=list)
     applied: list[dict] = field(default_factory=list)
+    heard_at: dict[int, Term] = field(default_factory=dict)  # spoken token index, not a global alias
 
 
 def _default_lexicon_path() -> Path:
@@ -467,7 +503,9 @@ class VietnameseTextNormalizer:
     """Production normalizer bridging Vbee-style rules, STEM formulas, and sea-g2p."""
 
     def __init__(self, custom_lexicon_path: Path | None = None, *, project: str | None = None,
-                 rules: lexicon.Lexicon | None = None, for_asr: bool = False) -> None:
+                 rules: lexicon.Lexicon | None = None, for_asr: bool = False,
+                 terms: TermSet | None = None) -> None:
+        self.terms = terms
         self.project = project
         self.rules = rules
         self.for_asr = for_asr
@@ -514,6 +552,11 @@ class VietnameseTextNormalizer:
 
     def _expand_abbreviations_and_stem(self, text: str) -> str:
         out = unicodedata.normalize("NFC", text)
+        if "N" in out or "=" in out:
+            out = RE_CLAUSE.sub(_expand_contextual_units, out)
+        out = re.sub(r"\b(\d+(?:[.,]\d+)?)M(?=\s+(?i:views?|lượt|người|đồng|USD|subs?|follows?)\b)",
+                     r"\1 triệu", out)
+        out = re.sub(r"\btriệu\s+USD\b", "triệu đô la", out)
         # Convert variable subscripts like x₁ -> x 1
         out = re.sub(
             r"\b([a-zA-Z])([₀₁₂₃₄₅₆₇₈₉]+)\b",
@@ -617,27 +660,51 @@ class VietnameseTextNormalizer:
             pat = re.compile(rf"(?<![A-Za-zÀ-ỹ])({re.escape(phrase)})(?![A-Za-zÀ-ỹ])", re.IGNORECASE)
             work = pat.sub(lambda m: _stash_raw(f"<en>{m.group(1)}</en>"), work)
 
-        # 2. Detect standalone non-Vietnamese ASCII words (e.g. Grammar, Phrasal, Modal, Unit, Stream)
-        def _check_word(match: re.Match[str]) -> str:
-            word = match.group(0)
-            if word.startswith("__PROT") and word.endswith("__"):
-                return word
-            if word.startswith("__URLSHIELD") and word.endswith("__"):
-                return word
-            if RE_ROMAN_STANDALONE.fullmatch(word) and _roman_to_int(word) is not None:
-                return word
-            low = word.lower()
-            if low in ASSIMILATED_LOANWORDS:
-                return word
-            if RE_VI_DIACRITIC.search(word):
-                return word
-            if len(low) <= 2:
-                return word
-            if not is_plausible_vietnamese_ascii_syllable(low):
-                return f"<en>{word}</en>"
-            return word
+        english_blocks = {f"__PROT{i}__" for i, block in enumerate(protected)
+                          if block.lower().startswith("<en>")}
 
-        work = RE_ASCII_WORD.sub(_check_word, work)
+        # Only extend a confident English token through uninterrupted candidate words.
+        def _is_english(token: re.Match[str]) -> bool:
+            if token[1] is not None:
+                return token.group() in english_blocks
+            word = token.group()
+            if EN_CONTRACTION.fullmatch(word):
+                return True
+            if RE_ROMAN_STANDALONE.fullmatch(word) and _roman_to_int(word) is not None:
+                return False
+            low = word.lower()
+            return (len(low) > 2 and low not in ASSIMILATED_LOANWORDS
+                    and low not in EN_AMBIGUOUS and not is_plausible_vietnamese_ascii_syllable(low))
+
+        candidates = EN_GLUE | EN_AMBIGUOUS
+        run: list[re.Match[str]] = []
+        anchors: set[int] = set()
+        tagged: set[int] = set()
+
+        def _finish_run() -> None:
+            if anchors:
+                # "do don't" alone may be Vietnamese "do". Two confident words make a phrase.
+                if any(t.group().lower() in EN_GLUE for t in run) or (
+                        len(anchors) > 1 and any(EN_CONTRACTION.fullmatch(t.group()) for t in run)):
+                    tagged.update(t.start() for t in run)
+                else:
+                    tagged.update(anchors)
+            run.clear()
+            anchors.clear()
+
+        for token in RE_EN_TOKEN.finditer(work):
+            if run and not work[run[-1].end():token.start()].isspace():
+                _finish_run()
+            if _is_english(token):
+                anchors.add(token.start())
+            elif token.group().lower() not in candidates:
+                _finish_run()
+                continue
+            run.append(token)
+        _finish_run()
+        work = RE_ASCII_WORD.sub(
+            lambda m: f"<en>{m.group()}</en>" if m.start() in tagged else m.group(), work,
+        )
 
         # Restore placeholders
         for idx in range(len(protected) - 1, -1, -1):
@@ -690,35 +757,49 @@ class VietnameseTextNormalizer:
             i += 1
         return "".join(chars)
 
-    def _apply_rules(self, raw: str, voice_id: str | None, applied: list[dict]) -> str:
+    def _apply_rules(self, raw: str, voice_id: str | None, applied: list[dict],
+                     matches: list[tuple[int, Term]]) -> str:
         rules = self.rules or lexicon.load()
-        if not rules.entries:
+        terms = self.terms if self.terms and self.terms.fingerprint else None
+        if not rules.entries and not terms:
             return raw
         if not voice_id and self._voice_lexicon:
             voice_id = self._voice_lexicon.parent.name
 
-        def replace(text: str, tag: str = "") -> str:
+        def replace(text: str, offset: int, tag: str = "") -> str:
+            def shield(start: int, term: Term) -> str:
+                matches.append((offset + start, term))
+                return f"__LITERALSHIELD{len(matches) - 1}__"
+
             formulas = ([(0, len(text))] if tag == "math"
                         else [m.span() for m in _FORMULA.finditer(text)])
             return rules.apply(text, source=text if tag == "en" else normalize_products(text),
                                voice=voice_id, project=self.project,
+                               terms=terms, shield=shield,
                                lang="en" if tag == "en" else "vi", formulas=formulas, applied=applied)
 
         # Language is explicit at this point. Don't rewrite XML, URLs, or
         # performance cues, and don't let a pattern cross their boundaries.
         parts, pos = [], 0
-        for m in _RULE_BOUNDARY.finditer(raw):
-            parts.append(replace(raw[pos:m.start()]))
+        for m in (_TERM_BOUNDARY if terms else _RULE_BOUNDARY).finditer(raw):
+            parts.append(replace(raw[pos:m.start()], pos))
             if m.group("tag"):
                 tag = m.group("tag").lower()
                 count = len(applied)
-                body = replace(m.group("body"), tag)
+                body = replace(m.group("body"), m.start("body"), tag)
                 # The math parser spells out letters inside spoken replacements.
                 parts.append(body if tag == "math" and len(applied) > count else f"<{tag}>{body}</{tag}>")
             else:
                 parts.append(m.group())
             pos = m.end()
-        return "".join(parts) + replace(raw[pos:])
+        return "".join(parts) + replace(raw[pos:], pos)
+
+    def term_matches(self, raw: str, voice_id: str | None = None) -> list[tuple[int, Term]]:
+        """Source positions for projecting spoken syllables back to subtitle tokens."""
+        matches = []
+        if self.terms and self.terms.fingerprint:
+            self._apply_rules(raw, voice_id, [], matches)
+        return matches
 
     def normalize(self, text: str, *, auto_en: bool = True, voice_id: str | None = None) -> NormalizedResult:
         """Normalize raw Vietnamese/STEM/Bilingual text into both VieNeu and VoxCPM representations."""
@@ -733,7 +814,7 @@ class VietnameseTextNormalizer:
         # Step 1: Expand Vietnamese abbreviations and STEM symbols outside protected <en>, <math>, and email/URL spans
         en_saved: list[str] = []
         math_saved: list[str] = []
-        url_saved: list[str] = []
+        literal_saved: list[str] = []
 
         def _save_en(m: re.Match[str]) -> str:
             en_saved.append(m.group(1).strip())
@@ -744,20 +825,32 @@ class VietnameseTextNormalizer:
             return f"__MATHBLOCK{len(math_saved) - 1}__"
 
         def _save_email(m: re.Match[str]) -> str:
-            url_saved.append(_format_spoken_email(m))
-            return f"__URLSHIELD{len(url_saved) - 1}__"
+            literal_saved.append(_format_spoken_email(m))
+            return f"__LITERALSHIELD{len(literal_saved) - 1}__"
 
         def _save_url(m: re.Match[str]) -> str:
-            url_saved.append(_format_spoken_url(m))
-            return f"__URLSHIELD{len(url_saved) - 1}__"
+            literal_saved.append(_format_spoken_url(m))
+            return f"__LITERALSHIELD{len(literal_saved) - 1}__"
 
         applied = []
-        source = raw if self.for_asr else self._apply_rules(raw, voice_id, applied)
+        matches = []
+        source = raw if self.for_asr else self._apply_rules(raw, voice_id, applied, matches)
+        # Defer the final substitution until after language detection and sea-g2p.
+        literal_saved.extend(f"__LITERALSHIELD{i}__" for i in range(len(matches)))
         masked = RE_EN_TAG.sub(_save_en, source)
         masked = RE_MATH_TAG.sub(_save_math, masked)
         masked = RE_EMAIL.sub(_save_email, masked)
         masked = RE_URL_DOMAIN.sub(_save_url, masked)
-        expanded = self._expand_abbreviations_and_stem(normalize_products(masked))
+        # Shield spoken Greek names like URLs: sea-g2p spells out short words beside "=".
+        def _save_greek(m: re.Match[str]) -> str:
+            power = {"": "", "²": " bình phương", "³": " lập phương"}[m[2]]
+            literal_saved.append(GREEK_NAMES[m[1]] + power)
+            return f" __LITERALSHIELD{len(literal_saved) - 1}__ "
+
+        masked = normalize_products(masked)
+        masked = re.sub(rf"(=\s*)[-−]\s*(?=[{GREEK_CHARS}\d]|[a-zA-Z]\b)", r"\1 trừ ", masked)
+        masked = RE_GREEK.sub(_save_greek, masked)
+        expanded = self._expand_abbreviations_and_stem(masked)
         for i, val in enumerate(math_saved):
             expanded = expanded.replace(f"__MATHBLOCK{i}__", f"<math>{val}</math>")
         for i, val in enumerate(en_saved):
@@ -802,7 +895,7 @@ class VietnameseTextNormalizer:
 
         # Step 3: Preserve emotion tags while running sea-g2p normalizer on Vietnamese segments
         warnings = []
-        audit_probe = RE_EMOTION_TAG.sub("", re.sub(r"__(?:ENSEASHIELD|URLSHIELD)\d+__", " ", tagged_shielded))
+        audit_probe = RE_EMOTION_TAG.sub("", re.sub(r"__(?:ENSEASHIELD|LITERALSHIELD)\d+__", " ", tagged_shielded))
         audited = self._sea.audit(audit_probe)
         if audited:
             warnings.append(f"Ký tự đặc biệt đã lọc bỏ khi chuẩn hóa: {''.join(audited)}")
@@ -835,14 +928,15 @@ class VietnameseTextNormalizer:
                         alpha_map[key_a] = f"<en>{en_shield[i_n]}</en>"
                         return key_a
 
-                    def _to_url_alpha_tok(m_u: re.Match[str]) -> str:
+                    def _to_literal_alpha_tok(m_u: re.Match[str]) -> str:
                         i_u = int(m_u.group(1))
-                        key_u = f"qxzurl{_idx_to_alpha(i_u)}qxz"
-                        alpha_map[key_u] = url_saved[i_u]
+                        # An ASCII-only expression makes sea-g2p read operators in English.
+                        key_u = f"qxzchữ{_idx_to_alpha(i_u)}qxz"
+                        alpha_map[key_u] = literal_saved[i_u]
                         return key_u
 
                     sp_alpha = re.sub(r"__ENSEASHIELD(\d+)__", _to_alpha_tok, sp)
-                    sp_alpha = re.sub(r"__URLSHIELD(\d+)__", _to_url_alpha_tok, sp_alpha)
+                    sp_alpha = re.sub(r"__LITERALSHIELD(\d+)__", _to_literal_alpha_tok, sp_alpha)
                     sp_norm = self._sea.normalize(sp_alpha, punc_norm=False).strip()
                     sp_cased = _preserve_original_token_casing(sp_alpha, sp_norm)
                     sp_restored = sp_cased
@@ -858,8 +952,8 @@ class VietnameseTextNormalizer:
                     part.replace("__ELLIPSIS__", "..."),
                 )
                 orig_restored = re.sub(
-                    r"__URLSHIELD(\d+)__",
-                    lambda m_u: url_saved[int(m_u.group(1))],
+                    r"__LITERALSHIELD(\d+)__",
+                    lambda m_u: literal_saved[int(m_u.group(1))],
                     orig_restored,
                 )
                 norm_p = self._restore_expressive_punctuation_and_case(orig_restored, joined_ell)
@@ -867,6 +961,21 @@ class VietnameseTextNormalizer:
             if idx < len(emo_tags):
                 norm_parts.append(emo_tags[idx])
         vieneu_text = re.sub(r"\s+([.,!?;:])", r"\1", " ".join(norm_parts)).strip()
+        heard_at = {}
+        if matches:
+            # Record positions before removing the shields. A plain word with the
+            # same spelling elsewhere must not inherit a term's ASR exceptions.
+            parts, pos, count = [], 0, 0
+            for m in re.finditer(r"__LITERALSHIELD(\d+)__", vieneu_text):
+                term = matches[int(m[1])][1]
+                prefix = vieneu_text[pos:m.start()]
+                count += len(re.findall(r"\w+", RE_EMOTION_TAG.sub("", re.sub(r"</?en>", "", prefix, flags=re.I))))
+                if term.heard:
+                    heard_at[count] = term
+                count += len(re.findall(r"\w+", term.say))
+                parts.extend((prefix, term.say))
+                pos = m.end()
+            vieneu_text = self._restore_expressive_punctuation_and_case(raw, "".join(parts) + vieneu_text[pos:])
         # Strip any orphan unclosed/unopened <en> or <math> tags so TTS can NEVER speak raw XML tag names out loud
         _ORPHAN_TAG = re.compile(r"</?(?:en|math)>", re.IGNORECASE)
 
@@ -912,4 +1021,5 @@ class VietnameseTextNormalizer:
             has_english=has_en,
             warnings=warnings,
             applied=applied,
+            heard_at=heard_at,
         )

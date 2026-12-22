@@ -283,33 +283,26 @@ def bank_calibration(voices_dir: Path) -> dict:
 
 
 def lint_script(voice_id: str, text: str) -> list[str]:
+    """Legacy list of messages, including the original manual math and word checks."""
     import re
     from .normalizer import VietnameseTextNormalizer, is_plausible_vietnamese_ascii_syllable
+    from .script_check import check_script
+
     vid = resolve_id(voice_id, VOICES_DIR)
-    c = load_card(VOICES_DIR, vid)
-    warnings = []
-    if c.status != "certified":
-        warnings.append(f"{vid} chưa được duyệt ({c.status}).")
-    if c.rights.internal_only:
-        warnings.append("Chỉ thử nội bộ.")
-    elif not c.rights.commercial_ok:
-        warnings.append("Chưa rõ quyền dùng thương mại.")
-    elif not json.loads((VOICES_DIR / vid / "profile.json").read_text(encoding="utf-8")).get("extra", {}).get("rights_confirmed"):
-        warnings.append("Chưa xác nhận quyền đăng kênh.")
     normalizer = VietnameseTextNormalizer()
-    normalizer.set_voice_lexicon(VOICES_DIR / vid / "lexicon.json")
+    report = check_script([(None, text)], voice_id=vid, voices_dir=VOICES_DIR, normalizer=normalizer)
+    warnings = [issue.message for issue in report.issues]
     plain = re.sub(r"<(math|en)>.*?</\1>|\[[^\]]*\]", " ", text, flags=re.S | re.I)
+
     def covered(w):
         return w in normalizer.abbreviations or any(
             k.casefold() == w.casefold() and ic for k, ic in normalizer._lexicon_case_flags.items())
-    for issue in c.known_issues:
-        word = issue.split("→")[0].strip(" '")
-        if word and not covered(word) and re.search(rf"(?<!\w){re.escape(word)}(?!\w)", plain, re.I):
-            warnings.append(f"Kiểm tra phát âm {issue}")
-    for symbol in re.findall(r"[²³√∑≈≠≤≥×÷π∞∫±=^]|\d+[\.,]?\d*\s*[a-zA-Z]{1,6}\b", plain):
-        if not covered(symbol) and not re.fullmatch(r"\d+[\.,]?\d*\s*(?:kg|km|cm|mm|m|g|l|ml|Hz)", symbol):
+
+    for symbol in re.findall(r"[²³√∑≈≠≤≥×÷π∞∫±=^]", plain):
+        if not covered(symbol):
             warnings.append(f"Kiểm tra {symbol} ngoài <math>.")
+    english = {word for chunk in report.chunks for word in re.findall(r"\b[A-Za-z]{2,}\b", chunk["normalized_text"])}
     for word in re.findall(r"\b[A-Za-z]{2,}\b", plain):
-        if not covered(word) and not is_plausible_vietnamese_ascii_syllable(word):
+        if word in english and not covered(word) and not is_plausible_vietnamese_ascii_syllable(word):
             warnings.append(f"Kiểm tra từ {word} ngoài <en>.")
     return list(dict.fromkeys(warnings))

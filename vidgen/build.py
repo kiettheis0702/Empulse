@@ -9,7 +9,7 @@ from pathlib import Path
 
 from media_common.video_library import after_render
 
-from . import assets, audio, compose, render, tts
+from . import assets, audio, compose, render, studio_check, tts
 from .spec import DEFAULT_VOICE, Project, load_project
 from .subtitles import to_srt
 from .timing import SceneTiming, scene_timeline, total_duration
@@ -98,12 +98,12 @@ def prepare(project_path: Path, log=print) -> Prepared:
             eff_pause = v_user.get("pause", DEFAULT_VOICE["pause"] if orig_is_studio else v.get("pause", 0.7))
         kwargs = dict(rate=eff_rate, pitch=eff_pitch, log=log, provider=prov,
                       style=v.get("style"), model=v.get("model"), align=bool(v.get("align", True)))
-        if is_studio and any(
-            getattr(s, "voice", None) or getattr(s, "target_duration", None) for s in project.scenes
-        ):
+        if is_studio:
+            kwargs.update(studio_check.readings(project))
+        if is_studio and (batch := studio_check.scene_batch(project)):
             log("  chế độ theo cảnh ViVoice Studio (hỗ trợ scenes[].voice & scenes[].target_duration)")
             return tts.synthesize_studio_scenes(
-                [(s.id, s.narration, getattr(s, "voice", None), getattr(s, "target_duration", None)) for s in project.scenes],
+                batch,
                 vname,
                 WORK_ROOT / "_tts-cache",
                 rate=eff_rate,
@@ -111,6 +111,7 @@ def prepare(project_path: Path, log=print) -> Prepared:
                 model=v.get("model"),
                 provider=prov,
                 log=log,
+                **studio_check.readings(project),
             )
         out: dict[str, tts.TTSResult] = {}
         if bool(v.get("continuous", True)) and len(project.scenes) > 1:
@@ -124,14 +125,16 @@ def prepare(project_path: Path, log=print) -> Prepared:
         return out
 
     continuous = bool(v.get("continuous", True)) and len(project.scenes) > 1
+    studio_check.preflight(project, name, provider, WORK_ROOT / "_tts-cache", warn)
     try:
         voice = run_provider(provider, name)
     except tts.TTSError as exc:
-        if provider == "edge":
+        if provider == "edge" or (provider in tts.STUDIO_PROVIDERS and v.get("fallback") != "edge"):
             raise
         warn(f"  giọng {provider} lỗi ({str(exc)[:160]}); dùng giọng Edge miễn phí thay thế")
         provider, name = "edge", tts.DEFAULT_NAMES["edge"]
         voice = run_provider(provider, name)
+    tts.publish_studio_review(voice, work, log)
     for scene in project.scenes:
         r = voice[scene.id]
         log(f"  {scene.id}: {r.duration:.2f}s{' (cache)' if r.cached else ''}{'' if r.boundaries else ' (ước lượng mốc từ)'}")

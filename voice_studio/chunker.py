@@ -15,7 +15,10 @@ import unicodedata
 from dataclasses import dataclass
 from typing import Literal
 
-from .normalizer import NormalizedResult, RE_EMOTION_TAG, RE_SPEAKER_PREFIX, VietnameseTextNormalizer
+from .normalizer import (
+    NormalizedResult, RE_EMOTION_TAG, RE_SPEAKER_PREFIX, RE_VI_DIACRITIC,
+    VietnameseTextNormalizer, is_plausible_vietnamese_ascii_syllable,
+)
 
 ClauseIntent = Literal["hook", "question", "exclamation", "contrast", "explain", "closing"]
 
@@ -408,6 +411,32 @@ def _split_by_explicit_pause_tags(clause: str) -> list[tuple[str, float, float |
     return out
 
 
+def _looks_vietnamese(text: str) -> bool:
+    if RE_VI_DIACRITIC.search(text.lower()):
+        return True
+    words = re.findall(r"[A-Za-z]+", text)
+    return bool(words) and all(is_plausible_vietnamese_ascii_syllable(w) for w in words)
+
+
+def _short_lead(text: str) -> bool:
+    match = re.fullmatch(r"([^<\[\]]+)<en>[^<]+</en>", text, re.IGNORECASE)
+    return bool(match and 1 <= _estimate_syllables(match[1]) <= 2 and _looks_vietnamese(match[1]))
+
+
+def _join_short_lead(clauses: list[tuple[str, bool]], max_words: int) -> list[tuple[str, bool]]:
+    """Join a short introduction and its translation within one speaker paragraph."""
+    joined: list[tuple[str, bool]] = []
+    for text, is_mid in clauses:
+        if (joined and not joined[-1][1] and _short_lead(joined[-1][0])
+                and not text.startswith(("[", "<")) and "<en>" not in text.lower()
+                and _looks_vietnamese(text)
+                and _estimate_syllables(joined[-1][0]) + _estimate_syllables(text) <= max_words):
+            joined[-1] = (f"{joined[-1][0]} {text}", is_mid)
+        else:
+            joined.append((text, is_mid))
+    return joined
+
+
 class ProsodicChunker:
     """Turns arbitrary text or multi-scene scripts into normalized, prosody-tagged SpeechChunks."""
 
@@ -510,6 +539,11 @@ class ProsodicChunker:
             for sm in sentences_masked:
                 for key, raw_tag in sent_tags.items():
                     sm = sm.replace(key, raw_tag)
+                # A second masked tag starts with "_" and hides the next sentence.
+                adjacent = re.search(r"(?<=[.!?…]</en>)\s+(?=<en>)", sm, re.IGNORECASE)
+                if adjacent and _short_lead(sm[:adjacent.start()]):
+                    sentences.append(sm[:adjacent.start()])
+                    sm = sm[adjacent.end():]
                 sentences.append(sm)
             clauses: list[tuple[str, bool]] = []
             for sent in sentences:
@@ -520,6 +554,7 @@ class ProsodicChunker:
                 if (
                     self.merge_short and merged
                     and _estimate_syllables(c) < 3
+                    and not _short_lead(merged[-1][0])
                     and not _sentence_tail(c).endswith(("?", "!"))
                     and not RE_PAUSE_TAG.search(c)
                     and not RE_OVERLAP_TAG.search(c)
@@ -527,6 +562,9 @@ class ProsodicChunker:
                     merged[-1] = (f"{merged[-1][0]} {c}".strip(), is_mid)
                 else:
                     merged.append((c, is_mid))
+
+            if self.merge_short:
+                merged = _join_short_lead(merged, self.max_words)
 
             expanded_clauses: list[tuple[str, float, float | None, list[str], float, bool]] = []
             carry_styles: list[str] = []

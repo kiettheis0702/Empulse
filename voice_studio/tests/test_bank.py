@@ -166,6 +166,7 @@ def test_lint_flags_known_issue_word(tmp_path, monkeypatch):
     assert all(any(term in w for w in warnings) for term in ("thủng", "nội bộ", "board", "²"))
     (tmp_path / "v/lexicon.json").write_text('{"thủng":"thủng"}', encoding="utf-8")
     assert not any("thủng" in w for w in bank.lint_script("v", "Túi bị thủng."))
+    assert bank.lint_script("v", "54 km/h lúc 7h30") == bank.lint_script("v", "Xin chào.")
 
 
 def test_dataset_slug_tiktok_is_not_a_tiktok_source(tmp_path):

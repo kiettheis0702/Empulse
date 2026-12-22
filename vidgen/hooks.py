@@ -8,7 +8,7 @@ from pathlib import Path
 
 from media_common.video_library import after_render
 
-from . import assets, audio, build as build_mod, compose, render, tts
+from . import assets, audio, build as build_mod, compose, render, studio_check, tts
 from .spec import SpecError, load_project, parse_project, slugify
 from .subtitles import to_srt
 from .timing import SceneTiming, scene_timeline, total_duration
@@ -34,6 +34,12 @@ def build_hook_variants(project_path: Path, preview: bool = False, force: bool =
         raise SpecError("hook_variants hiện chỉ hỗ trợ renderer 'html'")
 
     log(f"=== [Hook Studio] Dựng bản gốc '{base_project.slug}' + {len(base_project.hook_variants)} biến thể mở đầu ===")
+    provider = tts.pick_provider(base_project.voice.get("provider"))
+    if provider in tts.STUDIO_PROVIDERS:
+        name = base_project.scenes[0].voice or base_project.voice.get("name") or "auto"
+        if name in ("auto", "default") or name.startswith("vi-VN-"):
+            name = tts.DEFAULT_NAMES[provider]
+        studio_check.preflight(base_project, name, provider, build_mod.WORK_ROOT / "_tts-cache", log, hooks=True)
     prep = build_mod.prepare(project_path, log=log)
     base_res = build_mod.build(project_path, preview=preview, force=force, log=log)
     results = [base_res]
@@ -52,6 +58,9 @@ def build_hook_variants(project_path: Path, preview: bool = False, force: bool =
     eff_pitch = "+0Hz" if is_studio else str(v.get("pitch", "+0Hz"))
     tts_kwargs = dict(rate=eff_rate, pitch=eff_pitch, log=log, provider=prov,
                       style=v.get("style"), model=v.get("model"), align=bool(v.get("align", True)))
+
+    if is_studio:
+        tts_kwargs.update(studio_check.readings(base_project))
 
     meta = prep.meta
     lead_in, tail = float(meta.get("lead_in", 0.5)), float(meta.get("tail", 0.7))

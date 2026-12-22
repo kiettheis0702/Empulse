@@ -297,6 +297,8 @@ def test_vidgen_prepare_respects_per_scene_target_duration_with_studio_server(tm
     def fake_urlopen(req, timeout=None):
         if _url(req).endswith("/health"):
             return _Resp(b'{"status": "ok"}')
+        if _url(req).endswith("/v1/text/check"):
+            return _Resp(b'{"ok":true,"issues":[]}')
         body = json.loads(req.data.decode("utf-8"))
         requests.append(body)
         assert body["scene_target_durations"] == {"s1": 3.2, "s2": 4.5}
@@ -458,6 +460,8 @@ def test_p0_synthesize_script_with_tags_and_non_studio_strips_tags(tmp_path, mon
             return _Resp(b'{"status": "ok"}')
         if _url(req).endswith("/v1/status"):
             return _Resp(b'{"busy": false}')
+        if _url(req).endswith("/v1/text/check"):
+            return _Resp(b'{"ok":true,"issues":[]}')
         seen_payloads.append(json.loads(req.data.decode("utf-8")))
         return _Resp(
             json.dumps({

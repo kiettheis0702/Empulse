@@ -124,6 +124,25 @@ def _spoken_subwords_for_token(tok: str) -> list[str]:
         return [cleaned_raw]
 
 
+def _script_subwords(tokens: list[str], normalizer: VietnameseTextNormalizer | None,
+                     source: str | None, voice_id: str | None) -> list[list[str]]:
+    # Match before stripping markup, so an explicit English span stays protected.
+    result = [_spoken_subwords_for_token(t) for t in tokens]
+    if not normalizer or not normalizer.terms:
+        return result
+    raw = unicodedata.normalize("NFC", source or " ".join(tokens))
+    for start, term in normalizer.term_matches(raw, voice_id):
+        prefix = re.sub(r"</?(?:en|math)>|\[[^\]]+\]", "", raw[:start], flags=re.I)
+        first = len(prefix.split()) - int(bool(prefix) and not prefix[-1].isspace())
+        size = len(term.write.split())
+        spoken = re.findall(r"\w+", term.say.lower())
+        # Keep one timestamp per original word even when the reading is shorter.
+        for k in range(size):
+            if first + k < len(result):
+                result[first + k] = spoken[k * len(spoken) // size:(k + 1) * len(spoken) // size] or [""]
+    return result
+
+
 def _expand_asr_words_to_syllables(asr_words: list[tuple[str, float, float]]) -> list[tuple[str, float, float]]:
     """If Whisper wrote digits/units ('50m²' or '2026') in a single chunk word, split its time across spoken syllables."""
     out: list[tuple[str, float, float]] = []
@@ -144,12 +163,16 @@ def align_tokens_in_window(
     asr_words: list[tuple[str, float, float]],
     win_start: float,
     win_end: float,
+    *,
+    normalizer: VietnameseTextNormalizer | None = None,
+    source: str | None = None,
+    voice_id: str | None = None,
 ) -> list[AlignedWord]:
     """Monotonically map ASR word timestamps onto exact script whitespace tokens within [win_start, win_end]."""
     if not script_tokens:
         return []
     win_dur = max(0.02, win_end - win_start)
-    subwords_per_tok = [_spoken_subwords_for_token(t) for t in script_tokens]
+    subwords_per_tok = _script_subwords(script_tokens, normalizer, source, voice_id)
     syl_weights = [max(1, sum(max(2, len(sw)) for sw in subs)) for subs in subwords_per_tok]
 
     if not asr_words:
@@ -235,6 +258,10 @@ def ctc_align_tokens_in_window(
     script_tokens: list[str],
     win_start: float,
     win_end: float,
+    *,
+    normalizer: VietnameseTextNormalizer | None = None,
+    source: str | None = None,
+    voice_id: str | None = None,
 ) -> list[AlignedWord] | None:
     """True neural CTC Viterbi Forced Alignment (±20 ms frames) via Meta MMS_FA."""
     if not script_tokens or len(clip_samples) < int(0.12 * sr):
@@ -244,7 +271,7 @@ def ctc_align_tokens_in_window(
         return None
     model, tokenizer, aligner, target_sr, device = bundle_info
 
-    subwords_per_tok = [_spoken_subwords_for_token(t) for t in script_tokens]
+    subwords_per_tok = _script_subwords(script_tokens, normalizer, source, voice_id)
     syl_weights = [max(1, sum(max(2, len(sw)) for sw in subs)) for subs in subwords_per_tok]
 
     rom_words: list[str] = []
@@ -330,6 +357,7 @@ class ChunkForcedAligner:
         *,
         use_whisper_words: bool = True,
         use_ctc: bool | None = None,
+        normalizer: VietnameseTextNormalizer | None = None,
     ) -> list[AlignedWord]:
         samples, sr = sf.read(str(wav_path), dtype="float32")
         if samples.ndim > 1:
@@ -342,6 +370,7 @@ class ChunkForcedAligner:
         all_words: list[AlignedWord] = []
         for span in chunk_spans:
             clean_script = RE_SPEAKER_PREFIX.sub("", span.raw_text)
+            context = dict(normalizer=normalizer, source=clean_script, voice_id=getattr(span, "voice_id", None))
             clean_script = re.sub(r"<en>(.*?)</en>", r"\1", clean_script, flags=re.IGNORECASE | re.DOTALL)
             clean_script = re.sub(r"<math>(.*?)</math>", r"\1", clean_script, flags=re.IGNORECASE | re.DOTALL)
             clean_script = re.sub(r"\[[^\]]+\]", "", clean_script)
@@ -355,7 +384,7 @@ class ChunkForcedAligner:
 
             mapped: list[AlignedWord] | None = None
             if do_ctc:
-                mapped = ctc_align_tokens_in_window(clip, sr, tokens, span.start_sec, span.end_sec)
+                mapped = ctc_align_tokens_in_window(clip, sr, tokens, span.start_sec, span.end_sec, **context)
 
             if mapped is not None:
                 counts["mms_fa"] += 1
@@ -389,7 +418,7 @@ class ChunkForcedAligner:
                 else:
                     counts["interpolated"] += 1
                     chunk_methods.append("interpolated")
-                mapped = align_tokens_in_window(tokens, asr_w, span.start_sec, span.end_sec)
+                mapped = align_tokens_in_window(tokens, asr_w, span.start_sec, span.end_sec, **context)
 
             spk = getattr(span, "speaker_label", None) or getattr(span, "voice_id", None)
             for mw in mapped:

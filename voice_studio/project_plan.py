@@ -13,6 +13,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from voicecard.studio_voices import project_overrides
+from voicecard.terms import TermSet, load_terms
 
 from . import config, ids
 from .chunker import ProsodicChunker
@@ -163,6 +164,7 @@ class Plan:
     config: object
     resolved: dict
     previous: dict
+    terms: TermSet
 
     def lines(self):
         return [line for sc in self.view["scenes"] for line in sc["lines"]]
@@ -190,7 +192,7 @@ def action(before, after, wav, pinned, changed_take, style_changed):
     return "reuse", "Giữ bản ghim." if pinned else "Giữ bản đọc hiện có."
 
 
-def plan(slug, *, edits=None, locked=False, voice=None):
+def plan(slug, *, edits=None, locked=False, voice=None, terms=None, packs=None):
     path = project_path(slug)
     raw = path.read_bytes()
     doc = json.loads(raw.decode("utf-8-sig"))
@@ -207,6 +209,10 @@ def plan(slug, *, edits=None, locked=False, voice=None):
     voice, cfg, resolved = settings(doc, old, voice)
     chunker = ProsodicChunker()
     chunker.normalizer.project = slug
+    settings_voice = doc.get("voice") or {}
+    readings = load_terms(terms if terms is not None else settings_voice.get("terms"),
+                          packs if packs is not None else settings_voice.get("packs", []))
+    chunker.normalizer.terms = readings
     if voice:
         chunker.normalizer.set_voice_lexicon(root() / "voices" / safe_voice(voice) / "lexicon.json")
     pairs = [(sid, sc["narration"], safe_voice(sc["voice"]) if sc.get("voice") else None)
@@ -313,6 +319,7 @@ def plan(slug, *, edits=None, locked=False, voice=None):
                 locked=locked, video_id=video(slug)[1], scenes=rows, counts=dict(counts), blocked=blocked)
     # Bind queued work to the reviewed script, selections, previous run and normalization.
     view["plan_id"] = digest(encode([view["revision"], locked, voice, old.get("run_id"),
+                                     *([readings.fingerprint] if readings.fingerprint else []),
                                      [(line["asset_id"], line["action"], after) for line, (_, _, after) in
                                       zip((l for sc in rows for l in sc["lines"]), sources)]]))
-    return Plan(view, doc, chunks, sources, cfg, resolved, old)
+    return Plan(view, doc, chunks, sources, cfg, resolved, old, readings)

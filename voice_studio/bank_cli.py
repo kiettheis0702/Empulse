@@ -1,12 +1,41 @@
 """Voice bank commands, shared by the PowerShell launcher and python -m voice_studio."""
 import json
+import re
+import unicodedata
+from dataclasses import asdict
 from pathlib import Path
+
+from voicecard.studio_voices import project_overrides
+from voicecard.terms import TermError, load_terms
 
 from . import bank
 
 
+def add_readings(parser):
+    parser.add_argument("--terms", type=Path, help="Tệp JSON chứa bảng cách đọc riêng cho video")
+    parser.add_argument("--pack", action="append", default=[], help="Tên gói cách đọc, có thể lặp lại")
+
+
+def readings(args, voice):
+    terms = voice.get("terms")
+    packs = voice.get("packs", [])
+    if args.terms:
+        try:
+            extra = json.loads(args.terms.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            raise TermError("Không đọc được tệp JSON cách đọc. Hãy kiểm tra --terms.") from None
+        if not isinstance(extra, dict):
+            raise TermError("--terms phải là bảng cách đọc.")
+        load_terms(terms)
+        terms = {**(terms or {}), **extra}
+    if not isinstance(packs, list):
+        raise TermError("Trường packs phải là danh sách.")
+    return load_terms(terms, packs + args.pack)
+
+
 def register(sub):
     lint = sub.add_parser("lint-script", help="Soát lời đọc theo giọng trước khi chạy GPU")
+    add_readings(lint)
     lint.add_argument("voice")
     lint.add_argument("script", type=Path)
     cert = sub.add_parser("certify", help="Tìm cấu hình và tạo gói nghe mù")
@@ -41,13 +70,38 @@ def register(sub):
     verdict.add_argument("--note", default="")
 
 
+def project_scenes(project: dict) -> list[tuple[str, str]]:
+    scenes = [(str(s.get("id") or f"s{i}"), s["narration"]) for i, s in enumerate(project["scenes"], 1)]
+    # vidgen.hooks inherits the first scene when a variant only changes visuals.
+    for i, hook in enumerate(project.get("hook_variants") or [], 1):
+        if "narration" in hook:
+            name = str(hook.get("id") or f"v{i}").lower().replace("đ", "d")
+            name = unicodedata.normalize("NFD", name).encode("ascii", "ignore").decode()
+            slug = re.sub("[^a-z0-9]+", "-", name).strip("-")[:24].strip("-") or "video"
+            scenes.append((f"hook_{slug}", hook["narration"]))
+    return scenes
+
+
 def run(args, root):
     if args.cmd == "lint-script":
+        from .normalizer import VietnameseTextNormalizer
+        from .script_check import check_script
+        from .voice_config import build_synthesis_config, resolve_voice
+
         text = args.script.read_text(encoding="utf-8-sig")
-        if args.script.suffix.lower() == ".json":
-            scenes = json.loads(text)["scenes"]
-            text = "\n".join(str(s.get("narration") or "") for s in scenes)
-        result = bank.lint_script(args.voice, text)
+        project = json.loads(text) if args.script.suffix.lower() == ".json" else {}
+        scenes = project_scenes(project) if project else [(None, text)]
+        settings = project.get("voice") or {}
+        if not isinstance(settings, dict):
+            raise TermError("Trường voice phải là một đối tượng.")
+        overrides = project_overrides(settings)
+        voice = resolve_voice(bank.resolve_id(args.voice, root), voices_dir=root, overrides=overrides)
+        report = check_script(scenes, voice_id=voice.voice_id, voices_dir=root,
+                              normalizer=VietnameseTextNormalizer(project=project.get("slug"),
+                                                                  terms=readings(args, settings)),
+                              config=build_synthesis_config(voice))
+        print(json.dumps(asdict(report), ensure_ascii=False, indent=2))
+        return 0 if report.ok else 2
     elif args.cmd == "certify":
         from .certify import certify_queue, certify_voice
         runs = (certify_queue(args.queue, limit=args.limit, resume=not args.no_resume) if args.queue else

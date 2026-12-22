@@ -14,15 +14,18 @@ from __future__ import annotations
 import difflib
 import re
 import unicodedata
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from itertools import zip_longest
 
 import numpy as np
 from rapidfuzz.distance import Levenshtein
 
+from .align import ctc_align_tokens_in_window
 from .audio_flags import detect_flags
 from .chunker import SpeechChunk
 from .config import check_hardware, release_gpu_memory, resolve_whisper_path
-from .engines.base import CandidateTake
+from .engines.base import CandidateTake, EnglishSpan
 from .normalizer import (
     STEM_SYMBOL_MAP, VI_LETTER_NAMES, VietnameseTextNormalizer, is_plausible_vietnamese_ascii_syllable,
     normalize_products,
@@ -33,6 +36,7 @@ _ASR_NORM_SINGLETON: VietnameseTextNormalizer | None = None
 
 # Score budget (out of 100). The review page badges a take "good" at >= GOOD_SCORE.
 GOOD_SCORE = 92.0
+EN_SPAN_RETRY = False  # Enable only after blind listening calibration.
 SYLLABLE_ERROR_POINTS = 10.0     # one audible wrong/missing syllable drops a take below "good"
 REGIONAL_ONSET_WEIGHT = 0.2      # tr/ch, s/x, d/gi/r spellings with identical rhyme+tone
 EN_PHONETIC_WEIGHT = 0.2         # Whisper phonetic spelling quirks on <en> words ('phrasal' -> 'phresal'/'freso')
@@ -274,6 +278,56 @@ def _comparison_tokens(expected: str, actual: str, expand_asr: bool) -> tuple[li
     return exp, act
 
 
+def accept_heard(expected: list[str], actual: list[str], accepts: Mapping[str, Sequence[str]]) -> list[str]:
+    """Allow complete ASR alternatives for expected spoken phrases only."""
+    positions = {}
+    for phrase, variants in sorted(accepts.items(), key=lambda item: -len(item[0])):
+        words = normalize_for_compare(phrase).split()
+        for i in range(len(expected)):
+            if words and expected[i:i + len(words)] == words:
+                positions.setdefault(i, (words, variants))
+    return _accept_at(expected, actual, positions)
+
+
+def _accept_at(expected: list[str], actual: list[str],
+               positions: dict[int, tuple[list[str], Sequence[str]]]) -> list[str]:
+    """Word edit alignment with zero-cost edges for declared alternatives at their exact offsets."""
+    if not positions or expected == actual:
+        return actual
+    n, m = len(expected), len(actual)
+    costs = [list(range(m + 1))] + [[i] + [0] * m for i in range(1, n + 1)]
+    previous = {}
+    endings = {}
+    for start, (words, variants) in positions.items():
+        if words and expected[start:start + len(words)] == words:
+            for variant in variants:
+                heard = normalize_for_compare(variant, expand_asr=True).split()
+                if heard:
+                    endings.setdefault(start + len(words), []).append((start, heard))
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            cost, a, b = min(
+                (costs[i - 1][j - 1] + (expected[i - 1] != actual[j - 1]), i - 1, j - 1),
+                (costs[i - 1][j] + 1, i - 1, j),
+                (costs[i][j - 1] + 1, i, j - 1),
+            )
+            for start, heard in endings.get(i, ()):
+                k = j - len(heard)
+                if k >= 0 and actual[k:j] == heard and costs[start][k] < cost:
+                    cost, a, b = costs[start][k], start, k
+                    previous[i, j] = (a, b, True)
+            costs[i][j] = cost
+            previous.setdefault((i, j), (a, b, False))
+    result = actual.copy()
+    i, j = n, m
+    while i and j:
+        a, b, accepted = previous[i, j]
+        if accepted:
+            result[b:j] = expected[a:i]
+        i, j = a, b
+    return result
+
+
 def _protected_rule(words: list[str], index: int) -> str | None:
     word = words[index]
     if word.isnumeric() or word in _NUMBERS:
@@ -367,10 +421,16 @@ def listen_only(take: CandidateTake) -> bool:
             and (take.timbre_similarity is None or take.timbre_similarity >= TIMBRE_WARN))
 
 
+def _suspect_count(take: CandidateTake) -> int:
+    return sum(s.verdict == "suspect" for s in getattr(take, "english_spans", ()))
+
+
 def take_needs_retry(take: CandidateTake) -> bool:
     """Only request another seed on reliable evidence."""
     if listen_only(take):
         return False
+    if EN_SPAN_RETRY and _suspect_count(take):
+        return True
     if take.total_score < GOOD_SCORE:
         return True
     if int(getattr(take, "en_near_miss", 0)) > 0:
@@ -380,7 +440,8 @@ def take_needs_retry(take: CandidateTake) -> bool:
 
 def take_needs_review(take: CandidateTake) -> bool:
     """Listening cues are independent from the decision to synthesize another seed."""
-    return (take.needs_review or take_needs_retry(take) or getattr(take, "asr_unreliable", False)
+    return (any(s.verdict != "ok" for s in getattr(take, "english_spans", ()))
+            or take.needs_review or take_needs_retry(take) or getattr(take, "asr_unreliable", False)
             or bool(getattr(take, "audio_flags", [])) or bool(getattr(take, "mismatches", [])))
 
 
@@ -391,6 +452,7 @@ def restore_qa_details(take: CandidateTake, meta: dict) -> None:
     take.asr_unreliable = bool(meta.get("asr_unreliable"))
     take.mismatches = list(meta.get("mismatches") or [])
     take.audio_flags = list(meta.get("audio_flags") or [])
+    take.english_spans = [EnglishSpan(**s) for s in meta.get("english_spans") or []]
 
 
 def qa_details(take: CandidateTake) -> dict:
@@ -401,18 +463,21 @@ def qa_details(take: CandidateTake) -> dict:
         "asr_unreliable": getattr(take, "asr_unreliable", False),
         "mismatches": getattr(take, "mismatches", []),
         "audio_flags": getattr(take, "audio_flags", []),
+        "english_spans": [asdict(s) for s in getattr(take, "english_spans", ())],
     }
 
 
 def rank_key(take: CandidateTake, *, naturalness_rerank: bool = False) -> tuple:
     """Sort key (use with reverse=True): best score, zero English near-miss, closest timbre, fewest errors, shortest."""
     timbre = take.timbre_similarity if take.timbre_similarity is not None else 0.0
+    suspects = (-_suspect_count(take),) if EN_SPAN_RETRY else ()
     if naturalness_rerank:
         # Within each bucket a cleaner transcript always wins the MOS tie-break.
-        return (round(take.total_score/5), -take.en_near_miss, -take.syllable_errors,
+        return (round(take.total_score/5), *suspects, -take.en_near_miss, -take.syllable_errors,
                 take.naturalness or 0., timbre, -take.cer_score, -take.duration_sec)
     return (
         take.total_score,
+        *suspects,
         -int(getattr(take, "en_near_miss", 0)),
         timbre,
         -take.syllable_errors,
@@ -579,6 +644,11 @@ class PronunciationReranker:
                     take.qa_notes.append("Bản chép có thể bịa lời kêu gọi, cần nghe đối chiếu trước khi quyết định.")
                 spoken_asr = _expand_bilingual_digits(take.asr_text, chunk)
                 exp_toks, act_toks = _comparison_tokens(expected, spoken_asr, True)
+                if chunk.normalized.heard_at:
+                    act_toks = _accept_at(exp_toks, act_toks, {
+                        i: (normalize_for_compare(term.say).split(), term.heard)
+                        for i, term in chunk.normalized.heard_at.items()
+                    })
                 exp_norm = " ".join(exp_toks)
                 act_norm = take.asr_text_compared = " ".join(act_toks)
 
@@ -622,36 +692,73 @@ def score_naturalness(takes) -> None:
                 take.naturalness = scorer.score(take.samples, take.sample_rate)
 
 
-def probe_english_spans(take: CandidateTake, chunk: SpeechChunk, asr) -> list[str]:
-    """Listen again in English using the selected take's aligned word times. Never adjust Vietnamese scores."""
-    from difflib import SequenceMatcher
+def check_english_spans(take: CandidateTake, chunk: SpeechChunk, asr, *,
+                        align=ctc_align_tokens_in_window) -> list[EnglishSpan]:
+    """Probe spoken spans on this WAV. Keep the original subtitle tokens and score intact."""
+    norm = chunk.normalized
+    tokens, ranges = [], []
+    for span in norm.spans:
+        words = normalize_for_compare(span.text).split()
+        if span.lang == "en" and words:
+            ranges.append((span.text.strip(), len(tokens), len(tokens) + len(words)))
+        tokens.extend(words)
+    if not ranges:
+        return []
 
-    wrong = []
-    raw = re.sub(r"\[[^\]]+\]|</?math>", "", chunk.raw_text, flags=re.I)
-    for match in re.finditer(r"<en>(.*?)</en>", raw, re.I | re.S):
-        expected = normalize_for_compare(match.group(1)).split()
-        if len(expected) < 3:
-            continue
-        start = len(re.sub(r"</?en>", "", raw[:match.start()], flags=re.I).split())
-        last = start + len(match.group(1).split()) - 1
-        if not asr or last >= len(take.word_times):
-            take.needs_review = True
-            take.qa_notes.append("Thiếu mốc từ để kiểm tra đoạn tiếng Anh.")
-            continue
-        a = max(0, round((take.word_times[start][0] - .04) * take.sample_rate))
-        b = round((take.word_times[last][1] + .05) * take.sample_rate)
+    sr = take.sample_rate
+    duration = len(take.samples) / sr
+    try:
+        times = align(take.samples, sr, tokens, 0., duration) if asr is not None else None
+    except (RuntimeError, ValueError, OSError):
+        times = None
+
+    def listen(samples):
         try:
-            response = asr({"array": take.samples[a:b], "sampling_rate": take.sample_rate},
-                           batch_size=1, num_workers=0, return_timestamps=False,
-                           generate_kwargs={"language": "en", "task": "transcribe"})
-            actual = normalize_for_compare(response["text"]).split()
-        except (RuntimeError, ValueError, KeyError) as exc:
-            take.qa_notes.append(f"Không kiểm tra được đoạn tiếng Anh: {exc}")
-            take.needs_review = True
+            result = asr({"array": samples, "sampling_rate": sr}, batch_size=1, num_workers=0,
+                         return_timestamps=False, generate_kwargs={"language": "en", "task": "transcribe"})
+            return normalize_for_compare(_expand_bilingual_digits(result["text"], chunk)).split()
+        except (RuntimeError, ValueError, KeyError, OSError):
+            return None
+
+    results = []
+    whole = None
+    listened = False
+    for text, i, j in ranges:
+        if not times or len(times) != len(tokens) or not 0 <= times[i].t0 < times[j - 1].t1 <= duration:
+            results.append(EnglishSpan(text, "", 0., 0., "unmeasured"))
             continue
-        for tag, i, j, m, n in SequenceMatcher(a=expected, b=actual).get_opcodes():
-            if tag != "equal":
-                wrong.extend(expected[i:j] or actual[m:n])
-                take.qa_notes.append(f"Nghe lại tiếng Anh: {' '.join(expected[i:j])} / ASR: {' '.join(actual[m:n])}")
-                take.needs_review = True
-    return wrong
+        start, end = times[i].t0, times[j - 1].t1
+        short = len(text.split()) <= 2
+        a = max(0, round((start - (.25 if short else .04)) * sr))
+        b = round((end + (.25 if short else .05)) * sr)
+        local = listen(take.samples[a:b])
+        if short and not listened:
+            whole = listen(take.samples)
+            listened = True
+
+        expected = tokens[i:j]
+        accepts = {k - i: (normalize_for_compare(t.say).split(), t.heard)
+                   for k, t in norm.heard_at.items() if i <= k < j}
+        # Padding and the full sentence can include neighbouring words. Compare
+        # contiguous tokens, never a substring ("was" in "wasp").
+        best, distance = [], float("inf")
+        samples = [local, whole] if short else [local]
+        for actual in samples:
+            if not actual:
+                continue
+            compared = _accept_at(expected, actual, accepts)
+            # Preserve what Whisper actually heard when a declared spelling matched.
+            if compared != actual and compared == expected:
+                best, distance = actual, 0
+                break
+            if short:
+                windows = [compared[k:k + len(expected)] for k in range(max(1, len(compared) - len(expected) + 1))]
+            else:
+                windows = [compared]
+            for words in windows:
+                error = Levenshtein.distance(expected, words)
+                if error < distance:
+                    best, distance = words, error
+        verdict = "ok" if distance == 0 else "suspect" if all(samples) else "unmeasured"
+        results.append(EnglishSpan(text, " ".join(best), start, end, verdict))
+    return results

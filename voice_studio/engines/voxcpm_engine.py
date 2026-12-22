@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import time
 import warnings
 from pathlib import Path
@@ -17,6 +16,7 @@ from ..chunker import SpeechChunk
 from ..config import check_hardware, release_gpu_memory, resolve_voxcpm2_path
 from ..enroll import VoiceProfile, select_prompt_for_chunk
 from ..normalizer import TextSpan
+from ..reading_mode import can_splice, needs_bilingual_ref, planned_mode
 from .base import CandidateTake, SynthesisConfig
 from voicecard.card import load_card
 
@@ -369,61 +369,9 @@ class VoxCPM2StudioEngine:
             samples = np.nan_to_num(samples, nan=0.0, posinf=0.0, neginf=0.0)
         return samples
 
-    _VI_UNSPLITTABLE_TAILS = {
-        "cùng", "tại", "với", "của", "về", "như", "là", "trong", "cho", "đến",
-        "từ", "ở", "theo", "bằng", "qua", "bởi", "gồm", "nhờ", "và", "hay",
-        "hoặc", "bộ", "trúc", "đề", "cụm", "mục", "kênh", "nhóm", "đội", "câu",
-    }
-
-    @classmethod
-    def _can_cleanly_split_bilingual(cls, spans: list[TextSpan]) -> bool:
-        """Only splice separate Vi + En waveforms when there is an explicit syntactic/clause boundary
-        (e.g. `Ví dụ ta có câu: <en>She is looking forward to hearing from you.</en>`) or a standalone
-        >=4-word English clause. Never cut mid-prepositional phrase (`... quay trở lại cùng Empire Team!`),
-        because single-pass synthesis preserves seamless co-articulation without a pitch drop."""
-        if len(spans) != 2:
-            return False
-        for sp in spans:
-            words = [w for w in re.split(r"\s+", sp.text.strip()) if re.search(r"[\wÀ-ỹ]", w)]
-            if sp.lang == "vi" and len(words) < 3:
-                return False
-            if sp.lang == "en" and len(words) < 2:
-                return False
-
-        first, second = spans[0], spans[1]
-        if first.lang == "vi" and second.lang == "en":
-            vi_trim = first.text.strip()
-            has_clause_punct = vi_trim.endswith((":", ",", ";", ".", "!", "?", "—", "–", "..."))
-            en_words = [w for w in re.split(r"\s+", second.text.strip()) if re.search(r"[A-Za-z]", w)]
-            last_vi_tok = re.sub(r"[^\wÀ-ỹ]", "", vi_trim.split()[-1]).lower() if vi_trim.split() else ""
-            if not has_clause_punct and (last_vi_tok in cls._VI_UNSPLITTABLE_TAILS or len(en_words) < 4):
-                return False
-        return True
-
-    @classmethod
-    def _should_use_bilingual_ref(cls, spans: list[TextSpan], config: SynthesisConfig) -> bool:
-        """Decide whether an inline code-switched clause warrants full `bilingual_ref` mode.
-
-        Short proper nouns (1–2 English words like 'Empire Team', 'ChatGPT', 'IELTS', 'iPhone' in a
-        Vietnamese sentence) stay in `continuation` mode so speaker prosody & timbre never jump mid-video.
-        Dense bilingual sentences (>= `bilingual_min_en_words` or >= `bilingual_min_en_ratio`) use `bilingual_ref`.
-        """
-        if config.bilingual_mode == "continuation_only":
-            return False
-        en_words = 0
-        total_words = 0
-        for sp in spans:
-            toks = [w for w in re.split(r"\s+", sp.text.strip()) if re.search(r"[\wÀ-ỹ]", w)]
-            total_words += len(toks)
-            if sp.lang == "en":
-                en_words += len(toks)
-        if en_words == 0:
-            return False
-        if config.bilingual_mode == "unified_ref":
-            return True
-        min_words = max(1, int(getattr(config, "bilingual_min_en_words", 3)))
-        min_ratio = float(getattr(config, "bilingual_min_en_ratio", 0.30))
-        return en_words >= min_words or (total_words > 0 and (en_words / total_words) >= min_ratio)
+    # Compatibility for callers of the original engine predicates.
+    _can_cleanly_split_bilingual = staticmethod(can_splice)
+    _should_use_bilingual_ref = staticmethod(needs_bilingual_ref)
 
     def _synthesize_bilingual_spliced(
         self,
@@ -508,21 +456,14 @@ class VoxCPM2StudioEngine:
 
         t0 = time.perf_counter()
         spans = chunk.normalized.spans
-        all_en = bool(spans) and all(s.lang == "en" for s in spans)
-        has_en = chunk.normalized.has_english
-
-        # Select optimal synthesis strategy
-        if all_en:
+        mode = planned_mode(spans, config)
+        if mode == "reference_en":
             en_txt = chunk.normalized.voxcpm_text
             styled = f"(Native American English pronunciation, {chunk.style_hint}) {en_txt}"
             raw = self._gen_raw(styled, ref_only_cache, cfg_value=cfg, timesteps=steps, seed=seed)
             samples = _trim_speech_edges(raw, self.sample_rate)
             mode_used = "voxcpm2:reference_en"
-        elif (
-            has_en
-            and config.bilingual_mode == "auto_switch"
-            and self._can_cleanly_split_bilingual(spans)
-        ):
+        elif mode == "bilingual_splice":
             samples = self._synthesize_bilingual_spliced(
                 spans,
                 full_cache,
@@ -533,7 +474,7 @@ class VoxCPM2StudioEngine:
                 en_style_hint=chunk.style_hint,
             )
             mode_used = f"voxcpm2:bilingual_splice{slot_suffix}"
-        elif self._should_use_bilingual_ref(spans, config):
+        elif mode == "bilingual_ref":
             # Dense multi-term bilingual clause (e.g. multiple inline English grammar terms):
             # Reference-only mode preserves speaker timbre while avoiding Vietnamese prompt-text pull on English words.
             styled = (
@@ -543,7 +484,7 @@ class VoxCPM2StudioEngine:
             raw = self._gen_raw(styled, ref_only_cache, cfg_value=min(cfg, 1.85), timesteps=steps, seed=seed)
             samples = _trim_speech_edges(raw, self.sample_rate)
             mode_used = "voxcpm2:bilingual_ref"
-        elif config.cloning_mode == "controllable":
+        elif mode == "controllable_ref":
             instr = config.style_instruction.strip() or chunk.style_hint
             styled = f"({instr}) {chunk.normalized.voxcpm_text}" if instr else chunk.normalized.voxcpm_text
             raw = self._gen_raw(styled, ref_only_cache, cfg_value=cfg, timesteps=steps, seed=seed)

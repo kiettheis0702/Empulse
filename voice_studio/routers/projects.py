@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field
 
+from voicecard.terms import TermError
 from .. import project_plan as pp
 
 
@@ -17,6 +18,8 @@ class ProjectRoute(APIRoute):
         async def localized(request):
             try:
                 return await handler(request)
+            except TermError as exc:
+                raise HTTPException(422, str(exc)) from exc
             except FileNotFoundError as exc:
                 raise HTTPException(404, "Không tìm thấy dự án hoặc tệp.") from exc
             except (RequestValidationError, ValueError, TypeError, KeyError, AttributeError) as exc:

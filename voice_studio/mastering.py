@@ -28,6 +28,7 @@ class ChunkSpanTiming:
     pause_after_sec: float
     voice_id: str | None = None
     speaker_label: str | None = None
+    tempo_applied: float = 1.0
 
 
 @dataclass
@@ -569,6 +570,7 @@ def assemble_and_master(
                 pause_after_sec=round(pause_samples / sr, 3),
                 voice_id=getattr(item, "voice_id", None),
                 speaker_label=getattr(item, "speaker_label", None),
+                tempo_applied=final_tempos[idx],
             )
         )
 
