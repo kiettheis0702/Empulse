@@ -37,8 +37,10 @@ testpaths = ["tests", "vidgen/tests", "edit_studio/tests", "studio_hub/tests", "
 markers = ["integration: needs network, Chrome or ffmpeg"]
 
 [tool.setuptools.packages.find]
-include = ["voicecard*", "media_common*", "vidgen*", "edit_studio*", "studio_hub*", "voice_studio*"]
+include = ["voicecard*", "media_common*", "vidgen*", "edit_studio*", "studio_hub*", "voice_studio*", "studio_app*"]
 exclude = ["voice_studio.web*", "*.tests", "*.tests.*"]
 
 [tool.setuptools.package-data]
 voicecard = ["term_packs/*.json"]
+studio_app = ["prompts/*.md"]
+media_common = ["video_groups.json", "video_library.html"]

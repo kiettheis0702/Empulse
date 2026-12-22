@@ -849,8 +849,8 @@ def scan_voices() -> dict[str, Any]:
         except Exception:
             pass
 
-    # Built-in / Cloud TTS catalog WITH direct local sample audio links where available in `output/final/`
-    v_samples_dir = REPO_ROOT / "output" / "final" / "voices"
+    # The bundled samples work on a fresh checkout, before any local renders.
+    v_samples_dir = REPO_ROOT / "assets" / "voice-samples"
     emp_v_ab_dir = REPO_ROOT / "output" / "final" / "empire-voice-ab"
     tts_catalog = [
         {

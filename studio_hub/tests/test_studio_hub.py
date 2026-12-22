@@ -97,6 +97,10 @@ def test_bootstrap_discovers_all_three_pillars() -> None:
     assert summary["profiles_count"] >= 5
     assert summary["caption_styles_count"] >= 7
     assert summary["tts_providers_count"] >= 4
+    catalog = payload["voice_studio"]["tts_catalog"]
+    samples = {v.get("sample_url") for provider in catalog for v in provider["voices"]}
+    for filename in ("gemini-aoede-nu.mp3", "gemini-charon-nam.mp3"):
+        assert f"/files/repo/assets/voice-samples/{filename}" in samples
     assert summary["skills_count"] >= 2
     assert "pro_edit" in payload
     assert len(payload["pro_edit"]["archetypes"]) >= 6
