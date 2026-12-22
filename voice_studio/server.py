@@ -12,8 +12,8 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Iterator, Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi import APIRouter, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from voicecard.card import load_card, valid_id
@@ -22,26 +22,14 @@ from .config import TEMP_DIR, VOICES_DIR, OUTPUTS_DIR
 from .api_voice_config import ReadingRequest, voice_config_router
 from .voice_config import build_synthesis_config, resolve_voice
 from .enroll import enroll_voice, list_voice_profiles
-from .library.api import StudioFiles, router as library_router
+from .library.api import router as library_router
 from .pipeline import VoiceStudioPipeline, profile_cache_fingerprint
 from .routers import feature_routers
 from .runtime.api_jobs import jobs_router
 from .runtime.gpu_lock import current_holder, gpu_lock, reserve_model
 
-app = FastAPI(
-    title="ViVoice Studio API",
-    description="48 kHz Vietnamese Voice Cloning & TTS Server (VoxCPM2 + VieNeu-TTS v3 Turbo)",
-    version="1.0.0",
-)
-
-app.include_router(voice_config_router(lambda: VOICES_DIR))
-app.include_router(library_router)
-for _router in feature_routers():
-    app.include_router(_router)
-app.mount("/studio", StudioFiles(Path(__file__).resolve().parents[1] / "web/dist"), name="studio")
-
+router = APIRouter()
 _pipeline = VoiceStudioPipeline()
-app.include_router(jobs_router(_pipeline))
 _STATUS_LOCK = threading.Lock()
 _CURRENT_JOB: dict | None = None
 
@@ -89,22 +77,17 @@ class StudioSynthesizeRequest(ReadingRequest):
     lora_path: str | None = None
 
 
-@app.get("/", include_in_schema=False)
-def studio_home():
-    return RedirectResponse("/studio/")
-
-
-@app.get("/health")
+@router.get("/health")
 def health() -> dict:
     return {"status": "ok", "engines": ["voxcpm2", "vieneu"]}
 
 
-@app.get("/v1/status")
-def server_status() -> dict:
+@router.get("/v1/status")
+def server_status(request: Request) -> dict:
     with _STATUS_LOCK:
         cur = dict(_CURRENT_JOB) if _CURRENT_JOB is not None else None
     holder = current_holder()
-    jobs = getattr(app.state, "jobs", None)
+    jobs = getattr(request.app.state, "jobs", None)
     return {
         "gpu_holder": holder,
         "queue_length": jobs.queue_length() if jobs else 0,
@@ -115,7 +98,7 @@ def server_status() -> dict:
     }
 
 
-@app.get("/v1/voices")
+@router.get("/v1/voices")
 def get_voices() -> dict:
     profiles = list_voice_profiles()
     return {
@@ -133,7 +116,7 @@ def get_voices() -> dict:
     }
 
 
-@app.post("/v1/voices/enroll")
+@router.post("/v1/voices/enroll")
 def api_enroll_voice(
     file: UploadFile = File(...),
     display_name: str = Form("Custom Voice"),
@@ -161,7 +144,7 @@ def api_enroll_voice(
         tmp_in.unlink(missing_ok=True)
 
 
-@app.post("/v1/audio/speech")
+@router.post("/v1/audio/speech")
 def openai_compatible_speech(req: OpenAISpeechRequest):
     engine = None
     if "model" in req.model_fields_set:
@@ -193,7 +176,7 @@ def openai_compatible_speech(req: OpenAISpeechRequest):
     return FileResponse(str(res.wav_path), media_type="audio/wav", filename="speech.wav")
 
 
-@app.post("/v1/studio/synthesize")
+@router.post("/v1/studio/synthesize")
 def studio_synthesize(req: StudioSynthesizeRequest) -> dict:
     terms = req.readings()
     resolved = resolve_voice(req.voice, voices_dir=VOICES_DIR, overrides=req.model_dump(exclude_unset=True))
@@ -274,7 +257,7 @@ def _pack(voice_id, pack_id=None):
     return directory
 
 
-@app.get("/bank", response_class=HTMLResponse)
+@router.get("/bank", response_class=HTMLResponse)
 def bank_page(retired: bool = False):
     rows = []
     for row in bank.audit_bank(VOICES_DIR):
@@ -297,12 +280,12 @@ def bank_page(retired: bool = False):
     return page.replace("__BANK_ROWS__", json.dumps(rows, ensure_ascii=False).replace("<", r"\u003c"))
 
 
-@app.get("/bank/fonts/{weight}")
+@router.get("/bank/fonts/{weight}")
 def bank_font(weight: Literal["Regular", "Bold"]):
     return FileResponse(Path(__file__).resolve().parents[1] / "templates/_shared/fonts" / f"BeVietnamPro-{weight}.ttf")
 
 
-@app.get("/bank/{voice_id}/reference.wav")
+@router.get("/bank/{voice_id}/reference.wav")
 def voice_reference(voice_id: str):
     folder = _voice_dir(voice_id)
     path = folder / "reference_48k.wav"
@@ -311,7 +294,7 @@ def voice_reference(voice_id: str):
     return FileResponse(path, media_type="audio/wav")
 
 
-@app.get("/bank/{voice_id}/pack/{file}")
+@router.get("/bank/{voice_id}/pack/{file}")
 def public_pack_file(voice_id: str, file: str, version: str | None = None):
     _voice_dir(voice_id)
     current = load_card(VOICES_DIR, voice_id).bench.get("pack_id")
@@ -329,7 +312,7 @@ def public_pack_file(voice_id: str, file: str, version: str | None = None):
 _VERDICT_LOCK = bank.CARD_LOCK
 
 
-@app.post("/bank/{voice_id}/verdict")
+@router.post("/bank/{voice_id}/verdict")
 def bank_verdict(voice_id: str, body: Verdict):
     _voice_dir(voice_id)
     choice = {}
@@ -352,3 +335,30 @@ def bank_verdict(voice_id: str, body: Verdict):
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
     return {"voice_id": voice_id, "status": card.status}
+
+
+def create_app(*, api_only: bool = True) -> FastAPI:
+    application = FastAPI(
+        title="ViVoice Studio API",
+        description="48 kHz Vietnamese Voice Cloning & TTS Server (VoxCPM2 + VieNeu-TTS v3 Turbo)",
+        version="1.0.0",
+    )
+    application.include_router(voice_config_router(lambda: VOICES_DIR))
+    application.include_router(library_router)
+    for feature in feature_routers():
+        application.include_router(feature)
+    application.include_router(jobs_router(_pipeline))
+    application.include_router(router)
+
+    if api_only:
+        @application.get("/", include_in_schema=False, response_class=HTMLResponse)
+        @application.get("/studio/", status_code=404, include_in_schema=False, response_class=HTMLResponse)
+        def api_home():
+            return ('<html lang="vi"><meta charset="utf-8"><p>Máy chủ này chỉ chạy API giọng đọc.</p>'
+                    '<p>Để mở Studio, dừng máy chủ này rồi chạy <code>python -m studio_app</code> '
+                    'hoặc chọn cổng khác bằng <code>--port</code>.</p></html>')
+
+    return application
+
+
+app = create_app()

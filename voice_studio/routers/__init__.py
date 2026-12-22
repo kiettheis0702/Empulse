@@ -1,7 +1,7 @@
 """Feature routers of the ViVoice API, one module per workstream.
 
 A module here exposes ``router`` (a FastAPI ``APIRouter``) and is listed in ``ROUTER_MODULES``.
-``server.py`` includes them in order, after the core routers and before the ``/studio`` mount.
+``server.py`` includes them in order, after the core routers and before the jobs router.
 """
 from __future__ import annotations
 

@@ -188,44 +188,28 @@ def test_allowlist_and_file_changes(lib, client, tmp_path):
     assert lib.history()["items"][0]["status"] == "missing_files"
 
 
-def test_spa(tmp_path):
-    app = FastAPI()
-    app.mount("/studio", api.StudioFiles(tmp_path))
-    client = TestClient(app)
-    assert "Giao diện mới chưa được build" in client.get("/studio").text
-    (tmp_path / "index.html").write_text("Studio")
-    (tmp_path / "assets").mkdir()
-    (tmp_path / "assets/index-1234abcd.js").write_text("js")
-    assert client.get("/studio/").text == client.get("/studio/history/h_123").text == "Studio"
-    js = client.get("/studio/assets/index-1234abcd.js")
-    assert js.text == "js" and "immutable" in js.headers["cache-control"]
-    assert client.get("/studio/assets/missing.js").status_code == 404
-
-
 @pytest.mark.parametrize("options", [[], ["--host", "localhost", "--port", "9123", "--no-browser"]])
 def test_launcher(monkeypatch, options):
-    import asyncio
-    import uvicorn
-    import webbrowser
-    from voice_studio import cli, server
+    import sys
+    from media_common import proc
+    from voice_studio import cli
 
     calls = []
-    monkeypatch.setattr(webbrowser, "open", calls.append)
+    monkeypatch.setattr(proc, "run_tied", lambda cmd, cwd: calls.append((cmd, cwd)) or 7)
+    assert cli.main(["studio", *options]) == 7
+    args = ["9123", "--no-browser"] if options else ["8010"]
+    assert calls == [([sys.executable, "-X", "utf8", "-m", "studio_app", "--port", *args], api.REPO_ROOT)]
 
-    async def ready(instance, sockets=None):
-        instance.started = True
 
-    def run(instance):
-        assert instance.config.app is server.app
-        assert instance.config.workers == 1
-        assert instance.config.port == (9123 if options else 7866)
-        assert instance.config.host == ("localhost" if options else "127.0.0.1")
-        asyncio.run(instance.startup())
+@pytest.mark.parametrize("command", ["studio", "ui"])
+def test_refuse_remote_host(monkeypatch, command, capsys):
+    from voice_studio import cli
 
-    monkeypatch.setattr(uvicorn.Server, "startup", ready)
-    monkeypatch.setattr(uvicorn.Server, "run", run)
-    assert cli.main(["studio", *options]) == 0
-    assert calls == ([] if options else ["http://127.0.0.1:7866/studio/"])
+    monkeypatch.setenv("VIVOICE_UI", "next")
+    with pytest.raises(SystemExit) as error:
+        cli.main([command, "--host", "0.0.0.0"])
+    assert error.value.code == 2
+    assert "Studio chỉ chấp nhận" in capsys.readouterr().err
 
 
 @pytest.mark.integration

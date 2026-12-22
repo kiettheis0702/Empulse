@@ -192,33 +192,38 @@ def test_cli_and_settings(tmp_path, monkeypatch):
     import uvicorn
 
     monkeypatch.delenv("VIVOICE_UI", raising=False)
-    gradio, modern = [], []
+    gradio, modern, api = [], [], []
     fake = SimpleNamespace(build_ui=lambda: SimpleNamespace(launch=lambda **kw: gradio.append(kw)))
     monkeypatch.setitem(sys.modules, "voice_studio.ui", fake)
-    monkeypatch.setattr(uvicorn.Server, "run", lambda self: modern.append((self.config.app, self.config.port)))
-    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: modern.append((app, port)))
+    monkeypatch.setattr("media_common.proc.run_tied", lambda cmd, cwd: modern.append(cmd) or 0)
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: api.append((app, port)))
     cli.main(["ui"])
     with TestClient(server.app) as c:
-        assert c.get("/", follow_redirects=False).headers["location"] == "/studio/"
+        assert "python -m studio_app" in c.get("/").text
         assert c.get("/v1/settings").json()["ui"] == "gradio"
+        assert c.get("/v1/settings").json()["ports"]["ui"] == 7865
         assert c.post("/v1/settings", json={"ui": "bad"}).status_code == 422
         with gpu_session("Thử khóa"):
             r = c.post("/v1/settings", json={"ui": "next"})
+            assert r.json()["ports"] == {"ui": 8010, "serve": 8010, "studio": 8010}
             assert r.json()["gpu_holder"]["pid"] == os.getpid()
             assert str(tmp_path) not in r.text and r.json()["ui"] == "next"
         assert json.loads((tmp_path / "state/settings.json").read_text())["ui"] == "next"
         cli.main(["ui"])
         monkeypatch.setenv("VIVOICE_UI", "gradio")
         cli.main(["ui"])
-        assert c.get("/", follow_redirects=False).headers["location"] == "/studio/"
+        assert "python -m studio_app" in c.get("/").text
         assert c.get("/v1/settings").json()["ui"] == "gradio"
+        assert c.get("/v1/settings").json()["ports"]["ui"] == 7865
         monkeypatch.setenv("VIVOICE_UI", "next")
         cli.main(["ui", "--gradio", "--port", "7897"])
         cli.main(["ui", "--no-browser"])
         cli.main(["studio"])
         cli.main(["serve"])
     assert [r["server_port"] for r in gradio] == [7865, 7865, 7897]
-    assert modern == [(server.app, p) for p in (7865, 7865, 7866, 8010)]
+    cmd = [sys.executable, "-X", "utf8", "-m", "studio_app", "--port", "8010"]
+    assert modern == [cmd, [*cmd, "--no-browser"], cmd]
+    assert api == [(server.app, 8010)]
 
 
 def test_two_service_processes_share_one_model_and_queue(tmp_path, monkeypatch):
@@ -227,7 +232,7 @@ def test_two_service_processes_share_one_model_and_queue(tmp_path, monkeypatch):
     calls = []
 
     def fake(**kw):
-        status = server.server_status()
+        status = client.get("/v1/status").json()
         assert status["busy"] and status["gpu_holder"]["pid"] == os.getpid()
         calls.append(kw["text"])
         if "job_name" not in kw:

@@ -4,11 +4,13 @@ Tài liệu hướng dẫn đầy đủ cách sử dụng hệ thống **ViVoice
 
 ## Mở ViVoice Studio mới
 
-Chạy `.\voice_studio\vs.ps1 studio` hoặc mở `voice_studio\run_studio_next.bat`. Lệnh `python -m voice_studio studio` chạy giao diện và API trong cùng một tiến trình, mặc định mở [Studio](http://127.0.0.1:7866/studio/) trên máy này. Dùng `--port` để đổi cổng hoặc `--no-browser` để bỏ qua bước mở trình duyệt.
+Nháy đúp [run_studio.bat](../run_studio.bat) ở gốc repo hoặc chạy `.\voice_studio\vs.ps1 studio`. Cả hai mở [Studio](http://127.0.0.1:8010/studio/) với API giọng, trò chuyện và video. Có thể chạy thẳng `python -m studio_app` trong môi trường ViVoice. Dùng `--port` để đổi cổng hoặc `--no-browser` để bỏ qua bước mở trình duyệt. Thêm `--repo ĐƯỜNG_DẪN` vào lệnh `python -m studio_app` để làm việc với bản sao khác của repo.
 
-### Chọn giao diện cho cổng 7865
+Mỗi thư mục dữ liệu chỉ chạy một Studio. Mở lần nữa sẽ dùng lại địa chỉ đang chạy và giữ nguyên lượt trò chuyện. Muốn đổi cổng, hãy dừng phiên cũ trước. Lệnh `.\voice_studio\vs.ps1 serve` chỉ mở API giọng. Nếu API đã chiếm cổng 8010, dừng API hoặc mở Studio ở cổng khác.
 
-Nút ViVoice của Studio Hub, `run_studio_ui.bat` và `.\voice_studio\vs.ps1 ui` cùng dùng lựa chọn trong **Cài đặt** cho lần mở kế tiếp. Nếu đã mở cổng 7865, hãy đóng cửa sổ máy chủ đó trước khi đổi giao diện. Hub chuyển tới dự án đang chọn ở `/studio/#/du-an?slug=<slug>` khi dùng bản mới.
+### Chọn giao diện khi mở ViVoice
+
+Nút ViVoice của Studio Hub, `run_studio_ui.bat` và `.\voice_studio\vs.ps1 ui` cùng dùng lựa chọn trong **Cài đặt** cho lần mở kế tiếp. Gradio dùng cổng 7865, Studio mới dùng cổng 8010. Hub chuyển tới dự án đang chọn ở `/studio/#/du-an?slug=<slug>` khi dùng bản mới.
 
 - Đặt `$env:VIVOICE_UI='next'` hoặc `$env:VIVOICE_UI='gradio'` trước khi chạy lệnh hoặc khởi động Hub để ưu tiên lựa chọn trong phiên. Dùng `Remove-Item Env:VIVOICE_UI` để quay về lựa chọn đã lưu. Mở riêng giao diện cũ bằng `.\voice_studio\vs.ps1 ui --gradio --port 7867`.
 - Khi chưa chọn, mặc định vẫn là Gradio. Còn thiếu đối chiếu thực tế mẫu, SRT, mốc và điều kiện xuất trên cùng cấu hình, cùng kiểm hồi quy đủ năm chức năng Gradio và bản ghi cũ (điều 2–3, mục 5 kế hoạch UI).
@@ -145,9 +147,9 @@ Các nhóm chính gồm
 
 ---
 
-## 3. Cách 1: Dùng Giao Diện Web Kéo–Thả (Dễ Nhất)
+## 3. Dùng giao diện Gradio
 
-1. Mở thư mục `c:\Users\ADMIN\Documents\ChatGPT\gen-video\voice_studio\` và **nháy đúp vào file `run_studio_ui.bat`** (hoặc mở PowerShell tại thư mục `gen-video` gõ `.\voice_studio\vs.ps1 ui`).
+1. Mở PowerShell tại thư mục `gen-video` và chạy `.\voice_studio\vs.ps1 ui --gradio`.
 2. Trình duyệt sẽ tự động mở địa chỉ `http://127.0.0.1:7865` với **4 Tab**:
 
 ### Tab 1 — ⚡ Tạo Voice Ngay (Clone 1 Chạm)
@@ -511,7 +513,7 @@ with gpu_session("Lồng tiếng Mai"):
     result = pipeline.synthesize(voice=voice, text=text, config=config)
 ```
 
-`serve` (8010), `studio` (7866) và `ui` bản mới đều phục vụ cùng ứng dụng FastAPI. Dùng cùng `VOICE_STUDIO_ROOT` để chia sẻ hàng việc. Tiến trình API đầu tiên nhận việc GPU giữ quyền nạp mô hình đến khi thoát. Máy chủ phụ vẫn nhận việc qua hàng đợi. Hai endpoint tổng hợp đồng bộ ở máy chủ phụ trả HTTP 409 để tránh nhân đôi mô hình hoặc vô tình chuyển văn bản và đường dẫn riêng sang máy chủ khác. Nếu dùng hai kho dữ liệu, hàng chờ của kho thứ hai phải đợi tiến trình giữ quyền thoát.
+`studio` và `ui` bản mới đã có API giọng. Nếu chạy thêm `serve`, chọn cổng khác. Dùng cùng `VOICE_STUDIO_ROOT` để chia sẻ hàng việc. Tiến trình API đầu tiên nhận việc GPU giữ quyền nạp mô hình đến khi thoát. Máy chủ phụ vẫn nhận việc qua hàng đợi. Hai endpoint tổng hợp đồng bộ ở máy chủ phụ trả HTTP 409 để tránh nhân đôi mô hình hoặc vô tình chuyển văn bản và đường dẫn riêng sang máy chủ khác. Nếu dùng hai kho dữ liệu, hàng chờ của kho thứ hai phải đợi tiến trình giữ quyền thoát.
 
 Gửi `POST /v1/jobs` để xếp việc. Trường tùy chọn `priority` là số nguyên từ -100 đến 100, mặc định 0. Số lớn hơn chạy trước, cùng mức xử lý theo thứ tự nhận. Máy chủ trả HTTP 202 cùng `job_id`. Dùng lại cùng `client_request_id` nếu mất kết nối để lấy đúng việc cũ. Đổi mã khi muốn tạo bản mới.
 

@@ -200,13 +200,13 @@ def main(argv: list[str] | None = None) -> int:
     # ui
     p_ui = sub.add_parser("ui", help="Mở giao diện Web Studio trực quan trên trình duyệt")
     p_ui.add_argument("--host", default="127.0.0.1")
-    p_ui.add_argument("--port", type=int, default=7865)
+    p_ui.add_argument("--port", type=int)
     p_ui.add_argument("--gradio", action="store_true", help="Mở giao diện cũ kể cả khi đã chọn bản mới")
     p_ui.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
 
     studio = sub.add_parser("studio", help="Mở ViVoice Studio mới cùng máy chủ API")
     studio.add_argument("--host", default="127.0.0.1")
-    studio.add_argument("--port", type=int, default=7866)
+    studio.add_argument("--port", type=int, default=8010)
     studio.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
 
     # serve
@@ -603,25 +603,20 @@ def _dispatch(args, parser):
         from .ui import build_ui
 
         demo = build_ui()
-        demo.launch(server_name=args.host, server_port=args.port, inbrowser=not args.no_browser)
+        demo.launch(server_name=args.host, server_port=7865 if args.port is None else args.port, inbrowser=not args.no_browser)
         return 0
 
     if args.cmd == "studio":
-        import webbrowser
-        import uvicorn
-        from .server import app
+        from media_common.proc import run_tied
+        from .config import REPO_ROOT
 
-        class StudioServer(uvicorn.Server):
-            async def startup(self, sockets=None):
-                await super().startup(sockets)
-                if self.started and not args.no_browser:
-                    host = "127.0.0.1" if args.host == "0.0.0.0" else args.host
-                    if ":" in host:
-                        host = f"[{host}]"
-                    webbrowser.open(f"http://{host}:{args.port}/studio/")
-
-        StudioServer(uvicorn.Config(app, host=args.host, port=args.port, workers=1)).run()
-        return 0
+        if args.host not in ("127.0.0.1", "localhost"):
+            parser.error("Studio chỉ chấp nhận --host 127.0.0.1 hoặc localhost.")
+        port = 8010 if args.port is None else args.port
+        command = [sys.executable, "-X", "utf8", "-m", "studio_app", "--port", str(port)]
+        if args.no_browser:
+            command.append("--no-browser")
+        return run_tied(command, cwd=REPO_ROOT)
 
     if args.cmd == "serve":
         import uvicorn

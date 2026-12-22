@@ -70,7 +70,7 @@ test('Cài đặt lưu qua tải lại, hiển thị GPU và cổng', async ({ p
           saved_ui: mode,
           environment: false,
           port: 7898,
-          ports: { ui: 7865, studio: 7866, serve: 8010 },
+          ports: { ui: mode === 'next' ? 8010 : 7865, studio: 8010, serve: 8010 },
           data_root: 'Kho thử',
           service: 'online',
           queue_length: 2,
