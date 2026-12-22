@@ -1,0 +1,195 @@
+{
+  "title": "Mai QKTD — so sánh 4 phong cách mở đầu",
+  "slug": "mai-qktd-styles",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+12%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-qua-noel.png",
+          "caption": "qua-noel"
+        }
+      ],
+      "narration": "Thì quá khứ tiếp diễn là chủ điểm ngữ pháp quan trọng, nhưng nhiều bạn vẫn dễ nhầm về cách dùng, cấu trúc, dấu hiệu nhận biết và các lỗi sai thường gặp. Cùng chị Mai hệ thống lại kiến thức trọng tâm để chinh phục thì này nhé!",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.05,
+          "volume": 0.45
+        },
+        {
+          "type": "pop",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "cấu trúc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "dấu hiệu",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "lỗi sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "cùng chị mai",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "hook-chalk",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-thuoc.png",
+          "caption": "thuoc"
+        }
+      ],
+      "narration": "Thì quá khứ tiếp diễn là chủ điểm ngữ pháp quan trọng, nhưng nhiều bạn vẫn dễ nhầm về cách dùng, cấu trúc, dấu hiệu nhận biết và các lỗi sai thường gặp. Cùng chị Mai hệ thống lại kiến thức trọng tâm để chinh phục thì này nhé!",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.05,
+          "volume": 0.45
+        },
+        {
+          "type": "pop",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "cấu trúc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "dấu hiệu",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "lỗi sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "cùng chị mai",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "hook-note",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tui-xach.png",
+          "caption": "tui-xach"
+        }
+      ],
+      "narration": "Thì quá khứ tiếp diễn là chủ điểm ngữ pháp quan trọng, nhưng nhiều bạn vẫn dễ nhầm về cách dùng, cấu trúc, dấu hiệu nhận biết và các lỗi sai thường gặp. Cùng chị Mai hệ thống lại kiến thức trọng tâm để chinh phục thì này nhé!",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.05,
+          "volume": 0.45
+        },
+        {
+          "type": "pop",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "cấu trúc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "dấu hiệu",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "lỗi sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "cùng chị mai",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "hook-noel",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-yeu-tinh.png",
+          "caption": "yeu-tinh"
+        }
+      ],
+      "narration": "Thì quá khứ tiếp diễn là chủ điểm ngữ pháp quan trọng, nhưng nhiều bạn vẫn dễ nhầm về cách dùng, cấu trúc, dấu hiệu nhận biết và các lỗi sai thường gặp. Cùng chị Mai hệ thống lại kiến thức trọng tâm để chinh phục thì này nhé!",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.05,
+          "volume": 0.45
+        },
+        {
+          "type": "pop",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "cấu trúc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "dấu hiệu",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "lỗi sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "cùng chị mai",
+          "volume": 0.4
+        }
+      ]
+    }
+  ]
+}

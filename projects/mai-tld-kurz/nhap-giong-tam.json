@@ -1,0 +1,555 @@
+{
+  "title": "Bí kíp ghi nhớ thì tương lai đơn trong 2 phút — bản nháp giọng Edge tạm",
+  "slug": "mai-tld-kurz-nhap-giong-tam",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "studio",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Làm sao để ghi nhớ nhanh công thức và cách sử dụng thì tương lai đơn? Những dấu hiệu nào giúp em nhận biết chính xác thì này trong bài tập? Cùng chị Mai dành hai phút hệ thống lại toàn bộ kiến thức trọng tâm về thì tương lai đơn để ôn thi hiệu quả hơn nhé!",
+      "sfx_cues": [
+        {
+          "type": "double-hit-hook",
+          "volume": 0.35,
+          "t": 0.05
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.32,
+          "at": "công thức"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.32,
+          "at": "cách sử dụng"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.28,
+          "at": "những dấu hiệu"
+        },
+        {
+          "type": "question-curious",
+          "volume": 0.28,
+          "at": "nhận biết"
+        },
+        {
+          "type": "error-buzzer-clean",
+          "volume": 0.2,
+          "at": "trong bài tập"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.32,
+          "at": "cùng chị mai"
+        },
+        {
+          "type": "clock-countdown-3s",
+          "volume": 0.18,
+          "at": "hai phút"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.25,
+          "at": "hệ thống"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.22,
+          "at": "kiến thức"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.22,
+          "at": "trọng tâm"
+        }
+      ]
+    },
+    {
+      "id": "form-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Đầu tiên là cấu trúc. Thì tương lai đơn có công thức chung là chủ ngữ, cộng Guyl, cộng động từ nguyên mẫu.",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "volume": 0.3,
+          "t": 0.2
+        },
+        {
+          "type": "sci-fi-powerup",
+          "volume": 0.2,
+          "at": "thì tương lai"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.35,
+          "at": "chủ ngữ"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.35,
+          "at": "cộng"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.3,
+          "at": "nguyên mẫu"
+        }
+      ]
+    },
+    {
+      "id": "form-2",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Với câu khẳng định, ta có: ét, cộng Guyl, cộng vê nguyên mẫu. Với câu phủ định, các em thêm nót sau Guyl, tạo thành Guyl nót, viết tắt là guôn.",
+      "sfx_cues": [
+        {
+          "type": "confirm-bright",
+          "volume": 0.28,
+          "at": "khẳng định"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "ta có"
+        },
+        {
+          "type": "error-buzzer-clean",
+          "volume": 0.2,
+          "at": "phủ định"
+        },
+        {
+          "type": "thud-dull",
+          "volume": 0.35,
+          "at": "thêm"
+        },
+        {
+          "type": "suckback-vacuum",
+          "volume": 0.3,
+          "at": "viết tắt"
+        }
+      ]
+    },
+    {
+      "id": "form-3",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Còn với câu nghi vấn, đưa Guyl lên đầu câu, sau đó đến chủ ngữ và động từ nguyên mẫu.",
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "volume": 0.3,
+          "at": "nghi vấn"
+        },
+        {
+          "type": "whip-snap",
+          "volume": 0.3,
+          "at": "đưa"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.35,
+          "at": "đầu câu"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "sau đó"
+        },
+        {
+          "type": "ding-notification",
+          "volume": 0.25,
+          "at": "nguyên mẫu"
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-thuoc.png",
+          "caption": "mai-thuoc"
+        }
+      ],
+      "narration": "Các em lưu ý: Guyl được sử dụng với tất cả các chủ ngữ, và động từ phía sau luôn ở dạng nguyên mẫu. Không thêm ét, e ét hay e đê nhé!",
+      "sfx_cues": [
+        {
+          "type": "warning-alert",
+          "volume": 0.2,
+          "t": 0.15
+        },
+        {
+          "type": "pop-organic",
+          "volume": 0.3,
+          "at": "tất cả"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "động từ"
+        },
+        {
+          "type": "error-buzzer-clean",
+          "volume": 0.22,
+          "at": "không thêm"
+        }
+      ]
+    },
+    {
+      "id": "use-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tui-xach.png",
+          "caption": "mai-tui-xach"
+        }
+      ],
+      "narration": "Tiếp theo, các em hãy cùng chị Mai tìm hiểu ba cách dùng quan trọng của thì tương lai đơn nhé! Thứ nhất, diễn tả một hành động hoặc sự việc sẽ xảy ra trong tương lai.",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "volume": 0.3,
+          "t": 0.15
+        },
+        {
+          "type": "card-place",
+          "volume": 0.35,
+          "at": "ba cách dùng"
+        },
+        {
+          "type": "ding-airplane",
+          "volume": 0.3,
+          "at": "thứ nhất"
+        },
+        {
+          "type": "riser-short-1s",
+          "volume": 0.2,
+          "at": "sẽ xảy ra"
+        }
+      ]
+    },
+    {
+      "id": "use-1b",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tui-xach.png",
+          "caption": "mai-tui-xach"
+        }
+      ],
+      "narration": "Ví dụ: <en>I will visit my grandmother tomorrow</en>, có nghĩa là ngày mai tôi sẽ đến thăm bà.",
+      "sfx_cues": [
+        {
+          "type": "card-slide-1",
+          "volume": 0.3,
+          "at": "ví dụ"
+        },
+        {
+          "type": "book-flip-1",
+          "volume": 0.35,
+          "at": "tomorrow"
+        },
+        {
+          "type": "shimmer-aha",
+          "volume": 0.3,
+          "at": "ngày mai"
+        }
+      ]
+    },
+    {
+      "id": "use-2",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Thứ hai, diễn tả một quyết định được đưa ra ngay tại thời điểm nói. Ví dụ: <en>The phone is ringing. I will answer it</en>, điện thoại đang reo, tôi sẽ nghe máy.",
+      "sfx_cues": [
+        {
+          "type": "ding-airplane",
+          "volume": 0.3,
+          "at": "thứ hai"
+        },
+        {
+          "type": "snap-studio",
+          "volume": 0.35,
+          "at": "ngay tại"
+        },
+        {
+          "type": "ding-notification",
+          "volume": 0.35,
+          "at": "the phone"
+        },
+        {
+          "type": "click-mouse-1",
+          "volume": 0.4,
+          "at": "i will answer"
+        }
+      ]
+    },
+    {
+      "id": "use-3",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-ban-hoc.png",
+          "caption": "mai-ban-hoc"
+        }
+      ],
+      "narration": "Thứ ba, diễn tả một lời hứa, lời đề nghị hoặc lời dự đoán về tương lai. Ví dụ: <en>I will help you with your homework.</en> Có nghĩa là tôi sẽ giúp bạn làm bài tập về nhà.",
+      "sfx_cues": [
+        {
+          "type": "ding-airplane",
+          "volume": 0.3,
+          "at": "thứ ba"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "lời hứa"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "lời đề nghị"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "lời dự đoán"
+        },
+        {
+          "type": "book-open",
+          "volume": 0.35,
+          "at": "ví dụ"
+        },
+        {
+          "type": "success-studio",
+          "volume": 0.22,
+          "at": "có nghĩa"
+        }
+      ]
+    },
+    {
+      "id": "signs-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Vậy làm thế nào để nhận biết thì tương lai đơn? Các em hãy ghi nhớ những từ và cụm từ thường gặp như: <en>Tomorrow.</en> Ngày mai.",
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "volume": 0.3,
+          "at": "làm thế nào"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.3,
+          "at": "những từ"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.35,
+          "at": "tomorrow"
+        }
+      ]
+    },
+    {
+      "id": "signs-2",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "<en>Next week, next month, next year</en>, tuần tới, tháng tới, năm tới. <en>Soon</en>, sớm. <en>In the future</en>, trong tương lai. <en>Someday</en>, một ngày nào đó.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "volume": 0.25,
+          "at": "next week"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.22,
+          "at": "next month"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.22,
+          "at": "next year"
+        },
+        {
+          "type": "whoosh-swish-large",
+          "volume": 0.25,
+          "at": "soon"
+        },
+        {
+          "type": "whoosh-swish-large",
+          "volume": 0.25,
+          "at": "in the future"
+        },
+        {
+          "type": "whoosh-swish-large",
+          "volume": 0.25,
+          "at": "someday"
+        }
+      ]
+    },
+    {
+      "id": "signs-3",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Đặc biệt, các em cần chú ý những cụm từ như <en>I think, I hope, I believe, probably and perhaps.</en> Đây cũng là những dấu hiệu thường xuất hiện trong câu diễn tả dự đoán về tương lai.",
+      "sfx_cues": [
+        {
+          "type": "reverse-shimmer-swell",
+          "volume": 0.25,
+          "at": "đặc biệt"
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.3,
+          "at": "i think"
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.3,
+          "at": "i hope"
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.3,
+          "at": "i believe"
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.3,
+          "at": "probably"
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.3,
+          "at": "perhaps"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.3,
+          "at": "dự đoán"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Vậy là chỉ trong hai phút, chúng ta đã nắm được cấu trúc, ba cách dùng và các dấu hiệu nhận biết thì tương lai đơn.",
+      "sfx_cues": [
+        {
+          "type": "confirm-bright",
+          "volume": 0.3,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.3,
+          "at": "ba cách dùng"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.3,
+          "at": "dấu hiệu"
+        },
+        {
+          "type": "success-studio",
+          "volume": 0.3,
+          "at": "tương lai đơn"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-cong-chua.png",
+          "caption": "mai-cong-chua"
+        }
+      ],
+      "narration": "Hãy lưu video này lại để ôn tập và luyện tập thường xuyên nhé! Đừng quên theo dõi chị Mai để học thêm nhiều kiến thức tiếng Anh trung học cơ sở quan trọng và chinh phục các kỳ thi sắp tới!",
+      "sfx_cues": [
+        {
+          "type": "click-mouse-2",
+          "volume": 0.4,
+          "at": "lưu video"
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.35,
+          "at": "theo dõi"
+        },
+        {
+          "type": "crowd-applause-short",
+          "volume": 0.18,
+          "at": "kỳ thi"
+        }
+      ]
+    }
+  ]
+}

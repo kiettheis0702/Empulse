@@ -1,0 +1,86 @@
+{
+  "title": "Năm sau, vẫn quán này nhé?",
+  "slug": "nam-sau-gap-lai",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 60,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-NamMinhNeural",
+    "rate": "+1%",
+    "pitch": "+0Hz",
+    "continuous": true,
+    "pause": 0.89,
+    "master": true
+  },
+  "music": {
+    "file": "projects/nam-sau-gap-lai/table.wav",
+    "volume": 0.40
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "brand": {
+    "source": "https://www.who.int/news-room/fact-sheets/detail/hiv-aids"
+  },
+  "scenes": [
+    {
+      "id": "wish",
+      "kind": "wish",
+      "narration": "Sinh nhật năm sau, vẫn quán này nhé?",
+      "min_duration": 3.35
+    },
+    {
+      "id": "promise",
+      "kind": "promise",
+      "narration": "Một lời hẹn thật đơn giản. Nhưng đã có lúc, rất nhiều người không biết mình có thể giữ lời hay không."
+    },
+    {
+      "id": "loss",
+      "kind": "loss",
+      "narration": "Từ đầu đại dịch đến hết năm hai nghìn không trăm hai mươi tư, ước tính khoảng bốn mươi bốn triệu người trên thế giới đã mất vì các bệnh liên quan đến ết."
+    },
+    {
+      "id": "voices",
+      "kind": "voices",
+      "narration": "Giữa nỗi sợ và sự kỳ thị, chính những người sống chung với hát i vê đã lên tiếng."
+    },
+    {
+      "id": "march",
+      "kind": "march",
+      "narration": "Họ xuống đường, đòi quyền tiếp cận thuốc, và đòi được ngồi vào bàn cùng những người làm nghiên cứu."
+    },
+    {
+      "id": "lab",
+      "kind": "lab",
+      "narration": "Rồi năm một nghìn chín trăm chín mươi sáu, một bước ngoặt xuất hiện."
+    },
+    {
+      "id": "three",
+      "kind": "three",
+      "narration": "Thay vì chỉ dùng một loại thuốc, các bác sĩ phối hợp ba loại, để chặn vi rút ở nhiều khâu khác nhau."
+    },
+    {
+      "id": "control",
+      "kind": "control",
+      "narration": "hát i vê vẫn còn trong cơ thể. Nhưng khi vi rút bị kìm hãm, hệ miễn dịch có cơ hội hồi phục."
+    },
+    {
+      "id": "life",
+      "kind": "life",
+      "narration": "Ngày nay, nếu được điều trị hiệu quả, người sống chung với hát i vê có thể sống lâu và khỏe mạnh."
+    },
+    {
+      "id": "answer",
+      "kind": "answer",
+      "narration": "Và câu trả lời cho lời hẹn năm ấy?"
+    },
+    {
+      "id": "cafe",
+      "kind": "cafe",
+      "narration": "Ừ. Vẫn quán này. Mà lần này, đến lượt cậu mua bánh đấy!",
+      "min_duration": 6.5
+    }
+  ]
+}

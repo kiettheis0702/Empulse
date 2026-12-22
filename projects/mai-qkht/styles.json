@@ -1,0 +1,125 @@
+{
+  "title": "Video 4 – so sánh 4 style (giọng Edge tạm)",
+  "slug": "mai-qkht-styles",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "style-a",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuan-loc-hop-qua.png",
+          "caption": "mai-tuan-loc-hop-qua"
+        }
+      ],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn thì quá khứ hoàn thành. Ví dụ: <en>When I arrived, she had left.</en>",
+      "sfx_cues": [
+        {
+          "type": "pop-message",
+          "volume": 0.4,
+          "t": 0.9
+        },
+        {
+          "type": "pop-message",
+          "volume": 0.4,
+          "at": "arrived"
+        },
+        {
+          "type": "swipe-organic",
+          "volume": 0.4,
+          "at": "had left"
+        }
+      ]
+    },
+    {
+      "id": "style-b",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-banh-gung.png",
+          "caption": "mai-banh-gung"
+        }
+      ],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn thì quá khứ hoàn thành. Ví dụ: <en>When I arrived, she had left.</en>",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "t": 0.1
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "t": 0.45
+        },
+        {
+          "type": "drop-bubble",
+          "volume": 0.4,
+          "t": 1.0
+        },
+        {
+          "type": "pop-organic",
+          "volume": 0.4,
+          "at": "had left"
+        }
+      ]
+    },
+    {
+      "id": "style-c",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Đố nhanh trong ba giây: <en>When I arrived, she...</en> chọn đáp án nào? Đáp án đúng là C, <en>had left</en>, vì cô ấy rời đi trước khi tôi đến.",
+      "sfx_cues": [
+        {
+          "type": "clock-countdown-3s",
+          "volume": 0.4,
+          "t": 0.4
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "đáp án đúng"
+        }
+      ]
+    },
+    {
+      "id": "style-d",
+      "kind": "custom",
+      "images": [],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn thì quá khứ hoàn thành. Ví dụ: <en>When I arrived, she had left.</en>",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "t": 0.05
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.4,
+          "at": "had left"
+        }
+      ]
+    }
+  ]
+}

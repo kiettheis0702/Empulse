@@ -1,0 +1,132 @@
+{
+  "title": "Hệ thống toàn bộ kiến thức thì hiện tại tiếp diễn",
+  "slug": "mai-httd",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "ngoc-huyen-2-0",
+    "model": "voxcpm2",
+    "style": "tiktok-viral",
+    "rate": "+15%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "kind": "custom",
+      "narration": "Hệ thống toàn bộ kiến thức thì hiện tại tiếp diễn.",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "click-mouse-1",
+          "t": 0.55,
+          "volume": 0.4
+        },
+        {
+          "type": "wood-hit-medium",
+          "t": 1.0,
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s02-intro",
+      "kind": "custom",
+      "narration": "Thì hiện tại tiếp diễn là chủ điểm ngữ pháp quan trọng nhưng cũng khiến nhiều bạn dễ nhầm lẫn về công thức, cách dùng và cách thêm đuôi inh. Cùng chị Mai hệ thống lại những kiến thức trọng tâm để chinh phục thì này nhé!",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "hiện tại",
+          "volume": 0.35
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "quan trọng",
+          "volume": 0.3
+        },
+        {
+          "type": "pop-hand",
+          "at": "công thức",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "cách thêm",
+          "volume": 0.35
+        },
+        {
+          "type": "swipe-organic",
+          "at": "hệ thống lại",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "s03-p1",
+      "kind": "custom",
+      "narration": "Thứ nhất, các em cần nắm chắc cách dùng của thì hiện tại tiếp diễn. Thì này được sử dụng trong ba trường hợp chính.",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "nắm chắc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "ba trường hợp",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s16-e1",
+      "kind": "custom",
+      "narration": "Lỗi một: quên động từ tu bi. Ví dụ câu sai như sau: <en>She reading a book.</en> Câu này thiếu động từ tu bi là sai. Phải sửa thành <en>She is reading a book.</en>",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "câu sai",
+          "volume": 0.35
+        },
+        {
+          "type": "confirm-bright",
+          "at": "phải sửa",
+          "volume": 0.4
+        },
+        {
+          "type": "pop-hand",
+          "at": "thiếu động từ",
+          "volume": 0.3
+        }
+      ]
+    }
+  ]
+}

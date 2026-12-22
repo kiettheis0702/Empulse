@@ -1,0 +1,16 @@
+[
+ {"id": "L01", "show": "Nhìn 2K9 hiện tại, 2K10 có thấy mình của một năm sau?", "say": "Nhìn hai ca chín hiện tại, hai ca mười có thấy mình của một năm sau?"},
+ {"id": "L02", "show": "2K10 ơi, các bạn có biết vào thời điểm này năm sau, mình sẽ phải đối mặt với những gì không?", "say": "Hai ca mười ơi, các bạn có biết vào thời điểm này năm sau, mình sẽ phải đối mặt với những gì không?"},
+ {"id": "L03", "show": "Ngay lúc này, 2K9 đang tất bật ôn thi cuối HKI lớp 12,", "say": "Ngay lúc này, hai ca chín đang tất bật ôn thi cuối học kỳ một lớp mười hai,"},
+ {"id": "L04", "show": "vừa phải giữ vững điểm số trên trường,", "say": "vừa phải giữ vững điểm số trên trường,"},
+ {"id": "L05", "show": "vừa bước vào giai đoạn luyện đề ĐGNL,", "say": "vừa bước vào giai đoạn luyện đề đánh giá năng lực,"},
+ {"id": "L06", "show": "vừa tìm hiểu ngành học và phương thức xét tuyển đại học.", "say": "vừa tìm hiểu ngành học và phương thức xét tuyển đại học."},
+ {"id": "L07", "show": "Và chỉ một năm nữa thôi, người đứng trước những áp lực ấy chính là 2K10.", "say": "Và chỉ một năm nữa thôi, người đứng trước những áp lực ấy chính là hai ca mười."},
+ {"id": "L08", "show": "Nhưng 2K10 đang có một lợi thế rất lớn: THỜI GIAN.", "say": "Nhưng hai ca mười đang có một lợi thế rất lớn: thời gian."},
+ {"id": "L09", "show": "Các bạn vẫn còn HKII lớp 11 và kỳ nghỉ hè", "say": "Các bạn vẫn còn học kỳ hai lớp mười một và kỳ nghỉ hè"},
+ {"id": "L10", "show": "để củng cố kiến thức, làm quen với cấu trúc đề thi và xây dựng nền tảng trước khi bước vào năm học cuối cấp.", "say": "để củng cố kiến thức, làm quen với cấu trúc đề thi và xây dựng nền tảng trước khi bước vào năm học cuối cấp."},
+ {"id": "L11", "show": "Xuất phát sớm không có nghĩa là phải học ngày học đêm,", "say": "Xuất phát sớm không có nghĩa là phải học ngày học đêm,"},
+ {"id": "L12", "show": "mà là mỗi ngày chuẩn bị thêm một chút để năm lớp 12 không phải chạy đua với thời gian.", "say": "mà là mỗi ngày chuẩn bị thêm một chút, để năm lớp mười hai không phải chạy đua với thời gian."},
+ {"id": "L13", "show": "Đừng đợi đến khi 2K9 bước vào phòng thi ĐGNL rồi mới bắt đầu tìm hiểu kỳ thi này.", "say": "Đừng đợi đến khi hai ca chín bước vào phòng thi đánh giá năng lực rồi mới bắt đầu tìm hiểu kỳ thi này."},
+ {"id": "L14", "show": "Follow 2K10 Vừa học vừa chill nhé!", "say": "Phô lâu hai ca mười vừa học vừa chiu nhé!"}
+]

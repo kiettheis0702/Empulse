@@ -1,0 +1,178 @@
+{
+  "title": "Video 4 — thử hiệu ứng Giáng sinh: bản gốc (giọng Edge tạm)",
+  "slug": "mai-qkht-xmas-goc",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-cay-thong.png",
+          "caption": "mai-cay-thong"
+        }
+      ],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn kiến thức về thì quá khứ hoàn thành, từ cấu trúc, cách dùng cho đến dấu hiệu nhận biết. Đây là một trong những thì quan trọng thường xuất hiện trong các bài kiểm tra tiếng Anh. Cùng bắt đầu nhé!",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "t": 0.05
+        },
+        {
+          "type": "typing-burst",
+          "volume": 0.3,
+          "t": 0.3
+        },
+        {
+          "type": "ding-airplane",
+          "volume": 0.4,
+          "at": "hai phút"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "cách dùng"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "dấu hiệu"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.4,
+          "at": "kiểm tra"
+        },
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "at": "cùng bắt đầu"
+        }
+      ]
+    },
+    {
+      "id": "use-3",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuyet-mu-hong-v2.png",
+          "caption": "mai-tuyet-mu-hong-v2"
+        }
+      ],
+      "narration": "Thứ ba, diễn tả một hành động xảy ra trước và là nguyên nhân dẫn đến một kết quả trong quá khứ. Ví dụ: <en>She was tired because she had worked all day.</en> Cô ấy mệt vì đã làm việc cả ngày.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "volume": 0.4,
+          "at": "thứ ba"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "ví dụ"
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "at": "had worked"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.4,
+          "at": "cô ấy mệt"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-qua-noel.png",
+          "caption": "mai-qua-noel"
+        }
+      ],
+      "narration": "Vậy là chúng ta đã cùng nhau chinh phục ba nội dung quan trọng của thì quá khứ hoàn thành: cấu trúc, cách dùng và dấu hiệu nhận biết.",
+      "sfx_cues": [
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "t": 0.05
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "cách dùng"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "dấu hiệu"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-cay-thong.png",
+          "caption": "mai-cay-thong"
+        },
+        {
+          "path": "media/stickers/mai-banh-gung.png",
+          "caption": "mai-banh-gung"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-hong-v2.png",
+          "caption": "mai-tuyet-mu-hong-v2"
+        }
+      ],
+      "narration": "Hãy lưu video này lại để ôn tập và luyện tập thường xuyên nhé! Đừng quên theo dõi chị Mai để học thêm nhiều kiến thức tiếng Anh trung học cơ sở quan trọng và chinh phục các kỳ thi sắp tới!",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "lưu video"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "theo dõi"
+        },
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "at": "sắp tới"
+        }
+      ]
+    }
+  ]
+}

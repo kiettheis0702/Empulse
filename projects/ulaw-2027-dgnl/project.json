@@ -1,0 +1,115 @@
+{
+  "title": "ULAW 2027: V-ACT, HSA, V-SAT đều được xét",
+  "slug": "ulaw-2027-dgnl",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "subtitle_max_chars": 40,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-HoaiMyNeural",
+    "rate": "+15%",
+    "pitch": "+0Hz",
+    "continuous": false,
+    "pause": 0.35
+  },
+  "music": {
+    "file": "auto",
+    "mood": "upbeat",
+    "volume": 0.16
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Empire Team",
+    "handle": "dgnl.empireteam",
+    "series": "Tin tuyển sinh 2027",
+    "source": "Thông báo 1928/TB-ĐHL ngày 19/11/2026, Trường ĐH Luật TP.HCM"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "hook",
+      "narration": "Đại học Luật Thành phố Hồ Chí Minh vừa chốt phương thức tuyển sinh hai không hai bảy. Dân ôn đánh giá năng lực nghe kỹ: Vi-ác, hát ét a và Vi-sát đều được dùng!",
+      "sfx_cues": [
+        {"type": "impact", "at": "vừa chốt", "volume": 0.6},
+        {"type": "pop", "at": "Vi-ác", "volume": 0.45},
+        {"type": "pop", "at": "hát ét a", "volume": 0.45},
+        {"type": "pop", "at": "Vi-sát", "volume": 0.45}
+      ]
+    },
+    {
+      "id": "pt",
+      "kind": "points",
+      "narration": "Trường có bốn phương thức: tuyển thẳng, điểm thi tốt nghiệp, học bạ. Và phương thức số bốn, xét điểm thi đánh giá năng lực.",
+      "sfx_cues": [
+        {"type": "tick", "at": "tuyển thẳng", "volume": 0.35},
+        {"type": "tick", "at": "điểm thi tốt nghiệp", "volume": 0.35},
+        {"type": "tick", "at": "học bạ", "volume": 0.35},
+        {"type": "ding", "at": "phương thức số bốn", "volume": 0.5}
+      ]
+    },
+    {
+      "id": "khoa",
+      "kind": "points",
+      "narration": "Phương thức bốn nhận cả ba kỳ thi: Vi-ác của Đại học Quốc gia Thành phố Hồ Chí Minh, hát ét a của Đại học Quốc gia Hà Nội, và Vi-sát. Ba kỳ thi, chung một cửa vào.",
+      "sfx_cues": [
+        {"type": "swish", "at": "Vi-ác", "volume": 0.4},
+        {"type": "swish", "at": "hát ét a", "volume": 0.4},
+        {"type": "swish", "at": "và Vi-sát", "volume": 0.4},
+        {"type": "riser", "at": "Ba kỳ thi", "volume": 0.3},
+        {"type": "impact", "at": "chung một cửa", "volume": 0.45}
+      ]
+    },
+    {
+      "id": "quydoi",
+      "kind": "stat",
+      "narration": "Điểm thi được quy đổi về thang 30, cộng điểm ưu tiên nếu có. Nhưng mức quy đổi chưa có đâu: trường chỉ công bố sau khi có số liệu các kỳ thi và kết quả thi tốt nghiệp hai không hai bảy.",
+      "sfx_cues": [
+        {"type": "ding", "at": "thang 30", "volume": 0.45},
+        {"type": "impact", "at": "chưa có đâu", "volume": 0.5},
+        {"type": "tick", "at": "số liệu các kỳ thi", "volume": 0.35},
+        {"type": "tick", "at": "kết quả thi tốt nghiệp", "volume": 0.35}
+      ]
+    },
+    {
+      "id": "bay",
+      "kind": "alert",
+      "narration": "Và đây là cái bẫy. Xét ba ngành Luật bằng điểm đánh giá năng lực, bạn bắt buộc có học lực lớp 12 từ giỏi trở lên. Điểm thi cao mà lớp 12 chưa giỏi, vẫn không đủ điều kiện.",
+      "sfx_cues": [
+        {"type": "impact", "at": "cái bẫy", "volume": 0.6},
+        {"type": "ding", "at": "từ giỏi trở lên", "volume": 0.45},
+        {"type": "impact", "at": "không đủ điều kiện", "volume": 0.55}
+      ]
+    },
+    {
+      "id": "nguong",
+      "kind": "timeline",
+      "narration": "Ba ngành Luật còn phải đạt ngưỡng của Bộ, công bố ngày 9 tháng 7, và ngưỡng của trường, công bố ngày 10 tháng 7. Ngành khác chỉ cần ngưỡng của trường.",
+      "sfx_cues": [
+        {"type": "paper", "at": "ngưỡng của Bộ", "volume": 0.45},
+        {"type": "paper", "at": "và ngưỡng", "volume": 0.45},
+        {"type": "pop", "at": "Ngành khác", "volume": 0.4}
+      ]
+    },
+    {
+      "id": "nganh",
+      "kind": "cards",
+      "narration": "Trụ sở chính tuyển 11 ngành, có ngành mới là Luật Kinh tế. Và phương thức đánh giá năng lực áp dụng cho tất cả các ngành.",
+      "sfx_cues": [
+        {"type": "pop", "at": "ngành mới", "volume": 0.45},
+        {"type": "riser", "at": "Và phương thức", "volume": 0.3},
+        {"type": "ding", "at": "tất cả các ngành", "volume": 0.5}
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "outro",
+      "narration": "Đang nhắm Luật Thành phố Hồ Chí Minh? Lưu video này, gửi cho bạn ôn cùng, và theo dõi Empire để không lỡ mức quy đổi khi trường công bố.",
+      "sfx_cues": [
+        {"type": "pop", "at": "Lưu video", "volume": 0.45},
+        {"type": "pop", "at": "gửi cho bạn", "volume": 0.45},
+        {"type": "ding", "at": "theo dõi Empire", "volume": 0.55}
+      ]
+    }
+  ]
+}

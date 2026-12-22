@@ -1,0 +1,14 @@
+[
+ {"id": "L01", "show": "Học 5 tiếng mà vào đầu 20 phút? Nỗ lực ảo đấy!", "say": "Học năm tiếng mà vào đầu hai mươi phút? Nỗ lực ảo đấy!"},
+ {"id": "L02", "show": "Ngồi vào bàn học 5 tiếng mỗi ngày, nhưng thời gian thực sự tập trung được bao lâu?", "say": "Ngồi vào bàn học năm tiếng mỗi ngày, nhưng thời gian thực sự tập trung được bao lâu?"},
+ {"id": "L03", "show": "Lưu hàng trăm tài liệu ôn thi nhưng chưa mở ra đọc.", "say": "Lưu hàng trăm tài liệu ôn thi nhưng chưa mở ra đọc."},
+ {"id": "L04", "show": "Lập thời khóa biểu kín cả tuần nhưng chẳng thực hiện được mấy buổi.", "say": "Lập thời khóa biểu kín cả tuần nhưng chẳng thực hiện được mấy buổi."},
+ {"id": "L05", "show": "Xem hàng loạt video chữa bài, cảm thấy mình đã hiểu hết,", "say": "Xem hàng loạt vi đi ô chữa bài, cảm thấy mình đã hiểu hết,"},
+ {"id": "L06", "show": "nhưng khi tự làm lại chẳng giải được câu nào.", "say": "nhưng khi tự làm lại chẳng giải được câu nào."},
+ {"id": "L07", "show": "Nếu thấy bản thân trong những tình huống trên, rất có thể 2K10 đang rơi vào trạng thái nỗ lực ảo!", "say": "Nếu thấy bản thân trong những tình huống trên, rất có thể hai ca mười đang rơi vào trạng thái nỗ lực ảo!"},
+ {"id": "L08", "show": "Điều đáng lo nhất không phải là các bạn chưa đủ chăm chỉ,", "say": "Điều đáng lo nhất không phải là các bạn chưa đủ chăm chỉ,"},
+ {"id": "L09", "show": "mà là dành rất nhiều thời gian học tập nhưng kiến thức và năng lực thực tế lại không tiến bộ tương xứng.", "say": "mà là dành rất nhiều thời gian học tập nhưng kiến thức và năng lực thực tế lại không tiến bộ tương xứng."},
+ {"id": "L10", "show": "Thay vì đếm số giờ học, hãy đếm số dạng bài đã thành thạo, số lỗi sai đã khắc phục và số kiến thức thực sự nắm vững.", "say": "Thay vì đếm số giờ học, hãy đếm số dạng bài đã thành thạo, số lỗi sai đã khắc phục và số kiến thức thực sự nắm vững."},
+ {"id": "L11", "show": "Đừng để đến ngày nhận điểm sau khi thi mới nhận ra mình đã ôn tập sai cách!", "say": "Đừng để đến ngày nhận điểm sau khi thi mới nhận ra mình đã ôn tập sai cách!"},
+ {"id": "L12", "show": "Follow 2K10 Vừa học vừa chill để học đúng phương pháp, tối ưu thời gian và từng bước chinh phục mục tiêu đại học nhé!", "say": "Phô lâu hai ca mười vừa học vừa chiu, để học đúng phương pháp, tối ưu thời gian và từng bước chinh phục mục tiêu đại học nhé!"}
+]

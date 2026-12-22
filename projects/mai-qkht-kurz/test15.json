@@ -1,0 +1,101 @@
+{
+  "title": "2 phút chinh phục thì Quá khứ hoàn thành — thử 15 giây, giọng Edge TẠM",
+  "slug": "mai-qkht-kurz-test15",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "studio",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuan-loc-hop-qua.png",
+          "caption": "mai-tuan-loc-hop-qua"
+        }
+      ],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn kiến thức về thì quá khứ hoàn thành, từ cấu trúc, cách dùng cho đến dấu hiệu nhận biết. [nghỉ 0.30s] Đây là một trong những thì quan trọng thường xuất hiện trong các bài kiểm tra tiếng Anh. Cùng bắt đầu nhé! Đầu tiên là cấu trúc.",
+      "sfx_cues": [
+        {
+          "type": "tick-single",
+          "volume": 0.35,
+          "t": 0.05
+        },
+        {
+          "type": "clock-countdown-3s",
+          "volume": 0.16,
+          "at": "hai phút"
+        },
+        {
+          "type": "whoosh-deep",
+          "volume": 0.28,
+          "at": "chị mai"
+        },
+        {
+          "type": "reveal-glass",
+          "volume": 0.3,
+          "at": "quá khứ hoàn thành"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "cách dùng"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "dấu hiệu"
+        },
+        {
+          "type": "page-turn-crisp",
+          "volume": 0.3,
+          "at": "đây là"
+        },
+        {
+          "type": "wood-hit-medium",
+          "volume": 0.3,
+          "at": "quan trọng"
+        },
+        {
+          "type": "pluck-soft",
+          "volume": 0.3,
+          "at": "thường xuất hiện"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.3,
+          "at": "cùng bắt đầu"
+        },
+        {
+          "type": "suckback-vacuum",
+          "volume": 0.28,
+          "at": "đầu tiên"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.25,
+          "at": "là cấu trúc"
+        }
+      ]
+    }
+  ]
+}

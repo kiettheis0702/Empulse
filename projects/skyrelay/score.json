@@ -1,0 +1,2018 @@
+{
+ "dur": 10.0,
+ "fade_out": 0.72,
+ "seed": 673,
+ "room": {
+  "size": 0.36,
+  "mix": 0.21
+ },
+ "events": [
+  {
+   "t": 0.0,
+   "inst": "violins_spic",
+   "pitch": 62,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 0.011,
+   "inst": "dan_tranh",
+   "pitch": 50,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 0.2083,
+   "inst": "violins_spic",
+   "pitch": 69,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 0.2193,
+   "inst": "dan_tranh",
+   "pitch": 57,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 0.4167,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 0.4277,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 0.625,
+   "inst": "violins_spic",
+   "pitch": 76,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 0.636,
+   "inst": "dan_tranh",
+   "pitch": 64,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 0.8333,
+   "inst": "violins_spic",
+   "pitch": 77,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 0.8443,
+   "inst": "dan_tranh",
+   "pitch": 65,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 1.0417,
+   "inst": "violins_spic",
+   "pitch": 76,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 1.0527,
+   "inst": "dan_tranh",
+   "pitch": 64,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 1.25,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 1.261,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 1.4583,
+   "inst": "violins_spic",
+   "pitch": 69,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 1.4693,
+   "inst": "dan_tranh",
+   "pitch": 57,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 0.0,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.85,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 0.3125,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 0.625,
+   "inst": "cellos_spic",
+   "pitch": 45,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 0.8333,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 1.0417,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 1.3542,
+   "inst": "cellos_spic",
+   "pitch": 45,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 1.4583,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 0.0,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.99,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 0.01,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 0.625,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 0.635,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 1.1458,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 1.1558,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 0.2083,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 0.4167,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 0.7292,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 1.0417,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 1.25,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 1.5625,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 0.0,
+   "inst": "crash",
+   "pitch": null,
+   "dur": 1.625,
+   "vel": 0.66,
+   "pan": -0.25,
+   "gain": 0.44
+  },
+  {
+   "t": 1.6667,
+   "inst": "violins_spic",
+   "pitch": 65,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 1.6777,
+   "inst": "dan_tranh",
+   "pitch": 53,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 1.875,
+   "inst": "violins_spic",
+   "pitch": 70,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 1.886,
+   "inst": "dan_tranh",
+   "pitch": 58,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 2.0833,
+   "inst": "violins_spic",
+   "pitch": 77,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 2.0943,
+   "inst": "dan_tranh",
+   "pitch": 65,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 2.2917,
+   "inst": "violins_spic",
+   "pitch": 79,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 2.3027,
+   "inst": "dan_tranh",
+   "pitch": 67,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 2.5,
+   "inst": "violins_spic",
+   "pitch": 81,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 2.511,
+   "inst": "dan_tranh",
+   "pitch": 69,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 2.7083,
+   "inst": "violins_spic",
+   "pitch": 79,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 2.7193,
+   "inst": "dan_tranh",
+   "pitch": 67,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 2.9167,
+   "inst": "violins_spic",
+   "pitch": 77,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 2.9277,
+   "inst": "dan_tranh",
+   "pitch": 65,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 3.125,
+   "inst": "violins_spic",
+   "pitch": 70,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 3.136,
+   "inst": "dan_tranh",
+   "pitch": 58,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 1.6667,
+   "inst": "cellos_spic",
+   "pitch": 34,
+   "dur": 0.1875,
+   "vel": 0.85,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 1.9792,
+   "inst": "cellos_spic",
+   "pitch": 34,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 2.2917,
+   "inst": "cellos_spic",
+   "pitch": 41,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 2.5,
+   "inst": "cellos_spic",
+   "pitch": 34,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 2.7083,
+   "inst": "cellos_spic",
+   "pitch": 34,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 3.0208,
+   "inst": "cellos_spic",
+   "pitch": 41,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 3.125,
+   "inst": "cellos_spic",
+   "pitch": 34,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 1.6667,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.99,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 1.6767,
+   "inst": "timpani",
+   "pitch": 46,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 2.2917,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 2.3017,
+   "inst": "timpani",
+   "pitch": 46,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 2.8125,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 2.8225,
+   "inst": "timpani",
+   "pitch": 46,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 1.875,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 2.0833,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 2.3958,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 2.7083,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 2.9167,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 3.2292,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 3.3333,
+   "inst": "violins_spic",
+   "pitch": 67,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 3.3443,
+   "inst": "dan_tranh",
+   "pitch": 55,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 3.5417,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 3.5527,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 3.75,
+   "inst": "violins_spic",
+   "pitch": 76,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 3.761,
+   "inst": "dan_tranh",
+   "pitch": 64,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 3.9583,
+   "inst": "violins_spic",
+   "pitch": 79,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 3.9693,
+   "inst": "dan_tranh",
+   "pitch": 67,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 4.1667,
+   "inst": "violins_spic",
+   "pitch": 84,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 4.1777,
+   "inst": "dan_tranh",
+   "pitch": 72,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 4.375,
+   "inst": "violins_spic",
+   "pitch": 86,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 4.386,
+   "inst": "dan_tranh",
+   "pitch": 74,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 3.3333,
+   "inst": "cellos_spic",
+   "pitch": 36,
+   "dur": 0.1875,
+   "vel": 0.85,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 3.6458,
+   "inst": "cellos_spic",
+   "pitch": 36,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 3.9583,
+   "inst": "cellos_spic",
+   "pitch": 43,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 4.1667,
+   "inst": "cellos_spic",
+   "pitch": 36,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 4.375,
+   "inst": "cellos_spic",
+   "pitch": 36,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 3.3333,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.99,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 3.3433,
+   "inst": "timpani",
+   "pitch": 48,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 3.75,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 3.76,
+   "inst": "timpani",
+   "pitch": 48,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 5.0,
+   "inst": "violins_spic",
+   "pitch": 69,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 5.011,
+   "inst": "dan_tranh",
+   "pitch": 57,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 5.2083,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 5.2193,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 5.4167,
+   "inst": "violins_spic",
+   "pitch": 81,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 5.4277,
+   "inst": "dan_tranh",
+   "pitch": 69,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 5.625,
+   "inst": "violins_spic",
+   "pitch": 79,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 5.636,
+   "inst": "dan_tranh",
+   "pitch": 67,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 5.8333,
+   "inst": "violins_spic",
+   "pitch": 77,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 5.8443,
+   "inst": "dan_tranh",
+   "pitch": 65,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 6.0417,
+   "inst": "violins_spic",
+   "pitch": 76,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 6.0527,
+   "inst": "dan_tranh",
+   "pitch": 64,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 6.25,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 6.261,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 6.4583,
+   "inst": "violins_spic",
+   "pitch": 69,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 6.4693,
+   "inst": "dan_tranh",
+   "pitch": 57,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 5.0,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.85,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 5.3125,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 5.625,
+   "inst": "cellos_spic",
+   "pitch": 45,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 5.8333,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 6.0417,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 6.3542,
+   "inst": "cellos_spic",
+   "pitch": 45,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 6.4583,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 5.0,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.99,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 5.01,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 5.625,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 5.635,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 6.1458,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 6.1558,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 5.2083,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 5.4167,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 5.7292,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 6.0417,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 6.25,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 6.5625,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 5.0,
+   "inst": "crash",
+   "pitch": null,
+   "dur": 1.625,
+   "vel": 0.66,
+   "pan": -0.25,
+   "gain": 0.44
+  },
+  {
+   "t": 6.6667,
+   "inst": "violins_spic",
+   "pitch": 67,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 6.6777,
+   "inst": "dan_tranh",
+   "pitch": 55,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 6.875,
+   "inst": "violins_spic",
+   "pitch": 70,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 6.886,
+   "inst": "dan_tranh",
+   "pitch": 58,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 7.0833,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 7.0943,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 7.2917,
+   "inst": "violins_spic",
+   "pitch": 77,
+   "dur": 0.1542,
+   "vel": 0.75,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 7.3027,
+   "inst": "dan_tranh",
+   "pitch": 65,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 7.5,
+   "inst": "violins_spic",
+   "pitch": 79,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 7.511,
+   "inst": "dan_tranh",
+   "pitch": 67,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 7.7083,
+   "inst": "violins_spic",
+   "pitch": 81,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 7.7193,
+   "inst": "dan_tranh",
+   "pitch": 69,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 6.6667,
+   "inst": "cellos_spic",
+   "pitch": 31,
+   "dur": 0.1875,
+   "vel": 0.85,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 6.9792,
+   "inst": "cellos_spic",
+   "pitch": 31,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 7.2917,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 7.5,
+   "inst": "cellos_spic",
+   "pitch": 31,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 7.7083,
+   "inst": "cellos_spic",
+   "pitch": 31,
+   "dur": 0.1875,
+   "vel": 0.72,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 6.6667,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.99,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 6.6767,
+   "inst": "timpani",
+   "pitch": 43,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 6.9792,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 6.9892,
+   "inst": "timpani",
+   "pitch": 43,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 7.2917,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 7.3017,
+   "inst": "timpani",
+   "pitch": 43,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 7.5,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 7.51,
+   "inst": "timpani",
+   "pitch": 43,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 7.7083,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.74,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 7.7183,
+   "inst": "timpani",
+   "pitch": 43,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 6.875,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 7.0833,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.8,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 7.3958,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 7.7083,
+   "inst": "frame_drum",
+   "pitch": "large",
+   "dur": 0.25,
+   "vel": 0.45,
+   "pan": 0.32,
+   "gain": 0.82
+  },
+  {
+   "t": 8.3333,
+   "inst": "violins_spic",
+   "pitch": 62,
+   "dur": 0.1542,
+   "vel": 0.84,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 8.3443,
+   "inst": "dan_tranh",
+   "pitch": 50,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 8.5417,
+   "inst": "violins_spic",
+   "pitch": 69,
+   "dur": 0.1542,
+   "vel": 0.58,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 8.5527,
+   "inst": "dan_tranh",
+   "pitch": 57,
+   "dur": 0.2583,
+   "vel": 0.5,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 8.75,
+   "inst": "violins_spic",
+   "pitch": 74,
+   "dur": 0.1542,
+   "vel": 0.66,
+   "pan": -0.4,
+   "gain": 0.73
+  },
+  {
+   "t": 8.761,
+   "inst": "dan_tranh",
+   "pitch": 62,
+   "dur": 0.2583,
+   "vel": 0.72,
+   "pan": 0.42,
+   "gain": 0.64
+  },
+  {
+   "t": 8.3333,
+   "inst": "cellos_spic",
+   "pitch": 38,
+   "dur": 0.1875,
+   "vel": 0.85,
+   "pan": 0.13,
+   "gain": 1.2
+  },
+  {
+   "t": 8.3333,
+   "inst": "bass_drum",
+   "pitch": null,
+   "dur": 0.7917,
+   "vel": 0.99,
+   "pan": 0,
+   "gain": 1.19
+  },
+  {
+   "t": 8.3433,
+   "inst": "timpani",
+   "pitch": 50,
+   "dur": 0.3542,
+   "vel": 0.8,
+   "pan": -0.19,
+   "gain": 0.85
+  },
+  {
+   "t": 8.3333,
+   "inst": "crash",
+   "pitch": null,
+   "dur": 1.625,
+   "vel": 0.66,
+   "pan": -0.25,
+   "gain": 0.44
+  },
+  {
+   "t": 0.0,
+   "inst": "violins",
+   "pitch": 62,
+   "dur": 0.5625,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 0.012,
+   "inst": "horn",
+   "pitch": 50,
+   "dur": 0.5625,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 0.625,
+   "inst": "violins",
+   "pitch": 65,
+   "dur": 0.1833,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 0.637,
+   "inst": "horn",
+   "pitch": 53,
+   "dur": 0.1833,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 0.8333,
+   "inst": "violins",
+   "pitch": 69,
+   "dur": 0.5833,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 0.8453,
+   "inst": "horn",
+   "pitch": 57,
+   "dur": 0.5833,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 1.4583,
+   "inst": "violins",
+   "pitch": 72,
+   "dur": 0.1875,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 1.4703,
+   "inst": "horn",
+   "pitch": 60,
+   "dur": 0.1875,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 1.6667,
+   "inst": "violins",
+   "pitch": 74,
+   "dur": 1.0833,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 1.6787,
+   "inst": "horn",
+   "pitch": 62,
+   "dur": 1.0833,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 2.9167,
+   "inst": "violins",
+   "pitch": 72,
+   "dur": 0.1875,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 2.9287,
+   "inst": "horn",
+   "pitch": 60,
+   "dur": 0.1875,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 3.125,
+   "inst": "violins",
+   "pitch": 70,
+   "dur": 0.1958,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 3.137,
+   "inst": "horn",
+   "pitch": 58,
+   "dur": 0.1958,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 3.3333,
+   "inst": "violins",
+   "pitch": 67,
+   "dur": 0.9375,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 3.3453,
+   "inst": "horn",
+   "pitch": 55,
+   "dur": 0.9375,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 5.0,
+   "inst": "violins",
+   "pitch": 69,
+   "dur": 0.6042,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 5.012,
+   "inst": "horn",
+   "pitch": 57,
+   "dur": 0.6042,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 5.625,
+   "inst": "violins",
+   "pitch": 72,
+   "dur": 0.1917,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 5.637,
+   "inst": "horn",
+   "pitch": 60,
+   "dur": 0.1917,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 5.8333,
+   "inst": "violins",
+   "pitch": 74,
+   "dur": 0.5333,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 5.8453,
+   "inst": "horn",
+   "pitch": 62,
+   "dur": 0.5333,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 6.4583,
+   "inst": "violins",
+   "pitch": 76,
+   "dur": 0.1875,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 6.4703,
+   "inst": "horn",
+   "pitch": 64,
+   "dur": 0.1875,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 6.6667,
+   "inst": "violins",
+   "pitch": 77,
+   "dur": 0.5625,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 6.6787,
+   "inst": "horn",
+   "pitch": 65,
+   "dur": 0.5625,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 7.2917,
+   "inst": "violins",
+   "pitch": 79,
+   "dur": 0.1958,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 7.3037,
+   "inst": "horn",
+   "pitch": 67,
+   "dur": 0.1958,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 7.5,
+   "inst": "violins",
+   "pitch": 81,
+   "dur": 0.2792,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 7.512,
+   "inst": "horn",
+   "pitch": 69,
+   "dur": 0.2792,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 8.3333,
+   "inst": "violins",
+   "pitch": 86,
+   "dur": 1.125,
+   "vel": 0.92,
+   "pan": -0.15,
+   "gain": 1.04
+  },
+  {
+   "t": 8.3453,
+   "inst": "horn",
+   "pitch": 74,
+   "dur": 1.125,
+   "vel": 0.83,
+   "pan": 0.21,
+   "gain": 0.95
+  },
+  {
+   "t": 0.0,
+   "inst": "glockenspiel",
+   "pitch": 74,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 0.2083,
+   "inst": "glockenspiel",
+   "pitch": 81,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 0.4167,
+   "inst": "glockenspiel",
+   "pitch": 86,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 4.1667,
+   "inst": "glockenspiel",
+   "pitch": 81,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 4.3042,
+   "inst": "glockenspiel",
+   "pitch": 88,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 4.4417,
+   "inst": "glockenspiel",
+   "pitch": 91,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 5.0,
+   "inst": "glockenspiel",
+   "pitch": 86,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 8.3333,
+   "inst": "glockenspiel",
+   "pitch": 74,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 8.4083,
+   "inst": "glockenspiel",
+   "pitch": 81,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 8.4833,
+   "inst": "glockenspiel",
+   "pitch": 86,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 8.5583,
+   "inst": "glockenspiel",
+   "pitch": 88,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 8.6333,
+   "inst": "glockenspiel",
+   "pitch": 93,
+   "dur": 0.625,
+   "vel": 0.56,
+   "pan": 0.06,
+   "gain": 0.54
+  },
+  {
+   "t": 0.0,
+   "inst": "cellos",
+   "pitch": 38,
+   "dur": 1.2083,
+   "vel": 0.79,
+   "pan": 0.04,
+   "gain": 1.0
+  },
+  {
+   "t": 1.6667,
+   "inst": "cellos",
+   "pitch": 34,
+   "dur": 1.2083,
+   "vel": 0.79,
+   "pan": 0.04,
+   "gain": 1.0
+  },
+  {
+   "t": 3.3333,
+   "inst": "cellos",
+   "pitch": 36,
+   "dur": 1.2083,
+   "vel": 0.79,
+   "pan": 0.04,
+   "gain": 1.0
+  },
+  {
+   "t": 5.0,
+   "inst": "cellos",
+   "pitch": 38,
+   "dur": 1.2083,
+   "vel": 0.79,
+   "pan": 0.04,
+   "gain": 1.0
+  },
+  {
+   "t": 6.6667,
+   "inst": "cellos",
+   "pitch": 31,
+   "dur": 1.2083,
+   "vel": 0.79,
+   "pan": 0.04,
+   "gain": 1.0
+  },
+  {
+   "t": 8.3333,
+   "inst": "cellos",
+   "pitch": 38,
+   "dur": 1.5,
+   "vel": 0.79,
+   "pan": 0.04,
+   "gain": 1.0
+  },
+  {
+   "t": 8.3333,
+   "inst": "horn",
+   "pitch": 57,
+   "dur": 1.125,
+   "vel": 0.83,
+   "pan": -0.21,
+   "gain": 0.7
+  },
+  {
+   "t": 8.3333,
+   "inst": "horn",
+   "pitch": 62,
+   "dur": 1.125,
+   "vel": 0.83,
+   "pan": -0.21,
+   "gain": 0.7
+  },
+  {
+   "t": 8.3333,
+   "inst": "horn",
+   "pitch": 65,
+   "dur": 1.125,
+   "vel": 0.83,
+   "pan": -0.21,
+   "gain": 0.7
+  },
+  {
+   "t": 8.3333,
+   "inst": "horn",
+   "pitch": 69,
+   "dur": 1.125,
+   "vel": 0.83,
+   "pan": -0.21,
+   "gain": 0.7
+  }
+ ]
+}

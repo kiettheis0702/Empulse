@@ -1,0 +1,76 @@
+{
+  "title": "Tia nắng cuối cùng • V2",
+  "slug": "tia-nang-cuoi-v2",
+  "template": "bespoke",
+  "aspect": "9:16",
+  "fps": 60,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-NamMinhNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "continuous": true,
+    "pause": 0.83,
+    "master": true
+  },
+  "music": {
+    "file": "projects/tia-nang-cuoi-v2/tide.wav",
+    "volume": 0.40
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "brand": {
+    "source": "https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/"
+  },
+  "scenes": [
+    {
+      "id": "shadow",
+      "kind": "shadow",
+      "narration": "Giả sử Mặt Trời vừa tắt. Khoan đã! Sao trên cát vẫn còn bóng của chú mèo này?"
+    },
+    {
+      "id": "warm",
+      "kind": "warm",
+      "narration": "Nắng vẫn ấm trên má. Thậm chí, nó còn phải nheo mắt vì chói."
+    },
+    {
+      "id": "depart",
+      "kind": "depart",
+      "narration": "Nhìn kỹ nhé. Khi Mặt Trời tắt, tia sáng cuối cùng mới rời khỏi bề mặt của nó."
+    },
+    {
+      "id": "speed",
+      "kind": "speed",
+      "narration": "Chỉ trong một giây, ánh sáng đi được gần ba trăm nghìn ki lô mét."
+    },
+    {
+      "id": "way",
+      "kind": "way",
+      "narration": "Nhưng từ Mặt Trời đến Trái Đất xa tới một trăm năm mươi triệu ki lô mét."
+    },
+    {
+      "id": "halfway",
+      "kind": "halfway",
+      "narration": "Tia sáng đã đi được nửa đường. Còn ở dưới này, mèo vẫn thản nhiên uống nước dừa."
+    },
+    {
+      "id": "arrive",
+      "kind": "arrive",
+      "narration": "Sau khoảng tám phút hai mươi giây, tia nắng cuối cùng chạm vào bãi cát."
+    },
+    {
+      "id": "night",
+      "kind": "night",
+      "narration": "Và rồi... tối om!",
+      "min_duration": 2.68
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "narration": "Hóa ra, nắng trên má bạn là nắng của tám phút trước.",
+      "min_duration": 5.35
+    }
+  ]
+}

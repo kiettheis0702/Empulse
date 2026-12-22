@@ -1,0 +1,199 @@
+/* ULAW 2027 · "công văn sống" — navy desk, ivory paper, one accent (Empire gold), red only for the trap. */
+:root {
+  --navy: #0f2236; --navy2: #173352; --ink: #152d46; --ivory: #fbf6ea; --paper: #f7f0e1; --muted: #8a97a8;
+  --gold: #faa414; --gold-d: #b65b0c; --gold-soft: rgba(250, 164, 20, .42); --red: #d9463b;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --vg-sub-color: #fbf6ea; --vg-sub-accent: #ffc24d; --vg-sub-size: 4.4rem; --vg-sub-bottom: 13.5%;
+  --vg-sub-dim: .62; --vg-sub-weight: 800;
+  --vg-sub-shadow: 0 .3rem 1.6rem rgba(5, 12, 22, .85), 0 0 .3rem rgba(5, 12, 22, .9);
+}
+body { background: radial-gradient(120% 80% at 50% 28%, #1d3b5d 0%, #12263d 48%, #0a1828 100%); color: var(--ivory); font-family: 'Be Vietnam Pro', sans-serif; }
+.vg-cue { text-wrap: balance; max-width: 88rem; }
+.vg-cue .vg-w { white-space: nowrap; }
+.nw { white-space: nowrap; }
+#vg-subs { padding: 0 8rem; }
+
+/* faint ledger lines on the desk */
+.ul-desk { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(251, 246, 234, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(251, 246, 234, .045) 1px, transparent 1px);
+  background-size: 6rem 6rem; -webkit-mask-image: radial-gradient(75% 60% at 50% 45%, #000 20%, transparent 78%); mask-image: radial-gradient(75% 60% at 50% 45%, #000 20%, transparent 78%); }
+.ul-glow { position: absolute; width: 110rem; height: 110rem; left: -15rem; top: 20rem; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(250, 164, 20, .13), transparent 62%); animation: ul-breathe 7s ease-in-out infinite both; }
+@keyframes ul-breathe { 50% { transform: translate(4rem, -3rem) scale(1.06); } }
+
+/* top bug: full Empire logo + topic pill + segmented progress */
+.ul-bug { position: absolute; left: 7rem; right: 7rem; top: 15.5rem; height: 6.4rem; display: flex; align-items: center; justify-content: space-between; z-index: 50; }
+.ul-logo { height: 5.4rem; display: block; filter: drop-shadow(0 .4rem 1.2rem rgba(0, 0, 0, .35)); }
+.ul-pill { font: 800 2.5rem/1 'Be Vietnam Pro'; letter-spacing: .12em; color: var(--gold); border: .25rem solid rgba(250, 164, 20, .75); border-radius: 10rem; padding: 1.1rem 2.2rem 1rem; }
+.ul-prog { position: absolute; left: 7rem; right: 7rem; top: 24.4rem; display: flex; gap: .8rem; z-index: 50; }
+.ul-prog i { flex: 1; height: .5rem; border-radius: 1rem; background: rgba(251, 246, 234, .16); overflow: hidden; position: relative; }
+.ul-prog i.done { background: rgba(250, 164, 20, .85); }
+.ul-prog i.now b { position: absolute; inset: 0; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+
+/* type */
+.ul-kicker { position: absolute; left: 7rem; right: 7rem; top: 30rem; font: 700 3rem/1.2 'Be Vietnam Pro'; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.ul-title { margin: 0; position: absolute; left: 7rem; right: 7rem; top: 36rem; font: 900 9.6rem/1.02 'Be Vietnam Pro'; letter-spacing: -.02em; color: var(--ivory); }
+.ul-title em, .ul-em { font-style: normal; color: var(--gold); }
+.ul-title .w { display: inline-block; }
+.serif { font-family: 'Playfair Display', serif; }
+
+/* paper */
+.ul-doc { position: absolute; background: var(--ivory); color: var(--ink); border-radius: 1.4rem;
+  box-shadow: 0 4rem 9rem rgba(2, 8, 16, .55), 0 .4rem 1.2rem rgba(2, 8, 16, .35); overflow: hidden; }
+.ul-doc::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(21, 45, 70, .035) 0 .2rem, transparent .2rem 5.6rem); }
+.ul-docline { height: 1.3rem; border-radius: 1rem; background: rgba(21, 45, 70, .13); margin: 1.6rem 0; }
+.ul-hl { background: linear-gradient(var(--gold-soft), var(--gold-soft)) no-repeat 0 88% / 0% 46%; padding: 0 .3rem; }
+.ul-hl.on { animation: ul-mark .75s var(--ease) both; }
+@keyframes ul-mark { to { background-size: 100% 46%; } }
+
+/* chips & cards */
+.ul-chip { display: inline-flex; align-items: center; gap: 1.4rem; background: var(--navy2); color: var(--ivory); border: .3rem solid rgba(250, 164, 20, .8);
+  border-radius: 2rem; padding: 1.6rem 2.6rem; font: 900 5.2rem/1 'Be Vietnam Pro'; letter-spacing: .01em; box-shadow: 0 2rem 4rem rgba(2, 8, 16, .45); }
+.ul-chip small { font: 600 2.6rem/1.15 'Be Vietnam Pro'; color: #c7d1dd; letter-spacing: 0; }
+.ul-tick { width: 4.4rem; height: 4.4rem; border-radius: 50%; background: var(--gold); color: var(--navy); display: grid; place-items: center; flex: none; }
+
+/* motion vocabulary (delays are set from JS) */
+.a-up { animation: ul-up .65s var(--ease) both; }
+.a-pop { animation: ul-pop .55s cubic-bezier(.34, 1.56, .64, 1) both; }
+.a-fade { animation: ul-fade .5s ease both; }
+.a-left { animation: ul-left .6s var(--ease) both; }
+.a-right { animation: ul-right .6s var(--ease) both; }
+.a-slam { animation: ul-slam .42s cubic-bezier(.2, 1.4, .4, 1) both; }
+.a-dim { animation: ul-dim .45s ease both; }
+.a-shake { animation: ul-shake .5s ease both; }
+@keyframes ul-up { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes ul-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes ul-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ul-left { from { opacity: 0; transform: translateX(-8rem); } to { opacity: 1; transform: none; } }
+@keyframes ul-right { from { opacity: 0; transform: translateX(8rem); } to { opacity: 1; transform: none; } }
+@keyframes ul-slam { from { opacity: 0; transform: scale(2.2) rotate(var(--rot, -8deg)); } to { opacity: 1; transform: scale(1) rotate(var(--rot, -8deg)); } }
+@keyframes ul-dim { to { opacity: .32; filter: saturate(.3); } }
+@keyframes ul-shake { 20% { transform: translateX(-1.4rem); } 40% { transform: translateX(1.2rem); } 60% { transform: translateX(-.8rem); } 80% { transform: translateX(.5rem); } }
+
+/* stamp */
+.ul-stamp { position: absolute; font: 900 4.4rem/1 'Be Vietnam Pro'; letter-spacing: .06em; color: var(--red); border: .6rem solid var(--red); border-radius: 1.2rem;
+  padding: 1.4rem 2.4rem; transform: rotate(var(--rot, -8deg)); background: rgba(251, 246, 234, .9); box-shadow: 0 1.4rem 3rem rgba(0, 0, 0, .3); }
+.ul-stamp.gold { color: var(--gold-d); border-color: var(--gold); }
+
+.ul-src { position: absolute; left: 7rem; right: 7rem; top: 140rem; font: 500 2.2rem/1.3 'Be Vietnam Pro'; color: rgba(251, 246, 234, .55); text-align: center; }
+
+/* ---------- shared extra motion ---------- */
+.a-settle { animation: ul-settle .9s var(--ease) both; }
+@keyframes ul-settle { from { transform: translateY(1.6rem) scale(1.015); } to { transform: none; } }
+.a-rise { animation: ul-rise .9s var(--ease) both; }
+@keyframes ul-rise { from { transform: translateY(7rem) rotate(var(--r, 0deg)); } to { transform: rotate(var(--r, 0deg)); } }
+
+/* ---------- 1 hook ---------- */
+.hk-doc { left: 8rem; top: 62.5rem; width: 85rem; padding: 4.4rem 5.2rem 4.6rem; --r: -1.4deg; transform: rotate(var(--r)); }
+.hk-top { font: 800 2.2rem/1.2 'Be Vietnam Pro'; letter-spacing: .14em; color: var(--gold-d); }
+.hk-h { font: 900 7.4rem/1.05 'Playfair Display', serif; margin-top: 2.8rem; color: var(--ink); }
+.hk-s { font: 600 2.9rem/1.25 'Be Vietnam Pro'; color: #4a5b70; margin-top: 2.2rem; }
+.hk-q { font: 500 4.3rem/1.38 'Be Vietnam Pro'; margin: 2.4rem 0 .8rem; }
+.hk-q b { font-weight: 800; }
+.hk-stamp { left: 61rem; top: 113rem; font-size: 4rem; }
+.hk-chips { position: absolute; left: 7rem; width: 87rem; top: 133rem; display: flex; justify-content: space-between; }
+
+/* ---------- 2 four methods ---------- */
+.pt-doc { left: 7rem; top: 54rem; width: 87rem; padding: 2.4rem 3.4rem; }
+.pt-row { position: relative; display: flex; align-items: center; gap: 2.6rem; padding: 3.5rem 2.4rem; border-radius: 1.2rem; z-index: 0; }
+.pt-row + .pt-row { border-top: .2rem solid rgba(21, 45, 70, .1); }
+.pt-n { font: 900 6.6rem/1 'Playfair Display', serif; color: var(--gold-d); width: 9rem; flex: none; }
+.pt-l { font: 800 5.6rem/1.1 'Be Vietnam Pro'; color: var(--ink); }
+.pt-s { font: 500 3.2rem/1.25 'Be Vietnam Pro'; color: #5a6b80; margin-top: .6rem; }
+.pt-glow { position: absolute; inset: 0; border-radius: 1.2rem; z-index: -1; background: linear-gradient(90deg, rgba(250, 164, 20, .34), rgba(250, 164, 20, .1)); box-shadow: inset 0 0 0 .35rem var(--gold); }
+.pt-tag { position: absolute; left: 71rem; top: 106rem; font: 900 2.8rem/1 'Be Vietnam Pro'; letter-spacing: .08em; color: var(--navy); background: var(--gold); padding: 1.2rem 2rem; border-radius: 1rem; transform: rotate(var(--rot)); box-shadow: 0 1rem 2.4rem rgba(0, 0, 0, .3); }
+
+/* ---------- 3 keys + door ---------- */
+.kh-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.kh-wire { fill: none; stroke: var(--gold); stroke-width: 5; stroke-linecap: round; }
+.kh-card { display: flex; align-items: center; gap: 2.6rem; padding: 0 3rem; background: var(--ivory); color: var(--ink); border-radius: 1.6rem; box-shadow: 0 2.4rem 5rem rgba(2, 8, 16, .45); }
+.kh-key { width: 8rem; height: 8rem; border-radius: 50%; background: rgba(250, 164, 20, .18); color: var(--gold-d); display: grid; place-items: center; flex: none; }
+.kh-name { font: 900 6.4rem/1 'Be Vietnam Pro'; }
+.kh-org { font: 600 3rem/1.2 'Be Vietnam Pro'; color: #5a6b80; margin-top: .7rem; }
+.kh-door { perspective: 120rem; border-radius: 15rem 15rem 1.8rem 1.8rem; background: #07121f; box-shadow: inset 0 0 0 .5rem rgba(250, 164, 20, .85), 0 3rem 7rem rgba(0, 0, 0, .5); }
+.kh-light { position: absolute; inset: 1.4rem; border-radius: 14rem 14rem 1rem 1rem; z-index: 1;
+  background: radial-gradient(70% 60% at 50% 55%, #fff3cf 0%, #ffc24d 35%, rgba(250, 164, 20, .2) 75%, transparent 100%); }
+.kh-leaf { position: absolute; inset: 1.4rem; border-radius: 14rem 14rem 1rem 1rem; z-index: 2; transform-origin: 0 50%;
+  background: linear-gradient(180deg, #23466d, #142c47); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3rem; color: var(--ivory); backface-visibility: hidden; }
+.kh-open { animation: kh-open .9s var(--ease) both; }
+@keyframes kh-open { to { transform: scaleX(.06); filter: brightness(.45); } }
+.kh-lbl { font: 900 10rem/1 'Playfair Display', serif; color: var(--gold); }
+.kh-sub { font: 800 3.6rem/1 'Be Vietnam Pro'; letter-spacing: .1em; }
+.kh-hole { margin-top: 2rem; color: rgba(251, 246, 234, .7); }
+.kh-ok { position: absolute; left: 72rem; top: 91rem; width: 14rem; height: 14rem; border-radius: 50%; background: var(--navy); color: var(--gold); display: grid; place-items: center; z-index: 5; box-shadow: 0 0 0 .5rem var(--gold), 0 1rem 3rem rgba(0, 0, 0, .35); }
+
+/* ---------- 4 conversion gauge ---------- */
+.qd-chips { position: absolute; left: 7rem; right: 7rem; top: 61rem; display: flex; justify-content: center; gap: 3rem; }
+.qd-chip { font: 900 4rem/1 'Be Vietnam Pro'; padding: 1.3rem 2.6rem; border: .3rem solid rgba(250, 164, 20, .7); border-radius: 1.4rem; background: var(--navy2); }
+.qd-gauge svg { width: 100%; height: 100%; overflow: visible; }
+.qd-arc, .qd-fill { fill: none; stroke-width: 34; stroke-linecap: round; }
+.qd-arc { stroke: rgba(251, 246, 234, .13); }
+.qd-fill { stroke: var(--gold); stroke-dasharray: 880; stroke-dashoffset: 880; }
+.qd-num { font: 700 30px 'Be Vietnam Pro'; fill: #9fb0c3; }
+.qd-needle { stroke: var(--ivory); stroke-width: 10; stroke-linecap: round; }
+.qd-hub { fill: var(--gold); }
+.qd-q { position: absolute; left: 0; right: 0; top: 9.5rem; text-align: center; font: 900 12rem/1 'Playfair Display', serif; color: var(--gold); opacity: 0; }
+.qd-plus { position: absolute; left: 7rem; right: 7rem; top: 114rem; text-align: center; font: 700 3.8rem/1.2 'Be Vietnam Pro'; color: var(--ivory); }
+.qd-stamp { left: 32rem; top: 98.5rem; font-size: 3.8rem; }
+.qd-flow { position: absolute; left: 7rem; right: 7rem; top: 121rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.4rem 1.6rem; }
+.qd-in { font: 700 3.3rem/1.2 'Be Vietnam Pro'; padding: 1.4rem 2.2rem; border-radius: 1.2rem; background: rgba(251, 246, 234, .1); border: .2rem solid rgba(251, 246, 234, .28); }
+.qd-op { font: 800 4rem/1 'Be Vietnam Pro'; color: var(--gold); }
+.qd-out { font: 900 3.6rem/1 'Be Vietnam Pro'; padding: 1.5rem 3rem; border-radius: 1.2rem; background: var(--gold); color: var(--navy); }
+.qd-down { flex-basis: 100%; text-align: center; line-height: .8; }
+
+/* ---------- 5 trap ---------- */
+.by-red { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 75% at 50% 38%, transparent 35%, rgba(217, 70, 59, .3) 100%); }
+.by-k { color: #ff8a7a; display: flex; align-items: center; gap: 1.2rem; }
+.by-t { color: #ff5c4d; }
+.by-tags { position: absolute; left: 7rem; top: 60rem; display: flex; gap: 1.6rem; }
+.by-tag { font: 700 3.2rem/1 'Be Vietnam Pro'; padding: 1.2rem 2.4rem; border: .25rem solid rgba(251, 246, 234, .5); border-radius: 10rem; }
+.by-doc { left: 7rem; top: 70rem; width: 87rem; padding: 3.8rem 4.4rem; }
+.by-cite { font: 800 2.4rem/1.2 'Be Vietnam Pro'; letter-spacing: .12em; color: var(--gold-d); text-transform: uppercase; }
+.by-q { font: 700 5.6rem/1.25 'Be Vietnam Pro'; margin: 1.4rem 0 0; color: var(--ink); }
+.by-case { position: absolute; left: 7rem; top: 101rem; width: 87rem; padding: 3rem 4rem; border-radius: 1.6rem; background: rgba(7, 17, 29, .78); border: .25rem solid rgba(251, 246, 234, .15); display: grid; gap: 2rem; }
+.by-row { display: flex; align-items: center; gap: 2.4rem; font: 800 5rem/1.1 'Be Vietnam Pro'; }
+.by-ic { width: 6.4rem; height: 6.4rem; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.by-ic.ok { background: var(--gold); color: var(--navy); }
+.by-ic.no { background: var(--red); color: #fff; }
+.by-stamp { left: 19rem; top: 129rem; font-size: 5rem; }
+
+/* ---------- 6 thresholds ---------- */
+.ng-cal { background: var(--ivory); color: var(--ink); border-radius: 1.8rem; overflow: hidden; text-align: center; box-shadow: 0 3rem 6rem rgba(2, 8, 16, .5); transform-origin: 50% 0; height: 40rem !important; }
+.ng-flip { animation: ng-flip .8s var(--ease) both; }
+@keyframes ng-flip { from { opacity: 0; transform: perspective(80rem) rotateX(-85deg); } to { opacity: 1; transform: none; } }
+.ng-mo { background: #1d3b5d; color: var(--gold); font: 800 2.6rem/1 'Be Vietnam Pro'; letter-spacing: .14em; padding: 1.8rem; }
+.ng-d { font: 900 16rem/.95 'Playfair Display', serif; margin: 2.4rem 0 3.2rem; }
+.ng-lb { font: 800 3.6rem/1.2 'Be Vietnam Pro'; }
+.ng-note { position: absolute; left: 7rem; right: 7rem; top: 103rem; text-align: center; font: 600 2.8rem/1.3 'Be Vietnam Pro'; color: rgba(251, 246, 234, .72); }
+.ng-tbl { position: absolute; left: 7rem; top: 110rem; width: 87rem; display: grid; gap: 1.8rem; }
+.ng-r { display: flex; align-items: center; gap: 1.6rem; padding: 2.4rem 2.8rem; background: rgba(251, 246, 234, .08); border-radius: 1.6rem; border: .2rem solid rgba(251, 246, 234, .14); }
+.ng-who { font: 800 4.4rem/1.1 'Be Vietnam Pro'; flex: 1; }
+.ng-pill { font: 800 3rem/1 'Be Vietnam Pro'; padding: 1rem 2.2rem; border-radius: 10rem; background: var(--gold); color: var(--navy); }
+.ng-pill.off { background: transparent; color: rgba(251, 246, 234, .32); border: .2rem dashed rgba(251, 246, 234, .3); text-decoration: line-through; }
+
+/* ---------- 7 majors ---------- */
+.ga-grid { position: absolute; left: 7rem; top: 52rem; width: 87rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; }
+.ga-tile { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1.8rem 0 2.2rem; height: 10.4rem;
+  background: var(--ivory); color: var(--ink); border-radius: 1.3rem; font: 800 3.15rem/1.1 'Be Vietnam Pro'; white-space: nowrap; box-shadow: 0 1.2rem 2.6rem rgba(2, 8, 16, .35); }
+.ga-tile.new { background: #fff1cf; box-shadow: inset 0 0 0 .35rem var(--gold), 0 1.2rem 2.6rem rgba(2, 8, 16, .35); }
+.ga-ck { width: 4.2rem; height: 4.2rem; border-radius: 50%; background: var(--gold); color: var(--navy); display: grid; place-items: center; flex: none; }
+.ga-new { position: absolute; right: 7rem; top: -1.8rem; background: var(--red); color: #fff; font: 900 2.2rem/1 'Be Vietnam Pro'; letter-spacing: .08em; padding: .8rem 1.4rem; border-radius: .8rem; }
+.ga-band { position: absolute; left: 7rem; right: 7rem; top: 126rem; text-align: center; font: 700 4.4rem/1.2 'Be Vietnam Pro'; padding: 2.4rem; background: var(--gold); color: var(--navy); border-radius: 1.6rem; box-shadow: 0 2rem 4rem rgba(0, 0, 0, .35); }
+.ga-band b { font-weight: 900; }
+
+/* ---------- 8 CTA ---------- */
+.ct-t { top: 36rem; text-align: center; font-size: 8.4rem; }
+.ct-halo { position: absolute; left: 4rem; right: 4rem; top: 47rem; height: 34rem; pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(250, 164, 20, .28), transparent 70%); }
+.ct-logo { position: absolute; left: 11rem; width: 86rem; top: 57.5rem; filter: drop-shadow(0 1.2rem 3rem rgba(0, 0, 0, .45)); }
+.ct-in { animation: ct-in 1s var(--ease) both; }
+@keyframes ct-in { from { opacity: 0; transform: scale(.82); filter: blur(1rem); } to { opacity: 1; transform: none; filter: none; } }
+.ct-pulse { animation: ct-pulse 2.4s ease-in-out infinite both; }
+@keyframes ct-pulse { 50% { transform: scale(1.08); opacity: .7; } }
+.ct-acts { position: absolute; left: 13rem; right: 13rem; top: 81rem; display: grid; gap: 2.2rem; }
+.ct-btn { display: flex; align-items: center; gap: 2.4rem; padding: 2.6rem 3.2rem; border-radius: 2rem; background: rgba(251, 246, 234, .08); border: .25rem solid rgba(251, 246, 234, .2); font: 800 3.9rem/1.1 'Be Vietnam Pro'; }
+.ct-btn.main { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+.ct-ic { width: 7rem; height: 7rem; border-radius: 50%; background: rgba(250, 164, 20, .2); color: var(--gold); display: grid; place-items: center; flex: none; }
+.ct-btn.main .ct-ic { background: var(--navy); }
+.ct-src { top: 135rem; }

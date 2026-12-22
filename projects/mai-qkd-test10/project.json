@@ -1,0 +1,27 @@
+{
+  "title": "Thì quá khứ đơn – test 10s công thức",
+  "slug": "mai-qkd-test10",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": { "provider": "studio", "name": "ngoc-huyen-2-0", "model": "voxcpm2", "style": "tiktok-viral", "rate": "+15%" },
+  "music": { "file": "none" },
+  "sfx": "rich",
+  "brand": { "name": "Mai Tiếng Anh", "handle": "@mai.ting.anh" },
+  "scenes": [
+    {
+      "id": "formula",
+      "kind": "custom",
+      "narration": "Với động từ thường, câu khẳng định chia động từ ở dạng vê hai: <en>She watched TV last night.</en> Nhưng khi đã có <en>didn't</en>, động từ phải trở về nguyên mẫu: <en>She didn't watch TV last night.</en>",
+      "image": "media/mai-desk.png",
+      "sfx_cues": [
+        { "type": "paper", "t": 0.05, "volume": 0.5 },
+        { "type": "shutter", "t": 0.35, "volume": 0.6 },
+        { "type": "pop", "at": "khẳng định", "volume": 0.35 },
+        { "type": "impact", "at": "night", "volume": 0.35 },
+        { "type": "swish", "at": "Nhưng", "volume": 0.45 },
+        { "type": "ding", "at": "nguyên mẫu", "volume": 0.4 }
+      ]
+    }
+  ]
+}

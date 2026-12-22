@@ -1,0 +1,66 @@
+{
+  "title": "Video 4 — thử hướng hình mới (v2), giọng Edge TẠM",
+  "slug": "mai-qkht-kurz-v2test",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "studio",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "v2-form-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-thuoc.png",
+          "caption": "mai-thuoc"
+        }
+      ],
+      "narration": "Thì quá khứ hoàn thành có công thức chung là chủ ngữ, cộng hét, cộng động từ ở dạng quá khứ phân từ, tức là vê ba hoặc vê e đê.",
+      "sfx_cues": [
+        {
+          "type": "sci-fi-powerup",
+          "volume": 0.18,
+          "at": "công thức chung"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "chủ ngữ"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.3,
+          "at": "hét"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.3,
+          "at": "động từ"
+        },
+        {
+          "type": "shimmer-aha",
+          "volume": 0.28,
+          "at": "vê ba"
+        },
+        {
+          "type": "shimmer-aha",
+          "volume": 0.25,
+          "at": "vê e đê"
+        }
+      ]
+    }
+  ]
+}

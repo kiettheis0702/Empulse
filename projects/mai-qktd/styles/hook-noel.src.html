@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+  /* STYLE D — Thiệp Noel: green velvet, gold foil serif, candy-cane "-ing" bar, gift tags, ornaments */
+  :root {
+    --cream: #FBF3DC; --gold: #E8C468; --gold2: #D4A63A; --red: #D6453A; --deep: #0C3730;
+    --vg-sub-color: #FBF3DC; --vg-sub-accent: #F7E08B; --vg-sub-size: 4.4rem; --vg-sub-weight: 800;
+    --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-dim: .6;
+  }
+  body { background: radial-gradient(circle at 45% 32%, #1D604D, #0E3B30 55%, #061F19); }
+  .velvet { position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.018) 0 .4rem, transparent .4rem 1.2rem); }
+  .bokeh { position: absolute; inset: 0; overflow: hidden; }
+  .bokeh i { position: absolute; border-radius: 50%; filter: blur(1.4rem); animation: float 7s ease-in-out infinite; }
+  .spark { position: absolute; width: 2.4rem; height: 2.4rem; background: #FFF3C4; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); animation: twinkle 1.8s ease-in-out infinite; }
+  svg.garland { position: absolute; left: 0; top: 0; width: 108rem; height: 18rem; overflow: visible; }
+
+  #vg-subs { left: 12rem; right: 30rem; bottom: 48rem; height: 12.6rem; padding: 0 2.6rem; box-sizing: border-box; align-items: center;
+    background: rgba(6,31,25,.88); border: .3rem solid var(--gold2); border-radius: 2rem; box-shadow: 0 0 0 .6rem rgba(212,166,58,.15); animation: dockIn .45s .25s both; }
+  .vg-cue { text-wrap: balance; padding: 0; background: transparent; line-height: 1.24; }
+
+  .kicker { position: absolute; left: 12rem; top: 19rem; font: 700 3.2rem/1 'Be Vietnam Pro'; letter-spacing: .22em; color: var(--gold); animation: rise .5s both; }
+  .t1 { position: absolute; left: 11.4rem; top: 25.6rem; font: italic 700 13.4rem/1.05 'Playfair Display'; color: var(--cream); white-space: nowrap; animation: rise .55s .05s cubic-bezier(.2,1.2,.4,1) both; }
+  .t2 { position: absolute; left: 12rem; top: 39.4rem; padding-top: 3.4rem; font: 900 11.2rem/1.05 'Playfair Display'; letter-spacing: .01em; white-space: nowrap; animation: rise .55s .15s cubic-bezier(.2,1.2,.4,1) both;
+    background: linear-gradient(100deg, #B8862A 0%, #F7E08B 28%, #D4A63A 48%, #FFF2B8 62%, #B8862A 100%); background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .4rem 1rem rgba(0,0,0,.35)); }
+  .t2.shine { animation: rise .55s .15s cubic-bezier(.2,1.2,.4,1) both, shimmer 2.4s linear infinite; }
+
+  .cane { position: absolute; left: 13.6rem; top: 59.2rem; height: 4rem; width: 14rem; border-radius: 2rem;
+    background: repeating-linear-gradient(-45deg, #F7F2E4 0 1.4rem, var(--red) 1.4rem 2.8rem); background-size: 3.96rem 3.96rem; animation: flow .7s linear infinite;
+    box-shadow: 0 .6rem 1.4rem rgba(0,0,0,.35), inset 0 -.6rem 0 rgba(0,0,0,.12); }
+  .cane .knob { position: absolute; left: -1.4rem; top: -.8rem; width: 5.6rem; height: 5.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF2B8, var(--gold2) 60%, #8C6418); }
+  .cane .tag { position: absolute; right: -9.4rem; top: 50%; margin-top: -2.8rem; height: 5.6rem; padding: 0 1.8rem 0 2.8rem; display: flex; align-items: center;
+    font: 900 3.2rem/1 'Be Vietnam Pro'; color: var(--deep); background: var(--cream); clip-path: polygon(1.6rem 0, 100% 0, 100% 100%, 1.6rem 100%, 0 50%); }
+
+  .tags { position: absolute; left: 12rem; top: 69.4rem; display: flex; align-items: flex-start; gap: 1.4rem; }
+  .gt { position: relative; font: 800 4.4rem/1 'Be Vietnam Pro'; color: var(--deep); background: var(--cream); padding: 1.9rem 2.4rem 1.9rem 3.8rem;
+    clip-path: polygon(1.8rem 0, 100% 0, 100% 100%, 1.8rem 100%, 0 50%); transform-origin: 0 50%; animation: swing .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .gt::before { content: ''; position: absolute; left: 1.6rem; top: 50%; width: 1.2rem; height: 1.2rem; margin-top: -.6rem; border-radius: 50%; background: #0E3B30; }
+  .gt.be { background: #F7E08B; } .gt.v { background: #CDEFD9; }
+  .pl { font: 700 4.6rem/1 'Playfair Display'; color: var(--gold); padding-top: 1.6rem; }
+
+  .host { position: absolute; left: 12rem; top: 87.5rem; width: 22rem; animation: hostIn .6s .3s cubic-bezier(.2,1.5,.4,1) both, hostHop .7s cubic-bezier(.3,1.6,.4,1) forwards; }
+  .host img { display: block; width: 100%; filter: drop-shadow(0 1.4rem 2.4rem rgba(0,0,0,.45)); animation: bob 2.6s ease-in-out infinite; }
+
+  .list { position: absolute; left: 37rem; top: 88.5rem; width: 41rem; display: flex; flex-direction: column; gap: 1.5rem; }
+  .orn { position: relative; height: 7.6rem; border-radius: 3.8rem; border: .25rem solid rgba(232,196,104,.55); background: rgba(6,31,25,.55);
+    display: flex; align-items: center; gap: 1.6rem; padding: 0 1.4rem 0 1.4rem; box-sizing: border-box; animation: drop .5s cubic-bezier(.2,1.5,.4,1) both, glow .5s both; }
+  .orn .ball { position: relative; width: 5rem; height: 5rem; flex: none; }
+  .orn .ball b { position: absolute; inset: .6rem 0 0 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF9C8E, var(--red) 55%, #7E1D14); animation: toGold .45s both; }
+  .orn .ball s { position: absolute; left: 1.7rem; top: 0; width: 1.6rem; height: 1.2rem; border-radius: .3rem; background: var(--gold2); }
+  .orn .lb { font: 800 3.9rem/1 'Be Vietnam Pro'; color: var(--cream); white-space: nowrap; }
+  .orn .st { margin-left: auto; width: 4.6rem; height: 4.6rem; display: grid; place-items: center; font: 900 3.4rem/1 'Be Vietnam Pro'; border-radius: 50%; flex: none; }
+  .orn .q { background: var(--red); color: var(--cream); animation: fadeOut .25s both; }
+  .orn .star { position: absolute; right: 1.4rem; background: #F7E08B; color: var(--deep); animation: popIn .45s cubic-bezier(.2,1.7,.4,1) both; }
+
+  @keyframes dockIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { from { background-position: 0% 0; } to { background-position: 220% 0; } }
+  @keyframes flow { to { background-position: 3.96rem 0; } }
+  @keyframes swing { 0% { opacity: 0; transform: rotate(-24deg) translateY(-3rem); } 60% { opacity: 1; transform: rotate(6deg); } 100% { opacity: 1; transform: rotate(0); } }
+  @keyframes drop { from { opacity: 0; transform: translateY(-4rem); } to { opacity: 1; transform: none; } }
+  @keyframes glow { to { border-color: var(--gold); box-shadow: 0 0 2.4rem rgba(232,196,104,.35); } }
+  @keyframes toGold { to { background: radial-gradient(circle at 35% 30%, #FFF2B8, var(--gold2) 55%, #8C6418); } }
+  @keyframes fadeOut { to { opacity: 0; transform: scale(.4) rotate(40deg); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(.3) rotate(-90deg); } to { opacity: 1; transform: none; } }
+  @keyframes float { 50% { transform: translateY(-3rem); } }
+  @keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  @keyframes hostIn { from { opacity: 0; transform: translateY(8rem) scale(.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
+  @keyframes hostHop { 0% { transform: none; } 30% { transform: translateY(-3rem) rotate(-4deg) scale(1.06); } 60% { transform: translateY(0) rotate(2deg); } 100% { transform: none; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-1rem) rotate(1.5deg); } }
+</style>
+</head>
+<body>
+<div class="velvet"></div>
+<div class="bokeh" id="bokeh"></div>
+<svg class="garland" id="garland" viewBox="0 0 1080 180"></svg>
+<div class="kicker">✦ TẤT TẦN TẬT VỀ THÌ</div>
+<div class="t1">Quá khứ</div>
+<div class="t2 shine">TIẾP DIỄN</div>
+<div class="cane" id="cane"><div class="knob"></div><div class="tag">-ing</div></div>
+<div class="tags" id="tags"></div>
+<div class="host" id="host"></div>
+<div class="list" id="list"></div>
+<script>
+/*__COMMON__*/
+(function () {
+  const rnd = VG.rand(11);
+  /* soft bokeh lights + twinkling sparks */
+  const bk = document.getElementById('bokeh');
+  const cols = ['rgba(232,196,104,.35)', 'rgba(214,69,58,.3)', 'rgba(143,227,182,.22)'];
+  for (let i = 0; i < 16; i++) {
+    const b = VG.el('i'), s = 4 + rnd() * 9;
+    b.style.cssText = `left:${(rnd() * 108).toFixed(1)}rem;top:${(rnd() * 192).toFixed(1)}rem;width:${s.toFixed(1)}rem;height:${s.toFixed(1)}rem;background:${cols[i % 3]};animation-delay:${(-rnd() * 7).toFixed(2)}s`;
+    bk.appendChild(b);
+  }
+  [[84, 24], [97, 40], [90, 60], [8, 30], [6, 70]].forEach(([x, y], i) => {
+    const s = VG.el('div', 'spark'); s.style.cssText = `left:${x}rem;top:${y}rem;animation-delay:${(-i * 0.37).toFixed(2)}s`; document.body.appendChild(s);
+  });
+  /* garland across the top edge (decor only, above the safe zone) */
+  const g = document.getElementById('garland');
+  g.appendChild(VG.svg('path', { d: 'M-20 30 Q135 105 270 40 T540 40 T810 40 T1100 30', fill: 'none', stroke: '#1F7A55', 'stroke-width': 14, 'stroke-linecap': 'round' }));
+  g.appendChild(VG.svg('path', { d: 'M-20 30 Q135 105 270 40 T540 40 T810 40 T1100 30', fill: 'none', stroke: '#2FA36F', 'stroke-width': 5, 'stroke-dasharray': '4 14', 'stroke-linecap': 'round' }));
+  [[90, 74, '#D6453A'], [200, 66, '#E8C468'], [340, 62, '#D6453A'], [470, 50, '#E8C468'], [610, 58, '#D6453A'], [740, 62, '#E8C468'], [880, 66, '#D6453A'], [1000, 50, '#E8C468']].forEach(([x, y, c]) => {
+    g.appendChild(VG.svg('line', { x1: x, y1: y - 22, x2: x, y2: y, stroke: '#E8C468', 'stroke-width': 2 }));
+    g.appendChild(VG.svg('circle', { cx: x, cy: y + 12, r: 13, fill: c }));
+    g.appendChild(VG.svg('circle', { cx: x - 4, cy: y + 7, r: 4, fill: 'rgba(255,255,255,.6)' }));
+  });
+
+  /* candy-cane "-ing" bar keeps stretching: an action that is still going on */
+  const cane = document.getElementById('cane');
+  VG.addSeek((t) => { const k = VG.ease(VG.clamp(t / Math.max(1, T - 0.6), 0, 1)); cane.style.width = (12 + 57 * k).toFixed(2) + 'rem'; });
+
+  /* formula as three gift tags */
+  const tags = document.getElementById('tags');
+  [['gt s', 'S'], ['pl', '+'], ['gt be', 'was/were'], ['pl', '+'], ['gt v', 'V-ing']].forEach(([c, txt], i) => {
+    const e = VG.el('div', c, VG.esc(txt)); VG.reveal(e, 0.6 + i * 0.12); if (c === 'pl') e.style.animation = 'rise .4s both'; tags.appendChild(e);
+  });
+
+  /* four ornaments: red bauble + "?" turn gold with a star at "Cùng chị Mai" */
+  const list = document.getElementById('list');
+  ITEMS.forEach(([, label], i) => {
+    const o = VG.el('div', 'orn');
+    const tOk = tFix + 0.25 + i * 0.14;
+    o.style.animationDelay = (itemT[i] - 0.05).toFixed(3) + 's, ' + tOk.toFixed(3) + 's';
+    const ball = VG.el('div', 'ball'); const bb = VG.el('b'); bb.style.animationDelay = tOk.toFixed(3) + 's'; ball.appendChild(VG.el('s')); ball.appendChild(bb); o.appendChild(ball);
+    o.appendChild(VG.el('div', 'lb', VG.esc(label)));
+    const q = VG.el('div', 'st q', '?'); q.style.animationDelay = (tOk - 0.1).toFixed(3) + 's'; o.appendChild(q);
+    const st = VG.el('div', 'st star', '★'); VG.reveal(st, tOk + 0.1); o.appendChild(st);
+    list.appendChild(o);
+  });
+
+  const host = document.getElementById('host');
+  const img = VG.el('img'); img.src = stickerUrl('yeu-tinh'); img.alt = ''; host.appendChild(img);
+  host.style.animationDelay = '.3s, ' + (tMai - 0.05).toFixed(3) + 's';
+})();
+/*__SUBS__*/
+</script>
+</body>
+</html>

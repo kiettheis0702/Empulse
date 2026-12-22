@@ -1,0 +1,467 @@
+{
+  "title": "2 phút chinh phục thì quá khứ hoàn thành — bản nháp giọng Edge tạm",
+  "slug": "mai-qkht-nhap-giong-tam",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-cay-thong.png",
+          "caption": "mai-cay-thong"
+        }
+      ],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn kiến thức về thì quá khứ hoàn thành, từ cấu trúc, cách dùng cho đến dấu hiệu nhận biết. Đây là một trong những thì quan trọng thường xuất hiện trong các bài kiểm tra tiếng Anh. Cùng bắt đầu nhé!",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "t": 0.05
+        },
+        {
+          "type": "typing-burst",
+          "volume": 0.3,
+          "t": 0.3
+        },
+        {
+          "type": "ding-airplane",
+          "volume": 0.4,
+          "at": "hai phút"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "cách dùng"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "dấu hiệu"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.4,
+          "at": "kiểm tra"
+        },
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "at": "cùng bắt đầu"
+        }
+      ]
+    },
+    {
+      "id": "form-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-thuoc.png",
+          "caption": "mai-thuoc"
+        }
+      ],
+      "narration": "Đầu tiên là cấu trúc. Thì quá khứ hoàn thành có công thức chung là: <en>subject, plus had.</en> Theo sau là động từ ở dạng quá khứ phân từ, tức là vê ba hoặc vê e đê.",
+      "sfx_cues": [
+        {
+          "type": "glitch-logo",
+          "volume": 0.35,
+          "t": 0.05
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "subject"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "had"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "động từ"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "vê ba"
+        }
+      ]
+    },
+    {
+      "id": "form-2",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Với câu khẳng định, ta có: <en>subject, plus had, plus past participle.</en> Với câu phủ định, ta thêm nót sau trợ động từ, tạo thành: <en>had not, or hadn't.</en>",
+      "sfx_cues": [
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "khẳng định"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "phủ định"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "nót"
+        },
+        {
+          "type": "ding-airplane",
+          "volume": 0.4,
+          "at": "had not"
+        }
+      ]
+    },
+    {
+      "id": "form-3",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuyet-tuan-loc-v2.png",
+          "caption": "mai-tuyet-tuan-loc-v2"
+        }
+      ],
+      "narration": "Còn với câu nghi vấn, ta đưa trợ động từ lên đầu câu, sau đó đến chủ ngữ và động từ dạng vê ba hoặc vê e đê. Ví dụ như sau: <en>Had she left?</en> Các em chỉ cần nhớ một điều: với tất cả các chủ ngữ, dù là số ít hay số nhiều, ta đều dùng: <en>had, not has or have.</en>",
+      "sfx_cues": [
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "nghi vấn"
+        },
+        {
+          "type": "swipe-organic",
+          "volume": 0.4,
+          "at": "đầu câu"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "một điều"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "tất cả"
+        }
+      ]
+    },
+    {
+      "id": "use-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuan-loc-hop-qua.png",
+          "caption": "mai-tuan-loc-hop-qua"
+        }
+      ],
+      "narration": "Tiếp theo là ba cách dùng quan trọng nhất của thì quá khứ hoàn thành. Thứ nhất, diễn tả một hành động đã xảy ra và hoàn thành trước một hành động khác trong quá khứ. Các em xem ví dụ sau: <en>When I arrived, she had left.</en>",
+      "sfx_cues": [
+        {
+          "type": "glitch-logo",
+          "volume": 0.35,
+          "t": 0.05
+        },
+        {
+          "type": "pop-organic",
+          "volume": 0.4,
+          "at": "thứ nhất"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "ví dụ"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "arrived"
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "at": "had left"
+        }
+      ]
+    },
+    {
+      "id": "use-1b",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuan-loc-hop-qua.png",
+          "caption": "mai-tuan-loc-hop-qua"
+        }
+      ],
+      "narration": "Nghĩa là khi tôi đến, cô ấy đã rời đi rồi. Như vậy, hành động cô ấy rời đi xảy ra trước, còn hành động tôi đến xảy ra sau.",
+      "sfx_cues": [
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "nghĩa là"
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "at": "cô ấy rời đi xảy"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "tôi đến xảy"
+        }
+      ]
+    },
+    {
+      "id": "use-2",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-banh-gung.png",
+          "caption": "mai-banh-gung"
+        }
+      ],
+      "narration": "Thứ hai, diễn tả một hành động đã hoàn thành trước một thời điểm xác định trong quá khứ. Các em xem ví dụ sau: <en>By twenty twenty, he had graduated from university.</en> Có nghĩa là trước năm hai nghìn không trăm hai mươi, anh ấy đã tốt nghiệp đại học.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "volume": 0.4,
+          "at": "thứ hai"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "ví dụ"
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "at": "had graduated"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.4,
+          "at": "có nghĩa là"
+        }
+      ]
+    },
+    {
+      "id": "use-3",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuyet-mu-hong-v2.png",
+          "caption": "mai-tuyet-mu-hong-v2"
+        }
+      ],
+      "narration": "Thứ ba, diễn tả một hành động xảy ra trước và là nguyên nhân dẫn đến một kết quả trong quá khứ. Ví dụ: <en>She was tired because she had worked all day.</en> Cô ấy mệt vì đã làm việc cả ngày.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "volume": 0.4,
+          "at": "thứ ba"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "ví dụ"
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "at": "had worked"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.4,
+          "at": "cô ấy mệt"
+        }
+      ]
+    },
+    {
+      "id": "signs-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "mai-kinh"
+        }
+      ],
+      "narration": "Vậy làm thế nào để nhận biết thì quá khứ hoàn thành? Các em hãy ghi nhớ một số từ và cụm từ thường gặp như: <en>before, after, by the time, until then, already, just, and never.</en>",
+      "sfx_cues": [
+        {
+          "type": "glitch-logo",
+          "volume": 0.35,
+          "t": 0.05
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "before"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "after"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "by"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "until"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "already"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "just"
+        },
+        {
+          "type": "pop-rubber",
+          "volume": 0.4,
+          "at": "never"
+        }
+      ]
+    },
+    {
+      "id": "signs-2",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-yeu-tinh.png",
+          "caption": "mai-yeu-tinh"
+        }
+      ],
+      "narration": "Đặc biệt, hãy chú ý cấu trúc <en>by the time</en> cộng với một mệnh đề ở thì quá khứ đơn. Khi đó, hành động xảy ra trước thường được chia ở thì quá khứ hoàn thành. Tuy nhiên, các em đừng chỉ nhìn vào từ khóa để xác định thì nhé! Hãy chú ý đến ngữ cảnh và thứ tự xảy ra của các hành động.",
+      "sfx_cues": [
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "by the time"
+        },
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "at": "xảy ra trước"
+        },
+        {
+          "type": "warning-alert",
+          "volume": 0.25,
+          "at": "tuy nhiên"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "ngữ cảnh"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-qua-noel.png",
+          "caption": "mai-qua-noel"
+        }
+      ],
+      "narration": "Vậy là chúng ta đã cùng nhau chinh phục ba nội dung quan trọng của thì quá khứ hoàn thành. Đó là cấu trúc, cách dùng và dấu hiệu nhận biết.",
+      "sfx_cues": [
+        {
+          "type": "tape-stop-brake",
+          "volume": 0.45,
+          "t": 0.05
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "cách dùng"
+        },
+        {
+          "type": "confirm-bright",
+          "volume": 0.4,
+          "at": "dấu hiệu"
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-cay-thong.png",
+          "caption": "mai-cay-thong"
+        },
+        {
+          "path": "media/stickers/mai-banh-gung.png",
+          "caption": "mai-banh-gung"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-hong-v2.png",
+          "caption": "mai-tuyet-mu-hong-v2"
+        }
+      ],
+      "narration": "Hãy lưu video này lại để ôn tập và luyện tập thường xuyên nhé! Đừng quên theo dõi chị Mai để học thêm nhiều kiến thức tiếng Anh trung học cơ sở quan trọng và chinh phục các kỳ thi sắp tới!",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "lưu video"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "theo dõi"
+        },
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "at": "sắp tới"
+        }
+      ]
+    }
+  ]
+}

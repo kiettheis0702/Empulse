@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+  /* STYLE B — Bảng phấn: green chalkboard, chalk handwriting, chị Mai with a pointer */
+  :root {
+    --chalk: #F2F0E6; --cy: #FFE27A; --cm: #9EE6C0; --cr: #FF9A84;
+    --vg-sub-color: #F2F0E6; --vg-sub-accent: #FFE27A; --vg-sub-font: 'Patrick Hand', sans-serif; --vg-sub-weight: 400;
+    --vg-sub-size: 5.4rem; --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-dim: .55;
+  }
+  body { background:
+    radial-gradient(60rem 40rem at 28% 22%, rgba(255,255,255,.07), transparent 70%),
+    radial-gradient(50rem 50rem at 78% 78%, rgba(255,255,255,.05), transparent 70%),
+    linear-gradient(180deg, #275B4C, #1E4739 60%, #183C31); }
+  .streaks { position: absolute; inset: 0; background: repeating-linear-gradient(-24deg, rgba(255,255,255,.028) 0 3rem, transparent 3rem 10rem); }
+  .frame { position: absolute; inset: 0; border: 2.4rem solid #6E4B2C; box-shadow: inset 0 0 0 .6rem #4E331C, inset 0 0 7rem rgba(0,0,0,.5); pointer-events: none; }
+
+  #vg-subs { left: 12rem; right: 30rem; bottom: 48rem; height: 12.6rem; padding: 0 2.6rem; box-sizing: border-box; align-items: center;
+    background: rgba(12,34,27,.78); border: .35rem dashed rgba(242,240,230,.55); border-radius: 2rem; animation: dockIn .45s .25s both; }
+  .vg-cue { text-wrap: balance; padding: 0; background: transparent; line-height: 1.1; }
+
+  .chalk { filter: url(#chalkf); }
+  .kicker { position: absolute; left: 12rem; top: 16.2rem; font: 400 4.3rem/1 'Patrick Hand'; color: var(--cm); letter-spacing: .05em; animation: chalkIn .5s both; }
+  .t1 { position: absolute; left: 12rem; top: 24.2rem; font: 400 15.5rem/1 'Patrick Hand'; color: var(--chalk); white-space: nowrap; }
+  .t2 { position: absolute; left: 12rem; top: 44.2rem; font: 400 16rem/1 'Patrick Hand'; color: var(--cy); white-space: nowrap; }
+  .t1 .w, .t2 .w { display: inline-block; animation: chalkIn .3s both; }
+  .formula { position: absolute; left: 15rem; top: 75.4rem; font: 400 6.4rem/1 'Patrick Hand'; color: var(--chalk); white-space: nowrap; animation: chalkIn .4s .7s both; }
+  .formula b { font-weight: 400; color: var(--cy); } .formula i { font-style: normal; color: var(--cm); }
+  .ing { position: absolute; left: 87rem; top: 65.6rem; font: 400 5.6rem/1 'Patrick Hand'; color: var(--cy); animation: chalkIn .4s .4s both; }
+  svg.ink { position: absolute; left: 0; top: 0; width: 108rem; height: 192rem; overflow: visible; pointer-events: none; }
+  svg.ink path, svg.ink rect { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  .host { position: absolute; left: 12.5rem; top: 88.5rem; width: 24rem; animation: hostIn .6s .3s cubic-bezier(.2,1.5,.4,1) both, hostHop .7s cubic-bezier(.3,1.6,.4,1) forwards; }
+  .host img { display: block; width: 100%; filter: drop-shadow(0 1.4rem 2rem rgba(0,0,0,.4)); animation: bob 2.6s ease-in-out infinite; }
+  .host .mag { position: absolute; top: 1rem; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FF8A7A, #D23B2C 60%, #8E1E14); box-shadow: 0 .6rem 1rem rgba(0,0,0,.4); }
+
+  .list { position: absolute; left: 41rem; top: 88.5rem; width: 37rem; }
+  .item { position: relative; height: 8.8rem; display: flex; align-items: center; gap: 2.2rem; font: 400 6rem/1 'Patrick Hand'; color: var(--chalk); white-space: nowrap; animation: chalkIn .35s both; }
+  .item .bx { width: 5.4rem; height: 5.4rem; flex: none; }
+  .item .q { position: absolute; left: .9rem; top: 50%; margin-top: -3.2rem; font: 400 6.4rem/1 'Patrick Hand'; color: var(--cr); animation: fadeOut .25s both; }
+
+  @keyframes dockIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+  @keyframes chalkIn { from { opacity: 0; clip-path: inset(-60% 100% -60% -10%); } to { opacity: 1; clip-path: inset(-60% -10% -60% -10%); } }
+  @keyframes fadeOut { to { opacity: 0; transform: scale(.6) rotate(20deg); } }
+  @keyframes hostIn { from { opacity: 0; transform: translateY(8rem) scale(.7) rotate(-8deg); } to { opacity: 1; transform: none; } }
+  @keyframes hostHop { 0% { transform: none; } 30% { transform: translateY(-3rem) rotate(-4deg) scale(1.06); } 60% { transform: translateY(0) rotate(2deg); } 100% { transform: none; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-1rem) rotate(1.5deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="chalkf" x="-5%" y="-10%" width="110%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.2 0 0 0 2.05" result="a"/>
+    <feComposite in="SourceGraphic" in2="a" operator="in" result="s"/>
+    <feDisplacementMap in="s" in2="n" scale="2.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div class="streaks"></div>
+<div class="frame"></div>
+<div class="kicker chalk">Tất tần tật về thì</div>
+<div class="t1 chalk" id="t1"></div>
+<div class="t2 chalk" id="t2"></div>
+<svg class="ink chalk" id="ink" viewBox="0 0 1080 1920"></svg>
+<div class="ing chalk">-ing</div>
+<div class="formula chalk">S + <b>was/were</b> + <i>V-ing</i></div>
+<div class="host" id="host"></div>
+<div class="list chalk" id="list"></div>
+<script>
+/*__COMMON__*/
+(function () {
+  VG.wordSpans(document.getElementById('t1'), 'Quá khứ', { start: 0.05, step: 0.12 });
+  VG.wordSpans(document.getElementById('t2'), 'TIẾP DIỄN', { start: 0.3, step: 0.12 });
+  const ink = document.getElementById('ink');
+  const P = (d, color, w) => { const p = VG.svg('path', { d, stroke: color, 'stroke-width': w, 'data-vg-bg': '1' }); ink.appendChild(p); return p; };
+
+  /* underline under TIẾP DIỄN, timeline arrow, the "đang diễn ra" wave that keeps going all scene */
+  drawPath(P('M120 634 Q420 626 760 636', '#FFE27A', 7), 0.55, 0.5);
+  drawPath(P('M130 694 L850 694 M820 674 L852 694 L820 715', '#F2F0E6', 6), 0.35, 0.6);
+  drawPath(P(wave(140, 820, 672, 13, 34), '#9EE6C0', 6), 0.5, Math.max(2, T - 1.2));
+  /* chalk box around the formula */
+  drawPath(P('M124 742 L842 738 L846 840 L120 843 Z', 'rgba(242,240,230,.8)', 5), 0.65, 0.7);
+  /* doodle snowflake, top right */
+  const sf = VG.svg('g', { transform: 'translate(895 245)' }); ink.appendChild(sf);
+  ['M0 -62 L0 62', 'M-54 -31 L54 31', 'M-54 31 L54 -31', 'M-14 -48 L0 -36 L14 -48', 'M-14 48 L0 36 L14 48'].forEach((d, i) => {
+    const p = VG.svg('path', { d, stroke: '#F2F0E6', 'stroke-width': 5 }); sf.appendChild(p); drawPath(p, 0.6 + i * 0.08, 0.3);
+  });
+
+  /* checklist: box drawn, ? in red chalk, ticked with mint chalk at "Cùng chị Mai" */
+  const list = document.getElementById('list');
+  ITEMS.forEach(([, label], i) => {
+    const it = VG.el('div', 'item'); VG.reveal(it, itemT[i] - 0.05);
+    const bx = VG.svg('svg', { viewBox: '0 0 54 54', class: 'bx' });
+    const box = VG.svg('path', { d: 'M5 6 L49 4 L50 48 L4 50 Z', stroke: '#F2F0E6', 'stroke-width': 4, fill: 'none' });
+    bx.appendChild(box);
+    const tick = VG.svg('path', { d: 'M8 28 L22 44 L58 -6', stroke: '#9EE6C0', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    bx.appendChild(tick); bx.style.overflow = 'visible';
+    it.appendChild(bx);
+    const q = VG.el('div', 'q', '?'); q.style.animationDelay = (tFix + 0.15 + i * 0.14).toFixed(3) + 's'; it.appendChild(q);
+    it.appendChild(VG.el('span', null, VG.esc(label)));
+    list.appendChild(it);
+    drawPath(box, itemT[i], 0.35);
+    drawPath(tick, tFix + 0.25 + i * 0.14, 0.35);
+  });
+
+  /* chị Mai held on the board by two magnets */
+  const host = document.getElementById('host');
+  const img = VG.el('img'); img.src = stickerUrl('thuoc'); img.alt = ''; host.appendChild(img);
+  [['left', '4rem'], ['right', '4rem']].forEach(([side, v]) => { const m = VG.el('div', 'mag'); m.style[side] = v; host.appendChild(m); });
+  host.style.animationDelay = '.3s, ' + (tMai - 0.05).toFixed(3) + 's';
+})();
+/*__SUBS__*/
+</script>
+</body>
+</html>

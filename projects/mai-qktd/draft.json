@@ -1,0 +1,359 @@
+{
+  "title": "Tất tần tật về thì quá khứ tiếp diễn (bản nháp giọng Edge)",
+  "slug": "mai-qktd-draft",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+12%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tui-xach.png",
+          "caption": "tui-xach"
+        }
+      ],
+      "narration": "Thì quá khứ tiếp diễn là chủ điểm ngữ pháp quan trọng, nhưng nhiều bạn vẫn dễ nhầm về cách dùng, cấu trúc, dấu hiệu nhận biết và các lỗi sai thường gặp. Cùng chị Mai hệ thống lại kiến thức trọng tâm để chinh phục thì này nhé!",
+      "sfx_cues": [
+        {
+          "type": "whoosh",
+          "t": 0.05,
+          "volume": 0.45
+        },
+        {
+          "type": "pop",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "cấu trúc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "dấu hiệu",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "lỗi sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "cùng chị mai",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "use-1",
+      "kind": "custom",
+      "narration": "Đầu tiên là cách dùng. Thì quá khứ tiếp diễn được dùng trong bốn trường hợp phổ biến. Trường hợp một: diễn tả hành động đang xảy ra tại một thời điểm cụ thể trong quá khứ. Ví dụ: <en>At eight p.m. yesterday, I was watching TV.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-thuoc.png",
+          "caption": "thuoc"
+        }
+      ]
+    },
+    {
+      "id": "use-2",
+      "kind": "custom",
+      "narration": "Trường hợp hai: một hành động đang xảy ra thì có hành động khác xen vào. Hành động đang diễn ra chia quá khứ tiếp diễn, hành động xen vào chia quá khứ đơn. Ví dụ: <en>I was studying when my mother called me.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuyet-tuan-loc.png",
+          "caption": "tuyet-tuan-loc"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "impact",
+          "at": "xen vào",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "use-3",
+      "kind": "custom",
+      "narration": "Trường hợp ba: hai hành động xảy ra song song tại cùng một thời điểm trong quá khứ. Ví dụ: <en>While I was cooking, my sister was doing her homework.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-qua-noel.png",
+          "caption": "qua-noel"
+        }
+      ]
+    },
+    {
+      "id": "use-4",
+      "kind": "custom",
+      "narration": "Trường hợp bốn: hành động kéo dài trong một khoảng thời gian nhất định ở quá khứ, nhấn mạnh tính liên tục. Ví dụ: <en>They were working all day yesterday.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuyet-mu-nau.png",
+          "caption": "tuyet-mu-nau"
+        }
+      ]
+    },
+    {
+      "id": "form-pos",
+      "kind": "custom",
+      "narration": "Tiếp theo là cấu trúc, gồm ba dạng câu cơ bản. Câu khẳng định: chủ ngữ, cộng tu bi ở quá khứ, cộng động từ đuôi inh. Ví dụ: <en>She was reading a book.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-ban-hoc.png",
+          "caption": "ban-hoc"
+        }
+      ]
+    },
+    {
+      "id": "form-neg",
+      "kind": "custom",
+      "narration": "Câu phủ định, ta thêm nót vào ngay sau tu bi. Ví dụ: <en>She wasn't reading a book.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-ban-hoc.png",
+          "caption": "ban-hoc"
+        }
+      ]
+    },
+    {
+      "id": "form-q",
+      "kind": "custom",
+      "narration": "Câu nghi vấn, ta đưa tu bi lên đầu câu. Ví dụ: <en>Was she reading a book?</en> Trả lời là: <en>Yes, she was. No, she wasn't.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-ban-hoc.png",
+          "caption": "ban-hoc"
+        }
+      ]
+    },
+    {
+      "id": "signs-1",
+      "kind": "custom",
+      "narration": "Phần ba, dấu hiệu nhận biết. Hãy để ý các cụm chỉ thời điểm trong quá khứ như <en>at eight p.m. yesterday, at this time last night.</en> Cụm vào thời điểm đó là <en>at that moment.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "kinh"
+        }
+      ]
+    },
+    {
+      "id": "signs-2",
+      "kind": "custom",
+      "narration": "Ngoài ra, hãy để ý từ nối trong khi, như <en>while I was cooking</en>, từ nối khi, như <en>when my mother called</en>, và cụm suốt cả ngày hôm qua: <en>all day yesterday.</en> Lưu ý, hai từ nối này không phải lúc nào cũng là dấu hiệu cố định. Các em cần dựa vào ngữ cảnh để chọn thì phù hợp nhé!",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuyet-mu-hong.png",
+          "caption": "tuyet-mu-hong"
+        }
+      ]
+    },
+    {
+      "id": "err-1",
+      "kind": "custom",
+      "narration": "Phần bốn, năm lỗi sai thường gặp. Lỗi một: quên động từ tu bi. Viết <en>She reading a book</en> là sai. Phải sửa thành <en>She was reading a book.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-alien.png",
+          "caption": "alien"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-noel.png",
+          "caption": "tuyet-mu-noel"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "là sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "phải sửa",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "err-2",
+      "kind": "custom",
+      "narration": "Lỗi hai: nhầm tu bi với chủ ngữ số nhiều. Câu <en>They was playing football</en> là sai. Phải sửa thành <en>They were playing football.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-alien.png",
+          "caption": "alien"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-noel.png",
+          "caption": "tuyet-mu-noel"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "là sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "phải sửa",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "err-3",
+      "kind": "custom",
+      "narration": "Lỗi ba: thêm đuôi inh sai chính tả. Với động từ mếch, nhiều bạn giữ nguyên chữ e rồi thêm inh. Đúng là phải bỏ chữ e cuối, viết thành <en>making.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-alien.png",
+          "caption": "alien"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-noel.png",
+          "caption": "tuyet-mu-noel"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "giữ nguyên",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "bỏ chữ e",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "err-4",
+      "kind": "custom",
+      "narration": "Lỗi bốn: chia cả hai hành động cùng một thì khi có hành động xen vào. Nếu muốn nói mẹ gọi điện lúc mình đang xem ti vi, câu <en>I watched TV when my mother was calling me</en> là sai. Phải sửa thành <en>I was watching TV when my mother called me.</en>",
+      "images": [
+        {
+          "path": "media/stickers/mai-alien.png",
+          "caption": "alien"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-noel.png",
+          "caption": "tuyet-mu-noel"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "là sai",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "phải sửa",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "err-5",
+      "kind": "custom",
+      "narration": "Lỗi năm: nhầm quá khứ đơn với quá khứ tiếp diễn khi có mốc thời gian cụ thể. Các em cần xác định hành động đã kết thúc, hay đang diễn ra tại thời điểm được nhắc đến.",
+      "images": [
+        {
+          "path": "media/stickers/mai-kinh.png",
+          "caption": "kinh"
+        }
+      ]
+    },
+    {
+      "id": "recap",
+      "kind": "custom",
+      "narration": "Như vậy, để làm tốt bài tập về thì quá khứ tiếp diễn, các em cần nhớ bốn nội dung trọng tâm: cách dùng, cấu trúc, quy tắc thêm đuôi inh, và cách phân biệt với thì quá khứ đơn.",
+      "images": [
+        {
+          "path": "media/stickers/mai-cong-chua.png",
+          "caption": "cong-chua"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "tick",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "tick",
+          "at": "cấu trúc",
+          "volume": 0.35
+        },
+        {
+          "type": "tick",
+          "at": "quy tắc",
+          "volume": 0.35
+        },
+        {
+          "type": "ding",
+          "at": "phân biệt",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "kind": "custom",
+      "narration": "Hãy lưu video này lại để ôn tập thường xuyên nhé! Đừng quên theo dõi chị Mai để học thêm nhiều kiến thức tiếng Anh trung học cơ sở và chinh phục các kỳ thi sắp tới!",
+      "images": [
+        {
+          "path": "media/stickers/mai-yeu-tinh.png",
+          "caption": "yeu-tinh"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-noel.png",
+          "caption": "tuyet-mu-noel"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-tuan-loc.png",
+          "caption": "tuyet-tuan-loc"
+        },
+        {
+          "path": "media/stickers/mai-tuyet-mu-hong.png",
+          "caption": "tuyet-mu-hong"
+        }
+      ],
+      "sfx_cues": [
+        {
+          "type": "pop",
+          "at": "lưu video",
+          "volume": 0.35
+        },
+        {
+          "type": "pop",
+          "at": "theo dõi",
+          "volume": 0.35
+        }
+      ]
+    }
+  ]
+}

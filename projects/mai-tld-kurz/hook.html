@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mai TLĐ — Kurzgesagt-style hook + cấu trúc</title>
+<style>
+  @font-face { font-family: 'Mont'; src: url('fonts/Montserrat.ttf'); font-weight: 100 900; }
+  @font-face { font-family: 'Hand'; src: url('fonts/PatrickHand-Regular.ttf'); }
+  html, body { margin: 0; padding: 0; background: #0B3F37; }
+  body { width: 1080px; height: 1920px; overflow: hidden; position: relative; }
+  .shot { position: absolute; inset: 0; transform-origin: 450px 900px; will-change: transform, filter, opacity; }
+  .shot svg { position: absolute; inset: 0; display: block; }
+  svg text { font-family: 'Mont'; }
+  #cap { position: absolute; left: 130px; width: 640px; bottom: 488px; text-align: center;
+         font: 600 46px/1.3 'Mont'; color: #fff; text-wrap: balance; letter-spacing: -.2px;
+         text-shadow: 0 2px 2px rgba(4,28,24,.55), 0 0 18px rgba(4,28,24,.55); }
+  #cap b { font-weight: 800; }
+  #cap .c { color: #6FF5E6; } #cap .p { color: #FF7DAE; } #cap .y { color: #FFE53B; }
+  #zone { position: absolute; inset: 0; pointer-events: none; display: none; }
+  body.zone #zone { display: block; }
+</style>
+</head>
+<body>
+<div class="shot" id="s1"></div>
+<div class="shot" id="s2"></div>
+<div class="shot" id="s3"></div>
+<div class="shot" id="s4"></div>
+<div class="shot" id="s5"></div>
+<div id="cap"></div>
+<svg id="zone" viewBox="0 0 1080 1920" width="1080" height="1920">
+  <path d="M120 160H960V840H780V1440H120Z" fill="none" stroke="#ff0" stroke-width="4" stroke-dasharray="16 10"/>
+</svg>
+<script>
+(() => {
+'use strict';
+const T_TOTAL = 17.6, AX = 450;
+// ---------- math ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const prog = (t, t0, d) => clamp((t - t0) / d);
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eIn = x => x * x * x;
+const eIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = (x, s = 1.7) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+const pop = (t, t0, d = .42, s) => t <= t0 ? 0 : t >= t0 + d ? 1 : eBack(prog(t, t0, d), s);
+// damped bounce after landing (for padlock / stamps)
+const bounce = (t, t0) => t < t0 ? 0 : Math.exp(-7 * (t - t0)) * Math.sin(22 * (t - t0));
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const $ = id => document.getElementById(id);
+const set = (el, k, v) => el && el.setAttribute(k, v);
+const tf = (id, x, y, s = 1, r = 0) => set(typeof id === 'string' ? $(id) : id, 'transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${Math.max(0, s).toFixed(4)})`);
+const op = (id, o) => set(typeof id === 'string' ? $(id) : id, 'opacity', clamp(o).toFixed(3));
+
+// ---------- Kurzgesagt-like building blocks ----------
+// layered title: soft drop shadow + thick deep outline + gradient fill
+function ktitle(id, txt, x, y, size, fill, outline, maxw, opt = {}) {
+  const sw = opt.sw ?? Math.round(size * .2);
+  const a = `x="${x}" y="${y}" font-size="${size}" font-weight="900" text-anchor="middle" letter-spacing="${opt.ls ?? -1}"`;
+  return `<g id="${id}" class="kt" data-maxw="${maxw}" data-size="${size}" data-sw="${sw}">
+    <text ${a} dy="${size * .08}" fill="${outline}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round" opacity=".55" filter="url(#softS)">${txt}</text>
+    <text class="main" ${a} fill="${fill}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke">${txt}</text>
+  </g>`;
+}
+// rectangular label tag (rounded 12px), measured after fonts load
+function tag(id, txt, size, fill, ink, opt = {}) {
+  return `<g id="${id}" class="tag" data-pad="${opt.pad ?? size * .55}" data-h="${Math.round(size * 1.5)}" data-q="${opt.q ? 1 : 0}" data-r="${opt.r ?? 12}">
+    <rect class="sh" fill="#000" opacity=".22" filter="url(#softS)"/>
+    <rect class="bg" fill="${fill}"/>
+    <rect class="hi" fill="#fff" opacity=".16"/>
+    <text x="0" y="${size * .35}" font-size="${size}" font-weight="${opt.w ?? 800}" text-anchor="middle" fill="${ink}" letter-spacing="-.5">${txt}</text>
+    ${opt.q ? `<g class="q"><circle r="23" fill="#FFE53B" stroke="#0B3F37" stroke-width="4"/><text x="0" y="11" font-size="32" font-weight="900" text-anchor="middle" fill="#0B3F37">?</text></g>` : ''}
+    ${opt.ok ? `<g class="q"><circle r="23" fill="#7BE36A" stroke="#0B3F37" stroke-width="4"/><path d="M-10 1 L-3 8 L11 -7" stroke="#0B3F37" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : ''}
+  </g>`;
+}
+function layoutTags(root) {
+  root.querySelectorAll('.tag').forEach(g => {
+    const tx = g.querySelector('text'), pad = +g.dataset.pad, h = +g.dataset.h, r = +g.dataset.r;
+    const w = tx.getComputedTextLength() + pad * 2;
+    const R = (el, dx, dy, ww, hh) => { set(el, 'x', -ww / 2 + dx); set(el, 'y', -hh / 2 + dy); set(el, 'width', ww); set(el, 'height', hh); set(el, 'rx', r); };
+    R(g.querySelector('.sh'), 0, 8, w, h); R(g.querySelector('.bg'), 0, 0, w, h);
+    const hi = g.querySelector('.hi'); R(hi, 0, -h * .3, w - 16, h * .3); set(hi, 'rx', 6);
+    const q = g.querySelector('.q'); if (q) set(q, 'transform', `translate(${w / 2 - 4} ${-h / 2 + 2})`);
+    g.dataset.w = w;
+  });
+}
+function fitTitles(root) {
+  root.querySelectorAll('.kt').forEach(g => {
+    const w = g.querySelector('text.main').getComputedTextLength(), maxw = +g.dataset.maxw;
+    if (w <= maxw) return;
+    const k = maxw / w;
+    g.querySelectorAll('text').forEach(t => { set(t, 'font-size', (+g.dataset.size * k).toFixed(1)); set(t, 'stroke-width', (+g.dataset.sw * k).toFixed(1)); });
+  });
+}
+const rays = (n, R, fill, o) => Array.from({ length: n }, (_, i) => {
+  const a0 = i * 2 * Math.PI / n, a1 = a0 + Math.PI / n;
+  return `<path d="M0 0 L${(R * Math.cos(a0)).toFixed(0)} ${(R * Math.sin(a0)).toFixed(0)} L${(R * Math.cos(a1)).toFixed(0)} ${(R * Math.sin(a1)).toFixed(0)} Z" fill="${fill}" opacity="${o}"/>`;
+}).join('');
+const star4 = k => `M0 ${-k}Q0 0 ${k} 0Q0 0 0 ${k}Q0 0 ${-k} 0Q0 0 0 ${-k}Z`;
+function sparkles(cls, n, box, col = '#FFFBE0') {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = box[0] + rnd() * (box[2] - box[0]), y = box[1] + rnd() * (box[3] - box[1]), k = 8 + rnd() * 14;
+    s += `<path class="${cls}" data-ph="${(rnd() * 6.28).toFixed(2)}" data-x="${x.toFixed(0)}" data-y="${y.toFixed(0)}" d="${star4(k)}" fill="${col}"/>`;
+  }
+  return s;
+}
+function starsField(n, h, col = '#E8FFF8') {
+  let s = '';
+  for (let i = 0; i < n; i++) s += `<circle class="tw" data-ph="${(rnd() * 6.28).toFixed(2)}" cx="${(rnd() * 1080).toFixed(0)}" cy="${(rnd() * h).toFixed(0)}" r="${(1.2 + rnd() * 2.6).toFixed(1)}" fill="${col}"/>`;
+  return s;
+}
+// common <defs>
+const DEFS = `
+  <filter id="softS" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="blur14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+  <filter id="blur30" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="stk" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#062A24" flood-opacity=".45"/></filter>
+  <radialGradient id="glowW"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#FFF6C8" stop-opacity=".45"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowC"><stop offset="0" stop-color="#9DFFF4" stop-opacity=".8"/><stop offset="1" stop-color="#2EE6D6" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF27A"/><stop offset="1" stop-color="#FFC21F"/></linearGradient>
+  <linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B5FFF6"/><stop offset="1" stop-color="#3FE3D0"/></linearGradient>
+`;
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS}</defs></svg>`);
+const svg = inner => `<svg viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const sticker = (id, file, w, h) => `<g id="${id}"><image href="media/stickers/${file}" x="${-w / 2}" y="${-h}" width="${w}" height="${h}" filter="url(#stk)"/></g>`;
+
+// ======================= SHOT 1 — "WILL đi với động từ nào?" =======================
+seed = 21;
+$('s1').innerHTML = svg(`
+  <defs><radialGradient id="s1bg" cx=".42" cy=".52" r=".75">
+    <stop offset="0" stop-color="#FFF4B0"/><stop offset=".16" stop-color="#8FF2CF"/><stop offset=".46" stop-color="#1F9A7E"/><stop offset="1" stop-color="#0A3B34"/>
+  </radialGradient></defs>
+  <rect width="1080" height="1920" fill="url(#s1bg)"/>
+  <g id="s1rays" transform="translate(450 1000)">${rays(22, 2400, '#FFFFFF', .075)}</g>
+  <circle cx="450" cy="1000" r="430" fill="url(#glowW)" opacity=".55"/>
+  <g>${sparkles('s1sp', 16, [140, 640, 780, 1380])}</g>
+  <ellipse id="s1shadow" cx="450" cy="1338" rx="230" ry="34" fill="#0A3B34" opacity=".45" filter="url(#softS)"/>
+  <g id="s1mai">${sticker('s1maiImg', 'mai-kinh.png', 462, 640)}</g>
+  <g id="s1t1">${tag('s1v1', 'visits', 46, '#FF4F8B', '#fff', { q: 1 })}</g>
+  <g id="s1t2">${tag('s1v2', 'visit', 46, '#2EE6D6', '#0B3F37', { q: 1 })}</g>
+  <g id="s1t3">${tag('s1v3', 'visited', 46, '#FF9A3D', '#3A1606', { q: 1 })}</g>
+  <g id="s1t4">${tag('s1v4', 'visiting', 46, '#8A6CFF', '#fff', { q: 1 })}</g>
+  <g id="s1title">
+    ${ktitle('s1a', 'WILL', AX, 392, 220, 'url(#gY)', '#0A3B34', 640, { ls: 2 })}
+    ${ktitle('s1b', 'đi với', AX, 470, 66, '#FFFFFF', '#0A3B34', 640)}
+    ${ktitle('s1c', 'động từ nào?', AX, 590, 118, 'url(#gC)', '#0A3B34', 650)}
+  </g>
+`);
+const S1TAGS = [['s1t1', 215, 900, -9, 0], ['s1t2', 670, 860, 7, 1.1], ['s1t3', 250, 1185, 6, 2.2], ['s1t4', 640, 1160, -6, 3.0]];
+
+// ======================= SHOT 2 — WILL door / WON'T door =======================
+seed = 42;
+function door(id, cx, frameA, frameB, leafCol, inner) {
+  const w = 190, h = 330, x0 = cx - w / 2, y0 = 1010 - h;
+  return `<g id="${id}">
+    <ellipse cx="${cx}" cy="1014" rx="150" ry="20" fill="#06231F" opacity=".55" filter="url(#softS)"/>
+    <defs><linearGradient id="${id}F" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${frameA}"/><stop offset="1" stop-color="${frameB}"/></linearGradient></defs>
+    <path d="M${x0 - 26} 1012 V${y0 + 40} Q${x0 - 26} ${y0 - 26} ${cx} ${y0 - 30} Q${x0 + w + 26} ${y0 - 26} ${x0 + w + 26} ${y0 + 40} V1012 Z" fill="url(#${id}F)"/>
+    <path d="M${x0 - 26} 1012 V${y0 + 40} Q${x0 - 26} ${y0 - 26} ${cx} ${y0 - 30} L${cx} ${y0 - 14} Q${x0 - 10} ${y0 - 10} ${x0 - 10} ${y0 + 40} V1012 Z" fill="#fff" opacity=".16"/>
+    <path id="${id}In" d="M${x0} 1010 V${y0 + 34} Q${x0} ${y0} ${cx} ${y0 - 4} Q${x0 + w} ${y0} ${x0 + w} ${y0 + 34} V1010 Z" fill="${inner}"/>
+    <path id="${id}Leaf" fill="${leafCol}"/>
+  </g>`;
+}
+$('s2').innerHTML = svg(`
+  <defs>
+    <linearGradient id="s2sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#081D2E"/><stop offset=".55" stop-color="#0F4150"/><stop offset=".82" stop-color="#227F78"/><stop offset="1" stop-color="#6FE0C4"/>
+    </linearGradient>
+    <linearGradient id="s2ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11534A"/><stop offset="1" stop-color="#07251F"/></linearGradient>
+    <linearGradient id="s2path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BAE95" stop-opacity=".9"/><stop offset="1" stop-color="#1B6E5E" stop-opacity=".6"/></linearGradient>
+    <radialGradient id="s2warm"><stop offset="0" stop-color="#FFFDF0"/><stop offset=".55" stop-color="#FFE27A"/><stop offset="1" stop-color="#FFB627"/></radialGradient>
+    <linearGradient id="s2spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE58A" stop-opacity=".75"/><stop offset="1" stop-color="#FFE58A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="s2gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE36A"/><stop offset="1" stop-color="#E09A00"/></linearGradient>
+  </defs>
+  <g id="s2world">
+    <rect width="1080" height="1010" fill="url(#s2sky)"/>
+    <g>${starsField(70, 700)}</g>
+    <circle cx="455" cy="980" r="330" fill="#9CFFE0" opacity=".22" filter="url(#blur30)"/>
+    <path d="M-40 1010 Q120 900 300 960 Q420 990 520 930 Q700 860 860 950 Q1000 1000 1120 960 V1010 Z" fill="#185F57"/>
+    <path d="M-40 1010 Q200 950 380 990 Q560 1020 760 970 Q960 930 1120 990 V1010 Z" fill="#124B45"/>
+    <rect y="1008" width="1080" height="912" fill="url(#s2ground)"/>
+    <path d="M330 1920 Q410 1300 290 1012 L322 1012 Q470 1300 470 1920 Z M470 1920 Q470 1300 600 1012 L632 1012 Q560 1300 610 1920 Z" fill="url(#s2path)"/>
+    <path id="s2spill" d="M195 1010 L385 1010 L520 1500 L40 1500 Z" fill="url(#s2spill)" opacity="0"/>
+    <g id="s2beams" opacity="0">
+      <path d="M290 900 L-80 1300 L60 1380 Z" fill="#FFF3B0" opacity=".22" filter="url(#softS)"/>
+      <path d="M290 900 L640 1360 L760 1280 Z" fill="#FFF3B0" opacity=".18" filter="url(#softS)"/>
+    </g>
+    <g id="s2wglow" opacity="0"><circle cx="290" cy="860" r="230" fill="url(#glowW)"/></g>
+    ${door('dW', 290, '#8F75FF', '#4B34B8', '#33267F', 'url(#s2warm)')}
+    ${door('dN', 615, '#FF6FA2', '#A81C58', '#5A1E44', '#2A0F22')}
+    <g id="s2rivets" fill="#FF8FB8" opacity=".55">
+      ${[0, 1, 2, 3].map(i => `<circle cx="${540}" cy="${740 + i * 80}" r="7"/><circle cx="${690}" cy="${740 + i * 80}" r="7"/>`).join('')}
+    </g>
+    <g id="s2chains" opacity="0">
+      ${[[-1], [1]].map(([d]) => Array.from({ length: 9 }, (_, i) => { const x = 525 + i * 22.5, y = d > 0 ? 700 + i * 34 : 972 - i * 34; return `<rect x="${x - 15}" y="${y - 9}" width="30" height="18" rx="9" fill="none" stroke="#D5DEEA" stroke-width="7" transform="rotate(${d > 0 ? 56 : -56} ${x} ${y})"/>`; }).join('')).join('')}
+    </g>
+    <g id="s2lock">
+      <circle r="110" fill="#FF3D6E" opacity=".35" filter="url(#blur30)"/>
+      <path d="M-34 -30 V-62 A34 34 0 0 1 34 -62 V-30" fill="none" stroke="#D5DEEA" stroke-width="16"/>
+      <rect x="-58" y="-36" width="116" height="94" rx="20" fill="url(#s2gold)"/>
+      <rect x="-50" y="-30" width="100" height="22" rx="10" fill="#fff" opacity=".3"/>
+      <circle cy="6" r="12" fill="#5A3500"/><rect x="-5" y="8" width="10" height="26" rx="4" fill="#5A3500"/>
+    </g>
+    <g id="s2part">${Array.from({ length: 14 }, (_, i) => `<circle class="s2p" data-i="${i}" r="${(3 + rnd() * 5).toFixed(1)}" fill="#FFF3B0"/>`).join('')}</g>
+    <g id="s2tagW">${tag('s2tw', 'WILL', 62, '#2EE6D6', '#0B3F37')}<text y="84" font-size="40" font-weight="700" text-anchor="middle" fill="#fff">sẽ</text></g>
+    <g id="s2tagN">${tag('s2tn', "WON'T", 62, '#FF4F8B', '#fff')}<text y="84" font-size="40" font-weight="700" text-anchor="middle" fill="#fff">sẽ không</text></g>
+    <ellipse id="s2shadow" rx="110" ry="18" fill="#06231F" opacity=".5" filter="url(#softS)"/>
+    <g id="s2mai">${sticker('s2maiImg', 'mai-tui-xach.png', 232, 440)}</g>
+  </g>
+  <g id="s2fg" filter="url(#blur14)">
+    <path d="M-60 1920 Q-40 1560 110 1540 Q230 1530 260 1660 Q330 1600 380 1700 Q420 1800 400 1920 Z" fill="#041A16"/>
+    <path d="M1140 1920 Q1140 1500 960 1520 Q860 1540 850 1660 Q780 1640 760 1760 Q750 1850 780 1920 Z" fill="#041A16"/>
+  </g>
+`);
+
+// ======================= SHOT 3 — the marked test paper =======================
+seed = 77;
+const grain = Array.from({ length: 26 }, (_, i) => { const y = -200 + i * 90 + rnd() * 40; return `<path d="M-200 ${y.toFixed(0)} Q300 ${(y + 30 - rnd() * 60).toFixed(0)} 700 ${(y + 10).toFixed(0)} T1400 ${(y - 10).toFixed(0)}" stroke="#B4561C" stroke-width="${(2 + rnd() * 4).toFixed(1)}" fill="none" opacity="${(.12 + rnd() * .15).toFixed(2)}"/>`; }).join('');
+const SENT = [
+  { id: 'q1', pre: '1. She will ', bad: 'visits', post: ' her grandma.' },
+  { id: 'q2', pre: '2. I will ', bad: 'answered', post: ' the phone.' },
+  { id: 'q3', pre: '3. We will ', bad: 'helping', post: ' you.' },
+];
+$('s3').innerHTML = svg(`
+  <defs>
+    <linearGradient id="s3wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7B54E"/><stop offset=".55" stop-color="#E58E33"/><stop offset="1" stop-color="#B85A20"/></linearGradient>
+    <linearGradient id="s3paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF6"/><stop offset="1" stop-color="#EFE7D6"/></linearGradient>
+    <radialGradient id="s3lamp" cx=".2" cy=".08" r=".7"><stop offset="0" stop-color="#FFF8D8" stop-opacity=".75"/><stop offset="1" stop-color="#FFF8D8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="s3vig" cx=".45" cy=".42" r=".78"><stop offset=".55" stop-color="#4A1A08" stop-opacity="0"/><stop offset="1" stop-color="#3A1206" stop-opacity=".7"/></radialGradient>
+    <linearGradient id="s3pen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE15A"/><stop offset=".5" stop-color="#FFC21F"/><stop offset="1" stop-color="#E09A00"/></linearGradient>
+  </defs>
+  <g id="s3world">
+    <rect x="-300" y="-300" width="1680" height="2520" fill="url(#s3wood)"/>
+    <g>${grain}</g>
+    <g id="s3paper" transform="translate(450 770) rotate(-6)">
+      <rect x="-322" y="-404" width="644" height="830" rx="10" fill="#6E2E0E" opacity=".45" filter="url(#blur14)" transform="translate(22 30)"/>
+      <rect x="-322" y="-430" width="644" height="830" rx="10" fill="url(#s3paper)"/>
+      ${Array.from({ length: 10 }, (_, i) => `<line x1="-290" x2="290" y1="${-245 + i * 72}" y2="${-245 + i * 72}" stroke="#BFD8F2" stroke-width="3"/>`).join('')}
+      <line x1="-235" x2="-235" y1="-430" y2="400" stroke="#FFB3B3" stroke-width="3"/>
+      <text x="-215" y="-345" font-size="40" font-weight="800" fill="#2B2350">BÀI KIỂM TRA</text>
+      <text x="-215" y="-298" font-size="25" font-weight="600" fill="#6C6A86">Thì Tương lai đơn · 15 phút</text>
+      ${SENT.map((s, i) => `<text id="${s.id}" x="-215" y="${-150 + i * 144}" font-family="Hand" font-size="46" fill="#1E3A8A">${s.pre}<tspan>${s.bad}</tspan>${s.post}</text>`).join('')}
+      ${SENT.map(s => `<path id="${s.id}c" fill="none" stroke="#E8204F" stroke-width="6" stroke-linecap="round"/><g id="${s.id}x"><path d="M-17 -17 L17 17 M17 -17 L-17 17" stroke="#E8204F" stroke-width="8" stroke-linecap="round"/></g>`).join('')}
+      <g id="s3score" transform="translate(205 -340)">
+        <path id="s3scoreRing" d="M-70 10 C -70 -50, 70 -55, 72 0 C 74 50, -60 60, -72 12" fill="none" stroke="#E8204F" stroke-width="6" stroke-linecap="round"/>
+        <text x="0" y="22" font-family="Hand" font-size="70" text-anchor="middle" fill="#E8204F">0/3</text>
+      </g>
+    </g>
+    <rect x="-300" y="-300" width="1680" height="2520" fill="url(#s3lamp)"/>
+    <g id="s3hand" transform="translate(690 1250) rotate(-28)">
+      <g id="s3pen">
+        <rect x="-16" y="-330" width="32" height="300" rx="6" fill="url(#s3pen)"/>
+        <rect x="-16" y="-48" width="32" height="34" fill="#C9D2E0"/>
+        <rect x="-16" y="-16" width="32" height="40" rx="8" fill="#FF7DAE"/>
+        <path d="M-16 -330 L0 -392 L16 -330 Z" fill="#F6D2A5"/>
+        <path d="M-6 -368 L0 -392 L6 -368 Z" fill="#3A3A4A"/>
+      </g>
+      <path d="M-70 -150 C -110 -120, -110 -40, -80 10 L -60 260 L 120 260 L 110 0 C 120 -60, 70 -130, 20 -150 C -10 -160, -40 -165, -70 -150 Z" fill="#F2B48C"/>
+      <path d="M40 -140 C 90 -110, 120 -60, 110 0 L 120 260 L 70 260 L 70 0 C 80 -60, 70 -110, 40 -140 Z" fill="#D98C64" opacity=".6"/>
+      <path d="M-74 -142 C -40 -200, 20 -200, 34 -168 C 20 -150, -20 -140, -50 -120 Z" fill="#F7C6A2"/>
+      <path d="M-60 260 L -70 120 L 130 120 L 120 260 Z" fill="#6A4BE0"/>
+    </g>
+    <rect x="-300" y="-300" width="1680" height="2520" fill="url(#s3vig)"/>
+    <g id="s3bub">
+      <path d="M-250 -62 H250 Q290 -62 290 -22 V22 Q290 62 250 62 H120 L150 110 L70 62 H-250 Q-290 62 -290 22 V-22 Q-290 -62 -250 -62 Z" fill="#000" opacity=".2" filter="url(#softS)" transform="translate(0 10)"/>
+      <path d="M-250 -62 H250 Q290 -62 290 -22 V22 Q290 62 250 62 H120 L150 110 L70 62 H-250 Q-290 62 -290 22 V-22 Q-290 -62 -250 -62 Z" fill="#fff"/>
+      <text y="17" font-size="48" font-weight="800" text-anchor="middle" fill="#14121F">Ủa? Sai chỗ nào?</text>
+    </g>
+  </g>
+`);
+
+// ======================= SHOT 4 — title card =======================
+seed = 9;
+$('s4').innerHTML = svg(`
+  <defs><radialGradient id="s4bg" cx=".58" cy=".44" r=".8">
+    <stop offset="0" stop-color="#FFF1A0"/><stop offset=".14" stop-color="#7EEBC4"/><stop offset=".45" stop-color="#1D9078"/><stop offset="1" stop-color="#093A33"/>
+  </radialGradient>
+  <linearGradient id="s4sw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9DFFF4"/><stop offset="1" stop-color="#14A898"/></linearGradient></defs>
+  <rect width="1080" height="1920" fill="url(#s4bg)"/>
+  <g id="s4rays" transform="translate(620 840)">${rays(26, 2400, '#FFFFFF', .08)}</g>
+  <circle cx="620" cy="840" r="360" fill="url(#glowW)" opacity=".5"/>
+  <g>${sparkles('s4sp', 18, [150, 620, 900, 1300])}</g>
+  <g id="s4watch">
+    <circle r="150" fill="#FFFBE0" opacity=".45" filter="url(#blur30)"/>
+    <rect x="-24" y="-150" width="48" height="40" rx="10" fill="#0B6B60"/>
+    <rect x="-40" y="-170" width="80" height="26" rx="12" fill="#FF4F8B"/>
+    <rect x="80" y="-112" width="34" height="26" rx="8" fill="#0B6B60" transform="rotate(42 97 -99)"/>
+    <circle r="118" fill="url(#s4sw)"/>
+    <circle r="118" fill="none" stroke="#0B6B60" stroke-width="5" opacity=".5"/>
+    <circle r="92" fill="#FFFDF6"/>
+    ${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<line x1="${(78 * Math.sin(a)).toFixed(1)}" y1="${(-78 * Math.cos(a)).toFixed(1)}" x2="${(88 * Math.sin(a)).toFixed(1)}" y2="${(-88 * Math.cos(a)).toFixed(1)}" stroke="#0B3F37" stroke-width="${i % 3 ? 4 : 8}" stroke-linecap="round"/>`; }).join('')}
+    <path id="s4arc" fill="#FFE53B" opacity=".85"/>
+    <line id="s4hand" x1="0" y1="10" x2="0" y2="-74" stroke="#E8204F" stroke-width="7" stroke-linecap="round"/>
+    <circle r="10" fill="#E8204F"/>
+  </g>
+  <ellipse id="s4shadow" cx="290" cy="1268" rx="200" ry="30" fill="#063029" opacity=".5" filter="url(#softS)"/>
+  <g id="s4mai">${sticker('s4maiImg', 'mai-thuoc.png', 408, 560)}</g>
+  <g id="s4title" transform="translate(450 420) rotate(-7)">
+    <g id="s4b1" transform="translate(-60 -170)">${tag('s4t1', 'BÍ KÍP GHI NHỚ THÌ', 44, '#FFFFFF', '#0B3F37', { r: 6, w: 800 })}</g>
+    <g id="s4b2" transform="translate(0 -40)">${tag('s4t2', 'TƯƠNG LAI', 108, '#FFE53B', '#0B3F37', { r: 6, w: 900, pad: 34 })}</g>
+    <g id="s4b3" transform="translate(-140 110)">${tag('s4t3', 'ĐƠN', 120, '#FFE53B', '#0B3F37', { r: 6, w: 900, pad: 34 })}</g>
+    <g id="s4b4" transform="translate(175 118)">${tag('s4t4', '2 PHÚT', 62, '#FF4F8B', '#FFFFFF', { r: 6, w: 900, pad: 26 })}</g>
+  </g>
+`);
+
+// ======================= SHOT 5 — the WILL gate (structure) =======================
+seed = 5;
+$('s5').innerHTML = svg(`
+  <defs>
+    <linearGradient id="s5bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#082633"/><stop offset=".5" stop-color="#0B3F3A"/><stop offset="1" stop-color="#062520"/></linearGradient>
+    <linearGradient id="s5field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6FFFA"/><stop offset=".45" stop-color="#58EFDD"/><stop offset="1" stop-color="#0E9E95"/></linearGradient>
+    <linearGradient id="s5arch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A08BFF"/><stop offset="1" stop-color="#4B34B8"/></linearGradient>
+    <linearGradient id="s5S" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A18AFF"/><stop offset="1" stop-color="#5B3FD6"/></linearGradient>
+    <linearGradient id="s5W" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6FFF5"/><stop offset="1" stop-color="#1FC3B2"/></linearGradient>
+    <linearGradient id="s5V" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF27A"/><stop offset="1" stop-color="#FFC21F"/></linearGradient>
+    <clipPath id="s5clipL"><rect x="-400" y="0" width="850" height="1920"/></clipPath>
+    <clipPath id="s5clipR"><rect x="450" y="0" width="900" height="1920"/></clipPath>
+    <clipPath id="s5inner"><path d="M342 1200 V900 Q342 800 450 796 Q558 800 558 900 V1200 Z"/></clipPath>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#s5bg)"/>
+  <g>${starsField(90, 1920)}</g>
+  <circle cx="450" cy="1060" r="420" fill="#2EE6D6" opacity=".16" filter="url(#blur30)"/>
+  <ellipse cx="450" cy="1274" rx="300" ry="40" fill="#2EE6D6" opacity=".18"/>
+  <ellipse cx="450" cy="1274" rx="210" ry="24" fill="#0A2E2A"/>
+  <g id="s5in" clip-path="url(#s5clipL)"></g>
+  <g id="s5gate">
+    <path d="M300 1214 V900 Q300 752 450 746 Q600 752 600 900 V1214 H558 V900 Q558 800 450 796 Q342 800 342 900 V1214 Z" fill="url(#s5arch)"/>
+    <path d="M300 1214 V900 Q300 752 450 746 L450 768 Q318 776 318 900 V1214 Z" fill="#fff" opacity=".18"/>
+    <g clip-path="url(#s5inner)">
+      <rect id="s5field" x="342" y="790" width="216" height="420" fill="url(#s5field)" opacity=".9"/>
+      ${Array.from({ length: 9 }, (_, i) => `<rect class="s5line" data-i="${i}" x="342" width="216" height="6" rx="3" fill="#fff" opacity=".45"/>`).join('')}
+    </g>
+    <g id="s5gTag" transform="translate(450 740)">${tag('s5gt', 'WILL', 56, '#2EE6D6', '#0B3F37')}</g>
+  </g>
+  <g id="s5out" clip-path="url(#s5clipR)"></g>
+  <g id="s5drops"></g>
+  <g id="s5sec" transform="translate(450 230)">${tag('s5st', '1. CẤU TRÚC', 64, '#FFE53B', '#0B3F37', { r: 6, w: 900 })}</g>
+  <g id="s5row">
+    <g id="s5bS" transform="translate(190 430)"><rect x="-65" y="-70" width="130" height="140" rx="26" fill="url(#s5S)"/><rect x="-53" y="-61" width="106" height="32" rx="14" fill="#fff" opacity=".16"/><text y="36" font-size="100" font-weight="900" text-anchor="middle" fill="#fff">S</text></g>
+    <g id="s5p1" transform="translate(305 470)">${ktitle('s5p1t', '+', 0, 30, 96, '#fff', '#0A2E2A', 200)}</g>
+    <g id="s5bW" transform="translate(450 430)"><rect x="-100" y="-70" width="200" height="140" rx="26" fill="url(#s5W)"/><rect x="-88" y="-61" width="176" height="32" rx="16" fill="#fff" opacity=".2"/><text y="27" font-size="70" font-weight="900" text-anchor="middle" fill="#0B3F37">WILL</text></g>
+    <g id="s5p2" transform="translate(595 470)">${ktitle('s5p2t', '+', 0, 30, 96, '#fff', '#0A2E2A', 200)}</g>
+    <g id="s5bV" transform="translate(710 430)"><rect x="-65" y="-70" width="130" height="140" rx="26" fill="url(#s5V)"/><rect x="-53" y="-61" width="106" height="32" rx="14" fill="#fff" opacity=".25"/><text y="36" font-size="100" font-weight="900" text-anchor="middle" fill="#0B3F37">V</text></g>
+    <text id="s5lS" x="190" y="545" font-size="34" font-weight="700" text-anchor="middle" fill="#CFC4FF">chủ ngữ</text>
+    <text id="s5lV" x="710" y="545" font-size="34" font-weight="700" text-anchor="middle" fill="#FFE98A">nguyên mẫu</text>
+    <g id="s5eS" transform="translate(200 668)">${tag('s5es', 'She', 46, '#8A6CFF', '#fff')}</g>
+    <g id="s5eW" transform="translate(450 668)">${tag('s5ew', 'will', 46, '#2EE6D6', '#0B3F37')}</g>
+  </g>
+`);
+// verbs that walk through the gate: before → after, with the dropped suffix
+const VERBS = [
+  { a: 'visits', b: 'visit', drop: '-s', col: '#FF4F8B', t0: 11.65 },
+  { a: 'visited', b: 'visit', drop: '-ed', col: '#FF9A3D', t0: 12.35 },
+  { a: 'visiting', b: 'visit', drop: '-ing', col: '#8A6CFF', t0: 13.05 },
+];
+const NS = 'http://www.w3.org/2000/svg';
+VERBS.forEach((v, i) => {
+  const gi = document.createElementNS(NS, 'g'); gi.innerHTML = tag(`s5vi${i}`, v.a, 50, v.col, '#fff'); $('s5in').appendChild(gi); v.gi = gi;
+  const go = document.createElementNS(NS, 'g'); go.innerHTML = tag(`s5vo${i}`, v.b, 50, '#FFE53B', '#0B3F37', { ok: 1 }); $('s5out').appendChild(go); v.go = go;
+  const gd = document.createElementNS(NS, 'g'); gd.innerHTML = tag(`s5vd${i}`, v.drop, 54, v.col, '#fff'); $('s5drops').appendChild(gd); v.gd = gd;
+});
+
+// ---------- captions (planned timings — no voice yet) ----------
+const CAPS = [
+  [0.10, 2.30, '<b class="c">WILL</b> đi với động từ nào?'],
+  [2.45, 3.80, 'Khi nào dùng <b class="c">WILL</b>'],
+  [3.80, 5.20, 'và khi nào dùng <b class="p">WON’T</b>?'],
+  [5.35, 6.50, 'Nếu vẫn còn nhầm lẫn'],
+  [6.50, 7.60, 'những kiến thức này,'],
+  [7.75, 9.00, 'hãy dành <b class="y">2 phút</b> cùng chị Mai'],
+  [9.00, 10.45, 'ôn lại toàn bộ thì <b class="y">Tương lai đơn</b> nhé!'],
+  [10.65, 11.75, 'Đầu tiên là cấu trúc.'],
+  [11.80, 13.95, 'Thì Tương lai đơn có công thức chung là'],
+  [14.00, 15.55, 'chủ ngữ cộng <b class="c">WILL</b>'],
+  [15.55, 17.50, 'cộng <b class="y">động từ nguyên mẫu</b>.'],
+];
+const cap = $('cap'); let capIdx = -2;
+
+// ---------- shot camera / transitions ----------
+// each shot: [visible from, visible to]; transitions overlap by ~0.45 s
+const SHOTS = { s1: [0, 2.75], s2: [2.3, 5.6], s3: [5.2, 8.0], s4: [7.6, 10.85], s5: [10.4, T_TOTAL + 1] };
+function cam(id, t, { x = 0, y = 0, s = 1, r = 0, blur = 0, o = 1, ox = 450, oy = 900 } = {}) {
+  const el = $(id), [a, b] = SHOTS[id];
+  const vis = t >= a && t <= b && o > .003;
+  el.style.display = vis ? '' : 'none';
+  if (!vis) return;
+  el.style.transformOrigin = `${ox}px ${oy}px`;
+  el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+  el.style.filter = blur > .2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+  el.style.opacity = o.toFixed(3);
+}
+const twinkle = (root, t, base = .5, amp = .45, sp = 2.4) => root.querySelectorAll('.tw').forEach(c => op(c, base + amp * Math.sin(t * sp + +c.dataset.ph)));
+function sparkleAnim(cls, t) {
+  document.querySelectorAll('.' + cls).forEach(p => {
+    const k = .5 + .5 * Math.sin(t * 3.1 + +p.dataset.ph);
+    set(p, 'transform', `translate(${p.dataset.x} ${p.dataset.y}) rotate(${(t * 40 + +p.dataset.ph * 30).toFixed(1)}) scale(${(.35 + .75 * k).toFixed(3)})`);
+    op(p, .25 + .75 * k);
+  });
+}
+
+function seek(t) {
+  // ===== SHOT 1 =====
+  {
+    const out = eIn(prog(t, 2.25, .5));
+    cam('s1', t, { s: 1 + out * 1.6 + t * .012, blur: out * 22, o: 1 - prog(t, 2.4, .35), ox: 450, oy: 470 });
+    if (t < 2.8) {
+      set($('s1rays'), 'transform', `translate(450 1000) rotate(${(t * 4).toFixed(2)})`);
+      sparkleAnim('s1sp', t);
+      const bob = Math.sin(t * 2.4) * 9;
+      tf('s1mai', 450, 1340 + bob, 1, Math.sin(t * 1.7) * 1.6);
+      op('s1shadow', .45 - bob * .01);
+      S1TAGS.forEach(([id, x, y, r, ph]) => {
+        const g = $(id), hw = +(g.querySelector('.tag').dataset.w || 200) / 2;
+        const cx = y > 840 ? clamp(x, 128 + hw, 772 - hw) : x;
+        tf(g, cx + Math.sin(t * 1.6 + ph) * 6, y + Math.sin(t * 2.1 + ph) * 12, 1, r + Math.sin(t * 1.9 + ph) * 3);
+        const q = g.querySelector('.q'); if (q) { const base = q.getAttribute('data-b') || q.getAttribute('transform'); q.setAttribute('data-b', base); q.setAttribute('transform', `${base} rotate(${(Math.sin(t * 7 + ph) * 12 * prog(t, .9 + ph * .1, .2)).toFixed(1)})`); }
+      });
+      const br = 1 + Math.sin(t * 2) * .012;
+      set($('s1title'), 'transform', `translate(450 480) scale(${br.toFixed(4)}) translate(-450 -480)`);
+      tf('s1a', 0, Math.sin(t * 2.2) * 4, 1); tf('s1c', 0, Math.sin(t * 2.2 + 1) * 4, 1);
+    }
+  }
+  // ===== SHOT 2 =====
+  {
+    const inn = eOut(prog(t, 2.3, .55)), out = eIn(prog(t, 5.2, .4));
+    cam('s2', t, { s: lerp(1.3, 1.1, inn) + (t - 2.3) * .02, blur: (1 - inn) * 14 + out * 18, o: prog(t, 2.3, .3), y: -out * 760, oy: 900 });
+    if (t > 2.25 && t < 5.65) {
+      twinkle($('s2'), t);
+      // WILL door swings open
+      const th = eOut(prog(t, 2.75, .7)) * 1.25, w = 190, x0 = 195, y0 = 680, y1 = 1010;
+      const xf = x0 + w * Math.cos(th), d = w * Math.sin(th) * .13;
+      set($('dWLeaf'), 'd', `M${x0} ${y0 + 30} L${xf.toFixed(1)} ${(y0 + 30 - d).toFixed(1)} L${xf.toFixed(1)} ${(y1 + d).toFixed(1)} L${x0} ${y1} Z`);
+      const lt = prog(t, 2.8, .5);
+      op('s2spill', lt * .9); op('s2beams', lt); op('s2wglow', lt * (.85 + .15 * Math.sin(t * 5)));
+      $('s2').querySelectorAll('.s2p').forEach(c => {
+        const i = +c.dataset.i, k = ((t * .35 + i * .071) % 1);
+        set(c, 'cx', (290 + Math.sin(i * 2.3 + t) * 70 + (i % 2 ? 1 : -1) * k * 120).toFixed(1));
+        set(c, 'cy', (980 - k * 300 - i * 6).toFixed(1)); op(c, lt * Math.sin(k * Math.PI) * .9);
+      });
+      // WON'T door: closed leaf, then padlock + chains
+      set($('dNLeaf'), 'd', `M520 710 L710 710 L710 1010 L520 1010 Z`);
+      const ld = t < 4.05 ? -900 : -900 * (1 - eIn(prog(t, 4.05, .22)));
+      const lb = bounce(t, 4.27) * 26;
+      tf('s2lock', 615, 860 + ld - lb, 1, bounce(t, 4.27) * 8);
+      op('s2lock', t > 4.0 ? 1 : 0);
+      const ch = prog(t, 4.3, .22);
+      set($('s2chains'), 'transform', `translate(615 840) scale(${lerp(1.35, 1, eOut(ch)).toFixed(3)}) translate(-615 -840)`); op('s2chains', ch);
+      const shake = bounce(t, 4.27) * 4;
+      set($('dN'), 'transform', `rotate(${shake.toFixed(2)} 615 1010)`); set($('s2rivets'), 'transform', `rotate(${shake.toFixed(2)} 615 1010)`);
+      // tags
+      const pw = pop(t, 2.95, .45); tf('s2tagW', 290, 520, pw, (1 - pw) * -20);
+      const pn = pop(t, 3.85, .45); tf('s2tagN', 615, 520, pn, (1 - pn) * 20);
+      // Mai walks toward the WILL door
+      const wk = eIO(prog(t, 2.6, 2.6));
+      const mx = lerp(470, 345, wk), my = lerp(1300, 1120, wk), ms = lerp(.88, .62, wk);
+      const hop = Math.abs(Math.sin(t * 7)) * 14 * (wk > 0 && wk < 1 ? 1 : .2);
+      tf('s2mai', mx, my - hop, ms, Math.sin(t * 7) * 3);
+      set($('s2shadow'), 'cx', mx.toFixed(1)); set($('s2shadow'), 'cy', (my + 4).toFixed(1)); set($('s2shadow'), 'transform', `translate(${mx} ${my}) scale(${ms}) translate(${-mx} ${-my})`);
+    }
+  }
+  // ===== SHOT 3 =====
+  {
+    const inn = eOut(prog(t, 5.2, .45)), out = eIn(prog(t, 7.6, .45));
+    cam('s3', t, { y: (1 - inn) * 760, s: 1 + (t - 5.2) * .035 + out * 2.4, r: (t - 5.2) * .5, blur: (1 - inn) * 16 + out * 20, o: prog(t, 5.2, .2) * (1 - prog(t, 7.62, .16)), ox: 600, oy: 460 });
+    if (t > 5.1 && t < 8.1) {
+      SENT.forEach((s, i) => {
+        const t0 = 5.6 + i * .42;
+        const { a, b } = s.geo;
+        const cx = (a.x + b.x + b.width) / 2, cy = a.y + a.height * .52, rx = (b.x + b.width - a.x) / 2 + 16, ry = a.height * .55;
+        const ring = $(s.id + 'c');
+        set(ring, 'd', `M${cx - rx} ${cy} A${rx} ${ry} 0 1 1 ${cx - rx + 2} ${cy + 8}`);
+        const L = 2 * Math.PI * rx; set(ring, 'stroke-dasharray', L.toFixed(0)); set(ring, 'stroke-dashoffset', (L * (1 - eOut(prog(t, t0, .3)))).toFixed(0));
+        const px = pop(t, t0 + .18, .3, 2.4); tf(s.id + 'x', -262, a.y + a.height * .5, px * 1.0, -10);
+      });
+      const sc = pop(t, 6.95, .35, 2.2); tf('s3score', 205, -340, sc, -8);
+      const ringL = 470; set($('s3scoreRing'), 'stroke-dasharray', ringL); set($('s3scoreRing'), 'stroke-dashoffset', (ringL * (1 - eOut(prog(t, 7.05, .35)))).toFixed(0));
+      // pencil hand: writing jitter, then pulls back on "những kiến thức này"
+      const jit = t < 6.5 ? Math.sin(t * 26) * 5 : 0, back = eOut(prog(t, 6.4, .5)) * 70;
+      tf('s3hand', 790 + jit + back * .3, 1290 + Math.cos(t * 21) * 3 + back, 1, -28 + jit * .4);
+      const pb = pop(t, 6.55, .4); tf('s3bub', 420, 1150, pb, (1 - pb) * 6);
+    }
+  }
+  // ===== SHOT 4 =====
+  {
+    const inn = eOut(prog(t, 7.6, .5)), out = eIn(prog(t, 10.4, .45));
+    cam('s4', t, { s: lerp(.82, 1, inn) + (t - 7.6) * .02, blur: (1 - inn) * 12 + out * 16, o: prog(t, 7.6, .3), x: -out * 700, oy: 800 });
+    if (t > 7.5 && t < 10.9) {
+      set($('s4rays'), 'transform', `translate(620 840) rotate(${(-t * 4).toFixed(2)})`);
+      sparkleAnim('s4sp', t);
+      [['s4b1', -60, -170, 7.8], ['s4b2', 0, -40, 7.95], ['s4b3', -140, 110, 8.15], ['s4b4', 175, 118, 8.3]].forEach(([id, x, y, t0], i) => {
+        const p = pop(t, t0, .38, 2.2), wig = Math.sin(t * 3 + i) * 1.2 + (t > 9.0 ? Math.sin((t - 9) * 18) * 3 * Math.exp(-(t - 9) * 4) : 0);
+        tf(id, x, y + Math.sin(t * 2 + i) * 3, p, (1 - p) * 14 * (i % 2 ? 1 : -1) + wig);
+      });
+      const pw = pop(t, 8.3, .45); tf('s4watch', 650, 830 + Math.sin(t * 2.3) * 6, pw * .92, Math.sin(t * 1.5) * 3);
+      const sw = prog(t, 8.4, 2.0), ang = sw * 359.9 * Math.PI / 180;
+      set($('s4arc'), 'd', sw > .002 ? `M0 0 L0 -88 A88 88 0 ${sw > .5 ? 1 : 0} 1 ${(88 * Math.sin(ang)).toFixed(1)} ${(-88 * Math.cos(ang)).toFixed(1)} Z` : '');
+      set($('s4hand'), 'transform', `rotate(${(sw * 360).toFixed(1)})`);
+      const pm = eOut(prog(t, 8.55, .5)), mb = Math.sin(t * 2.6) * 7;
+      tf('s4mai', 290 - (1 - pm) * 520, 1265 + mb * pm, .86, Math.sin(t * 1.8) * 1.5 - (1 - pm) * 12);
+      op('s4shadow', pm * .5);
+    }
+  }
+  // ===== SHOT 5 =====
+  {
+    const inn = eOut(prog(t, 10.4, .5));
+    cam('s5', t, { x: (1 - inn) * 700, s: 1.04 - (t - 10.4) * .004, blur: (1 - inn) * 16, o: prog(t, 10.4, .25), oy: 900 });
+    if (t > 10.35) {
+      twinkle($('s5'), t, .45, .4);
+      const ps = pop(t, 10.65, .45, 2.2); tf('s5sec', 450, 230, ps, (1 - ps) * -12 - 4);
+      // gate breathing + shimmer lines
+      const gp = eOut(prog(t, 10.9, .6));
+      set($('s5gate'), 'transform', `translate(0 60) translate(450 1214) scale(${(gp * (1 + Math.sin(t * 3) * .006)).toFixed(4)}) translate(-450 -1214)`);
+      document.querySelectorAll('.s5line').forEach(l => { const i = +l.dataset.i, k = ((t * .45 + i / 9) % 1); set(l, 'y', (1205 - k * 420).toFixed(1)); op(l, Math.sin(k * Math.PI) * .5); });
+      op('s5field', .82 + .1 * Math.sin(t * 6));
+      // verbs through the gate
+      VERBS.forEach((v, i) => {
+        const tIn = v.t0, tGate = v.t0 + .8, tStop = tGate + .5;
+        const xin = t < tIn ? -200 : lerp(-200, 450, eIO(prog(t, tIn, .8)));
+        tf(v.gi, xin, 1070 + Math.sin(t * 6 + i) * 4, 1, Math.sin(t * 6 + i) * 2);
+        op(v.gi, t < tIn ? 0 : 1);
+        const xo = lerp(450, 680, eOut(prog(t, tGate, .5)));
+        let yo = 1070, oo = t >= tGate ? 1 : 0, so = 1;
+        if (i < 2) { const up = eIO(prog(t, tStop - .05, .45)); yo -= up * 90; oo *= 1 - up; }
+        else {
+          const fly = eIO(prog(t, 15.85, .6));
+          const fx = lerp(xo, 710, fly), fy = lerp(1070, 628, fly) - Math.sin(fly * Math.PI) * 160;
+          tf(v.go, fx, fy, lerp(1, .92, fly), Math.sin(fly * Math.PI) * -8);
+          op(v.go, oo); return dropAnim(v, t, tGate);
+        }
+        tf(v.go, xo, yo, so, 0); op(v.go, oo);
+        dropAnim(v, t, tGate);
+      });
+      function dropAnim(v, t, tGate) {
+        const k = t - tGate;
+        if (k < 0) { op(v.gd, 0); return; }
+        const x = 560 + k * 110, y = 1010 + 300 * k * k - 150 * k;
+        tf(v.gd, x, y, 1, k * 120 - 10); op(v.gd, 1 - prog(k, .75, .3));
+      }
+      const flash = Math.max(...VERBS.map(v => Math.exp(-Math.pow((t - v.t0 - .8) * 9, 2))));
+      op('s5field', .82 + .18 * flash);
+      // formula row builds with the narration
+      [['s5bS', 190, 14.0], ['s5p1', 300, 14.45], ['s5bW', 450, 14.7], ['s5p2', 600, 15.4], ['s5bV', 710, 15.65]].forEach(([id, x, t0]) => {
+        const p = pop(t, t0, .42, 2); tf(id, x, 430 + Math.sin(t * 2 + x) * 3, p, (1 - p) * 10);
+      });
+      op('s5lS', prog(t, 14.25, .3)); op('s5lV', prog(t, 15.95, .3));
+      const pe1 = pop(t, 14.3, .4); tf('s5eS', 190, 628, pe1, 0);
+      const pe2 = pop(t, 14.95, .4); tf('s5eW', 450, 628, pe2, 0);
+    }
+  }
+  // captions
+  const k = CAPS.findIndex(([a, b]) => t >= a && t < b);
+  if (k !== capIdx) { cap.innerHTML = k >= 0 ? CAPS[k][2] : ''; capIdx = k; }
+  if (k >= 0) { const a = prog(t, CAPS[k][0], .12); cap.style.opacity = a; cap.style.transform = `translateY(${((1 - a) * 10).toFixed(1)}px)`; }
+}
+
+// ---------- boot ----------
+window.__duration = T_TOTAL;
+window.__seek = seek;
+if (location.search.includes('zone')) document.body.classList.add('zone');
+const imgs = [...document.querySelectorAll('image')].map(im => new Promise(res => { const i = new Image(); i.onload = i.onerror = res; i.src = im.getAttribute('href'); }));
+Promise.all([
+  document.fonts.load("900 100px 'Mont'", 'ĐỘNG TỪ ƯỚ'), document.fonts.load("600 46px 'Mont'", 'động từ'), document.fonts.load("800 46px 'Mont'"),
+  document.fonts.load("46px 'Hand'", 'She will visits'), ...imgs,
+]).then(() => {
+  document.querySelectorAll('.shot').forEach(s => { s.style.display = ''; layoutTags(s); fitTitles(s); });
+  SENT.forEach(q => { const el = $(q.id), w = el.getComputedTextLength(); if (w > 500) set(el, 'font-size', (46 * 500 / w).toFixed(1));
+    const n0 = q.pre.length, n1 = n0 + q.bad.length - 1; q.geo = { a: el.getExtentOfChar(n0), b: el.getExtentOfChar(n1) }; });
+  seek(0); window.__vgReady = true;
+  if (location.search.includes('play')) { const t0 = performance.now(); const loop = () => { seek(((performance.now() - t0) / 1000) % T_TOTAL); requestAnimationFrame(loop); }; loop(); }
+});
+})();
+</script>
+</body>
+</html>

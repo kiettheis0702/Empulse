@@ -1,0 +1,60 @@
+{
+  "title": "Tia nắng cuối cùng",
+  "slug": "tia-nang-cuoi",
+  "template": "bespoke",
+  "aspect": "9:16",
+  "fps": 60,
+  "voice": {
+    "provider": "edge",
+    "name": "vi-VN-NamMinhNeural",
+    "rate": "+3%",
+    "pitch": "+0Hz",
+    "continuous": true,
+    "pause": 0.65,
+    "master": true
+  },
+  "images": {
+    "provider": "none"
+  },
+  "music": {
+    "file": "projects/tia-nang-cuoi/tide.wav",
+    "volume": 0.44
+  },
+  "sfx": false,
+  "brand": {
+    "source": "https://science.nasa.gov/mission/voyager/voyager-1/voyager-1-what-is-a-light-day/"
+  },
+  "scenes": [
+    {
+      "id": "sunny",
+      "kind": "sunny",
+      "narration": "Nếu Mặt Trời bỗng tắt phụt, bãi biển này có tối ngay không?"
+    },
+    {
+      "id": "still",
+      "kind": "still",
+      "narration": "Chẳng có gì thay đổi cả. Ít nhất là trong tám phút đầu tiên."
+    },
+    {
+      "id": "last",
+      "kind": "last",
+      "narration": "Vì ngay lúc Mặt Trời ngừng phát sáng, những tia nắng cuối cùng vẫn đang trên đường đến Trái Đất."
+    },
+    {
+      "id": "speed",
+      "kind": "speed",
+      "narration": "Ánh sáng đi gần ba trăm nghìn ki lô mét mỗi giây. Nhưng quãng đường này dài tới một trăm năm mươi triệu ki lô mét."
+    },
+    {
+      "id": "arrival",
+      "kind": "arrival",
+      "narration": "Vậy nên, phải mất khoảng tám phút hai mươi giây, bãi biển mới tối om."
+    },
+    {
+      "id": "glasses",
+      "kind": "glasses",
+      "narration": "Giờ thì, bỏ kính râm ra được rồi.",
+      "min_duration": 4
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<script src="{{SHARED}}/icons.js"></script>
+<style>
+  /* STYLE C — Vở ghi chú: a grid notebook page on the green desk, highlighter, sticky notes, Noel washi tape */
+  :root {
+    --ink: #124036; --ink2: #2B7A62; --paper: #FBF6E9; --hl: #FFE45C; --red: #E2574A; --mint: #BFF0D4;
+    --vg-sub-color: #F4F1E6; --vg-sub-accent: #FFE45C; --vg-sub-size: 4.4rem; --vg-sub-weight: 800;
+    --vg-sub-bg: transparent; --vg-sub-shadow: none; --vg-sub-dim: .6;
+  }
+  body { background: radial-gradient(circle at 30% 20%, #23705C, #124036 60%, #0C3730); }
+  .desk { position: absolute; inset: 0; background-image: radial-gradient(rgba(244,241,230,.08) 1.5px, transparent 1.5px); background-size: 3rem 3rem; }
+  .page { position: absolute; left: 6rem; right: 6rem; top: 10.5rem; bottom: 40rem; border-radius: 1.4rem; background-color: var(--paper);
+    background-image: linear-gradient(rgba(33,97,81,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(33,97,81,.13) 1px, transparent 1px);
+    background-size: 3.6rem 3.6rem; box-shadow: 0 3rem 7rem rgba(0,0,0,.45); transform: rotate(-.6deg); animation: pageIn .5s cubic-bezier(.2,1.2,.4,1) both; }
+  .page::before { content: ''; position: absolute; left: 4.4rem; top: 0; bottom: 0; width: .35rem; background: rgba(226,87,74,.55); }
+  .rings { position: absolute; left: 10rem; right: 10rem; top: 8.6rem; display: flex; justify-content: space-between; }
+  .rings i { width: 2.4rem; height: 4.6rem; border-radius: 1.2rem; background: linear-gradient(90deg, #8A8F8C, #E6E8E6 45%, #7A7F7C); box-shadow: 0 .4rem .6rem rgba(0,0,0,.35); }
+
+  #vg-subs { left: 12rem; right: 30rem; bottom: 48rem; height: 12.6rem; padding: 0 2.6rem; box-sizing: border-box; align-items: center;
+    background: var(--ink); border-radius: 1.6rem; box-shadow: 0 1.2rem 2.4rem rgba(0,0,0,.25); animation: dockIn .45s .25s both; }
+  .vg-cue { text-wrap: balance; padding: 0; background: transparent; line-height: 1.24; }
+
+  .kicker { position: absolute; left: 12rem; top: 16.5rem; font: 400 4.4rem/1 'Pangolin'; color: var(--ink2); animation: write .5s .1s both; }
+  .t1 { position: absolute; left: 12rem; top: 23rem; font: 900 13.6rem/1 'Be Vietnam Pro'; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; animation: stamp .45s cubic-bezier(.2,1.4,.4,1) both; }
+  .hl { position: absolute; left: 10.6rem; top: 47.4rem; width: 70rem; height: 7.4rem; background: var(--hl); border-radius: 1rem .4rem 1.2rem .6rem; mix-blend-mode: multiply;
+    transform-origin: left center; transform: scaleX(0) rotate(-1deg); animation: swipe .55s .55s cubic-bezier(.6,0,.2,1) forwards; }
+  .t2 { position: absolute; left: 12rem; top: 40.4rem; font: 900 12.4rem/1 'Be Vietnam Pro'; letter-spacing: -.03em; color: var(--ink); white-space: nowrap; animation: stamp .45s .12s cubic-bezier(.2,1.4,.4,1) both; }
+  .ing { position: absolute; left: 87.5rem; top: 59rem; font: 400 5rem/1 'Pangolin'; color: var(--red); animation: write .4s .5s both; }
+  svg.ink { position: absolute; left: 0; top: 0; width: 108rem; height: 192rem; overflow: visible; pointer-events: none; }
+  svg.ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  .notes { position: absolute; left: 12rem; top: 69.5rem; display: flex; align-items: center; gap: 1.6rem; }
+  .note { font: 800 4.6rem/1 'Be Vietnam Pro'; color: var(--ink); padding: 2rem 2.6rem; box-shadow: .4rem .8rem 1.4rem rgba(0,0,0,.2); animation: slap .4s cubic-bezier(.2,1.5,.4,1) both; }
+  .note.s { background: #fff; transform: rotate(-3deg); } .note.be { background: #FFE680; transform: rotate(2deg); } .note.v { background: var(--mint); transform: rotate(-2deg); }
+  .plus { font: 400 5.4rem/1 'Pangolin'; color: var(--ink2); }
+
+  .host { position: absolute; left: 13rem; top: 88rem; width: 19.5rem; animation: hostIn .6s .3s cubic-bezier(.2,1.5,.4,1) both, hostHop .7s cubic-bezier(.3,1.6,.4,1) forwards; }
+  .host img { display: block; width: 100%; filter: drop-shadow(0 1rem 1.6rem rgba(0,0,0,.25)); }
+  .tape { position: absolute; left: 50%; top: -1.6rem; width: 13rem; height: 3.8rem; margin-left: -6.5rem; transform: rotate(-6deg); opacity: .92;
+    background: repeating-linear-gradient(90deg, #D9433A 0 1.6rem, #F4F1E6 1.6rem 2.4rem, #2E8B57 2.4rem 4rem, #F4F1E6 4rem 4.8rem); box-shadow: 0 .3rem .6rem rgba(0,0,0,.15); }
+
+  .list { position: absolute; left: 37rem; top: 88rem; width: 41rem; }
+  .item { position: relative; height: 8.8rem; display: flex; align-items: center; gap: 2rem; font: 400 5.6rem/1 'Pangolin'; color: var(--ink); white-space: nowrap; animation: write .35s both; }
+  .item svg { width: 5.4rem; height: 5.4rem; flex: none; overflow: visible; }
+  .item .q { position: absolute; right: 1rem; font: 400 6rem/1 'Pangolin'; color: var(--red); animation: fadeOut .25s both; }
+
+  @keyframes pageIn { from { opacity: 0; transform: translateY(4rem) rotate(-3deg); } to { opacity: 1; transform: rotate(-.6deg); } }
+  @keyframes dockIn { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+  @keyframes write { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.25); } to { opacity: 1; transform: none; } }
+  @keyframes swipe { to { transform: scaleX(1) rotate(-1deg); } }
+  @keyframes slap { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
+  @keyframes fadeOut { to { opacity: 0; transform: scale(.5); } }
+  @keyframes hostIn { from { opacity: 0; transform: translateY(6rem) scale(.7) rotate(8deg); } to { opacity: 1; transform: rotate(-3deg); } }
+  @keyframes hostHop { 0% { transform: rotate(-3deg); } 30% { transform: translateY(-3rem) rotate(-7deg) scale(1.06); } 60% { transform: rotate(0deg); } 100% { transform: rotate(-3deg); } }
+</style>
+</head>
+<body>
+<div class="desk"></div>
+<div class="page"></div>
+<div class="rings" id="rings"></div>
+<div class="kicker">Ghi chú: tất tần tật về thì</div>
+<div class="t1">QUÁ KHỨ</div>
+<div class="hl" id="hl"></div>
+<div class="t2" id="t2">TIẾP DIỄN</div>
+<svg class="ink" id="ink" viewBox="0 0 1080 1920"></svg>
+<div class="ing">-ing</div>
+<div class="notes" id="notes"></div>
+<div class="host" id="host"><div class="tape"></div></div>
+<div class="list" id="list"></div>
+<script>
+/*__COMMON__*/
+(function () {
+  const rings = document.getElementById('rings'); for (let i = 0; i < 9; i++) rings.appendChild(VG.el('i'));
+  const ink = document.getElementById('ink');
+  const P = (d, color, w, extra) => { const p = VG.svg('path', Object.assign({ d, stroke: color, 'stroke-width': w }, extra || {})); ink.appendChild(p); return p; };
+
+  /* pen timeline + green marker that keeps stretching ("đang diễn ra") */
+  drawPath(P('M126 640 L860 636 M832 618 L862 636 L832 656', '#124036', 6), 0.4, 0.6);
+  drawPath(P('M140 628 L840 624', 'rgba(79,191,138,.55)', 26), 0.5, Math.max(2, T - 1.2));
+
+  /* three sticky notes for the formula */
+  const notes = document.getElementById('notes');
+  [['note s', 'S'], ['plus', '+'], ['note be', 'was/were'], ['plus', '+'], ['note v', 'V-ing']].forEach(([c, txt], i) => {
+    const e = VG.el('div', c, VG.esc(txt)); if (c.startsWith('note')) VG.reveal(e, 0.7 + i * 0.12); notes.appendChild(e);
+  });
+
+  /* handwritten checklist: red "?" then a green pen tick at "Cùng chị Mai" */
+  const list = document.getElementById('list');
+  ITEMS.forEach(([, label], i) => {
+    const it = VG.el('div', 'item'); VG.reveal(it, itemT[i] - 0.05);
+    const sv = VG.svg('svg', { viewBox: '0 0 54 54' });
+    const box = VG.svg('path', { d: 'M6 7 Q27 4 48 6 Q50 27 48 48 Q27 50 5 48 Q4 27 6 7', stroke: '#124036', 'stroke-width': 4, fill: 'none' });
+    const tick = VG.svg('path', { d: 'M8 26 L23 44 L60 -8', stroke: '#2E9B67', 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    sv.appendChild(box); sv.appendChild(tick); it.appendChild(sv);
+    it.appendChild(VG.el('span', null, VG.esc(label)));
+    const q = VG.el('div', 'q', '?'); q.style.animationDelay = (tFix + 0.15 + i * 0.14).toFixed(3) + 's'; it.appendChild(q);
+    list.appendChild(it);
+    drawPath(box, itemT[i], 0.35);
+    drawPath(tick, tFix + 0.25 + i * 0.14, 0.35);
+  });
+
+  /* chị Mai sticker taped onto the page with Noel washi tape */
+  const host = document.getElementById('host');
+  const img = VG.el('img'); img.src = stickerUrl('tui-xach'); img.alt = ''; host.insertBefore(img, host.firstChild);
+  host.style.animationDelay = '.3s, ' + (tMai - 0.05).toFixed(3) + 's';
+})();
+/*__SUBS__*/
+</script>
+</body>
+</html>

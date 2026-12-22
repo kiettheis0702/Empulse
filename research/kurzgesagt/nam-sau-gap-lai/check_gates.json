@@ -1,0 +1,21 @@
+{
+  "control_frames_with_difference": 0,
+  "first_s": 37.0,
+  "last_s": 39.0,
+  "n": 121,
+  "track_rect_xywh": [
+    240,
+    570,
+    1440,
+    320
+  ],
+  "gate_centres_x": [
+    974,
+    1318
+  ],
+  "exclude_if_abs_dx_lt": 64,
+  "output_from_x": 1400,
+  "frames_with_gate_difference": 121,
+  "frames_with_difference_elsewhere": 0,
+  "frames_with_difference_at_output": 0
+}

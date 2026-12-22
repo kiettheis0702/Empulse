@@ -1,0 +1,109 @@
+{
+  "title": "2 phút chinh phục thì quá khứ hoàn thành — thử 10 giây (giọng Edge tạm)",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "slug": "mai-qkht-test10",
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "rate": "+10%"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-cay-thong.png",
+          "caption": "mai-cay-thong"
+        }
+      ],
+      "narration": "Chỉ với hai phút, chị Mai sẽ giúp các em nắm trọn thì quá khứ hoàn thành, từ cấu trúc, cách dùng cho đến dấu hiệu nhận biết. Cùng bắt đầu nhé!",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "t": 0.05
+        },
+        {
+          "type": "ding-airplane",
+          "volume": 0.4,
+          "at": "hai phút"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "cấu trúc"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "cách dùng"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "dấu hiệu"
+        },
+        {
+          "type": "card-place",
+          "volume": 0.4,
+          "at": "kiểm tra"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.4,
+          "at": "cùng bắt đầu"
+        }
+      ]
+    },
+    {
+      "id": "use-1",
+      "kind": "custom",
+      "images": [
+        {
+          "path": "media/stickers/mai-tuan-loc-hop-qua.png",
+          "caption": "mai-tuan-loc-hop-qua"
+        }
+      ],
+      "narration": "Ví dụ: <en>When I arrived, she had left.</en>",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "volume": 0.4,
+          "t": 0.05
+        },
+        {
+          "type": "pop-organic",
+          "volume": 0.4,
+          "at": "thứ nhất"
+        },
+        {
+          "type": "card-slide-1",
+          "volume": 0.4,
+          "at": "ví dụ"
+        },
+        {
+          "type": "whoosh-fast",
+          "volume": 0.4,
+          "at": "arrived"
+        },
+        {
+          "type": "pop-hand",
+          "volume": 0.4,
+          "at": "had left"
+        }
+      ]
+    }
+  ]
+}

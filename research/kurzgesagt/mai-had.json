@@ -1,0 +1,73 @@
+{
+  "purpose": "Phân cảnh thử tiếng Anh, thời gian ước tính. Bài này dạy quan hệ trước và sau. Không dùng để thay kịch bản đã duyệt.",
+  "status": "estimated",
+  "fps": 60,
+  "duration_s": 14,
+  "aspect": "9:16",
+  "facts": ["Xe rời bến lúc 07:00", "Mai đến bến lúc 07:02", "Mốc kể là lúc Mai đến"],
+  "layers_back_to_front": ["street", "clock_face", "clock_hands", "passengers", "bus", "bus_door", "shelter_post", "mai_body", "mai_eyes", "mai_hair", "hand", "ticket", "time_marks", "captions"],
+  "shots": [
+    {
+      "id": "010",
+      "start": 0, "end": 3.2,
+      "voice": "Bảy giờ hai phút. Mai vừa tới bến.",
+      "camera": "Góc ngang đủ thấy cả đồng hồ và phần đường xe đỗ. Bến ở trái, xe luôn đi sang phải.",
+      "in": "07:02. Đường trống, Mai đang chạy vào từ trái.",
+      "out": "07:02. Mai đứng im, vé giơ ngang ngực. Chỗ xe đỗ vẫn trống.",
+      "events": [
+        [0, 0.85, "Rõ 07:02, mắt người xem theo mép lề sang khoảng trống."],
+        [0.85, 2.12, "Mai vào. Khóa chân trụ ở lúc hãm. Mắt nhìn qua phải trước khi đầu quay."],
+        [2.12, 3.2, "Vai hạ, tóc và góc vé dừng sau. Tiếng bước chân ngắt. Để người xem nhận ra hụt xe."]
+      ],
+      "sound": "Hai bước, tiếng vé sột soạt. Động cơ rất xa."
+    },
+    {
+      "id": "020",
+      "start": 3.2, "end": 6.7,
+      "voice": "Nhưng xe đã rời bến từ bảy giờ.",
+      "camera": "Cận đồng hồ rồi trở về đúng góc máy của 010.",
+      "in": "07:02. Vé và đồng hồ làm mốc.",
+      "out": "07:00. Xe đã rời khung phải. Ghim thời điểm khởi hành ngay dưới đồng hồ.",
+      "events": [
+        [3.2, 4.2, "Viền đồng hồ giữ tâm. Lật về 07:00, đổi ánh sáng báo hồi tưởng. Mai chưa ở bến."],
+        [4.2, 4.8, "Cửa xe đóng ở đầu từ rời. Thân xe lún nhẹ và nhả phanh."],
+        [4.8, 6.45, "Xe chạy sang phải. Trụ mái che khuất một đoạn thân xe, xoay bánh theo quãng đường."],
+        [6.45, 6.7, "Giữ mặt đường trống. Đánh dấu 07:00 kèm biểu tượng xe."]
+      ],
+      "sound": "Kim bật hai nấc, tiếng đóng cửa ngắn, tiếng máy nhỏ dần sang phải."
+    },
+    {
+      "id": "030",
+      "start": 6.7, "end": 11.9,
+      "voice": "Câu đầy đủ là <en>When Mai arrived, the bus had already left.</en>",
+      "camera": "Trở lại cỡ 010. Dấu xe 07:00 còn nguyên. Từ vé kéo một vệt ngắn sang dấu Mai 07:02.",
+      "in": "Đường trống. Mốc xe 07:00 vẫn được đánh dấu.",
+      "out": "Hai dấu cùng tồn tại. arrived gắn 07:02 và had already left gắn 07:00.",
+      "events": [
+        [6.7, 8.05, "Chuyển lại 07:02 và tư thế cuối 010. Khớp mép vé, chân và góc mắt."],
+        [8.05, 9.58, "Đọc mệnh đề When Mai arrived. Nâng sáng dấu người 07:02 và gắn arrived."],
+        [9.58, 11.9, "Khi nghe had, mắt theo vệt về trái. Gắn had already left vào dấu xe. Giữ cả hai mốc."]
+      ],
+      "sound": "Thu hồi nhạc nền khi đọc tiếng Anh. Không đánh âm trên mỗi từ."
+    },
+    {
+      "id": "040",
+      "start": 11.9, "end": 14,
+      "voice": "Việc nào xảy ra trước?",
+      "camera": "Đứng yên trên cùng hai dấu. Không mở màn kết.",
+      "in": "Hai mốc và hai động từ.",
+      "out": "Xe được chọn, mốc người vẫn nhìn rõ.",
+      "events": [
+        [11.9, 13.45, "Giữ đủ thời gian dự đoán. Mai nhìn hai dấu."],
+        [13.45, 14, "Vé chạm mốc xe lúc 07:00. Nhấn had và left cùng lúc."]
+      ],
+      "sound": "Khoảng trống sau câu hỏi, một tiếng chạm giấy."
+    }
+  ],
+  "checks": [
+    "Che chữ ngữ pháp và tắt tiếng. Người xem xác định được xe đi trước khi Mai tới.",
+    "Kiểm lúc hồi tưởng không ngụ ý xe chạy lùi, Mai không xuất hiện ở bến lúc 07:00.",
+    "Không dạy had tự biến dạng động từ. Dạng quá khứ phân từ và trật tự thời gian là hai vấn đề.",
+    "Sau khi thu giọng, thay mốc ước lượng theo lời thật, cho phép nới thời lượng."
+  ]
+}

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<!--VIDGEN_HEAD-->
+<style>
+:root {
+  --paper: #F6F1E3; --ink: #10291F; --mint: #BFE8CF; --yellow: #FFD84D; --stamp: #E5533D; --ok: #3DDC84;
+  --deep: #0C3730; --mid: #124036; --hi: #216151;
+  --vg-sub-color: #F6F1E3; --vg-sub-accent: #FFD84D; --vg-sub-bg: transparent; --vg-sub-font: 'Be Vietnam Pro';
+  --vg-sub-bottom: 49rem;
+}
+#vg-subs { left: 14rem !important; right: 32rem !important; padding: 0 !important; }
+.vg-cue { text-wrap: balance; }
+body {
+  background:
+    radial-gradient(ellipse 80rem 60rem at 20% 10%, rgba(52,140,112,.30), transparent 70%),
+    radial-gradient(circle, rgba(191,232,207,.06) .25rem, transparent .3rem) 0 0 / 4.8rem 4.8rem,
+    linear-gradient(175deg, #216151 0%, #124036 48%, #0C3730 100%);
+  color: var(--paper); font-family: 'Be Vietnam Pro';
+}
+body::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 62%, rgba(0,0,0,.18) 100%); }
+.abs { position: absolute; }
+
+/* progress strip */
+.strip { position: absolute; top: 17rem; left: 0; right: 0; display: flex; justify-content: center; gap: 1.8rem; }
+.slot { width: 9.6rem; height: 7.4rem; border-radius: .6rem; display: grid; place-items: center; font: 800 2.6rem/1 'Be Vietnam Pro'; letter-spacing: .05em; }
+.slot.done { background: var(--paper); color: var(--mid); box-shadow: 0 .6rem 1.4rem rgba(0,0,0,.35); transform: rotate(-3deg); }
+.slot.now { background: var(--yellow); color: var(--ink); box-shadow: 0 0 0 .5rem rgba(255,216,77,.25), 0 .6rem 1.4rem rgba(0,0,0,.35); transform: rotate(2deg); }
+.slot.todo { border: .35rem dashed rgba(191,232,207,.35); color: rgba(191,232,207,.45); }
+
+/* headers */
+.bighead { position: absolute; left: 15rem; top: 27rem; }
+.bighead .num { font: 900 13rem/0.9 'Be Vietnam Pro'; color: var(--yellow); display: inline-block; vertical-align: top; }
+.bighead .ttl { display: inline-block; margin-left: 2.4rem; vertical-align: top; padding-top: 1.2rem; }
+.bighead .ttl b { display: block; font: 900 8.4rem/1 'Be Vietnam Pro'; letter-spacing: -.01em; }
+.bighead .ttl i { display: block; font: 400 5.2rem/1.15 'Patrick Hand'; color: var(--mint); font-style: normal; margin-top: 1.6rem; }
+.head { position: absolute; left: 15rem; top: 27.5rem; display: flex; align-items: center; gap: 1.6rem; }
+.head .n { background: var(--yellow); color: var(--ink); font: 900 3.8rem/1 'Be Vietnam Pro'; padding: 1rem 1.4rem; border-radius: 1rem; }
+.head b { font: 900 5.2rem/1 'Be Vietnam Pro'; }
+.head i { font: 400 4.6rem/1 'Patrick Hand'; color: var(--mint); font-style: normal; }
+
+/* text blocks */
+.lbl { position: absolute; left: 15rem; right: 15rem; font: 800 4.6rem/1.25 'Be Vietnam Pro'; }
+.lbl em { font-style: normal; color: var(--yellow); }
+.sen { position: absolute; left: 15rem; font: 400 6.2rem/1.2 'Patrick Hand'; white-space: nowrap; }
+.sen .w { display: inline-block; margin-right: 1.6rem; }
+.mean { position: absolute; left: 15rem; right: 15rem; font: 400 4rem/1.25 'Patrick Hand'; color: var(--mint); }
+.hl { position: relative; z-index: 0; padding: 0 1rem; color: var(--ink); }
+.hl::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: .8rem; bottom: .3rem; border-radius: 1rem; background: var(--yellow); }
+.hl.vars { animation: inkOn .3s linear var(--t) both; }
+.hl.vars::before { transform-origin: 0 50%; animation: marker .45s ease-out var(--t) both; }
+.ul { position: relative; }
+.ul::after { content: ''; position: absolute; left: 0; right: 0; bottom: .3rem; height: .7rem; border-radius: .4rem; background: var(--mint); }
+.ul.vars::after { transform-origin: 0 50%; animation: marker .4s ease-out var(--t) both; }
+.chipw { display: inline-block; padding: 0 1.4rem; border-radius: 1.2rem; background: var(--stamp); color: var(--paper); }
+
+/* formula chips */
+.fx { position: absolute; left: 15rem; display: flex; align-items: center; gap: 1.2rem; font: 800 4.4rem/1 'Be Vietnam Pro'; }
+.fx .sign { width: 6.4rem; height: 6.4rem; border-radius: 50%; display: grid; place-items: center; font: 900 4.6rem/1 'Be Vietnam Pro'; flex: none; }
+.fx .sign.p { background: var(--ok); color: var(--ink); } .fx .sign.m { background: var(--stamp); color: var(--paper); } .fx .sign.q { background: var(--yellow); color: var(--ink); }
+.tk { padding: .9rem 1.6rem; border-radius: 1.2rem; white-space: nowrap; }
+.tk.s { border: .35rem solid rgba(246,241,227,.6); } .tk.v2 { background: var(--yellow); color: var(--ink); }
+.tk.did { background: var(--stamp); color: var(--paper); } .tk.v0 { background: var(--mint); color: var(--ink); }
+.tk.be { background: #7FD3FF; color: var(--ink); }
+.plus { color: rgba(246,241,227,.6); }
+
+/* polaroid + stamps */
+.pola { position: absolute; padding: 1.6rem 1.6rem 4.8rem; background: var(--paper); border-radius: .6rem;
+  box-shadow: 0 2.4rem 4rem rgba(0,0,0,.45), 0 .3rem .6rem rgba(0,0,0,.3); transform: rotate(-4deg); }
+.pola .photo { width: 100%; border-radius: .3rem; overflow: hidden; background: #123A2D; }
+.pola .photo svg { width: 100%; height: 100%; display: block; }
+.pola .cap { position: absolute; left: 2.4rem; bottom: .9rem; font: 400 3.2rem/1 'Patrick Hand'; color: var(--ink); opacity: .75; white-space: nowrap; }
+.tape { position: absolute; top: -1.8rem; left: 50%; width: 12rem; height: 3.6rem; margin-left: -6rem; transform: rotate(-4deg);
+  background: rgba(191,232,207,.75); box-shadow: 0 .3rem .6rem rgba(0,0,0,.15); }
+.stamp { position: absolute; padding: .6rem 1.2rem; border: .4rem solid var(--stamp); border-radius: .8rem; color: var(--stamp);
+  font: 900 2.8rem/1 'Be Vietnam Pro'; letter-spacing: .08em; background: rgba(246,241,227,.94); box-shadow: 0 .6rem 1.2rem rgba(0,0,0,.25);
+  white-space: nowrap; transform: rotate(-8deg); }
+.stamp.big { font-size: 4.4rem; border-width: .6rem; padding: .8rem 1.8rem; }
+.stamp.ok { border-color: #1E9E5A; color: #1E9E5A; }
+.drop { animation: drop .9s cubic-bezier(.22,1.2,.36,1) both; }
+.stampin { animation: stampIn .45s cubic-bezier(.2,1.4,.4,1) both; }
+
+/* Mai */
+.mai { position: absolute; filter: drop-shadow(0 2rem 2.4rem rgba(0,0,0,.4)); animation: slideIn .8s cubic-bezier(.22,1,.36,1) .3s both; }
+
+/* sticky note */
+.note { position: absolute; background: var(--yellow); color: var(--ink); padding: 1.6rem 2rem; font: 400 4.2rem/1.15 'Patrick Hand';
+  box-shadow: 0 1.2rem 2rem rgba(0,0,0,.3); transform: rotate(-3deg); }
+
+/* reveal helpers */
+.rv { animation: up .6s cubic-bezier(.22,1,.36,1) both; }
+.pop { animation: pop .5s cubic-bezier(.34,1.56,.64,1) both; }
+.fade { animation: fade .5s ease-out both; }
+
+/* flying "ed" */
+.fly { position: absolute; z-index: 5; color: var(--yellow); text-shadow: 0 .6rem 1.4rem rgba(0,0,0,.45); opacity: 0;
+  animation: flight .8s cubic-bezier(.45,0,.3,1) var(--tf) both; }
+.tail { display: inline-block; overflow: hidden; color: var(--yellow); white-space: nowrap; max-width: 8rem; vertical-align: bottom;
+  animation: collapse .5s cubic-bezier(.65,0,.35,1) var(--tf) both; }
+
+@keyframes up { from { opacity: 0; transform: translateY(2.4rem); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inkOn { from { color: var(--paper); } to { color: var(--ink); } }
+@keyframes marker { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-30rem) rotate(8deg); } 60% { opacity: 1; transform: translateY(1rem) rotate(-6deg); } 100% { opacity: 1; transform: translateY(0) rotate(-4deg); } }
+@keyframes stampIn { 0% { opacity: 0; transform: rotate(-8deg) scale(2.2); } 70% { opacity: 1; transform: rotate(-8deg) scale(.92); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(10rem); } to { opacity: 1; transform: none; } }
+@keyframes collapse { 0% { max-width: 8rem; opacity: 1; } 30% { opacity: 0; } 100% { max-width: 0; opacity: 0; } }
+@keyframes flight {
+  0% { opacity: 0; transform: translate(0,0) scale(1); } 2% { opacity: 1; transform: translate(0,0) scale(1); }
+  50% { opacity: 1; transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5 - 5rem)) scale(1.45) rotate(-12deg); }
+  90% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(.7); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); }
+}
+@keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(255,216,77,0); } 30% { box-shadow: 0 0 0 1.4rem rgba(255,216,77,.55); } 100% { box-shadow: 0 0 0 2.4rem rgba(255,216,77,0); } }
+@keyframes flipY { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+@keyframes faceOff { from { opacity: 1; } to { opacity: 0; } }
+@keyframes faceOn { from { opacity: 0; } to { opacity: 1; } }
+
+
+/* REC badge: blinking dot + running timecode */
+.rec { position: absolute; display: flex; align-items: center; gap: 1.1rem; font: 900 3rem/1 'Be Vietnam Pro'; letter-spacing: .08em;
+  color: var(--paper); white-space: nowrap; }
+.rec .dot { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--stamp); box-shadow: 0 0 0 .5rem rgba(229,83,61,.25);
+  animation: blink 1s linear infinite; flex: none; }
+.rec .tc { margin-left: .4rem; font-weight: 800; letter-spacing: .03em; color: var(--mint); }
+.rec.ink { color: var(--ink); } .rec.ink .tc { color: var(--hi); }
+.rec.sm { font-size: 2.1rem; gap: .7rem; } .rec.sm .dot { width: 1.6rem; height: 1.6rem; box-shadow: none; }
+.tc { display: inline-flex; font-variant-numeric: tabular-nums; }
+.dg { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: top; }
+.dg .col { display: block; line-height: 1; }
+.dg .c6 { animation: roll6 60s steps(6) infinite; } .dg .c10 { animation: roll10 10s steps(10) infinite; }
+@keyframes roll6 { to { transform: translateY(-6em); } }
+@keyframes roll10 { to { transform: translateY(-10em); } }
+@keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .18; } }
+
+/* viewfinder corner brackets */
+.vf { position: absolute; pointer-events: none; color: rgba(246,241,227,.75); }
+.vf i { position: absolute; width: 4.4rem; height: 4.4rem; border: 0 solid currentColor; }
+.vf i:nth-child(1) { left: 0; top: 0; border-width: .5rem 0 0 .5rem; border-radius: .9rem 0 0 0; }
+.vf i:nth-child(2) { right: 0; top: 0; border-width: .5rem .5rem 0 0; border-radius: 0 .9rem 0 0; }
+.vf i:nth-child(3) { left: 0; bottom: 0; border-width: 0 0 .5rem .5rem; border-radius: 0 0 0 .9rem; }
+.vf i:nth-child(4) { right: 0; bottom: 0; border-width: 0 .5rem .5rem 0; border-radius: 0 0 .9rem 0; }
+
+/* camera monitor (the series' polaroid, as a live screen) */
+.cam { position: absolute; padding: 1.2rem 1.2rem 5rem; background: var(--paper); border-radius: 1.4rem;
+  box-shadow: 0 2.4rem 4rem rgba(0,0,0,.45), 0 .3rem .6rem rgba(0,0,0,.3); }
+.cam .photo { position: relative; width: 100%; border-radius: .6rem; overflow: hidden; background: #123A2D; }
+.cam .photo svg { width: 100%; height: 100%; display: block; }
+.cam .vf { left: 1.2rem; right: 1.2rem; top: 1.2rem; bottom: 1.2rem; color: rgba(246,241,227,.85); }
+.cam .vf i { width: 3rem; height: 3rem; }
+.cam .rec { left: 2.4rem; top: 2.3rem; }
+.cam .tcw { position: absolute; right: 2.4rem; top: 2.3rem; font: 800 2.1rem/1 'Be Vietnam Pro'; color: var(--paper); }
+.cam .ctl { position: absolute; left: 2rem; right: 2rem; bottom: 1.1rem; height: 2.8rem; display: flex; align-items: center; gap: 1.2rem;
+  font: 400 3.2rem/1 'Patrick Hand'; color: var(--ink); white-space: nowrap; }
+.cam .ctl .btn { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--stamp); box-shadow: 0 0 0 .4rem rgba(229,83,61,.25); flex: none; }
+.cam .ctl span { opacity: .8; }
+
+/* clapperboard: arm open, slams shut at --t */
+.clap { position: absolute; width: 30rem; }
+.clap .arm, .clap .bar { position: relative; height: 4rem; border: .35rem solid var(--ink); border-radius: .6rem; box-sizing: border-box;
+  background: repeating-linear-gradient(-55deg, var(--ink) 0 1.8rem, var(--paper) 1.8rem 3.6rem); }
+.clap .arm { transform-origin: .6rem 100%; animation: clapShut .32s cubic-bezier(.6,0,.9,.4) var(--t) both; }
+.clap .arm.re { animation: reClap .6s ease-in-out var(--t) both; }
+.clap .bar { margin-top: .3rem; }
+.clap .slate { background: var(--ink); border-radius: 0 0 1rem 1rem; padding: 1.6rem 2.2rem 1.8rem; color: var(--paper);
+  box-shadow: 0 1.6rem 2.6rem rgba(0,0,0,.4); }
+.clap .slate small { display: block; font: 800 2.2rem/1 'Be Vietnam Pro'; letter-spacing: .14em; color: var(--mint); }
+.clap .slate b { display: block; margin-top: 1rem; font: 900 4.6rem/1 'Be Vietnam Pro'; color: var(--yellow); }
+.clap .slate i { display: block; margin-top: .9rem; font: 400 3.8rem/1.05 'Patrick Hand'; font-style: normal; color: var(--paper); }
+@keyframes clapShut { from { transform: rotate(-22deg); } to { transform: rotate(0); } }
+@keyframes reClap { 0% { transform: rotate(0); } 45% { transform: rotate(-22deg); } 100% { transform: rotate(0); } }
+
+.case { position: absolute; top: 51rem; width: 24.4rem; box-sizing: border-box; background: var(--paper); color: var(--ink); border-radius: .8rem;
+  padding: 1.3rem 1.3rem 1.8rem; box-shadow: 0 2rem 3.4rem rgba(0,0,0,.4); }
+.case .scr { position: relative; height: 11.6rem; border-radius: .5rem; overflow: hidden; background: #123A2D; }
+.case .scr svg { width: 100%; height: 100%; display: block; }
+.case .rec { left: 1.1rem; top: 1rem; font-size: 1.7rem; } .case .rec .dot { width: 1.3rem; height: 1.3rem; }
+.case b { display: block; margin: 1.6rem 0 0 .4rem; font: 900 4.8rem/1 'Be Vietnam Pro'; color: var(--stamp); }
+.case span { display: block; margin: 1rem 0 0 .4rem; font: 400 3.8rem/1 'Patrick Hand'; white-space: nowrap; }
+
+</style>
+</head>
+<body>
+
+<div class="strip"><div class="slot now">01</div><div class="slot todo">02</div><div class="slot todo">03</div><div class="slot todo">04</div><div class="slot todo">05</div></div>
+<div class="bighead"><span class="num pop" data-at="@0.05">01</span><span class="ttl"><b class="rv" data-at="@0.15" style="font-size:8.4rem">CÁCH DÙNG</b><i class="rv" data-at="ba trường hợp">3 trường hợp chính</i></span></div>
+<div class="case pop" data-at="ba trường hợp" data-off="0.15" style="left:15.0rem;transform:rotate(-2deg)"><div class="photo scr"><svg viewBox="0 0 220 120"><rect width="220" height="120" fill="#123A2D"/>
+<line x1="18" y1="78" x2="202" y2="78" stroke="#F6F1E3" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+<circle cx="110" cy="78" r="28" fill="none" stroke="#E5533D" stroke-width="4" opacity=".45"/><circle cx="110" cy="78" r="15" fill="#E5533D"/>
+<text x="200" y="36" text-anchor="end" font-family="Be Vietnam Pro" font-weight="900" font-size="22" letter-spacing="2" fill="#FFD84D">NOW</text></svg><div class="rec sm" style=""><span class="dot"></span>REC</div></div><b>TH1</b><span>Ngay lúc nói</span></div><div class="case pop" data-at="ba trường hợp" data-off="0.45" style="left:41.8rem;transform:rotate(1.5deg)"><div class="photo scr"><svg viewBox="0 0 220 120"><rect width="220" height="120" fill="#123A2D"/>
+<rect x="36" y="50" width="148" height="44" rx="10" fill="#FFD84D" opacity=".9"/>
+<g fill="#F6F1E3"><rect x="12" y="58" width="22" height="28" rx="4" opacity=".45"/><rect x="42" y="58" width="22" height="28" rx="4"/><rect x="70" y="58" width="22" height="28" rx="4"/>
+<rect x="98" y="58" width="24" height="28" rx="4"/><rect x="128" y="58" width="22" height="28" rx="4"/><rect x="156" y="58" width="22" height="28" rx="4"/><rect x="186" y="58" width="22" height="28" rx="4" opacity=".45"/></g>
+<circle cx="110" cy="72" r="8" fill="#E5533D"/>
+<text x="206" y="34" text-anchor="end" font-family="Be Vietnam Pro" font-weight="900" font-size="17" letter-spacing="1" fill="#BFE8CF">THIS WEEK</text></svg><div class="rec sm" style=""><span class="dot"></span>REC</div></div><b>TH2</b><span>Quanh lúc nói</span></div><div class="case pop" data-at="ba trường hợp" data-off="0.75" style="left:68.6rem;transform:rotate(-1.5deg)"><div class="photo scr"><svg viewBox="0 0 220 120"><rect width="220" height="120" fill="#123A2D"/>
+<circle cx="26" cy="68" r="9" fill="#E5533D"/><path d="M40 68 H92" stroke="#FFD84D" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/><path d="M90 56 L106 68 L90 80" stroke="#FFD84D" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="118" y="24" width="84" height="84" rx="8" fill="#F6F1E3"/><path d="M118 32 Q118 24 126 24 H194 Q202 24 202 32 V46 H118 Z" fill="#E5533D"/>
+<rect x="136" y="16" width="8" height="18" rx="4" fill="#10291F"/><rect x="176" y="16" width="8" height="18" rx="4" fill="#10291F"/>
+<path d="M140 78 L154 92 L182 62" stroke="#1E9E5A" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="rec sm" style=""><span class="dot"></span>REC</div></div><b>TH3</b><span>Kế hoạch gần</span></div>
+<div class="clap pop" data-at="@0.4" style="left:15rem;top:96rem;width:34rem"><div class="arm vars" data-at="nắm chắc"></div><div class="bar"></div><div class="slate"><small>CẢNH 01</small><b>ACTION!</b><i class="rv" data-at="nắm chắc">Nắm chắc cách dùng</i></div></div>
+<img class="mai" id="mai" style="left:57rem;top:87rem;width:18rem" alt="">
+
+<script>
+
+const KIT = (() => {
+  const norm = (s) => VG.ascii(String(s)).replace(/[^a-z0-9]/g, '');
+  const W = VG.words.map((w) => norm(w.text));
+  const vs = VG.voiceStart || 0, vd = VG.timing.voice_duration || VG.timing.duration || 8;
+  function at(phrase, nth, fb) {
+    const p = String(phrase).split(/\s+/).map(norm).filter(Boolean);
+    let seen = 0;
+    for (let i = 0; i + p.length <= W.length; i++) {
+      let ok = true;
+      for (let j = 0; j < p.length; j++) if (W[i + j] !== p[j]) { ok = false; break; }
+      if (ok) { if (seen === (nth || 0)) return VG.words[i].t0; seen++; }
+    }
+    return vs + vd * (fb == null ? 0.5 : fb);
+  }
+  function when(spec, nth, off, fb) {
+    let t = String(spec).startsWith('@') ? parseFloat(String(spec).slice(1)) : at(spec, +(nth || 0), fb == null ? null : +fb);
+    return Math.max(0, t + (+(off || 0)));
+  }
+  function apply() {
+    document.querySelectorAll('[data-at]').forEach((el) => {
+      const d = el.dataset, t = when(d.at, d.nth, d.off, d.fb);
+      el.style.setProperty('--t', t.toFixed(3) + 's');
+      if (d.at2) el.style.setProperty('--t2', when(d.at2, d.nth2, d.off2, d.fb).toFixed(3) + 's');
+      if (!el.classList.contains('vars')) el.style.animationDelay = t.toFixed(3) + 's';
+    });
+  }
+  function pos(el) { let x = 0, y = 0; while (el && el !== document.body) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; }
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
+  /* a copy of `src` (the "ed" tail) flies into `dst` at time t; src collapses meanwhile */
+  function fly(src, dst, t, cls) {
+    const r = rem(), a = pos(src), b = pos(dst);
+    const f = document.createElement('div'); f.className = 'fly ' + (cls || ''); f.textContent = src.textContent;
+    const cs = getComputedStyle(src); f.style.font = cs.font;
+    f.style.left = (a.x / r) + 'rem'; f.style.top = (a.y / r) + 'rem';
+    f.style.setProperty('--dx', ((b.x + dst.offsetWidth / 2 - src.offsetWidth / 2 - a.x) / r) + 'rem');
+    f.style.setProperty('--dy', ((b.y - a.y) / r) + 'rem');
+    f.style.setProperty('--tf', t.toFixed(3) + 's');
+    src.style.setProperty('--tf', t.toFixed(3) + 's');
+    document.body.appendChild(f);
+  }
+  /* subtitles: show the written form of words that are spelled phonetically for the voice */
+  const SUBMAP = [[["ve", "hai", "hoac", "ve", "e", "de"], "V2/V-ed"], [["was", "not", "or", "were", "not"], "was not / were not"], [["did", "not", "or", "didnt"], "did not / didn't"], [["ve", "e", "de"], "V-ed"], [["did", "or", "didnt"], "did / didn't"], [["was", "or", "were"], "was / were"], [["was", "and", "were"], "was / were"], [["ve", "hai"], "V2"], [["e", "de"], "ED"], [["tu", "bi"], "to be"], [["duoi", "inh"], "đuôi -ing"], [["ve", "inh"], "V-ing"], [["i", "e"], "ie"], [["i", "dai"], "y"]];
+  function fixSubs() {
+    // match across cue boundaries: a phrase split over two subtitle lines is merged into the first line
+    const refs = [];
+    (VG.cues || []).forEach((cue) => cue.words.forEach((w, i) => refs.push({ cue, i })));
+    const drop = new Set();
+    for (let k = 0; k < refs.length; k++) {
+      for (const [pat, rep] of SUBMAP) {
+        if (k + pat.length > refs.length) continue;
+        let ok = true;
+        for (let j = 0; j < pat.length; j++) {
+          const r = refs[k + j];
+          if (drop.has(r) || norm(r.cue.words[r.i].text) !== pat[j]) { ok = false; break; }
+        }
+        if (!ok) continue;
+        const first = refs[k], lastR = refs[k + pat.length - 1], lastW = lastR.cue.words[lastR.i];
+        const punct = (lastW.text.match(/[.,:;!?]+$/) || [''])[0];
+        first.cue.words[first.i] = Object.assign({}, first.cue.words[first.i], { text: rep + punct, t1: lastW.t1 });
+        for (let j = 1; j < pat.length; j++) drop.add(refs[k + j]);
+        k += pat.length - 1;
+        break;
+      }
+    }
+    (VG.cues || []).forEach((cue) => { cue.words = cue.words.filter((w, i) => !refs.some((r) => r.cue === cue && r.i === i && drop.has(r))); });
+    VG.cues = (VG.cues || []).filter((c) => c.words.length);
+  }
+  return { at, when, apply, fly, fixSubs, pos };
+})();
+KIT.fixSubs();
+(function resegment() {
+  const PAIRS = new Set(["at present", "bao giờ", "bài kiểm", "bài tập", "báo hiệu", "bây giờ", "bất quy", "bằng ie", "bốn lỗi", "chia động", "chinh phục", "chính xác", "chú ý", "chị mai", "chủ ngữ", "chủ điểm", "cách dùng", "cách thêm", "cách đây", "câu hỏi", "câu mệnh", "còn lại", "công thức", "cơ bản", "cấu trúc", "cụm từ", "did you", "diễn ra", "dạng quá", "dấu hiệu", "e câm", "follow mai", "ghi nhớ", "gấp đôi", "gần đây", "hiện tại", "hoàn thành", "hành động", "hôm qua", "hệ thống", "i didn't", "khoảng thời", "khẳng định", "kiến thức", "kiểm tra", "kết thúc", "last month", "last night", "last week", "last year", "liên quan", "liên tiếp", "lên đầu", "lúc này", "lưu video", "lỗi sai", "mai tiếng", "mất điểm", "mắc phải", "mệnh lệnh", "mốc năm", "mốc thời", "nghi vấn", "nguyên mẫu", "nguyên âm", "ngày mai", "ngữ cảnh", "ngữ pháp", "nhìn kìa", "nhầm lẫn", "nhận biết", "nâng cao", "năm ngoái", "nắm chắc", "nắm vững", "phân biệt", "phía sau", "phụ âm", "phủ định", "quan trọng", "quy tắc", "quá khứ", "right now", "she didn't", "sắp xếp", "số nhiều", "số ít", "sử dụng", "the moment", "thành y", "tháng trước", "thêm đuôi", "thêm đuôi -ing", "thường gặp", "thật chắc", "thời gian", "thời điểm", "tiếng anh", "tiếp diễn", "to be", "toàn bộ", "tránh bốn", "trường hợp", "trạng thái", "trọng tâm", "trở về", "trợ động", "tuần này", "tuần trước", "tương lai", "tạm thời", "tất tần", "tần tật", "tổng ôn", "từ phủ", "vê inh", "ví dụ", "vận dụng", "xe buýt", "xung quanh", "xảy ra", "âm tiết", "ôn thi", "ông bà", "điểm oan", "đuôi ed", "đuôi inh", "đã từng", "đã được", "đầu câu", "đặc biệt", "đến nay", "đọc sách", "động từ", "đứng đầu"]);
+  const ws = [].concat(...(VG.cues || []).map((c) => c.words));
+  if (!ws.length) return;
+  const low = (t) => t.toLowerCase().replace(/[.,!?:;"“”()…]/g, '');
+  const isEn = (t) => /^[A-Za-z'’\/-]+[.,!?:;]*$/.test(t);
+  const len = (a, b) => { let n = 0; for (let k = a; k < b; k++) n += ws[k].text.length + 1; return n - 1; };
+  const pen = (j) => {
+    const a = ws[j - 1].text, b = ws[j].text;
+    if (/[,:;]$/.test(a)) return 0;
+    if (PAIRS.has(low(a) + ' ' + low(b))) return 40;
+    if (isEn(a) && isEn(b)) return 8;
+    return 3;
+  };
+  const MAX = 44, IDEAL = 30;
+  const sents = []; let s0 = 0;
+  ws.forEach((w, i) => { if (/[.!?]$/.test(w.text)) { sents.push([s0, i + 1]); s0 = i + 1; } });
+  if (s0 < ws.length) sents.push([s0, ws.length]);
+  let segs = [];
+  for (const [a, b] of sents) {
+    if (len(a, b) <= MAX) { segs.push([a, b]); continue; }
+    const n = b - a, best = new Array(n + 1).fill(Infinity), prev = new Array(n + 1).fill(-1); best[0] = 0;
+    for (let j = 1; j <= n; j++) for (let i = 0; i < j; i++) {
+      const L = len(a + i, a + j); if (L > MAX && j - i > 1) continue;
+      const c = best[i] + (L - IDEAL) * (L - IDEAL) / 60 + (j - i <= 2 ? 12 : 0) + (a + j < b ? pen(a + j) : 0);
+      if (c < best[j]) { best[j] = c; prev[j] = i; }
+    }
+    const cut = []; for (let j = n; j > 0; j = prev[j]) cut.unshift([a + prev[j], a + j]);
+    segs = segs.concat(cut);
+  }
+  // a cue of 1-2 words joins a neighbour when the pair still fits
+  for (let k = 0; k < segs.length; k++) {
+    const [a, b] = segs[k];
+    if (b - a > 2) continue;
+    if (k > 0 && len(segs[k - 1][0], b) <= MAX + 4) { segs[k - 1][1] = b; segs.splice(k, 1); k--; }
+    else if (k + 1 < segs.length && len(a, segs[k + 1][1]) <= MAX + 4) { segs[k + 1][0] = a; segs.splice(k, 1); k--; }
+  }
+  VG.cues = segs.map(([a, b]) => ({ t0: ws[a].t0, t1: ws[b - 1].t1, words: ws.slice(a, b) }));
+  VG.cues.forEach((c, k) => { const nx = VG.cues[k + 1]; c.t1 = nx ? Math.min(nx.t0, c.t1 + 0.35) : c.t1 + 0.4; });
+})();
+
+const _m = document.getElementById('mai'); if (_m) _m.src = (VG.image && VG.image.url) || '';
+document.querySelectorAll('.photo svg *').forEach((e) => e.setAttribute('data-vg-bg', '1'));
+KIT.apply();
+
+(function () {
+  const P = new Set(["at present", "bao giờ", "bài kiểm", "bài tập", "báo hiệu", "bây giờ", "bất quy", "bằng ie", "bốn lỗi", "chia động", "chinh phục", "chính xác", "chú ý", "chị mai", "chủ ngữ", "chủ điểm", "cách dùng", "cách thêm", "cách đây", "câu hỏi", "câu mệnh", "còn lại", "công thức", "cơ bản", "cấu trúc", "cụm từ", "did you", "diễn ra", "dạng quá", "dấu hiệu", "e câm", "follow mai", "ghi nhớ", "gấp đôi", "gần đây", "hiện tại", "hoàn thành", "hành động", "hôm qua", "hệ thống", "i didn't", "khoảng thời", "khẳng định", "kiến thức", "kiểm tra", "kết thúc", "last month", "last night", "last week", "last year", "liên quan", "liên tiếp", "lên đầu", "lúc này", "lưu video", "lỗi sai", "mai tiếng", "mất điểm", "mắc phải", "mệnh lệnh", "mốc năm", "mốc thời", "nghi vấn", "nguyên mẫu", "nguyên âm", "ngày mai", "ngữ cảnh", "ngữ pháp", "nhìn kìa", "nhầm lẫn", "nhận biết", "nâng cao", "năm ngoái", "nắm chắc", "nắm vững", "phân biệt", "phía sau", "phụ âm", "phủ định", "quan trọng", "quy tắc", "quá khứ", "right now", "she didn't", "sắp xếp", "số nhiều", "số ít", "sử dụng", "the moment", "thành y", "tháng trước", "thêm đuôi", "thêm đuôi -ing", "thường gặp", "thật chắc", "thời gian", "thời điểm", "tiếng anh", "tiếp diễn", "to be", "toàn bộ", "tránh bốn", "trường hợp", "trạng thái", "trọng tâm", "trở về", "trợ động", "tuần này", "tuần trước", "tương lai", "tạm thời", "tất tần", "tần tật", "tổng ôn", "từ phủ", "vê inh", "ví dụ", "vận dụng", "xe buýt", "xung quanh", "xảy ra", "âm tiết", "ôn thi", "ông bà", "điểm oan", "đuôi ed", "đuôi inh", "đã từng", "đã được", "đầu câu", "đặc biệt", "đến nay", "đọc sách", "động từ", "đứng đầu"]);
+  const MAX_EN = 22;   // an English sentence up to this many characters stays on one subtitle line
+  const low = (t) => t.toLowerCase().replace(/[.,!?:;"“”()…]/g, '');
+  const isEn = (t) => /^[A-Za-z'’\/-]+[.,!?:;]*$/.test(t);
+  function glue() {
+    const box = document.getElementById('vg-subs');
+    if (!box || box.dataset.glued) return;
+    box.dataset.glued = '1';
+    box.querySelectorAll('.vg-cue').forEach((cue) => {
+      const ws = Array.from(cue.querySelectorAll('.vg-w'));
+      ws.forEach((s) => { if (s.textContent.includes(' ')) s.textContent = s.textContent.replace(/ /g, '\u00a0'); });
+      const tx = ws.map((s) => s.textContent);
+      const keep = new Set();
+      for (let i = 0; i < ws.length;) {
+        if (!isEn(tx[i])) { i++; continue; }
+        let j = i;
+        while (j + 1 < ws.length && isEn(tx[j + 1]) && !/[.!?]$/.test(tx[j])) j++;
+        if (j > i && tx.slice(i, j + 1).join(' ').length <= MAX_EN) for (let k = i; k < j; k++) keep.add(k);
+        i = j + 1;
+      }
+      for (let k = 0; k + 1 < ws.length; k++) {
+        const a = tx[k], b = tx[k + 1];
+        const pair = !/[,.!?:;]$/.test(a) && P.has(low(a.split('\u00a0').pop()) + ' ' + low(b.split('\u00a0')[0]));
+        const sep = ws[k].nextSibling;
+        if ((pair || keep.has(k)) && sep && sep.nodeType === 3) sep.nodeValue = '\u00a0';
+      }
+    });
+  }
+  VG.addSeek(glue);
+})();
+
+</script>
+</body>
+</html>

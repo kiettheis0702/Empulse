@@ -1,0 +1,18 @@
+[
+ {"id": "L01", "show": "Chỉ all in vào THPT là 2K10 đang tự thu hẹp cơ hội đấy!", "say": "Chỉ all in vào trung học phổ thông, là hai ca mười đang tự thu hẹp cơ hội đấy!"},
+ {"id": "L02", "show": "2K10 ơi, các bạn đã bao giờ nghĩ đến trường hợp mình dành cả năm lớp 12 để ôn thi tốt nghiệp THPT,", "say": "Hai ca mười ơi, các bạn đã bao giờ nghĩ đến trường hợp mình dành cả năm lớp mười hai để ôn thi tốt nghiệp trung học phổ thông,"},
+ {"id": "L03", "show": "nhưng kết quả thi lại không đạt được mức điểm kỳ vọng chưa?", "say": "nhưng kết quả thi lại không đạt được mức điểm kỳ vọng chưa?"},
+ {"id": "L04", "show": "Nếu chỉ tập trung vào một kỳ thi, các bạn có thể bỏ lỡ những cơ hội xét tuyển phù hợp khác.", "say": "Nếu chỉ tập trung vào một kỳ thi, các bạn có thể bỏ lỡ những cơ hội xét tuyển phù hợp khác."},
+ {"id": "L05", "show": "Đó cũng là lý do nhiều học sinh lựa chọn ôn thi ĐGNL song song với kỳ thi tốt nghiệp THPT.", "say": "Đó cũng là lý do nhiều học sinh lựa chọn ôn thi đánh giá năng lực song song với kỳ thi tốt nghiệp trung học phổ thông."},
+ {"id": "L06", "show": "Việc ôn ĐGNL không chỉ giúp các bạn có thêm cơ hội xét tuyển tại những trường chấp nhận kết quả kỳ thi này,", "say": "Việc ôn đánh giá năng lực không chỉ giúp các bạn có thêm cơ hội xét tuyển tại những trường chấp nhận kết quả kỳ thi này,"},
+ {"id": "L07", "show": "mà còn giúp củng cố kiến thức phổ thông, phát triển tư duy logic, khả năng đọc hiểu và xử lý thông tin.", "say": "mà còn giúp củng cố kiến thức phổ thông, phát triển tư duy lô gích, khả năng đọc hiểu và xử lý thông tin."},
+ {"id": "L08", "show": "Đặc biệt, nhiều kiến thức ôn thi ĐGNL cũng có thể hỗ trợ quá trình ôn thi tốt nghiệp THPT.", "say": "Đặc biệt, nhiều kiến thức ôn thi đánh giá năng lực cũng có thể hỗ trợ quá trình ôn thi tốt nghiệp trung học phổ thông."},
+ {"id": "L09", "show": "Tuy nhiên, nếu đợi đến lớp 12 mới bắt đầu ôn song song cả hai kỳ thi, 2K10 sẽ phải đối mặt với áp lực phân bổ thời gian rất lớn.", "say": "Tuy nhiên, nếu đợi đến lớp mười hai mới bắt đầu ôn song song cả hai kỳ thi, hai ca mười sẽ phải đối mặt với áp lực phân bổ thời gian rất lớn."},
+ {"id": "L10", "show": "Vậy tại sao không tận dụng ngay năm lớp 11 để xây dựng nền tảng kiến thức chung?", "say": "Vậy tại sao không tận dụng ngay năm lớp mười một để xây dựng nền tảng kiến thức chung?"},
+ {"id": "L11", "show": "Để giúp 2K10 tạo lợi thế ngay từ lớp 11, Empire Team đã xây dựng khóa học XUẤT PHÁT SỚM V-ACT 2028", "say": "Để giúp hai ca mười tạo lợi thế ngay từ lớp mười một, Empire Team đã xây dựng khóa học xuất phát sớm vi ây xi ti hai không hai tám,"},
+ {"id": "L12", "show": "với lộ trình bài bản: lấy gốc - xây nền - bứt phá điểm số,", "say": "với lộ trình bài bản: lấy gốc, xây nền, bứt phá điểm số,"},
+ {"id": "L13", "show": "giúp các bạn củng cố kiến thức phổ thông, làm quen với tư duy ĐGNL và từng bước nâng cao năng lực trước khi bước vào năm học cuối cấp.", "say": "giúp các bạn củng cố kiến thức phổ thông, làm quen với tư duy đánh giá năng lực và từng bước nâng cao năng lực trước khi bước vào năm học cuối cấp."},
+ {"id": "L14", "show": "Đừng đợi đến lớp 12 mới bắt đầu chạy đua với thời gian!", "say": "Đừng đợi đến lớp mười hai mới bắt đầu chạy đua với thời gian!"},
+ {"id": "L15", "show": "Nhắn tin về kênh để được tư vấn và vào lớp sớm nhé.", "say": "Nhắn tin về kênh để được tư vấn và vào lớp sớm nhé."},
+ {"id": "L16", "show": "Chúc 2K10 tự tin chinh phục nguyện vọng 1 mơ ước!", "say": "Chúc hai ca mười tự tin chinh phục nguyện vọng một mơ ước!"}
+]

@@ -1,0 +1,548 @@
+{
+  "title": "Hệ thống toàn bộ kiến thức thì quá khứ đơn",
+  "slug": "mai-qkd-full",
+  "template": "creative",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": {
+    "provider": "studio",
+    "name": "ngoc-huyen-2-0",
+    "model": "voxcpm2",
+    "style": "tiktok-viral",
+    "rate": "+15%"
+  },
+  "music": {
+    "file": "calm-synth.mp3",
+    "volume": 0.12
+  },
+  "sfx": "rich",
+  "brand": {
+    "name": "Mai Tiếng Anh",
+    "handle": "@mai.ting.anh"
+  },
+  "scenes": [
+    {
+      "id": "s01-hook",
+      "kind": "custom",
+      "narration": "Hệ thống toàn bộ kiến thức thì quá khứ đơn.",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "camera-shutter",
+          "t": 0.55,
+          "volume": 0.5
+        },
+        {
+          "type": "wood-hit-medium",
+          "t": 0.9,
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s02-intro",
+      "kind": "custom",
+      "narration": "Thì quá khứ đơn là chủ điểm ngữ pháp quan trọng nhưng cũng khiến nhiều bạn dễ nhầm lẫn về công thức, cách dùng và cách chia động từ. Cùng chị Mai hệ thống lại những kiến thức trọng tâm để chinh phục thì này nhé!",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "công thức",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "cách dùng",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "cách chia",
+          "volume": 0.35
+        },
+        {
+          "type": "swipe-organic",
+          "at": "hệ thống lại",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "s03-p1",
+      "kind": "custom",
+      "narration": "Thứ nhất, các em cần nắm chắc cách dùng của thì quá khứ đơn. Thì quá khứ đơn được sử dụng trong hai trường hợp chính.",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "pop-hand",
+          "at": "hai trường hợp",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s04-th1",
+      "kind": "custom",
+      "narration": "Trường hợp một: diễn tả hành động đã xảy ra và kết thúc tại một thời điểm trong quá khứ, không còn liên quan đến hiện tại. Ví dụ như sau: <en>I visited Da Nang last summer.</en> Tôi đã đến Đà Nẵng vào mùa hè năm ngoái.",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "click-mouse-1",
+          "at": "kết thúc tại",
+          "volume": 0.35
+        },
+        {
+          "type": "camera-shutter",
+          "at": "I visited",
+          "volume": 0.5
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "last summer",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s05-th2",
+      "kind": "custom",
+      "narration": "Trường hợp hai: diễn tả các hành động xảy ra liên tiếp trong quá khứ. Ví dụ như sau: <en>She got up, brushed her teeth and went to school.</en> Cô ấy thức dậy, đánh răng rồi đi học.",
+      "image": "media/mai-books.png",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "got up",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "brushed",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "went",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s06-p2",
+      "kind": "custom",
+      "narration": "Thứ hai, các em phải ghi nhớ công thức của thì quá khứ đơn nhé! Công thức gồm ba dạng. Với động từ thường: khẳng định là chủ ngữ cộng vê hai hoặc vê e đê. Phủ định là chủ ngữ cộng <en>did not, or didn't</en>, rồi động từ nguyên mẫu. Nghi vấn thì trợ động từ đứng đầu câu, rồi đến chủ ngữ và động từ nguyên mẫu, như <en>Did you go?</en>",
+      "image": "media/mai-desk.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "pop-hand",
+          "at": "khẳng định",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "phủ định",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "nghi vấn",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s07-ex",
+      "kind": "custom",
+      "narration": "Ví dụ như sau: <en>She watched TV last night. She didn't watch TV last night. Did she watch TV last night?</en>",
+      "image": "media/mai-desk.png",
+      "sfx_cues": [
+        {
+          "type": "camera-shutter",
+          "t": 0.25,
+          "volume": 0.45
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "last night",
+          "volume": 0.3
+        },
+        {
+          "type": "swipe-organic",
+          "at": "didn't",
+          "volume": 0.45
+        },
+        {
+          "type": "confirm-bright",
+          "at": "did she",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s08-tobe",
+      "kind": "custom",
+      "narration": "Với động từ tu bi, câu khẳng định dùng như <en>He was tired yesterday.</en> Câu phủ định thì thêm từ phủ định ngay sau, như <en>He wasn't tired yesterday.</en> Câu hỏi thì đảo lên đầu câu, ví dụ <en>Was he tired yesterday?</en>",
+      "image": "media/mai-desk.png",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "khẳng định",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "phủ định",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "câu hỏi",
+          "volume": 0.35
+        },
+        {
+          "type": "camera-shutter",
+          "at": "he was",
+          "volume": 0.4
+        },
+        {
+          "type": "swipe-organic",
+          "at": "was he",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s09-note",
+      "kind": "custom",
+      "narration": "Các em lưu ý nhé, chúng ta nói <en>I was, he was, she was, it was</en>. Còn với các chủ ngữ còn lại thì nói <en>You were late. We were late. They were late.</en> Đặc biệt, trong câu phủ định và câu hỏi, động từ luôn phải ở dạng nguyên mẫu nhé!",
+      "image": "media/mai-desk.png",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "I was",
+          "volume": 0.3
+        },
+        {
+          "type": "pop-hand",
+          "at": "you were",
+          "volume": 0.3
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "nguyên mẫu",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s10-p3",
+      "kind": "custom",
+      "narration": "Thứ ba, các em cần phân biệt động từ có quy tắc và động từ bất quy tắc. Đây là phần rất quan trọng khi làm bài tập về thì quá khứ đơn.",
+      "image": "media/mai-chibi-desk.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "pop-hand",
+          "at": "có quy tắc",
+          "volume": 0.35
+        },
+        {
+          "type": "pop-hand",
+          "at": "bất quy tắc",
+          "volume": 0.35
+        },
+        {
+          "type": "confirm-bright",
+          "at": "rất quan trọng",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s11-regular",
+      "kind": "custom",
+      "narration": "Với động từ có quy tắc, các em thường thêm đuôi e đê vào sau động từ. Ví dụ như sau: <en>watch, watched. play, played. study, studied.</en>",
+      "image": "media/mai-chibi-desk.png",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "watched",
+          "volume": 0.45
+        },
+        {
+          "type": "click-mechanical",
+          "at": "played",
+          "volume": 0.45
+        },
+        {
+          "type": "click-mechanical",
+          "at": "studied",
+          "volume": 0.45
+        }
+      ]
+    },
+    {
+      "id": "s12-irregular",
+      "kind": "custom",
+      "narration": "Còn với động từ bất quy tắc, các em phải ghi nhớ dạng quá khứ vê hai của từng từ. Ví dụ như sau: <en>go, went. eat, ate. buy, bought. see, saw.</en> Các em nhớ nhé, không phải động từ nào cũng chỉ cần thêm e đê là chuyển được sang quá khứ đâu!",
+      "image": "media/mai-chibi-desk.png",
+      "sfx_cues": [
+        {
+          "type": "swipe-organic",
+          "at": "went",
+          "volume": 0.35
+        },
+        {
+          "type": "swipe-organic",
+          "at": "ate",
+          "volume": 0.35
+        },
+        {
+          "type": "swipe-organic",
+          "at": "bought",
+          "volume": 0.35
+        },
+        {
+          "type": "swipe-organic",
+          "at": "saw",
+          "volume": 0.35
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "không phải",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s13-signs",
+      "kind": "custom",
+      "narration": "Thứ tư, đừng quên những dấu hiệu nhận biết của thì quá khứ đơn. Một số từ và cụm từ thường gặp bao gồm: <en>yesterday</en>, hôm qua. <en>Last night</en>, tối hôm qua. <en>Last week</en>, tuần trước. <en>Last month</en>, tháng trước. <en>Last year</en>, năm ngoái. <en>Ago</en>, cách đây. Và mốc năm trong quá khứ, ví dụ <en>in nineteen ninety-four, in two thousand four</en>.",
+      "image": "media/mai-chibi-desk.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "yesterday",
+          "volume": 0.22
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "last night",
+          "volume": 0.22
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "last week",
+          "volume": 0.22
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "last month",
+          "volume": 0.22
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "last year",
+          "volume": 0.22
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "ago",
+          "volume": 0.22
+        },
+        {
+          "type": "wood-hit-medium",
+          "at": "mốc năm",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "s14-p5",
+      "kind": "custom",
+      "narration": "Thứ năm, các em cần tránh bốn lỗi sai thường gặp.",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "t": 0.05,
+          "volume": 0.5
+        },
+        {
+          "type": "pop-hand",
+          "at": "bốn lỗi",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s15-e1",
+      "kind": "custom",
+      "narration": "Lỗi một: dùng nhầm động từ tu bi ở quá khứ. Ví dụ câu sai như sau: <en>She were happy.</en> Phải sửa thành <en>She was happy</en>.",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "câu sai",
+          "volume": 0.35
+        },
+        {
+          "type": "confirm-bright",
+          "at": "phải sửa",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s16-e2",
+      "kind": "custom",
+      "narration": "Lỗi hai: quên chuyển động từ sang dạng vê hai hoặc vê e đê trong câu khẳng định. Ví dụ câu sai như sau: <en>I go to school yesterday.</en> Phải sửa thành <en>I went to school yesterday</en>.",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "câu sai",
+          "volume": 0.35
+        },
+        {
+          "type": "confirm-bright",
+          "at": "phải sửa",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s17-e3",
+      "kind": "custom",
+      "narration": "Lỗi ba: trong câu phủ định vẫn chia động từ ở dạng quá khứ. Ví dụ câu sai như sau: <en>She didn't went to school.</en> Phải sửa thành <en>She didn't go to school</en>.",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "câu sai",
+          "volume": 0.35
+        },
+        {
+          "type": "confirm-bright",
+          "at": "phải sửa",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s18-e4",
+      "kind": "custom",
+      "narration": "Lỗi bốn: dùng sai cấu trúc câu hỏi. Ví dụ câu sai như sau: <en>Did you watched TV?</en> Động từ vẫn còn đuôi e đê là sai. Phải sửa thành <en>Did you watch TV?</en>",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "câu sai",
+          "volume": 0.35
+        },
+        {
+          "type": "confirm-bright",
+          "at": "phải sửa",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "s19-rule",
+      "kind": "custom",
+      "narration": "Các em nhớ nhé, trong câu phủ định và câu hỏi, động từ phía sau phải trở về dạng nguyên mẫu, như <en>I didn't go. Did you go?</en> Đây là lỗi rất nhiều bạn dễ mắc phải khi làm bài tập đấy!",
+      "image": "media/mai-test10.png",
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "nguyên mẫu",
+          "volume": 0.4
+        },
+        {
+          "type": "confirm-bright",
+          "at": "rất nhiều bạn",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "s20-recap",
+      "kind": "custom",
+      "narration": "Cuối cùng, hãy ghi nhớ thật chắc cách dùng, công thức, cách chia động từ và những lỗi sai thường gặp để vận dụng tốt thì quá khứ đơn vào bài tập nhé!",
+      "image": "media/mai-grad.png",
+      "sfx_cues": [
+        {
+          "type": "tick-single",
+          "at": "cách dùng",
+          "volume": 0.4
+        },
+        {
+          "type": "tick-single",
+          "at": "công thức",
+          "volume": 0.4
+        },
+        {
+          "type": "tick-single",
+          "at": "cách chia",
+          "volume": 0.4
+        },
+        {
+          "type": "tick-single",
+          "at": "lỗi sai",
+          "volume": 0.4
+        },
+        {
+          "type": "confirm-bright",
+          "at": "vận dụng",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "s21-cta",
+      "kind": "custom",
+      "narration": "Đừng quên lưu video và <en>follow</en> Mai Tiếng Anh để cùng chị Mai chinh phục kiến thức ngữ pháp từ cơ bản đến nâng cao!",
+      "image": "media/mai-grad.png",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "lưu video",
+          "volume": 0.45
+        },
+        {
+          "type": "pop-hand",
+          "at": "follow",
+          "volume": 0.45
+        },
+        {
+          "type": "confirm-bright",
+          "at": "nâng cao",
+          "volume": 0.35
+        }
+      ]
+    }
+  ]
+}

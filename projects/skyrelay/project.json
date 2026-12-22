@@ -1,0 +1,25 @@
+{
+  "title": "Mảnh nắng",
+  "slug": "skyrelay",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 24,
+  "voice": {
+    "provider": "edge",
+    "name": "hoaimy",
+    "align": false,
+    "continuous": false
+  },
+  "music": {
+    "file": "none"
+  },
+  "sfx": false,
+  "scenes": [
+    {
+      "id": "pass",
+      "kind": "skyrelay",
+      "narration": "Một cú ném xuyên mây.",
+      "target_duration": 10
+    }
+  ]
+}

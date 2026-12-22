@@ -1,0 +1,27 @@
+{
+  "title": "Vì sao bầu trời màu xanh?",
+  "slug": "thu-bau-troi-xanh",
+  "template": "bespoke",
+  "aspect": "9:16",
+  "fps": 30,
+  "voice": { "provider": "studio", "name": "ngoc-huyen-2-0", "rate": "+10%", "continuous": true, "pause": 0.4 },
+  "music": { "file": "none" },
+  "sfx": true,
+  "scenes": [
+    {
+      "id": "nang",
+      "kind": "prism",
+      "narration": "Vì sao bầu trời màu xanh? Ánh nắng trông trắng, nhưng thật ra gồm nhiều màu."
+    },
+    {
+      "id": "tanxa",
+      "kind": "scatter",
+      "narration": "Khi đi qua không khí, ánh sáng gặp các phân tử khí. Màu xanh có bước sóng ngắn, nên bị tán xạ mạnh hơn màu đỏ."
+    },
+    {
+      "id": "mat",
+      "kind": "sky",
+      "narration": "Ánh xanh toả khắp nơi, rồi đi vào mắt bạn từ mọi hướng. Vì thế, trời trông xanh."
+    }
+  ]
+}

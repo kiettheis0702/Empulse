@@ -1,0 +1,27 @@
+{
+  "art": [
+    "One striking freeze frame from an ORIGINAL hand-drawn high-budget Japanese theatrical action ANIME FILM, wide LANDSCAPE 16:9 full bleed 2048x1152. No lettering whatsoever. It is a moving cel animation cut, expressive sakuga line economy, crisp thin lively dark hand ink lines, bold simple readable 2-tone hard-edged cel shadows, sunlit edges, gorgeously hand-painted background. Off-kilter perspective, kinetic foreshortening, strong graphic silhouette, dramatic close-medium action shot.\nSky pirates in a sunlit archipelago ABOVE a sea of clouds. One athletic young adult woman with deep brown skin, intense golden eyes, a small white diagonal paint dash on cheek, short windblown midnight teal hair with unruly loose bangs and a single long vermilion-red scarf streaming far to frame left. Short ivory aviator jacket with dark indigo sleeves, ochre tab, black high neck shirt, dark navy baggy pants. She is already making a powerful rightward lunge on the very edge of a high terracotta tiled roof. In an explosive throwing stance, her near arm is swept back toward frame LEFT, open upturned black fingerless gloved palm balancing ONE small bright supernatural faceted double-pyramid orange amber crystal, hovering just above it, interior blazing like a tiny sun, tiny gold sparks trailing. Her farther arm points forward for balance. Twisted athletic upper body, head looking aggressively toward screen RIGHT in sharp 3/4 profile, teeth clenched in a confident smile. Eyes clearly visible. Hero fills the frame, cropped at thighs; her glowing crystal clearly separated from face. Clean anatomy and legible gesture, breakneck speed, hair and scarf flying off to the left. Low-angle wide lens, tilted horizon, saturated ultramarine blue sky, great luminous warm white cumulus with cool periwinkle-blue shadows, a faraway slender green rock spire with a tiny ancient watchtower rising through clouds on the right. Fierce sunlight, little bits of red tile and wind streaks. Punchy, restrained, flat film colors, no painterly effects on character, authentic animation frame. Not a poster. No 3D, no realism, no UI, no writing, no border, no watermark.",
+    "NEW SECOND SHOT, same original hand drawn Japanese theatrical anime film as the provided reference, exactly match its expressive sakuga character art, thin dark ink, warm 2-tone cel shading, sunlit cloudscapes and proportions of the luminous orange double pyramid crystal. Wide landscape aspect ratio 16:9 full bleed. New character, new location in the same place, different camera. No first character in this frame.\nDramatic high-angle aerial chase looking slightly down into a vertiginous gap in bright sunlit cumulus clouds, distant blue water and small sheer limestone karsts far below. One airborne young adult male rival dives out of a white cloud on the upper RIGHT, racing diagonally toward the camera and to the left like an Olympic diver, body foreshortened and legs trailing back in perspective. He has windblown fluffy short ivory-white hair, striking turquoise eyes, a tiny red hoop earring, dark indigo short-sleeved martial arts top with a high popped collar and bright mint green lining and mint sash streaming back to the right. Dark joggers and gold-trimmed indigo high top sneakers. His outstretched bare hand in the middle of the composition, fingers correctly splayed coming right at the lens, is about to catch the SAME SINGLE hovering glowing orange octahedral diamond crystal spinning past camera at the LEFT third of the picture, with a narrow trail of gold sparks swirling behind it. It is still clearly OUT OF REACH, one hand length between it and reaching fingers. The rival is large, mid-shot, face on right third crystal on left third, body receding back. One small white cloud vapor spiral behind him from the speed of his plunge, high speed, confident competitive grin, hair blowing backwards, beautiful clean readable fearlessly foreshortened anatomy. Lively wind strokes of white arc outwards near frame edges. Dynamic tilted camera, gorgeously painted deep blue atmospheric background contrasting with huge warm white clouds and the warmth of the crystal, sunlit highlights, all in the same cinematic cel style as input. No text or marks, no lines of type, no letterboxing, no UI. No scarf or female character, no other characters."
+  ],
+  "settings": {
+    "format": "1280x720",
+    "frames": 81,
+    "steps": 40,
+    "fps": 16,
+    "scale": 3.5,
+    "flow_shift": 5
+  },
+  "negative": "静止，静态，幻灯片，缓慢，僵硬的动作，过曝，低质量，模糊，畸形，扭曲的脸，变形的手，额外的手指，六根手指，手指黏连，多余的肢体，身体比例失调，穿模，多个人，复制的物体，水印，字幕，文字，标志，照片，三维渲染，渐变变形，闪烁，错误的运动方向，慢动作",
+  "shots": [
+    {
+      "name": "throw",
+      "seed": 572913,
+      "prompt": "高质量日本二维热血动画电影，手绘作画，快速爆发的动作，赛璐璐上色，线条流畅，明亮饱和的蓝天白云。短发女飞行员在屋顶上冲刺，红围巾和头发猛烈向后飘扬。她咬紧牙关，扭腰转肩，身子猛地前倾，持有金色水晶的手臂用力向前一甩，把发光的橙色菱形水晶向画面右方高速投掷出去！手松开，水晶脱手飞远，迸发出一圈白色气浪，衣角和围巾剧烈摆动。镜头快速向右甩动，紧追这唯一一颗高速旋转的菱形水晶冲向云海，金色火花拖出长长的光轨，近处的云朵飞速掠过镜头，远山出现强烈视差。动作连贯，强烈的速度感，动态透视，电影级光影。"
+    },
+    {
+      "name": "dive",
+      "seed": 719325,
+      "prompt": "高质量日本二维热血动画电影，手绘动作作画，赛璐璐上色。白发青年从云层中急速俯冲，发丝和青绿色腰带猛烈向后飞舞，大片白云从身边高速掠过。镜头跟随旋转的橙色菱形水晶急速后退，白发青年全速追赶，目光锁定水晶，突然加速伸手，五指猛地合拢，把唯一的水晶一把牢牢抓在手心！金色光芒从指缝中爆发，形成金色圆形冲击波，云雾被吹散。他顺势转身把握紧的拳头收回胸前，镜头绕到正面快速推近，金光照亮脸庞，眼神坚定，露出胜利的笑容。大幅度连续动作，风压线，动态透视，蔚蓝的天空，金色火花。"
+    }
+  ]
+}
