@@ -447,8 +447,9 @@ def test_studio_hub_shorts_http_api_end_to_end(tmp_path: Path) -> None:
     import urllib.error
     import urllib.request
 
-    from studio_hub.preprod import PreprodManager
+    from studio_hub.inventory import file_url, vtt_url
     from studio_hub.server import create_server
+    from vidgen.preprod import PreprodManager
 
     work_root = tmp_path / "work"
     out_root = tmp_path / "output"
@@ -474,7 +475,7 @@ def test_studio_hub_shorts_http_api_end_to_end(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    pp_mgr = PreprodManager(work_root=work_root)
+    pp_mgr = PreprodManager(work_root=work_root, file_url=file_url, vtt_url=vtt_url)
     sh_mgr = shorts.ShortsManager(work_root=work_root, output_root=out_root)
     httpd = create_server(host="127.0.0.1", port=0, preprod_manager=pp_mgr, shorts_manager=sh_mgr)
     port = httpd.server_address[1]

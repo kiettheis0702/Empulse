@@ -15,6 +15,7 @@ voicecard    → chỉ thư viện chuẩn Python
 - Quy tắc áp dụng cả trong hàm và thư mục test của từng gói. Các gói ngoài `voicecard` được dùng thư viện bên thứ ba.
 - `voicecard` đọc thẻ, tra bí danh và chọn cấu hình. Mã giọng và bí danh dùng chung engine trên thẻ trừ khi người gọi chỉ định engine. `voice_studio` chuyển cấu hình này thành `SynthesisConfig`.
 - `media_common` chứa các hàm dùng chung cho Whisper, bộ nhớ GPU, FFmpeg và tải video. `vidgen.catalog` quản lý tài nguyên dựng phim. Mã mới dùng trực tiếp các gói sở hữu chức năng này.
+- `vidgen.preprod` quản lý tiền kỳ và `vidgen.animatic` dựng bản nháp. Mặc định các trường liên kết trả về đường dẫn tệp. Hub truyền `inventory.file_url` và `inventory.vtt_url` cho `PreprodManager`, cùng `inventory.file_url` cho `check_local_voice_readiness` để tạo URL cho trình duyệt.
 - Khi cần patch hoặc reload hằng số và hàm, thao tác tại module sở hữu (`media_common.*`, `voicecard.*`), không qua module xuất lại.
 - Chạy từ thư mục gốc để cả hai môi trường Python tìm thấy các gói. `python -m vidgen ui` (bí danh `hub`) và `python -m edit_studio hub` gọi `python -m studio_hub` bằng chính trình thông dịch đang chạy. `media_common.proc` dùng Job Object trên Windows và chuyển tiếp SIGINT/SIGTERM trên POSIX.
 
