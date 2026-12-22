@@ -207,6 +207,22 @@ class RenderLane:
                     if job["state"] in ACTIVE:
                         logging.exception("Render failed")
                         self._update(job, state="failed", reason=str(exc))
+                        self._report_failure(job)
+
+    def _tell(self, job, text):
+        """Give the assistant a turn of its own, unless it is already working or was stopped."""
+        cid = job["conv_id"]
+        if cid and self.db.get(cid)["status"] not in ("running", "stopped") and not self.runner.closed:
+            self.runner.submit(cid, dict(client_id="render-" + job["job_id"], role="system", text="[Hệ thống] " + text))
+
+    def _report_failure(self, job):
+        before = [j["state"] for j in self.jobs.values()
+                  if j is not job and (j["conv_id"], j["slug"]) == (job["conv_id"], job["slug"])]
+        advice = ("Đây là lần hỏng thứ hai liên tiếp. Không dựng lại, hãy giải thích cho người dùng và đưa cách xử lý."
+                  if before[-1:] == ["failed"] else
+                  "Hãy tìm nguyên nhân. Nếu lỗi nằm trong tệp của dự án thì sửa rồi dựng lại một lần, "
+                  "nếu không thì báo người dùng.")
+        self._tell(job, f"Dựng {job['slug']} không thành công. {job['reason']}\n{advice}")
 
     def _build(self, job, consent):
         slug, jid, cid = job["slug"], job["job_id"], job["conv_id"]
@@ -252,7 +268,5 @@ class RenderLane:
                 artifact = self.projects.publish(slug, jid, sid, Path(stage))
                 self._event(job, "artifact", artifact)
                 self._update(job, state="done", artifact=artifact)
-                if cid and self.db.get(cid)["status"] not in ("running", "stopped") and not self.runner.closed:
-                    self.runner.submit(cid, dict(client_id="render-" + jid, role="system",
-                        text=f"[Hệ thống] Đã dựng {slug}. Hãy xem lại chuỗi khung hình của "
-                             f"work/{slug}/versions/{jid}/ và báo kết quả. Không tự dựng lại."))
+                self._tell(job, f"Đã dựng {slug}. Hãy xem lại chuỗi khung hình của "
+                                f"work/{slug}/versions/{jid}/ và báo kết quả. Không tự dựng lại.")

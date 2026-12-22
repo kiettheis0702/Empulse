@@ -99,7 +99,25 @@ def test_previous_pair_survives(setup_video, tmp_path, action):
     wait_for(lambda: lane.get(jid)["state"] == expected)
     for ext in ("mp4", "srt"):
         assert (tmp_path / f"output/demo.{ext}").read_text() == "old"
-    assert not events(runner.store, cid, "turn_start")
+    if action != "fail":
+        assert not events(runner.store, cid, "turn_start")
+
+
+def test_failure_reaches_the_assistant_once(setup_video, tmp_path, monkeypatch):
+    runner, cid = setup_video
+    sent = []
+    monkeypatch.setattr(runner, "submit", lambda c, msg: sent.append(msg))
+    (tmp_path / "fail").touch()
+    for count in (1, 2):
+        runner.lane.submit("demo", conv_id=cid)
+        wait_for(lambda: len(sent) == count)
+        wait_for(lambda: not runner.lane.active("demo"))
+    assert all(m["role"] == "system" and "không thành công" in m["text"] for m in sent)
+    assert "dựng lại một lần" in sent[0]["text"]
+    assert "Không dựng lại" in sent[1]["text"]
+    runner.lane.submit("demo")  # nobody to tell
+    wait_for(lambda: not runner.lane.active("demo"))
+    assert len(sent) == 2
 
 
 def test_low_ram_restart_retry(setup_video, tmp_path, monkeypatch):

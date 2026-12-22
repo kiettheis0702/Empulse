@@ -34,7 +34,8 @@ def tool(name, description, **fields):
 tool("video_list", "Liệt kê dự án video.")
 tool("video_open", "Mở dự án cho hội thoại này. Khi đang bận chỉ được đọc.", slug=String)
 tool("video_check", "Kiểm tra kế hoạch chi phí và bố cục cảnh đã dựng.", slug=String)
-tool("video_build", "Xếp hàng dựng, trả job_id. Máy chủ sẽ hỏi riêng nếu phát sinh phí.",
+tool("video_build", "Xếp hàng dựng, trả job_id. Gọi xong thì kết thúc lượt, Studio sẽ báo khi dựng xong hoặc hỏng. "
+     "Máy chủ hỏi riêng nếu phát sinh phí.",
      slug=String, preview=bool, scenes=(list[String], []))
 tool("job_status", "Xem tiến độ dựng hoặc đọc, chờ tối đa 45 giây.",
      job_id=String, wait_sec=(Annotated[int, Field(ge=0, le=45)], 0))

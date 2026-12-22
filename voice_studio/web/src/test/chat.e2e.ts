@@ -223,6 +223,7 @@ test('không kéo xuống khi đang đọc tin cũ, mất kết nối, hạn m�
     ['text', { message_id: 'm', text: 'Đoạn văn.\n\n'.repeat(100) }],
   ])
   const log = page.getByRole('log')
+  await expect(log).toContainText('Đoạn văn.')
   await log.evaluate((el) => {
     el.scrollTop = 0
   })
@@ -239,6 +240,24 @@ test('không kéo xuống khi đang đọc tin cũ, mất kết nối, hạn m�
   await expect(button(page, 'Tiếp tục')).toBeInViewport()
   await page.evaluate(() => window.dispatchEvent(new Event('disconnect')))
   await expect(page.getByText(/Mất kết nối/)).toBeVisible()
+})
+test('vẫn theo tin mới khi video tải xong và cao thêm', async ({ page }) => {
+  await setup(page, [
+    ['turn_start', message],
+    ['text', { message_id: 'm', text: 'Đoạn văn.\n\n'.repeat(60) }],
+  ])
+  const log = page.getByRole('log')
+  const gap = () => log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)
+  await expect(log).toContainText('Đoạn văn.')
+  await expect.poll(gap).toBeLessThan(2)
+  await page.evaluate(() => {
+    // Not the last child: that is the "working" line, which stays below every message.
+    ;(document.querySelector('.chat-messages')!.firstElementChild as HTMLElement).style.minHeight = '3000px'
+  })
+  await expect.poll(gap).toBeLessThan(2)
+  await emit(page, ['text', { message_id: 'n', text: 'Kết thúc' }])
+  await expect(page.getByText('Kết thúc')).toBeInViewport()
+  await expect(button(page, 'Tới tin mới nhất')).toBeHidden()
 })
 for (const width of [1920, 1366, 768, 390, 320]) {
   test.describe('Khung ' + width, () => {

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ArrowDown, ArrowUpLeft, Clapperboard, Link2, Mic, Scissors, Video } from 'lucide-react'
@@ -59,9 +59,11 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
   const log = useRef<HTMLDivElement>(null)
   const [follow, setFollow] = useState(true)
   const lastPrompt = useRef<Element | null>(null)
+  const lastTop = useRef(0)
   function latest() {
     const el = log.current!
     el.scrollTop = el.scrollHeight
+    lastTop.current = el.scrollTop
     setFollow(true)
   }
   useLayoutEffect(() => {
@@ -71,9 +73,21 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
     if (card && lastPrompt.current !== card) {
       card.focus({ preventScroll: true })
       el.scrollTop += card.getBoundingClientRect().top - el.getBoundingClientRect().top - 12
+      lastTop.current = el.scrollTop
     } else if (!card) latest()
     lastPrompt.current = card
   }, [items, follow])
+  // A video or image takes its real height only after it loads.
+  const started = items.length > 0
+  useEffect(() => {
+    const el = log.current!
+    if (!follow || !el.firstElementChild) return
+    const observer = new ResizeObserver(() => {
+      if (!el.querySelector('.chat-prompt')) latest()
+    })
+    observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
+  }, [follow, started])
   return (
     <div className="chat-reader">
       <div
@@ -84,7 +98,10 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
         tabIndex={0}
         onScroll={(e) => {
           const el = e.currentTarget
-          setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 48)
+          // Only the reader moving up stops following. New content also puts the end out of view.
+          if (el.scrollHeight - el.scrollTop - el.clientHeight < 48) setFollow(true)
+          else if (el.scrollTop < lastTop.current) setFollow(false)
+          lastTop.current = el.scrollTop
         }}
       >
         {!items.length ? (
@@ -107,7 +124,7 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
                   if (item.role === 'system')
                     return (
                       <p key={key} className="meta">
-                        Tự xem lại bản vừa dựng
+                        {item.text.includes('không thành công') ? 'Tự tìm lỗi của lần dựng vừa rồi' : 'Tự xem lại bản vừa dựng'}
                       </p>
                     )
                   return (

@@ -8,8 +8,11 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path, PureWindowsPath
 from typing import Literal
+
+from .shell import looks, segments
 
 
 @dataclass(frozen=True)
@@ -103,6 +106,23 @@ class _Paths:
         except (RuntimeError, ValueError, OSError):
             return None
 
+    def readable(self, raw: str, *, contents: bool = False) -> bool:
+        """A file, folder or simple wildcard. `contents` means a search opens everything below."""
+        if raw == "-":
+            return True
+        files = [raw]
+        if re.search(r"[*?[]", raw):
+            parts = raw.replace("\\", "/").split("/")
+            at = next(i for i, part in enumerate(parts) if re.search(r"[*?[]", part))
+            base = self.local("/".join(parts[:at]) or ".")
+            if not base or ".." in parts[at:] or "**" in raw:
+                return False
+            files = [str(p) for p in islice(base.glob("/".join(parts[at:])), 300)]
+            if len(files) == 300:
+                return False
+        found = [self.local(file) for file in files]
+        return all(found) and (not contents or all(map(_no_secrets_below, found)))
+
     def writable(self, raw: str) -> bool:
         path = self.local(raw)
         if not path or path.is_relative_to(self.voice) or not path.is_relative_to(self.repo):
@@ -114,6 +134,20 @@ class _Paths:
 
     def trusted(self, name: str, expected: str) -> bool:
         return ".." not in PureWindowsPath(name).parts and self.local(name) == self.repo / expected
+
+
+def _no_secrets_below(path: Path) -> bool:
+    if not path.is_dir():
+        return True
+    seen = 0
+    for folder, directories, files in os.walk(path):
+        for name in (*directories, *files):
+            seen += 1
+            if seen > 3000 or _SENSITIVE.search(name):
+                return False
+        if any((Path(folder) / d).resolve() != Path(folder).resolve() / d for d in directories):
+            return False
+    return True
 
 
 # Deliberately much smaller than either shell. Accept only whole quoted words
@@ -134,22 +168,27 @@ def repo_file(repo: Path, raw: str) -> Path:
 
 def only_lists(action: Action) -> bool:
     """Looking at another project must neither lock it nor bind the conversation to it."""
-    words = _words(action.command)
-    if action.kind != "command" or not words:
-        return False
-    name, args = words[0].lower().removesuffix(".exe"), words[1:]
-    if name not in _LIST_FLAGS or (name == "git" and args[:1] not in (["status"], ["diff"], ["log"], ["show"])):
-        return False
-    return all(not a.startswith("-") or a in _LIST_FLAGS[name] for a in args)
+    commands = segments(action.command) if action.kind == "command" else []
+    return bool(commands) and all(_only_looks(words) for words in commands)
+
+
+def _only_looks(words: list[str]) -> bool:
+    if words[0].lower().removesuffix(".exe") != "git":
+        return words[0] == "cd" or looks(words)
+    return (words[1:2] in (["status"], ["diff"], ["log"], ["show"])
+            and all(not a.startswith("-") or a in _LIST_FLAGS["git"] for a in words[2:]))
 
 
 def action_projects(repo: Path, action: Action):
     """Use the same operand grammar as the shell policy for project locks."""
-    words = _words(action.command)
-    if len(words) >= 4 and words[-3:-1] == ["vidgen", "scaffold"]:
-        yield words[-1]
+    operands = list(action.paths)
+    for words in segments(action.command) or [_words(action.command)]:
+        if len(words) >= 4 and words[-3:-1] == ["vidgen", "scaffold"]:
+            yield words[-1]
+        if words and (words[0] == "cd" or not _only_looks(words)):
+            operands += words[1:]
     paths = _Paths(repo, repo)
-    for raw in (*action.paths, *words[1:]):
+    for raw in operands:
         try:
             option, sep, value = raw.partition("=")
             path = paths.local(value if sep and option in _OUTPUTS else raw)
@@ -284,6 +323,10 @@ _FF_VALUES = {"-v", "-loglevel", "-ss", "-t", "-to", "-c", "-c:v", "-c:a",
               "-b:v", "-b:a", "-q:v", "-frames:v", "-vframes", "-movflags", "-map"}
 
 
+# Numbers only: other filters and expressions can read or write files.
+_FILTERS = r"(?:(?:scale|fps|tile|crop|pad)=-?[\d.]+(?:[:x/]-?[\d.]+)*(?:,(?!$)|$))+"
+
+
 def _ffmpeg(args: list[str], paths: _Paths, *, probe: bool) -> bool:
     if args == ["-version"]:
         return True
@@ -305,7 +348,7 @@ def _ffmpeg(args: list[str], paths: _Paths, *, probe: bool) -> bool:
             if not re.fullmatch(r"[a-zA-Z0-9_+.][\w.:,=+-]*", next(options, "")):
                 return False
         elif not probe and arg == "-vf":
-            if not re.fullmatch(r"(?:scale=-?\d+:-?\d+|fps=\d+)", next(options, "")):
+            if not re.fullmatch(_FILTERS, next(options, "")):
                 return False
         elif arg == "-i" or not arg.startswith("-"):
             file = next(options, "") if arg == "-i" else arg
@@ -431,7 +474,9 @@ def judge(action: Action, *, mode: str, repo: Path, voice_root: Path,
         if mode == "plan":
             return _PLAN
         if action.kind == "command":
-            if not _simple(words, paths):
+            commands = segments(command)
+            if not _simple(words, paths) and not (
+                    commands and all(looks(c, paths) or _simple(c, paths) for c in commands)):
                 if not _local_tool(command, paths):
                     return Verdict("ask", "Lệnh này có thể thay đổi dữ liệu trên máy. Cần bạn duyệt.", "high")
                 return _AUTO if command in remembered else Verdict(

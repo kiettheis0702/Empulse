@@ -9,8 +9,9 @@ const labels: Record<Job['state'], string> = {
   interrupted: 'Bị ngắt',
   cancelled: 'Đã hủy',
 }
+const stages = ['Tạo giọng đọc', 'Canh thời gian', 'Chuẩn bị ảnh và video', 'Chuẩn bị cảnh', 'Dựng hình', 'Ghép âm thanh']
 export function JobCard({ job }: { job: Job }) {
-  const stage = job.stage?.replace(/^\[\d+\/\d+\]\s*/, '')
+  const stage = stages[job.step - 1]
   return (
     <div className="chat-job">
       <p>

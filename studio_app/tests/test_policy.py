@@ -174,10 +174,10 @@ def test_absolute_interpreter(check, repo):
 
 
 @pytest.mark.parametrize("cmd", [
-    "git status; git push", "git status | cat", "git status &", "git status >out", "ls <x",
+    "git status; git push", "git status | tee x", "git status &", "git status >out", "ls <x",
     "ls $(pwd)", "ls (pwd)", "ls \x60pwd\x60", "ls\nwhoami", "git status\rwhoami", "ls $HOME",
     "ls %APPDATA%", "ls !ROOT!", "X=y git status", "cd x && git status", "ls @args",
-    "ls 'open", 'ls "x"foo', "ls a\\ b", "ls *.json", "pwsh -EncodedCommand AAA",
+    "ls 'open", 'ls "x"foo', "ls a\\ b", "ls **/*.json", "pwsh -EncodedCommand AAA",
     "git -c core.pager=x log", "git --exec-path=x status", "git diff --output=x",
     "git log --output work/log", "git show --ext-diff", "git diff --textconv",
     "git --paginate diff", "git diff --no-index a b", "rg --pre=cmd x", "rg --pre cmd test",
@@ -192,6 +192,7 @@ def test_absolute_interpreter(check, repo):
     "python -m edit_studio render work/x.json --out=vidgen/x", "python -m edit_studio sub work/a.mp4 --out C:/x",
     "python -m edit_studio render work/x.json --work-dir ../other", "ffmpeg -i ../a work/a.mp4",
     "ffmpeg -i a.mp4 ../a.mp4", "ffmpeg -i a.mp4 vidgen/a.mp4", "ffmpeg -i a.mp4 a.mp4 work/b.mp4",
+    "ffmpeg -i a.mp4 -vf fps=1,movie=x work/a.png", "ffmpeg -i a.mp4 -vf scale=iw:ih work/a.png",
     "ffmpeg -i a.mp4 -vf metadata=mode=print:file=outside work/a.mp4",
     "ffmpeg -i a.mp4 -filter_complex x output/v.mp4", "ffmpeg -report -i a.mp4 output/v.mp4",
     "ffmpeg -i a.mp4 -passlogfile other output/v.mp4", "ffmpeg -i a.mp4 -progress ../x work/v.mp4",
@@ -278,7 +279,7 @@ def test_hardlink_cannot_grant_write_access(repo, check):
 
 
 @pytest.mark.parametrize("cmd", [
-    "rg foo", "rg -n foo projects", "rg -n foo .", "rg -i foo projects/..",
+    "rg foo", "grep -r foo", "rg -n foo ..", "rg -i foo projects/../..",
     "ffmpeg -i a.mp4 work/audio.mp3 -f null -", "git log --config-env=core.pager=X",
     "python -m edit_studio render input/a.mp4 --out=../outside",
     "python -m vidgen snap templates/x.html", "python -m vidgen dissect input/v.mp4 --out=templates",
@@ -414,3 +415,63 @@ def test_plain_reads_and_folders(check):
 def test_only_lists(command, expected):
     from studio_app.policy import Action, only_lists
     assert only_lists(Action("command", command=command)) is expected
+
+
+READ_ONLY = [
+    # Taken from a real chat that made a video.
+    """sed -n 1,75p docs/a.md; wc -l docs/e.js; grep -nE "BF\\.|S\\(id|^  function|x\\(F$|end$" docs/e.js | head -90; """
+    """ls docs/* projects 2>/dev/null; grep -n "studio" docs/a*.md | head -30; ls projects | grep -i thu-""",
+    """sed -n '/BF\\.boot = /,+50p' docs/e.js; cat docs/e.js | head -40; grep -n -B2 -A8 "vg-sub" docs/e.js""",
+    "ls output/x* && .venv/Scripts/python tools/mp4_sheet.py output/x.preview.mp4; ls -t work/x; cat docs/a.md | head -80",
+    'ffmpeg -v error -y -i output/x.mp4 -vf "fps=1.25,scale=270:-1,tile=6x5" -frames:v 1 work/x/dense.jpg && cat docs/a.md',
+    "python -m vidgen qa projects/x/project.json 2>&1 | tail -5", "sed -n '5,$p' docs/e.js",
+    "find projects -maxdepth 2 -name '*.js' | sort | uniq -c", "grep -rn foo docs", "rg -n foo projects",
+    "echo '--- a' && cat docs/a.md", "tail -n 20 docs/a.md | cut -d' ' -f1,2 | tr a b",
+]
+
+
+@pytest.fixture
+def docs(repo):
+    (repo / "docs").mkdir(exist_ok=True)
+    for name in ("a.md", "e.js"):
+        (repo / "docs" / name).write_text("x")
+    return repo
+
+
+@pytest.mark.parametrize("cmd", READ_ONLY)
+def test_reading_does_not_interrupt(docs, check, cmd):
+    assert check(cmd).decision == "allow"
+    assert check(cmd, "ask").decision == "ask"
+    assert check(cmd, "plan").decision == "deny"
+    assert check(f'cd "{docs.as_posix()}" && {cmd}').decision == "allow"
+    for tail in ("; rm -rf docs", " && git push", " > docs/a.md", " | tee docs/a.md", " & del x", "\nrm x", " $(rm x)"):
+        assert check(cmd + tail).decision == "ask", tail
+
+
+@pytest.mark.parametrize("cmd", [
+    "sed -i s/a/b/ docs/a.md", "sed -n '1w docs/x' docs/a.md", "sed -n '1p;e rm x' docs/a.md", "sed 1p docs/a.md",
+    "find docs -delete", "find docs -name x -exec rm {} +", "find docs -fprint docs/x", "sort -o docs/a.md docs/e.js",
+    "uniq docs/a.md docs/e.js", "tail -f docs/a.md", "rg --pre tool x docs", "grep -f docs/a.md docs/e.js",
+    "cat ../outside", "cat ../*", "ls docs/**", "cat docs/$x", 'echo "$(rm x)"', 'grep "a\\"; rm x; "', "echo `rm x`",
+    "cat {docs/a.md,docs/e.js}", "cd projects && cat x", "awk 1 docs/a.md", "ls; ", "ls ||", "(ls)", "ls # x",
+    'echo "a\nrm x"\nrm y',
+])
+def test_unclear_shell_still_asks(docs, check, cmd):
+    assert check(cmd).decision == "ask"
+
+
+def test_search_never_opens_a_folder_holding_secrets(docs, check):
+    assert check("grep -rn foo docs").decision == "allow"
+    (docs / "docs/deep").mkdir()
+    (docs / "docs/deep/.env").write_text("SECRET=1")
+    assert check("grep -rn foo docs").decision == "ask"
+    assert check("rg foo docs").decision == "ask"
+    assert check("cat docs/deep/.*").decision == "deny"
+    assert check("cat docs/a.md; cat docs/deep/.env").decision == "deny"
+
+
+def test_projects_changed_by_a_sequence(repo):
+    from studio_app.policy import action_projects
+    act = lambda c: list(action_projects(repo, Action("command", command=c)))
+    assert act("ls projects/a; mkdir projects/b/x") == ["b"]
+    assert act("cd projects/c && mkdir x") == ["c"]
