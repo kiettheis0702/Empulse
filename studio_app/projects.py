@@ -1,4 +1,5 @@
 """Project metadata, reversible text edits and server-issued media handles."""
+import filecmp
 import json
 import re
 import shutil
@@ -111,6 +112,13 @@ class Projects:
         kind = KINDS.get(path.suffix.lower())
         if not kind or not path.is_file():
             raise ValueError("Tệp không tồn tại hoặc không hỗ trợ.")
+        if path.parent == self.repo / "output":
+            # The next build replaces this file. A card must keep showing what it showed at first.
+            for row in self.query("SELECT id FROM versions WHERE slug=? ORDER BY created DESC", slug):
+                copy = self.path("work", slug, "versions", row["id"], path.name)
+                if copy.is_file() and filecmp.cmp(path, copy, shallow=False):
+                    path = copy
+                    break
         name = path.relative_to(self.repo).as_posix()
         self.query("INSERT OR IGNORE INTO media VALUES(?,?,?)", uuid4().hex, slug, name)
         mid = self.query("SELECT id FROM media WHERE slug=? AND path=?", slug, name)[0]["id"]

@@ -206,3 +206,15 @@ def test_unclean_restart_expires_unanswered_approval(setup_video, tmp_path):
     runner.lane = RenderLane(runner)
     assert runner.lane.get("orphan")["state"] == "interrupted"
     assert events(runner.store, cid, "answered")[-1]["data"] == {"request_id":"expired", "allow":False}
+
+
+def test_shown_output_keeps_its_own_version(setup_video, tmp_path):
+    runner, _ = setup_video
+    shown = []
+    for text in ("first", "second"):
+        cli = tmp_path / "vidgen/cli.py"
+        cli.write_text(CLI.replace("'complete'", repr(text)))
+        runner.lane.submit("demo")
+        wait_for(lambda: not runner.lane.active("demo"))
+        shown.append(runner.projects.artifact("demo", "output/demo.mp4", title=text)["id"])
+    assert [runner.projects.media("demo", mid).read_text() for mid in shown] == ["first", "second"]

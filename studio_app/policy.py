@@ -36,6 +36,9 @@ _PLAN = Verdict("deny", "Chế độ Chỉ bàn chỉ cho phép đọc và tra c
 _SECRET = Verdict("deny", "Không được truy cập tệp chứa thông tin đăng nhập hoặc khóa bí mật.", "high")
 _READ = Verdict("allow", "Chỉ đọc hoặc tra cứu thông tin.", "low")
 _AUTO = Verdict("allow", "Thao tác nằm trong phạm vi được phép.", "low")
+# The reason goes back to the assistant, which can then edit without interrupting anyone.
+_EDIT = Verdict("deny", "Sửa tệp bằng Edit hoặc Write, Studio đã tự lưu bản cũ. Mã cần chạy thì ghi thành tệp "
+                        "trong projects.", "low")
 _PAID = Verdict("ask", "Dịch vụ này có thể tính phí. Cần bạn duyệt từng lần.", "high")
 _WRITABLE = ("projects", "work", "output", "exports", "input/studio")
 
@@ -415,6 +418,14 @@ def _simple(words: list[str], paths: _Paths) -> bool:
     return True
 
 
+def _edits_text(command: str) -> bool:
+    """Shell and inline Python used as a text editor."""
+    if re.search(r"\bsed\s+(?:-\w+\s+)*-\w*i", command):
+        return True
+    inline = re.search(r"\bpython[\w.]*['\x22]?(?:\s+-(?!c\b)\S+(?:\s+utf8)?)*\s+(?:-c\b|-?\s*<<)", command)
+    return bool(inline and re.search(r"write_text|\.write\(|open\([^)]*['\x22][wa]\+?['\x22]", command))
+
+
 def _local_tool(command: str, paths: _Paths) -> bool:
     """A single media or project-script command. It needs consent, but may be remembered."""
     # Quoted filter graphs contain ; and []. Both shells keep these literals intact.
@@ -477,6 +488,8 @@ def judge(action: Action, *, mode: str, repo: Path, voice_root: Path,
             commands = segments(command)
             if not _simple(words, paths) and not (
                     commands and all(looks(c, paths) or _simple(c, paths) for c in commands)):
+                if _edits_text(command):
+                    return _EDIT
                 if not _local_tool(command, paths):
                     return Verdict("ask", "Lệnh này có thể thay đổi dữ liệu trên máy. Cần bạn duyệt.", "high")
                 return _AUTO if command in remembered else Verdict(

@@ -449,7 +449,7 @@ def test_reading_does_not_interrupt(docs, check, cmd):
 
 
 @pytest.mark.parametrize("cmd", [
-    "sed -i s/a/b/ docs/a.md", "sed -n '1w docs/x' docs/a.md", "sed -n '1p;e rm x' docs/a.md", "sed 1p docs/a.md",
+    "sed -n '1w docs/x' docs/a.md", "sed -n '1p;e rm x' docs/a.md", "sed 1p docs/a.md",
     "find docs -delete", "find docs -name x -exec rm {} +", "find docs -fprint docs/x", "sort -o docs/a.md docs/e.js",
     "uniq docs/a.md docs/e.js", "tail -f docs/a.md", "rg --pre tool x docs", "grep -f docs/a.md docs/e.js",
     "cat ../outside", "cat ../*", "ls docs/**", "cat docs/$x", 'echo "$(rm x)"', 'grep "a\\"; rm x; "', "echo `rm x`",
@@ -475,3 +475,20 @@ def test_projects_changed_by_a_sequence(repo):
     act = lambda c: list(action_projects(repo, Action("command", command=c)))
     assert act("ls projects/a; mkdir projects/b/x") == ["b"]
     assert act("cd projects/c && mkdir x") == ["c"]
+
+
+@pytest.mark.parametrize("cmd", [
+    "cp -n projects/x/film.js projects/x/film.v1.js && python - <<'EOF'\nimport io\ns = 'a'\nio.open('p', 'w').write(s)\nEOF",
+    """python -c "open('projects/x/a','w').write('x')\"""", "sed -i s/a/b/ projects/x/film.js", "sed -E -i s/a/b/ projects/x/a",
+    ".venv/Scripts/python.exe -X utf8 - <<EOF\nPath('a').write_text('x')\nEOF",
+])
+def test_text_editing_is_sent_back_to_the_edit_tool(check, cmd):
+    result = check(cmd)
+    assert result.decision == "deny" and "Edit" in result.reason
+
+
+@pytest.mark.parametrize("cmd", [
+    "python - <<'EOF'\nprint(1)\nEOF", "python projects/x/make.py", "python -c 'print(1)'", "sed s/a/b/ projects/x/a",
+])
+def test_other_code_still_asks(check, cmd):
+    assert check(cmd).decision == "ask"

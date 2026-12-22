@@ -73,3 +73,6 @@ research/tiktok-2026-10-23/
 
 # ViVoice Studio web UI (dist is committed so users never need npm)
 voice_studio/web/node_modules/
+
+# Files dropped into the Studio chat
+input/studio/
