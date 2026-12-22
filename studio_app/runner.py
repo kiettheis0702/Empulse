@@ -11,7 +11,7 @@ import threading
 from voice_studio.runtime import state_dir
 
 from .engines.base import Decide, Engine, EngineSession, SessionSpec, UserTurn
-from .engines.claude import IMAGES
+from .engines.claude import DISCUSS, IMAGES
 from .events import Event
 from .policy import Verdict, action_projects, judge, only_lists
 from .projects import Projects, check_name
@@ -41,11 +41,11 @@ class _Chat:
 
 
 class Runner:
-    def __init__(self, store: Store, repo: Path, engine: Engine, *, idle_seconds=900, stop_timeout=5,
+    def __init__(self, store: Store, repo: Path, engine: Engine, *others: Engine, idle_seconds=900, stop_timeout=5,
                  decide_for: Callable[[SessionSpec, set[str]], Decide] = decide_for_session):
         self.store = store
         self.repo = repo
-        self.engine = engine
+        self.engines = {e.id: e for e in (engine, *others)}
         self.idle_seconds = idle_seconds
         self.stop_timeout = stop_timeout
         self.decide_for = decide_for
@@ -146,18 +146,35 @@ class Runner:
                 files.append(path)
         return UserTurn(text, tuple(images), tuple(files))
 
+    def configure(self, cid, fields):
+        with self.lock:
+            chat = self.chats.get(cid)
+            row = self.store.get(cid)
+            if fields.keys() - {"title"} and (chat and chat.worker or self.lane.active(cid=cid)):
+                raise RuntimeError("Chờ lượt hiện tại kết thúc rồi đổi thiết lập.")
+            if row["engine"] != fields.get("engine", row["engine"]):
+                if chat:
+                    self._disconnect(chat)
+                self.tokens.pop(cid, None)
+            return self.store.update(cid, **fields)
+
     def _open(self, cid, chat):
         row = self.store.get(cid)
-        settings = (row["model"], row["effort"], row["mode"])
+        engine = self.engines[row["engine"]]
+        settings = (engine.id, row["model"], row["effort"], row["mode"])
         if chat.session and settings != chat.settings:
             self._disconnect(chat)
         if not chat.session:
             token = self.tokens.setdefault(cid, secrets.token_urlsafe(32))
-            spec = SessionSpec(cid, self.repo, *settings, row["native_id"], PROMPT, self.url + "/mcp", token)
+            prompt = PROMPT.format(files=engine.files, question=engine.question)
+            if row["mode"] == "plan" and engine.id != "claude":
+                prompt += DISCUSS
+            spec = SessionSpec(cid, self.repo, *settings[1:], row["native_id"], prompt, self.url + "/mcp", token)
             chat.settings = settings
             chat.remembered = self.store.remembered(cid)
             decide = self.decide_for(spec, chat.remembered)
-            chat.session = self.engine.open(spec, chat.events.put, lambda a: self._decide(cid, decide, a))
+            chat.session = engine.open(spec, chat.events.put, lambda a: self._decide(cid, decide, a))
+            return not row["native_id"]
 
     def _run(self, cid, chat):
         while True:
@@ -191,7 +208,9 @@ class Runner:
                     if chat.stopping:
                         self.store.finish(cid, tid, Event("turn_end", {"status": "stopped"}))
                         continue
-                    self._open(cid, chat)
+                    if self._open(cid, chat):
+                        prefix = self.store.handoff(cid, tid)
+                        turn = UserTurn(prefix + turn.text, turn.images, turn.files)
                     session = chat.session
                     session.send(turn)
                 saved_id = self.store.get(cid)["native_id"]
@@ -217,7 +236,8 @@ class Runner:
                         chat.remembered.add(event.data["command"])
             except Exception as exc:
                 LOG.exception("Studio turn failed")
-                error = str(exc) if isinstance(exc, FileNotFoundError) else "Không thể chạy Claude. Hãy thử gửi lại."
+                label = self.engines[self.store.get(cid)["engine"]].label
+                error = f"Chưa cài {label}." if isinstance(exc, FileNotFoundError) else f"Không thể chạy {label}. Hãy gửi lại."
                 event = Event("turn_end", {"status": "failed", "error": error, "retryable": True})
             with self.lock:
                 if self.closed:
@@ -225,7 +245,7 @@ class Runner:
                 if chat.stop_timer:
                     chat.stop_timer.cancel()
                     chat.stop_timer = None
-                if event.data["status"] == "failed":
+                if event.data["status"] == "failed" or (chat.stopping and chat.settings[:1] != ("claude",)):
                     self._disconnect(chat)
                     if event.data.get("session_lost"):
                         self.store.update(cid, native_id=None)

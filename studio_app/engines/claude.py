@@ -3,9 +3,11 @@ import base64
 import json
 import logging
 import os
+from pathlib import Path
 from queue import SimpleQueue
 import shutil
 import subprocess
+import tempfile
 import threading
 from uuid import uuid4
 
@@ -41,17 +43,13 @@ def child_env():
     return env
 
 
-def command(spec, sid):
-    servers = {}
-    if spec.mcp_url and spec.mcp_token:
-        servers["studio"] = {"type": "http", "url": spec.mcp_url,
-                             "headers": {"Authorization": f"Bearer {spec.mcp_token}"}}
+def command(spec, sid, config='{"mcpServers":{}}'):
     args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
             "--include-partial-messages", "--permission-prompt-tool", "stdio",
             # The CLI's own plan mode insists on writing a plan file, which "Chỉ bàn" refuses.
             "--permission-mode", "manual", "--setting-sources", "project",
             "--settings", json.dumps(SETTINGS), "--disallowedTools", UNAVAILABLE,
-            "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": servers}),
+            "--strict-mcp-config", "--mcp-config", config,
             "--append-system-prompt", spec.system_append + (DISCUSS if spec.mode == "plan" else ""),
             "--resume" if spec.native_id else "--session-id", sid]
     if spec.model:
@@ -64,6 +62,11 @@ def command(spec, sid):
 class ClaudeEngine:
     id = "claude"
     label = "Claude Code"
+    asks_permission = True
+    files = ("Đọc và tìm tệp bằng công cụ Read, Grep, Glob. Tạo và sửa tệp bằng Write, Edit, không sửa bằng mã "
+             "Python trong lệnh. Mỗi lần chạy lệnh ngoài việc xem tệp, người dùng có thể phải duyệt, nên chỉ chạy khi thật cần.")
+    question = ("Khi cần lựa chọn, dùng AskUserQuestion, mỗi phương án có mô tả ngắn. Không có công cụ đó thì "
+                "dùng ask_user rồi kết thúc lượt.")
 
     def __init__(self, executable=None):
         self.executable = executable
@@ -167,7 +170,15 @@ class ClaudeSession:
         self.active = False
         self.interrupted = False
         self.closed = False
-        self.tree = ProcessTree(cli + command(spec, self.native_id), cwd=spec.cwd, env=child_env(),
+        # --mcp-config accepts a path. Never put a live bearer credential in a process listing.
+        self.config = tempfile.TemporaryDirectory(prefix="studio-mcp-")
+        file = Path(self.config.name) / "credentials.json"
+        servers = {}
+        if spec.mcp_url and spec.mcp_token:
+            servers["studio"] = {"type": "http", "url": spec.mcp_url,
+                                 "headers": {"Authorization": f"Bearer {spec.mcp_token}"}}
+        file.write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
+        self.tree = ProcessTree(cli + command(spec, self.native_id, str(file)), cwd=spec.cwd, env=child_env(),
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 text=True, encoding="utf-8", errors="replace")
         self.outbox = SimpleQueue()
@@ -355,6 +366,7 @@ class ClaudeSession:
         self.closed = True
         self.outbox.put(None)
         self.tree.close()
+        self.config.cleanup()
         self.writer.join(timeout=3)
         self.reader.join(timeout=3)
         self.tree.child.stdout.close()

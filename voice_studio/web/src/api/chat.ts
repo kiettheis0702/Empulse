@@ -1,8 +1,30 @@
 import { api, ApiError } from '../api'
 
-export const engines: { id: string; label: string; models: string[] }[] = [
-  { id: 'claude', label: 'Claude', models: ['opus', 'sonnet', 'haiku'] },
+export const engines = [
+  { id: 'claude', label: 'Claude', login: 'claude auth login', warning: '' },
+  {
+    id: 'codex',
+    label: 'Codex',
+    login: 'codex login',
+    warning: 'Codex có thể xem ảnh và thực hiện một số thao tác đọc mà không hỏi Studio.',
+  },
+  {
+    id: 'antigravity',
+    label: 'Antigravity',
+    login: 'agy login',
+    warning: 'Antigravity có thể tự đọc, ghi tệp và chạy lệnh mà không hỏi trước.',
+  },
 ]
+interface Capabilities {
+  installed: boolean
+  signed_in: boolean | null
+  models: string[]
+  asks_permission: boolean
+}
+export const probe = (id: string) =>
+  request<Capabilities>('studio-chat/engines/' + id, {
+    signal: AbortSignal.timeout(40000),
+  })
 export const modes = { auto: 'Tự làm', ask: 'Hỏi trước', plan: 'Chỉ bàn' }
 export interface Conversation {
   id: string
@@ -12,7 +34,9 @@ export interface Conversation {
   mode: keyof typeof modes
   status: string
 }
-export type Settings = Pick<Conversation, 'engine' | 'model' | 'mode'>
+export type Settings = Pick<Conversation, 'engine' | 'model' | 'mode'> & {
+  confirm_limited_permissions?: boolean
+}
 export interface VideoContext {
   slug: string
   scene_id: string

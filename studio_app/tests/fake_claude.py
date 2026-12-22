@@ -24,7 +24,7 @@ if "--version" in sys.argv:
     print("2.1.test")
     sys.exit()
 if "auth" in sys.argv:
-    print('{"loggedIn":true}')
+    print(json.dumps({"loggedIn": not os.environ.get("FAKE_LOGGED_OUT")}))
     sys.exit()
 assert [k for k in os.environ if k.upper().startswith(("CLAUDE", "ANTHROPIC"))] == [
     "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"]
@@ -35,6 +35,11 @@ while True:
     assert message["type"] == "user"
     text = next(c["text"] for c in message["message"]["content"] if c["type"] == "text")
     case = text.splitlines()[0]
+    if os.environ.get("FAKE_LOGGED_OUT"):
+        print('{"type":"result","is_error":true,"result":"Not logged in"}')
+        continue
+    if "Tin mới:\n" in text:
+        case = text.split("Tin mới:\n")[-1].splitlines()[0]
     if case == "crash":
         sys.exit(2)
     if case == "hung":

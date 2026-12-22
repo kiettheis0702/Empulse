@@ -45,7 +45,10 @@ export interface Job {
   stage?: string
 }
 interface Data {
-  notice: ({ kind: 'queued'; role?: string } & Message) | { kind: 'rate_limit'; resets_at: number | null }
+  notice:
+    | ({ kind: 'queued'; role?: string } & Message)
+    | { kind: 'rate_limit'; resets_at: number | null }
+    | { kind: 'engine'; engine: string }
   turn_start: Message
   text: { message_id: string; text: string; final?: boolean }
   tool_start: Step
@@ -99,6 +102,7 @@ type Item = { key: string } & (
   | ({ type: 'artifact' } & Data['artifact'])
   | ({ type: 'job' } & Data['job'])
   | { type: 'limit'; resets_at: number | null }
+  | { type: 'engine'; engine: string }
   | ({ type: 'turn_end'; message?: Message } & End)
 )
 
@@ -128,6 +132,7 @@ export function threadItems(events: ChatEvent[]): Item[] {
     switch (row.type) {
       case 'notice':
         if (row.data.kind === 'rate_limit') items.push({ key, type: 'limit', resets_at: row.data.resets_at })
+        else if (row.data.kind === 'engine') items.push({ key, type: 'engine', engine: row.data.engine })
         else if (row.data.kind === 'queued') {
           if (row.data.role !== 'system')
             for (const card of cards.values())

@@ -17,18 +17,21 @@ EXTENSIONS = set("mp4 mov webm mp3 wav m4a png jpg webp srt txt md pdf docx".spl
 router = APIRouter(prefix=PREFIX)
 Model = Annotated[str, Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}$")]
 Mode = Literal["auto", "ask", "plan"]
+EngineId = Literal["claude", "codex", "antigravity"]
 
 
 class Create(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    engine: Literal["claude"] = "claude"
+    engine: EngineId = "claude"
+    confirm_limited_permissions: bool = Field(default=False, strict=True)
     model: Model | None = None
     mode: Mode = "auto"
 
 
 class Patch(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    engine: Literal["claude"] = "claude"
+    engine: EngineId = "claude"
+    confirm_limited_permissions: bool = Field(default=False, strict=True)
     mode: Mode = "auto"
     model: Model | None = None
     effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
@@ -57,14 +60,38 @@ def conversations(request: Request):
     return request.app.state.chat_store.conversations()
 
 
+@router.get("/engines/{engine}")
+def probe(request: Request, engine: EngineId):
+    return request.app.state.chat_runner.engines[engine].probe()
+
+
+def settings(request, body, current=None):
+    fields = body.model_dump(exclude_unset=current is not None)
+    confirmed = fields.pop("confirm_limited_permissions", False)
+    current = current or {}
+    name = fields.get("engine", current.get("engine"))
+    engine = request.app.state.chat_runner.engines[name]
+    if name != current.get("engine") and not engine.asks_permission and not confirmed:
+        raise HTTPException(422, "Hãy xác nhận giới hạn kiểm soát quyền của trợ lý.")
+    if name == "antigravity" and fields.get("mode", current.get("mode")) != "auto":
+        raise HTTPException(422, "Antigravity chỉ hỗ trợ Tự làm.")
+    return fields
+
+
 @router.post("/conversations")
 def create(request: Request, body: Create):
-    return request.app.state.chat_store.create(**body.model_dump())
+    return request.app.state.chat_store.create(**settings(request, body))
 
 
 @router.patch("/conversations/{cid}")
 def patch(cid: str, request: Request, body: Patch):
-    return checked(request, cid).update(cid, **body.model_dump(exclude_unset=True))
+    runner = request.app.state.chat_runner
+    with runner.lock:
+        current = checked(request, cid).get(cid)
+        try:
+            return runner.configure(cid, settings(request, body, current))
+        except RuntimeError as exc:
+            raise HTTPException(409, str(exc)) from None
 
 
 @router.delete("/conversations/{cid}")

@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'rea
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ArrowDown, ArrowUpLeft, Clapperboard, Link2, Mic, Scissors, Video } from 'lucide-react'
-import type { Message, VideoContext } from '../../api/chat'
+import { engines, type Message, type VideoContext } from '../../api/chat'
 import { threadItems } from './events'
 import { ArtifactCard } from './ArtifactCard'
 import { JobCard } from './JobCard'
@@ -120,6 +120,12 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
             {items.map((item) => {
               const { key } = item
               switch (item.type) {
+                case 'engine':
+                  return (
+                    <p className="chat-engine meta" key={key}>
+                      Từ đây dùng {engines.find((e) => e.id === item.engine)?.label ?? item.engine}
+                    </p>
+                  )
                 case 'user':
                   if (item.role === 'system')
                     return (

@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","method":"session/update","params":{"update":{"sessionUpdate":"agent_message_chunk","messageId":"one","content":{"type":"text","text":"delta"}}}}
+{"jsonrpc":"2.0","result":{"stopReason":"cancelled"}}

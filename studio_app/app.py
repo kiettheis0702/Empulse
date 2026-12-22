@@ -5,6 +5,8 @@ from voice_studio.runtime import state_dir
 from voice_studio.server import app
 
 from .engines.claude import ClaudeEngine
+from .engines.codex import CodexEngine
+from .engines.antigravity import AntigravityEngine
 from .guard import ChatGuard
 from . import mcp
 from .routers import chat, video
@@ -17,7 +19,7 @@ async def lifespan(application):
     store = Store(state_dir() / "studio/chat.sqlite3")
     application.state.chat_store = store
     application.state.mcp_token = mcp.external_token(store.root)
-    runner = Runner(store, chat.REPO, ClaudeEngine())
+    runner = Runner(store, chat.REPO, ClaudeEngine(), CodexEngine(), AntigravityEngine())
     application.state.chat_runner = runner
     try:
         yield

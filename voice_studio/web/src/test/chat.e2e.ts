@@ -48,6 +48,13 @@ async function setup(page: Page, initial: Row[] = [], fail = false) {
     const json = (body: unknown, status = 200) => route.fulfill({ json: body, status })
     if (/media\/(gone|busy)$/.test(path)) return json({}, path.endsWith('gone') ? 404 : 500)
     if (path === '/v1/jobs') return json({ jobs: [] })
+    if (path.includes('/studio-chat/engines/'))
+      return json({
+        installed: true,
+        signed_in: true,
+        models: ['local-model'],
+        asks_permission: path.endsWith('/claude'),
+      })
     if (path.endsWith('/conversations'))
       return json(req.method() === 'POST' ? { ...conv, id: 'new' } : [conv])
     if (path.endsWith('/messages')) {
@@ -114,6 +121,46 @@ async function emit(page: Page, ...rows: Row[]) {
     rows,
   )
 }
+test('đổi trợ lý có xác nhận, mô hình từ CLI và vạch chuyển phiên', async ({ page }, testInfo) => {
+  await setup(page)
+  const agent = page.getByLabel('Trợ lý', { exact: true })
+  const model = page.getByRole('combobox', { name: 'Mô hình' })
+  await expect(agent).toHaveValue('claude')
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await agent.selectOption('antigravity')
+  await expect(agent).toHaveValue('claude')
+  page.on('dialog', (dialog) => dialog.accept())
+  await agent.selectOption('codex')
+  await expect(agent).toHaveValue('codex')
+  await emit(page, ['notice', { kind: 'engine', engine: 'codex' }])
+  await expect(page.getByRole('log')).toContainText('Từ đây dùng Codex')
+  await model.selectOption('local-model')
+  await expect(model).toHaveValue('local-model')
+  await agent.selectOption('antigravity')
+  await expect(agent).toHaveValue('antigravity')
+  await expect(model).toHaveValue('')
+  await expect(page.getByLabel('Quyền', { exact: true })).toBeDisabled()
+  await expect(page.getByText(/Antigravity có thể tự đọc/)).toBeVisible()
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 820 })
+    await page.locator('html').evaluate((el, dark) => el.classList.toggle('dark', dark), width !== 390)
+    const box = page.locator('.chat-compose')
+    expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await box.screenshot({ path: testInfo.outputPath('controls-' + width + '.png') })
+  }
+})
+test('chưa đăng nhập, kiểm tra lại và thiếu CLI', async ({ page }) => {
+  await setup(page)
+  await page.route('**/engines/claude', (route) =>
+    route.fulfill({ json: { installed: true, signed_in: false, models: [] } }))
+  await page.reload()
+  await expect(page.getByText('claude auth login')).toBeVisible()
+  await expect(button(page, 'Gửi')).toBeDisabled()
+  await page.route('**/engines/claude', (route) =>
+    route.fulfill({ json: { installed: false, signed_in: null, models: [] } }))
+  await button(page, 'Kiểm tra lại').click()
+  await expect(page.getByText(/Chưa cài Claude/)).toBeVisible()
+})
 test('gửi, đọc chữ dần, trả lời, duyệt, từ chối, tải lại và dừng', async ({ page }) => {
   const api = await setup(page)
   const log = page.getByRole('log')
