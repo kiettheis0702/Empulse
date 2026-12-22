@@ -76,10 +76,12 @@ def index(root: Path, groups: list[dict]):
     for group in groups:
         key = group["key"]
         project = projects.pop(key, None)
+        # Hand-made films have a project folder but no project.json.
+        slug = project["slug"] if project else key if (root / "projects" / key).is_dir() else None
         versions = [_version(source, row, media) for row in group["versions"]]
         main = versions[0]  # scan orders final renders first, newest first within each kind.
         items.append(dict(key=key, title=group["title"], channel=group["channel"],
-                          slug=project["slug"] if project else None,
+                          slug=slug,
                           status="done" if main["kind"] == "Video" else "draft",
                           aspect=_aspect(main), updated=max(v["updated"] for v in versions),
                           versions=versions))

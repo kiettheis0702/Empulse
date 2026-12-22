@@ -42,6 +42,8 @@ def test_library_projects_aliases_versions_and_live_jobs(library, tmp_path):
     make(tmp_path / "projects/english9-motion/project.json", b'{"aspect":"16:9"}')
     make(tmp_path / "projects/empty/project.json", b'{"title":"Empty"}')
     make(tmp_path / "projects/broken/project.json", b'{')
+    make(tmp_path / "projects/hand-made/render.py")
+    make(tmp_path / "output/hand-made.mp4")
     make(tmp_path / "output/mai-motion.mp4")
     make(tmp_path / "exports/english9-motion.preview.mp4")
     make(tmp_path / "output/nhạc & phim #1.draft.mp4")
@@ -49,7 +51,8 @@ def test_library_projects_aliases_versions_and_live_jobs(library, tmp_path):
     result = ready(library)
     assert result["error"] is None and POSTER not in str(result)
     items = {item["key"]: item for item in result["items"]}
-    assert len(result["items"]) == len(items) == 4
+    assert len(result["items"]) == len(items) == 5
+    assert items["hand-made"]["slug"] == "hand-made" and items["hand-made"]["status"] == "done"
     assert items["empty"]["status"] == items["broken"]["status"] == "todo"
     assert items["broken"]["versions"] == [] and items["empty"]["title"] == "Empty"
     draft = items["nhạc & phim #1"]

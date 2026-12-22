@@ -1,5 +1,8 @@
 {
-  "2k10-mot-nam-sau": ["Empire", "2K10 – Một năm sau"],
+  "2k10-mot-nam-sau": ["Empire", "2K10 – Một năm sau", "video-1-mot-nam-sau"],
+  "2k10-no-luc-ao": ["Empire", "2K10 – Nỗ lực ảo", "2k10-no-luc-ao-den", "video-4-no-luc-ao"],
+  "2k10-di-truoc-mot-buoc": ["Empire", "2K10 – Đi trước một bước", "2k10-di-truoc-mot-buoc-den", "video-5-di-truoc-mot-buoc"],
+  "2k10-khong-all-in": ["Empire", "2K10 – Không all in", "2k10-khong-all-in-den", "video-6-khong-all-in"],
   "empire-62-hinh-hoc": ["Empire", "62 công thức hình học"],
   "ulaw-2027-dgnl": ["Empire", "ULAW 2027 – Xét tuyển bằng điểm đánh giá năng lực"],
   "empire-birthday-23": ["Empire", "23 người trùng sinh nhật", "empire-23-nguoi-trung-sinh-nhat"],
