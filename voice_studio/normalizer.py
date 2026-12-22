@@ -162,7 +162,7 @@ VI_LETTER_NAMES = {
 ASSIMILATED_LOANWORDS = {
     "video", "videos", "logo", "alo", "ok", "okay", "cafe", "coffee", "auto",
     "studio", "mini", "pro", "vip", "top", "fan", "app", "web", "link", "wifi",
-    "tik", "tok", "tiktok", "youtube", "facebook", "zalo", "google", "internet",
+    "tik", "tok", "tiktok", "youtube", "facebook", "zalo", "internet",
     "email", "gmail", "camera", "micro", "pin", "gas", "sô", "kê", "hit",
     "hot", "trend", "clip", "view", "like", "share", "comment", "vlog", "blog",
     "game", "gamer", "admin", "group", "page", "post", "tag", "tip", "tips",
@@ -175,6 +175,7 @@ ASSIMILATED_LOANWORDS = {
 # Multi-word or brand/academic English terms that MUST be pronounced in clean English
 FORCE_ENGLISH_PHRASES = [
     "Empire Team",
+    "every day",
     "phrasal verbs",
     "phrasal verb",
     "modal verbs",
@@ -234,7 +235,12 @@ RE_SPEAKER_PREFIX = re.compile(
     r"^\s*(?:\[\s*voice\s*:\s*([A-Za-z0-9_-]+)\s*\]\s*:?\s*|\[\s*([^:\]\n]{1,28})\s*:\s*([A-Za-z0-9_-]+)\s*\]\s*:?\s*|\[\s*([^:\]\n]{1,28})\s*\]\s*:\s*)",
     re.IGNORECASE,
 )
-RE_ASCII_WORD = re.compile(r"\b[A-Za-z](?:[A-Za-z'-]{0,23}[A-Za-z])?\b")
+EN_CONTRACTION = re.compile(r"\b[A-Za-z]+(?:n['’]t|['’](?:ll|re|ve|d|m|s))\b", re.IGNORECASE | re.ASCII)
+EN_GLUE = frozenset("the is are was were it not of and you she we they my your his her "
+                    "will would did does have has had".split())
+EN_AMBIGUOUS = frozenset("a an am be can do he i in may me on or to up at go so no".split())
+RE_ASCII_WORD = re.compile(r"\b[A-Za-z](?:[A-Za-z'’-]{0,23}[A-Za-z])?\b")
+RE_EN_TOKEN = re.compile(r"__PROT(\d+)__|" + RE_ASCII_WORD.pattern)
 RE_ROMAN_STANDALONE = re.compile(r"^[IVXLCDM]{2,8}$")
 RE_ROMAN_CONTEXT = re.compile(
     r"\b([Tt]hế\s+[Kk][ỷỉ]|[Đđ]ịnh\s+luật|[Cc]hương|[Pp]hần|[Kk]ho[áa]|[Tt]ập|[Bb]ài|[Mm]ục|[Ll]oại|[Cc]ấp|[Qq]uyển|[Hh]ồi|[Đđ]ại\s+[Hh]ội|[Ll]ần(?:\s+thứ)?|[Tt]hế\s+hệ)\s+([IVXLCDM]{1,8})\b"
@@ -640,27 +646,49 @@ class VietnameseTextNormalizer:
             pat = re.compile(rf"(?<![A-Za-zÀ-ỹ])({re.escape(phrase)})(?![A-Za-zÀ-ỹ])", re.IGNORECASE)
             work = pat.sub(lambda m: _stash_raw(f"<en>{m.group(1)}</en>"), work)
 
-        # 2. Detect standalone non-Vietnamese ASCII words (e.g. Grammar, Phrasal, Modal, Unit, Stream)
-        def _check_word(match: re.Match[str]) -> str:
-            word = match.group(0)
-            if word.startswith("__PROT") and word.endswith("__"):
-                return word
-            if word.startswith("__LITERALSHIELD") and word.endswith("__"):
-                return word
-            if RE_ROMAN_STANDALONE.fullmatch(word) and _roman_to_int(word) is not None:
-                return word
-            low = word.lower()
-            if low in ASSIMILATED_LOANWORDS:
-                return word
-            if RE_VI_DIACRITIC.search(word):
-                return word
-            if len(low) <= 2:
-                return word
-            if not is_plausible_vietnamese_ascii_syllable(low):
-                return f"<en>{word}</en>"
-            return word
+        english_blocks = {f"__PROT{i}__" for i, block in enumerate(protected)
+                          if block.lower().startswith("<en>")}
 
-        work = RE_ASCII_WORD.sub(_check_word, work)
+        # Only extend a confident English token through uninterrupted candidate words.
+        def _is_english(token: re.Match[str]) -> bool:
+            if token[1] is not None:
+                return token.group() in english_blocks
+            word = token.group()
+            if EN_CONTRACTION.fullmatch(word):
+                return True
+            if RE_ROMAN_STANDALONE.fullmatch(word) and _roman_to_int(word) is not None:
+                return False
+            low = word.lower()
+            return (len(low) > 2 and low not in ASSIMILATED_LOANWORDS
+                    and low not in EN_AMBIGUOUS and not is_plausible_vietnamese_ascii_syllable(low))
+
+        candidates = EN_GLUE | EN_AMBIGUOUS
+        run: list[re.Match[str]] = []
+        anchors: set[int] = set()
+        tagged: set[int] = set()
+
+        def _finish_run() -> None:
+            if anchors:
+                if any(t.group().lower() in EN_GLUE for t in run):
+                    tagged.update(t.start() for t in run)
+                else:
+                    tagged.update(anchors)
+            run.clear()
+            anchors.clear()
+
+        for token in RE_EN_TOKEN.finditer(work):
+            if run and not work[run[-1].end():token.start()].isspace():
+                _finish_run()
+            if _is_english(token):
+                anchors.add(token.start())
+            elif token.group().lower() not in candidates:
+                _finish_run()
+                continue
+            run.append(token)
+        _finish_run()
+        work = RE_ASCII_WORD.sub(
+            lambda m: f"<en>{m.group()}</en>" if m.start() in tagged else m.group(), work,
+        )
 
         # Restore placeholders
         for idx in range(len(protected) - 1, -1, -1):

@@ -61,3 +61,8 @@ def test_custom_reading_overrides_new_abbreviations(tmp_path):
     path.write_text(json.dumps({"HSA": "hát sa", "V-SAT": "vê sát"}), encoding="utf8")
     normalizer = VietnameseTextNormalizer(custom_lexicon_path=path)
     assert normalizer.normalize("HSA và V-SAT").voxcpm_text == "Hát sa và vê sát"
+
+
+def test_auto_tag_accepts_literal_placeholder_text():
+    normalizer = ProsodicChunker().normalizer
+    assert normalizer.auto_tag_english("__PROT6__") == "__PROT6__"
