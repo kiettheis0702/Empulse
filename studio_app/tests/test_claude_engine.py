@@ -7,11 +7,12 @@ import pytest
 @pytest.fixture
 def session(engine, tmp_path, monkeypatch):
     from studio_app.engines.base import SessionSpec
+    from studio_app.policy import Verdict
     for name in ["CLAUDECODE", "CLAUDE_X", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"]:
         monkeypatch.setenv(name, "dummy")
     spec = SessionSpec("c", tmp_path, "haiku", "medium", "ask", None, "Xin chào", None, None)
     out = Queue()
-    cli = engine.open(spec, out.put, lambda action: "ask")
+    cli = engine.open(spec, out.put, lambda action: Verdict("ask", "Lý do", "low"))
     try:
         yield cli, out
     finally:
@@ -59,6 +60,13 @@ def test_permission_protocol(session, tmp_path, case, answer):
     start, prompt = receive(out, case)
     assert start.type == "tool_start"
     assert prompt.data["request_id"] == "req"
+    if case == "approval":
+        assert start.data["label"] == prompt.data["title"] == "Ghi tệp"
+        assert start.data["detail"] == "projects/test/example.txt"
+        assert "hi" in prompt.data["detail"] and prompt.data["reason"] == "Lý do"
+        assert not prompt.data["can_remember"]
+        with pytest.raises(ValueError):  # only commands can be remembered
+            cli.answer("req", {"allow": True, "always": True})
     with pytest.raises(ValueError):
         cli.answer("req", {"allow": "false"})
     cli.answer("req", answer)
@@ -110,3 +118,31 @@ def test_question_cannot_override_request_id(session):
     receive(out, "question")
     with pytest.raises(ValueError):
         cli.answer("req", {"answers": {"Màu?": "Đỏ"}, "request_id": "wrong"})
+
+
+@pytest.mark.parametrize("tool,inputs,kind,paths,name", [
+    ("Read", {"file_path": "a.txt"}, "read", ("a.txt",), "Read"),
+    ("Read", {}, "read", (), "Read"),
+    ("Grep", {"pattern": "x"}, "read", (".",), "Grep"),
+    ("Glob", {"pattern": "*", "path": "projects"}, "read", ("projects",), "Glob"),
+    ("Skill", {"skill": "gen-video"}, "read", (".",), "Skill"),
+    ("NotebookEdit", {"notebook_path": "a.ipynb"}, "write", ("a.ipynb",), "NotebookEdit"),
+    ("PowerShell", {"command": "dir"}, "command", (), "PowerShell"),
+    ("mcp__studio__video_list", {}, "mcp", (), "video_list"),
+    ("mcp__other__video_list", {}, "mcp", (), "mcp__other__video_list"),
+    ("Task", {"prompt": "x"}, "other", (), "Task")])
+def test_every_tool_reaches_policy_with_its_target(tool, inputs, kind, paths, name):
+    from studio_app.engines.claude import action_for
+    action = action_for(tool, inputs)
+    assert (action.kind, action.paths, action.tool) == (kind, paths, name)
+
+
+def test_cli_must_ask_before_reading_or_running(tmp_path):
+    from studio_app.engines.base import SessionSpec
+    from studio_app.engines.claude import command
+    args = command(SessionSpec("c", tmp_path, None, None, "auto", None, "", None, None), "id")
+    rules = json.loads(args[args.index("--settings") + 1])["permissions"]
+    assert {"Read", "Grep", "Glob", "Bash", "PowerShell"} <= set(rules["ask"])
+    assert "Read(**/.env)" in rules["deny"]
+    blocked = args[args.index("--disallowedTools") + 1].split(",")
+    assert {"SendMessage", "RemoteTrigger", "CronCreate", "Monitor"} <= set(blocked)

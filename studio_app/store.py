@@ -114,6 +114,13 @@ class Store:
                                    "WHERE conv_id=? AND seq>? ORDER BY seq", (conv_id, after))
             return [dict(row, data=json.loads(row["data"])) for row in rows]
 
+    def remembered(self, conv_id: str) -> set[str]:
+        """Exact commands the user chose to always allow in this conversation."""
+        with self.lock:
+            rows = self.db.execute("SELECT data FROM events WHERE conv_id=? AND type='answered'", (conv_id,))
+            answers = [json.loads(row["data"]) for row in rows]
+            return {a["command"] for a in answers if a.get("always")}
+
     def snapshot(self, cid, after):
         with self.lock:
             self.get(cid)

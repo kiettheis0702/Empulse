@@ -1,0 +1,4 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"call","name":"Bash","input":{"command":"ffmpeg -i projects/a/in.mp4 -vf 'crop=100:100' output/a.mp4","description":"Crop"}}]}}
+{"type":"control_request","request_id":"req","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"ffmpeg -i projects/a/in.mp4 -vf 'crop=100:100' output/a.mp4","description":"Crop"},"tool_use_id":"call"}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call","content":"OK"}]}}
+{"type":"result","subtype":"success","is_error":false,"result":"Xin chào"}

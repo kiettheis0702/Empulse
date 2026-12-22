@@ -7,20 +7,38 @@ from queue import SimpleQueue
 import shutil
 import subprocess
 import threading
-from types import SimpleNamespace
 from uuid import uuid4
 
 from media_common.proc import ProcessTree
 
 from ..events import Event
+from ..policy import Action
 from .base import Decide, SessionSpec, UserTurn
 
 LOG = logging.getLogger(__name__)
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
 
 
+# Verified on 2.1.354: "manual" mode alone still runs Read, Grep and `cat .env` without asking.
+# An ask rule outranks every allow rule, so each call reaches the Studio policy. The deny rules
+# also keep Grep from returning lines of a secret file found under an ordinary folder.
+SETTINGS = {"permissions": {
+    "ask": ["Bash", "PowerShell", "Read", "Glob", "Grep", "Edit", "Write", "NotebookEdit", "Skill"],
+    "deny": [f"Read(**/{name})" for name in (
+        ".env", ".env.*", "*.pem", "*.key", "credentials.json", ".git-credentials", ".ssh/**")]}}
+DISCUSS = ("\nHội thoại đang ở chế độ Chỉ bàn: chỉ đọc, tra cứu và đề xuất ngay trong tin nhắn. "
+           "Không ghi tệp, không chạy lệnh. Muốn làm thật thì mời người dùng đổi chế độ.")
+# These reach other sessions, schedule work or leave the repo without a visible step in the chat.
+UNAVAILABLE = ("CronCreate,CronDelete,CronList,RemoteTrigger,EnterWorktree,ExitWorktree,ListAgents,"
+               "SendMessage,SendToProject,SendToProjectContext,SavePlugin,PushNotification,"
+               "ScheduleWakeup,Monitor,Workflow,ReportFindings,EnterPlanMode")
+
+
 def child_env():
-    return {k: v for k, v in os.environ.items() if not k.upper().startswith(("ANTHROPIC", "CLAUDE"))}
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("ANTHROPIC", "CLAUDE"))}
+    # Work left running after a turn would be invisible to the user. Long builds use MCP jobs.
+    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"
+    return env
 
 
 def command(spec, sid):
@@ -29,10 +47,12 @@ def command(spec, sid):
         servers["studio"] = {"type": "http", "url": spec.mcp_url,
                              "headers": {"Authorization": f"Bearer {spec.mcp_token}"}}
     args = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-            "--include-partial-messages", "--permission-prompt-tool", "stdio", "--permission-mode",
-            "plan" if spec.mode == "plan" else "manual", "--setting-sources", "project",
+            "--include-partial-messages", "--permission-prompt-tool", "stdio",
+            # The CLI's own plan mode insists on writing a plan file, which "Chỉ bàn" refuses.
+            "--permission-mode", "manual", "--setting-sources", "project",
+            "--settings", json.dumps(SETTINGS), "--disallowedTools", UNAVAILABLE,
             "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": servers}),
-            "--append-system-prompt", spec.system_append,
+            "--append-system-prompt", spec.system_append + (DISCUSS if spec.mode == "plan" else ""),
             "--resume" if spec.native_id else "--session-id", sid]
     if spec.model:
         args.extend(["--model", spec.model])
@@ -92,12 +112,41 @@ def user_message(turn: UserTurn):
     return {"type": "user", "message": {"role": "user", "content": blocks}}
 
 
+# tool: (kind, input field shown to the user, label)
+TOOLS = {
+    "Read": ("read", "file_path", "Đọc tệp"),
+    "Glob": ("read", "pattern", "Tìm tệp"),
+    "Grep": ("read", "pattern", "Tìm trong tệp"),
+    "Skill": ("read", "skill", "Dùng kỹ năng"),
+    "Write": ("write", "file_path", "Ghi tệp"),
+    "Edit": ("write", "file_path", "Sửa tệp"),
+    "NotebookEdit": ("write", "notebook_path", "Sửa sổ tay"),
+    "Bash": ("command", "command", "Chạy lệnh"),
+    "PowerShell": ("command", "command", "Chạy lệnh PowerShell"),
+    "WebSearch": ("web", "query", "Tra web"),
+    "WebFetch": ("web", "url", "Đọc trang web"),
+    "AskUserQuestion": ("other", "", "Hỏi bạn"),
+}
+STUDIO = "mcp__studio__"
+
+
 def action_for(tool, inputs):
-    kind = {"Read": "read", "Write": "write", "Edit": "write", "Bash": "command",
-            "WebSearch": "web", "WebFetch": "web"}.get(tool, "mcp" if tool.startswith("mcp__") else "other")
-    path = inputs.get("file_path")
-    return SimpleNamespace(kind=kind, paths=(path,) if path else (),
-                           command=inputs.get("command", ""), tool=tool)
+    if tool.startswith("mcp__"):
+        return Action("mcp", tool=tool.removeprefix(STUDIO))
+    kind, _, _ = TOOLS.get(tool, ("other", "", ""))
+    if kind == "command":
+        return Action(kind, command=inputs.get("command", ""), tool=tool)
+    path = inputs.get("file_path") or inputs.get("notebook_path") or inputs.get("path")
+    # Glob, Grep and Skill work from the project folder when no path is given.
+    paths = (path,) if path else (".",) if kind == "read" and tool != "Read" else ()
+    return Action(kind, paths, tool=tool)
+
+
+def describe(tool, inputs):
+    """Plain label and the one detail that matters. Consent always shows the whole input."""
+    _, field, label = TOOLS.get(tool, ("", "", tool.removeprefix(STUDIO)))
+    detail = inputs.get(field) if field else None
+    return label, str(detail) if detail else json.dumps(inputs, ensure_ascii=False)
 
 
 class ClaudeSession:
@@ -108,6 +157,7 @@ class ClaudeSession:
         self.lock = threading.RLock()
         self.pending = {}
         self.active = False
+        self.interrupted = False
         self.closed = False
         self.tree = ProcessTree(cli + command(spec, self.native_id), cwd=spec.cwd, env=child_env(),
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -139,6 +189,7 @@ class ClaudeSession:
             if self.active or self.closed or self.tree.child.poll() is not None:
                 raise RuntimeError("Phiên Claude không sẵn sàng.")
             self.active = True
+            self.interrupted = False
             self.partial = ""
             self.message_id = uuid4().hex
             self.has_text = False
@@ -147,50 +198,66 @@ class ClaudeSession:
     def interrupt(self):
         with self.lock:
             if self.active:
+                self.interrupted = True
                 self.pending.clear()
                 self._write({"type": "control_request", "request_id": str(uuid4()),
                              "request": {"subtype": "interrupt"}})
 
     def answer(self, request_id, answer):
         with self.lock:
-            request = self.pending[request_id]
-            inputs = request["input"]
-            question = request["tool_name"] == "AskUserQuestion"
+            tool, inputs, remember = self.pending[request_id]
+            question = tool == "AskUserQuestion"
             if question and answer.keys() == {"answers"} and isinstance(answer["answers"], dict):
                 answers = answer["answers"]
                 keys = {item["question"] for item in inputs["questions"]}
                 if answers.keys() != keys or not all(isinstance(v, str) for v in answers.values()):
                     raise ValueError("Câu trả lời không hợp lệ.")
-                response = {"behavior": "allow", "updatedInput": {**inputs, "answers": answers}}
+                self._respond(request_id, updatedInput={**inputs, "answers": answers})
             elif answer.keys() == {"allow"} and answer["allow"] is False:
-                response = {"behavior": "deny", "message": "Người dùng từ chối."}
+                self._respond(request_id, message="Người dùng từ chối.")
             elif not question and answer.keys() == {"allow"} and answer["allow"] is True:
-                response = {"behavior": "allow", "updatedInput": inputs}
+                self._respond(request_id, updatedInput=inputs)
+            elif remember and answer == {"allow": True, "always": True} and answer["always"] is True:
+                self._respond(request_id, updatedInput=inputs)
+                answer = {**answer, "command": remember}
             else:
                 raise ValueError("Câu trả lời không hợp lệ.")
-            self._write({"type": "control_response", "response": {"subtype": "success",
-                         "request_id": request_id, "response": response}})
             del self.pending[request_id]
             self.emit(Event("answered", {"request_id": request_id, **answer}))
 
+    def _respond(self, request_id, **response):
+        response["behavior"] = "allow" if "updatedInput" in response else "deny"
+        self._write({"type": "control_response", "response": {"subtype": "success",
+                     "request_id": request_id, "response": response}})
+
     def _permission(self, msg):
         req = msg["request"]
+        rid = msg["request_id"]
         if req["subtype"] != "can_use_tool":
             self._write({"type": "control_response", "response": {"subtype": "error",
-                         "request_id": msg["request_id"], "error": "Unsupported control request"}})
+                         "request_id": rid, "error": "Unsupported control request"}})
             return
-        rid = msg["request_id"]
         tool, inputs = req["tool_name"], req["input"]
-        self.pending[rid] = req
         if tool == "AskUserQuestion":
+            self.pending[rid] = tool, inputs, None
             self.emit(Event("question", {"request_id": rid, "questions": inputs["questions"]}))
             return
-        decision = self.decide(action_for(tool, inputs))
-        if decision in ("allow", "deny"):
-            self.answer(rid, {"allow": decision == "allow"})
+        action = action_for(tool, inputs)
+        verdict = self.decide(action)
+        # Policy answers are not user answers. A refusal reaches the chat as a failed step.
+        if verdict.decision == "allow":
+            self._respond(rid, updatedInput=inputs)
+        elif verdict.decision == "deny":
+            self._respond(rid, message=verdict.reason)
         else:
-            self.emit(Event("approval", {"request_id": rid, "title": tool,
-                      "detail": json.dumps(inputs, ensure_ascii=False), "risk": "high"}))
+            # Only exact low-risk commands can be remembered by the policy.
+            remember = action.command if verdict.risk == "low" else None
+            self.pending[rid] = tool, inputs, remember
+            label, detail = describe(tool, inputs)
+            if action.kind != "command":
+                detail = json.dumps(inputs, ensure_ascii=False)
+            self.emit(Event("approval", {"request_id": rid, "title": label, "detail": detail,
+                      "reason": verdict.reason, "risk": verdict.risk, "can_remember": bool(remember)}))
 
     def _text(self, text, final):
         self.emit(Event("text", {"message_id": self.message_id, "text": text, "final": final}))
@@ -207,18 +274,18 @@ class ClaudeSession:
             if block["type"] == "text" and msg["type"] == "assistant":
                 self._text(block["text"], True)
             elif block["type"] == "tool_use":
-                self.emit(Event("tool_start", {"tool_id": block["id"], "label": block["name"],
-                          "detail": json.dumps(block["input"], ensure_ascii=False)}))
+                label, detail = describe(block["name"], block["input"])
+                self.emit(Event("tool_start", {"tool_id": block["id"], "label": label, "detail": detail[:2000]}))
             elif block["type"] == "tool_result":
                 self.emit(Event("tool_end", {"tool_id": block["tool_use_id"],
                           "ok": not block.get("is_error"), "summary": str(block.get("content", ""))[:500]}))
 
-    def _end(self, status, error=None):
+    def _end(self, status, error=None, **extra):
         if self.partial:
             self._text(self.partial, True)
         self.pending.clear()
         self.active = False
-        data = {"status": status}
+        data = {"status": status, **extra}
         if error:
             data.update(error=error, retryable=True)
         self.emit(Event("turn_end", data))
@@ -241,8 +308,11 @@ class ClaudeSession:
             if info.get("status") == "rejected":
                 self.emit(Event("notice", {"kind": "rate_limit", "resets_at": info.get("resetsAt")}))
         elif kind == "result":
-            if msg.get("terminal_reason") == "aborted_streaming":
+            if msg.get("is_error") and self.interrupted:
                 self._end("stopped")
+            elif msg.get("startup_failure_reason") == "resume_target_not_found":
+                self._end("failed", "Claude không còn giữ hội thoại này. Gửi lại để bắt đầu phiên mới.",
+                          session_lost=True)
             elif msg.get("is_error") or msg.get("subtype") != "success":
                 error = msg.get("result") or "Claude gặp lỗi. Hãy thử gửi lại."
                 if "not logged in" in error.lower():

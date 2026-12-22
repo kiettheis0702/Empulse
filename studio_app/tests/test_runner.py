@@ -47,8 +47,8 @@ def test_queue_stop_idle_resume(runner, tmp_path):
     time.sleep(1)
     service.submit(cid, {"client_id": "c", "text": "plain"})
     wait_for(lambda: len(events(db, cid, "turn_end")) == 3)
-    first, second = [json.loads(s) for s in (tmp_path / "launch.jsonl").read_text().splitlines()]
-    assert first[first.index("--permission-mode")+1] == "plan"
+    first, second = [json.loads(s) for s in (tmp_path / "launch.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert "Chỉ bàn" in first[first.index("--append-system-prompt")+1]
     assert second[second.index("--resume")+1] == first[first.index("--session-id")+1] == db.get(cid)["native_id"]
 
 
@@ -71,6 +71,7 @@ def test_http_approval_and_retry(client, engine):
     db = client.app.state.chat_store
     def send(key, text):
         return client.post(path + "/messages", json={"client_id": key, "text": text}).json()
+    client.patch(path, json={"mode": "ask"})
     first = send("a", "approval")
     wait_for(lambda: events(db, cid, "approval"))
     assert client.delete(path).status_code == 409
@@ -153,19 +154,15 @@ def test_denied_by_session_policy_without_prompt(tmp_path, engine):
     db = Store(tmp_path / "policy.db")
     cid = db.create(engine="claude", mode="plan", model=None)["id"]
 
-    def decide_for(spec):
-        def judge(action):
-            if spec.mode == "plan" and spec.conv_id == cid and action.kind == "write":
-                return "deny"
-            return "ask"
-        return judge
-
-    runner = Runner(db, tmp_path, engine, decide_for=decide_for)
+    runner = Runner(db, tmp_path, engine)
     try:
         runner.submit(cid, {"client_id": "a", "text": "approval"})
         wait_for(lambda: events(db, cid, "turn_end"))
         assert not events(db, cid, "approval")
-        assert events(db, cid, "answered")[0]["data"] == {"request_id": "req", "allow": False}
+        assert not events(db, cid, "answered")
+        sent = [json.loads(s) for s in (tmp_path / "wire.jsonl").read_text(encoding="utf-8").splitlines()]
+        response = sent[1]["response"]["response"]
+        assert response["behavior"] == "deny" and "Chỉ bàn" in response["message"]
     finally:
         runner.close()
         db.close()
@@ -188,3 +185,48 @@ def test_unresponsive_interrupt_releases_queue(tmp_path, engine):
     finally:
         runner.close()
         db.close()
+
+
+def test_always_allow_survives_reopen(tmp_path, engine):
+    from studio_app.runner import Runner
+    from studio_app.store import Store
+
+    db = Store(tmp_path / "remember.db")
+    cid = db.create(engine="claude", mode="auto", model=None)["id"]
+    other = db.create(engine="claude", mode="auto", model=None)["id"]
+
+    def run(runner, conv, key, answer=None):
+        done = len(events(db, conv, "turn_end"))
+        asked = len(events(db, conv, "approval"))
+        runner.submit(conv, {"client_id": key, "text": "command"})
+        if answer:
+            wait_for(lambda: len(events(db, conv, "approval")) > asked)
+            runner.answer(conv, "req", answer)
+        wait_for(lambda: len(events(db, conv, "turn_end")) > done)
+        return len(events(db, conv, "approval")) - asked
+
+    runner = Runner(db, tmp_path, engine)
+    try:
+        assert run(runner, cid, "a", {"allow": True}) == 1
+        assert run(runner, cid, "b", {"allow": True, "always": True}) == 1
+        assert events(db, cid, "approval")[0]["data"]["can_remember"]
+        assert run(runner, cid, "c") == 0
+        assert run(runner, other, "a", {"allow": False}) == 1
+        runner.close()
+        runner = Runner(db, tmp_path, engine)
+        assert run(runner, cid, "d") == 0
+    finally:
+        runner.close()
+        db.close()
+
+
+def test_expired_claude_session_can_start_again(runner):
+    service, db, cid = runner
+    db.update(cid, native_id="gone")
+    service.submit(cid, {"client_id": "a", "text": "lost"})
+    wait_for(lambda: events(db, cid, "turn_end"))
+    assert events(db, cid, "turn_end")[0]["data"]["session_lost"]
+    assert db.get(cid)["native_id"] is None
+    service.submit(cid, {"client_id": "b", "text": "plain"})
+    wait_for(lambda: len(events(db, cid, "turn_end")) == 2)
+    assert db.get(cid)["status"] == "done" and db.get(cid)["native_id"] != "gone"

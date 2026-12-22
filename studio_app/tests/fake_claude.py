@@ -26,7 +26,8 @@ if "--version" in sys.argv:
 if "auth" in sys.argv:
     print('{"loggedIn":true}')
     sys.exit()
-assert not any(k.upper().startswith(("CLAUDE", "ANTHROPIC")) for k in os.environ)
+assert [k for k in os.environ if k.upper().startswith(("CLAUDE", "ANTHROPIC"))] == [
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"]
 with Path("launch.jsonl").open("a", encoding="utf-8") as f:
     print(json.dumps(sys.argv[1:]), file=f)
 while True:
@@ -47,7 +48,7 @@ while True:
         case = "interrupt"
     if case == "plain":
         print("not json")
-    assert case in {"plain", "approval", "question", "interrupt", "limit"}
+    assert case in {"plain", "approval", "question", "interrupt", "limit", "command", "lost"}
     for i, line in enumerate((FIXTURES / f"{case}.jsonl").read_text(encoding="utf-8").splitlines()):
         print(line)
         if case == "interrupt" and i == 0:

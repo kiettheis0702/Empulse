@@ -7,18 +7,22 @@ from pathlib import Path
 from queue import Queue
 import threading
 
+from voice_studio.runtime import state_dir
+
 from .engines.base import Decide, Engine, EngineSession, SessionSpec, UserTurn
 from .engines.claude import IMAGES
 from .events import Event
+from .policy import judge
 from .store import Store
 
 LOG = logging.getLogger(__name__)
 PROMPT = Path(__file__).with_name("prompts").joinpath("studio.md").read_text(encoding="utf-8")
 
 
-def decide_for_session(spec: SessionSpec) -> Decide:
-    """Task 3 plugs judge(action, mode=spec.mode, repo=spec.cwd, ...) in here."""
-    return lambda action: "ask"
+def decide_for_session(spec: SessionSpec, remembered: set[str]) -> Decide:
+    voice_root = state_dir().parent
+    return lambda action: judge(action, mode=spec.mode, repo=spec.cwd, voice_root=voice_root,
+                                remembered=frozenset(remembered))
 
 
 @dataclass
@@ -26,6 +30,7 @@ class _Chat:
     session: EngineSession | None = None
     settings: tuple = ()
     events: Queue = field(default_factory=Queue)
+    remembered: set[str] = field(default_factory=set)
     worker: threading.Thread | None = None
     timer: threading.Timer | None = None
     stop_timer: threading.Timer | None = None
@@ -34,7 +39,7 @@ class _Chat:
 
 class Runner:
     def __init__(self, store: Store, repo: Path, engine: Engine, *, idle_seconds=900, stop_timeout=5,
-                 decide_for: Callable[[SessionSpec], Decide] = decide_for_session):
+                 decide_for: Callable[[SessionSpec, set[str]], Decide] = decide_for_session):
         self.store = store
         self.repo = repo
         self.engine = engine
@@ -84,7 +89,8 @@ class Runner:
         if not chat.session:
             spec = SessionSpec(cid, self.repo, *settings, row["native_id"], PROMPT, None, None)
             chat.settings = settings
-            chat.session = self.engine.open(spec, chat.events.put, self.decide_for(spec))
+            chat.remembered = self.store.remembered(cid)
+            chat.session = self.engine.open(spec, chat.events.put, self.decide_for(spec, chat.remembered))
 
     def _run(self, cid, chat):
         while True:
@@ -129,6 +135,8 @@ class Runner:
                     if event.type == "turn_end":
                         break
                     self.store.append(cid, tid, event)
+                    if event.type == "answered" and event.data.get("always"):
+                        chat.remembered.add(event.data["command"])
             except Exception as exc:
                 LOG.exception("Studio turn failed")
                 error = str(exc) if isinstance(exc, FileNotFoundError) else "Không thể chạy Claude. Hãy thử gửi lại."
@@ -141,6 +149,8 @@ class Runner:
                     chat.stop_timer = None
                 if event.data["status"] == "failed":
                     self._disconnect(chat)
+                    if event.data.get("session_lost"):
+                        self.store.update(cid, native_id=None)
                 self.store.finish(cid, tid, event)
 
     def stop(self, cid):

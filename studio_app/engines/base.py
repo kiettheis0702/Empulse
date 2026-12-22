@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 from ..events import Event
+from ..policy import Action, Verdict
 
 
 @dataclass(frozen=True)
@@ -26,14 +27,7 @@ class UserTurn:
     files: tuple[Path, ...] = ()
 
 
-class Action(Protocol):
-    kind: str
-    paths: tuple[str, ...]
-    command: str
-    tool: str
-
-
-Decide = Callable[[Action], Literal["allow", "ask", "deny"]]
+Decide = Callable[[Action], Verdict]
 
 
 class EngineSession(Protocol):
