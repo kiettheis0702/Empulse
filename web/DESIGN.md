@@ -1,7 +1,7 @@
 # ViVoice Studio web
 
 Use this guide for the React app mounted at `/studio/`. Its palette and controls live in
-`src/index.css`. Put page-specific layout in `src/pages/<Page>.css` and import it from the page.
+`src/index.css`. Put page-specific layout in `src/features/<group>/<Page>.css` and import it from the page.
 Preserve Vietnamese copy, control names, titles, keyboard paths and route hashes.
 
 ## Palette
@@ -56,12 +56,13 @@ target. Keep targets at least 32px and use 44px on touch.
 | Glyph | Size | Treatment |
 | --- | --- | --- |
 | Default | 16px | Shared SVG rule |
-| Navigation and h2 | 18px | Includes the theme switch |
+| Rail item | 20px | Above its label |
+| h2 and theme switch | 18px | Keep the switch at the end of the rail |
 | Small text, rights shield and ordinary Listen | 13px | Minimum glyph size |
 | Voice actions, selection check and select chevron | 14px | Card play and pause are outline-only |
 | History equalizer | 20px | Retain playback motion |
 | Gold CTA and dock play/pause | 18px pinned | Dock glyph stays filled in its 40px button |
-| Brand mark | 34px pinned | Keep stroke width 2.5 |
+| Brand mark | 30px pinned | Keep stroke width 2.5 |
 
 Use `--border-strong` at rest when an icon, placeholder or value with a chevron identifies the
 control. This applies to search, icon tools and all `.field` inputs, textareas and selects.
@@ -135,11 +136,43 @@ in `--faint`, or `--success` for confirmed rights. Preserve the rights label and
 `aria-label` and `title`. Never tint the shield orange on this grid.
 Fade the last 40px of the scroller and reserve 48px of bottom padding for the final row.
 
+## Navigation and tabs
+
+Use the [approved mockup](../docs/mockups/studio/index.html) and its
+[CSS](../docs/mockups/studio/studio.css) for the shell and Video. The five labelled groups,
+in order, are Trò chuyện, Video, Giọng đọc, Công cụ and Cài đặt. Open Trò chuyện by default.
+The rail remembers each group's last visible page. So A/B belongs to Giọng đọc but has no tab.
+Keep old hash routes and parameters.
+
+From 1024px the rail is 88px wide with a logo, five 76px buttons and the theme switch.
+Below 1024px place the five labels on one bottom row under the audio dock. Keep the
+theme control in Cài đặt at every size. Use the gold dot and an accessible count on Video
+while renders are active.
+
+Render page links in a horizontally scrollable tab bar for Giọng đọc and Công cụ.
+Tabs are 52px high on desktop and 48px below 1024px. Center the active tab in view.
+Keep the repeated page name in a screen-reader-only h2 and align header actions right.
+Keep the mobile Giọng đọc and Lịch sử controls inside Tạo giọng.
+
+## Video library and viewer
+
+Place search and Video mới above the status filters, channel and sort. Keep counts for the
+whole library and store filters in the hash. Each card is one button with a 9:16 thumbnail,
+a two-line title and a metadata line. Fit posters without cropping. Use a 152px minimum
+grid track and 24px by 16px gaps, switching to two columns and 20px by 12px gaps at
+640px and below. Use an indeterminate stripe while building and stop it for reduced motion.
+
+At 1100px and above keep the grid usable beside a 416px viewer. Below that breakpoint
+use a full-screen modal dialog. Return focus to the card on close. Landscape video places
+the facts below the screen. Portrait video places them beside it. Keep playback, captions,
+downloads and folder actions tied to the selected version. Show main versions first,
+followed by expandable trials when both exist. A missing file leaves other versions available.
+
 ## Page skeleton
 
 1. Start with `main.page`. Inside it, left-align a wrapper up to 1200px wide, with full width for
    wide tables and the generator. Use the existing `--pad` from the page shell.
-2. Put the h2, optional single muted description and right-aligned actions in a wrapping header.
+2. Use the heading rules above for tabbed pages. Keep optional descriptions and right-aligned actions.
 3. Group related controls in padded surfaces with an item title and optional meta.
    Use surface rows or hairline-divided lists. Put overflow on the table container.
 4. Use two form columns at 1024px and above, one below. Place 500-weight meta labels above
