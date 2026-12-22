@@ -6,7 +6,7 @@ test('Cài đặt tách lựa chọn giao diện và dịch vụ trên máy', as
       json: {
         jobs: [],
         saved_ui: 'next',
-        ports: { ui: 7865, serve: 8010, studio: 7866 },
+        ports: { ui: 8010, serve: 8010, studio: 8010 },
         service: 'online',
         port: 8010,
         data_root: 'Ở Ỗ Ữ ' + 'KhoGiọng'.repeat(20),

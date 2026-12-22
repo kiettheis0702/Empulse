@@ -23,6 +23,6 @@ export default defineConfig({
       },
     },
   ],
-  build: { outDir: 'dist' },
-  server: { proxy: { '/v1': 'http://127.0.0.1:7866', '/bank': 'http://127.0.0.1:7866' } },
+  build: { outDir: process.env.STUDIO_TEST_DIST || 'dist' },
+  server: { proxy: { '/v1': 'http://127.0.0.1:8010', '/bank': 'http://127.0.0.1:8010' } },
 })

@@ -167,6 +167,7 @@ class JobManager:
         self._lock = threading.Lock()
         self._counter = 0
         self._jobs: dict[str, JobRecord] = {}
+        self._voice_launch_lock = threading.Lock()
         self._services: dict[str, subprocess.Popen[str]] = {}
 
     def build_command(self, action: str, params: dict[str, Any]) -> tuple[str, str, list[str], dict[str, str]]:
@@ -709,7 +710,7 @@ class JobManager:
         return True
 
     def start_sub_service(self, service: str, params: dict[str, Any]) -> dict[str, Any]:
-        """Launch or switch `edit_timeline` (:8765) or `voice_gradio` (:7865) in the background."""
+        """Launch the timeline, Studio or legacy Gradio in the background."""
         if service == "edit_timeline":
             raw_in = str(params.get("video") or params.get("input") or "").strip()
             if not raw_in:
@@ -756,59 +757,43 @@ class JobManager:
                 "source": str(target),
             }
 
-        if service == "voice_gradio":
-            from urllib.parse import quote
-            from .inventory import _port_open, _voice_health
-
-            info = probe_ports()["voice_gradio"]
-            url = info["url"]
-            slug = str(params.get("slug") or "")
-            if info["mode"] == "next" and slug:
-                url += "#/du-an?slug=" + quote(slug, safe="")
-            result = {"service": service, **info, "url": url}
-            if info["online"]:
-                return result
-            old = self._services.get(service)
-            if old is not None and old.poll() is None:
-                return {**result, "note": "ViVoice đang khởi động hoặc đã đổi giao diện. Hãy kiểm tra cổng 7865."}
-            if _port_open(7865):
-                raise ValueError("Cổng 7865 đang dùng giao diện khác hoặc chưa sẵn sàng. Hãy kiểm tra trước khi mở lại.")
-            if not VOICE_STUDIO_PYTHON.is_file():
-                raise ValueError("Không tìm thấy môi trường Python của ViVoice Studio.")
-            self._services[service] = subprocess.Popen(
-                [str(VOICE_STUDIO_PYTHON), "-m", "voice_studio", "ui", "--port", "7865", "--no-browser"],
-                cwd=str(REPO_ROOT), env=_voice_studio_env(),
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            )
-            for _ in range(40):
-                if _voice_health(7865, info["mode"]):
-                    return {**result, "online": True}
-                if self._services[service].poll() is not None:
-                    raise ValueError("ViVoice đã dừng khi khởi động. Hãy kiểm tra nhật ký máy chủ.")
-                time.sleep(0.25)
-            return {**result, "note": "ViVoice đang khởi động. Hãy thử mở lại sau vài giây."}
-
-        if service == "voice_api":
-            if probe_ports()["voice_api"]["online"]:
-                return {"service": "voice_api", "url": "http://127.0.0.1:8010/docs", "online": True}
-            if not VOICE_STUDIO_PYTHON.is_file():
-                raise ValueError(f"Không tìm thấy ViVoice Studio tại {VOICE_STUDIO_PYTHON}")
-            proc = subprocess.Popen(
-                [str(VOICE_STUDIO_PYTHON), "-m", "voice_studio", "serve", "--port", "8010"],
-                cwd=str(REPO_ROOT),
-                env=_voice_studio_env(),
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-            self._services["voice_api"] = proc
-            for _ in range(20):
-                if probe_ports()["voice_api"]["online"]:
-                    break
-                time.sleep(0.25)
-            return {
-                "service": "voice_api",
-                "url": "http://127.0.0.1:8010/docs",
-                "online": probe_ports()["voice_api"]["online"],
-            }
+        if service in ("voice_gradio", "voice_api"):
+            with self._voice_launch_lock:
+                return self._start_voice(service, params)
 
         raise ValueError(f"Service không hợp lệ: {service}")
+
+    def _start_voice(self, service, params):
+        from urllib.parse import quote
+        from .inventory import _port_open, _voice_health
+
+        info = probe_ports()[service]
+        mode = info.get("mode", "api")
+        port = info["port"]
+        result = {"service": service, **info}
+        if mode == "next" and params.get("slug"):
+            result["url"] += "#/du-an?slug=" + quote(str(params["slug"]), safe="")
+        if info["online"]:
+            return result
+
+        key = "voice_gradio" if mode == "gradio" else "studio_app"
+        old = self._services.get(key)
+        if old is not None and old.poll() is None:
+            return {**result, "note": f"ViVoice đang khởi động. Hãy kiểm tra cổng {port}."}
+        if _port_open(port):
+            raise ValueError(f"Cổng {port} đang bận. Nếu đang chạy riêng API, hãy dừng API rồi mở lại Studio.")
+        if not VOICE_STUDIO_PYTHON.is_file():
+            raise ValueError("Không tìm thấy môi trường Python của ViVoice Studio.")
+        module = ["voice_studio", "ui", "--gradio"] if mode == "gradio" else ["studio_app"]
+        self._services[key] = subprocess.Popen(
+            [str(VOICE_STUDIO_PYTHON), "-m", *module, "--port", str(port), "--no-browser"],
+            cwd=str(REPO_ROOT), env=_voice_studio_env(),
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        for _ in range(40):
+            if _voice_health(port, mode):
+                return {**result, "online": True}
+            if self._services[key].poll() is not None:
+                raise ValueError("ViVoice đã dừng khi khởi động. Hãy kiểm tra nhật ký máy chủ.")
+            time.sleep(0.25)
+        return {**result, "note": "ViVoice đang khởi động. Hãy thử mở lại sau vài giây."}

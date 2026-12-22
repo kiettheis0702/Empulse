@@ -1,5 +1,7 @@
 # gen-video
 
+Tính năng giao diện Studio mới chỉ thêm vào `web/` và `studio_app/`. `studio_hub/` chỉ sửa lỗi. Mở Studio bằng `run_studio.bat` hoặc Python của ViVoice với `-m studio_app` (mặc định `http://127.0.0.1:8010/studio/`). Chạy `python tools/run_tests.py --package web`, thêm `--integration` cho Playwright.
+
 Khi thêm hoặc đổi import Python, tuân theo [kiến trúc gói](docs/KIEN-TRUC-GOI.md) và chạy `tests/test_import_boundaries.py`.
 
 Dự án này là bộ lõi tạo & biên tập video có giọng đọc tiếng Việt cho **mọi chủ đề và thể loại** từ ý tưởng / kịch bản / link bài báo / video thô (motion graphics, 3D camera, SVG/Canvas, B-roll/ảnh thực tế & AI video render xác định bằng Chrome + FFmpeg, không bắt buộc API trả phí).
@@ -8,7 +10,7 @@ Khi người dùng muốn tạo video (gõ "tạo video ...", "làm video từ b
 
 Khi người dùng muốn edit / hậu kỳ một video có sẵn hoặc link video (gõ "edit video ...", "hậu kỳ ...", "/edit-video ...", hoặc đưa file `.mp4`/`.mov`/URL bảo chỉnh sửa): đọc và làm theo skill `edit-video` tại `skills/edit-video/SKILL.md` cùng `skills/edit-video/references/heavy-viral-styles-2026.md` (`python -m edit_studio`, bản đồng bộ tại `.codex/skills/edit-video/`, `.claude/skills/edit-video/` và `.agents/skills/edit-video/`). Khi người dùng chỉ đưa video/URL mà không chỉ định chi tiết kỹ thuật, tự chạy **Chế Độ Đạo Diễn Tự Động 6 Bước (Autopilot)** trong skill đó (`fetch` nếu là URL, xem `mosaic`, bóc sub từng chữ bằng Whisper GPU Offline rồi đọc soát từ mượn chạy lại `sub --script`, tái cấu trúc Hook phi tuyến nếu cần, tuỳ thể loại phối `--hook-behind` + `auto_focus` + B-roll `split_top` + `callouts` hoặc bộ Heavy-VFX `vfx_cues` [`freeze_cutout`, `hud_track`, `counter_card`, `impact_shake`, `rgb_glitch`] + `speed_ramp` + `scrapbook` / `katana` clone nhịp, phủ LUT `.cube` + 73 SFX 48kHz, kiểm mắt `.safezone.jpg` và xuất `compare` A/B nếu có bản gốc đối chiếu).
 
-Khi người dùng muốn tạo hoặc chỉnh sửa giao diện Web / Frontend (`studio_hub/`, `edit_studio/studio_server.py`, trang review/showcase HTML): bắt buộc nạp và tuân thủ bộ skill FE tại `skills/impeccable/SKILL.md` (cùng `skills/ui-ux-pro-max/SKILL.md` và `skills/web-design-guidelines/SKILL.md`, bản đồng bộ tại `.agents/skills/`, `.claude/skills/`, `.codex/skills/`).
+Khi người dùng muốn tạo hoặc chỉnh sửa giao diện Web / Frontend (`web/`, `studio_hub/`, `edit_studio/studio_server.py`, trang review/showcase HTML): bắt buộc nạp và tuân thủ bộ skill FE tại `skills/impeccable/SKILL.md` (cùng `skills/ui-ux-pro-max/SKILL.md` và `skills/web-design-guidelines/SKILL.md`, bản đồng bộ tại `.agents/skills/`, `.claude/skills/`, `.codex/skills/`).
 
 Nguyên tắc cốt lõi về chế độ dựng & phong cách (áp dụng cho cả Claude, Codex và mọi agent):
 - **Mặc định tự đạo diễn theo nội dung (`template: "bespoke"` + `projects/<slug>/film.js`)**: Khi người dùng chỉ đưa nội dung mà không nói gì thêm, AI phải tự phân tích thể loại, cảm xúc và đối tượng xem để quyết định phong cách mỹ thuật riêng cho video đó (bảng màu sáng/tối/ấm/lạnh, font chữ, chất liệu nền, B-roll/ảnh thật, minh họa vật thể, bản đồ, biểu đồ hay mô phỏng). **Không dùng lặp lại một style cố định cho mọi video, không lấy các bản duyệt cũ của dự án làm khuôn mẫu bắt buộc, và chỉ dùng `templates/*` dựng sẵn khi người dùng yêu cầu rõ.**

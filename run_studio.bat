@@ -6,10 +6,10 @@ set "HF_HOME=D:\AI\VoiceStudio\cache\huggingface"
 set "TORCH_HOME=D:\AI\VoxCPM\cache\torch"
 set "TEMP=D:\AI\VoiceStudio\temp"
 set "TMP=D:\AI\VoiceStudio\temp"
-cd /d "%~dp0\.."
+cd /d "%~dp0"
 echo =========================================================
 echo   ViVoice Studio - Clone Giong ^& TTS Tieng Viet 48 kHz
-echo   Đang mở riêng giao diện mới tại http://127.0.0.1:7866/studio/
+echo   Đang mở ViVoice Studio…
 echo =========================================================
-"D:\AI\VoiceStudio\.venv\Scripts\python.exe" -m voice_studio studio --port 7866
-pause
+"D:\AI\VoiceStudio\.venv\Scripts\python.exe" -X utf8 -m studio_app %*
+if errorlevel 1 pause

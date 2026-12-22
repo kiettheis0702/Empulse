@@ -144,13 +144,19 @@ def test_looking_neither_binds_nor_waits_and_chat_continues_during_build(setup_v
 
 
 def test_repo_option_points_studio_at_another_checkout(tmp_path, monkeypatch):
+    from unittest.mock import MagicMock
+
     import uvicorn
     from studio_app import __main__
     from studio_app.routers import chat
 
     monkeypatch.setattr(chat, "REPO", chat.REPO)
-    monkeypatch.setattr(uvicorn, "run", lambda *a, **k: None)
-    __main__.main(["--no-browser", "--repo", str(tmp_path)])
+    monkeypatch.setenv("VOICE_STUDIO_ROOT", str(tmp_path))
+    sockets = MagicMock()
+    sockets.socket.return_value.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 7891)
+    monkeypatch.setattr(__main__, "socket", sockets)
+    monkeypatch.setattr(uvicorn.Server, "run", lambda self, **kwargs: setattr(self, "started", True))
+    assert __main__.main(["--no-browser", "--repo", str(tmp_path)]) == 0
     assert chat.REPO == tmp_path.resolve()
     with pytest.raises(OSError):
         __main__.main(["--no-browser", "--repo", str(tmp_path / "missing")])

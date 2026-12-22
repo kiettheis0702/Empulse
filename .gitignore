@@ -45,7 +45,7 @@ __pycache__/
 /research/voice-*/
 /research/unused-*/
 
-# Studio ships its built interface in voice_studio/web/dist/
+# Studio ships its built interface in web/dist/
 node_modules/
 /remotion/.cache/
 /remotion/dist/

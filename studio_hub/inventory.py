@@ -138,14 +138,17 @@ def _voice_mode():
 def _voice_health(port, mode):
     conn = HTTPConnection("127.0.0.1", port, timeout=0.5)
     try:
-        conn.request("GET", "/health" if mode == "next" else "/config")
+        conn.request("GET", {"next": "/studio/", "api": "/health", "gradio": "/config"}[mode])
         response = conn.getresponse()
         if response.status != 200:
             return False
+        if mode == "next":
+            # An API-only server also answers /health, but cannot bootstrap the browser session.
+            return "studio_session=" in (response.getheader("Set-Cookie") or "")
         data = json.loads(response.read(1024 * 1024))
         return isinstance(data, dict) and (
             data.get("status") == "ok" and "voxcpm2" in (data.get("engines") or [])
-            if mode == "next" else "components" in data and "version" in data
+            if mode == "api" else "components" in data and "version" in data
         )
     except (ValueError, TypeError, HTTPException, OSError):
         return False
@@ -153,12 +156,26 @@ def _voice_health(port, mode):
         conn.close()
 
 
+def _studio_port():
+    # After a crash app.port may remain. Trust a custom port only if Studio answers.
+    try:
+        port = int((VOICE_STUDIO_ROOT / "state/studio/app.port").read_text(encoding="ascii"))
+        if 0 < port <= 65535 and port != 8010 and _voice_health(port, "next"):
+            return port
+    except (ValueError, OSError):
+        pass
+    return 8010
+
+
 def probe_ports() -> dict[str, Any]:
     mode = _voice_mode()
-    url = "http://127.0.0.1:7865" + ("/studio/" if mode == "next" else "")
+    studio_port = _studio_port()
+    port = studio_port if mode == "next" else 7865
+    url = f"http://127.0.0.1:{port}" + ("/studio/" if mode == "next" else "")
     return {
-        "voice_gradio": {"port": 7865, "url": url, "mode": mode, "online": _voice_health(7865, mode)},
-        "voice_api": {"port": 8010, "url": "http://127.0.0.1:8010/docs", "online": _voice_health(8010, "next")},
+        "voice_gradio": {"port": port, "url": url, "mode": mode, "online": _voice_health(port, mode)},
+        "voice_api": {"port": studio_port, "url": f"http://127.0.0.1:{studio_port}/docs",
+                      "online": _voice_health(studio_port, "api")},
         "edit_timeline": {"port": 8765, "url": "http://127.0.0.1:8765", "online": _port_open(8765)},
     }
 

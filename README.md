@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Viết kịch bản, sửa cảnh qua trò chuyện và theo dõi lần dựng | [Studio Chat](#studio-chat) · `127.0.0.1:8010/studio/` | ViVoice và một CLI hỗ trợ chat |
 | Xem dự án, tài nguyên và công cụ dựng | [run_studio_hub.bat](run_studio_hub.bat) · `127.0.0.1:8888` | Python của repo |
-| Chọn giọng, kiểm lời đọc và lồng tiếng | [ViVoice Studio](voice_studio/run_studio_next.bat) · `127.0.0.1:7866/studio/` | Python riêng của ViVoice |
+| Chọn giọng, kiểm lời đọc và lồng tiếng | [ViVoice Studio](run_studio.bat) · `127.0.0.1:8010/studio/` | Python riêng của ViVoice |
 | Tìm video đã xuất và các phiên bản trước | [Kho video.cmd](Kho%20video.cmd) | Python của repo |
 
 Các liên kết `.bat` và `.cmd` trên GitHub mở mã nguồn. Sau khi tải repo, nháy đúp tệp tương ứng trên máy.
@@ -36,7 +36,7 @@ Lệnh `plan` đọc [dự án mẫu](projects/sample-tech-dark/project.json) v�
 
 ## Studio Chat
 
-Studio Chat dùng [môi trường riêng của ViVoice](docs/VOICE-STUDIO-HUONG-DAN.md). Bộ thư viện trong `requirements.txt` ở gốc phục vụ phần dựng, hậu kỳ và Studio Hub. Giao diện web đã được đóng gói sẵn trong [voice_studio/web/dist](voice_studio/web/dist).
+Studio Chat dùng [môi trường riêng của ViVoice](docs/VOICE-STUDIO-HUONG-DAN.md). Bộ thư viện trong `requirements.txt` ở gốc phục vụ phần dựng, hậu kỳ và Studio Hub. Giao diện web đã được đóng gói sẵn trong [web/dist](web/dist).
 
 Nếu cài trên máy khác, xem [các nhóm thư viện](docs/KIEN-TRUC-GOI.md) trước. [Danh sách phiên bản ViVoice](voice_studio/requirements-lock.txt) có đường dẫn VoxCPM cục bộ và bản Torch dành cho cấu hình cụ thể. Hãy kiểm tra hai mục này trước khi cài trên máy mới.
 
@@ -45,6 +45,8 @@ Trên máy Windows dùng cấu hình mặc định của dự án, chạy từ t
 ```powershell
 & "D:\AI\VoiceStudio\.venv\Scripts\python.exe" -m studio_app
 ```
+
+Bạn cũng có thể nháy đúp [run_studio.bat](run_studio.bat). Nếu Studio đã chạy, lệnh mở lại trang của phiên hiện tại.
 
 Mở [Studio Chat](http://127.0.0.1:8010/studio/), chọn **Trò chuyện** và chọn công cụ đã cài. Có thể bắt đầu bằng yêu cầu sau.
 
@@ -105,7 +107,7 @@ Nháy đúp **[Kho video.cmd](Kho%20video.cmd)** hoặc chạy `.\.venv\Scripts\
 | Vận hành | [Cẩm nang sử dụng](HUONG-DAN-SU-DUNG.md) · [Hướng dẫn ViVoice](docs/VOICE-STUDIO-HUONG-DAN.md) · [Căn thời gian phụ đề](docs/VOICE-ALIGNMENT-AUDIT.md) |
 | Làm video cùng trợ lý | [Dựng mới](skills/gen-video/SKILL.md) · [Hậu kỳ](skills/edit-video/SKILL.md) · [Mai Tiếng Anh](skills/mai-tieng-anh-video/SKILL.md) |
 | Công cụ dựng | [Viết mẫu](skills/gen-video/references/template-authoring.md) · [Remotion](docs/REMOTION.md) · [Kiến trúc Edit Studio](docs/EDIT-VIDEO-ARCHITECTURE-2026.md) |
-| Phát triển | [Kiến trúc Python](docs/KIEN-TRUC-GOI.md) · [Giao diện web](voice_studio/web/README.md) · [Quy ước dự án](AGENTS.md) |
+| Phát triển | [Kiến trúc Python](docs/KIEN-TRUC-GOI.md) · [Giao diện web](web/README.md) · [Quy ước dự án](AGENTS.md) |
 
 ## Phát triển và kiểm thử
 

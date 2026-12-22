@@ -1,8 +1,8 @@
 # ViVoice Studio
 
-Bản tĩnh trong [dist](dist/index.html) dùng chung nguồn với FastAPI. Từ gốc kho chạy `python -m voice_studio studio --port 7866` sau khi tích hợp backend rồi mở <http://127.0.0.1:7866/studio/>. Không cần npm để dùng bản có sẵn.
+Bản tĩnh trong [dist](dist/index.html) dùng chung nguồn với FastAPI. Từ gốc kho chạy `python -m studio_app` bằng Python của ViVoice rồi mở <http://127.0.0.1:8010/studio/>. Không cần npm để dùng bản có sẵn.
 
-Để phát triển, dùng Node 24 trong thư mục này. Chạy `npm ci`, sau đó `npm run dev` và mở đường dẫn `/studio/` mà Vite in ra. Vite chuyển tiếp `/v1` và `/bank` tới cổng 7866 trên 127.0.0.1.
+Để phát triển, dùng Node 24 trong thư mục này. Chạy `npm ci`, sau đó `npm run dev` và mở đường dẫn `/studio/` mà Vite in ra. Vite chuyển tiếp `/v1` và `/bank` tới cổng 8010 trên 127.0.0.1.
 
 - `npm test` chạy Vitest với một worker.
 - `npm run build` kiểm TypeScript và tạo lại dist. Commit cả dist sau khi sửa.
