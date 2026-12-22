@@ -36,6 +36,7 @@ from .mastering import AssembledAudio, assemble_and_master
 from .qa import (
     TIMBRE_WARN, PronunciationReranker, qa_details, rank_key, restore_qa_details, take_needs_retry, take_needs_review,
 )
+from .review_report import TEMPO_WARN, build_review
 from .rights import license_warning
 from .speaker import get_speaker_encoder
 
@@ -68,7 +69,8 @@ class StudioJobResult:
     chunk_results: list[ChunkSynthResult]
     scene_outputs: dict[str, dict]
     license_warning: str | None = None
-    needs_review: list[int] = field(default_factory=list)  # chunk indexes still below the "good" bar
+    needs_review: list[int] = field(default_factory=list)  # zero-based listening cues
+    review: dict = field(default_factory=dict)
 
 
 def _base_lora_enabled() -> bool:
@@ -988,6 +990,10 @@ class VoiceStudioPipeline:
             sum(cr.selected.cer_score for cr in chunk_results) / max(1, len(chunk_results)), 4
         )
         timbres = [cr.selected.timbre_similarity for cr in chunk_results if cr.selected.timbre_similarity is not None]
+        for cr, span in zip(chunk_results, assembled.chunk_spans):
+            if span.tempo_applied > TEMPO_WARN:
+                cr.selected.needs_review = True
+                cr.selected.qa_notes.append(f"Nghe lại bản ghép ở tốc độ {span.tempo_applied:g}×.")
         needs_review = [cr.chunk_index for cr in chunk_results if take_needs_review(cr.selected)]
         if needs_review:
             log(f"  ⚠ {len(needs_review)} câu cần nghe đối chiếu: {[i + 1 for i in needs_review]} — nghe lại trong review.html.")
@@ -1056,6 +1062,7 @@ class VoiceStudioPipeline:
             "chunks": [
                 {
                     "index": cr.chunk_index,
+                    "other_takes": len(cr.alternatives),
                     "scene_id": cr.scene_id,
                     "raw_text": cr.raw_text,
                     "normalized_text": cr.normalized_text,
@@ -1091,6 +1098,8 @@ class VoiceStudioPipeline:
             "chunk_spans": [asdict(sp) for sp in assembled.chunk_spans],
             "scenes": scene_outputs,
         }
+        review = build_review(manifest_data)
+        (job_dir / "review.json").write_bytes(runs.payload(review))
         manifest_path = job_dir / "manifest.json"
         manifest_data.update(run_id=run_id, review_html=str(review_html))
         if project_id:
@@ -1122,6 +1131,7 @@ class VoiceStudioPipeline:
             scene_outputs=scene_outputs,
             license_warning=rights_note,
             needs_review=needs_review,
+            review=review,
         )
 
     def synthesize_project(

@@ -97,6 +97,7 @@ class TTSResult:
     voice: str = ""
     model: str | None = None
     alignment: str = "unknown"
+    studio_report: dict | None = None
 
     @property
     def mp3(self) -> Path:   # historical name
@@ -630,7 +631,7 @@ def _fpt(text: str, voice: str, rate: str) -> tuple[bytes, str, list[Word]]:
     raise TTSError("FPT.AI: không lấy được file mp3 sau 60 giây")
 
 
-_STUDIO_REPORT_FILES = ("manifest.json", "review.html", "subtitles.srt", "voice_48k.mp3")
+_STUDIO_REPORT_FILES = ("manifest.json", "review.json", "review.html", "subtitles.srt", "voice_48k.mp3")
 
 
 def _keep_studio_report(job_dir: Path, report_dir: Path | None) -> None:
@@ -661,7 +662,10 @@ def _studio_report_summary(report_dir: Path | None) -> dict | None:
             m = json.loads(man.read_text(encoding="utf-8"))
             qa = m.get("qa_summary") or {}
             review = report_dir / "review.html"
+            compact = report_dir / "review.json"
             return {
+                "job_dir": str(report_dir),
+                "review": json.loads(compact.read_text(encoding="utf-8")) if compact.is_file() else None,
                 "review_html": str(review) if review.is_file() else None,
                 "needs_review": [int(i) + 1 for i in (qa.get("needs_review_chunks") or [])],
                 "min_timbre": qa.get("min_timbre_similarity"),
@@ -674,6 +678,54 @@ def _studio_report_summary(report_dir: Path | None) -> dict | None:
     except (OSError, ValueError, TypeError):
         return None
     return None
+
+
+def publish_studio_review(results: dict[str, TTSResult], work: Path, log) -> None:
+    """One report per project. Continuous and multi-scene reads share one Studio job."""
+    dest = work / "voice-review.json"
+    groups = {}
+    for sid, result in results.items():
+        summary = getattr(result, "studio_report", None)
+        if not summary or not summary.get("review"):
+            dest.unlink(missing_ok=True)  # no stale verdict from a previous build
+            return
+        groups.setdefault(id(summary), []).append(sid)
+    if not groups:
+        return
+
+    checked, offset, rows = 0, 0., []
+    for ids in groups.values():
+        result = results[ids[0]]
+        summary = result.studio_report
+        report = summary["review"]
+        for row in report["to_review"]:
+            root = Path(summary["job_dir"]).resolve()
+            src = (root / row["audio"]).resolve()
+            if not src.is_relative_to(root) or src.suffix.lower() != ".wav" or not src.is_file():
+                dest.unlink(missing_ok=True)
+                log(f"  [voice_studio] Thiếu WAV của câu {row['chunk']}, chưa thể lưu báo cáo nghe.")
+                return
+            chunk = checked + row["chunk"]
+            audio = work / "voice-review" / f"{chunk}.wav"
+            audio.parent.mkdir(exist_ok=True)
+            shutil.copyfile(src, audio)
+            scene = row.get("scene_id")
+            if not scene:
+                cursor = 0.
+                for scene in ids:
+                    cursor += results[scene].duration
+                    if row["time"][0] < cursor:
+                        break
+            rows.append(dict(row, chunk=chunk, scene_id=scene, audio=audio.relative_to(work).as_posix(),
+                             time=[round(offset + t, 3) for t in row["time"]]))
+        checked += report["checked"]
+        offset += sum(results[s].duration for s in ids)
+    data = dict(version=1, ok=not rows, checked=checked, to_review=rows)
+    dest.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    log(f"  [voice_studio] {len(rows)}/{checked} câu cần nghe lại · {dest}")
+    for item in rows[:4]:
+        detail = " ".join(item["detail"].split())[:140]
+        log(f"  Câu {item['chunk']} · {item['time'][0]:.2f}s · {detail}")
 
 
 def _studio_job_env():
@@ -710,7 +762,7 @@ def _log_studio_report(summary: dict | None, log=None) -> None:
             log(warning)
         else:
             print(warning, file=sys.stderr)
-    if not summary or not summary.get("needs_review"):
+    if not summary or summary.get("review") or not summary.get("needs_review"):
         return
     msg = (f"  ⚠ [voice_studio] {len(summary['needs_review'])} câu cần nghe lại (chunk {summary['needs_review']}): "
            f"xem {summary.get('review_html') or 'review.html'}")
@@ -805,6 +857,7 @@ def _studio(
                 (report_dir / "report.json").write_text(json.dumps({
                     "review_html": res.get("review_html_path"),
                     "job_dir": res.get("job_dir"),
+                    "review": res.get("review"),
                     "needs_review": [int(i) + 1 for i in (res.get("needs_review_chunks") or [])],
                     "license_warning": res.get("license_warning"),
                 }, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -916,11 +969,14 @@ def synthesize_studio_scenes(
             except Exception as exc:
                 raise TTSError(f"ViVoice Studio server lỗi: {exc}") from exc
             scenes_map = res_data.get("scenes") or {}
-            _log_studio_report({
+            summary = {
                 "license_warning": res_data.get("license_warning"),
+                "job_dir": res_data.get("job_dir"),
+                "review": res_data.get("review"),
                 "review_html": res_data.get("review_html_path"),
                 "needs_review": [int(i) + 1 for i in (res_data.get("needs_review_chunks") or [])],
-            }, log)
+            }
+            _log_studio_report(summary, log)
         else:
             studio_py = Path(env.get("VOICE_STUDIO_PYTHON") or str(_studio_root() / ".venv" / "Scripts" / "python.exe"))
             repo_root = Path(__file__).resolve().parents[1]
@@ -952,6 +1008,13 @@ def synthesize_studio_scenes(
 
         fp_all = _studio_fingerprint("\n".join(nar for _, nar, _, _ in scenes_spec), voice_id)
         results: dict[str, TTSResult] = {}
+        if cli_job_dir is not None:
+            summary = _studio_report_summary(cli_job_dir)
+            if summary:
+                kept = out_dir / f"{cli_job_dir.name}.studio"
+                summary["job_dir"] = str(kept)
+                if summary.get("review_html"):
+                    summary["review_html"] = str(kept / "review.html")
         for sid, nar, sc_v, td in scenes_spec:
             sc_out = scenes_map.get(sid)
             if not sc_out or not sc_out.get("audio"):
@@ -979,6 +1042,7 @@ def synthesize_studio_scenes(
                 voice=sc_v or voice_id,
                 model=f"voice_studio:{eng}",
                 alignment="engine" if raw_words else "proportional_estimate",
+                studio_report=summary,
             )
         return results
     finally:
@@ -1132,7 +1196,7 @@ def synthesize_script(items: list[tuple[str, str]], voice: str, out_dir: Path, r
         if log:
             log(f"  nén khoảng lặng > {pause:.2f}s: {whole.duration:.1f}s -> {total:.1f}s")
     whole = TTSResult(audio_src, total, words, whole.cached, whole.boundaries, whole.envelope,
-                      whole.provider, whole.voice, whole.model, whole.alignment)
+                      whole.provider, whole.voice, whole.model, whole.alignment, whole.studio_report)
     results: dict[str, TTSResult] = {}
     idx = 0
     for i, (sid, _text) in enumerate(items):
@@ -1154,7 +1218,7 @@ def synthesize_script(items: list[tuple[str, str]], voice: str, out_dir: Path, r
         shifted = [Word(w.text, round(max(0.0, w.t0 - cut0), 3), round(max(0.0, w.t1 - cut0), 3)) for w in ws]
         results[sid] = TTSResult(part, round(cut1 - cut0, 3), shifted, cached=whole.cached, boundaries=whole.boundaries,
                                  envelope=envelope(part), provider=whole.provider, voice=whole.voice,
-                                 model=whole.model, alignment=whole.alignment)
+                                 model=whole.model, alignment=whole.alignment, studio_report=whole.studio_report)
     return results
 
 
@@ -1205,7 +1269,8 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
                 _log_studio_report(summary, log)
             return TTSResult(audio, data["duration"], words, cached=True, boundaries=alignment in ("engine", "whisper"),
                              envelope=data.get("envelope") or envelope(audio), provider=data.get("provider", provider),
-                             voice=data.get("voice", voice), model=data.get("model"), alignment=alignment)
+                             voice=data.get("voice", voice), model=data.get("model"), alignment=alignment,
+                             studio_report=summary if is_studio else None)
 
     actual_model = None
     studio_report: dict | None = None
@@ -1254,4 +1319,4 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
         "studio_report": studio_report,
     }, ensure_ascii=False), encoding="utf-8")
     return TTSResult(audio, duration, words, cached=False, boundaries=alignment in ("engine", "whisper"), envelope=env,
-                     provider=provider, voice=voice, model=actual_model, alignment=alignment)
+                     provider=provider, voice=voice, model=actual_model, alignment=alignment, studio_report=studio_report)

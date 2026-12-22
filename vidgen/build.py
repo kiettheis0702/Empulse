@@ -130,6 +130,7 @@ def prepare(project_path: Path, log=print) -> Prepared:
         warn(f"  giọng {provider} lỗi ({str(exc)[:160]}); dùng giọng Edge miễn phí thay thế")
         provider, name = "edge", tts.DEFAULT_NAMES["edge"]
         voice = run_provider(provider, name)
+    tts.publish_studio_review(voice, work, log)
     for scene in project.scenes:
         r = voice[scene.id]
         log(f"  {scene.id}: {r.duration:.2f}s{' (cache)' if r.cached else ''}{'' if r.boundaries else ' (ước lượng mốc từ)'}")
