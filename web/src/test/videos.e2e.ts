@@ -198,14 +198,39 @@ test('Đổi cỡ cửa sổ và đổi bản giữ nguyên lúc phát, tiếng 
   await page.locator('.versions summary').click()
   await page.locator('[data-version="1"]').click()
   await expect(page.getByLabel('Bật tiếng')).toBeVisible()
+  await page.locator('[data-version="0"]').click()
+  await expect(page.locator('track')).toHaveCount(1)
+  await page.locator('.big-play').click()
+  await page.waitForFunction(() => document.querySelector('video')!.currentTime > 0.1)
   await expect(page.getByLabel('Phụ đề', { exact: true })).toHaveAttribute('aria-pressed', 'false')
+  expect(await state()).toEqual({ muted: true, paused: false, caption: 'disabled' })
+  await page.getByLabel('Phụ đề', { exact: true }).click()
+  expect((await state()).caption).toBe('showing')
+})
+
+test('Toàn màn hình qua mốc hẹp không bị khung xem che', async ({ page }) => {
+  await setup(page)
+  await page.setViewportSize({ width: 1350, height: 800 })
+  await page.goto('/studio/#/video?key=thu-bau-troi-xanh')
+  const modal = () => page.locator('.viewer').evaluate((e) => e.matches(':modal'))
+  await page.getByLabel('Toàn màn hình').click()
+  await page.waitForFunction(() => !!document.fullscreenElement)
+  // Playwright cannot resize a full-screen window, so change the page width directly.
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 800, deviceScaleFactor: 1, mobile: false })
+  await page.waitForFunction(() => innerWidth === 900)
+  await page.waitForTimeout(100)
+  expect(await modal()).toBe(false)
+  await page.evaluate(() => document.exitFullscreen())
+  await expect.poll(modal).toBe(true)
 })
 
 test('Ảnh bìa hoặc phụ đề hỏng không khóa video', async ({ page }) => {
   const { data } = await setup(page)
   const [first] = data.items[0].versions
-  await page.route('**' + first.poster, (r) => r.abort('connectionreset'))
-  await page.route('**' + first.srt, (r) => r.fulfill({ status: 404 }))
+  let down = true
+  await page.route('**' + first.poster, (r) => (down ? r.abort('connectionreset') : r.fallback()))
+  await page.route('**' + first.srt, (r) => (down ? r.fulfill({ status: 404 }) : r.fallback()))
   await page.goto('/studio/#/video')
   const card = page.locator('.video-card').first()
   await expect(card.locator('img')).toHaveCount(0)
@@ -213,9 +238,39 @@ test('Ảnh bìa hoặc phụ đề hỏng không khóa video', async ({ page })
   await card.click()
   await expect(page.locator('.big-play')).toBeVisible()
   await expect(page.getByText('Tải MP4')).toBeEnabled()
+  const captions = page.getByLabel('Phụ đề', { exact: true })
+  await expect(captions).toBeDisabled()
+  await expect(captions).toHaveAttribute('aria-pressed', 'false')
+  await page.getByText('Tải SRT').click()
+  await expect(page.locator('.viewer p[role=alert]')).toHaveText('Không còn tệp phụ đề trên máy.')
+  // The file comes back at the same address.
+  const reread = () => page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  down = false
+  await reread()
+  await expect(captions).toBeEnabled()
+  await expect(card.locator('img')).toHaveCount(1)
+  // The list drops the file, then has it again.
+  const url = first.srt
+  first.srt = null
+  await reread()
   await expect(page.getByText('Tải SRT')).toBeDisabled()
-  await expect(page.getByLabel('Phụ đề', { exact: true })).toBeDisabled()
-  await expect(page.getByLabel('Phụ đề', { exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(captions).toBeDisabled()
+  first.srt = url
+  await reread()
+  await expect(captions).toBeEnabled()
+  await expect(captions).toHaveAttribute('title', 'Phụ đề')
+})
+
+test('Tệp video trở lại đúng chỗ thì xem được sau khi đọc lại kho', async ({ page }) => {
+  const { data, missing } = await setup(page)
+  const [first] = data.items[0].versions
+  missing.add(first.id)
+  await page.goto('/studio/#/video?key=thu-bau-troi-xanh')
+  await expect(page.locator('.viewer-missing')).toBeVisible()
+  missing.delete(first.id)
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.locator('video')).toBeVisible()
+  await expect(page.locator('.video-card').first()).toHaveAttribute('data-missing', 'false')
 })
 
 test('Back đóng khung xem, đóng khung không thêm lịch sử, thông số vừa màn hẹp', async ({ page }) => {

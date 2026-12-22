@@ -43,10 +43,17 @@ export function webVtt(srt: string) {
 // Sound and captions stay as chosen across versions and videos.
 const useChoices = create(() => ({ muted: false, captions: true }))
 
-function useSubtitles(url: string | null) {
+/** `read` is when the list was last read: captions that failed are tried again after it. */
+function useSubtitles(url: string | null, read: number) {
   const [source, setSource] = useState('')
   const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(read)
   useEffect(() => {
+    if (failed) setAttempt(read)
+  }, [read])
+  useEffect(() => {
+    setSource('')
+    setFailed(false)
     if (!url) return
     const controller = new AbortController()
     let src = ''
@@ -57,6 +64,7 @@ function useSubtitles(url: string | null) {
       })
       .then((text) => {
         if (controller.signal.aborted) return
+        if (!text.includes('-->')) throw new Error()
         src = URL.createObjectURL(new Blob([webVtt(text)], { type: 'text/vtt' }))
         setSource(src)
       })
@@ -67,19 +75,20 @@ function useSubtitles(url: string | null) {
       controller.abort()
       if (src) URL.revokeObjectURL(src)
     }
-  }, [url])
+  }, [url, attempt])
   return { source, failed }
 }
 
 interface Props {
   video: Video
+  read: number
   close: () => void
   missing: Set<string>
   markMissing: (x: Version) => void
   chat: (version?: Version) => Promise<void>
 }
 
-export function VideoViewer({ video: v, close, missing, markMissing, chat }: Props) {
+export function VideoViewer({ video: v, read, close, missing, markMissing, chat }: Props) {
   const [id, select] = useState(v.versions[0]?.id)
   const [problem, report] = useState('')
   const x = v.versions.find((q) => q.id === id) ?? v.versions[0]
@@ -90,11 +99,16 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     const media = matchMedia('(min-width: 1100px)')
+    // A modal dialog would cover a full-screen film, so wait until it is closed.
     function resize() {
-      setPanel(media.matches)
+      if (!document.fullscreenElement) setPanel(media.matches)
     }
     media.addEventListener('change', resize)
-    return () => media.removeEventListener('change', resize)
+    document.addEventListener('fullscreenchange', resize)
+    return () => {
+      media.removeEventListener('change', resize)
+      document.removeEventListener('fullscreenchange', resize)
+    }
   }, [])
   useEffect(() => usePlayback.getState().player?.pause(), [])
   // The same element serves as side panel and full-screen dialog, so resizing never restarts the film.
@@ -173,6 +187,7 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
         ) : (
           <>
             <Playback
+              read={read}
               key={stamp(x)}
               video={v}
               version={x}
@@ -220,19 +235,20 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
 
 interface PlayerProps {
   video: Video
+  read: number
   version: Version
   missing: boolean
   markMissing: () => void
   edit: () => void
   report: (problem: string) => void
 }
-function Playback({ video: v, version: x, missing, markMissing, edit, report }: PlayerProps) {
+function Playback({ video: v, read, version: x, missing, markMissing, edit, report }: PlayerProps) {
   const ref = useRef<HTMLVideoElement>(null)
   const [position, seek] = useState(0)
   const [playing, setPlaying] = useState(false)
   const { muted, captions } = useChoices()
   const [broken, setBroken] = useState(false)
-  const { source, failed } = useSubtitles(x.srt)
+  const { source, failed } = useSubtitles(x.srt, read)
   const idle = missing || broken
   const srtProblem = !x.srt ? noSrt : failed ? 'Không đọc được tệp phụ đề' : ''
   const play = playing ? 'Tạm dừng' : 'Phát'
@@ -247,6 +263,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
       el?.pause()
     }
   }, [missing, broken])
+  // Without the `default` attribute, which would show captions again on every new version.
   useEffect(() => {
     const track = ref.current?.textTracks[0]
     if (track) track.mode = captions ? 'showing' : 'disabled'
@@ -322,7 +339,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
                 onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
                 onError={diagnose}
               >
-                {source && <track kind="subtitles" srcLang="vi" label="Tiếng Việt" src={source} default />}
+                {source && <track kind="subtitles" srcLang="vi" label="Tiếng Việt" src={source} />}
               </video>
               {!playing && (
                 <button className="big-play" title="Phát" aria-label="Phát" onClick={toggle}>
@@ -420,8 +437,8 @@ function Playback({ video: v, version: x, missing, markMissing, edit, report }: 
         </button>
         <button
           className="btn"
-          disabled={!!srtProblem}
-          title={srtProblem || undefined}
+          disabled={!x.srt}
+          title={x.srt ? undefined : noSrt}
           onClick={() => x.srt && download(x.srt)}
         >
           <Download aria-hidden />

@@ -78,6 +78,16 @@ def _aliases() -> dict:
     return mapping
 
 
+def _channel(slug: str, brand="") -> str:
+    return ("Empire" if "empire" in brand or slug.startswith("empire-") else
+            "Mai Tiếng Anh" if "mai tiếng anh" in brand or slug.startswith("mai-") else
+            "Casio" if slug.startswith("casio-") else "Chủ đề khác")
+
+
+def _readable(key: str) -> str:
+    return key.replace("-", " ").replace("_", " ").capitalize()
+
+
 def project_catalog(root: Path):
     """Match render names to real project directories, including historical aliases."""
     aliases = _aliases()
@@ -92,9 +102,7 @@ def project_catalog(root: Path):
         slug = str(data.get("slug") or path.parent.name).lower()
         brand = data.get("brand")
         name = str(brand.get("name", "") if isinstance(brand, dict) else brand).lower()
-        channel = ("Empire" if "empire" in name or slug.startswith("empire-") else
-                   "Mai Tiếng Anh" if "mai tiếng anh" in name or slug.startswith("mai-") else
-                   "Casio" if slug.startswith("casio-") else "Chủ đề khác")
+        channel = _channel(slug, name)
         title = str(data.get("title") or slug).removeprefix("Empire | ")
         key, channel, title = aliases.get(slug, (slug, channel, title))
         yield dict(key=key, slug=path.parent.name, render_slug=slug, channel=channel, title=title,
@@ -107,6 +115,11 @@ def _groups(root: Path) -> dict:
         slug = project["render_slug"]
         if not TRIAL.search(slug):
             mapping.setdefault(slug, (project["key"], project["channel"], project["title"]))
+    # A hand-made project has no project.json, yet its folder still separates it from a shorter name.
+    for folder in (root / "projects").glob("[!._]*/"):
+        slug = folder.name.lower()
+        if not TRIAL.search(slug) and not (folder / "project.json").is_file():
+            mapping.setdefault(slug, (slug, _channel(slug), _readable(slug)))
     return dict(sorted(mapping.items(), key=lambda item: -len(item[0])))
 
 
@@ -133,7 +146,7 @@ def _identify(path: Path, groups: dict) -> tuple[str, str, str, str]:
         if stem == prefix or stem.startswith((prefix + ".", prefix + "-")):
             return key, channel, title, kind
     key = re.split(r"\.|-(?:v\d+|test\d*|draft|preview|hook|compare-ab)(?:-|$)", stem, maxsplit=1)[0] or stem
-    return key, "Chủ đề khác", key.replace("-", " ").replace("_", " ").capitalize(), kind
+    return key, "Chủ đề khác", _readable(key), kind
 
 
 def extended_path(path: Path) -> Path:

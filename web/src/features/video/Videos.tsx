@@ -1,10 +1,10 @@
-import { useState, useLayoutEffect, useRef } from 'react'
+import { useEffect, useState, useLayoutEffect, useRef } from 'react'
 import { VideoViewer } from './VideoViewer'
 import { Clapperboard, CircleAlert, RefreshCw, Plus, Search } from 'lucide-react'
 import { useApp } from '../../shell/app'
 import { go, replaceRoute, useRoute } from '../../shell/route'
 import { FieldSelect } from '../../shared/FieldSelect'
-import { labels, useLibrary, stamp, type Version } from './api'
+import { labels, probe, useLibrary, stamp, type Version } from './api'
 import { VideoCard } from './VideoCard'
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
@@ -14,13 +14,26 @@ export default function Videos() {
   const status = params.get('status') ?? ''
   const channel = params.get('channel') ?? ''
   const sort = params.get('sort') ?? 'new'
-  const { data, error, retry, isPending } = useLibrary()
+  const { data, dataUpdatedAt, error, retry, isPending } = useLibrary()
   const all = data?.items ?? []
   const open = all.find((v) => v.key === params.get('key'))
   const [missing, setMissing] = useState(new Set<string>())
   function markMissing(x: Version) {
     setMissing((prev) => new Set(prev).add(stamp(x)))
   }
+  // A film put back in place keeps its date, so ask again for the missing ones after each read.
+  useEffect(() => {
+    let current = true
+    for (const x of all.flatMap((v) => v.versions).filter((x) => missing.has(stamp(x))))
+      void probe(x.url).then((status) => {
+        if (!current || !status || status >= 400) return
+        setMissing((prev) => new Set([...prev].filter((s) => s !== stamp(x))))
+      })
+    return () => {
+      current = false
+    }
+    // Only a new read is a reason to ask.
+  }, [dataUpdatedAt])
   const last = useRef<string>()
   useLayoutEffect(() => {
     if (!open && last.current)
@@ -229,6 +242,7 @@ export default function Videos() {
                   video={v}
                   current={v === open}
                   missing={!!v.versions[0] && missing.has(stamp(v.versions[0]))}
+                  read={dataUpdatedAt}
                   markMissing={markMissing}
                   open={() => show(v.key)}
                 />
@@ -239,6 +253,7 @@ export default function Videos() {
       </section>
       {open && (
         <VideoViewer
+          read={dataUpdatedAt}
           key={open.key}
           video={open}
           missing={missing}

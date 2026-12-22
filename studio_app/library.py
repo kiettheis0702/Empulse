@@ -13,26 +13,24 @@ from media_common import video_library
 LOG = logging.getLogger(__name__)
 
 
+def _stamp(path: Path) -> list[int]:
+    stat = path.stat()
+    return [stat.st_ino, stat.st_size, stat.st_mtime_ns]
+
+
 @dataclass(frozen=True)
 class Media:
     path: Path
     stamp: list[int]
     poster: str
     srt: Path | None
+    srt_stamp: list[int] | None
 
     def check(self, *, subtitle=False) -> Path:
         """A handle must still refer to the indexed file, through real directories."""
-        if subtitle:
-            # Subtitles outlive a deleted render and can still be downloaded.
-            path = self.srt
-            if not path or path.resolve(strict=True) != path or not path.is_file():
-                raise FileNotFoundError
-            return path
-        path = self.path
-        if path.resolve(strict=True) != path or not path.is_file():
-            raise FileNotFoundError
-        stat = path.stat()
-        if self.stamp != [stat.st_ino, stat.st_size, stat.st_mtime_ns]:
+        # Subtitles outlive a deleted render and can still be downloaded.
+        path, stamp = (self.srt, self.srt_stamp) if subtitle else (self.path, self.stamp)
+        if not path or path.resolve(strict=True) != path or not path.is_file() or stamp != _stamp(path):
             raise FileNotFoundError
         return path
 
@@ -45,7 +43,11 @@ def _version(root, row, media):
     handle = hashlib.sha256(relative.encode()).hexdigest()
     url = "/v1/videos-library/media/" + handle
     srt = video_library.subtitle_path(path) if row["srt"] else None
-    media[handle] = Media(path, row["stamp"], row["poster"], srt)
+    try:
+        srt_stamp = _stamp(srt) if srt else None
+    except OSError:
+        srt = srt_stamp = None
+    media[handle] = Media(path, row["stamp"], row["poster"], srt, srt_stamp)
     return dict(id=handle, name=path.name, kind=row["kind"], duration=row["duration"],
                 width=row["width"], height=row["height"], size_mb=row["size"],
                 updated=row["stamp"][2] / 1e9, url=url,

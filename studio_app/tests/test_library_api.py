@@ -44,6 +44,8 @@ def test_library_projects_aliases_versions_and_live_jobs(library, tmp_path):
     make(tmp_path / "projects/broken/project.json", b'{')
     make(tmp_path / "projects/hand-made/render.py")
     make(tmp_path / "output/hand-made.mp4")
+    make(tmp_path / "projects/hand-made-two/render.py")
+    make(tmp_path / "output/hand-made-two.mp4")
     make(tmp_path / "output/mai-motion.mp4")
     make(tmp_path / "exports/english9-motion.preview.mp4")
     make(tmp_path / "output/nhạc & phim #1.draft.mp4")
@@ -51,7 +53,9 @@ def test_library_projects_aliases_versions_and_live_jobs(library, tmp_path):
     result = ready(library)
     assert result["error"] is None and POSTER not in str(result)
     items = {item["key"]: item for item in result["items"]}
-    assert len(result["items"]) == len(items) == 5
+    assert len(result["items"]) == len(items) == 6
+    assert items["hand-made-two"]["slug"] == "hand-made-two"
+    assert len(items["hand-made"]["versions"]) == 1
     assert items["hand-made"]["slug"] == "hand-made" and items["hand-made"]["status"] == "done"
     assert items["empty"]["status"] == items["broken"]["status"] == "todo"
     assert items["broken"]["versions"] == [] and items["empty"]["title"] == "Empty"
@@ -184,6 +188,10 @@ def test_stream_download_sidecars_reveal_and_missing(library, tmp_path, monkeypa
     path.unlink()
     assert library.get(url).status_code == 404
     assert library.get(video["srt"]).content == b"captions"
+    old = sub.stat()
+    make(sub, b"replaced")
+    os.utime(sub, ns=(old.st_atime_ns, old.st_mtime_ns + 1_000_000))
+    assert library.get(video["srt"]).status_code == 404
     sub.unlink()
     for endpoint in (url, video["poster"], video["srt"], url + "/reveal"):
         response = library.request("POST" if endpoint.endswith("/reveal") else "GET", endpoint)

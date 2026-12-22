@@ -6,15 +6,18 @@ interface Props {
   video: Video
   current: boolean
   missing: boolean
+  /** When the list was last read. A failed poster is tried again after each read. */
+  read: number
   markMissing: (x: Version) => void
   open: () => void
 }
-export function VideoCard({ video: v, current, missing, open, markMissing }: Props) {
+export function VideoCard({ video: v, current, missing, read, open, markMissing }: Props) {
   const first = v.versions[0]
   const [failed, setFailed] = useState('')
   // A poster can fail on its own. Only the server can say that the film is gone.
+  const attempt = (x: Version) => stamp(x) + ':' + read
   async function diagnose(x: Version) {
-    setFailed(stamp(x))
+    setFailed(attempt(x))
     if ((await probe(x.url)) === 404) markMissing(x)
   }
   const meta = missing
@@ -37,7 +40,7 @@ export function VideoCard({ video: v, current, missing, open, markMissing }: Pro
       <span className="video-thumb">
         {missing ? (
           <FileX2 aria-hidden />
-        ) : first?.poster && failed !== stamp(first) ? (
+        ) : first?.poster && failed !== attempt(first) ? (
           <img src={first.poster} alt="" loading="lazy" onError={() => diagnose(first)} />
         ) : (
           <Clapperboard aria-hidden />
