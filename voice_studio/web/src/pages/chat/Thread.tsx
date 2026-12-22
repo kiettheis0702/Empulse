@@ -127,16 +127,25 @@ export function Thread({ chat, fill }: { chat: Chat; fill: (msg: Partial<Message
                   return <ToolStep key={key} steps={item.steps} ended={item.ended} />
                 case 'question':
                 case 'approval': {
+                  if (item.answer && 'answers' in item.answer) {
+                    return (
+                      <div key={key} className="meta">
+                        {Object.entries(item.answer.answers).map(([question, value]) => (
+                          <p key={question}>
+                            {question} <strong>{value}</strong>
+                          </p>
+                        ))}
+                      </div>
+                    )
+                  }
                   if (item.expired || item.answer) {
                     const label = item.expired
                       ? 'Đã hết hiệu lực'
-                      : item.answer && 'answers' in item.answer
-                        ? Object.values(item.answer.answers).join(' · ')
-                        : item.answer?.allow
-                          ? 'Đã cho phép'
-                          : item.type === 'approval'
-                            ? 'Đã từ chối'
-                            : 'Đã bỏ qua'
+                      : item.answer && 'allow' in item.answer && item.answer.allow
+                        ? 'Đã cho phép'
+                        : item.type === 'approval'
+                          ? 'Đã từ chối'
+                          : 'Đã bỏ qua'
                     return (
                       <p key={key} className="meta">
                         {item.type === 'approval'

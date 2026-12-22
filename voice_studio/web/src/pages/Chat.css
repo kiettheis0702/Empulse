@@ -89,6 +89,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   outline-offset: -3px;
+  scrollbar-gutter: stable both-edges;
   padding: 24px var(--pad);
 }
 .chat-intro {
@@ -245,6 +246,17 @@
   border: 1px solid var(--border-strong);
   border-radius: 18px;
   padding: 12px;
+}
+/* The box is the visible field. A second ring inside it reads as an error. */
+.chat-box:has(textarea:focus) {
+  border-color: var(--gold);
+}
+.chat-box textarea:focus,
+.chat-prompt:focus {
+  outline: none;
+}
+.chat-prompt:focus {
+  border-color: var(--gold);
 }
 .chat-box[data-drag='true'] {
   border-color: var(--gold);

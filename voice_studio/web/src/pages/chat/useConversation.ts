@@ -16,17 +16,24 @@ export function useConversation(id: string) {
     let state = initialChat
     let stream: EventSource
     let timer: number
+    let paint = 0
+    // Reopening a long conversation replays thousands of rows. Draw them together.
+    function show(offline: boolean) {
+      clearTimeout(paint)
+      paint = 0
+      setSnapshot({ id, ...state, offline })
+    }
     function connect() {
       stream = openStream(id, state.cursor)
-      stream.onopen = () => setSnapshot({ id, ...state, offline: false })
+      stream.onopen = () => show(false)
       stream.onmessage = (event) => {
         const row: ChatEvent = JSON.parse(event.data)
         state = reduceChat(state, row)
-        setSnapshot({ id, ...state, offline: false })
+        paint ||= window.setTimeout(show, 30, false)
       }
       stream.onerror = () => {
         stream.close()
-        setSnapshot({ id, ...state, offline: true })
+        show(true)
         timer = window.setTimeout(connect, 2000)
       }
     }
@@ -34,6 +41,7 @@ export function useConversation(id: string) {
     return () => {
       stream?.close()
       clearTimeout(timer)
+      clearTimeout(paint)
     }
   }, [id])
   const answer: Respond = (rid, body) => reply(id, rid, body)

@@ -37,6 +37,14 @@ function persist(id: string, draft: Draft) {
   else sessionStorage.setItem(draftKey(id), JSON.stringify(draft))
 }
 
+// First sentence, cut between words.
+export function shortTitle(text: string) {
+  const line = text.replace(/\s+/g, ' ').split(/(?<=[.!?…]) /)[0].replace(/[.…]+$/, '')
+  if (line.length <= 60) return line || text.slice(0, 60)
+  const cut = line.slice(0, 60)
+  return cut.slice(0, cut.lastIndexOf(' ') > 20 ? cut.lastIndexOf(' ') : 60) + '…'
+}
+
 export function useDraft(id: string) {
   const [draft, setDraft] = useState(() => readDraft(id))
   const field = useRef<HTMLTextAreaElement>(null)
@@ -151,9 +159,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
         next = blank
         save(next)
         if (!chat.events.length && conv.title === 'Trò chuyện mới') {
-          const title = Array.from((msg.text.trim() || draft.files[0].filename).replace(/\s+/g, ' '))
-            .slice(0, 80)
-            .join('')
+          const title = shortTitle(msg.text.trim() || draft.files[0].filename)
           editChat(conv.id, { title })
             .then(update)
             .catch(() => setError('Đã gửi tin nhưng chưa đặt được tên hội thoại.'))

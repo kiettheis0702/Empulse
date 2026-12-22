@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { reduceChat, initialChat, threadItems, type ChatEvent } from '../pages/chat/events'
+import { shortTitle } from '../pages/chat/MessageInput'
 
 function replay(...rows: [string, object, (number | null)?, string?][]) {
   return rows.reduce(
@@ -86,4 +87,11 @@ it('bỏ qua trường phụ của tệp và việc dựng khi phân loại tin'
     { type: 'artifact', title: 'Bản nháp' },
     { type: 'job', status: 'running' },
   ])
+})
+it('đặt tên hội thoại theo câu đầu và không cắt giữa từ', () => {
+  expect(shortTitle('Làm video 20 giây về bầu trời. Chưa dựng vội.')).toBe('Làm video 20 giây về bầu trời')
+  expect(shortTitle('Bản 2.5 của máy')).toBe('Bản 2.5 của máy')
+  const long = shortTitle('Tôi muốn một video thật dài giải thích vì sao bầu trời có màu xanh vào ban ngày')
+  expect(long).toBe('Tôi muốn một video thật dài giải thích vì sao bầu trời có…')
+  expect(shortTitle('a'.repeat(90))).toHaveLength(61)
 })
