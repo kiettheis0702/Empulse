@@ -66,3 +66,51 @@ def test_custom_reading_overrides_new_abbreviations(tmp_path):
 def test_auto_tag_accepts_literal_placeholder_text():
     normalizer = ProsodicChunker().normalizer
     assert normalizer.auto_tag_english("__PROT6__") == "__PROT6__"
+
+
+LEAD = "Ví dụ: <en>I will visit you tomorrow.</en>"
+TRANSLATION = "Có nghĩa là ngày mai tôi sẽ đến thăm bạn."
+
+
+def test_translation_preserves_both_sentences():
+    text = f"{LEAD} {TRANSLATION}"
+    chunk, = ProsodicChunker().chunk_text(text)
+    assert chunk.raw_text == text
+    assert chunk.normalized.voxcpm_text.endswith("tomorrow. " + TRANSLATION)
+    assert planned_mode(chunk.normalized.spans, SynthesisConfig()) == "bilingual_ref"
+
+
+@pytest.mark.parametrize("words,count", [(21, 1), (22, 2)])
+def test_translation_respects_word_limit(words, count):
+    translation = "Đây " + "là " * (words - 2) + "hết."
+    assert len(ProsodicChunker().chunk_text(f"{LEAD} {translation}")) == count
+
+
+@pytest.mark.parametrize("boundary", [
+    "[nghỉ 0.6s] ", "[chậm] ", "[chồng lời 0.2s] ", "\n\n", "\n[Nữ]: ",
+])
+def test_translation_respects_direction_and_speaker(boundary):
+    first, second = ProsodicChunker().chunk_text(f"{LEAD} {boundary}{TRANSLATION}")
+    assert first.raw_text == LEAD
+    assert second.raw_text == TRANSLATION
+    if "nghỉ" in boundary:
+        assert second.lead_pause_sec == pytest.approx(0.6)
+    if "chồng" in boundary:
+        assert second.overlap_prev_sec == pytest.approx(0.2)
+    if "Nữ" in boundary:
+        assert second.voice_id == "Nữ"
+
+
+def test_longer_lead_still_splices():
+    text = "Ví dụ như sau: <en>Had she left?</en> Cô ấy đã rời đi chưa?"
+    first, second = ProsodicChunker().chunk_text(text)
+    assert planned_mode(first.normalized.spans, SynthesisConfig()) == "bilingual_splice"
+    assert second.raw_text == "Cô ấy đã rời đi chưa?"
+
+
+@pytest.mark.parametrize("following", [
+    "I will return tomorrow.", "[chậm] Đúng rồi.", "<en>Another example.</en>",
+    "Trả lời là: <en>Yes, she was.</en>",
+])
+def test_short_lead_requires_an_undirected_vietnamese_translation(following):
+    assert len(ProsodicChunker().chunk_text(f"{LEAD} {following}")) == 2
