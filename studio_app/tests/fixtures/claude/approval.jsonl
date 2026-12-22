@@ -1,4 +1,4 @@
 {"type":"assistant","message":{"content":[{"type":"tool_use","id":"call","name":"Write","input":{"file_path":"projects/test/example.txt","content":"hi"}}]}}
 {"type":"control_request","request_id":"req","request":{"subtype":"can_use_tool","tool_name":"Write","input":{"file_path":"projects/test/example.txt","content":"hi"},"tool_use_id":"call"}}
-{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call","content":"OK"}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"call","content":[{"type":"text","text":"OK"},{"type":"image","source":{"data":"AAAA"}}]}]}}
 {"type":"result","subtype":"success","is_error":false,"result":"Xin chào"}

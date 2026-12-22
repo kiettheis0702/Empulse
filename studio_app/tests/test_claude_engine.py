@@ -72,6 +72,7 @@ def test_permission_protocol(session, tmp_path, case, answer):
     cli.answer("req", answer)
     events = receive(out)
     assert [e.type for e in events] == ["answered", "tool_end", "text", "turn_end"]
+    assert events[1].data["summary"] == "OK"
     response = wire(tmp_path)[1]["response"]["response"]
     if case == "question":
         assert response["updatedInput"]["answers"] == answer["answers"]

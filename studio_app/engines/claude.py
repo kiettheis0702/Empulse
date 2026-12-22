@@ -296,8 +296,11 @@ class ClaudeSession:
                 label, detail = describe(block["name"], block["input"])
                 self.emit(Event("tool_start", {"tool_id": block["id"], "label": label, "detail": detail[:2000]}))
             elif block["type"] == "tool_result":
+                content = block.get("content") or ""
+                if isinstance(content, list):  # MCP results and pictures come as blocks
+                    content = "\n".join(part["text"] for part in content if part.get("type") == "text")
                 self.emit(Event("tool_end", {"tool_id": block["tool_use_id"],
-                          "ok": not block.get("is_error"), "summary": str(block.get("content", ""))[:500]}))
+                          "ok": not block.get("is_error"), "summary": str(content)[:500]}))
 
     def _end(self, status, error=None, **extra):
         if self.partial:
