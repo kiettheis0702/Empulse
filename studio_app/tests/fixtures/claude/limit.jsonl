@@ -1,0 +1,2 @@
+{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":2000000000}}
+{"type":"result","subtype":"error_during_execution","is_error":true,"result":"Rate limit"}

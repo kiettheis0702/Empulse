@@ -41,6 +41,11 @@ function AppFrame() {
             Đến ô nhập lời
           </a>
         )}
+        {current.id === 'tro-chuyen' && (
+          <button className="skip" onClick={() => document.getElementById('chat-input')?.focus()}>
+            Đến ô nhập tin nhắn
+          </button>
+        )}
         {jobs.offline && (
           <div role="alert" className="surface flex flex-wrap items-center justify-center gap-2 p-2 mx-2 mt-2">
             <span className="warn">Không kết nối được máy chủ ViVoice.</span>

@@ -11,7 +11,8 @@ def test_unknown_package_exits_2():
 def test_list_prints_every_suite(capsys):
     assert main(["--list"]) == 0
     names = [line.split()[0] for line in capsys.readouterr().out.splitlines()]
-    assert names == ["contracts", "vidgen", "edit_studio", "studio_hub", "media_common", "voice_studio"]
+    assert names == ["contracts", "vidgen", "edit_studio", "studio_hub", "media_common", "voice_studio",
+                     "studio_app"]
 
 
 def test_runs_suites_in_order_and_reports_failure(tmp_path, capsys):

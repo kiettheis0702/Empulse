@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","method":"item/agentMessage/delta","params":{"itemId":"one","delta":"Xin "}}
+{"jsonrpc":"2.0","method":"item/agentMessage/delta","params":{"itemId":"one","delta":"chào"}}
+{"jsonrpc":"2.0","method":"item/completed","params":{"item":{"id":"one","type":"agentMessage","text":"Xin chào"}}}
+{"jsonrpc":"2.0","method":"turn/completed","params":{"turn":{"status":"completed"}}}

@@ -10,6 +10,7 @@ ALLOWED = {
     "media_common": {"voicecard"},
     "vidgen": {"voicecard", "media_common"},
     "voice_studio": {"voicecard", "media_common"},
+    "studio_app": {"voice_studio", "voicecard", "media_common"},
     "edit_studio": {"vidgen", "voicecard", "media_common"},
     "studio_hub": set(),  # unrestricted
 }

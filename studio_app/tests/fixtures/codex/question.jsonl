@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":4,"method":"item/tool/requestUserInput","params":{"questions":[{"id":"color","question":"Màu?","options":[{"label":"Đỏ"}]}]}}
+{"jsonrpc":"2.0","method":"turn/completed","params":{"turn":{"status":"completed"}}}
