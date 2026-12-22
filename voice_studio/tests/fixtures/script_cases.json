@@ -67,5 +67,11 @@
   {"id": "english-8", "text": "the <en>phone</en> is ringing.", "topic": "Tiếng Anh", "source": "docs/superpowers/plans/2026-12-22-vivoice-llm-first.md (2026-12-22)", "expect": {"en_spans": [["the phone is ringing."]]}},
   {"id": "english-9", "text": "Câu này dùng WON'T", "topic": "Tiếng Anh", "source": "docs/superpowers/plans/2026-12-22-vivoice-llm-first.md (2026-12-22)", "expect": {"en_spans": [["WON'T"]]}},
   {"id": "english-10", "text": "ChatGPT, do OpenAI làm.", "topic": "Tiếng Anh", "source": "docs/superpowers/plans/2026-12-22-vivoice-llm-first.md (2026-12-22)", "expect": {"en_spans": [["ChatGPT", "OpenAI"]]}},
-  {"id": "english-11", "text": "trong khi máy in to hơn", "topic": "Tiếng Anh", "source": "docs/superpowers/plans/2026-12-22-vivoice-llm-first.md (2026-12-22)", "expect": {"en_spans": [[]]}}
+  {"id": "english-11", "text": "trong khi máy in to hơn", "topic": "Tiếng Anh", "source": "docs/superpowers/plans/2026-12-22-vivoice-llm-first.md (2026-12-22)", "expect": {"en_spans": [[]]}},
+  {"id": "review-0", "text": "P = mg = 20 N", "topic": "Vật lý", "source": "integration review (2026-12-22)", "expect": {"spoken_contains": ["hai mươi niu tơn"]}},
+  {"id": "review-1", "text": "hệ số ma sát µ = 0,2", "topic": "Vật lý", "source": "integration review (2026-12-22)", "expect": {"spoken_contains": ["muy bằng"]}},
+  {"id": "review-2", "text": "tụ 10 μF, 5 µs, dày 5 µm", "topic": "Vật lý", "source": "integration review (2026-12-22)", "expect": {"spoken_contains": ["mi crô pha ra", "mi crô giây", "mic rô mét"]}},
+  {"id": "review-3", "text": "I don't know what to do next.", "topic": "Tiếng Anh", "source": "integration review (2026-12-22)", "expect": {"en_spans": [["I don't know what to do next."]]}},
+  {"id": "review-4", "text": "If it rains, we will stay at home.", "topic": "Tiếng Anh", "source": "integration review (2026-12-22)", "expect": {"en_spans": [["If it rains,", "we will stay at home."]]}},
+  {"id": "review-5", "text": "Lỗi do don't đứng đầu", "topic": "Tiếng Anh", "source": "integration review (2026-12-22)", "expect": {"en_spans": [["don't"]]}}
 ]

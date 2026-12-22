@@ -107,6 +107,9 @@ STEM_SYMBOL_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bkm²\b"), "ki lô mét vuông"),
     (re.compile(r"\bm³\b"), "mét khối"),
     (re.compile(r"\bm²\b"), "mét vuông"),
+    (re.compile(r"(?<=\d)\s*[µμ]F\b"), " mi crô pha ra"),
+    (re.compile(r"(?<=\d)\s*[µμ]s\b"), " mi crô giây"),
+    (re.compile(r"µ(?![A-Za-z])"), "μ"),  # sea-g2p drops the lone micro sign
     (re.compile(r"≥"), " lớn hơn hoặc bằng "),
     (re.compile(r"≤"), " nhỏ hơn hoặc bằng "),
     (re.compile(r"≠"), " khác "),
@@ -131,6 +134,7 @@ def _expand_contextual_units(match: re.Match[str]) -> str:
     clause = match.group()
     if RE_FORCE.search(clause):
         clause = re.sub(r"\b(\d+(?:[.,]\d+)?)\s*N\b", r"\1 niu tơn", clause)
+    clause = re.sub(r"(=\s*\d+(?:[.,]\d+)?)\s*N\b", r"\1 niu tơn", clause)
     if "=" in clause:
         clause = re.sub(r"(?<=\b[A-Za-z])\.(?=[A-Za-z]\b)", " nhân ", clause)
     return clause
@@ -237,7 +241,7 @@ RE_SPEAKER_PREFIX = re.compile(
 )
 EN_CONTRACTION = re.compile(r"\b[A-Za-z]+(?:n['’]t|['’](?:ll|re|ve|d|m|s))\b", re.IGNORECASE | re.ASCII)
 EN_GLUE = frozenset("the is are was were it not of and you she we they my your his her "
-                    "will would did does have has had".split())
+                    "will would did does have has had if".split())
 EN_AMBIGUOUS = frozenset("a an am be can do he i in may me on or to up at go so no".split())
 RE_ASCII_WORD = re.compile(r"\b[A-Za-z](?:[A-Za-z'’-]{0,23}[A-Za-z])?\b")
 RE_EN_TOKEN = re.compile(r"__PROT(\d+)__|" + RE_ASCII_WORD.pattern)
@@ -669,7 +673,9 @@ class VietnameseTextNormalizer:
 
         def _finish_run() -> None:
             if anchors:
-                if any(t.group().lower() in EN_GLUE for t in run):
+                # "do don't" alone may be Vietnamese "do". Two confident words make a phrase.
+                if any(t.group().lower() in EN_GLUE for t in run) or (
+                        len(anchors) > 1 and any(EN_CONTRACTION.fullmatch(t.group()) for t in run)):
                     tagged.update(t.start() for t in run)
                 else:
                     tagged.update(anchors)
