@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { createChat, deleteChat, editChat, type Conversation } from '../api/chat'
-import { draftKey } from './MessageInput'
+import { deleteChat, editChat, type Conversation } from '../api/chat'
+import { draftKey, newConversation } from '../drafts'
 
 interface Props {
   items: Conversation[]
@@ -27,7 +27,7 @@ export function ConversationList({ items, selected, running, select, update, rem
   }
   function create() {
     run(async () => {
-      const row = await createChat({ engine: 'claude', model: null, mode: 'auto' })
+      const row = await newConversation()
       update(row)
       select(row.id)
     })

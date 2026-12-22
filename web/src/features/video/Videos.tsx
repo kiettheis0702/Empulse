@@ -1,6 +1,7 @@
 import {useState,useLayoutEffect,useRef} from 'react'
 import {VideoViewer} from './VideoViewer'
 import {Plus,Search} from 'lucide-react'
+import {useApp} from '../../shell/app'
 import {go,useRoute} from '../../shell/route'
 import {FieldSelect} from '../../shared/FieldSelect'
 import {labels,useLibrary,stamp,type Version} from './api'
@@ -36,7 +37,15 @@ export default function Videos(){
   history.replaceState(null,'','#/video'+(query?'?'+query:''))
   window.dispatchEvent(new HashChangeEvent('hashchange'))
  }
- const create=<button className="btn-primary" data-new="" onClick={()=>go('tro-chuyen')}><Plus aria-hidden/>Video mới</button>
+ const {newChat}=useApp()
+ const starting=useRef(false)
+ async function start(prefix=''){
+  if(starting.current)return
+  starting.current=true
+  try{await newChat(prefix)}catch(e){window.alert((e as Error).message)}
+  finally{starting.current=false}
+ }
+ const create=<button className="btn-primary" data-new="" onClick={()=>start()}><Plus aria-hidden/>Video mới</button>
  return <main className="page-video" aria-label="Video">
  <section className="library" aria-label="Kho video">
  <div className="library-head"><h1>Video</h1>
@@ -57,6 +66,6 @@ export default function Videos(){
  <div className="video-grid">{list.map(v=><VideoCard key={v.key} video={v} current={v===open} missing={!!v.versions[0]&&missing.has(stamp(v.versions[0]))} markMissing={markMissing} open={()=>go('video',{...Object.fromEntries(params),key:v.key})}/>)}</div>
  </div>
  </section>
- {open&&<VideoViewer key={open.key} video={open} missing={missing} markMissing={markMissing} close={()=>update({key:''})} chat={()=>go('tro-chuyen')}/>}
+ {open&&<VideoViewer key={open.key} video={open} missing={missing} markMissing={markMissing} close={()=>update({key:''})} chat={version=>start((version?'Sửa':'Dựng')+' video “'+open.title+'” ('+(open.slug?'projects/'+open.slug:version?.name??open.title)+'): ')}/>}
  </main>
 }

@@ -13,31 +13,12 @@ import {
   type Conversation,
   type Message,
   type Settings,
-  type Upload,
   type VideoContext,
 } from '../api/chat'
 import type { Chat } from './useConversation'
 import { contextLabel } from './Thread'
 
-interface Draft {
-  text: string
-  files: Upload[]
-  context?: VideoContext
-  client_id?: string
-}
-const blank: Draft = { text: '', files: [] }
-export const draftKey = (id: string) => 'viv.chat.draft.' + id
-function readDraft(id: string): Draft {
-  try {
-    return JSON.parse(sessionStorage.getItem(draftKey(id)) ?? 'null') ?? blank
-  } catch {
-    return blank
-  }
-}
-function persist(id: string, draft: Draft) {
-  if (draft === blank) sessionStorage.removeItem(draftKey(id))
-  else sessionStorage.setItem(draftKey(id), JSON.stringify(draft))
-}
+import {persist,readDraft,draftKey,blank,type Draft} from '../drafts'
 
 // First sentence, cut between words.
 export function shortTitle(text: string) {

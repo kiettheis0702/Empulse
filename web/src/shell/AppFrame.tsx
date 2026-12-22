@@ -6,6 +6,8 @@ import { useJobs } from '../shared/jobs'
 import { AppContext } from './app'
 import { go, useRoute } from './route'
 import { NAV, findPage, groupOf } from './nav'
+import { startVideoChat, conversationsKey } from '../features/chat/drafts'
+import type { Conversation } from '../features/chat/api/chat'
 import { PageTabs } from './PageTabs'
 import './shell.css'
 import '../features/video/Videos.css'
@@ -17,6 +19,14 @@ export function AppFrame() {
   const route = useRoute()
   const current = findPage(route.page)
   const client = useQueryClient()
+  async function newChat(prefix = '') {
+    const row = await startVideoChat(prefix)
+    client.setQueryData<Conversation[]>(conversationsKey, (old) => [
+      row,
+      ...(old ?? []).filter((c) => c.id !== row.id),
+    ])
+    go('tro-chuyen', { id: row.id, compose: '1' })
+  }
   const group = groupOf(current.id)
   const remembered = useRef<Record<string, string>>({})
   useLayoutEffect(() => {
@@ -39,7 +49,7 @@ export function AppFrame() {
     document.title = 'ViVoice Studio · ' + current.label
   }, [current])
   return (
-    <AppContext.Provider value={{ jobs, light, setLight: toggle }}>
+    <AppContext.Provider value={{ newChat, jobs, light, setLight: toggle }}>
       <div className="frame flex flex-col">
         {current.id === 'tao-giong' && (
           <a className="skip" href="#script">

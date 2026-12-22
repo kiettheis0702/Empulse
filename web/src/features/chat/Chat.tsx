@@ -12,8 +12,7 @@ import './Chat.css'
 
 export { attachContext, useConversation } from './chat/useConversation'
 
-const key = ['studio-chat', 'conversations']
-const last = 'viv.chat.active'
+import {conversationsKey as key,last} from './drafts'
 
 function Drawer({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -50,6 +49,12 @@ function Workspace({ current, items }: { current?: Conversation; items: Conversa
   const [drawer, setDrawer] = useState<'list' | 'stage' | null>(null)
   useEffect(() => {
     if (id) sessionStorage.setItem(last, id)
+    if (id && location.hash.endsWith('&compose=1')) {
+      const input=editor.field.current
+      input?.focus()
+      input?.setSelectionRange(input.value.length,input.value.length)
+      history.replaceState(null,'',location.hash.slice(0,-10))
+    }
   }, [id])
   useEffect(() => {
     if (chat.events.at(-1)?.type === 'turn_end') client.invalidateQueries({ queryKey: key })
