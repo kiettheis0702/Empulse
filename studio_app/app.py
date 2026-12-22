@@ -6,7 +6,8 @@ from voice_studio.server import app
 
 from .engines.claude import ClaudeEngine
 from .guard import ChatGuard
-from .routers import chat
+from . import mcp
+from .routers import chat, video
 from .runner import Runner
 from .store import Store
 
@@ -15,6 +16,7 @@ from .store import Store
 async def lifespan(application):
     store = Store(state_dir() / "studio/chat.sqlite3")
     application.state.chat_store = store
+    application.state.mcp_token = mcp.external_token(store.root)
     runner = Runner(store, chat.REPO, ClaudeEngine())
     application.state.chat_runner = runner
     try:
@@ -22,10 +24,13 @@ async def lifespan(application):
     finally:
         await asyncio.to_thread(runner.close)
         del application.state.chat_runner
+        del application.state.mcp_token
         store.close()
         del application.state.chat_store
 
 
 chat.router.lifespan_context = lifespan
 app.include_router(chat.router)
+app.include_router(video.router)
+app.include_router(mcp.router)
 app.add_middleware(ChatGuard)

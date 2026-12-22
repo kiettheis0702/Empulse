@@ -5,6 +5,7 @@ import json
 import logging
 from pathlib import Path
 from queue import Queue
+import secrets
 import threading
 
 from voice_studio.runtime import state_dir
@@ -12,7 +13,9 @@ from voice_studio.runtime import state_dir
 from .engines.base import Decide, Engine, EngineSession, SessionSpec, UserTurn
 from .engines.claude import IMAGES
 from .events import Event
-from .policy import judge
+from .policy import Verdict, action_projects, judge
+from .projects import Projects, check_name
+from .render_lane import RenderLane
 from .store import Store
 
 LOG = logging.getLogger(__name__)
@@ -49,6 +52,60 @@ class Runner:
         self.lock = threading.RLock()
         self.chats = {}
         self.closed = False
+        self.url = "http://127.0.0.1:8010"
+        self.tokens = {}
+        self.read_only = {}
+        self.projects = Projects(repo, store)
+        self.lane = RenderLane(self)
+
+    def busy(self, slug, cid=None):
+        return any(c["id"] != cid and c["status"] == "running"
+                   and (c["project_slug"] or "").casefold() == slug.casefold()
+                   for c in self.store.conversations())
+
+    def bind(self, cid, slug):
+        check_name(slug)
+        with self.store.lock:
+            current = self.store.get(cid)["project_slug"]
+            if current and current != slug:
+                raise ValueError("Hãy mở hội thoại mới cho dự án khác.")
+            if not current:
+                if self.busy(slug, cid) or self.lane.active(slug):
+                    raise ValueError("Dự án đang bận, chỉ được đọc.")
+                rows = self.store.query("SELECT turn_id FROM turns WHERE conv_id=? AND status='running'", cid)
+                if rows and self.projects.path("projects", slug, "project.json").is_file():
+                    self.projects.snapshot(slug, rows[0]["turn_id"])
+                self.store.update(cid, project_slug=slug)
+            self.read_only.pop(cid, None)
+
+    def open_project(self, cid, slug):
+        with self.lock:
+            data = self.projects.detail(slug)
+            busy = self.busy(slug, cid) or bool(self.lane.active(slug))
+            if cid and busy:
+                self.read_only[cid] = slug
+            elif cid:
+                self.bind(cid, slug)
+            return dict(data, read_only=busy, reason="Dự án đang bận, chỉ được đọc." if busy else "")
+
+    def _decide(self, cid, decide, action):
+        verdict = decide(action)
+        if verdict.decision == "deny" or action.kind not in ("write", "command", "delete"):
+            return verdict
+        # Called under the engine's lock. Never take the runner lock here.
+        with self.store.lock:
+            blocked = self.read_only.get(cid)
+            if blocked and (self.busy(blocked, cid) or self.lane.active(blocked)):
+                return Verdict("deny", "Dự án đang bận, chỉ được đọc.", "high")
+            try:
+                for target in action_projects(self.repo, action):
+                    self.bind(cid, target)
+            except ValueError as exc:
+                return Verdict("deny", str(exc), "high")
+            slug = self.store.get(cid)["project_slug"]
+            if slug and (self.busy(slug, cid) or self.lane.active(slug)):
+                return Verdict("deny", "Dự án đang bận, chỉ được đọc.", "high")
+        return verdict
 
     def submit(self, cid, message):
         with self.lock:
@@ -72,6 +129,13 @@ class Runner:
         if message.get("context"):
             text += "\nNgữ cảnh: " + json.dumps(message["context"], ensure_ascii=False)
         files, images = [], []
+        context = message.get("context") or {}
+        if frame_id := context.get("frame_id"):
+            slug = context["slug"]
+            frame = self.projects.media(slug, frame_id)
+            if frame.parent != self.projects.path("work", slug, "frames") or frame.suffix != ".jpg":
+                raise KeyError(frame_id)
+            images.append(frame)
         for name in message.get("attachments", ()):
             path = attachment(cid, name)
             # Keep large files on disk instead of encoding gigabytes into one JSON line.
@@ -87,10 +151,12 @@ class Runner:
         if chat.session and settings != chat.settings:
             self._disconnect(chat)
         if not chat.session:
-            spec = SessionSpec(cid, self.repo, *settings, row["native_id"], PROMPT, None, None)
+            token = self.tokens.setdefault(cid, secrets.token_urlsafe(32))
+            spec = SessionSpec(cid, self.repo, *settings, row["native_id"], PROMPT, self.url + "/mcp", token)
             chat.settings = settings
             chat.remembered = self.store.remembered(cid)
-            chat.session = self.engine.open(spec, chat.events.put, self.decide_for(spec, chat.remembered))
+            decide = self.decide_for(spec, chat.remembered)
+            chat.session = self.engine.open(spec, chat.events.put, lambda a: self._decide(cid, decide, a))
 
     def _run(self, cid, chat):
         while True:
@@ -105,7 +171,17 @@ class Runner:
                     return
                 tid = message["turn_id"]
                 chat.stopping = False
+                slug = self.store.get(cid)["project_slug"]
+                if slug and (self.busy(slug, cid) or self.lane.active(slug)):
+                    self.store.finish(cid, tid, Event("turn_end", dict(status="failed", retryable=True,
+                                      error="Dự án đang bận, chỉ được đọc.")))
+                    continue
             try:
+                if slug and self.projects.path("projects", slug, "project.json").is_file():
+                    self.projects.snapshot(slug, tid)
+                if context_slug := (message.get("context") or {}).get("slug"):
+                    self.projects.project(context_slug)
+                    self.bind(cid, context_slug)
                 turn = self._turn(cid, message)
                 with self.lock:
                     if self.closed:
@@ -155,9 +231,12 @@ class Runner:
 
     def stop(self, cid):
         with self.lock:
+            jobs = self.lane.active(cid=cid)
+            for job in jobs:
+                self.lane.cancel(job["job_id"])
             chat = self.chats.get(cid)
             if not chat or chat.stopping or self.store.get(cid)["status"] != "running":
-                return False
+                return bool(jobs)
             chat.stopping = True
             if chat.session:
                 chat.session.interrupt()
@@ -173,6 +252,8 @@ class Runner:
 
     def answer(self, cid, rid, body):
         with self.lock:
+            if rid in self.lane.pending:
+                return self.lane.answer(cid, rid, body)
             chat = self.chats.get(cid)
             if not chat or not chat.session or chat.stopping:
                 raise KeyError(rid)
@@ -195,11 +276,13 @@ class Runner:
     def delete(self, cid):
         with self.lock:
             chat = self.chats.get(cid)
-            if chat and chat.worker:
+            if (chat and chat.worker) or self.lane.active(cid=cid):
                 return False
             if chat:
                 self._disconnect(chat)
                 del self.chats[cid]
+            self.tokens.pop(cid, None)
+            self.read_only.pop(cid, None)
             self.store.delete(cid)
             return True
 
@@ -214,6 +297,7 @@ class Runner:
                 if chat.stop_timer:
                     chat.stop_timer.cancel()
                 chat.events.put(None)
+        self.lane.close()
         for chat in chats:
             if chat.worker:
                 chat.worker.join()

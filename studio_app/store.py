@@ -11,6 +11,7 @@ from .events import Event
 
 class Store:
     def __init__(self, path: Path):
+        self.root = path.parent
         path.parent.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
         self.db = sqlite3.connect(path, check_same_thread=False)
@@ -31,8 +32,16 @@ class Store:
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, conv_id TEXT REFERENCES conversations ON DELETE CASCADE,
                 turn_id TEXT, type TEXT, data TEXT);
             CREATE INDEX IF NOT EXISTS replay ON events(conv_id,seq);
+            CREATE TABLE IF NOT EXISTS renders(id TEXT PRIMARY KEY, data TEXT);
+            CREATE TABLE IF NOT EXISTS versions(id TEXT PRIMARY KEY, slug TEXT, created REAL,
+                snapshot TEXT, pinned INTEGER DEFAULT 0, files TEXT);
+            CREATE TABLE IF NOT EXISTS media(id TEXT PRIMARY KEY, slug TEXT, path TEXT, UNIQUE(slug,path));
         """)
         self.interrupt_pending()
+
+    def query(self, sql, *args):
+        with self.lock, self.db:
+            return [dict(r) for r in self.db.execute(sql, args)]
 
     def interrupt_pending(self):
         with self.lock, self.db:
