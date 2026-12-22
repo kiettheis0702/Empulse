@@ -6,6 +6,7 @@ import {
   Cpu,
   Film,
   Library,
+  MessageSquare,
   Mic,
   Settings,
   SpellCheck,
@@ -31,6 +32,7 @@ export interface PageDef {
 }
 export const PAGES: PageDef[] = [
   { id: 'tao-giong', label: 'Tạo giọng', icon: Mic, enabled: true, page: Generate },
+  { id: 'tro-chuyen', label: 'Trò chuyện', icon: MessageSquare, enabled: true, page: lazy(() => import('./pages/Chat')) },
   { id: 'du-an', label: 'Dự án', icon: Clapperboard, enabled: true, page: lazy(() => import('./pages/Projects')) },
   { id: 'long-tieng', label: 'Lồng tiếng', icon: Film, enabled: true, page: lazy(() => import('./pages/Dub')) },
   {
