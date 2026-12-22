@@ -14,6 +14,7 @@ export interface Version {
  poster:string|null
  srt:string|null
 }
+export const stamp=(x:Version)=>x.id+":"+x.updated
 export const labels={done:'Đã xong',draft:'Bản nháp',todo:'Chưa dựng'}
 export interface Video {
  key:string

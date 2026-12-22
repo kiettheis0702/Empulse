@@ -1,7 +1,9 @@
+import {useState,useLayoutEffect,useRef} from 'react'
+import {VideoViewer} from './VideoViewer'
 import {Plus,Search} from 'lucide-react'
 import {go,useRoute} from '../../shell/route'
 import {FieldSelect} from '../../shared/FieldSelect'
-import {labels,useLibrary} from './api'
+import {labels,useLibrary,stamp,type Version} from './api'
 import {VideoCard} from './VideoCard'
 
 const plain=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/gi,'d').toLowerCase()
@@ -14,6 +16,13 @@ export default function Videos(){
  const {data}=useLibrary()
  const all=data?.items??[]
  const open=all.find(v=>v.key===params.get('key'))
+ const [missing,setMissing]=useState(new Set<string>())
+ function markMissing(x:Version){setMissing(prev=>new Set(prev).add(stamp(x)))}
+ const last=useRef<string>()
+ useLayoutEffect(()=>{
+  if(!open&&last.current)document.querySelector<HTMLButtonElement>('.video-card[data-key="'+CSS.escape(last.current)+'"]')?.focus()
+  last.current=open?.key
+ },[open])
  const term=plain(q)
  const list=all.filter(v=>(!status||status===v.status)&&(!channel||v.channel===channel)&&plain(v.title+' '+v.key).includes(term))
  // The API already orders groups by latest update, including trial versions.
@@ -45,8 +54,9 @@ export default function Videos(){
  </FieldSelect>
  </div>
  <div className="library-scroll">
- <div className="video-grid">{list.map(v=><VideoCard key={v.key} video={v} current={v===open} missing={false} open={()=>go('video',{...Object.fromEntries(params),key:v.key})}/>)}</div>
+ <div className="video-grid">{list.map(v=><VideoCard key={v.key} video={v} current={v===open} missing={!!v.versions[0]&&missing.has(stamp(v.versions[0]))} markMissing={markMissing} open={()=>go('video',{...Object.fromEntries(params),key:v.key})}/>)}</div>
  </div>
  </section>
+ {open&&<VideoViewer key={open.key} video={open} missing={missing} markMissing={markMissing} close={()=>update({key:''})} chat={()=>go('tro-chuyen')}/>}
  </main>
 }
