@@ -1,4 +1,6 @@
 """Spoken terms are scoped to one script, including comparison and word times."""
+import json
+from contextlib import nullcontext
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from types import SimpleNamespace
@@ -11,6 +13,7 @@ from voice_studio import align, lexicon, normalizer, pipeline, qa
 from voice_studio.chunker import ProsodicChunker
 from voice_studio.engines.base import CandidateTake
 from voice_studio.normalizer import VietnameseTextNormalizer
+from voice_studio.tests.test_voice_config import client
 from voicecard.terms import TermError, load_terms
 
 
@@ -238,3 +241,94 @@ def test_selected_chunk_is_renormalized_without_mutating_original(tmp_path, monk
 def test_longest_heard_phrase_wins():
     assert qa.accept_heard(["guyl", "nót"], ["will", "not"],
                            {"Guyl nót": ["will not"], "Guyl": ["will"]}) == ["guyl", "nót"]
+
+
+READINGS = dict(terms={"V-ACT": "vi ác"}, packs=["english-grammar"])
+
+
+@pytest.mark.parametrize("endpoint", ["text/preview", "text/check", "studio/synthesize", "jobs"])
+def test_invalid_terms_before_gpu(client, endpoint):
+    data = dict(voice="my-mic", text="Thử.", packs=["missing-pack"])
+    if endpoint == "jobs":
+        data.update(kind="speak", client_request_id="bad-terms")
+    res = client.post(f"/v1/{endpoint}", json=data)
+    assert res.status_code == 422 and "gói cách đọc" in res.json()["detail"]
+
+
+def test_readings_across_cli_and_api(client, tmp_path, monkeypatch, capsys):
+    from voice_studio import cli, server
+    from voice_studio.tests.test_clone_quality import _fake_speak_result
+
+    monkeypatch.setattr(cli, "VOICES_DIR", tmp_path)
+    seen = []
+
+    def capture(self, *args, voice, config, terms, **kwargs):
+        seen.append(terms)
+        return _fake_speak_result(tmp_path, config, voice)
+
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize", capture)
+    monkeypatch.setattr(cli.VoiceStudioPipeline, "synthesize_project", capture)
+    monkeypatch.setattr(server, "_pipeline", cli.VoiceStudioPipeline())
+    monkeypatch.setattr(server, "_gpu_job", lambda *_: nullcontext())
+    text = "Kỳ thi V-ACT và từ WILL."
+    pj = tmp_path / "project.json"
+    pj.write_text(json.dumps(dict(voice=dict(name="my-mic", **READINGS), scenes=[dict(narration=text)])))
+    terms = tmp_path / "terms.json"
+    terms.write_text(json.dumps(READINGS["terms"]))
+    flags = ["--terms", str(terms), "--pack", "english-grammar"]
+    txt = tmp_path / "script.txt"
+    txt.write_text(text, encoding="utf-8")
+    for args in [[str(pj)], [str(txt), *flags]]:
+        assert cli.main(["lint-script", "my-mic", *args]) == 0
+        lint = json.loads(capsys.readouterr().out)
+        assert not any(i["code"] == "UNREAD_ACRONYM" for i in lint["issues"])
+    payload = dict(voice="my-mic", text=text, **READINGS)
+    preview = client.post("/v1/text/preview", json=payload).json()["normalized"]
+    check = client.post("/v1/text/check", json=payload).json()["chunks"][0]["normalized_text"]
+    assert "vi ác" in preview and "Guyl" in preview and preview == check == lint["chunks"][0]["normalized_text"]
+    assert cli.main(["speak", "--voice", "my-mic", "--text", text, *flags]) == 0
+    assert cli.main(["project", str(pj)]) == 0
+    assert client.post("/v1/studio/synthesize", json=payload).status_code == 200
+    assert seen == [load_terms(**READINGS)] * 3
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["speak", "--voice", "my-mic", "--text", text, "--pack", "../bad"])
+    assert exc.value.code == 2 and "Tên gói" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("kind", ["speak", "project"])
+def test_saved_readings_after_restart(kind, tmp_path, monkeypatch):
+    from voice_studio import project_plan as pp
+    from voice_studio.runtime import jobs, kind_speak
+    from voice_studio.runtime.kinds import JobContext, get_kind
+
+    monkeypatch.setattr(kind_speak, "OUTPUTS_DIR", tmp_path)
+    monkeypatch.setattr(pp, "PROJECTS", tmp_path / "projects")
+    text = "Kỳ thi V-ACT và từ WILL."
+    data = dict(client_request_id="terms", kind=kind, voice="demo")
+    if kind == "project":
+        path = pp.PROJECTS / "demo/project.json"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(pp.encode(dict(voice=dict(provider="studio", name="demo", **READINGS),
+                                        scenes=[dict(id="s", narration=text)])))
+        plan = pp.plan("demo")
+        assert "vi ác" in plan.lines()[0]["normalized"]
+        data.update(slug="demo", plan_id=plan.view["plan_id"])
+    else:
+        data.update(text=text, **READINGS)
+    handler = get_kind(kind)
+    request = handler.request_model.model_validate(data).model_dump(exclude_none=True)
+    job = jobs.JobStore().enqueue(request)
+    with jobs.JobStore()._db() as db:
+        saved = json.loads(db.execute("SELECT request FROM jobs WHERE job_id=?", (job["job_id"],)).fetchone()[0])
+    assert saved["terms"] == READINGS["terms"] and saved["packs"] == READINGS["packs"]
+
+    class Captured(Exception):
+        pass
+
+    def capture(**kwargs):
+        assert kwargs["terms"] == load_terms(**READINGS)
+        raise Captured
+
+    with pytest.raises(Captured):
+        handler.run(JobContext("demo", saved, SimpleNamespace(synthesize=capture),
+                               lambda: False, lambda e: None, lambda c: None))

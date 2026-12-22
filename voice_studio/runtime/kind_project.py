@@ -8,9 +8,12 @@ from uuid import uuid4
 
 import numpy as np
 import soundfile as sf
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from voicecard.terms import load_terms
 
 from .. import ids, project_plan as pp
+from ..normalizer import VietnameseTextNormalizer
 from ..selections.runs import publish
 from ..align import ChunkForcedAligner, export_srt
 from ..mastering import ChunkSpanTiming, STYLE_PRESET_DEFAULTS, _apply_pitch_preserving_tempo, master_wav_broadcast
@@ -28,6 +31,24 @@ class ProjectRequest(BaseModel):
     plan_id: str = Field(pattern=r"^[a-f0-9]{64}$")
     locked: bool = False
     voice: str | None = Field(None, pattern=r"^[\w][\w .-]*$")
+    terms: dict | None = None
+    packs: list[str] | None = None
+
+    @model_validator(mode="after")
+    def _snapshot_readings(self):
+        if self.terms is None or self.packs is None:
+            try:
+                voice = pp.read(pp.project_path(self.slug)).get("voice") or {}
+                if not isinstance(voice, dict):
+                    raise ValueError
+            except (OSError, ValueError, AttributeError):
+                raise ValueError("Không đọc được dự án. Hãy kiểm tra lại.") from None
+            if self.terms is None:
+                self.terms = voice.get("terms")
+            if self.packs is None:
+                self.packs = voice.get("packs", [])
+        load_terms(self.terms, self.packs)
+        return self
 
 
 def _generate(ctx, plan, run):
@@ -36,6 +57,7 @@ def _generate(ctx, plan, run):
         return
     result = ctx.pipeline.synthesize(
         voice=plan.view["voice"], config=plan.config, out_dir=run / "generated",
+        project=plan.view["slug"], terms=plan.terms,
         selected_chunks=[plan.chunks[i] for i in indexes],
         cancel_check=ctx.cancelled, progress_event=ctx.progress,
     )
@@ -137,7 +159,10 @@ def _assemble(ctx, plan, folder, run):
         raw.replace(master)
     if not frames or sf.info(master).frames != frames:
         raise ValueError("Thiếu âm thanh bản ghép.")
-    words = ChunkForcedAligner().align_assembled(master, spans, use_whisper_words=False, use_ctc=False)
+    normalizer = VietnameseTextNormalizer(project=plan.view["slug"], terms=plan.terms)
+    normalizer.set_voice_lexicon(pp.root() / "voices" / plan.view["voice"] / "lexicon.json")
+    words = ChunkForcedAligner().align_assembled(master, spans, use_whisper_words=False, use_ctc=False,
+                                                normalizer=normalizer)
     srt = run / "voice.srt"
     export_srt(words, srt)
     if not srt.stat().st_size:
@@ -192,7 +217,8 @@ def _register(plan, manifest, hid, folder, store):
 def run_project(ctx: JobContext):
     req = ctx.request
     slug = req["slug"]
-    options = dict(locked=req.get("locked", False), voice=req.get("voice"))
+    options = dict(locked=req.get("locked", False), voice=req.get("voice"),
+                   terms=req.get("terms"), packs=req.get("packs"))
     plan = pp.plan(slug, **options)
     if plan.view["blocked"] or not plan.config or not plan.chunks or plan.view["plan_id"] != req["plan_id"]:
         raise ValueError("Hãy chọn giọng và xem lại kế hoạch.")

@@ -692,7 +692,7 @@ def test_openai_speech_endpoint_forwards_speed_and_preset_and_cli_project_forwar
     proj_json = tmp_path / "project.json"
     proj_json.write_text(json.dumps({"scenes": [{"id": "s1", "narration": "Xin chào."}]}), encoding="utf-8")
 
-    def fake_synth_proj(self, pj, *, voice="empire-nam", config=None, out_dir=None, progress_cb=None):
+    def fake_synth_proj(self, pj, *, voice="empire-nam", config=None, out_dir=None, progress_cb=None, terms=None):
         captured["cli_cfg"] = config
         return StudioJobResult(
             job_dir=tmp_path, engine=config.engine, voice_id=str(voice), voice_name="Unit",

@@ -157,7 +157,7 @@ def test_api_fifo_cancel_progress_and_history(tmp_path, monkeypatch):
     started = threading.Event()
     calls = []
 
-    def synthesize(*, voice, config, text, job_name, cancel_check, progress_event):
+    def synthesize(*, voice, config, text, job_name, cancel_check, progress_event, terms=None):
         assert current_holder()["pid"] == os.getpid()
         assert voice == "test" and config.tempo == 1.1
         calls.append(text)

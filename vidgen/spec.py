@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from voicecard.terms import TermError, load_terms
+
 ASPECTS = {"9:16": (1080, 1920), "16:9": (1920, 1080), "1:1": (1080, 1080)}
 
 # Scene kinds. Every template implements the core six; the rest are optional and a template
@@ -162,6 +164,14 @@ def parse_project(data: dict[str, Any], root: Path) -> Project:
     voice_user = dict(data.get("voice") or {})
     voice = {**DEFAULT_VOICE, **voice_user}
     if str(voice.get("provider") or "").strip().lower() in STUDIO_VOICE_PROVIDERS:
+        if voice.setdefault("check", "strict") not in ("strict", "warn", "off"):
+            raise SpecError("voice.check phải là strict, warn hoặc off.")
+        if "fallback" in voice and voice["fallback"] != "edge":
+            raise SpecError("voice.fallback chỉ nhận edge. Bỏ trường này để dừng khi có lỗi.")
+        try:
+            load_terms(voice.get("terms"), voice.get("packs", []))
+        except TermError as exc:
+            raise SpecError(f"voice.terms / voice.packs: {exc}") from exc
         if voice.get("engine") in ("voxcpm2", "vieneu"):
             voice["model"] = voice["engine"]
         if "rate" not in voice_user:

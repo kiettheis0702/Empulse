@@ -6,12 +6,36 @@ from dataclasses import asdict
 from pathlib import Path
 
 from voicecard.studio_voices import project_overrides
+from voicecard.terms import TermError, load_terms
 
 from . import bank
 
 
+def add_readings(parser):
+    parser.add_argument("--terms", type=Path, help="Tệp JSON chứa bảng cách đọc riêng cho video")
+    parser.add_argument("--pack", action="append", default=[], help="Tên gói cách đọc, có thể lặp lại")
+
+
+def readings(args, voice):
+    terms = voice.get("terms")
+    packs = voice.get("packs", [])
+    if args.terms:
+        try:
+            extra = json.loads(args.terms.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            raise TermError("Không đọc được tệp JSON cách đọc. Hãy kiểm tra --terms.") from None
+        if not isinstance(extra, dict):
+            raise TermError("--terms phải là bảng cách đọc.")
+        load_terms(terms)
+        terms = {**(terms or {}), **extra}
+    if not isinstance(packs, list):
+        raise TermError("Trường packs phải là danh sách.")
+    return load_terms(terms, packs + args.pack)
+
+
 def register(sub):
     lint = sub.add_parser("lint-script", help="Soát lời đọc theo giọng trước khi chạy GPU")
+    add_readings(lint)
     lint.add_argument("voice")
     lint.add_argument("script", type=Path)
     cert = sub.add_parser("certify", help="Tìm cấu hình và tạo gói nghe mù")
@@ -67,10 +91,14 @@ def run(args, root):
         text = args.script.read_text(encoding="utf-8-sig")
         project = json.loads(text) if args.script.suffix.lower() == ".json" else {}
         scenes = project_scenes(project) if project else [(None, text)]
-        overrides = project_overrides(project.get("voice") or {})
+        settings = project.get("voice") or {}
+        if not isinstance(settings, dict):
+            raise TermError("Trường voice phải là một đối tượng.")
+        overrides = project_overrides(settings)
         voice = resolve_voice(bank.resolve_id(args.voice, root), voices_dir=root, overrides=overrides)
         report = check_script(scenes, voice_id=voice.voice_id, voices_dir=root,
-                              normalizer=VietnameseTextNormalizer(project=project.get("slug")),
+                              normalizer=VietnameseTextNormalizer(project=project.get("slug"),
+                                                                  terms=readings(args, settings)),
                               config=build_synthesis_config(voice))
         print(json.dumps(asdict(report), ensure_ascii=False, indent=2))
         return 0 if report.ok else 2

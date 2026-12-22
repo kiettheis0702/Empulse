@@ -25,6 +25,7 @@ from pathlib import Path
 from voicecard.card import has_card, load_card, tuning_fingerprint
 from voicecard.resolve import resolve_voice as resolve_studio_voice
 from voicecard.studio_voices import studio_shortcut
+from voicecard.terms import TermError, load_terms
 
 from . import env, ffmpeg
 from .timing import Word, fallback_words
@@ -119,7 +120,7 @@ def _mtime(p: Path) -> int:
         return 0
 
 
-def _studio_fingerprint(text: str, voice: str) -> str:
+def _studio_fingerprint(text: str, voice: str, *, terms=None, packs=(), project=None) -> str:
     """File-stat fingerprint of lexicon, voice profile, reference/prompt WAVs, and LoRA weights."""
     root = _studio_root()
     spk_matches = re.findall(
@@ -132,6 +133,15 @@ def _studio_fingerprint(text: str, voice: str) -> str:
     lex_env = env.get("VOICE_STUDIO_LEXICON")
     lex_path = Path(lex_env) if lex_env else (root / "custom_lexicon.json")
     parts = [STUDIO_FP_VERSION, str(_mtime(root / "custom_lexicon.json")), str(_mtime(lex_path))]
+    try:
+        readings = load_terms(terms, packs)
+    except TermError as exc:
+        raise TTSError(str(exc)) from exc
+    if readings.fingerprint:
+        parts.append("terms:" + readings.fingerprint)
+    state = root / "state" / "lexicon.json"
+    if state.is_file():
+        parts.append(f"lexicon:{project or ''}:{hashlib.sha1(state.read_bytes()).hexdigest()}")
     for vid in sorted(i for i in ids if i):
         d = root / "voices" / vid
         parts += [
@@ -181,6 +191,7 @@ def tts_cache_key(
     provider: str = "edge",
     style: str | None = None,
     model: str | None = None,
+    *, terms=None, packs=(), project=None,
 ) -> str:
     """Compute effective cache key matching `synthesize()` (including studio fingerprint & markup handling)."""
     prov = pick_provider(provider)
@@ -194,7 +205,7 @@ def tts_cache_key(
     key_text = text if is_studio else strip_voice_markup(text)
     extra = f"{style or ''}|{model or ''}"
     if is_studio:
-        extra += "|" + _studio_fingerprint(text, voice)
+        extra += "|" + _studio_fingerprint(text, voice, terms=terms, packs=packs, project=project)
     return cache_key(key_text, voice, rate, eff_pitch, prov, extra)
 
 
@@ -743,6 +754,7 @@ def _studio(
     model: str | None,
     provider: str = "studio",
     report_dir: Path | None = None,
+    *, terms=None, packs=(), project=None,
 ) -> tuple[bytes, str, list[Word], str]:
     """Local 48 kHz ViVoice Studio adapter (`voxcpm2` | `vieneu` with Whisper word timestamps).
 
@@ -761,6 +773,7 @@ def _studio(
     payload_bytes = json.dumps({
         "voice": voice_id,
         "text": text,
+        "terms": terms, "packs": packs, "project": project,
         "engine": eng,
         "style_preset": preset,
         "tempo": tempo,
@@ -824,7 +837,8 @@ def _studio(
     if not studio_py.exists():
         raise TTSError(f"Không tìm thấy môi trường ViVoice Studio tại '{studio_py}'.")
 
-    job_hash = hashlib.sha1(f"{eng}|{voice_id}|{preset}|{tempo}|{text}".encode("utf-8")).hexdigest()[:12]
+    signature = [eng, voice_id, preset, tempo, text, terms, packs, project]
+    job_hash = hashlib.sha1(json.dumps(signature).encode()).hexdigest()[:12]
     job_dir = _studio_root() / "temp" / f"vidgen_tts_{job_hash}"
     job_dir.mkdir(parents=True, exist_ok=True)
     try:
@@ -840,6 +854,14 @@ def _studio(
             "--tempo", f"{tempo:.2f}",
             "--out-dir", str(job_dir),
         ]
+        if terms:
+            table = job_dir / "terms.json"
+            table.write_text(json.dumps(terms, ensure_ascii=False), encoding="utf-8")
+            cmd.extend(["--terms", str(table)])
+        for pack in packs:
+            cmd.extend(["--pack", pack])
+        if project:
+            cmd.extend(["--project", project])
         proc = subprocess.run(cmd, cwd=str(repo_root), env=_studio_job_env(), capture_output=True, text=True, encoding="utf-8", errors="replace")
         wav_p = job_dir / "voice_48k.wav"
         manifest_p = job_dir / "manifest.json"
@@ -864,6 +886,37 @@ def _studio(
         shutil.rmtree(job_dir, ignore_errors=True)
 
 
+def studio_scene_files(scenes_spec, voice, out_dir, *, rate="+0%", style=None, model=None,
+                       provider="studio", terms=None, packs=(), project=None):
+    """Keep the original WAV names. A sidecar records the batch context and word times."""
+    eng, voice_id = _studio_target(voice, provider, model)
+    preset = style if style in ("studio", "tiktok-viral", "edu-clear", "story-podcast") else "studio"
+    tempo = _rate_to_speed(rate)
+    text = "\n".join(nar for _, nar, _, _ in scenes_spec)
+    fp = _studio_fingerprint(text, voice_id, terms=terms, packs=packs, project=project)
+    speakers = sorted({sc_v for _, _, sc_v, _ in scenes_spec if sc_v and sc_v != voice_id})
+    context = [scenes_spec, voice_id, fp, *[_studio_fingerprint("", name) for name in speakers]]
+    batch = hashlib.sha1(json.dumps(context).encode()).hexdigest()
+    paths = {}
+    for sid, nar, sc_v, td in scenes_spec:
+        signature = f"{eng}|{sc_v or voice_id}|{preset}|{tempo}|{td}|{fp}|{sid}|{nar}"
+        key = hashlib.sha1(signature.encode()).hexdigest()[:16]
+        paths[sid] = out_dir / f"studio-sc-{key}.wav"
+    return paths, batch
+
+
+def cached_studio_scenes(paths, batch):
+    records = {}
+    for sid, path in paths.items():
+        if not path.is_file() or not path.with_suffix(".json").is_file():
+            return None
+        record = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+        if record.get("batch") != batch:
+            return None
+        records[sid] = record
+    return records
+
+
 def synthesize_studio_scenes(
     scenes_spec: list[tuple[str, str, str | None, float | None]],
     voice: str,
@@ -873,7 +926,7 @@ def synthesize_studio_scenes(
     style: str | None = None,
     model: str | None = None,
     provider: str = "studio",
-    log=None,
+    log=None, terms=None, packs=(), project=None,
 ) -> dict[str, TTSResult]:
     """Synthesize multi-scene scripts with per-scene `voice` & `target_duration` via ViVoice Studio."""
     resolved = _studio_config(voice, provider, model)
@@ -886,9 +939,19 @@ def synthesize_studio_scenes(
     sc_targets = {sid: float(td) for sid, _, _, td in scenes_spec if td is not None and float(td) > 0}
     api_url = (env.get("VOICE_STUDIO_URL") or "http://127.0.0.1:8010").rstrip("/")
 
+    paths, batch = studio_scene_files(scenes_spec, voice, out_dir, rate=rate, style=style, model=model,
+                                      provider=provider, terms=terms, packs=packs, project=project)
+    cached = cached_studio_scenes(paths, batch)
     cli_job_dir: Path | None = None
     try:
-        if not env.get("VOICE_STUDIO_LEXICON") and _studio_server_up(api_url):
+        if cached:
+            scenes_map = cached
+            summary = dict(next(iter(cached.values())).get("studio_report") or {})
+            speakers = {voice_id, *(v for _, _, v, _ in scenes_spec if v)}
+            warnings = [summary.get("license_warning"), *[_cached_voice_warning(v, None) for v in sorted(speakers)]]
+            summary["license_warning"] = " ".join(dict.fromkeys(w for w in warnings if w))
+            _log_studio_report(summary, log)
+        elif not env.get("VOICE_STUDIO_LEXICON") and _studio_server_up(api_url):
             st_info = _studio_server_status(api_url)
             if st_info and st_info.get("busy") and log:
                 log(f"  [voice_studio] server đang bận ({st_info.get('job') or 'GPU job'}), xếp hàng chờ tới lượt...")
@@ -896,6 +959,7 @@ def synthesize_studio_scenes(
             payload = json.dumps({
                 "voice": voice_id,
                 "scenes": sc_tuples,
+                "terms": terms, "packs": packs, "project": project,
                 "scene_target_durations": sc_targets or None,
                 "engine": eng,
                 "style_preset": preset,
@@ -916,22 +980,27 @@ def synthesize_studio_scenes(
             except Exception as exc:
                 raise TTSError(f"ViVoice Studio server lỗi: {exc}") from exc
             scenes_map = res_data.get("scenes") or {}
-            _log_studio_report({
+            summary = {
                 "license_warning": res_data.get("license_warning"),
                 "review_html": res_data.get("review_html_path"),
                 "needs_review": [int(i) + 1 for i in (res_data.get("needs_review_chunks") or [])],
-            }, log)
+            }
+            _log_studio_report(summary, log)
         else:
             studio_py = Path(env.get("VOICE_STUDIO_PYTHON") or str(_studio_root() / ".venv" / "Scripts" / "python.exe"))
             repo_root = Path(__file__).resolve().parents[1]
             if not studio_py.exists():
                 raise TTSError(f"Không tìm thấy môi trường ViVoice Studio tại '{studio_py}'.")
-            sig = hashlib.sha1(json.dumps([eng, voice_id, preset, tempo, scenes_spec], ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+            sig = hashlib.sha1(json.dumps([eng, voice_id, preset, tempo, batch], ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
             cli_job_dir = _studio_root() / "temp" / f"vidgen_sc_{sig}"
             cli_job_dir.mkdir(parents=True, exist_ok=True)
-            tmp_pj = cli_job_dir / "project.json"
+            # synthesize_project scopes web lexicon entries by the parent folder.
+            source = cli_job_dir / project if project and re.fullmatch(r"[\w][\w.-]*", project) else cli_job_dir
+            source.mkdir(exist_ok=True)
+            tmp_pj = source / "project.json"
             tmp_pj.write_text(
                 json.dumps({
+                    "voice": {"terms": terms, "packs": packs},
                     "scenes": [
                         {"id": sid, "narration": nar, "voice": sc_v, "target_duration": td}
                         for sid, nar, sc_v, td in scenes_spec
@@ -950,29 +1019,36 @@ def synthesize_studio_scenes(
                 raise TTSError(f"ViVoice Studio project lỗi ({proc.returncode}): {(proc.stderr or proc.stdout)[-400:]}")
             scenes_map = (json.loads(manifest_p.read_text(encoding="utf-8")).get("scenes") or {})
 
-        fp_all = _studio_fingerprint("\n".join(nar for _, nar, _, _ in scenes_spec), voice_id)
+            summary = _studio_report_summary(cli_job_dir)
+            if summary and summary.get("review_html"):
+                # The finally block keeps this report and deletes the temporary CLI folder.
+                summary["review_html"] = str(out_dir / f"{cli_job_dir.name}.studio" / "review.html")
         results: dict[str, TTSResult] = {}
         for sid, nar, sc_v, td in scenes_spec:
             sc_out = scenes_map.get(sid)
             if not sc_out or not sc_out.get("audio"):
                 raise TTSError(f"ViVoice Studio không trả về audio cho cảnh '{sid}'")
-            src_wav = Path(sc_out["audio"])
-            dst_key = hashlib.sha1(f"{eng}|{sc_v or voice_id}|{preset}|{tempo}|{td}|{fp_all}|{sid}|{nar}".encode("utf-8")).hexdigest()[:16]
-            dst_wav = out_dir / f"studio-sc-{dst_key}.wav"
-            dst_wav.write_bytes(src_wav.read_bytes())
+            dst_wav = paths[sid]
+            if not cached:
+                dst_wav.with_suffix(".json").unlink(missing_ok=True)
+                dst_wav.write_bytes(Path(sc_out["audio"]).read_bytes())
             dur = float(sc_out.get("duration") or ffmpeg.probe_duration(dst_wav))
             raw_words = [
                 Word(str(w["text"]), round(float(w["t0"]), 3), round(float(w["t1"]), 3))
                 for w in (sc_out.get("words") or [])
                 if w.get("text")
             ]
+            if not cached:
+                record = dict(batch=batch, audio=dst_wav.name, duration=dur, words=sc_out.get("words"),
+                              studio_report=summary)
+                dst_wav.with_suffix(".json").write_text(json.dumps(record), encoding="utf-8")
             clean_nar = strip_voice_markup(nar)
             aligned = align_words(clean_nar.split(), raw_words, dur) if raw_words else fallback_words(clean_nar, dur)
             results[sid] = TTSResult(
                 audio=dst_wav,
                 duration=round(dur, 3),
                 words=aligned,
-                cached=False,
+                cached=bool(cached),
                 boundaries=bool(raw_words),
                 envelope=envelope(dst_wav),
                 provider=provider,
@@ -1099,14 +1175,16 @@ def join_script_texts(items: list[tuple[str, str]], provider: str = "edge",
 
 def synthesize_script(items: list[tuple[str, str]], voice: str, out_dir: Path, rate: str = "+0%", pitch: str = "+0Hz",
                       log=None, provider: str = "edge", style: str | None = None, model: str | None = None,
-                      align: bool = True, pause: float | None = 0.42) -> dict[str, TTSResult]:
+                      align: bool = True, pause: float | None = 0.42,
+                      *, terms=None, packs=(), project=None) -> dict[str, TTSResult]:
     """Read the WHOLE script in one pass (natural flow across scenes, 1 API request), then cut per scene.
 
     items: [(scene_id, narration)]. Cuts are placed halfway through the pause between the last word of a
     scene and the first word of the next, so nothing is clipped. Returns one TTSResult per scene id.
     """
     full, punct_texts = join_script_texts(items, provider=provider, default_voice=_resolved_voice_name(voice, provider))
-    whole = synthesize(full, voice, out_dir, rate, pitch, log=log, provider=provider, style=style, model=model, align=align)
+    whole = synthesize(full, voice, out_dir, rate, pitch, log=log, provider=provider, style=style, model=model, align=align,
+                       terms=terms, packs=packs, project=project)
     counts = [len(strip_voice_markup(t).split()) for t in punct_texts]
     words = whole.words
     if len(words) != sum(counts):
@@ -1160,7 +1238,7 @@ def synthesize_script(items: list[tuple[str, str]], voice: str, out_dir: Path, r
 
 def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: str = "+0Hz",
                retries: int = 8, log=None, provider: str = "edge", style: str | None = None,
-               model: str | None = None, align: bool = True) -> TTSResult:
+               model: str | None = None, align: bool = True, *, terms=None, packs=(), project=None) -> TTSResult:
     """Synthesize `text` (cached by content). Word timestamps are in seconds (estimated for non-edge providers)."""
     provider = pick_provider(provider)
     if not voice or voice.lower() in ("auto", "default"):
@@ -1180,7 +1258,8 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
         else:
             print(warn_msg, file=sys.stderr)
     out_dir.mkdir(parents=True, exist_ok=True)
-    key = tts_cache_key(text, voice, rate, pitch, provider=provider, style=style, model=model)
+    key = tts_cache_key(text, voice, rate, pitch, provider=provider, style=style, model=model,
+                        terms=terms, packs=packs, project=project)
     meta = out_dir / f"{key}.json"
     if meta.exists():
         data = json.loads(meta.read_text(encoding="utf-8"))
@@ -1222,7 +1301,7 @@ def synthesize(text: str, voice: str, out_dir: Path, rate: str = "+0%", pitch: s
     elif is_studio:
         report_dir = out_dir / f"{key}.studio"
         blob, ext, boundaries, actual_model = _studio(text, voice, rate, style, model, provider=provider,
-                                                      report_dir=report_dir)
+                                                      report_dir=report_dir, terms=terms, packs=packs, project=project)
         studio_report = _studio_report_summary(report_dir)
         _log_studio_report(studio_report, log)
     else:
