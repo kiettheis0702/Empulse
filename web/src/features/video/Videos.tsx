@@ -1,1 +1,52 @@
-export default function Videos(){return <main aria-label="Video" />}
+import {Plus,Search} from 'lucide-react'
+import {go,useRoute} from '../../shell/route'
+import {FieldSelect} from '../../shared/FieldSelect'
+import {labels,useLibrary} from './api'
+import {VideoCard} from './VideoCard'
+
+const plain=(s:string)=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/gi,'d').toLowerCase()
+export default function Videos(){
+ const {params}=useRoute()
+ const q=params.get('q')??''
+ const status=params.get('status')??''
+ const channel=params.get('channel')??''
+ const sort=params.get('sort')??'new'
+ const {data}=useLibrary()
+ const all=data?.items??[]
+ const open=all.find(v=>v.key===params.get('key'))
+ const term=plain(q)
+ const list=all.filter(v=>(!status||status===v.status)&&(!channel||v.channel===channel)&&plain(v.title+' '+v.key).includes(term))
+ // The API already orders groups by latest update, including trial versions.
+ if(sort==='name')list.sort((a,b)=>a.title.localeCompare(b.title,'vi'))
+ const channels=[...new Set(all.map(v=>v.channel))].sort((a,b)=>a.localeCompare(b,'vi'))
+ const bare=!all.length
+ function update(patch:Record<string,string>){
+  const next=new URLSearchParams(params)
+  for(const [key,value] of Object.entries(patch))if(value)next.set(key,value);else next.delete(key)
+  const query=next.toString()
+  history.replaceState(null,'','#/video'+(query?'?'+query:''))
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+ }
+ const create=<button className="btn-primary" data-new="" onClick={()=>go('tro-chuyen')}><Plus aria-hidden/>Video mới</button>
+ return <main className="page-video" aria-label="Video">
+ <section className="library" aria-label="Kho video">
+ <div className="library-head"><h1>Video</h1>
+ <label className="search"><Search aria-hidden/><input id="video-search" type="search" aria-label="Tìm video" placeholder="Tìm video…" autoComplete="off" value={q} disabled={bare} onChange={e=>update({q:e.target.value})}/></label>
+ {create}
+ </div>
+ <div className="library-filters">
+ <div className="status-filter" role="group" aria-label="Trạng thái">{Object.entries({'':'Tất cả',...labels}).map(([id,label])=>
+ <button key={id} data-status={id} aria-pressed={status===id} disabled={bare} onClick={()=>update({status:id})}>{label}{!bare&&<> <span>{all.filter(v=>!id||v.status===id).length}</span></>}</button>)}</div>
+ <FieldSelect id="channel" aria-label="Kênh" disabled={bare} value={channel} onChange={e=>update({channel:e.target.value})}>
+ <option value="">Mọi kênh</option>{channels.map(c=><option key={c}>{c}</option>)}
+ </FieldSelect>
+ <FieldSelect id="sort" aria-label="Sắp xếp" disabled={bare} value={sort} onChange={e=>update({sort:e.target.value})}>
+ <option value="new">Mới nhất</option><option value="name">Theo tên</option>
+ </FieldSelect>
+ </div>
+ <div className="library-scroll">
+ <div className="video-grid">{list.map(v=><VideoCard key={v.key} video={v} current={v===open} missing={false} open={()=>go('video',{...Object.fromEntries(params),key:v.key})}/>)}</div>
+ </div>
+ </section>
+ </main>
+}
