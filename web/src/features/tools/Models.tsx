@@ -1,10 +1,10 @@
-import { LoadFailure } from '../PageState'
-import { useApp } from '../app'
+import { LoadFailure } from '../../shell/PageState'
+import { useApp } from '../../shell/app'
 import './Models.css'
 import { useQuery } from '@tanstack/react-query'
 import { Box, CircleAlert, RefreshCw } from 'lucide-react'
-import { api } from '../api'
-import { type Inventory, number } from '../api/tools'
+import { api } from '../../shared/api'
+import { type Inventory, number } from './api/tools'
 
 const status = {
   loaded: 'Đã nạp',

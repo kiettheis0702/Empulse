@@ -1,13 +1,13 @@
-import { joinMeta } from '../display'
+import { joinMeta } from '../../shared/display'
 import './Tools.css'
-import { PageState, QueryFailure } from '../PageState'
-import { FieldSelect } from '../FieldSelect'
+import { PageState, QueryFailure } from '../../shell/PageState'
+import { FieldSelect } from '../../shared/FieldSelect'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AudioLines, Download, Files, FolderOpen, Package, ScanLine } from 'lucide-react'
-import { api, states } from '../api'
-import { type Pool, type ToolJob, type ToolResult, number, startTool } from '../api/tools'
-import { useApp, useRoute } from '../app'
+import { api, states } from '../../shared/api'
+import { type Pool, type ToolJob, type ToolResult, number, startTool } from './api/tools'
+import { useApp, useRoute } from '../../shell/app'
 
 const phases: Record<string, string> = {
   sources: 'Đọc nguồn',

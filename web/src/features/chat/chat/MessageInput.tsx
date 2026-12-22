@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { ArrowUp, Paperclip, Square, X } from 'lucide-react'
-import { FieldSelect } from '../../FieldSelect'
+import { FieldSelect } from '../../../shared/FieldSelect'
 import {
   createChat,
   editChat,
@@ -15,7 +15,7 @@ import {
   type Settings,
   type Upload,
   type VideoContext,
-} from '../../api/chat'
+} from '../api/chat'
 import type { Chat } from './useConversation'
 import { contextLabel } from './Thread'
 

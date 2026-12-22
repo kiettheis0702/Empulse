@@ -1,4 +1,4 @@
-import { api, ApiError } from '../api'
+import { api, ApiError } from '../../../shared/api'
 
 export const engines = [
   { id: 'claude', label: 'Claude', login: 'claude auth login', warning: '' },

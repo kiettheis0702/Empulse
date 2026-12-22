@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ShieldQuestion } from 'lucide-react'
-import { ApiError } from '../../api'
-import type { Answer, Respond } from '../../api/chat'
+import { ApiError } from '../../../shared/api'
+import type { Answer, Respond } from '../api/chat'
 import type { Approval } from './events'
 
 export function useReply(id: string, answer: Respond) {

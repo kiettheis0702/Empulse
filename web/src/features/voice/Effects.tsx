@@ -1,7 +1,7 @@
-import { QueryFailure } from '../PageState'
-import { displayScript, displayVoice, joinMeta } from '../display'
+import { QueryFailure } from '../../shell/PageState'
+import { displayScript, displayVoice, joinMeta } from '../../shared/display'
 import './Effects.css'
-import { FieldSelect } from '../FieldSelect'
+import { FieldSelect } from '../../shared/FieldSelect'
 import { useEffect, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -16,10 +16,10 @@ import {
   Trash2,
   Undo2,
 } from 'lucide-react'
-import { api, asset, shortName, states, type HistoryItem, type HistoryPage } from '../api'
-import { useApp, useRoute } from '../app'
-import { active } from '../jobs'
-import { Listen, usePlayback } from '../Player'
+import { api, asset, shortName, states, type HistoryItem, type HistoryPage } from '../../shared/api'
+import { useApp, useRoute } from '../../shell/app'
+import { active } from '../../shared/jobs'
+import { Listen, usePlayback } from '../../shared/Player'
 import {
   readEffectJob,
   saveChain,
@@ -29,7 +29,7 @@ import {
   type Line,
   type Render,
   type Step,
-} from '../api/effects'
+} from './api/effects'
 
 const recordedAt = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 

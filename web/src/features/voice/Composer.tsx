@@ -1,13 +1,13 @@
-import { displayScript } from './display'
+import { displayScript } from '../../shared/display'
 import { useState } from 'react'
 import { AudioLines, Mic, Settings2, X } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
 import { useQuery } from '@tanstack/react-query'
-import { api, presets, shortName, type Voice, type Config, type Settings, type Preview } from './api'
-import { Listen } from './Player'
-import { FieldSelect } from './FieldSelect'
-import { go } from './app'
-import { describe, type Jobs } from './jobs'
+import { api, presets, shortName, type Voice, type Config, type Settings, type Preview } from '../../shared/api'
+import { Listen } from '../../shared/Player'
+import { FieldSelect } from '../../shared/FieldSelect'
+import { go } from '../../shell/app'
+import { describe, type Jobs } from '../../shared/jobs'
 
 function Reading({ voice, text }: { voice: string; text: string }) {
   const preview = useQuery({

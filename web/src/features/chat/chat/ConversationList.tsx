@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { createChat, deleteChat, editChat, type Conversation } from '../../api/chat'
+import { createChat, deleteChat, editChat, type Conversation } from '../api/chat'
 import { draftKey } from './MessageInput'
 
 interface Props {

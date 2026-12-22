@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ProfileList } from '../Profiles'
-import { HistoryTable } from '../History'
-import { FloatingGenerateBox } from '../Composer'
-import { api, rankVoices, type Voice } from '../api'
-import { savedVoice, useApp } from '../app'
+import { ProfileList } from './Profiles'
+import { HistoryTable } from './History'
+import { FloatingGenerateBox } from './Composer'
+import { api, rankVoices, type Voice } from '../../shared/api'
+import { savedVoice, useApp } from '../../shell/app'
 
 /** Tạo giọng: voice grid + composer on the left, history on the right (Voicebox main editor). */
 export default function Generate() {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Respond } from '../../api/chat'
+import type { Respond } from '../api/chat'
 import type { Question } from './events'
 import { useReply } from './ApprovalCard'
 

@@ -1,7 +1,7 @@
 import { expectConnectionNotice } from './connection'
 import { test, expect } from '@playwright/test'
 import { voices } from './fixtures/library'
-import type { Entry } from '../api/lexicon'
+import type { Entry } from '../features/voice/api/lexicon'
 
 test('từ điển dự án, thử câu, tác động và xác nhận xóa', async ({ page }, testInfo) => {
   const entries: Entry[] = []

@@ -1,4 +1,4 @@
-import { displayScript, displayVoice, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../../shared/display'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
@@ -14,8 +14,8 @@ import {
   Undo2,
   AudioLines,
 } from 'lucide-react'
-import { go, useRoute, useApp } from '../app'
-import { api, normalize, time, type Voice } from '../api'
+import { go, useRoute, useApp } from '../../shell/app'
+import { api, normalize, time, type Voice } from '../../shared/api'
 import {
   changePin,
   labels,
@@ -25,11 +25,11 @@ import {
   type Line,
   type Project,
   type Summary,
-} from '../api/projects'
-import { describe } from '../jobs'
-import { Listen, usePlayback, type Track } from '../Player'
-import { FieldSelect } from '../FieldSelect'
-import { PageState } from '../PageState'
+} from './api/projects'
+import { describe } from '../../shared/jobs'
+import { Listen, usePlayback, type Track } from '../../shared/Player'
+import { FieldSelect } from '../../shared/FieldSelect'
+import { PageState } from '../../shell/PageState'
 import './Projects.css'
 
 const clock = (s: number) => time(s) + ',' + String(Math.floor(s * 100) % 100).padStart(2, '0')

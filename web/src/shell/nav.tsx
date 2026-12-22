@@ -13,7 +13,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react'
-import Generate from './pages/Generate'
+import Generate from '../features/voice/Generate'
 
 /**
  * Pages of the studio, in sidebar order. A workstream owns one page file under ./pages and flips its
@@ -32,28 +32,28 @@ export interface PageDef {
 }
 export const PAGES: PageDef[] = [
   { id: 'tao-giong', label: 'Tạo giọng', icon: Mic, enabled: true, page: Generate },
-  { id: 'tro-chuyen', label: 'Trò chuyện', icon: MessageSquare, enabled: true, page: lazy(() => import('./pages/Chat')) },
-  { id: 'du-an', label: 'Dự án', icon: Clapperboard, enabled: true, page: lazy(() => import('./pages/Projects')) },
-  { id: 'long-tieng', label: 'Lồng tiếng', icon: Film, enabled: true, page: lazy(() => import('./pages/Dub')) },
+  { id: 'tro-chuyen', label: 'Trò chuyện', icon: MessageSquare, enabled: true, page: lazy(() => import('../features/chat/Chat')) },
+  { id: 'du-an', label: 'Dự án', icon: Clapperboard, enabled: true, page: lazy(() => import('../features/voice/Projects')) },
+  { id: 'long-tieng', label: 'Lồng tiếng', icon: Film, enabled: true, page: lazy(() => import('../features/voice/Dub')) },
   {
     id: 'kho-giong',
     label: 'Kho giọng',
     icon: Library,
     enabled: true,
-    page: lazy(() => import('./pages/VoiceBank')),
+    page: lazy(() => import('../features/voice/VoiceBank')),
   },
-  { id: 'phat-am', label: 'Phát âm', icon: SpellCheck, enabled: true, page: lazy(() => import('./pages/Lexicon')) },
-  { id: 'hieu-ung', label: 'Hiệu ứng', icon: AudioWaveform, enabled: true, page: lazy(() => import('./pages/Effects')) },
-  { id: 'cong-cu', label: 'Công cụ', icon: Wrench, enabled: true, page: lazy(() => import('./pages/Tools')) },
-  { id: 'mo-hinh', label: 'Mô hình', icon: Cpu, enabled: true, page: lazy(() => import('./pages/Models')) },
-  { id: 'cai-dat', label: 'Cài đặt', icon: Settings, enabled: true, page: lazy(() => import('./pages/Settings')) },
+  { id: 'phat-am', label: 'Phát âm', icon: SpellCheck, enabled: true, page: lazy(() => import('../features/voice/Lexicon')) },
+  { id: 'hieu-ung', label: 'Hiệu ứng', icon: AudioWaveform, enabled: true, page: lazy(() => import('../features/voice/Effects')) },
+  { id: 'cong-cu', label: 'Công cụ', icon: Wrench, enabled: true, page: lazy(() => import('../features/tools/Tools')) },
+  { id: 'mo-hinh', label: 'Mô hình', icon: Cpu, enabled: true, page: lazy(() => import('../features/tools/Models')) },
+  { id: 'cai-dat', label: 'Cài đặt', icon: Settings, enabled: true, page: lazy(() => import('../features/settings/Settings')) },
   {
     id: 'so-ab',
     label: 'So A/B',
     icon: Columns2,
     enabled: true,
     hidden: true,
-    page: lazy(() => import('./pages/Compare')),
+    page: lazy(() => import('../features/voice/Compare')),
   },
 ]
 export function findPage(id: string): PageDef {

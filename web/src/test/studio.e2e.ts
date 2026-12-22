@@ -4,7 +4,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { voices, records, wav, job } from './fixtures/library'
-import type { Job, Submission } from '../api'
+import type { Job, Submission } from '../shared/api'
 
 async function setup(page: Page, offline = false) {
   const calls: string[] = []

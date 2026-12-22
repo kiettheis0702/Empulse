@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { voices, job, wav } from './fixtures/library'
-import type { Voice } from '../api'
+import type { Voice } from '../shared/api'
 
 async function setup(page: Page, loseResponse = false) {
   const list = structuredClone(voices)

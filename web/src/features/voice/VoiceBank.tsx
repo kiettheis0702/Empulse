@@ -1,4 +1,4 @@
-import { joinMeta } from '../display'
+import { joinMeta } from '../../shared/display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -21,7 +21,7 @@ import {
   rankVoices,
   states,
   type Voice,
-} from '../api'
+} from '../../shared/api'
 import {
   getVoice,
   trackEnrollment,
@@ -29,11 +29,11 @@ import {
   uploadSample,
   type Detail,
   type EnrollJob,
-} from '../api/voices'
-import { useApp, go, useRoute } from '../app'
-import { Listen } from '../Player'
-import { FieldSelect } from '../FieldSelect'
-import { PageState } from '../PageState'
+} from './api/voices'
+import { useApp, go, useRoute } from '../../shell/app'
+import { Listen } from '../../shared/Player'
+import { FieldSelect } from '../../shared/FieldSelect'
+import { PageState } from '../../shell/PageState'
 import './VoiceBank.css'
 
 const statuses = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }

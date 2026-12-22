@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { createMissing } from '../api/compare'
+import { createMissing } from '../features/voice/api/compare'
 
 afterEach(() => {
   vi.unstubAllGlobals()

@@ -1,4 +1,4 @@
-import { api, type Job, type Voice } from '../api'
+import { api, type Job, type Voice } from '../../../shared/api'
 
 export type Detail = Pick<Voice, 'voice_id' | 'status'> & {
   rights: Voice['rights'] & { internal_only: boolean; license: string; note: string }

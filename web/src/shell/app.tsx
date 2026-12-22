@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import type { Jobs } from './jobs'
+import type { Jobs } from '../shared/jobs'
 
 /** State every page may use. Voices come from the react-query cache key ['voices']. */
 export interface App {

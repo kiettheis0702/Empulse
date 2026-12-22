@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Heart, Search, ShieldCheck, ShieldQuestion, Check, SlidersHorizontal } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
-import { cardNames, matches, rightsLabel, type Voice } from './api'
-import { FieldSelect } from './FieldSelect'
-import { LoadFailure } from './PageState'
-import { useApp } from './app'
-import { Listen } from './Player'
+import { cardNames, matches, rightsLabel, type Voice } from '../../shared/api'
+import { FieldSelect } from '../../shared/FieldSelect'
+import { LoadFailure } from '../../shell/PageState'
+import { useApp } from '../../shell/app'
+import { Listen } from '../../shared/Player'
 
 const statusLabels = { draft: 'Bản nháp', tested: 'Đã thử', approved: 'Đã duyệt', retired: 'Ngừng dùng' }
 function favorites(): string[] {

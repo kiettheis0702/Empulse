@@ -1,11 +1,11 @@
-import { QueryFailure } from '../PageState'
-import { displayScript, displayVoice, joinMeta } from '../display'
-import { FieldSelect } from '../FieldSelect'
+import { QueryFailure } from '../../shell/PageState'
+import { displayScript, displayVoice, joinMeta } from '../../shared/display'
+import { FieldSelect } from '../../shared/FieldSelect'
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, BookOpen, CircleAlert, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react'
-import { api, rankVoices, type Voice } from '../api'
-import { savedVoice, useRoute } from '../app'
+import { api, rankVoices, type Voice } from '../../shared/api'
+import { savedVoice, useRoute } from '../../shell/app'
 import {
   contexts,
   languages,
@@ -17,7 +17,7 @@ import {
   remove,
   type Draft,
   type Entry,
-} from '../api/lexicon'
+} from './api/lexicon'
 import './Lexicon.css'
 
 const empty: Draft = {

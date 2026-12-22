@@ -7,7 +7,7 @@ import {
   type Message,
   type Respond,
   type VideoContext,
-} from '../../api/chat'
+} from '../api/chat'
 import { initialChat, reduceChat, type ChatEvent } from './events'
 
 export function useConversation(id: string) {

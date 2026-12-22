@@ -1,4 +1,4 @@
-import { api, type Job } from '../api'
+import { api, type Job } from '../../../shared/api'
 
 export type Controls = Record<
   string,

@@ -1,5 +1,5 @@
-import { api, type Job } from '../api'
-import { active, describe } from '../jobs'
+import { api, type Job } from '../../../shared/api'
+import { active, describe } from '../../../shared/jobs'
 
 export type Label = 'A' | 'B'
 export type Item = {

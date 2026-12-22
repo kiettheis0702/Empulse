@@ -1,4 +1,4 @@
-import { api, type HistoryItem } from '../api'
+import { api, type HistoryItem } from '../../../shared/api'
 import { uploadSample } from './voices'
 
 export const actions = {

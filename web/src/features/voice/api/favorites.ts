@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '../api'
+import { api } from '../../../shared/api'
 
 type Favorites = { history_ids: string[] }
 const key = ['favorites']

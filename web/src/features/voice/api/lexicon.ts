@@ -1,4 +1,4 @@
-import { api, type Preview } from '../api'
+import { api, type Preview } from '../../../shared/api'
 
 export const contexts = { any: 'Mọi ngữ cảnh', formula: 'Công thức', text: 'Văn bản' }
 export const languages = { any: 'Mọi ngôn ngữ', vi: 'Tiếng Việt', en: 'Tiếng Anh' }

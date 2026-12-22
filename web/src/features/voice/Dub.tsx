@@ -1,4 +1,4 @@
-import { displayScript, displayVoice, joinMeta } from '../display'
+import { displayScript, displayVoice, joinMeta } from '../../shared/display'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -12,10 +12,10 @@ import {
   TriangleAlert,
   Save,
 } from 'lucide-react'
-import { api, asset, time, type Voice, type HistoryPage } from '../api'
-import { useApp, useRoute, go } from '../app'
-import { describe } from '../jobs'
-import { usePlayback } from '../Player'
+import { api, asset, time, type Voice, type HistoryPage } from '../../shared/api'
+import { useApp, useRoute, go } from '../../shell/app'
+import { describe } from '../../shared/jobs'
+import { usePlayback } from '../../shared/Player'
 import {
   actions,
   auditFiles,
@@ -26,9 +26,9 @@ import {
   type Choice,
   type Row,
   type Report,
-} from '../api/dub'
-import { FieldSelect } from '../FieldSelect'
-import { PageState } from '../PageState'
+} from './api/dub'
+import { FieldSelect } from '../../shared/FieldSelect'
+import { PageState } from '../../shell/PageState'
 import './Dub.css'
 
 const stamp = (s: number) => time(s) + ',' + String(Math.round(s * 1000) % 1000).padStart(3, '0')

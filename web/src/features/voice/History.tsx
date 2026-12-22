@@ -1,4 +1,4 @@
-import { displayScript } from './display'
+import { displayScript } from '../../shared/display'
 import { useEffect, useMemo, useState } from 'react'
 import { Heart, Ellipsis, Download, FileSearch, RotateCcw, History, RefreshCw } from 'lucide-react'
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query'
@@ -13,15 +13,15 @@ import {
   type HistoryPage,
   type Voice,
   type Job,
-} from './api'
-import { Listen } from './Player'
-import { LoadFailure } from './PageState'
-import { FieldSelect } from './FieldSelect'
+} from '../../shared/api'
+import { Listen } from '../../shared/Player'
+import { LoadFailure } from '../../shell/PageState'
+import { FieldSelect } from '../../shared/FieldSelect'
 import { useFavorites } from './api/favorites'
-import { go } from './app'
+import { go } from '../../shell/app'
 import { fromHistory } from './api/compare'
 import type { Summary } from './api/projects'
-import { describe, type Jobs } from './jobs'
+import { describe, type Jobs } from '../../shared/jobs'
 
 const date = new Intl.DateTimeFormat('vi-VN', {
   day: '2-digit',

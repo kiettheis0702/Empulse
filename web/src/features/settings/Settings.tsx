@@ -1,9 +1,9 @@
-import { QueryFailure } from '../PageState'
-import { joinMeta } from '../display'
+import { QueryFailure } from '../../shell/PageState'
+import { joinMeta } from '../../shared/display'
 import { Settings2 } from 'lucide-react'
 import './Settings.css'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '../api'
+import { api } from '../../shared/api'
 
 type Mode = 'next' | 'gradio'
 interface Settings {

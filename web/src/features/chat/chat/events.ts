@@ -1,4 +1,4 @@
-import type { Answer, Message } from '../../api/chat'
+import type { Answer, Message } from '../api/chat'
 export interface Question {
   question: string
   header?: string

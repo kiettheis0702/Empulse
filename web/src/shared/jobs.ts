@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import type { DubSubmission } from './api/dub'
-import type { ProjectSubmission } from './api/projects'
+import type { DubSubmission } from '../features/voice/api/dub'
+import type { ProjectSubmission } from '../features/voice/api/projects'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError, stages, states, type Job, type Submission, type HistoryItem } from './api'
 

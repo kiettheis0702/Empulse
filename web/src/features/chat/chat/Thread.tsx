@@ -2,7 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'rea
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { ArrowDown, ArrowUpLeft, Clapperboard, Link2, Mic, Scissors, Video } from 'lucide-react'
-import { engines, type Message, type VideoContext } from '../../api/chat'
+import { engines, type Message, type VideoContext } from '../api/chat'
 import { threadItems } from './events'
 import { ArtifactCard } from './ArtifactCard'
 import { JobCard } from './JobCard'
