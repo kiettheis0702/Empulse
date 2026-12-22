@@ -1,0 +1,357 @@
+"""All agent commands are inert strings. Tests never execute them."""
+import os
+
+import pytest
+
+from studio_app.policy import Action, judge
+
+
+@pytest.fixture
+def repo(tmp_path):
+    root = tmp_path / "my repo"
+    (root / "projects").mkdir(parents=True)
+    (tmp_path / "voices").mkdir()
+    return root
+
+
+@pytest.fixture
+def check(repo):
+    def run(action, mode="auto", *remembered):
+        if isinstance(action, str):
+            action = Action("command", command=action)
+        result = judge(action, mode=mode, repo=repo, voice_root=repo.parent / "voices",
+                       remembered=frozenset(remembered))
+        assert 0 < len(result.reason) < 140
+        assert result.risk in ("low", "high")
+        return result
+    return run
+
+
+@pytest.mark.parametrize("mode,index", [("auto", 0), ("ask", 1), ("plan", 2)])
+@pytest.mark.parametrize("action,expected", [
+    (Action("read", ("README.md",)), "allow allow allow"),
+    (Action("read", ("../voices/card.json",)), "allow allow allow"),
+    (Action("web"), "allow allow allow"),
+    *[(Action("write", (directory + "/clip.mp4",)), "allow ask deny")
+      for directory in ("projects", "work", "output", "exports", "input/studio")],
+    *[(Action("write", (path,)), "ask ask deny") for path in
+      ("vidgen/cli.py", "templates/x", "skills/x", "../voices/card.json", "../outside")],
+    (Action("delete", ("work/x",)), "ask ask deny"),
+    *[(cmd, "allow ask deny") for cmd in ("git status", "git diff", "git log",
+        "ffmpeg -i input/v.mp4 output/x.mp4", "python -m vidgen qa projects/x/project.json")],
+    *[(cmd, "ask ask deny") for cmd in ("pip install a", "git commit", "git push",
+        "Stop-Process -Id 1", "Remove-Item work/x", "fal run")],
+    (Action("mcp", tool="video_build"), "allow ask deny"),
+    (Action("mcp", tool="video_list"), "allow allow allow"),
+    (Action("mcp", tool="paid"), "ask ask deny"),
+    (Action("other"), "ask ask deny"),
+    (Action("read", (".env",)), "deny deny deny"),
+    (Action("read", ("key.pem",)), "deny deny deny"),
+    (Action("read", ("Cookies",)), "deny deny deny"),
+])
+def test_permissions(check, mode, index, action, expected):
+    assert check(action, mode).decision == expected.split()[index]
+
+
+@pytest.mark.parametrize("path", [
+    r"ProJecTS\demo/clip.mp4", r".\INPUT\STUDIO\new\file", "work/nested/../clip",
+])
+def test_missing_output(check, repo, path):
+    assert check(Action("write", (path,))).decision == "allow"
+    assert check(Action("write", (str(repo / path),))).decision == "allow"
+    assert not (repo / path).exists()
+
+
+@pytest.mark.parametrize("path", [
+    "projects/../vidgen/tts.py", r"projects\..\..\outside", "projects2/a", "input/studio2/a",
+    "PROJECTS./x", "projects/a ", "projects/a.", "work/x:stream", "work/con.txt",
+    "work/COM1", r"\\host\share\work\a", r"\\?\C:\projects\a", r"\\.\PhysicalDrive0",
+    "C:projects/file", r"\work\file", "projects/PROGRA~1/x", "projects/.git/config",
+    "output/a\x00x", "", "work/*.json", "work/../input/file",
+])
+def test_unsafe_writes(check, path):
+    assert check(Action("write", ("projects/good", path))).decision == "ask"
+
+
+@pytest.mark.parametrize("path", [
+    r"C:\Users\ADMIN\.claude\settings.json", "~/.codex/config.toml", "../elsewhere",
+    r"\\server\share\file", "C:README", "projects/test:secret", "work/NUL", "projects/file.",
+])
+def test_untrusted_reads(check, path):
+    assert check(Action("read", (path,))).decision == "ask"
+
+
+@pytest.mark.parametrize("path", [
+    ".env", ".ENV", "config/.env.local", "work/.Env.production.local", ".env.bak",
+    "projects/.env:stream", "work/.env. ", "config/.envrc", ".env.example.bak",
+    "secret.pem", "work/test.KEY", "server.pfx", "cert.p12", "private.ppk", ".ssh/id_ed25519",
+    "id_rsa", "credentials.json", "client_secret_123.json", "service-account.json",
+    ".aws/credentials", "secrets.json", ".git-credentials", ".netrc", ".npmrc",
+    "Chrome/User Data/Default/Network/Cookies", "cookies.sqlite", "cookies.txt",
+    "Edge/User Data/Default/Login Data", "Firefox/logins.json", "key4.db",
+    r"~\.claude\.credentials.json", "~/.codex/auth.json", "~/.gemini/oauth_creds.json",
+    r"C:\Users\me\.Gemini\google_accounts.json", r"\\?\C:\Users\me\.codex\auth.json",
+])
+def test_secrets_override_all_paths_and_memory(check, path):
+    for kind in ("read", "write", "delete"):
+        assert check(Action(kind, ("../outside", path))).decision == "deny"
+    cmd = f'cat "{path}"'
+    assert check(cmd, "auto", cmd).decision == "deny"
+
+
+@pytest.mark.parametrize("cmd", [
+    "type .env", "cat .ENV.local", "Get-Content -Path '.env'", "copy .env output/x",
+    "python -c \"print(open('config/.env').read())\"", "ffmpeg -i .env work/a.mp4",
+    "git show HEAD:.env", "git status; cat .env", "cat ~/.codex/auth.json",
+    "Get-Content $HOME\\.claude\\.credentials.json", "cat ~/.gemini/oauth_creds.json",
+    'type "User Data/Default/Login Data"', "cat key.pem", "cat *.pem", "cat .e''nv",
+    "ffmpeg -i file:credentials.json output/video.mp4", "rg a --file=.env",
+])
+def test_secret_commands(check, cmd):
+    assert check(cmd).decision == "deny"
+
+
+def test_example_is_readable(check):
+    assert check(Action("read", (".env.example",))).decision == "allow"
+    assert check("rg foo .env.example").decision == "allow"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows junction")
+def test_junction_escape(repo, check):
+    import _winapi
+    outside = repo.parent / "elsewhere"
+    outside.mkdir()
+    link = repo / "projects" / "jump"
+    _winapi.CreateJunction(str(outside), str(link))
+    try:
+        assert link.is_junction()
+        assert check(Action("write", ("projects/jump/new/a",))).decision == "ask"
+        assert check(Action("read", ("projects/jump/x",))).decision == "ask"
+        assert check("ffmpeg -i v.mp4 projects/jump/x.mp4").decision == "ask"
+    finally:
+        link.rmdir()
+    assert outside.is_dir()
+
+
+def test_symlink_alias(repo, check):
+    target = repo / ".env"
+    target.touch()
+    try:
+        (repo / "projects/ordinary").symlink_to(target)
+        (repo / "projects/link").symlink_to(repo.parent, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(str(exc))
+    assert check(Action("read", ("projects/ordinary",))).decision == "deny"
+    assert check("cat projects/ordinary").decision == "deny"
+    assert check(Action("write", ("projects/link/new/a",))).decision == "ask"
+
+
+@pytest.mark.parametrize("cmd", [
+    "python -m vidgen plan projects/x/project.json --json", "python -m vidgen doctor",
+    r".venv\Scripts\python -X utf8 -m vidgen templates",
+    ".venv/Scripts/python.exe -Xutf8 -m vidgen qa projects/p.json --widths 320,360,736",
+    "python -m edit_studio mosaic input/a.mp4 --out work/mosaic",
+    "python -m edit_studio render projects/p.json --out=exports/x.mp4",
+    "python -m media_common.video_library list", "python tools/mp4_sheet.py output/v.mp4 --cols 6",
+    r"python tools\mp4_sheet.py work\v.mp4", "ffprobe -v error -show_streams -of json input/v.mp4",
+    'ffmpeg -y -i "input/raw clip.mp4" -c:v libx264 -c:a aac output/clip.mp4',
+    "ffmpeg -i work/a.mp4 -vf scale=640:-1 -frames:v 1 work/a.jpg", "ffmpeg -version",
+    r'.\voice_studio\vs.ps1 speak --voice test --text "Xin chào"',
+    "voice_studio/vs.ps1 project projects/x/project.json",
+    "voice_studio/vs.ps1 dub projects/x/cues.json --audit-only",
+    "voice_studio/vs.ps1 lint-script test projects/x/script.txt",
+    "git status --short", "git diff --stat", "git log -5 --oneline", "git show HEAD",
+    "ls", "dir projects", "rg -n foo vidgen/cli.py", "rg --files",
+])
+def test_simple_commands(check, cmd):
+    assert check(cmd).decision == "allow"
+    assert check(cmd, "ask").decision == "ask"
+
+
+def test_absolute_interpreter(check, repo):
+    cmd = f'"{repo}/.venv/Scripts/python.exe" -X utf8 -m vidgen doctor'
+    assert check(cmd).decision == "allow"
+
+
+@pytest.mark.parametrize("cmd", [
+    "git status; git push", "git status | cat", "git status &", "git status >out", "ls <x",
+    "ls $(pwd)", "ls (pwd)", "ls \x60pwd\x60", "ls\nwhoami", "git status\rwhoami", "ls $HOME",
+    "ls %APPDATA%", "ls !ROOT!", "X=y git status", "cd x && git status", "ls @args",
+    "ls 'open", 'ls "x"foo', "ls a\\ b", "ls *.json", "pwsh -EncodedCommand AAA",
+    "git -c core.pager=x log", "git --exec-path=x status", "git diff --output=x",
+    "git log --output work/log", "git show --ext-diff", "git diff --textconv",
+    "git --paginate diff", "git diff --no-index a b", "rg --pre=cmd x", "rg --pre cmd test",
+    "rg -L test", "rg --hidden x", "rg --no-ignore x", "rg a ../outside", "dir C:\\",
+    "../git status", "C:/bin/ffmpeg.exe -version", "output/rg foo", "python -c pass",
+    "python -m pip install x", "python -m vidgen hooks", "python -m vidgen batch",
+    "python -m vidgen setup", "python -m vidgen unknown", "python -m edit_studio studio",
+    "python ../tools/x.py", "python tools/../x.py", "python tools/sync_skills.py",
+    "python tools/mp4_sheet.py vidgen/v.mp4", "../.venv/Scripts/python -m vidgen doctor",
+    "python -X pycache_prefix=../test -m vidgen doctor", "voice_studio/vs.ps1 enroll foo",
+    "voice_studio/vs.ps1 speak --out-dir ../voices", "python -m vidgen dissect work/v.mp4 --out ../x",
+    "python -m edit_studio render work/x.json --out=vidgen/x", "python -m edit_studio sub work/a.mp4 --out C:/x",
+    "python -m edit_studio render work/x.json --work-dir ../other", "ffmpeg -i ../a work/a.mp4",
+    "ffmpeg -i a.mp4 ../a.mp4", "ffmpeg -i a.mp4 vidgen/a.mp4", "ffmpeg -i a.mp4 a.mp4 work/b.mp4",
+    "ffmpeg -i a.mp4 -vf metadata=mode=print:file=outside work/a.mp4",
+    "ffmpeg -i a.mp4 -filter_complex x output/v.mp4", "ffmpeg -report -i a.mp4 output/v.mp4",
+    "ffmpeg -i a.mp4 -passlogfile other output/v.mp4", "ffmpeg -i a.mp4 -progress ../x work/v.mp4",
+    "ffmpeg -i a.mp4 -f tee output/a", "ffmpeg -i https://example.org/clip.mp4 work/out.mp4",
+    "ffprobe -o outside input/a.mp4", "ffprobe -f lavfi movie=x", "ffmpeg -i a.mp4 work/a:stream",
+])
+def test_no_automatic_execution(check, cmd):
+    assert check(cmd).decision == "ask"
+
+
+@pytest.mark.parametrize("cmd", [
+    "python -m vidgen build projects/p.json", r".venv\Scripts\python.exe -X utf8 -m vidgen build p",
+    "python -mvidgen build p", "python -m vidgen 'build' p",
+])
+def test_only_mcp_can_build(check, cmd):
+    for mode in ("auto", "ask", "plan"):
+        result = check(cmd, mode, cmd)
+        assert (result.decision, result.reason) == ("deny", "Dùng công cụ video_build")
+
+
+@pytest.mark.parametrize("cmd", [
+    "higgsfield generate", "python -m fal_client", "curl https://fal.ai", "rg FAL_KEY",
+    "python -m vidgen qa projects/higgsfield-demo/project.json",
+])
+def test_paid_never_remembered(check, cmd):
+    for mode in ("auto", "ask"):
+        result = check(cmd, mode, cmd)
+        assert (result.decision, result.risk) == ("ask", "high")
+    assert check(cmd, "plan", cmd).decision == "deny"
+
+
+def test_exact_command_only(check):
+    cmd = "git status"
+    assert check(cmd, "ask", cmd).decision == "allow"
+    for other in (cmd + " ", cmd + " --short", cmd.upper(), cmd + "; git push"):
+        assert check(other, "ask", cmd).decision == "ask"
+    assert check(cmd, "plan", cmd).decision == "deny"
+    assert check(Action("write", ("projects/x",)), "ask", "projects/x").decision == "ask"
+
+
+def test_malformed_or_ambiguous_actions(check):
+    for action in (Action("read"), Action("write"), Action("command"), Action("read", ("",)),
+                   Action("read", ("projects/x",), command="git push"),
+                   Action("command", ("../file",), "git status"), Action("mcp", tool="unknown")):
+        assert check(action).decision == "ask"
+    assert check("git status", "typo").decision == "ask"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows junction")
+def test_junction_hiding_secrets(repo, check):
+    import _winapi
+    protected = repo / ".env.production"
+    protected.mkdir()
+    link = repo / "projects" / "ordinary"
+    _winapi.CreateJunction(str(protected), str(link))
+    try:
+        assert link.is_junction()
+        assert check(Action("read", ("projects/ordinary/item",))).decision == "deny"
+        assert check("cat projects/ordinary/item").decision == "deny"
+    finally:
+        link.rmdir()
+    assert protected.is_dir()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows short names")
+def test_existing_dos_alias(repo, check):
+    import ctypes
+    secret = repo / "credentials.json"
+    secret.touch()
+    buf = ctypes.create_unicode_buffer(32768)
+    length = ctypes.windll.kernel32.GetShortPathNameW(str(secret), buf, len(buf))
+    assert 0 < length < len(buf)
+    alias = os.path.basename(buf.value)
+    if alias.lower() == secret.name:
+        pytest.skip("No 8.3 alias on this volume")
+    assert check(Action("read", (alias,))).decision == "deny"
+    assert check(f"type {alias}").decision == "deny"
+
+
+def test_hardlink_cannot_grant_write_access(repo, check):
+    (repo / "code.py").touch()
+    (repo / "projects/clip").hardlink_to(repo / "code.py")
+    assert check(Action("write", ("projects/clip",))).decision == "ask"
+
+
+@pytest.mark.parametrize("cmd", [
+    "rg foo", "rg -n foo projects", "rg -n foo .", "rg -i foo projects/..",
+    "ffmpeg -i a.mp4 work/audio.mp3 -f null -", "git log --config-env=core.pager=X",
+    "python -m edit_studio render input/a.mp4 --out=../outside",
+    "python -m vidgen snap templates/x.html", "python -m vidgen dissect input/v.mp4 --out=templates",
+    "python -m vidgen plan a.json ; git push", "git status && git push",
+    "python -m vidgen qa . --out work/x --out ../y", "git log --output=../report",
+    "git status --config-env=alias.status=X", "python -m vidgen qa x -EncodedCommand test",
+])
+def test_indirect_or_implicit_access(check, cmd):
+    assert check(cmd).decision == "ask"
+
+
+@pytest.mark.parametrize("cmd", [
+    "cat .env.test", "type .env.production", r"cat .e\nv", "cat private_key.json",
+    "cat ~/.gemini/credentials.json", "type ~/.codex/auth.json.bak", "type ~/.claude/.credentials.json",
+    "get-content config/api-key.txt", "cat .env.example.local", "copy my_credentials.json work/x",
+])
+def test_more_secret_spellings(check, cmd):
+    assert check(cmd).decision == "deny"
+
+
+@pytest.mark.parametrize("action", [
+    Action("read", "foo"), Action("read", (None,)), Action("command", command=None),
+    Action("read", ("foo",), tool=None),
+])
+def test_bad_runtime_types_cannot_authorize(check, action):
+    assert check(action).decision == "ask"
+
+
+def test_project_review_tool(check):
+    assert check("python tools/empire_review.py projects/sample/project.json").decision == "allow"
+    assert check("python tools/empire_review.py ../outside.json").decision == "ask"
+
+
+@pytest.mark.parametrize("cmd", [
+    "type prod.env", "Get-Content keys.json", "cat .env.staging", "cat server.key",
+    "cat ~/.gemini/oauth_creds.json", "cat .git/credentials", "type chrome/Cookies-journal",
+])
+def test_environment_and_key_files(check, cmd):
+    assert check(cmd).decision == "deny"
+
+
+@pytest.mark.parametrize("cmd", [
+    "python tools/mp4_sheet.py output/v.mp4 --every 2.5",
+    "python -m edit_studio doctor", "python -m vidgen scaffold new-demo",
+    "python -m vidgen qa projects/x/project.json --at 0.02,0.33",
+])
+def test_documented_cli_examples(check, cmd):
+    assert check(cmd).decision == "allow"
+
+
+@pytest.mark.parametrize("cmd", [
+    "voice_studio/vs.ps1 --help", "python tools/mp4_sheet.py output/v.mp4 --every 0",
+    "python tools/mp4_sheet.py output/v.mp4 --every 0.0", "git log --ext-diff",
+    "git log --output=work/x", "pwsh -enc ABC", "git status; cmd",
+])
+def test_high_risk_commands_do_not_become_remembered(check, cmd):
+    result = check(cmd, "auto", cmd)
+    assert (result.decision, result.risk) == ("ask", "high")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows junction")
+def test_implicit_output_and_executable_junction(repo, check):
+    import _winapi
+    for folder, cmd in [
+        ("work", "python -m edit_studio mosaic input/a.mp4"),
+        ("output", "python -m edit_studio render projects/p.json"),
+        ("tools", "python tools/mp4_sheet.py output/v.mp4"),
+        ("voice_studio", "voice_studio/vs.ps1 speak --text hello"),
+    ]:
+        link = repo / folder
+        _winapi.CreateJunction(str(repo.parent), str(link))
+        try:
+            assert link.is_junction()
+            assert check(cmd).decision == "ask"
+        finally:
+            link.rmdir()
