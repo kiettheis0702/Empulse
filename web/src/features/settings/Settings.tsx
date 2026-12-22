@@ -65,7 +65,7 @@ export default function SettingsPage() {
           <>
             <section className="surface padded wrap-anywhere">
               <fieldset className="min-w-0" disabled={save.isPending}>
-                <legend className="item-title">Giao diện khi mở cổng {data.ports.ui}</legend>
+                <legend className="item-title">Giao diện mặc định</legend>
                 <div className="flex gap-x-6 flex-wrap my-1">
                   {(['next', 'gradio'] as const).map((mode) => (
                     <label key={mode} className="inline-flex items-center gap-2 min-h-11 cursor-pointer">
@@ -81,7 +81,7 @@ export default function SettingsPage() {
                     </label>
                   ))}
                 </div>
-                <p className="notice">Lựa chọn áp dụng khi mở lại ViVoice từ Studio Hub hoặc lệnh ui.</p>
+                <p className="notice text-balance">Áp dụng khi mở lại ViVoice từ Studio Hub hoặc bằng lệnh ui.</p>
                 {data.environment && (
                   <p className="warn">Biến VIVOICE_UI đang ưu tiên {names[data.ui]} trên máy chủ này.</p>
                 )}

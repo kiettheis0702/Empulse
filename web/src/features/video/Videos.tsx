@@ -52,19 +52,22 @@ export default function Videos() {
   }
   const { newChat } = useApp()
   const starting = useRef(false)
+  const [problem, report] = useState('')
   async function start(prefix = '') {
     if (starting.current) return
     starting.current = true
     try {
       await newChat(prefix)
-    } catch (e) {
-      window.alert((e as Error).message)
     } finally {
       starting.current = false
     }
   }
-  const create = (
-    <button className="btn-primary" data-new="" onClick={() => start()}>
+  function create() {
+    report('')
+    start().catch((e: Error) => report(e.message))
+  }
+  const createButton = (
+    <button className="btn-primary" data-new="" onClick={create}>
       <Plus aria-hidden />
       Video mới
     </button>
@@ -87,7 +90,7 @@ export default function Videos() {
               onChange={(e) => update({ q: e.target.value })}
             />
           </label>
-          {!empty && create}
+          {!empty && createButton}
         </div>
         <div className="library-filters">
           <div className="status-filter" role="group" aria-label="Trạng thái">
@@ -132,6 +135,12 @@ export default function Videos() {
             <option value="name">Theo tên</option>
           </FieldSelect>
         </div>
+        {problem && (
+          <div className="library-note" role="alert">
+            <CircleAlert aria-hidden />
+            {problem}
+          </div>
+        )}
         {!bare && issue && (
           <div className="library-note" role="alert">
             <CircleAlert aria-hidden />
@@ -160,7 +169,7 @@ export default function Videos() {
               <p className="meta">
                 Video dựng xong sẽ tự hiện ở đây. Bắt đầu bằng một ý tưởng, một bài viết hoặc một đoạn quay.
               </p>
-              {create}
+              {createButton}
             </div>
           ) : bare ? (
             <div className="library-empty">

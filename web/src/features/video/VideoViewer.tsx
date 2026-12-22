@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   Captions,
+  CircleAlert,
   ChevronRight,
   Download,
   FileX2,
@@ -38,6 +39,13 @@ export function webVtt(srt: string) {
   )
 }
 
+// The status alone, without buffering an entire MP4 in memory.
+async function probe(url: string) {
+  const res = await fetch(url, { headers: { Range: 'bytes=0-0' } })
+  await res.body?.cancel()
+  return res.status
+}
+
 function useSubtitles(url: string | null) {
   const [source, setSource] = useState('')
   useEffect(() => {
@@ -65,11 +73,12 @@ interface Props {
   close: () => void
   missing: Set<string>
   markMissing: (x: Version) => void
-  chat: (version?: Version) => void
+  chat: (version?: Version) => Promise<void>
 }
 
 export function VideoViewer({ video: v, close, missing, markMissing, chat }: Props) {
   const [id, select] = useState(v.versions[0]?.id)
+  const [problem, report] = useState('')
   const x = v.versions.find((q) => q.id === id) ?? v.versions[0]
   const main = v.versions.filter((q) => q.kind === 'Video')
   const other = v.versions.filter((q) => q.kind !== 'Video')
@@ -100,6 +109,15 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
     return () => window.removeEventListener('keydown', escape)
   }, [panel, close])
 
+  function talk(version?: Version) {
+    report('')
+    chat(version).catch((e: Error) => report(e.message))
+  }
+  const alert = problem && (
+    <p role="alert" className="warn mt-3">
+      {problem}
+    </p>
+  )
   function row(q: Version) {
     return (
       <button
@@ -108,7 +126,10 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
         data-version={v.versions.indexOf(q)}
         title={q.name}
         aria-current={x === q ? 'true' : undefined}
-        onClick={() => select(q.id)}
+        onClick={() => {
+          report('')
+          select(q.id)
+        }}
       >
         <Play aria-hidden />
         <span className="min-w-0">
@@ -136,11 +157,12 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
           <>
             <p>Video này đã có kịch bản nhưng chưa dựng lần nào.</p>
             <div className="viewer-actions">
-              <button className="btn-primary" data-chat="build" onClick={() => chat()}>
+              <button className="btn-primary" data-chat="build" onClick={() => talk()}>
                 <MessageSquare aria-hidden />
                 Chat để dựng
               </button>
             </div>
+            {alert}
           </>
         ) : (
           <>
@@ -150,8 +172,10 @@ export function VideoViewer({ video: v, close, missing, markMissing, chat }: Pro
               version={x}
               missing={missing.has(stamp(x))}
               markMissing={() => markMissing(x)}
-              edit={() => chat(x)}
+              edit={() => talk(x)}
+              report={report}
             />
+            {alert}
             <section className="versions" aria-label="Phiên bản">
               <h3>
                 {main.length ? 'Bản chính' : 'Bản thử'} <span>{main.length || other.length}</span>
@@ -199,13 +223,15 @@ interface PlayerProps {
   missing: boolean
   markMissing: () => void
   edit: () => void
+  report: (problem: string) => void
 }
-function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerProps) {
+function Playback({ video: v, version: x, missing, markMissing, edit, report }: PlayerProps) {
   const ref = useRef<HTMLVideoElement>(null)
   const [position, seek] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [muted, mute] = useState(false)
   const [captions, show] = useState(true)
+  const [broken, setBroken] = useState(false)
   const source = useSubtitles(x.srt)
   const play = playing ? 'Tạm dừng' : 'Phát'
   const sound = muted ? 'Bật tiếng' : 'Tắt tiếng'
@@ -218,7 +244,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
       stop()
       el?.pause()
     }
-  }, [missing])
+  }, [missing, broken])
   useEffect(() => {
     const track = ref.current?.textTracks[0]
     if (track) track.mode = captions ? 'showing' : 'disabled'
@@ -227,32 +253,35 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
     const el = ref.current
     if (!el) return
     if (el.paused)
-      void el.play().catch(() => {
-        if (el.error) markMissing()
-      })
+      // A media error is handled by onError; other rejections only mean that a pause came first.
+      void el.play().catch(() => {})
     else el.pause()
   }
+  // A lost file and a codec the browser cannot play raise the same media error.
+  async function diagnose() {
+    const status = await probe(x.url).catch(() => 0)
+    if (status === 404) markMissing()
+    else setBroken(true)
+  }
   async function reveal() {
+    report('')
     try {
       await api('videos-library/media/' + encodeURIComponent(x.id) + '/reveal', {})
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) markMissing()
-      else window.alert((e as Error).message)
+      else report((e as Error).message)
     }
   }
   async function download(url: string) {
-    // Verify the file still exists without buffering the entire MP4 in memory.
-    try {
-      const res = await fetch(url, { headers: { Range: 'bytes=0-0' } })
-      await res.body?.cancel()
-      if (res.status === 404) {
-        if (url !== x.srt) markMissing()
-        else window.alert('Không còn tệp')
-        return
-      }
-      if (!res.ok) throw new Error()
-    } catch {
-      window.alert('Không tải được tệp. Hãy thử lại.')
+    report('')
+    const status = await probe(url).catch(() => 0)
+    if (status === 404) {
+      if (url !== x.srt) markMissing()
+      else report('Không còn tệp phụ đề trên máy.')
+      return
+    }
+    if (status >= 400 || !status) {
+      report('Không tải được tệp. Hãy thử lại.')
       return
     }
     const a = document.createElement('a')
@@ -269,6 +298,11 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
               <FileX2 aria-hidden />
               Không còn tệp này trên máy. Chọn bản khác bên dưới.
             </div>
+          ) : broken ? (
+            <div className="viewer-missing" role="alert">
+              <CircleAlert aria-hidden />
+              Không phát được bản này ở đây. Tải về để xem.
+            </div>
           ) : (
             <>
               <video
@@ -284,7 +318,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
                 }}
                 onPause={() => setPlaying(false)}
                 onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
-                onError={markMissing}
+                onError={diagnose}
               >
                 {source && <track kind="subtitles" srcLang="vi" label="Tiếng Việt" src={source} default />}
               </video>
@@ -326,7 +360,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
         </dl>
       </div>
       <div className="transport">
-        <button className="icon-btn" title={play} aria-label={play} disabled={missing} onClick={toggle}>
+        <button className="icon-btn" title={play} aria-label={play} disabled={missing || broken} onClick={toggle}>
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <input
@@ -335,7 +369,7 @@ function Playback({ video: v, version: x, missing, markMissing, edit }: PlayerPr
           max={x.duration}
           value={position}
           aria-label="Vị trí phát"
-          disabled={missing}
+          disabled={missing || broken}
           onChange={(e) => {
             if (ref.current) ref.current.currentTime = +e.target.value
           }}

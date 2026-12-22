@@ -152,7 +152,8 @@ while renders are active.
 Render page links in a horizontally scrollable tab bar for Giọng đọc and Công cụ.
 Tabs are 52px high on desktop and 48px below 1024px. Center the active tab in view.
 Keep the repeated page name in a screen-reader-only h2 and align header actions right.
-Keep the mobile Giọng đọc and Lịch sử controls inside Tạo giọng.
+Below 1024px switch between Giọng đọc and Lịch sử inside Tạo giọng with a segmented control,
+never a second underlined tab row.
 
 ## Video library and viewer
 
@@ -167,6 +168,8 @@ use a full-screen modal dialog. Return focus to the card on close. Landscape vid
 the facts below the screen. Portrait video places them beside it. Keep playback, captions,
 downloads and folder actions tied to the selected version. Show main versions first,
 followed by expandable trials when both exist. A missing file leaves other versions available.
+Keep an unplayable file downloadable and say so on the screen. Report a failed action in place
+with `role="alert"`, under the viewer actions or in `.library-note`. Never use `window.alert`.
 
 ## Page skeleton
 

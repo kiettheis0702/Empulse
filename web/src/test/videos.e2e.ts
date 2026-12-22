@@ -147,6 +147,34 @@ test('Phụ đề, tải và mở đúng bản, tệp mất không khóa bản k
   await expect(page.locator('.video-card').first()).toHaveAttribute('data-missing', 'false')
 })
 
+test('Bản không phát được vẫn tải được, lỗi thao tác hiện ngay trong trang', async ({ page }) => {
+  const { data } = await setup(page)
+  const [first] = data.items[0].versions
+  page.on('dialog', () => {
+    throw new Error('Không dùng hộp thoại của trình duyệt')
+  })
+  await page.route('**' + first.url, (r) => r.fulfill({ body: 'hỏng', contentType: 'video/mp4' }))
+  await page.route('**/reveal', (r) =>
+    r.fulfill({ status: 503, json: { detail: 'Không mở được File Explorer.' } }),
+  )
+  await page.route('**/studio-chat/conversations', (r) =>
+    r.request().method() === 'POST'
+      ? r.fulfill({ status: 503, json: { detail: 'Chưa tạo được hội thoại.' } })
+      : r.fallback(),
+  )
+  await page.goto('/studio/#/video?key=thu-bau-troi-xanh')
+  const viewer = page.locator('.viewer')
+  await expect(viewer.locator('.viewer-missing')).toContainText('Không phát được bản này')
+  await expect(page.locator('.video-card').first()).toHaveAttribute('data-missing', 'false')
+  await expect(viewer.getByText('Tải MP4')).toBeEnabled()
+  await viewer.getByText('Mở thư mục').click()
+  await expect(viewer.locator('p[role=alert]')).toHaveText('Không mở được File Explorer.')
+  await viewer.getByText('Chat để sửa').click()
+  await expect(viewer.locator('p[role=alert]')).toHaveText('Chưa tạo được hội thoại.')
+  await page.getByText('Video mới', { exact: true }).click()
+  await expect(page.locator('.library-note')).toHaveText('Chưa tạo được hội thoại.')
+})
+
 test('Mở video dừng giọng, phát giọng dừng video, quay lại còn lời', async ({ page }) => {
   await setup(page)
   await page.goto('/studio/#/tao-giong')
