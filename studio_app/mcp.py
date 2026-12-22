@@ -78,10 +78,6 @@ def call(state, cid, name, args):
     runner = state.chat_runner
     db, projects = runner.store, runner.projects
     conv = db.get(cid) if cid else {}
-    if cid and conv["mode"] == "plan":
-        verdict = judge(Action("mcp", tool=name), mode="plan", repo=runner.repo, voice_root=db.root.parent.parent)
-        if verdict.decision != "allow":
-            raise ValueError(verdict.reason)
     if name == "video_list":
         return projects.list()
     if name == "video_open":
@@ -135,7 +131,21 @@ def dispatch(state, cid, method, params):
     name = params.get("name")
     if not isinstance(name, str) or name not in tools:
         raise ValueError("Công cụ không hợp lệ.")
-    args = tools[name][0].model_validate(params.get("arguments", {})).model_dump(exclude_none=True)
+    inputs = params.get("arguments", {})
+    args = tools[name][0].model_validate(inputs).model_dump(exclude_none=True)
+    if cid:
+        runner = state.chat_runner
+        conv = runner.store.get(cid)
+        verdict = judge(Action("mcp", tool=name), mode=conv["mode"], repo=runner.repo,
+                        voice_root=runner.store.root.parent.parent)
+        if verdict.decision == "deny":
+            raise ValueError(verdict.reason)
+        # A saved app-server allow rule must not bypass Hỏi trước.
+        if verdict.decision == "ask" and conv["engine"] == "codex":
+            with runner.lock:
+                chat = runner.chats.get(cid)
+                if not chat or not chat.session or not chat.session.consume_mcp_approval(name, inputs):
+                    raise ValueError(verdict.reason)
     result = call(state, cid, name, args)
     text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
     return dict(content=[dict(type="text", text=text)])

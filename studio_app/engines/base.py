@@ -42,6 +42,9 @@ class EngineSession(Protocol):
 class Engine(Protocol):
     id: str
     label: str
+    files: str
+    question: str
+    asks_permission: bool
 
     def probe(self) -> dict: ...
     def open(self, spec: SessionSpec, emit: Callable[[Event], None], decide: Decide) -> EngineSession: ...

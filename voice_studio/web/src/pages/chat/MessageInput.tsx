@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQueries } from '@tanstack/react-query'
 import { ArrowUp, Paperclip, Square, X } from 'lucide-react'
 import { FieldSelect } from '../../FieldSelect'
 import {
@@ -6,6 +7,7 @@ import {
   editChat,
   engines,
   modes,
+  probe,
   sendMessage,
   upload,
   type Conversation,
@@ -102,7 +104,35 @@ export function MessageInput({ chat, current, editor, update }: Props) {
   const settings = current ?? defaults
   const [drag, setDrag] = useState(false)
   const empty = !draft.text.trim() && !draft.files.length
-  const models = engines.find((e) => e.id === settings.engine)?.models ?? []
+  const checks = useQueries({
+    queries: engines.map(({ id }) => ({
+      queryKey: ['studio-chat', 'engine', id],
+      queryFn: () => probe(id),
+      staleTime: 60000,
+      retry: false,
+    })),
+  })
+  const options = engines.map((engine, i) => {
+    const { data, refetch, isFetching } = checks[i]
+    const status = data?.installed === false ? 'Chưa cài' : data?.signed_in === false ? 'Chưa đăng nhập' : ''
+    return { ...engine, status, data, refetch, isFetching }
+  })
+  const selected = options.find((e) => e.id === settings.engine) ?? options[0]
+  const automatic = selected.id === 'antigravity'
+  const available = selected.id === 'claude' ? ['opus', 'sonnet', 'haiku'] : (selected.data?.models ?? [])
+  const models =
+    settings.model && !available.includes(settings.model) ? [settings.model, ...available] : available
+  function choose(id: string) {
+    const next = options.find((o) => o.id === id)!
+    const history = current && chat.events.length ? ' Trợ lý mới sẽ nhận tối đa 20 tin gần nhất.' : ''
+    if (next.warning && !confirm(next.warning + history + ' Dùng ' + next.label + ' cho hội thoại này?')) return
+    void change({
+      engine: id,
+      model: null,
+      mode: id === 'antigravity' ? 'auto' : settings.mode,
+      confirm_limited_permissions: !!next.warning,
+    })
+  }
   const composing = useRef(false)
   async function change(patch: Partial<Settings>) {
     if (!current) {
@@ -121,7 +151,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
   }
   // The empty workspace gets a server ID only on first send or upload.
   async function submit(files?: File[]) {
-    if (busy) return
+    if (busy || (!files && selected.status)) return
     if (!files && empty) {
       setHint('Nhập tin nhắn hoặc đính kèm tệp.')
       field.current?.focus()
@@ -199,6 +229,23 @@ export function MessageInput({ chat, current, editor, update }: Props) {
   }
   return (
     <div className="chat-compose">
+      {selected.status ? (
+        <p className="meta warn" role="status">
+          {selected.status} {selected.label}.{' '}
+          {selected.data?.installed && (
+            <>
+              Chạy <code>{selected.login}</code>.{' '}
+            </>
+          )}
+          <button className="btn" disabled={selected.isFetching} onClick={() => selected.refetch()}>
+            Kiểm tra lại
+          </button>
+        </p>
+      ) : selected.warning ? (
+        <p className="meta warn" role="status">
+          {selected.warning}
+        </p>
+      ) : null}
       {chat.offline && (
         <p role="alert" className="warn">
           Mất kết nối. Đang thử kết nối lại… <button onClick={() => location.reload()}>Tải lại trang</button>
@@ -307,40 +354,45 @@ export function MessageInput({ chat, current, editor, update }: Props) {
           <div className="chat-settings">
             <FieldSelect
               aria-label="Trợ lý"
-              disabled={chat.running || busy}
+              title={selected.label}
+              disabled={chat.running || chat.building || busy}
               value={settings.engine}
-              onChange={(e) => change({ engine: e.target.value, model: null })}
+              onChange={(e) => choose(e.target.value)}
             >
-              {engines.map((o) => (
+              {options.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label}
+                  {o.status && ' · ' + o.status}
                 </option>
               ))}
             </FieldSelect>
             <FieldSelect
               aria-label="Mô hình"
-              disabled={chat.running || busy}
+              title={settings.model ?? 'Mặc định'}
+              disabled={chat.running || chat.building || busy || !!selected.status || !models.length}
               value={settings.model ?? ''}
               onChange={(e) => change({ model: e.target.value || null })}
             >
               <option value="">Mặc định</option>
               {models.map((m) => (
                 <option key={m} value={m}>
-                  {m[0].toUpperCase() + m.slice(1)}
+                  {selected.id === 'claude' ? m[0].toUpperCase() + m.slice(1) : m}
                 </option>
               ))}
             </FieldSelect>
             <FieldSelect
               aria-label="Quyền"
-              disabled={chat.running || busy}
+              disabled={chat.running || chat.building || busy || automatic}
               value={settings.mode}
               onChange={(e) => change({ mode: e.target.value as Settings['mode'] })}
             >
-              {Object.entries(modes).map(([v, label]) => (
-                <option key={v} value={v}>
-                  {label}
-                </option>
-              ))}
+              {Object.entries(modes)
+                .filter(([v]) => !automatic || v === 'auto')
+                .map(([v, label]) => (
+                  <option key={v} value={v}>
+                    {label}
+                  </option>
+                ))}
             </FieldSelect>
           </div>
           <div className="ml-auto flex gap-2">
@@ -351,7 +403,12 @@ export function MessageInput({ chat, current, editor, update }: Props) {
               </button>
             )}
             {(!chat.running || !empty) && (
-              <button className="btn-primary" aria-disabled={empty} disabled={busy} onClick={() => submit()}>
+              <button
+                className="btn-primary"
+                aria-disabled={empty}
+                disabled={busy || !!selected.status}
+                onClick={() => submit()}
+              >
                 <ArrowUp aria-hidden />
                 {chat.running ? 'Xếp hàng' : 'Gửi'}
               </button>

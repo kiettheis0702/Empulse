@@ -326,7 +326,23 @@
 .chat-controls .file-picker:hover svg {
   color: var(--foreground);
 }
+.chat-engine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chat-engine::before,
+.chat-engine::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border-strong);
+}
+.chat-settings .select-field {
+  min-width: 0;
+  max-width: 14rem;
+}
 .chat-settings select.field {
+  text-overflow: ellipsis;
   padding-left: 8px;
   padding-right: 26px;
   background: var(--raised);
@@ -418,7 +434,7 @@
     width: 100%;
     order: 1;
     display: grid;
-    grid-template-columns: 0.9fr 1.08fr 1fr;
+    grid-template-columns: minmax(94px, 1fr) minmax(0, 1.15fr) 0.95fr;
   }
   .chat-settings select.field {
     font-size: 0.75rem;

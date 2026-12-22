@@ -32,9 +32,12 @@ def test_session_token_and_tools(client, setup_video, tmp_path):
     runner.submit(cid, dict(client_id="a", text="plain"))
     wait_for(lambda: events(runner.store, cid, "turn_end"))
     args = json.loads((tmp_path / "launch.jsonl").read_text())
-    entry = json.loads(args[args.index("--mcp-config")+1])["mcpServers"]["studio"]
+    from pathlib import Path
+    config = Path(args[args.index("--mcp-config")+1])
+    entry = json.loads(config.read_text(encoding="utf-8"))["mcpServers"]["studio"]
     assert entry["url"] == str(client.base_url).rstrip("/") + "/mcp"
     token = entry["headers"]["Authorization"].split()[1]
+    assert token not in str(args)
     assert len(rpc(client, token, "tools/list").json()["result"]["tools"]) == 10
     def call(name, **arguments):
         return rpc(client, token, "tools/call", name=name, arguments=arguments).json()
@@ -53,6 +56,7 @@ def test_session_token_and_tools(client, setup_video, tmp_path):
     assert call("video_check", slug="demo")["result"]
     assert "result" in call("voice_search", query="test")
     assert client.delete(f"/v1/studio-chat/conversations/{cid}").is_success
+    assert not config.exists()
     assert rpc(client, token, "tools/list").status_code == 401
 
 

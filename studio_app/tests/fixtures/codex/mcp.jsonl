@@ -1,0 +1,4 @@
+{"jsonrpc":"2.0","method":"item/started","params":{"item":{"id":"m","type":"mcpToolCall","server":"studio","tool":"video_check","arguments":{"slug":"demo"}}}}
+{"jsonrpc":"2.0","id":55,"method":"mcpServer/elicitation/request","params":{"serverName":"studio","mode":"form","_meta":{"codex_approval_kind":"mcp_tool_call","tool_name":"video_check","tool_params":{"slug":"demo"}}}}
+{"jsonrpc":"2.0","method":"item/agentMessage/delta","params":{"itemId":"one","delta":"waiting"}}
+{"jsonrpc":"2.0","method":"turn/completed","params":{"turn":{"status":"interrupted"}}}
