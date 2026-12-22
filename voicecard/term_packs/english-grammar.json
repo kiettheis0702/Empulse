@@ -1,0 +1,13 @@
+[
+  {"write": "WILL NOT", "say": "Guyl nót", "heard": ["will not", "wheel not"]},
+  {"write": "WILL", "say": "Guyl", "heard": ["will", "wheel"]},
+  {"write": "WON'T", "say": "Guôn", "heard": ["won't"]},
+  {"write": "WON’T", "say": "Guôn", "heard": ["won’t"]},
+  {"write": "NOT", "say": "nót", "heard": ["not"]},
+  {"write": "TO BE", "say": "tu bi", "heard": ["to be"]},
+  {"write": "V2", "say": "vê hai"},
+  {"write": "ES", "say": "e ét"},
+  {"write": "ED", "say": "e đê"},
+  {"write": "to verb", "say": "tu vớp", "heard": ["to verb"]},
+  {"write": "Unit", "say": "U nít", "heard": ["unit"]}
+]

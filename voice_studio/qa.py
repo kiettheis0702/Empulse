@@ -14,6 +14,7 @@ from __future__ import annotations
 import difflib
 import re
 import unicodedata
+from collections.abc import Mapping, Sequence
 from itertools import zip_longest
 
 import numpy as np
@@ -272,6 +273,56 @@ def _comparison_tokens(expected: str, actual: str, expand_asr: bool) -> tuple[li
                     if a + 1 < len(exp) and exp[a + 1] in _OPERANDS:
                         act[b] = "sin"
     return exp, act
+
+
+def accept_heard(expected: list[str], actual: list[str], accepts: Mapping[str, Sequence[str]]) -> list[str]:
+    """Allow complete ASR alternatives for expected spoken phrases only."""
+    positions = {}
+    for phrase, variants in sorted(accepts.items(), key=lambda item: -len(item[0])):
+        words = normalize_for_compare(phrase).split()
+        for i in range(len(expected)):
+            if words and expected[i:i + len(words)] == words:
+                positions.setdefault(i, (words, variants))
+    return _accept_at(expected, actual, positions)
+
+
+def _accept_at(expected: list[str], actual: list[str],
+               positions: dict[int, tuple[list[str], Sequence[str]]]) -> list[str]:
+    """Word edit alignment with zero-cost edges for declared alternatives at their exact offsets."""
+    if not positions or expected == actual:
+        return actual
+    n, m = len(expected), len(actual)
+    costs = [list(range(m + 1))] + [[i] + [0] * m for i in range(1, n + 1)]
+    previous = {}
+    endings = {}
+    for start, (words, variants) in positions.items():
+        if words and expected[start:start + len(words)] == words:
+            for variant in variants:
+                heard = normalize_for_compare(variant, expand_asr=True).split()
+                if heard:
+                    endings.setdefault(start + len(words), []).append((start, heard))
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            cost, a, b = min(
+                (costs[i - 1][j - 1] + (expected[i - 1] != actual[j - 1]), i - 1, j - 1),
+                (costs[i - 1][j] + 1, i - 1, j),
+                (costs[i][j - 1] + 1, i, j - 1),
+            )
+            for start, heard in endings.get(i, ()):
+                k = j - len(heard)
+                if k >= 0 and actual[k:j] == heard and costs[start][k] < cost:
+                    cost, a, b = costs[start][k], start, k
+                    previous[i, j] = (a, b, True)
+            costs[i][j] = cost
+            previous.setdefault((i, j), (a, b, False))
+    result = actual.copy()
+    i, j = n, m
+    while i and j:
+        a, b, accepted = previous[i, j]
+        if accepted:
+            result[b:j] = expected[a:i]
+        i, j = a, b
+    return result
 
 
 def _protected_rule(words: list[str], index: int) -> str | None:
@@ -579,6 +630,11 @@ class PronunciationReranker:
                     take.qa_notes.append("Bản chép có thể bịa lời kêu gọi, cần nghe đối chiếu trước khi quyết định.")
                 spoken_asr = _expand_bilingual_digits(take.asr_text, chunk)
                 exp_toks, act_toks = _comparison_tokens(expected, spoken_asr, True)
+                if chunk.normalized.heard_at:
+                    act_toks = _accept_at(exp_toks, act_toks, {
+                        i: (normalize_for_compare(term.say).split(), term.heard)
+                        for i, term in chunk.normalized.heard_at.items()
+                    })
                 exp_norm = " ".join(exp_toks)
                 act_norm = take.asr_text_compared = " ".join(act_toks)
 

@@ -24,8 +24,10 @@ from typing import Callable
 import numpy as np
 import soundfile as sf
 
+from voicecard.terms import Term, TermSet
+
 from .align import AlignedWord, ChunkForcedAligner, export_srt
-from .chunker import ProsodicChunker, SpeechChunk
+from .chunker import ProsodicChunker, SpeechChunk, _estimate_syllables
 from .config import LORAS_DIR, OUTPUTS_DIR, STUDIO_DATA_ROOT, VOICES_DIR, release_gpu_memory
 from .engines.base import CandidateTake, ChunkSynthResult, SynthesisConfig
 from .runtime.errors import check_cancelled, checkpoint
@@ -45,7 +47,7 @@ VieNeuV3TurboEngine = None
 # Total takes per chunk (first pass + self-heal retries) when ASR verification is on.
 MAX_TAKES_PER_CHUNK = 4
 TAKE_SYNTH_VERSION = "1"   # bump when synthesis logic changes (invalidates cached WAVs)
-TAKE_QA_VERSION = "5"      # Contextual ASR comparison and time-localized listening flags
+TAKE_QA_VERSION = "6"      # Position-specific accepted ASR readings
 
 
 @dataclass
@@ -370,6 +372,11 @@ def _take_cache_key(
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:20]
 
 
+def _qa_terms(heard_at: dict[int, Term] | None) -> list:
+    # A new ASR spelling requires rescoring but does not change the waveform.
+    return [[i, t.say, *t.heard] for i, t in (heard_at or {}).items()]
+
+
 def _load_cached_take(
     cache_dir: Path,
     key: str,
@@ -378,6 +385,7 @@ def _load_cached_take(
     use_asr: bool,
     has_timbre: bool,
     bilingual: bool = True,
+    heard_at: dict[int, Term] | None = None,
 ) -> CandidateTake | None:
     wav_p = cache_dir / f"{key}.wav"
     json_p = cache_dir / f"{key}.json"
@@ -402,6 +410,7 @@ def _load_cached_take(
             allow_qa
             and meta.get("qa_scored")
             and meta.get("qa_version") == TAKE_QA_VERSION
+            and meta.get("qa_terms", []) == _qa_terms(heard_at)
             and bool(meta.get("qa_use_asr")) == bool(use_asr)
             and bool(meta.get("qa_has_timbre")) == bool(has_timbre)
         ):
@@ -432,6 +441,7 @@ def _save_cached_take(
     qa_scored: bool,
     use_asr: bool,
     has_timbre: bool,
+    heard_at: dict[int, Term] | None = None,
 ) -> None:
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
@@ -449,6 +459,7 @@ def _save_cached_take(
             "mode_used": tk.mode_used,
             "qa_scored": qa_scored,
             "qa_version": TAKE_QA_VERSION if qa_scored else None,
+            "qa_terms": _qa_terms(heard_at),
             "qa_use_asr": bool(use_asr),
             "qa_has_timbre": bool(has_timbre),
             "asr_text": tk.asr_text,
@@ -495,6 +506,7 @@ def _synth_take(
             use_asr=cfg.enable_asr_rerank,
             has_timbre=has_timbre,
             bilingual=ch.normalized.has_english,
+            heard_at=ch.normalized.heard_at,
         )
         if hit is not None:
             log(f"  [Cache]{spk_tag} Câu {ch.index + 1}/{n_chunks} · take {k + 1} (trúng cache)")
@@ -544,6 +556,7 @@ class VoiceStudioPipeline:
         progress_event: Callable[[dict], None] | None = None,
         selected_chunks: list[SpeechChunk] | None = None,
         project_id: str | None = None,
+        terms: TermSet | None = None,
     ) -> StudioJobResult:
         cfg = config or SynthesisConfig()
         log = progress_cb or (lambda msg: None)
@@ -554,9 +567,11 @@ class VoiceStudioPipeline:
 
         log("1/5 Đang nạp / chuẩn hóa hồ sơ giọng clone...")
         profile = resolve_or_enroll_voice(voice, transcript=voice_transcript, lora_path=lora_path)
-        # Dialogue shares the primary voice's lexicon, reset on every request.
-        self.chunker.normalizer.set_voice_lexicon(profile.dir / "lexicon.json")
-        self.chunker.normalizer.project = project
+        # Never install request-specific terms on the pipeline's shared chunker.
+        chunker = ProsodicChunker() if terms and terms.fingerprint else self.chunker
+        chunker.normalizer.terms = terms
+        chunker.normalizer.set_voice_lexicon(profile.dir / "lexicon.json")
+        chunker.normalizer.project = project
         if (profile.extra or {}).get("prompt_text_review"):
             log("  ⚠ prompt_text của giọng này có chữ số/ký hiệu: nghe prompt_48k.wav và sửa prompt_text.txt nếu đọc khác.")
         if profile.lora_path:
@@ -567,11 +582,17 @@ class VoiceStudioPipeline:
             # Project jobs keep the original dialogue context, even for a single replacement.
             from dataclasses import replace
             chunks = [replace(chunk, index=i) for i, chunk in enumerate(selected_chunks)]
+            for ch in chunks:
+                if (terms and terms.fingerprint) or any(
+                    row["entry_id"].startswith("term:") for row in ch.normalized.applied
+                ):
+                    ch.normalized = chunker.normalizer.normalize(ch.raw_text, voice_id=ch.voice_id)
+                    ch.syllable_estimate = _estimate_syllables(ch.normalized.voxcpm_text)
         elif scenes:
-            chunks: list[SpeechChunk] = self.chunker.chunk_scenes(scenes, auto_en=True)
+            chunks: list[SpeechChunk] = chunker.chunk_scenes(scenes, auto_en=True)
         else:
-            chunks = self.chunker.chunk_text(text or "", auto_en=True)
-        for cw in getattr(self.chunker, "last_warnings", []):
+            chunks = chunker.chunk_text(text or "", auto_en=True)
+        for cw in getattr(chunker, "last_warnings", []):
             log(f"  ⚠ {cw}")
         if not chunks:
             raise ValueError("Kịch bản sau chuẩn hóa không có nội dung để đọc.")
@@ -683,6 +704,7 @@ class VoiceStudioPipeline:
                             ck,
                             t,
                             qa_scored=True,
+                            heard_at=ch.normalized.heard_at,
                             use_asr=cfg.enable_asr_rerank,
                             has_timbre=(ch_emb is not None),
                         )
@@ -880,6 +902,7 @@ class VoiceStudioPipeline:
                 assembled.wav_path,
                 assembled.chunk_spans,
                 use_whisper_words=cfg.enable_asr_rerank,
+                normalizer=chunker.normalizer,
             )
             if cfg.enable_asr_rerank:
                 from .qa import probe_english_spans
@@ -1112,6 +1135,7 @@ class VoiceStudioPipeline:
         config: SynthesisConfig | None = None,
         out_dir: Path | None = None,
         progress_cb: Callable[[str], None] | None = None,
+        terms: TermSet | None = None,
     ) -> StudioJobResult:
         """Read `scenes[].narration` directly from a `gen-video` project.json and render all voice assets."""
         pj = Path(project_json_path).resolve()
@@ -1145,6 +1169,7 @@ class VoiceStudioPipeline:
             project_id=slug,
             job_name=f"project-{slug}",
             project=slug,
+            terms=terms,
             progress_cb=progress_cb,
         )
 

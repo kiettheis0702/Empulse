@@ -35,3 +35,10 @@ testpaths = ["tests", "vidgen/tests", "edit_studio/tests", "studio_hub/tests", "
 # No fixed --basetemp: concurrent sessions sharing one basetemp wipe each other's tmp files.
 # conftest.py points pytest's numbered per-run temp dirs at work/pytest-tmp instead.
 markers = ["integration: needs network, Chrome or ffmpeg"]
+
+[tool.setuptools.packages.find]
+include = ["voicecard*", "media_common*", "vidgen*", "edit_studio*", "studio_hub*", "voice_studio*"]
+exclude = ["voice_studio.web*", "*.tests", "*.tests.*"]
+
+[tool.setuptools.package-data]
+voicecard = ["term_packs/*.json"]

@@ -19,6 +19,8 @@ from typing import Literal
 
 from sea_g2p import Normalizer as SeaNormalizer
 
+from voicecard.terms import Term, TermSet
+
 from .config import STUDIO_DATA_ROOT
 from . import lexicon
 
@@ -259,6 +261,11 @@ _RULE_BOUNDARY = re.compile(
     "|".join((r"<(?P<tag>en|math)>(?P<body>.*?)</(?P=tag)>", RE_EMOTION_TAG.pattern,
               RE_EMAIL.pattern, RE_URL_DOMAIN.pattern)), re.IGNORECASE | re.DOTALL,
 )
+_TERM_BOUNDARY = re.compile(
+    r"\b(?:[a-z][a-z0-9+.-]*://|www\.|(?:[\w-]+\.)+[a-z]{2,}(?=[:/?#]))[^\s<>]+|"
+    r"\b[\w.%+-]+@[\w.-]+\.\w+\b|" + _RULE_BOUNDARY.pattern,
+    _RULE_BOUNDARY.flags,
+)
 
 _DOMAIN_PART_SPOKEN: dict[str, str] = {
     "edu": "e đu",
@@ -405,6 +412,7 @@ class NormalizedResult:
     has_english: bool = False
     warnings: list[str] = field(default_factory=list)
     applied: list[dict] = field(default_factory=list)
+    heard_at: dict[int, Term] = field(default_factory=dict)  # spoken token index, not a global alias
 
 
 def _default_lexicon_path() -> Path:
@@ -495,7 +503,9 @@ class VietnameseTextNormalizer:
     """Production normalizer bridging Vbee-style rules, STEM formulas, and sea-g2p."""
 
     def __init__(self, custom_lexicon_path: Path | None = None, *, project: str | None = None,
-                 rules: lexicon.Lexicon | None = None, for_asr: bool = False) -> None:
+                 rules: lexicon.Lexicon | None = None, for_asr: bool = False,
+                 terms: TermSet | None = None) -> None:
+        self.terms = terms
         self.project = project
         self.rules = rules
         self.for_asr = for_asr
@@ -747,35 +757,49 @@ class VietnameseTextNormalizer:
             i += 1
         return "".join(chars)
 
-    def _apply_rules(self, raw: str, voice_id: str | None, applied: list[dict]) -> str:
+    def _apply_rules(self, raw: str, voice_id: str | None, applied: list[dict],
+                     matches: list[tuple[int, Term]]) -> str:
         rules = self.rules or lexicon.load()
-        if not rules.entries:
+        terms = self.terms if self.terms and self.terms.fingerprint else None
+        if not rules.entries and not terms:
             return raw
         if not voice_id and self._voice_lexicon:
             voice_id = self._voice_lexicon.parent.name
 
-        def replace(text: str, tag: str = "") -> str:
+        def replace(text: str, offset: int, tag: str = "") -> str:
+            def shield(start: int, term: Term) -> str:
+                matches.append((offset + start, term))
+                return f"__LITERALSHIELD{len(matches) - 1}__"
+
             formulas = ([(0, len(text))] if tag == "math"
                         else [m.span() for m in _FORMULA.finditer(text)])
             return rules.apply(text, source=text if tag == "en" else normalize_products(text),
                                voice=voice_id, project=self.project,
+                               terms=terms, shield=shield,
                                lang="en" if tag == "en" else "vi", formulas=formulas, applied=applied)
 
         # Language is explicit at this point. Don't rewrite XML, URLs, or
         # performance cues, and don't let a pattern cross their boundaries.
         parts, pos = [], 0
-        for m in _RULE_BOUNDARY.finditer(raw):
-            parts.append(replace(raw[pos:m.start()]))
+        for m in (_TERM_BOUNDARY if terms else _RULE_BOUNDARY).finditer(raw):
+            parts.append(replace(raw[pos:m.start()], pos))
             if m.group("tag"):
                 tag = m.group("tag").lower()
                 count = len(applied)
-                body = replace(m.group("body"), tag)
+                body = replace(m.group("body"), m.start("body"), tag)
                 # The math parser spells out letters inside spoken replacements.
                 parts.append(body if tag == "math" and len(applied) > count else f"<{tag}>{body}</{tag}>")
             else:
                 parts.append(m.group())
             pos = m.end()
-        return "".join(parts) + replace(raw[pos:])
+        return "".join(parts) + replace(raw[pos:], pos)
+
+    def term_matches(self, raw: str, voice_id: str | None = None) -> list[tuple[int, Term]]:
+        """Source positions for projecting spoken syllables back to subtitle tokens."""
+        matches = []
+        if self.terms and self.terms.fingerprint:
+            self._apply_rules(raw, voice_id, [], matches)
+        return matches
 
     def normalize(self, text: str, *, auto_en: bool = True, voice_id: str | None = None) -> NormalizedResult:
         """Normalize raw Vietnamese/STEM/Bilingual text into both VieNeu and VoxCPM representations."""
@@ -809,7 +833,10 @@ class VietnameseTextNormalizer:
             return f"__LITERALSHIELD{len(literal_saved) - 1}__"
 
         applied = []
-        source = raw if self.for_asr else self._apply_rules(raw, voice_id, applied)
+        matches = []
+        source = raw if self.for_asr else self._apply_rules(raw, voice_id, applied, matches)
+        # Defer the final substitution until after language detection and sea-g2p.
+        literal_saved.extend(f"__LITERALSHIELD{i}__" for i in range(len(matches)))
         masked = RE_EN_TAG.sub(_save_en, source)
         masked = RE_MATH_TAG.sub(_save_math, masked)
         masked = RE_EMAIL.sub(_save_email, masked)
@@ -934,6 +961,21 @@ class VietnameseTextNormalizer:
             if idx < len(emo_tags):
                 norm_parts.append(emo_tags[idx])
         vieneu_text = re.sub(r"\s+([.,!?;:])", r"\1", " ".join(norm_parts)).strip()
+        heard_at = {}
+        if matches:
+            # Record positions before removing the shields. A plain word with the
+            # same spelling elsewhere must not inherit a term's ASR exceptions.
+            parts, pos, count = [], 0, 0
+            for m in re.finditer(r"__LITERALSHIELD(\d+)__", vieneu_text):
+                term = matches[int(m[1])][1]
+                prefix = vieneu_text[pos:m.start()]
+                count += len(re.findall(r"\w+", RE_EMOTION_TAG.sub("", re.sub(r"</?en>", "", prefix, flags=re.I))))
+                if term.heard:
+                    heard_at[count] = term
+                count += len(re.findall(r"\w+", term.say))
+                parts.extend((prefix, term.say))
+                pos = m.end()
+            vieneu_text = self._restore_expressive_punctuation_and_case(raw, "".join(parts) + vieneu_text[pos:])
         # Strip any orphan unclosed/unopened <en> or <math> tags so TTS can NEVER speak raw XML tag names out loud
         _ORPHAN_TAG = re.compile(r"</?(?:en|math)>", re.IGNORECASE)
 
@@ -979,4 +1021,5 @@ class VietnameseTextNormalizer:
             has_english=has_en,
             warnings=warnings,
             applied=applied,
+            heard_at=heard_at,
         )

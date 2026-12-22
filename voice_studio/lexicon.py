@@ -9,11 +9,13 @@ import unicodedata
 from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Callable, Literal
 from uuid import uuid4
 
 import regex
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from voicecard.terms import Term, TermSet
 
 from .config import STUDIO_DATA_ROOT
 
@@ -95,7 +97,8 @@ class Lexicon(BaseModel):
             temp.unlink(missing_ok=True)
 
     def apply(self, text: str, *, source: str, voice: str | None, project: str | None, lang: str,
-              formulas: list[tuple[int, int]], applied: list[dict]) -> str:
+              formulas: list[tuple[int, int]], applied: list[dict],
+              terms: TermSet | None = None, shield: Callable[[int, Term], str] | None = None) -> str:
         scopes = ["global"]
         if project:
             scopes.append(f"project:{project}")
@@ -106,14 +109,20 @@ class Lexicon(BaseModel):
         # scope prefer longer patterns, then the most recently saved entry.
         rules.reverse()
         rules.sort(key=lambda e: (scopes.index(e.scope), len(e.pattern)), reverse=True)
+        candidates: list[Entry | Term] = rules
+        if terms and lang != "en":
+            # Video overrides web rules, which in turn override topic defaults.
+            candidates = [*sorted(terms.video, key=lambda t: -len(t.write)), *rules,
+                          *sorted(terms.packs, key=lambda t: -len(t.write))]
         occupied = bytearray(len(text))
         matches = []
-        for entry in rules:
-            for match in _compile(entry.pattern, entry.regex).finditer(text, timeout=.05):
+        for entry in candidates:
+            pattern = _compile(entry.write, False) if isinstance(entry, Term) else _compile(entry.pattern, entry.regex)
+            for match in pattern.finditer(text, timeout=.05):
                 start, end = match.span()
                 if end <= start or any(occupied[start:end]):
                     continue
-                if entry.context != "any":
+                if isinstance(entry, Entry) and entry.context != "any":
                     formula = any(a < end and start < b for a, b in formulas)
                     if formula != (entry.context == "formula"):
                         continue
@@ -121,8 +130,16 @@ class Lexicon(BaseModel):
                 matches.append((start, end, entry))
         parts, pos = [], 0
         for start, end, entry in sorted(matches):
-            parts.extend((source[pos:start], entry.replacement))
-            applied.append(dict(entry_id=entry.id, before=text[start:end], after=entry.replacement))
+            if isinstance(entry, Term):
+                replacement = shield(start, entry) if shield else entry.say
+                row = dict(entry_id=f"term:{entry.write}", before=text[start:end], after=entry.say)
+                if entry.heard:
+                    row["heard"] = list(entry.heard)
+            else:
+                replacement = entry.replacement
+                row = dict(entry_id=entry.id, before=text[start:end], after=replacement)
+            parts.extend((source[pos:start], replacement))
+            applied.append(row)
             pos = end
         return "".join(parts) + source[pos:]
 
