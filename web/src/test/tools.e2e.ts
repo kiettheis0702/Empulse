@@ -106,23 +106,12 @@ async function setup(page: Page) {
   }
 }
 
-test('Nhãn Công cụ nằm trọn trong màn hình khi thanh điều hướng xuống dòng', async ({ page }) => {
+test('Nhãn Công cụ nằm trọn trong màn hình khi thanh điều hướng ở đáy', async ({ page }) => {
   await setup(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/studio/#/cong-cu')
-  const selector = 'nav [data-tip="Công cụ"]'
-  await page.locator(selector).hover()
-  await page.evaluate(() => document.fonts.ready)
-
-  // Playwright locators cannot measure the generated ::after box directly.
-  const cdp = await page.context().newCDPSession(page)
-  const { root } = await cdp.send('DOM.getDocument')
-  const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector })
-  const { node } = await cdp.send('DOM.describeNode', { nodeId })
-  const tip = node.pseudoElements?.find((el) => el.pseudoType === 'after')
-  expect(tip).toBeDefined()
-  const { model } = await cdp.send('DOM.getBoxModel', { backendNodeId: tip!.backendNodeId })
-  const [left, top, right, , , bottom] = model.border
+  const item = page.locator('.rail').getByText('Công cụ')
+  const {left, right, top, bottom} = await item.evaluate(el => el.getBoundingClientRect().toJSON())
   expect(left).toBeGreaterThanOrEqual(0)
   expect(right).toBeLessThanOrEqual(390)
   expect(top).toBeGreaterThanOrEqual(0)
@@ -139,10 +128,10 @@ test('Mô hình phân biệt kiểm tra sơ bộ và tệp thiếu mà không t�
   await expect(page.getByRole('table')).toHaveCount(2)
   await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: info.outputPath('models.png') })
-  await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Chế độ sáng' }).click()
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.mouse.move(0, 0)
-  expect(await page.locator('nav').evaluate((el) => getComputedStyle(el, '::before').content)).toBe(
+  expect(await page.locator('.rail').evaluate((el) => getComputedStyle(el, '::before').content)).toBe(
     'none',
   )
   await page.screenshot({ path: info.outputPath('models-mobile.png') })
@@ -153,7 +142,7 @@ test('Mô hình phân biệt kiểm tra sơ bộ và tệp thiếu mà không t�
 test('Tải tệp, theo dõi qua tải lại, xem số phút và hủy việc từ kho', async ({ page }, info) => {
   const { sends, finish } = await setup(page)
   await page.goto('/studio/#/mo-hinh')
-  await page.getByRole('button', { name: 'Công cụ' }).click()
+  await page.getByRole('link', { name: 'Công cụ' }).click()
   await page.getByLabel('Tên người nói').fill('Mai')
   await page
     .getByLabel('Tệp ghi âm')

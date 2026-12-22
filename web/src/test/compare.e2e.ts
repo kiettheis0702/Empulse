@@ -66,7 +66,7 @@ async function setup(page: Page) {
       })
     return route.fulfill({ status: 404, json: { detail: 'Không tìm thấy' } })
   })
-  await page.goto('/studio/')
+  await page.goto('/studio/#/tao-giong')
   await expect(page.locator('.record').first()).toBeVisible()
   await expect.poll(() => jobs.length).toBe(1)
   return { jobs, assets, comparisons, sends }

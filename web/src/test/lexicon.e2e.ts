@@ -51,7 +51,7 @@ test('từ điển dự án, thử câu, tác động và xác nhận xóa', asy
   })
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
   await page.goto('/studio/#/phat-am')
-  await expect(page.getByRole('navigation').getByLabel('Phát âm')).toHaveAttribute(
+  await expect(page.getByRole('link',{name:'Phát âm'})).toHaveAttribute(
     'aria-current',
     'page',
   )
@@ -102,7 +102,7 @@ test('Phát âm giữ tên giọng dài trong ô và có thao tác thêm ở tr�
   await page.goto('/studio/#/phat-am')
   await expect(page.locator('main .surface')).toHaveCount(2)
   await expect(page.locator('section.surface .btn-primary')).toHaveText('Thêm mục từ')
-  await expect(page.getByLabel('Giọng đọc')).toHaveAttribute('title', name)
+  await expect(page.locator('main').getByLabel('Giọng đọc')).toHaveAttribute('title', name)
   expect(await page.locator('main').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
 })
 
