@@ -1723,3 +1723,198 @@ input.field.wide {
     margin-top: 6px;
   }
 }
+
+/* 9. Chat box: text on top, one quiet row below. Replaces the .chat-box, .chat-controls,
+   .chat-settings and .chat-controls .btn rules of Chat.css. */
+.chat-box {
+  padding: 0;
+  border-color: var(--border-strong);
+  border-radius: 18px;
+}
+.chat-box .chip-group {
+  padding: 12px 12px 0;
+}
+.chat-box .chip-group:empty {
+  display: none;
+}
+.chat-box textarea {
+  min-height: 62px;
+  margin: 0;
+  padding: 14px 16px 4px;
+  font-size: 0.9375rem;
+}
+.chat-controls {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 4px 8px 8px;
+}
+.chat-controls .file-picker {
+  flex: none;
+}
+/* The picker's face is a span, so it needs its own centring. */
+.chat-controls .file-picker .icon-btn {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.chat-controls .file-picker:hover .icon-btn {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.chat-settings {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 2px;
+  width: auto;
+  min-width: 0;
+  order: 0;
+}
+.chat-pop {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.chat-pop:last-child {
+  flex: none;
+}
+.chat-pick {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 8px;
+  gap: 6px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.chat-pick > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 11rem;
+}
+.chat-pick > svg:last-child {
+  width: 12px;
+  height: 12px;
+  color: var(--faint);
+}
+.chat-pick:enabled:hover,
+.chat-pick[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--foreground);
+}
+.chat-pick:disabled {
+  color: var(--faint);
+}
+.agent-mark {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.chat-pick:disabled .agent-mark {
+  opacity: 0.6;
+}
+.chat-controls .chat-send {
+  flex: none;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+}
+.chat-send.stop {
+  background: var(--foreground);
+  color: var(--background);
+}
+.chat-send.stop:hover {
+  background: color-mix(in srgb, var(--foreground) 86%, transparent);
+}
+.chat-send.stop svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.chat-menu {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: 300px;
+}
+.chat-menu button {
+  min-height: 36px;
+  padding: 7px 10px;
+  text-align: left;
+  white-space: normal;
+}
+.chat-menu button > span {
+  flex: 1;
+  min-width: 0;
+}
+.chat-menu small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.chat-menu .check {
+  width: 14px;
+  height: 14px;
+  color: var(--gold);
+}
+.agent-menu {
+  width: 380px;
+  padding: 0;
+  grid-template-columns: 158px minmax(0, 1fr);
+}
+.agent-menu > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 6px;
+}
+.agent-menu > div:first-child {
+  border-right: 1px solid var(--border);
+}
+.agent-menu > div:first-child [aria-checked='true'] {
+  background: var(--hover);
+}
+@media (max-width: 730px) {
+  .chat-box textarea {
+    min-height: 56px;
+    padding: 12px 14px 4px;
+    font-size: 1rem;
+  }
+  .chat-controls {
+    gap: 4px;
+    padding: 2px 6px 6px;
+  }
+  .chat-pop {
+    position: static;
+  }
+  .chat-box {
+    position: relative;
+  }
+  .chat-menu {
+    inset-inline: 0;
+    width: auto;
+  }
+  .agent-menu {
+    grid-template-columns: 136px minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .chat-pick,
+  .chat-menu button {
+    min-height: 44px;
+  }
+  .chat-controls .chat-send {
+    width: 40px;
+    height: 40px;
+  }
+}

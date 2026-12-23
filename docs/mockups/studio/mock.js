@@ -186,6 +186,41 @@ function videoPage(params) {
 }
 
 /* ---------- Existing pages, shown in the new shell ---------- */
+/* The chat box. ?chat=typing|files|running|codex|login|antigravity & open=tro-ly|quyen */
+const AGENTS = [['claude', 'Claude', '', ['Opus', 'Sonnet', 'Haiku']], ['codex', 'Codex', '', ['gpt-6.3-codex', 'gpt-6.3', 'gpt-6.3-mini']], ['antigravity', 'Antigravity', '', ['Gemini 3.5 Pro', 'Gemini 3.5 Flash']]]
+const MODES = [
+  ['auto', 'wand-sparkles', 'Tự làm', 'Sửa tệp dự án và dựng video luôn. Vẫn hỏi khi tốn phí hoặc cần chạy lệnh riêng.'],
+  ['ask', 'hand', 'Hỏi trước', 'Hỏi bạn trước khi sửa, dựng video hoặc chạy lệnh.'],
+  ['plan', 'message-square-text', 'Chỉ bàn', 'Chỉ đọc và trao đổi, không sửa gì.'],
+]
+const chatState = query.get('chat') ?? ''
+const chatPick = { agent: chatState === 'login' ? 'codex' : ['codex', 'antigravity'].includes(chatState) ? chatState : 'claude', model: chatState === 'codex' ? 'gpt-6.3-codex' : '', mode: 'auto', open: query.get('open') ?? '' }
+function composer() {
+  const running = chatState === 'running'
+  const [, name, , models] = AGENTS.find(([id]) => id === chatPick.agent)
+  const [, modeIcon, modeName] = MODES.find(([id]) => id === chatPick.mode)
+  const text = view.draft || (chatState === 'typing' ? 'Làm video 40 giây giải thích vì sao bầu trời màu xanh, giọng Ngọc Huyền, nền tối.' : '')
+  const ready = text || chatState === 'files'
+  const login = chatState === 'login'
+  const item = (attr, on, body) => `<button role="menuitemradio" aria-checked="${on}" ${attr}>${body}${on ? icon('check', 'class="check"') : ''}</button>`
+  const agentMenu = `<div class="menu chat-menu agent-menu" role="menu" aria-label="Trợ lý và mô hình">
+      <div role="group" aria-label="Trợ lý">${AGENTS.map(([id, label]) => `<button role="menuitemradio" aria-checked="${id === chatPick.agent}" data-agent="${id}">${AGENT_MARKS[id]}<span>${label}${login && id === 'codex' ? '<small>Chưa đăng nhập</small>' : ''}</span></button>`).join('')}</div>
+      <div role="group" aria-label="Mô hình">${[['', 'Mặc định', `${name} tự chọn mô hình`], ...models.map((m) => [m, m, ''])].map(([id, label, note]) => item(`data-model="${id}"`, id === chatPick.model, `<span>${label}${note ? `<small>${note}</small>` : ''}</span>`)).join('')}</div></div>`
+  const modeMenu = `<div class="menu chat-menu" role="menu" aria-label="Quyền">${MODES.map(([id, i, label, note]) => item(`data-mode="${id}"`, id === chatPick.mode, `${icon(i)}<span>${label}<small>${note}</small></span>`)).join('')}</div>`
+  return `<div class="chat-compose" style="overflow:visible">
+      ${login ? '<p class="meta warn" role="status">Chưa đăng nhập Codex. Chạy <code>codex login</code>. <button class="btn">Kiểm tra lại</button></p>' : ''}
+      <div class="chat-box">${chatState === 'files' ? `<div class="chip-group">${['kich-ban-bai-4.docx', 'canh-quay-san-truong.mp4'].map((f) => `<button class="chip" title="Gỡ ${f}"><span>${f}</span>${icon('x')}</button>`).join('')}</div>` : ''}
+        <textarea id="chat-input" rows="2" aria-label="Tin nhắn" placeholder="${running ? 'Nhắn tiếp, tin sẽ chờ đến lượt…' : 'Nhắn ý tưởng, dán link hoặc thả tệp…'}">${esc(text)}</textarea>
+        <div class="chat-controls">
+          <label class="file-picker" title="Đính kèm tệp"><span class="icon-btn">${icon('paperclip')}</span><input type="file" aria-label="Đính kèm tệp" /></label>
+          <div class="chat-settings">
+            <span class="chat-pop"><button class="chat-pick" data-pop="tro-ly" aria-haspopup="menu" aria-expanded="${chatPick.open === 'tro-ly'}" aria-label="Trợ lý: ${name}, mô hình ${chatPick.model || 'mặc định'}" ${running ? 'disabled' : ''}>${AGENT_MARKS[chatPick.agent]}<span>${chatPick.model && chatPick.agent !== 'claude' ? chatPick.model : name + (chatPick.model ? ' ' + chatPick.model : '')}</span>${icon('chevron-down')}</button>${chatPick.open === 'tro-ly' ? agentMenu : ''}</span>
+            <span class="chat-pop"><button class="chat-pick" data-pop="quyen" aria-haspopup="menu" aria-expanded="${chatPick.open === 'quyen'}" aria-label="Quyền: ${modeName}" ${running || chatPick.agent === 'antigravity' ? 'disabled' : ''}>${icon(modeIcon)}<span>${modeName}</span>${icon('chevron-down')}</button>${chatPick.open === 'quyen' ? modeMenu : ''}</span>
+          </div>
+          ${running ? `<button class="chat-send stop" title="Dừng" aria-label="Dừng">${icon('square')}</button>` : ''}
+          ${!running || ready ? `<button class="btn-primary chat-send" title="${running ? 'Xếp hàng' : 'Gửi'}" aria-label="${running ? 'Xếp hàng' : 'Gửi'}" aria-disabled="${!ready}" ${login ? 'disabled' : ''}>${icon('arrow-up')}</button>` : ''}
+        </div></div></div>`
+}
 function chatPage() {
   const chats = ['Bài 4 – Quá khứ hoàn thành', 'Vì sao bầu trời màu xanh?', 'Cắt buổi livestream thành Shorts', 'Tuyển sinh Luật 2027', 'Kênh đào Suez bản ngắn']
   const entries = [['lightbulb', 'Làm video từ ý tưởng'], ['link', 'Từ bài viết hoặc link'], ['pencil', 'Sửa video có sẵn'], ['scissors', 'Cắt video dài thành Shorts'], ['mic', 'Tạo giọng đọc']]
@@ -194,9 +229,7 @@ function chatPage() {
       ${chats.map((c, i) => `<div class="chat-row" data-selected="false"><button title="${c}"><span>${c}</span>${i === 0 ? '<small class="accent">Đang làm</small>' : ''}</button></div>`).join('')}</div></aside>
     <section class="chat-center"><div class="chat-heading"><button class="icon-btn chat-toggle" title="Danh sách hội thoại" aria-label="Danh sách hội thoại">${icon('panel-left')}</button><h1>Trò chuyện mới</h1><button class="icon-btn" title="Khung xem video" aria-label="Khung xem video">${icon('panel-right')}</button></div>
       <div class="chat-reader"><div class="chat-log"><div class="chat-intro"><h2>Bạn muốn bắt đầu từ đâu?</h2>${entries.map(([i, t]) => `<button>${icon(i)}${t}${icon('arrow-up-left')}</button>`).join('')}</div></div></div>
-      <div class="chat-compose"><div class="chat-box"><textarea id="chat-input" rows="2" aria-label="Tin nhắn" placeholder="Nhắn ý tưởng, dán link hoặc thả tệp…">${esc(view.draft)}</textarea>
-        <div class="chat-controls"><button class="icon-btn" title="Đính kèm tệp" aria-label="Đính kèm tệp">${icon('paperclip')}</button><div class="chat-settings">${['Claude', 'Mặc định', 'Tự làm'].map((o) => `<span class="select-field"><select class="field"><option>${o}</option></select>${icon('chevron-down')}</span>`).join('')}</div>
-        <div class="ml-auto flex gap-2"><button class="btn-primary" aria-disabled="${!view.draft}">${icon('arrow-up')}Gửi</button></div></div></div></div>
+      ${composer()}
     </section></main>`
 }
 function voicePage() {
@@ -249,6 +282,10 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('button')
   if (!el) return
   const d = el.dataset
+  if (d.pop) { chatPick.open = chatPick.open === d.pop ? '' : d.pop; return render(`[data-pop="${d.pop}"]`) }
+  if (d.agent) { Object.assign(chatPick, { agent: d.agent, model: '', mode: d.agent === 'antigravity' ? 'auto' : chatPick.mode }); return render(`[data-agent="${d.agent}"]`) }
+  if ('model' in d) { Object.assign(chatPick, { model: d.model, open: '' }); return render('[data-pop="tro-ly"]') }
+  if (d.mode) { Object.assign(chatPick, { mode: d.mode, open: '' }); return render('[data-pop="quyen"]') }
   if (d.group) { const g = NAV.find((x) => x.id === d.group); go(remembered[g.id] ?? g.pages[0][0]) }
   else if (el.classList.contains('theme')) { document.documentElement.classList.toggle('dark'); render() }
   else if (d.theme) { document.documentElement.classList.toggle('dark', d.theme === 'dark'); render() }
