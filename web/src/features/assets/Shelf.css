@@ -1,0 +1,145 @@
+/* 8. Shared library: sounds, music, captions, colours, clips, templates. */
+.shelf-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 16px var(--pad) 12px;
+}
+.shelf-bar .segments {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.shelf-bar .segments button {
+  flex: none;
+}
+.shelf-bar .segments span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.shelf-bar .search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 260px;
+  max-width: none;
+  margin-left: auto;
+}
+.shelf {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px var(--pad) 40px;
+}
+.shelf .status-filter {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.sounds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+  gap: 0 32px;
+}
+.sound {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--border);
+}
+.sound .clock {
+  grid-area: 1 / 3;
+}
+.sound p {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.sound .icon-btn[data-active='true'] {
+  color: var(--gold);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 24px 16px;
+}
+.tile .still {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+}
+.tile h3 {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.tile p {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.tile .sample {
+  position: relative;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: #fff;
+}
+.looks-ab img + img {
+  clip-path: inset(0 0 0 50%);
+}
+.looks-ab::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: #f2f0ec;
+}
+.style-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.style-row p {
+  max-width: 78ch;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.style-row .btn {
+  grid-area: 1 / 2 / span 2;
+  min-height: 34px;
+}
+.shelf h2 {
+  margin: 28px 0 4px;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+.shelf h2:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 640px) {
+  .shelf-bar {
+    flex-wrap: wrap;
+  }
+  .shelf-bar .segments,
+  .shelf-bar .search {
+    flex: 1 0 100%;
+  }
+}
+.shelf .under {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.shelf .under .btn {
+  min-height: 32px;
+  padding: 0 12px;
+}
+.shelf .under .meta {
+  margin-right: auto;
+}

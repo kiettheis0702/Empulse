@@ -216,6 +216,7 @@ def prune_takes_cache(
     older_than_days: float = 30.0,
     dry_run: bool = False,
     cache_dir: Path | None = None,
+    expected_bytes: int | None = None,
 ) -> dict:
     """Inspect or prune per-sentence synthesized takes in `D:\\AI\\VoiceStudio\\cache\\takes`."""
     import time
@@ -225,7 +226,7 @@ def prune_takes_cache(
     )
     if not cdir.exists():
         return {"cache_dir": str(cdir), "total_takes": 0, "kept_pinned": 0, "kept_referenced": 0,
-                "total_mb": 0.0, "removed_takes": 0, "freed_mb": 0.0}
+                "total_bytes": 0, "freed_bytes": 0, "total_mb": 0.0, "removed_takes": 0, "freed_mb": 0.0}
 
     from .selections.retention import protected
     pins, active = protected(cdir)
@@ -233,7 +234,7 @@ def prune_takes_cache(
     cutoff = time.time() - (older_than_days * 86400.0)
     wavs = sorted(cdir.glob("*.wav"))
     total_bytes = sum(f.stat().st_size for f in cdir.glob("*") if f.is_file())
-    removed = 0
+    candidates = []
     freed = 0
     for w in wavs:
         try:
@@ -250,17 +251,24 @@ def prune_takes_cache(
             kept_referenced += 1
             continue
         meta = w.with_suffix(".json")
+        if not w.is_file() or w.is_symlink() or meta.is_symlink() or (meta.exists() and not meta.is_file()):
+            continue
         pair_bytes = st.st_size + (meta.stat().st_size if meta.exists() else 0)
-        if not dry_run:
-            w.unlink(missing_ok=True)
-            meta.unlink(missing_ok=True)
-        removed += 1
+        candidates.append((w, meta))
         freed += pair_bytes
+    if not dry_run:
+        if expected_bytes is not None and expected_bytes != freed:
+            raise ValueError("Bộ nhớ đệm đã thay đổi. Kiểm tra lại dung lượng trước khi dọn.")
+        for w, meta in candidates:
+            w.unlink()
+            meta.unlink(missing_ok=True)
     return {
         "cache_dir": str(cdir),
         "total_takes": len(wavs),
         "total_mb": round(total_bytes / (1024 ** 2), 2),
-        "removed_takes": removed,
+        "total_bytes": total_bytes,
+        "freed_bytes": freed,
+        "removed_takes": len(candidates),
         "kept_pinned": kept_pinned,
         "kept_referenced": kept_referenced,
         "freed_mb": round(freed / (1024 ** 2), 2),

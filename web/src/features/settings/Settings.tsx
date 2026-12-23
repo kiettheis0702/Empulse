@@ -1,3 +1,4 @@
+import { Machine } from './Machine'
 import { QueryFailure } from '../../shell/PageState'
 import { joinMeta } from '../../shared/display'
 import { useApp } from '../../shell/app'
@@ -125,6 +126,7 @@ export default function SettingsPage() {
             </section>
           </>
         )}
+        {data && !q.isError && <Machine />}
       </div>
     </main>
   )
