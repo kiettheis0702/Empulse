@@ -25,6 +25,9 @@ export function versionName(video: Video, version: Version) {
   const suffix =
     (stem.startsWith(video.key) ? stem.slice(video.key.length).replace(/^[.\-_ ]+/, '') : stem) || 'Bản gốc'
   const label = suffix
+    .replace(/^preview$/, 'Bản thử')
+    .replace(/^scene-([^.]+)\.preview$/, 'Bản thử cảnh $1')
+    .replace(/^scene-([^.]+)$/, 'Cảnh $1')
     .replace(/^ban-dung-(\d+)$/, 'Bản dựng $1')
     .replace(/^ban-(\d+)$/, 'Bản $1')
     .replace(/^so-sanh(?:-(\d+))?$/, (_, number) => (number ? 'So sánh ' + number : 'So sánh'))

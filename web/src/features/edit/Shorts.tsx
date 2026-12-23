@@ -177,7 +177,7 @@ function Editor({
     <main className="work" aria-label="Cắt Shorts">
       <WorkBar back="Về Biên tập" title={doc.title} onBack={back}>
         <span className="meta saved">
-          {clock(doc.duration)} · {doc.clips.length} đoạn gợi ý
+          {clock(doc.duration)} · {doc.clips.length} đoạn
         </span>
         <button
           className="btn quiet"
@@ -274,7 +274,7 @@ function Editor({
                 />
                 <button onClick={() => select(c.id)}>
                   <strong>{c.title}</strong>
-                  <p>{c.quote}</p>
+                  {c.quote && <p>{c.quote}</p>}
                   <span className="meta">
                     {clock(c.start)}–{clock(c.end)} · {secs(c.end - c.start)}
                     {c.status === 'ready' ? ' · Đã xuất' : ''}
@@ -312,7 +312,7 @@ function Editor({
             <p className="meta">
               {noSpeech
                 ? 'Video này không có lời nói nên Studio không tự gợi ý được. Bạn vẫn có thể tự chọn đoạn.'
-                : 'Thử chủ đề khác ở ô tìm bên trái, hoặc tự chọn đoạn.'}
+                : 'Thử chủ đề khác ở ô tìm đoạn, hoặc tự chọn đoạn.'}
             </p>
             <button className="btn-primary" disabled={!!waiting || doc.duration < 1} onClick={add}>
               Tự chọn đoạn

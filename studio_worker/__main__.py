@@ -9,7 +9,7 @@ import sys
 from threading import Lock
 import traceback
 
-from . import Conflict
+from . import Conflict, JobError
 
 
 def serve(repo, methods, emit):
@@ -92,7 +92,11 @@ def main():
             emit(stage=stage, step=step, total=total, progress=progress)
 
         params = json.loads(args.params.read_text(encoding="utf-8"))
-        emit(result=jobs[args.kind](repo, report, **params))
+        try:
+            emit(result=jobs[args.kind](repo, report, **params))
+        except JobError as error:
+            emit(reason=str(error))
+            raise  # Keep the traceback on stderr for the diagnostic log.
 
 
 if __name__ == "__main__":

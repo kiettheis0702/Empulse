@@ -20,6 +20,7 @@ from media_common.video import ffprobe_bin
 
 # Load native dependencies before the worker starts its blocking stdin read on Windows.
 from edit_studio import shelf as labels
+from studio_worker import JobError
 
 
 @lru_cache(maxsize=1024)
@@ -99,12 +100,11 @@ def catalog(repo):
                       description=labels.TEMPLATE_NOTES.get(k, m.get("description", ""))) for k, m in available.items()
                  if not any(p.startswith("_") for p in k.split("/"))]
     captions = [dict(id=k, name=n, note=d) for k, (n, d) in labels.CAPTION_LABELS.items()]
-    # ShortsSettings still reads css_filter.
-    looks = [dict(id=k, name=n, note=d, css_filter=labels.LUT_METADATA[k]["css_filter"],
-                  matrix=color_matrix(path, path.stat().st_mtime_ns))
+    original = {k: labels.ORIGINAL[k] for k in ("id", "name", "note", "matrix")}
+    looks = [dict(id=k, name=n, note=d, matrix=color_matrix(path, path.stat().st_mtime_ns))
              for k, (n, d) in labels.LOOK_LABELS.items() if (path := assets.resolve_lut(k))]
     profiles = [dict(id=k, name=n) for k, n in labels.PROFILE_NAMES.items() if k in assets.profiles]
-    return dict(sounds=sounds, music=music, captions=captions, looks=[labels.ORIGINAL, *looks],
+    return dict(sounds=sounds, music=music, captions=captions, looks=[original, *looks],
                 profiles=profiles, templates=templates, counts=dict(sounds=len(sounds), music=len(music),
                 captions=len(captions), looks=len(looks), templates=len(templates), clips=len(read_index(repo)["items"])))
 
@@ -153,8 +153,7 @@ def index(repo, report, folder):
     report("Đang mở thư mục clip")
     if (not root.is_absolute() or folder.startswith(("//", "\\\\")) or not root.is_dir()
             or root.resolve() != root):
-        report("Không mở được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.")
-        raise ValueError("Không mở được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.")
+        raise JobError("Không mở được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.")
     old = read_index(repo)
     cache = {x["path"]: x for x in old["items"]}
     bad = old.get("bad", {})
@@ -197,8 +196,7 @@ def index(repo, report, folder):
         except Exception:  # A corrupt file or an unplugged drive must not discard readable clips.
             skipped[name] = signature
     if not items and (errors or not root.is_dir()):
-        report("Không đọc được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.")
-        raise ValueError("Không đọc được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.")
+        raise JobError("Không đọc được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.")
     result = dict(count=len(items), skipped=len(skipped), unreadable_folders=len(errors))
     target = index_path(repo)
     target.parent.mkdir(exist_ok=True, parents=True)

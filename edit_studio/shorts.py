@@ -1229,14 +1229,17 @@ class ShortsManager:
 
         return words, method, precision, diags
 
+    @staticmethod
+    def _sentence_title(first: str) -> str:
+        title = " ".join(first.split())
+        if len(title) > 60:
+            title = title[:61].rsplit(" ", 1)[0][:60]
+        return title.rstrip(" .…,:;")
+
     def _suggestion(self, cid, cand, profile, sentences):
         record = self._candidate_to_clip_record(cid, cand, profile=profile)
         if not self.auto_style:
-            first = sentences[cand["sentence_start_idx"]]["text"]
-            title = " ".join(first.split())
-            if len(title) > 60:
-                title = title[:61].rsplit(" ", 1)[0][:60]
-            record["title"] = title.rstrip(" .…,:;")
+            record["title"] = self._sentence_title(sentences[cand["sentence_start_idx"]]["text"])
         return record
 
     def _candidate_to_clip_record(self, clip_id: str, cand: dict[str, Any], *, profile: str = "empire-edu") -> dict[str, Any]:
@@ -1478,11 +1481,24 @@ class ShortsManager:
                 default=0,
             )
             cid = f"clip-{next_num:02d}"
-            ctx = compute_clip_context(tr.get("sentences") or [], st, en)
-            quote = " ".join(x["text"] for x in ctx["inside"][:2]) if ctx["inside"] else "(Đoạn cắt theo mốc thủ công)"
+            inside = compute_clip_context(tr.get("sentences") or [], st, en)["inside"]
+            quote = " ".join(x["text"] for x in inside[:2])
+            title = title.strip()
+            if self.auto_style:
+                title = title or f"Đoạn cắt thủ công #{next_num} ({format_tc(st)}–{format_tc(en)})"
+                if not inside:
+                    quote = "(Đoạn cắt theo mốc thủ công)"
+            elif not title and inside:
+                title = self._sentence_title(inside[0]["text"])
+            if not title:
+                used = {c["title"].strip() for c in clips}
+                number = 1
+                while f"Đoạn {number}" in used:
+                    number += 1
+                title = f"Đoạn {number}"
             eff_prof = profile or str((session.get("search_config") or {}).get("default_profile") or "empire-edu")
             cand = {
-                "title": title.strip() or f"Đoạn cắt thủ công #{next_num} ({format_tc(st)}–{format_tc(en)})",
+                "title": title,
                 "role_tag": "manual",
                 "role_label_vi": ROLE_LABELS_VI["manual"],
                 "start": st,

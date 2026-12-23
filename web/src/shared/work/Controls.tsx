@@ -112,6 +112,7 @@ export function Dial({
       <output>{display ?? value}</output>
       <input
         type="range"
+        aria-label={name}
         min={min}
         max={max}
         step={step}

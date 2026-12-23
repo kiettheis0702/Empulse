@@ -179,7 +179,11 @@ def publish(repo, report, session, version, format, request=None, library_key=No
         try:
             install(project, out / slug)
         except ValueError as error:
-            report(str(error))
+            from . import JobError
+            # The exporter can also raise ValueError with internal details.
+            if str(error) in ("Chưa cài CapCut trên máy này hoặc chưa mở lần đầu.",
+                              "CapCut đang mở. Hãy đóng CapCut rồi thử lại."):
+                raise JobError(str(error)) from error
             raise
         return dict(installed=True)
     path = out / (slug + "." + format)

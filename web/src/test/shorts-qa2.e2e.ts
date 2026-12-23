@@ -3,6 +3,8 @@ import { resolve } from 'node:path'
 import { mockRoot, library } from './fixtures/videos'
 import { wav } from './fixtures/library'
 
+const matrix = [0.9, 0.1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]
+
 async function shots(page: Page, label: string) {
   for (const [width, height] of [
     [1366, 768],
@@ -10,6 +12,15 @@ async function shots(page: Page, label: string) {
   ]) {
     await page.setViewportSize({ width, height })
     await page.evaluate(() => document.fonts.ready)
+    if (label === 'silent' || label === 'no-match') {
+      const lines = await page.locator('.shorts .library-empty h2').evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        return range.getClientRects().length
+      })
+      expect(lines).toBe(1)
+      await expect(page.locator('.shorts .library-empty p')).toHaveCSS('text-wrap', 'balance')
+    }
     if (process.env.SHORTS_QA_DIR)
       await page.screenshot({
         path: resolve(process.env.SHORTS_QA_DIR, 'qa2-' + label + '-' + width + '.png'),
@@ -42,11 +53,11 @@ async function shorts(page: Page, job?: object, speech = false) {
     if (path.endsWith('/proxy')) return
     if (path.endsWith('/add'))
       data.clips.push({
-        title: 'Đo cột đèn',
+        title: speech ? 'Hai góc bằng nhau' : 'Đoạn 1',
         id: 'clip-01',
         start: 0,
         end: 30,
-        quote: '',
+        quote: speech ? 'Hai góc bằng nhau.' : '',
         framing_mode: 'manual_focus',
         focus_x: 0.08,
         selected: false,
@@ -57,7 +68,10 @@ async function shorts(page: Page, job?: object, speech = false) {
     if (path === '/v1/shelf')
       return json({
         captions: [{ id: 'clean', name: 'Gọn, học thuật' }],
-        looks: [{ id: 'none', name: 'Giữ màu gốc' }],
+        looks: [
+          { id: 'none', name: 'Giữ màu gốc' },
+          { id: 'clean', name: 'Sáng, rõ nét', matrix },
+        ],
       })
     if (path.startsWith('/v1/edit/shorts')) return json(data)
     return json({ jobs: [], items: [] })
@@ -67,7 +81,7 @@ async function shorts(page: Page, job?: object, speech = false) {
 for (const [state, stage, reason, expected] of [
   ['running', 'Đang chép lời trên máy · 12:30 trên 67:54', '', '18%'],
   ['failed', 'Đang chép lời trên máy', '', 'Không chép được lời. Mở Chi tiết lỗi để xem nguyên nhân.'],
-  ['failed', 'Đang đọc sóng âm', '', 'Dừng ở bước: Đang đọc sóng âm'],
+  ['failed', 'Đang đọc sóng âm', '', 'Dừng ở bước «Đang đọc sóng âm».'],
   ['queued', '', 'Đang chờ «Tạo phụ đề» xong.', 'Đang chờ «Tạo phụ đề» xong.'],
 ]) {
   test('Thẻ việc ' + state + ' ' + stage, async ({ page }) => {
@@ -91,19 +105,92 @@ for (const [state, stage, reason, expected] of [
     await shots(page, state + (stage.includes('sóng') ? '-wave' : ''))
   })
 }
+for (const [kind, stage, reason, expected] of [
+  [
+    'fetch',
+    'Đang tải video',
+    '',
+    'Video có thể ở chế độ riêng tư hoặc đã bị xóa. Thử link khác hoặc chọn tệp trên máy.',
+  ],
+  ['broll-index', 'Đang mở thư mục clip', 'Không mở được thư mục clip. Kiểm tra ổ đĩa rồi thử lại.'],
+  ['edit-export', 'Đang xuất bản dựng', 'Chưa cài CapCut trên máy này hoặc chưa mở lần đầu.'],
+  ['edit-captions', 'Đang chép lời trên máy', 'Không còn tệp gốc.'],
+  ['shorts-ingest', '', '', 'Không thực hiện được việc này.'],
+]) {
+  test('Lỗi trên thẻ ' + kind, async ({ page }) => {
+    await shorts(page, {
+      id: '1',
+      state: 'failed',
+      title: 'Test',
+      owner: 'shorts:one',
+      kind,
+      stage,
+      reason,
+      log: 'UnexpectedError: raw diagnostics',
+    })
+    await expect(page.locator('.task .meta')).toHaveText(expected || reason)
+    await expect(page.locator('.task pre')).not.toBeVisible()
+  })
+}
 for (const speech of [true, false])
   test('Không có đoạn, có lời = ' + speech, async ({ page }) => {
     await shorts(page, undefined, speech)
     const empty = page.locator('.library-empty')
     await expect(empty).toContainText(speech ? 'Không có đoạn phù hợp' : 'Chưa có đoạn nào')
+    if (speech) await expect(empty).toContainText('Thử chủ đề khác ở ô tìm đoạn, hoặc tự chọn đoạn.')
     await expect(page.getByLabel('Tìm đoạn khác')).toBeEnabled({ enabled: speech })
     await expect(page.getByText('Xuất đoạn đã chọn')).toBeDisabled()
     await shots(page, speech ? 'no-match' : 'silent')
     await empty.getByRole('button', { name: 'Tự chọn đoạn' }).click()
     await expect(page.locator('.crop')).toBeVisible()
+    await expect(page.locator('.saved')).toHaveText('12:48 · 1 đoạn')
+    await expect(page.locator('.part p')).toHaveCount(speech ? 1 : 0)
+    await expect(page.locator('.part strong')).toHaveText(speech ? 'Hai góc bằng nhau' : 'Đoạn 1')
     await page.getByRole('checkbox').check()
     await expect(page.getByText('Xuất 1 đoạn')).toBeEnabled()
   })
+test('Phụ đề và Màu báo đang tải và chỉ cho chọn khi có dữ liệu', async ({ page }) => {
+  await shorts(page)
+  let resume!: () => void
+  const pending = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/v1/shelf', async (route) => {
+    await pending
+    await route.fallback()
+  })
+  const caption = page.getByRole('combobox', { name: 'Phụ đề' })
+  const color = page.getByRole('combobox', { name: 'Màu' })
+  try {
+    await page.getByRole('button', { name: 'Tự chọn đoạn' }).click()
+    for (const field of [caption, color]) {
+      await expect(field).toBeDisabled()
+      await expect(field.locator('option:checked')).toHaveText('Đang tải…')
+    }
+    await expect(page.getByRole('combobox', { name: 'Lấy hình' })).toBeEnabled()
+  } finally {
+    resume()
+  }
+  await expect(caption).toBeEnabled()
+  await expect(color).toBeEnabled()
+  await expect(caption.locator('option:checked')).toHaveText('Gọn, học thuật')
+  await expect(color.locator('option:checked')).toHaveText('Giữ màu gốc')
+})
+test('Khung dọc dùng ma trận màu sRGB của Bàn dựng', async ({ page }) => {
+  await shorts(page)
+  await page.getByRole('button', { name: 'Tự chọn đoạn' }).click()
+  const preview = page.locator('.framed canvas')
+  await expect(preview).toHaveCSS('filter', 'none')
+  const color = page.getByRole('combobox', { name: 'Màu' })
+  await color.selectOption('clean')
+  await expect(page.locator('filter[color-interpolation-filters=sRGB] feColorMatrix')).toHaveAttribute(
+    'values',
+    matrix.join(' '),
+  )
+  await expect(preview).toHaveCSS('filter', /#studio-look-clean/)
+  await color.selectOption('none')
+  await expect(preview).toHaveCSS('filter', 'none')
+})
 test('Gợi ý kéo thẳng mép phải cả trên điện thoại', async ({ page }) => {
   await shorts(page)
   await page.getByRole('button', { name: 'Tự chọn đoạn' }).click()
@@ -162,6 +249,7 @@ test('So sánh dùng tên dễ đọc và mở đúng bản vừa lưu', async (
   await expect(page.locator('.work-note')).toContainText('Đã lưu video so sánh.')
   await page.getByText('Xem trong Kho video').click()
   await expect(page).toHaveURL((url) => url.hash === '#/video?key=' + key + '&ban=m4')
+  await expect(page.locator('.version[aria-current=true] strong')).toHaveText('So sánh 2')
   await expect(page.locator('.version strong')).toHaveText([
     'Bản dựng 1',
     'Bản 2',
