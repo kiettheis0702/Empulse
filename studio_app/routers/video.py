@@ -1,3 +1,4 @@
+import hashlib
 import subprocess
 from uuid import uuid4
 
@@ -8,7 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from media_common.proc import ProcessTree
 from media_common.video import ffmpeg_bin
 
-from ..projects import KINDS
+from ..projects import KINDS, check_name, read_object, scenes
+from ..render_lane import calls
+from ..worker import clean
 
 
 def service(request: Request):
@@ -27,10 +30,23 @@ class Body(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
 
 
+class Consent(Body):
+    digest: str
+    calls: list[dict]
+    ticket: str | None = None
+
+
 class Build(Body):
     preview: bool = True
     scenes: list[str] = Field(default_factory=list)
     conv_id: str | None = None
+    hooks: bool = False
+    consent: Consent | None = None
+
+
+class Openings(Body):
+    digest: str
+    texts: list[str] = Field(min_length=1)
 
 
 class Frame(Body):
@@ -65,7 +81,74 @@ def media(slug: str, media_id: str, runner=Depends(service)):
 
 @router.post("/{slug}/build", status_code=202)
 def build(slug: str, body: Build, runner=Depends(service)):
-    return runner.lane.submit(slug, **body.model_dump())
+    return runner.lane.submit(slug, **body.model_dump(exclude_none=True))
+
+
+@router.post("/{slug}/hooks")
+def openings(slug: str, body: Openings, request: Request, runner=Depends(service)):
+    with runner.lock:
+        path = runner.projects.project(slug)
+        if runner.lane.active(slug) or hashlib.sha256(path.read_bytes()).hexdigest() != body.digest:
+            raise ValueError("Kịch bản gốc đã đổi ngoài Studio.")
+        obj = read_object(path)
+        old = {x.get("narration"): x for x in obj.get("hook_variants", [])}
+        if not all(x.strip() for x in body.texts) or len(set(body.texts)) != len(body.texts):
+            raise ValueError("Cần các câu mở đầu khác nhau.")
+        obj["scenes"][0]["narration"] = body.texts[0]
+        obj["hook_variants"] = [old.get(text) or dict(id="v-" + uuid4().hex[:8], narration=text)
+                                for text in body.texts[1:]]
+        runner.projects.snapshot(slug)
+        return request.app.state.worker.call("create.hooks", slug=slug, expected=body.digest, obj=obj)
+
+
+@router.post("/{slug}/check")
+def check(slug: str, runner=Depends(service)):
+    # FastAPI runs synchronous routes on its thread pool. Never compose here (would run TTS).
+    data = runner.lane.check(slug)
+    path = runner.projects.project(slug)
+    obj = read_object(path)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != data["digest"]:
+        raise ValueError("Kịch bản gốc đã đổi ngoài Studio.")
+    plan = data.pop("plan")
+    data["calls"] = calls(plan, {})
+    data["hook_calls"] = calls(plan, obj)
+    if data["hook_calls"]:
+        data["ticket"] = runner.lane.issue_ticket(slug, data["digest"], data["calls"], data["hook_calls"])
+    data["external"] = any(not a["cached"] and a.get("provider") not in ("studio", "local")
+                           for a in plan["actions"])
+    data["openings"] = [x["narration"] for x in (obj.get("scenes", [])[:1] + obj.get("hook_variants", []))
+                        if x.get("narration")]
+    data["scenes"] = [sid for sid, _ in scenes(obj)]
+    root = runner.projects.path("work", slug, "qa")
+    report = read_object(root / "qa-report.json")
+    qa = data["qa"]
+    if report.get("slug") == slug:
+        qa["count"] = report["total_frames_checked"]
+        for index, item in enumerate(report["scenes"], 1):
+            if not item["issues"]:
+                continue
+            issue = item["issues"][0]
+            qa.update(scene=index, issue=clean(str(issue.get("detail") or issue["type"])),
+                      missing=issue["type"] == "missing_html")
+            if not qa["missing"]:
+                prefix = f"/v1/videos/{slug}/qa/"
+                names = [(f"{item['id']}-w{w}.jpg", w) for w in (320, 360, 736)]
+                if "viewport" not in issue and "t" in issue:
+                    names = [(f"{item['id']}-{issue['t']:05.2f}.jpg", None)]
+                qa["frames"] = [dict(url=prefix + name, width=w) for name, w in names
+                                if (root / "frames" / name).is_file()]
+            break
+    return data
+
+
+@router.get("/{slug}/qa/{name}")
+def qa_frame(slug: str, name: str, runner=Depends(service)):
+    check_name(name)
+    check_name(slug)
+    path = runner.projects.path("work", slug, "qa", "frames", name)
+    if not name.endswith(".jpg") or not path.is_file():
+        raise KeyError(name)
+    return FileResponse(path, headers={"Cache-Control": "no-store"})
 
 
 @router.post("/{slug}/jobs/{job_id}/{action}")

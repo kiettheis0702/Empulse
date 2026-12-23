@@ -350,7 +350,7 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
            max_stage_words: int = 24, max_block_words: int = 11,
            readtime: bool = True, read_step: float = 0.1, read_cps: float = 15.0,
            read_pad: float = 0.5, read_min: float = 0.8, strict_read: bool = False,
-           work_root: Path = WORK_ROOT, log=print) -> QAReport:
+           work_root: Path = WORK_ROOT, log=print, capture_widths: bool = False) -> QAReport:
     """Run geometry, safe-zone, text-density, text-text & text-shape collision QA on composed scene HTMLs.
 
     With `readtime`, every scene is also sampled every `read_step` s for texts that leave (or change)
@@ -425,6 +425,8 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
                         [vw, vh],
                     )
                     page.evaluate("t => window.__seek(t)", mid_t)
+                    if capture_widths:
+                        page.screenshot(path=str(frames_dir / f"{sc.id}-w{vw}.jpg"), type="jpeg", quality=85)
                     w_res = page.evaluate(COLLISION_PROBE_JS, {"safe": safe, "checkSafeZone": False, "checkShapes": check_shapes})
                     total_checked += 1
                     for iss in w_res["issues"]:

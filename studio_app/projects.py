@@ -134,7 +134,10 @@ class Projects:
         raise KeyError(mid)
 
     def snapshot(self, slug, sid=None):
-        root = self.project(slug).parent
+        check_name(slug)
+        root = self.path("projects", slug)
+        if not (root / "project.json").is_file() and not (root / "preprod.json").is_file():
+            raise KeyError(slug)
         sid = sid or uuid4().hex
         dest = self.snapshots / sid
         files = []

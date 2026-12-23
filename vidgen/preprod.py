@@ -1602,6 +1602,8 @@ class PreprodManager:
         session: dict[str, Any],
         rev: dict[str, Any],
         handoff_dir: Path,
+        *,
+        preserve_source: bool = False,
     ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
         """Construct a 100% valid `vidgen` `project.json` dict from the frozen `rev` snapshot + stage local media."""
         pdir = self.project_dir(slug)
@@ -1626,6 +1628,9 @@ class PreprodManager:
         spec_out["template"] = template
         spec_out["aspect"] = str(snap.get("aspect") or session.get("aspect") or "9:16")
         spec_out["fps"] = int(snap.get("fps") or session.get("fps") or 30)
+        config = snap.get("voice_config") or {}
+        if preserve_source and config.get("studio_selection") and config.get("voice_id"):
+            spec_out["voice"] = {**(spec_out.get("voice") or {}), "provider": "studio", "name": config["voice_id"]}
 
         if "voice" not in spec_out:
             spec_out["voice"] = {"provider": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+4%", "continuous": True}
@@ -1659,6 +1664,8 @@ class PreprodManager:
         pending_items: list[dict[str, Any]] = []
         out_scenes: list[dict[str, Any]] = []
 
+        originals = {slugify(str(x.get("id") or f"s{i+1}"), max_len=40): x
+                     for i, x in enumerate(base_spec.get("scenes") or [])} if preserve_source else {}
         for idx, sc in enumerate(snap.get("scenes") or []):
             sid = str(sc.get("id") or f"s{idx + 1}")
             raw_kind = str(sc.get("kind") or "points").strip() or "points"
@@ -1762,6 +1769,19 @@ class PreprodManager:
                     "detail": str(sc.get("visual_note") or "Còn dùng phác thảo storyboard — cần dựng đồ họa Bespoke/Empire hoặc bổ sung footage."),
                 })
 
+            original = originals.get(sid)
+            if original and not style_ref_paths:
+                # Preserve galleries, cue data, custom ids and image options on a narration-only edit.
+                merged = {**original, **sc_obj}
+                if "id" in original:
+                    merged["id"] = original["id"]
+                if not vis.get("studio_mode") and "image" in original:
+                    merged["image"] = original["image"]
+                if vis.get("studio_mode") and "image" not in sc_obj:
+                    merged.pop("image", None)
+                if not sc.get("emphasis"):
+                    merged.pop("emphasis", None)
+                sc_obj = merged
             out_scenes.append(sc_obj)
 
         spec_out["scenes"] = out_scenes
@@ -1772,7 +1792,7 @@ class PreprodManager:
             for r in (snap.get("references") or [])
             if r.get("role") == "content_source" and (r.get("url") or r.get("observation"))
         ]
-        if content_refs:
+        if content_refs and not (preserve_source and base_spec.get("sources")):
             spec_out["sources"] = content_refs
 
         # Parse strictly with repo's `vidgen.spec.parse_project` to guarantee 100% schema compliance
@@ -1852,6 +1872,7 @@ class PreprodManager:
         *,
         revision_id: str | None = None,
         apply_to_source: bool = False,
+        verify_source: bool = False,
     ) -> dict[str, Any]:
         """Export `project.json`, `STORYBOARD.md`, `OPEN-NOTES.md`, `vidgen plan --json` & diff from an approved revision."""
         clean = slugify(slug, max_len=60)
@@ -1872,7 +1893,8 @@ class PreprodManager:
             handoff_dir = self.session_work_dir(clean) / f"handoff-{target_rev_id}"
             handoff_dir.mkdir(parents=True, exist_ok=True)
 
-            spec_dict, pending_items = self._build_vidgen_spec_from_revision(clean, session, rev, handoff_dir)
+            spec_dict, pending_items = self._build_vidgen_spec_from_revision(
+                clean, session, rev, handoff_dir, preserve_source=verify_source)
             handoff_pjson = handoff_dir / "project.json"
             handoff_pjson.write_text(json.dumps(spec_dict, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -2005,7 +2027,14 @@ class PreprodManager:
                             if not dst_f.exists() or dst_f.resolve() != mf.resolve():
                                 shutil.copyfile(mf, dst_f)
 
-                source_pjson.write_text(json.dumps(spec_dict, ensure_ascii=False, indent=2), encoding="utf-8")
+                target = source_pjson.with_suffix(".json.tmp") if verify_source else source_pjson
+                target.write_text(json.dumps(spec_dict, ensure_ascii=False, indent=2), encoding="utf-8")
+                if verify_source:
+                    if session.get("source_snapshot_sha256") != (
+                            _sha256_bytes(source_pjson.read_bytes()) if source_pjson.exists() else None):
+                        target.unlink()
+                        raise ValueError("Kịch bản gốc đã đổi ngoài Studio.")
+                    target.replace(source_pjson)
                 (pdir / "STORYBOARD.md").write_text(storyboard_md_path.read_text(encoding="utf-8"), encoding="utf-8")
                 # Scaffold starter stage script ONLY if creating a brand-new project that lacks `film.js` / `visual.js`
                 if spec_dict["template"] == "bespoke" and not (pdir / "film.js").is_file():
