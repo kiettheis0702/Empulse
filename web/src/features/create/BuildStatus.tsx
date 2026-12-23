@@ -18,6 +18,8 @@ export type Plan = {
   ticket?: string
   undrawn: boolean
   external: boolean
+  edge?: boolean
+  remote_visual?: boolean
   scenes: string[]
   calls: Call[]
   hook_calls?: Call[]
@@ -32,12 +34,17 @@ export type Plan = {
     scene?: number
     frames?: Frame[]
     missing?: boolean
+    missing_scenes?: number[]
     output: string
   }
 }
 export type Render = {
   job_id: string
   started_at?: number
+  finished_at?: number
+  scenes?: string[]
+  artifact?: { id: string; title: string; url: string; library_id?: string }
+  log?: string
   state: string
   reason: string
   preview: boolean
@@ -153,6 +160,10 @@ function numbers(values: Set<number>, unit: string) {
 }
 export function costs(plan: Plan) {
   const { calls, scenes } = plan
+  if (!calls.length && plan.edge)
+    return plan.remote_visual
+      ? 'Không tốn phí. Giọng đọc Edge và hình cần có mạng.'
+      : 'Không tốn phí. Giọng đọc Edge cần có mạng, hình dựng trên máy.'
   if (!calls.length) return plan.external ? 'Không tốn phí.' : 'Không tốn phí. Giọng đọc và hình đều chạy trên máy.'
   const groups = new Map<string, { unit: string; indices: Set<number>; description: string }>()
   const affected = new Set<number>()
@@ -275,13 +286,14 @@ export function Quality({
 export function qaSummary(qa: Plan['qa']) {
   if (qa.ok) return 'Không có chữ đè hình.' + (qa.count ? ' Đã kiểm ' + qa.count + ' khung ở 3 cỡ màn hình.' : '')
   if (qa.unreadable) return 'Không kiểm được hình.'
+  if (qa.missing) return 'Kiểm được sau khi dựng bản thử lần đầu.'
   const count = (qa.issues?.length ?? 1) - 1
-  const first = qa.missing
-    ? 'Chưa có hình để kiểm tra.'
-    : qa.issue
-      ? 'Cảnh ' + qa.scene + ': ' + qa.issue
-      : 'Không kiểm được hình.'
-  return first + (count > 0 ? ' Còn ' + count + ' chỗ khác.' : '')
+  const parts: string[] = []
+  if (qa.issue) parts.push('Cảnh ' + qa.scene + ': ' + qa.issue)
+  if (count > 0) parts.push('Còn ' + count + ' chỗ khác.')
+  if (qa.missing_scenes?.length)
+    parts.push('Cảnh ' + numbers(new Set(qa.missing_scenes), '') + ' chưa dựng nên chưa kiểm được.')
+  return parts.join(' ') || 'Không kiểm được hình.'
 }
 
 export function QaActions({ qa, show, ask }: { qa: Plan['qa']; show: () => void; ask: (text: string) => void }) {

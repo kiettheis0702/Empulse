@@ -183,7 +183,7 @@ for (const cancel of [true, false])
 test('voice bank pairs a selected row with five detail sections', async ({ page }) => {
   await setup(page)
   const main = page.getByRole('main')
-  await expect(main.locator('.btn-primary')).toHaveText('Thêm giọng')
+  await expect(main.getByRole('button', { name: 'Thêm giọng', exact: true })).toHaveClass(/\bbtn-primary\b/)
   await expect(main.locator('.row[data-selected=true] .item-title')).toBeVisible()
   await expect(main.locator('.avatar')).toHaveCount(0)
   await expect(main.locator('section.surface h3.item-title')).toHaveCount(5)

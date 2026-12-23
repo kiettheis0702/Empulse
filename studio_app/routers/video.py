@@ -10,7 +10,7 @@ from media_common.proc import ProcessTree
 from media_common.video import ffmpeg_bin
 
 from ..projects import KINDS, check_name, read_object, scenes
-from ..render_lane import calls
+from ..render_lane import calls, failure_message
 from ..worker import clean
 
 
@@ -68,6 +68,16 @@ def detail(slug: str, runner=Depends(service)):
     data = runner.projects.detail(slug)
     with runner.lock:
         data["jobs"] = [j.copy() for j in runner.lane.jobs.values() if j["slug"] == slug]
+    for job in data["jobs"]:
+        # Earlier releases stored the entire CLI output in reason.
+        if job["state"] == "failed" and "log" not in job:
+            job["log"] = job["reason"]
+            job["reason"] = failure_message(job["step"], job["log"])
+        if artifact := job.get("artifact"):
+            # The chat id points at the immutable copy. The library indexes the
+            # published file by its repository-relative POSIX path (library._version).
+            published = "output/" + artifact["title"]
+            job["artifact"] = dict(artifact, library_id=hashlib.sha256(published.encode()).hexdigest())
     return data
 
 
@@ -118,6 +128,9 @@ def check(slug: str, runner=Depends(service)):
         data["ticket"] = runner.lane.issue_ticket(slug, data["digest"], data["calls"], data["hook_calls"])
     data["external"] = any(not a["cached"] and a.get("provider") not in ("studio", "local")
                            for a in plan["actions"])
+    data["edge"] = any(a.get("stage") == "tts" and a.get("provider") == "edge" for a in plan["actions"])
+    data["remote_visual"] = any(a.get("stage") in ("image", "video", "stock", "website")
+                                and not a["cached"] and a.get("provider") != "local" for a in plan["actions"])
     data["openings"] = [x["narration"] for x in (obj.get("scenes", [])[:1] + obj.get("hook_variants", []))
                         if x.get("narration")]
     data["scenes"] = [sid for sid, _ in scenes(obj)]
@@ -138,16 +151,25 @@ ISSUES = {
     "text_hits_stroke": "Chữ đè lên nét vẽ", "text_overflows_container": "Chữ tràn khỏi khung chứa",
     "out_of_frame": "Chữ nằm ngoài khung hình", "safe_zone_top": "Chữ quá sát mép trên",
     "safe_zone_tiktok": "Chữ nằm ngoài vùng an toàn", "text_density_high": "Quá nhiều chữ trên màn hình",
-    "long_text_block": "Đoạn chữ quá dài", "missing_html": "Chưa có hình để kiểm tra",
+    "long_text_block": "Đoạn chữ quá dài",
     "js_error": "Lỗi khi vẽ hình", "pageerror": "Lỗi khi chạy cảnh",
 }
 
 
 def describe_qa(slug, root, report):
-    rows = [(i, sc["id"], issue) for i, sc in enumerate(report["scenes"], 1) for issue in sc["issues"]]
-    result = dict(count=report["total_frames_checked"], ok=not rows, issues=[])
+    missing = []
+    rows = []
+    for i, sc in enumerate(report["scenes"], 1):
+        for issue in sc["issues"]:
+            if issue["type"] == "missing_html":
+                missing.append(i)
+            else:
+                rows.append((i, sc["id"], issue))
+    result = dict(count=report["total_frames_checked"], ok=not (rows or missing), issues=[],
+                  missing=bool(missing) and not rows and len(missing) == len(report["scenes"]),
+                  missing_scenes=missing)
     if not rows:
-        if not result["count"] or report.get("ok") is False:
+        if not missing and (not result["count"] or report.get("ok") is False):
             raise ValueError
         return result
     for number, sid, issue in rows:
@@ -156,7 +178,7 @@ def describe_qa(slug, root, report):
         texts = [f'“{issue[k]}”' for k in ("text", "a", "b") if issue.get(k)]
         message = clean(label + (" — " + " và ".join(texts) if texts else "")) + "."
         if not result["issues"]:
-            result.update(scene=number, issue=message, missing=kind == "missing_html",
+            result.update(scene=number, issue=message,
                           overlap=kind in ("text_hits_shape", "text_hits_stroke"))
         detail = clean(str({k: v for k, v in issue.items() if k not in ("text", "a", "b")}))
         result["issues"].append(f"Cảnh {number}: {message} {detail}")
@@ -166,7 +188,7 @@ def describe_qa(slug, root, report):
     if "viewport" not in issue and "t" in issue:
         names = [(f"{sid}-{issue['t']:05.2f}.jpg", None)]
     result["frames"] = [dict(url=f"/v1/videos/{slug}/qa/{name}", width=w) for name, w in names
-                        if not result["missing"] and (root / "frames" / name).is_file()]
+                        if (root / "frames" / name).is_file()]
     return result
 
 

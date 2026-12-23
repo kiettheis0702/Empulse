@@ -1,6 +1,14 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CircleAlert, CircleCheck, Clapperboard, Flag, MessageSquare, RefreshCw, TriangleAlert } from 'lucide-react'
+import {
+  CircleAlert,
+  CircleCheck,
+  CircleDashed,
+  Clapperboard,
+  Flag,
+  MessageSquare,
+  TriangleAlert,
+} from 'lucide-react'
 import { api } from '../../shared/api'
 import {
   type Plan,
@@ -15,7 +23,7 @@ import {
 } from './BuildStatus'
 import { FieldSelect } from '../../shared/FieldSelect'
 
-import { go } from '../../shell/route'
+import { BuildResult } from './BuildResult'
 import type { Session } from './model'
 
 type Props = {
@@ -29,7 +37,7 @@ export default function Final({ session, ask, accept }: Props) {
   const client = useQueryClient()
   const rev = session.revisions.find((r) => r.id === session.approved)
 
-  const [preview, setPreview] = useState(false)
+  const [selectedPreview, setPreview] = useState<boolean>()
   const [scene, select] = useState('')
   const [issue, error] = useState('')
   const [modal, show] = useState(false)
@@ -92,6 +100,8 @@ export default function Final({ session, ask, accept }: Props) {
       </div>
     )
   const { qa, undrawn, digest } = plan
+  const preview = selectedPreview ?? !!qa.missing
+  const waitingForFrames = qa.missing || (!qa.issue && !!qa.missing_scenes?.length)
   const calls = checked.length >= 2 ? (plan.hook_calls ?? plan.calls) : plan.calls
   const signature = JSON.stringify({ digest, ticket: plan.ticket, calls, preview, scene, checked })
   const needs = calls.length > 0 && consent !== signature
@@ -145,7 +155,7 @@ export default function Final({ session, ask, accept }: Props) {
   function row(
     title: string,
     note: string,
-    kind: 'ok' | 'fix' | 'wait' | 'cost',
+    kind: 'ok' | 'fix' | 'wait' | 'cost' | 'pending',
     button: string,
     click: () => void,
     more?: ReactNode,
@@ -154,11 +164,12 @@ export default function Final({ session, ask, accept }: Props) {
       ok: CircleCheck,
       fix: TriangleAlert,
       wait: Flag,
+      pending: CircleDashed,
       cost: CircleAlert,
     }[kind]
     return (
       <div className="check-row">
-        <Icon className={'state-' + (kind === 'cost' ? 'fix' : kind)} />
+        <Icon className={'state-' + (kind === 'cost' ? 'fix' : kind === 'pending' ? 'wait' : kind)} />
         <div>
           <strong>{title}</strong>
           <p className="meta">{note}</p>
@@ -238,10 +249,10 @@ export default function Final({ session, ask, accept }: Props) {
               {row(
                 'Chữ và vùng an toàn',
                 qaSummary(qa),
-                qa.ok ? 'ok' : 'fix',
+                qa.ok ? 'ok' : waitingForFrames ? 'pending' : 'fix',
                 'Kiểm lại',
                 again,
-                !qa.ok && !qa.missing && <QaActions qa={qa} ask={ask} show={() => show(true)} />,
+                !qa.ok && !waitingForFrames && <QaActions qa={qa} ask={ask} show={() => show(true)} />,
               )}
               {row(
                 'Câu mở đầu',
@@ -311,35 +322,15 @@ export default function Final({ session, ask, accept }: Props) {
           ) : (
             <section aria-label="Dựng video">
               <h2 style={{ marginBottom: 10 }}>Dựng video</h2>
-              {job && ['failed', 'interrupted'].includes(job.state) && (
-                <div style={{ marginBottom: 12 }}>
-                  <div className="task" role="alert" data-failed="true">
-                    <span>
-                      <strong>Dựng chưa xong</strong>
-                      <br />
-                      <span className="meta">{job.reason || 'Bị ngắt'}</span>
-                    </span>
-                    <div className="actions">
-                      <button className="btn quiet" onClick={build} disabled={needs || undrawn}>
-                        <RefreshCw />
-                        Thử lại
-                      </button>
-                      <button className="btn quiet" onClick={() => ask(job.reason)}>
-                        <MessageSquare />
-                        Nhờ AI xử lý
-                      </button>
-                    </div>
-                    <details>
-                      <summary>Chi tiết lỗi</summary>
-                      <pre>{job.reason}</pre>
-                    </details>
-                  </div>
-                </div>
-              )}
-              {job?.state === 'done' && (
-                <button className="btn quiet" onClick={() => go('video', { key: session.slug })}>
-                  Kho video
-                </button>
+              {job && (
+                <BuildResult
+                  key={job.job_id}
+                  job={job}
+                  scenes={plan.scenes}
+                  ask={ask}
+                  retry={build}
+                  disabled={needs || undrawn || disabled}
+                />
               )}
               <Quality
                 aspect={session.aspect}

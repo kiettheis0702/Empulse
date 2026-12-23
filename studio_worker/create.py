@@ -75,7 +75,8 @@ class Draft(PreprodManager):
     def import_source(self):
         old = self.data or {}
         data = self._derive_session_from_project(self.slug)
-        voice = json.loads(self.source.read_text("utf-8-sig")).get("voice") or {}
+        source = json.loads(self.source.read_text("utf-8-sig"))
+        voice = source.get("voice") or {}
         data["voice_config"]["voice_id"] = voice.get("name", "") if voice.get("provider") in (
             "studio", "voxcpm2", "vieneu") else ""
         for key in ("revisions", "notes", "active_revision_id", "viewed_revisions", "metrics", "shared_assets"):
@@ -83,7 +84,11 @@ class Draft(PreprodManager):
                 data[key] = old[key]
         data["references"] += [r for r in old.get("references", []) if r.get("role") != "content_source"]
         previous = {x["id"]: x for x in old.get("scenes", [])}
-        for sc in data["scenes"]:
+        for sc, raw in zip(data["scenes"], source.get("scenes") or []):
+            # Hub normalizes these for display. Studio edits the author's exact text.
+            for field in ("title", "narration", "visual_note"):
+                if isinstance(raw.get(field), str):
+                    sc[field] = raw[field]
             prior = previous.get(sc["id"], {})
             if prior.get("visual_note"):
                 sc["visual_note"] = prior["visual_note"]
@@ -100,6 +105,17 @@ class Draft(PreprodManager):
             data["approved_revision_id"] = old["approved_revision_id"]
         data["imported_script"] = script_key(data)
         self.data = data
+
+    def _build_vidgen_spec_from_revision(self, slug, session, rev, handoff_dir, *, preserve_source=False):
+        spec, pending = super()._build_vidgen_spec_from_revision(
+            slug, session, rev, handoff_dir, preserve_source=preserve_source)
+        for item, scene in zip(spec["scenes"], rev["inputs_snapshot"]["scenes"]):
+            item["narration"] = scene["narration"]
+            if "title" in item or scene.get("title") != scene["id"]:
+                item["title"] = scene["title"]
+            if "visual_note" in item:
+                item["visual_note"] = scene["visual_note"]
+        return spec, pending
 
     def _write_raw_session(self, slug, session):
         self.data = session
@@ -236,8 +252,10 @@ def from_form(d, row, old, paths):
     sid = row["id"]
     if not re.fullmatch("[a-z0-9]+(-[a-z0-9]+)*", sid) or len(sid) > 40:
         raise ValueError("Mã cảnh không hợp lệ.")
-    sc = dict(old, title=row["title"], narration=row["text"], visual_note=row["note"],
-              emphasis=[w.strip() for w in row["emphasis"].split(",") if w.strip()])
+    sc = dict(old, title=row["title"], narration=row["text"], visual_note=row["note"])
+    if row["emphasis"] != scene_view(old)["emphasis"]:
+        # Keep embedded commas in existing phrases when the user edits another field.
+        sc["emphasis"] = [w for w in row["emphasis"].split(",") if w.strip()]
     if sc["narration"] != old.get("narration") and not any(
             r.get("role") == "style_sample" for r in d.data["references"]):
         sc.pop("expected_duration_sec", None)

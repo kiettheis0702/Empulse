@@ -90,8 +90,11 @@ def public(state, data):
     slug = data["slug"]
     data["busy"] = state.chat_runner.busy(slug)
     # The library hard-links published files. Only check existence here, never serve that path.
-    data["built"] = any((state.chat_runner.repo / "output" / (slug + suffix)).is_file()
-                        for suffix in (".mp4", ".preview.mp4"))
+    output = state.chat_runner.repo / "output"
+    final = (output / (slug + ".mp4")).is_file()
+    data["trial"] = not final and ((output / (slug + ".preview.mp4")).is_file()
+                                    or any(p.is_file() for p in output.glob(slug + ".scene-*.mp4")))
+    data["built"] = final or data["trial"]
     for sc in data["scenes"]:
         public_scene(slug, sc)
     for r in data["revisions"]:

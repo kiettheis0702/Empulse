@@ -416,3 +416,23 @@ test('Hỏi lại sau 3 và 10 giây, chấm đang dựng ngoài kho, giữ danh
   await expect(page.getByText('Chưa có video nào')).toBeVisible()
   expect(calls).toContain('POST /v1/videos-library/refresh')
 })
+
+test('Kho video mở đúng bản, đổi tham số, giữ lựa chọn tay và xóa ban khi đổi video', async ({ page }) => {
+  const { data } = await setup(page)
+  const item = data.items.find((v) => v.versions.length >= 3)!
+  const other = data.items.find((v) => v.key !== item.key)!
+  const [a, b, c] = item.versions
+  const open = (id: string) => page.goto('/studio/#/video?key=' + item.key + '&ban=' + id)
+  const video = page.locator('dialog.viewer video')
+  await open(b.id)
+  await expect(video).toHaveAttribute('src', b.url)
+  await open('missing')
+  await expect(video).toHaveAttribute('src', a.url)
+  await open(c.id)
+  await expect(video).toHaveAttribute('src', c.url)
+  await page.locator('.viewer [data-version="0"]').click()
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(video).toHaveAttribute('src', a.url)
+  await page.locator('.video-card[data-key="' + other.key + '"]').click()
+  await expect(page).not.toHaveURL(/[?&]ban=/)
+})

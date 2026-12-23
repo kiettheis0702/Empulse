@@ -276,7 +276,7 @@ def _wrap_lines(draw: ImageDraw.ImageDraw, text: str, font: Any, max_w: int, max
         used_words = sum(len(ln.split(" ")) for ln in lines)
         rest = " ".join(words[used_words:])
         while rest and (draw.textbbox((0, 0), rest, font=font)[2] > max_w) and len(rest) > 8:
-            rest = rest.rsplit(" ", 1)[0] + "…"
+            rest = (rest.rsplit(" ", 1)[0] if " " in rest else rest[:-2]) + "…"
         lines.append(rest)
     return lines[:max_lines]
 
@@ -374,33 +374,34 @@ def render_animatic_panel(
         draw.text((cursor_x, top_y + 2), "EMPIRE", font=f_badge, fill=ink_col)
         cursor_x += draw.textbbox((0, 0), "EMPIRE", font=f_badge)[2] + 12
 
-    meta_lbl = f"CẢNH {scene_index}/{scene_total} · {scene_id} · {revision_id.upper()}"
+    meta_lbl = f"Cảnh {scene_index} trên {scene_total}"
     draw.text((cursor_x, top_y + 2), meta_lbl, font=f_badge, fill=muted_col)
 
     # Audio / Asset Status Pill on top right (pure TTF-supported glyphs)
-    status_tag = "CHƯA THU AUDIO" if not has_audio else (
-        "CHỜ AI VIDEO" if production_status == "needs_ai_gen" else (
-            "CHỜ QUAY" if production_status == "needs_shoot" else (
-                "PHÁC THẢO" if visual_kind in ("sketch", "placeholder") else "TÀI SẢN LOCAL"
-            )
-        )
-    )
+    if not has_audio:
+        status_tag = "Chưa có giọng đọc"
+    elif production_status == "needs_ai_gen":
+        status_tag = "Chờ tạo video AI"
+    elif production_status == "needs_shoot":
+        status_tag = "Chờ quay"
+    else:
+        status_tag = "Phác thảo" if visual_kind in ("sketch", "placeholder") else ""
     st_w = draw.textbbox((0, 0), status_tag, font=f_small)[2] + 16
     st_x0 = width - pad_x - st_w
-    if st_x0 > cursor_x + 90:
+    if status_tag and st_x0 > cursor_x + draw.textlength(meta_lbl, font=f_badge) + 8:
         pill_fill = (254, 243, 199) if is_empire else (30, 41, 59)
-        pill_txt = (146, 64, 14) if not has_audio or visual_kind != "image" else (21, 128, 61 if is_empire else 134)
-        if not is_empire and has_audio and visual_kind == "image":
-            pill_txt = (134, 239, 172)
-        elif not is_empire:
-            pill_txt = (252, 211, 77)
+        pill_txt = (146, 64, 14) if is_empire else (252, 211, 77)
         draw.rounded_rectangle([st_x0, top_y - 1, width - pad_x, top_y + 21], radius=7, fill=pill_fill)
         draw.text((st_x0 + 8, top_y + 3), status_tag, font=f_small, fill=pill_txt)
 
     # Title Zone
     title_y = top_y + 28
-    title_lines = _wrap_lines(draw, scene_title or scene_id, f_title, width - pad_x * 2, max_lines=2)
-    for ln in title_lines:
+    title_lines = []
+    for line in scene_title.splitlines():
+        title_lines.extend(_wrap_lines(draw, line, f_title, width - pad_x * 2, max_lines=2))
+        if len(title_lines) >= 2:
+            break
+    for ln in title_lines[:2]:
         draw.text((pad_x, title_y), ln, font=f_title, fill=ink_col)
         title_y += int(f_title.size * 1.28)
 
@@ -444,17 +445,15 @@ def render_animatic_panel(
             outline=accent_col,
             width=2,
         )
-        hdr = "PHÁC THẢO HÌNH MINH HỌA (STORYBOARD SKETCH)"
-        draw.text((in_x0 + 16, in_y0 + 14), hdr, font=f_small, fill=accent_col)
-        sketch_body = visual_note.strip() if visual_note.strip() else f"Minh họa trực quan cho ý: {full_narration[:140]}"
-        sk_lines = _wrap_lines(draw, sketch_body, f_sketch, in_w - 32, max_lines=6)
-        sy = in_y0 + 42
-        for sl in sk_lines:
-            draw.text((in_x0 + 16, sy), sl, font=f_sketch, fill=ink_col)
-            sy += int(f_sketch.size * 1.32)
-
-        hint_txt = "Bổ sung sơ đồ / ảnh chụp / clip thật trước khi dựng bản cuối"
-        draw.text((in_x0 + 16, stage_top + stage_h - 44), hint_txt, font=f_small, fill=muted_col)
+        draw.text((in_x0 + 16, in_y0 + 14), "Hình sẽ vẽ", font=f_small, fill=accent_col)
+        if visual_note.strip():
+            sy = in_y0 + 42
+            for sl in _wrap_lines(draw, visual_note, f_sketch, in_w - 32, max_lines=6):
+                draw.text((in_x0 + 16, sy), sl, font=f_sketch, fill=ink_col)
+                sy += int(f_sketch.size * 1.32)
+        else:
+            draw.text((width // 2, stage_top + stage_h // 2), "Chưa mô tả hình cho cảnh này.",
+                      anchor="mm", font=f_body, fill=muted_col)
 
     if continuity_note:
         cn_lines = _wrap_lines(draw, f"Giữ nhất quán: {continuity_note}", f_small, stage_w - 28, max_lines=1)
@@ -467,8 +466,7 @@ def render_animatic_panel(
     sub_box = [pad_x, sub_top, width - pad_x, min(height - 18, sub_top + sub_h)]
     draw.rounded_rectangle(sub_box, radius=14, fill=sub_bg, outline=accent_col, width=2)
 
-    beat_hdr = f"LỜI ĐỌC TẠM · NHỊP {cue_index + 1}/{max(1, cue_total)}"
-    draw.text((pad_x + 16, sub_top + 12), beat_hdr, font=f_small, fill=sub_hi)
+    draw.text((pad_x + 16, sub_top + 12), "Lời đọc", font=f_small, fill=sub_hi)
 
     active_txt = cue_text.strip() or full_narration.strip() or "(Chưa nhập lời đọc cho cảnh này)"
     cue_lines = _wrap_lines(draw, f"“{active_txt}”", f_sub, stage_w - 32, max_lines=4)
@@ -928,7 +926,7 @@ def build_animatic_revision(
                 scene_index=idx + 1,
                 scene_total=len(scenes_snapshot),
                 scene_id=sid,
-                scene_title=str(sc.get("title") or sid),
+                scene_title=str(sc.get("title") or ""),
                 visual_note=str(sc.get("visual_note") or ""),
                 continuity_note=continuity_note,
                 visual_kind="image",
@@ -984,7 +982,7 @@ def build_animatic_revision(
                     scene_index=idx + 1,
                     scene_total=len(scenes_snapshot),
                     scene_id=sid,
-                    scene_title=str(sc.get("title") or sid),
+                    scene_title=str(sc.get("title") or ""),
                     visual_note=str(sc.get("visual_note") or ""),
                     continuity_note=continuity_note,
                     visual_kind=visual_kind,
