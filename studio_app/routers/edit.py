@@ -5,10 +5,10 @@ from uuid import uuid4
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
-from ..sources import kind
+from ..sources import kind, poster
 
 router = APIRouter(prefix="/v1/edit")
 
@@ -156,6 +156,12 @@ def render(request: Request, session: str, body: Revision):
 @router.post("/sessions/{session}/export")
 def export(request: Request, session: str, body: Export):
     return submit(request, session, body.base, body.format)
+
+
+@router.get("/sessions/{session}/poster/{token}")
+def frame(request: Request, session: str, token: str):
+    path = request.app.state.worker.call("edit.poster", session=session, token=token)
+    return Response(poster(Path(path)), media_type="image/jpeg")
 
 
 @router.get("/sessions/{session}/media/{token}")

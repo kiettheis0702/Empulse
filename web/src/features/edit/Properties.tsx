@@ -1,3 +1,4 @@
+import { lookFilter } from '../../shared/work/LookFilters'
 import { useEffect, useRef, useState } from 'react'
 import { Play, Trash2, Captions } from 'lucide-react'
 import { api } from '../../shared/api'
@@ -8,6 +9,7 @@ import { Music, Pick } from './Fields'
 import { Cues, words } from './Cues'
 import { usePlayback } from '../../shared/Player'
 interface Props {
+  pending: string[]
   transcribe: () => void
   transcribing: boolean
   stop: () => void
@@ -138,13 +140,18 @@ export function Properties(props: Props) {
                         <video
                           muted
                           preload="metadata"
-                          src={source?.url + '#t=0.01'}
+                          poster={source?.poster}
+                          src={
+                            source?.url && !props.pending.includes(p.source)
+                              ? source.url + '#t=0.01'
+                              : undefined
+                          }
                           style={{
                             width: '100%',
                             height: '100%',
                             objectFit: 'cover',
                             objectPosition: '12% 50%',
-                            filter: x.css_filter,
+                            filter: lookFilter(x),
                           }}
                         />
                       </span>
@@ -170,13 +177,13 @@ export function Properties(props: Props) {
                 onChange={(vignette) => change({ ...p, vignette })}
               />
             </>
+          ) : c ? (
+            <Selected key={c.lane + c.i} {...props} c={c}>
+              {song}
+              {gain}
+            </Selected>
           ) : (
-            c && (
-              <Selected key={c.lane + c.i} {...props} c={c}>
-                {song}
-                {gain}
-              </Selected>
-            )
+            <p className="meta">Bấm một đoạn trên dòng thời gian để chỉnh.</p>
           )}
         </div>
       </div>

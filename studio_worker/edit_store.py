@@ -9,9 +9,9 @@ import re
 import time
 from uuid import uuid4
 
-from edit_studio.beats import find_visual_fatigue_windows
+from .edit_freezes import windows, scan_range
 from edit_studio.catalog import ROOT
-from edit_studio.shorts import ShortsManager
+from edit_studio.shorts import ShortsManager, _compute_source_fingerprint
 from edit_studio.timeline import EditProject, detect_subject_focus_x
 from media_common.video import probe_media
 from . import Conflict
@@ -54,9 +54,83 @@ def reserve(repo, title, origin, files, kind):
 
 
 def create_from_project(repo, project: EditProject, *, title: str, origin: dict) -> str:
-    session = reserve(repo, title, origin, {}, "chinh")
-    write(folder(repo, session) / "edit-project.json", project.to_dict())
+    ref = local_ref(project.source)
+    session = reserve(repo, title, origin, {ref: project.source}, "chinh")
+    root = folder(repo, session)
+    data = project.to_dict()
+    if origin.get("session_slug"):
+        for seg in data["segments"]:
+            if seg["note"].startswith(str(origin.get("clip_id")) + " ("):
+                seg["note"] = ""
+        reuse_shorts(repo, root, origin["session_slug"], project, ref)
+    write(root / "edit-project.json", data)
     return session
+
+
+def local_ref(path):
+    return "local:" + sha256(path.encode()).hexdigest()[:24]
+
+
+def media_token(ref):
+    return sha256(ref.encode()).hexdigest()[:24]
+
+
+def proxy_ready(info):
+    # A cache may have lost the binary while retaining its waveform metadata.
+    return info.is_file() and any(info.with_suffix(ext).is_file() for ext in (".mp4", ".jpg", ".m4a"))
+
+
+def reuse_shorts(repo, root, slug, project, ref):
+    if not re.fullmatch(r"[\w-]+", slug):
+        return
+    directory = repo / "work/shorts" / slug
+    proxy = directory / "proxy.mp4"
+    if not proxy.is_file() or proxy.resolve() != proxy or not (directory / "ready").is_file():
+        return
+    try:
+        source = Path(project.source)
+        data = read(directory / "session.json")
+        fp = data["source_fingerprint"]
+        if _compute_source_fingerprint(source, fp) != fp:
+            return
+        base = root / "proxy" / media_token(ref)
+        base.parent.mkdir(exist_ok=True)
+        base.with_suffix(".mp4").hardlink_to(proxy)
+        duration = fp["duration"]
+        wave = directory / "wave.json"
+        peaks = read(wave) if wave.is_file() else []
+        if peaks and duration:
+            peaks = [peaks[int(i * len(peaks) / (duration * 10))] for i in range(int(duration * 10))]
+        # Only scan the Shorts excerpt, never the entire source.
+        start = min(s.start for s in project.segments)
+        end = max(s.end for s in project.segments)
+        freezes = scan_range(proxy, start, end)
+        write(base.with_suffix(".json"), dict(peaks=peaks, duration=duration, image=False, freezes=freezes))
+    except (OSError, ValueError, TypeError, KeyError):
+        # A missing, stale or unreadable cache falls back to the normal proxy job.
+        return
+
+
+def poster_url(session, ref):
+    if ref.startswith("local:"):
+        return f"/v1/edit/sessions/{session}/poster/{media_token(ref)}"
+    return f"/v1/work/sources/{ref}/poster"
+
+
+def poster_source(repo, session, token):
+    root = folder(repo, session)
+    meta = read(root / "session.json")
+    # Older Shorts sessions register local handles only when opened in the editor.
+    if not meta["origin"].get("ref") and (root / "edit-project.json").is_file():
+        project, _ = load(root)
+        first = (project.segments[0].source if project.segments else None) or project.source
+        meta["files"].setdefault(local_ref(first), first)
+    for ref, path in meta["files"].items():
+        if media_token(ref) == token:
+            src = Path(path)
+            if src.is_file() and src.resolve() == src:
+                return str(src)
+    raise FileNotFoundError
 
 
 def session_info(repo, session):
@@ -92,7 +166,11 @@ def recent(repo, source=None):
             elif not doc.is_file():
                 action = "chưa chuẩn bị xong"
             note = label + " · " + action
-            poster = f"/v1/work/sources/{ref}/poster" if ref else None
+            if not ref and doc.is_file():
+                p, _ = load(root)
+                first = (p.segments[0].source if p.segments else None) or p.source
+                ref = next((k for k, v in meta["files"].items() if v == first), local_ref(first))
+            poster = poster_url(session, ref) if ref else None
             rows.append(dict(id=session, title=meta["title"], kind=meta["kind"], note=note,
                              href="bien-tap?ban=" + session, poster=poster, updated_at=stamp))
         except (OSError, ValueError, KeyError):
@@ -142,19 +220,21 @@ def music(repo, ref):
     raise ValueError("Không tìm thấy nhạc nền.")
 
 
-def windows(project):
-    events = project.segment_timeline_starts()
-    for layer in project.brolls + project.callouts:
-        events.extend([layer.timeline_start, layer.timeline_start + layer.duration])
-    events.extend(cue.time for cue in project.vfx_cues)
-    return find_visual_fatigue_windows(project.edited_duration, events)
+def measured_windows(root, project, files):
+    by_path = {}
+    for ref, path in files.items():
+        info = root / "proxy" / (media_token(ref) + ".json")
+        if info.is_file():
+            by_path[path] = read(info).get("freezes", [])
+    return windows(project, by_path)
 
 
 def document(repo, session, known=None):
     root = folder(repo, session)
     meta = read(root / "session.json")
     if not (root / "edit-project.json").exists():
-        return dict(title=meta["title"], preparing=True)
+        ref = meta["origin"].get("ref") or next(iter(meta["files"]), None)
+        return dict(title=meta["title"], preparing=True, poster=poster_url(session, ref) if ref else None)
     project, base = load(root)
     files = meta["files"]
     paths = {path: ref for ref, path in files.items()}
@@ -175,19 +255,19 @@ def document(repo, session, known=None):
                     continue
             except ValueError:
                 pass
-        ref = paths.get(path) or "local:" + sha256(path.encode()).hexdigest()[:24]
+        ref = paths.get(path) or local_ref(path)
         item[key] = ref
         if ref in assets:
             continue
         p = Path(path)
-        token = sha256(ref.encode()).hexdigest()[:24]
+        token = media_token(ref)
         info = root / "proxy" / (token + ".json")
-        asset = dict(name=p.name, url=f"/v1/edit/sessions/{session}/media/{token}", peaks=[])
+        asset = dict(name=p.name, url=None, poster=poster_url(session, ref), peaks=[])
         if not p.is_file() or p.resolve() != p:
             missing.append(ref)
-        elif info.is_file():
+        elif proxy_ready(info):
             if known != base:
-                asset.update(read(info))
+                asset.update(read(info), url=f"/v1/edit/sessions/{session}/media/{token}")
         else:
             pending.append(ref)
         assets[ref] = asset
@@ -200,7 +280,7 @@ def document(repo, session, known=None):
     result = dict(base=base, missing=missing, pending=pending)
     if known != base:
         result.update(project=data, title=meta["title"], assets=assets,
-                      updated=(root / "edit-project.json").stat().st_mtime, windows=windows(project))
+                      updated=(root / "edit-project.json").stat().st_mtime, windows=measured_windows(root, project, files))
     return result
 
 
@@ -241,7 +321,7 @@ def save(repo, session, base, project, files):
     version = write(root / "edit-project.json", current.to_dict(), expected=base)
     for old in sorted(history.glob("*.json"))[:-20]:
         old.unlink(missing_ok=True)
-    return dict(base=version, windows=windows(current))
+    return dict(base=version, windows=measured_windows(root, current, meta["files"]))
 
 
 def snapshot(repo, session, base):

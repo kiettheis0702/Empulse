@@ -60,7 +60,12 @@ export function useDocument(path: string, initial: Session, refreshJobs: () => v
       void api<Session>(path)
         .then((doc) => {
           if (doc.base !== revision.current) return
-          set((m) => ({ ...m, missing: doc.missing }))
+          set((m) => ({
+            ...m,
+            missing: doc.missing,
+            pending: doc.pending,
+            assets: { ...m.assets, ...doc.assets },
+          }))
           void updateProxy(doc.pending)
         })
         .catch((e) => setError(e.message))
@@ -123,12 +128,26 @@ export function useDocument(path: string, initial: Session, refreshJobs: () => v
         if (!mounted || base !== revision.current) return
         setPollError('')
         if (doc.base !== base) setNewer(doc)
-        else set((m) => (m.missing.join() === doc.missing.join() ? m : { ...m, missing: doc.missing }))
-        if (!doc.pending.length && pending.current) {
-          pending.current = ''
-          const fresh = await api<Session>(path)
-          if (mounted && fresh.base === revision.current)
-            set((m) => ({ ...m, assets: { ...m.assets, ...fresh.assets } }))
+        else {
+          if (doc.pending.length || !pending.current)
+            set((m) =>
+              m.missing.join() === doc.missing.join() && m.pending.join() === doc.pending.join()
+                ? m
+                : { ...m, missing: doc.missing, pending: doc.pending },
+            )
+          if (doc.pending.length) void updateProxy(doc.pending)
+          else if (pending.current) {
+            const fresh = await api<Session>(path)
+            if (mounted && fresh.base === revision.current) {
+              pending.current = ''
+              set((m) => ({
+                ...m,
+                pending: fresh.pending,
+                windows: fresh.windows,
+                assets: { ...m.assets, ...fresh.assets },
+              }))
+            }
+          }
         }
       } catch (e) {
         if (mounted)
