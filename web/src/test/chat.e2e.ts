@@ -4,6 +4,9 @@ import { tmpdir } from 'node:os'
 
 const input = (page: Page) => page.getByRole('textbox', { name: 'Tin nhắn', exact: true })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const assistant = (page: Page) => page.getByRole('button', { name: /^Trợ lý:/ })
+const permission = (page: Page) => page.getByRole('button', { name: /^Quyền:/ })
+const choice = (page: Page, name: string) => page.getByRole('menuitemradio', { name, exact: true })
 const message = { client_id: 'u', text: 'Làm video về chợ sớm.', attachments: [] }
 const question = {
   request_id: 'q',
@@ -123,23 +126,33 @@ async function emit(page: Page, ...rows: Row[]) {
 }
 test('đổi trợ lý có xác nhận, mô hình từ CLI và vạch chuyển phiên', async ({ page }, testInfo) => {
   await setup(page)
-  const agent = page.getByLabel('Trợ lý', { exact: true })
-  const model = page.getByRole('combobox', { name: 'Mô hình' })
-  await expect(agent).toHaveValue('claude')
+  const agent = assistant(page)
+  const menu = page.getByRole('menu', { name: 'Trợ lý và mô hình' })
+  await expect(agent).toHaveAccessibleName('Trợ lý: Claude, mô hình mặc định')
+  await agent.click()
   page.once('dialog', (dialog) => dialog.dismiss())
-  await agent.selectOption('antigravity')
-  await expect(agent).toHaveValue('claude')
+  await choice(page, 'Antigravity').click()
+  await expect(agent).toHaveAccessibleName('Trợ lý: Claude, mô hình mặc định')
+  await expect(choice(page, 'Claude')).toBeChecked()
+  await expect(choice(page, 'Mặc định')).toBeChecked()
+  await expect(choice(page, 'Opus')).toBeVisible()
   page.on('dialog', (dialog) => dialog.accept())
-  await agent.selectOption('codex')
-  await expect(agent).toHaveValue('codex')
+  await choice(page, 'Codex').click()
+  await expect(agent).toHaveAccessibleName('Trợ lý: Codex, mô hình mặc định')
+  await expect(menu).toBeVisible()
+  await expect(choice(page, 'Codex')).toBeChecked()
   await emit(page, ['notice', { kind: 'engine', engine: 'codex' }])
   await expect(page.getByRole('log')).toContainText('Từ đây dùng Codex')
-  await model.selectOption('local-model')
-  await expect(model).toHaveValue('local-model')
-  await agent.selectOption('antigravity')
-  await expect(agent).toHaveValue('antigravity')
-  await expect(model).toHaveValue('')
-  await expect(page.getByLabel('Quyền', { exact: true })).toBeDisabled()
+  await choice(page, 'local-model').click()
+  await expect(menu).toHaveCount(0)
+  await expect(agent).toHaveText('local-model')
+  await agent.click()
+  await expect(choice(page, 'local-model')).toBeChecked()
+  await choice(page, 'Antigravity').click()
+  await expect(agent).toHaveAccessibleName('Trợ lý: Antigravity, mô hình mặc định')
+  await expect(choice(page, 'Mặc định')).toBeChecked()
+  await expect(button(page, 'Quyền: Tự làm')).toBeDisabled()
+  await page.keyboard.press('Escape')
   await expect(page.getByText(/Antigravity có thể tự đọc/)).toBeVisible()
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 820 })
@@ -155,7 +168,12 @@ test('chưa đăng nhập, kiểm tra lại và thiếu CLI', async ({ page }) =
     route.fulfill({ json: { installed: true, signed_in: false, models: [] } }))
   await page.reload()
   await expect(page.getByText('claude auth login')).toBeVisible()
-  await expect(button(page, 'Gửi')).toBeDisabled()
+  await expect(button(page, 'Gửi')).toHaveJSProperty('disabled', true)
+  await assistant(page).click()
+  await expect(page.getByRole('group', { name: 'Trợ lý' })).toContainText('Chưa đăng nhập')
+  await expect(choice(page, 'Opus')).toBeDisabled()
+  await expect(choice(page, 'Mặc định')).toBeDisabled()
+  await page.keyboard.press('Escape')
   await page.route('**/engines/claude', (route) =>
     route.fulfill({ json: { installed: false, signed_in: null, models: [] } }))
   await button(page, 'Kiểm tra lại').click()
@@ -420,9 +438,12 @@ test('khung xem bên phải, chọn nhiều đáp án, nhập ý khác, ghi nh�
 })
 test('cấu hình, đổi trang, gắn mốc video và nối lại từ số thứ tự đã lưu', async ({ page }) => {
   const api = await setup(page)
-  await page.getByRole('combobox', { name: 'Mô hình' }).selectOption('sonnet')
-  await page.getByLabel('Quyền', { exact: true }).selectOption('ask')
-  await expect(page.getByLabel('Quyền', { exact: true })).toHaveValue('ask')
+  await assistant(page).click()
+  await choice(page, 'Sonnet').click()
+  await expect(assistant(page)).toHaveText('Claude Sonnet')
+  await permission(page).click()
+  await choice(page, 'Hỏi trước').click()
+  await expect(permission(page)).toHaveAccessibleName('Quyền: Hỏi trước')
   await input(page).fill('Chữ to quá.')
   await button(page, 'Công cụ').click()
   await expect(input(page)).toHaveCount(0)
@@ -494,4 +515,139 @@ test('thẻ hết hạn khi trả lời muộn và thẻ tệp chịu được t
   await expect(page.getByRole('alert')).toContainText('hết hiệu lực')
   await expect(button(page, 'Cho phép')).toBeDisabled()
   await expect(page.getByRole('log')).toContainText('Bản nháp')
+})
+
+test('bàn phím chọn trợ lý, mô hình và quyền, Escape trả tiêu điểm', async ({ page }) => {
+  await setup(page)
+  await expect(button(page, 'Gửi')).toHaveJSProperty('disabled', false)
+  await expect(button(page, 'Gửi')).toHaveAttribute('aria-disabled', 'true')
+  await expect(button(page, 'Gửi')).toHaveAttribute('title', 'Gửi')
+  const agent = assistant(page)
+  const press = async (key: string, target: string) => {
+    await page.keyboard.press(key)
+    await expect(choice(page, target)).toBeFocused()
+  }
+  await expect(agent).toHaveAttribute('aria-haspopup', 'menu')
+  await agent.press('Enter')
+  await expect(agent).toHaveAttribute('aria-expanded', 'true')
+  await expect(choice(page, 'Claude')).toBeFocused()
+  await expect(choice(page, 'Claude')).toHaveCSS('outline-style', 'solid')
+  await press('ArrowDown', 'Codex')
+  await press('End', 'Antigravity')
+  await press('Home', 'Claude')
+  await press('ArrowRight', 'Mặc định')
+  await press('End', 'Haiku')
+  await press('ArrowUp', 'Sonnet')
+  await press('ArrowLeft', 'Claude')
+  await press('ArrowRight', 'Mặc định')
+  await press('ArrowDown', 'Opus')
+  await page.keyboard.press('Enter')
+  await expect(agent).toHaveText('Claude Opus')
+  await expect(agent).toHaveAttribute('aria-expanded', 'false')
+  await agent.press('Space')
+  await press('ArrowRight', 'Opus')
+  await page.keyboard.press('Escape')
+  await expect(agent).toBeFocused()
+  await agent.press('Enter')
+  await press('ArrowDown', 'Codex')
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.keyboard.press('Enter')
+  await expect(agent).toHaveText('Codex')
+  await expect(choice(page, 'Codex')).toBeFocused()
+  await press('ArrowRight', 'Mặc định')
+  await press('ArrowDown', 'local-model')
+  await page.keyboard.press('Enter')
+  await expect(agent).toHaveText('local-model')
+  const mode = permission(page)
+  await mode.press('Enter')
+  await expect(choice(page, 'Tự làm')).toBeFocused()
+  await press('End', 'Chỉ bàn')
+  await press('ArrowUp', 'Hỏi trước')
+  await page.keyboard.press('Space')
+  await expect(mode).toHaveText('Hỏi trước')
+  await expect(mode).toHaveAttribute('aria-expanded', 'false')
+  await mode.press('Enter')
+  await expect(choice(page, 'Hỏi trước')).toBeFocused()
+  await expect(choice(page, 'Hỏi trước')).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(mode).toBeFocused()
+})
+
+test.describe('thanh soạn tin trên màn cảm ứng', () => {
+  test.use({ hasTouch: true })
+  test('giữ một hàng với tên mô hình dài, kể cả khi xếp hàng', async ({ page }) => {
+    const api = await setup(page)
+    const model = 'gpt-6.3-codex-' + 'long-name-'.repeat(7)
+    await page.route('**/engines/codex', (route) =>
+      route.fulfill({
+        json: {
+          installed: true,
+          signed_in: true,
+          models: [...Array.from({ length: 50 }, (_, i) => 'model-' + i), model],
+        },
+      }),
+    )
+    await page.reload()
+    await page.setViewportSize({ width: 320, height: 640 })
+    await assistant(page).click()
+    page.once('dialog', (dialog) => dialog.accept())
+    await choice(page, 'Codex').click()
+    const list = page.getByRole('group', { name: 'Mô hình' })
+    await expect(choice(page, model)).toBeEnabled()
+    await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+    const menu = page.getByRole('menu', { name: 'Trợ lý và mô hình' })
+    await expect(menu).toHaveCSS('width', '296px')
+    await expect(page.locator('.chat-compose [role=menu]')).toHaveCount(0)
+    await expect(page.locator('.chat-compose')).toHaveCSS('overflow-y', 'auto')
+    await choice(page, model).click()
+    await expect(assistant(page)).toHaveAttribute('title', model)
+    await expect(assistant(page).locator('span')).toHaveCSS('text-overflow', 'ellipsis')
+    await permission(page).click()
+    await choice(page, 'Hỏi trước').click()
+    await expect(permission(page)).toHaveText('Hỏi trước')
+    async function row(count: number) {
+      for (const width of [1366, 390, 320]) {
+        await page.setViewportSize({ width, height: width === 320 ? 640 : 768 })
+        const box = page.locator('.chat-controls')
+        const sizes = await box.locator('.file-picker, .chat-pick, .chat-send').evaluateAll((items) =>
+          items.map((el) => {
+            const { y, height, width, left, right } = el.getBoundingClientRect()
+            return {
+              center: y + height / 2,
+              height,
+              width,
+              left,
+              right,
+              overflow: el.scrollWidth - el.clientWidth,
+            }
+          }),
+        )
+        expect(sizes).toHaveLength(count)
+        const centers = sizes.map((s) => s.center)
+        expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1)
+        expect(sizes.every((s) => s.left >= 0 && s.right <= width && !s.overflow)).toBeTruthy()
+        expect(sizes.slice(0, 3).every((s) => s.height >= 44 && s.width >= 44)).toBeTruthy()
+        expect(sizes.slice(3).every((s) => s.height === 40)).toBeTruthy()
+        expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy()
+        expect(
+          await assistant(page)
+            .locator('span')
+            .evaluate((el) => el.clientWidth > 12 && el.scrollWidth > el.clientWidth),
+        ).toBeTruthy()
+      }
+    }
+    await row(4)
+    await emit(page, ['turn_start', message])
+    await expect(input(page)).toHaveAttribute('placeholder', 'Nhắn tiếp, tin sẽ chờ đến lượt…')
+    await expect(button(page, 'Dừng')).toHaveAttribute('title', 'Dừng')
+    await expect(assistant(page)).toBeDisabled()
+    await expect(permission(page)).toBeDisabled()
+    await expect(button(page, 'Xếp hàng')).toHaveCount(0)
+    await input(page).fill('Làm tiếp')
+    await expect(button(page, 'Xếp hàng')).toHaveAttribute('title', 'Xếp hàng')
+    await expect(button(page, 'Dừng')).toBeVisible()
+    await row(5)
+    await button(page, 'Xếp hàng').click()
+    await expect.poll(() => api.sent[0]?.text).toBe('Làm tiếp')
+  })
 })

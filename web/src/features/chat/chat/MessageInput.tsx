@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueries } from '@tanstack/react-query'
 import { ArrowUp, Paperclip, Square, X } from 'lucide-react'
-import { FieldSelect } from '../../../shared/FieldSelect'
+import { ChatSettings } from './ChatSettings'
 import {
   createChat,
   editChat,
   engines,
-  modes,
   probe,
   sendMessage,
   upload,
@@ -98,7 +97,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
     return { ...engine, status, data, refetch, isFetching }
   })
   const selected = options.find((e) => e.id === settings.engine) ?? options[0]
-  const automatic = selected.id === 'antigravity'
+  const sendLabel = chat.running ? 'Xếp hàng' : 'Gửi'
   const available = selected.id === 'claude' ? ['opus', 'sonnet', 'haiku'] : (selected.data?.models ?? [])
   const models =
     settings.model && !available.includes(settings.model) ? [settings.model, ...available] : available
@@ -284,7 +283,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
           name="message"
           autoComplete="off"
           aria-label="Tin nhắn"
-          placeholder="Nhắn ý tưởng, dán link hoặc thả tệp…"
+          placeholder={chat.running ? 'Nhắn tiếp, tin sẽ chờ đến lượt…' : 'Nhắn ý tưởng, dán link hoặc thả tệp…'}
           maxLength={200000}
           value={draft.text}
           readOnly={busy}
@@ -331,69 +330,32 @@ export function MessageInput({ chat, current, editor, update }: Props) {
               }}
             />
           </label>
-          <div className="chat-settings">
-            <FieldSelect
-              aria-label="Trợ lý"
-              title={selected.label}
-              disabled={chat.running || chat.building || busy}
-              value={settings.engine}
-              onChange={(e) => choose(e.target.value)}
+          <ChatSettings
+            options={options}
+            selected={selected}
+            settings={settings}
+            models={models}
+            disabled={chat.running || chat.building || busy}
+            choose={choose}
+            change={change}
+          />
+          {(chat.running || chat.building) && (
+            <button className="chat-send stop" aria-label="Dừng" title="Dừng" onClick={stop}>
+              <Square aria-hidden />
+            </button>
+          )}
+          {(!chat.running || !empty) && (
+            <button
+              className="btn-primary chat-send"
+              title={sendLabel}
+              aria-label={sendLabel}
+              aria-disabled={empty}
+              disabled={busy || !!selected.status}
+              onClick={() => submit()}
             >
-              {options.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                  {o.status && ' · ' + o.status}
-                </option>
-              ))}
-            </FieldSelect>
-            <FieldSelect
-              aria-label="Mô hình"
-              title={settings.model ?? 'Mặc định'}
-              disabled={chat.running || chat.building || busy || !!selected.status || !models.length}
-              value={settings.model ?? ''}
-              onChange={(e) => change({ model: e.target.value || null })}
-            >
-              <option value="">Mặc định</option>
-              {models.map((m) => (
-                <option key={m} value={m}>
-                  {selected.id === 'claude' ? m[0].toUpperCase() + m.slice(1) : m}
-                </option>
-              ))}
-            </FieldSelect>
-            <FieldSelect
-              aria-label="Quyền"
-              disabled={chat.running || chat.building || busy || automatic}
-              value={settings.mode}
-              onChange={(e) => change({ mode: e.target.value as Settings['mode'] })}
-            >
-              {Object.entries(modes)
-                .filter(([v]) => !automatic || v === 'auto')
-                .map(([v, label]) => (
-                  <option key={v} value={v}>
-                    {label}
-                  </option>
-                ))}
-            </FieldSelect>
-          </div>
-          <div className="ml-auto flex gap-2">
-            {(chat.running || chat.building) && (
-              <button className="btn" onClick={stop}>
-                <Square aria-hidden />
-                Dừng
-              </button>
-            )}
-            {(!chat.running || !empty) && (
-              <button
-                className="btn-primary"
-                aria-disabled={empty}
-                disabled={busy || !!selected.status}
-                onClick={() => submit()}
-              >
-                <ArrowUp aria-hidden />
-                {chat.running ? 'Xếp hàng' : 'Gửi'}
-              </button>
-            )}
-          </div>
+              <ArrowUp aria-hidden />
+            </button>
+          )}
         </div>
       </div>
       {busy && (

@@ -121,6 +121,9 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
 - `.menu` goes on Radix Popover.Content inside a Portal. Use 12px collision padding.
   Put buttons and links inside. The 4px inset and 8px item corners leave room for keyboard focus.
   Use `.panel` for larger settings popovers.
+- Keep the chat controls on one row. Truncate the assistant or model label and keep its full
+  text in `title`. Open the two `.chat-pick` menus above the row in a Portal so the scrolling
+  composer cannot clip them. Arrow keys move between choices and columns. Escape restores focus.
 - `.warn` and `.accent` supply warning and link colors. Keep visible text for important warnings.
 
 Use the global 2px focus outline and 2px offset. Tooltips ignore pointer events.
