@@ -37,7 +37,7 @@ test('Lỗi từng bên, đổi bản khi phát, tắt cả hai khi rời trang'
   await expect(page.locator('.viewer')).toBeVisible()
   for (const handle of old) expect(await handle.evaluate((v) => (v as HTMLVideoElement).paused)).toBeTruthy()
 })
-test('90 phút, kéo khung, khóa theo điểm đo, giữ chữ khi 409 và chỉ thử lại đoạn lỗi', async ({ page }) => {
+test('90 phút, kéo khung, chuyển từ điểm đo, giữ chữ khi 409 và chỉ thử lại đoạn lỗi', async ({ page }) => {
   const clip = {
     id: 'clip-01',
     start: 3600,
@@ -84,26 +84,24 @@ test('90 phút, kéo khung, khóa theo điểm đo, giữ chữ khi 409 và ch�
   await expect(page.locator('.said button')).toHaveCount(14)
   const box = page.locator('.crop')
   await expect(box).toHaveAttribute('aria-valuenow', '33')
-  await box.press('ArrowRight')
-  await expect(box).toHaveAttribute('aria-valuenow', '33')
+
   const size = await box.boundingBox()
   expect(size!.width / size!.height).toBeCloseTo(9 / 16, 2)
   await page.getByText('Xuất lỗi · Thử lại').click()
   await expect.poll(() => ids).toEqual(['clip-01'])
-  await page.getByRole('combobox', { name: 'Lấy hình' }).selectOption('manual_focus')
   await box.press('ArrowRight')
-  await expect(box).toHaveAttribute('aria-valuenow', '51')
+  await expect(box).toHaveAttribute('aria-valuenow', '34')
   const r = await box.boundingBox()
   await page.mouse.move(r!.x + 10, r!.y + 10)
   await page.mouse.down()
   await page.mouse.move(r!.x + 80, r!.y + 10, { steps: 20 })
   await page.mouse.up()
-  expect(Number(await box.getAttribute('aria-valuenow'))).toBeGreaterThan(51)
+  expect(Number(await box.getAttribute('aria-valuenow'))).toBeGreaterThan(34)
   await page.locator('.cutter').evaluate((el) => (el.scrollTop = el.scrollHeight))
   await expect(page.locator('.said button').last()).toBeInViewport()
   conflict = true
   await page.getByLabel('Tên đoạn').fill('Giữ chữ')
-  await expect(page.getByText('AI vừa sửa phiên này.')).toBeVisible()
+  await expect(page.getByText('AI vừa sửa phiên này trong Trò chuyện.')).toBeVisible()
   await expect(page.getByLabel('Tên đoạn')).toHaveValue('Giữ chữ')
 })
 

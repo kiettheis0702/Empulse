@@ -177,3 +177,44 @@ def test_rotated_silent_hevc_proxy(tmp_path):
     preview = s.validate_source_video(tmp_path / "work/shorts" / SESSION / "proxy.mp4")
     assert preview["height"] == 540 and preview["width"] < 310 and not preview["has_audio"]
     assert s.read(tmp_path, SESSION)["sentences"] == []
+
+
+def test_poll_unchanged_avoids_transcript(tmp_path, doc, monkeypatch):
+    monkeypatch.setattr(s.ShortsManager, "_read_transcript_raw", lambda *a: pytest.fail("large read"))
+    result = s.read(tmp_path, SESSION, base=doc["base"])
+    assert result["unchanged"] and "sentences" not in result and "peaks" not in result
+
+
+def test_library_separates_clips_and_keeps_renames(tmp_path, doc, monkeypatch):
+    from media_common import video_library as library
+
+    monkeypatch.setattr(library, "_inspect", lambda path: dict(duration=3, width=540, height=960, poster=""))
+    monkeypatch.setattr(s, "_render", lambda m, session, snap, dest: dest.write_bytes(b"mp4"))
+    ids = [c["id"] for c in doc["clips"][:2]]
+    original = s.prepare(tmp_path, SESSION, doc["base"], ids)
+    result = s.export(tmp_path, report, SESSION, original)
+    first = library.scan(tmp_path)
+    assert len(first) == 2
+    assert {x["title"] for x in first} == {c["title"] for c in doc["clips"][:2]}
+    key = result["keys"][ids[0]]
+    renamed = dict(doc["clips"][0], title="Tỉ lệ và góc vuông")
+    updated = s.change(tmp_path, SESSION, doc["base"], "edit", patches=[renamed])
+    s.export(tmp_path, report, SESSION, s.prepare(tmp_path, SESSION, updated["base"], ids[:1]))
+    # Even a late retry must not republish an older title.
+    s.export(tmp_path, report, SESSION, original)
+    groups = {x["key"]: x for x in library.scan(tmp_path)}
+    assert set(groups) == {x["key"] for x in first}
+    assert groups[key]["title"] == renamed["title"]
+    assert {x["file"].split("/")[-1] for x in groups[key]["versions"]} == {key+".mp4", key+".ban-2.mp4"}
+
+
+def test_compare_short_names(tmp_path, monkeypatch):
+    def fake(left, right, dest, **params):
+        dest.write_bytes(b"mp4")
+        return dest
+
+    monkeypatch.setattr(s, "render_ab_comparison", fake)
+    for _ in range(2):
+        s.compare(tmp_path, report, "bai", "left", "right", "left")
+    names = {p.name for p in (tmp_path / "output/bai").glob("*.mp4")}
+    assert names == {"bai.so-sanh.mp4", "bai.so-sanh-2.mp4"}

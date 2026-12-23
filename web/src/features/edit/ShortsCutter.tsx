@@ -78,7 +78,7 @@ export default function Cutter({ c, data, path, change, preview }: Props) {
     ? (focus.data?.focus.filter((point) => point.time <= time).at(-1)?.x ?? focus.data?.focus[0]?.x ?? 0.5)
     : c.focus_x
   const box = crop(data.width, data.height, x)
-  const locked = auto || box.w === 1 || c.framing_mode === 'keep_board_blur'
+  const locked = box.w === 1 || c.framing_mode === 'keep_board_blur'
   const drag = useRef<{ client: number; x: number; travel: number }>()
   const limit = useRef(c.end)
   useEffect(() => {
@@ -130,7 +130,11 @@ export default function Cutter({ c, data, path, change, preview }: Props) {
     })
   }
   function move(value: number) {
-    if (!locked) change({ focus_x: Math.max(0, Math.min(1, value)) })
+    if (!locked)
+      change({
+        framing_mode: auto ? 'manual_focus' : c.framing_mode,
+        focus_x: Math.max(0, Math.min(1, value)),
+      })
   }
   const icon = playing ? 'Tạm dừng' : 'Phát đoạn này'
   const rows = context(data.sentences, c.start, c.end)
@@ -183,7 +187,7 @@ export default function Cutter({ c, data, path, change, preview }: Props) {
             }}
             onPointerMove={(e) => {
               const d = drag.current
-              if (d && e.currentTarget.hasPointerCapture(e.pointerId))
+              if (d && (!auto || e.clientX !== d.client) && e.currentTarget.hasPointerCapture(e.pointerId))
                 move(d.x + (e.clientX - d.client) / d.travel)
             }}
             onKeyDown={(e) => {
@@ -205,7 +209,7 @@ export default function Cutter({ c, data, path, change, preview }: Props) {
           {playing ? <Pause /> : <Play />}
         </button>
         <span className="clock">{clock(time)}</span>
-        <span className="ml-auto meta">Kéo khung vàng để chọn phần hình lên Shorts</span>
+        {!locked && <span className="ml-auto meta">Kéo khung vàng để chọn phần hình lên Shorts</span>}
       </div>
       {issue && <p role="alert">{issue}</p>}
       <Trim c={c} data={data} change={change} seek={seek} />

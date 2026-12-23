@@ -1,29 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { MessageSquare, Plus, Search } from 'lucide-react'
+import { MessageSquare, Plus, Search, Sparkles } from 'lucide-react'
 import { useApp } from '../../shell/app'
 import { go, replaceRoute, useRoute } from '../../shell/route'
-import { api, ApiError } from '../../shared/api'
-import {
-  active,
-  clock,
-  secs,
-  useAutosave,
-  useJobs,
-  SourcePicker,
-  TaskCard,
-  WorkBar,
-  type Job,
-} from '../../shared/work'
+import { api } from '../../shared/api'
+import { useShortsDocument } from './useShortsDocument'
+import { active, clock, secs, useJobs, SourcePicker, TaskCard, WorkBar, type Job } from '../../shared/work'
 import Settings from './ShortsSettings'
 import Cutter from './ShortsCutter'
-import { patch, type Clip, type Session } from './ShortsModel'
+import { type Session } from './ShortsModel'
 import './Shorts.css'
 
 const back = () => go('bien-tap', { loai: 'shorts' })
 export default function Shorts() {
-  const { params } = useRoute()
-  const id = params.get('shorts')!
+  const id = useRoute().params.get('shorts')!
+  return <Workspace key={id} id={id} />
+}
+function Workspace({ id }: { id: string }) {
   const path = 'edit/shorts/' + encodeURIComponent(id)
   const jobs = useJobs('shorts:' + id)
   const job = jobs.data?.[0]
@@ -33,6 +26,7 @@ export default function Shorts() {
     queryFn: () => api<Session>(path),
     enabled: !!jobs.data && !loading,
     gcTime: 0,
+    staleTime: Infinity,
     retry: false,
   })
   const [jobError, setJobError] = useState('')
@@ -46,6 +40,23 @@ export default function Shorts() {
     }
   }, [job?.state, job?.step, job?.id])
   const bench = useRef('')
+  const exporting = useRef('')
+  const [finished, finish] = useState<Job>()
+  function track(next: Job) {
+    if (next.kind === 'shorts-bench') bench.current = next.id
+    if (next.kind === 'shorts-export') {
+      exporting.current = next.id
+      finish(undefined)
+    }
+  }
+  useEffect(() => {
+    if (job?.kind !== 'shorts-export') return
+    if (active(job) && jobs.isFetchedAfterMount) track(job)
+    else if (job.state === 'done' && job.id === exporting.current) {
+      exporting.current = ''
+      finish(job)
+    }
+  }, [job, jobs.isFetchedAfterMount])
   useEffect(() => {
     if (job?.kind === 'shorts-bench' && job.state === 'done' && job.id === bench.current && job.result?.id) {
       bench.current = ''
@@ -62,7 +73,7 @@ export default function Shorts() {
             void api<Job>('work/jobs/' + job.id + '/retry', {})
               .then((next) => {
                 setJobError('')
-                if (next.kind === 'shorts-bench') bench.current = next.id
+                track(next)
                 refresh()
               })
               .catch((e) => setJobError(e.message))
@@ -71,12 +82,7 @@ export default function Shorts() {
           Thử lại
         </button>
       ) : (
-        <TaskCard
-          job={job}
-          onChange={(next) => {
-            if (next.kind === 'shorts-bench') bench.current = next.id
-          }}
-        />
+        <TaskCard job={job} onChange={track} />
       )}
     </div>
   )
@@ -97,10 +103,15 @@ export default function Shorts() {
       key={id}
       data={session.data}
       path={path}
-      task={task}
+      task={
+        <>
+          {task}
+          {finished && <ExportNote job={finished} />}
+        </>
+      }
       busy={!!job && active(job)}
       onJob={(job) => {
-        if (job.kind === 'shorts-bench') bench.current = job.id
+        track(job)
         refresh()
       }}
     />
@@ -122,85 +133,34 @@ function Editor({
 }) {
   const { params } = useRoute()
   const { startChat } = useApp()
-  const [doc, setDoc] = useState(data)
   const [issue, error] = useState('')
   const [waiting, wait] = useState('')
   const [topic, setTopic] = useState('')
   const preview = useRef<HTMLCanvasElement>(null)
-  const dirty = useRef(new Map<string, Clip>())
-  const revision = useRef(data.base)
-  const saved = useAutosave<Clip[]>(data.base, async (clips, base, { keepalive }) => {
-    const res = await fetch('/v1/' + path, {
-      method: 'PATCH',
-      keepalive,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ base, patches: clips.map(patch) }),
-    })
-    if (!res.ok) throw new ApiError('Chưa lưu được', res.status)
-    const next: Session = await res.json()
-    revision.current = next.base
-    clips.forEach((c) => {
-      if (dirty.current.get(c.id) === c) dirty.current.delete(c.id)
-    })
-    setDoc((old) => ({
-      ...old,
-      base: next.base,
-      clips: next.clips.map((c) => dirty.current.get(c.id) ?? c),
-    }))
-    return next
-  })
+  const { doc, saved, edit, conflict, accept, run } = useShortsDocument(path, data)
+  const previous = useRef<string>()
+  const selectedId = params.get('doan') ?? previous.current
+  const current = doc.clips.find((c) => c.id === selectedId) ?? doc.clips[0]
   useEffect(() => {
-    // Background completion only changes export status. Keep pending input and its base.
-    setDoc((prev) => ({
-      ...prev,
-      missing: data.missing,
-      clips: prev.clips.map((c) => {
-        const remote = data.clips.find((x) => x.id === c.id)
-        return remote && !dirty.current.has(c.id) && revision.current === data.base
-          ? { ...c, status: remote.status }
-          : c
-      }),
-    }))
-  }, [data])
-  const current = doc.clips.find((c) => c.id === params.get('doan')) ?? doc.clips[0]
+    previous.current = current?.id
+  }, [current?.id])
   const selected = doc.clips.filter((c) => c.selected).map((c) => c.id)
   function select(id: string) {
     const next = new URLSearchParams(params)
     next.set('doan', id)
     replaceRoute('bien-tap', next)
   }
-  function edit(c: Clip, fields: Partial<Clip>) {
-    if (waiting && waiting !== 'export' && !waiting.startsWith('bench/')) return
-    const next = {
-      ...c,
-      ...fields,
-      ...('selected' in fields ? {} : { status: null }),
-    }
-    dirty.current.set(c.id, next)
-    setDoc((old) => ({
-      ...old,
-      clips: old.clips.map((item) => (item.id === c.id ? next : item)),
-    }))
-    saved.change([...dirty.current.values()])
-  }
   async function action(route: string, body: object) {
     if (waiting) return
     wait(route)
     error('')
     try {
-      await saved.flush()
-      if (dirty.current.size) return
-      const result = await api<Job | Session>(path + '/' + route, {
-        ...body,
-        base: revision.current,
-      })
+      const result = await run(route, body)
+      if (!result) return
       if ('owner' in result) {
         onJob(result)
         return
       }
-      saved.reset(result.base)
-      revision.current = result.base
-      setDoc(result)
       if (route === 'add') select(result.clips[result.clips.length - 1].id)
       else if (route === 'search' && result.clips.length) select(result.clips[0].id)
     } catch (e) {
@@ -257,10 +217,18 @@ function Editor({
           </button>
         </p>
       )}
-      {saved.status === 'conflict' && (
-        <p className="work-note" role="alert">
-          AI vừa sửa phiên này.
-        </p>
+      {conflict && (
+        <div className="work-note" role="status">
+          <Sparkles aria-hidden />
+          AI vừa sửa phiên này trong Trò chuyện.
+          <button
+            className="btn quiet"
+            disabled={saved.status === 'saving'}
+            onClick={() => void accept().catch((e) => error(e.message))}
+          >
+            Xem bản mới
+          </button>
+        </div>
       )}
       {doc.missing && (
         <div className="work-note">
@@ -268,7 +236,12 @@ function Editor({
           <SourcePicker value={null} onChange={(s) => s && action('replace', { source: s.ref })} />
         </div>
       )}
-      <div className="shorts" onBlur={() => void saved.onBlur()}>
+      <div
+        className="shorts"
+        onBlur={() => {
+          if (!conflict) void saved.onBlur()
+        }}
+      >
         <section className="side" aria-label="Các đoạn gợi ý">
           <div className="side-head">
             <label className="search">
@@ -354,5 +327,25 @@ function Editor({
         )}
       </div>
     </main>
+  )
+}
+
+function ExportNote({ job }: { job: Job }) {
+  const clips = (job.result?.clips ?? {}) as Record<string, string>
+  const keys = (job.result?.keys ?? {}) as Record<string, string>
+  const ready = Object.keys(clips).filter((id) => clips[id] === 'ready')
+  const failed = Object.keys(clips).length - ready.length
+  const key = ready.length === 1 ? keys[ready[0]] : undefined
+  return (
+    <div className="work-note" role="status">
+      {failed
+        ? 'Đã xuất ' + ready.length + ' đoạn, ' + failed + ' đoạn lỗi.'
+        : 'Đã xuất ' + ready.length + ' đoạn.'}
+      {ready.length > 0 && (
+        <button className="btn quiet" onClick={() => go('video', key ? { key } : undefined)}>
+          Xem trong Kho video
+        </button>
+      )}
+    </div>
   )
 }

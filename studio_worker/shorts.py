@@ -17,7 +17,7 @@ from edit_studio.shorts import (
     _compute_source_fingerprint, _now_iso, validate_source_video,
 )
 from media_common.video import ffmpeg_bin
-from media_common.video_library import _lock
+from media_common.video_library import _lock, set_studio_title
 from . import Conflict
 
 
@@ -32,7 +32,7 @@ def _base(data):
     # A completed export doesn't invalidate edits being typed in another process.
     fields = [{k: v for k, v in c.items() if k not in ("web_result", "latest_ready_revision_id", "revisions")}
               for c in data["clips"]]
-    return hashlib.sha256(json.dumps([data["source_path"], fields, data["search_config"]],
+    return hashlib.sha256(json.dumps([data["source_path"], data["title"], fields, data["search_config"]],
                                      sort_keys=True).encode()).hexdigest()
 
 
@@ -100,13 +100,17 @@ def _warnings(sentences, c):
 EDITABLE = ("title", "start", "end", "framing_mode", "focus_x", "caption_style", "lut", "selected")
 
 
-def read(repo, session):
+def read(repo, session, base=None):
     m = manager(repo, session)
     folder = m.session_dir(session)
     if not (folder / "ready").exists():
         raise FileNotFoundError
     with _lock(folder):
         data = m._read_session_raw(session)
+    revision = _base(data)
+    missing = not Path(data["source_path"]).is_file()
+    if base == revision:
+        return dict(unchanged=True, missing=missing)
     sentences = m._read_transcript_raw(session)["sentences"]
     wave = folder / "wave.json"
     clips = []
@@ -115,8 +119,8 @@ def read(repo, session):
         clips.append(dict(id=c["clip_id"], quote=c["quote"], warnings=_warnings(sentences, c),
                           status=result.get("status") if result.get("version") == c["spec_version"] else None,
                           **{k: c.get(k, False) for k in EDITABLE}))
-    return dict(base=_base(data), title=data["title"], source=data["source_ref"],
-                missing=not Path(data["source_path"]).is_file(), duration=data["source_duration"],
+    return dict(base=revision, title=data["title"], source=data["source_ref"],
+                missing=missing, duration=data["source_duration"],
                 width=data["source_width"], height=data["source_height"], clips=clips,
                 sentences=sentences, peaks=json.loads(wave.read_text()) if wave.exists() else [])
 
@@ -223,6 +227,27 @@ def _target(repo, key, name):
     return folder / name
 
 
+def _edition(repo, m, session, key, rid):
+    # Reserve the number before FFmpeg starts. An interrupted job may be retried
+    # even after a different export, or just after the MP4 was published.
+    with _lock(m.session_dir(session)):
+        data = m._read_session_raw(session)
+        editions = data.setdefault("web_editions", {}).setdefault(key, {})
+        number = editions.get(rid, max(editions.values(), default=0) + 1)
+        while True:
+            suffix = "" if number == 1 else f".ban-{number}"
+            out = _target(repo, session, f"{key}{suffix}.mp4")
+            if rid in editions:
+                if out.is_file() and any(r["revision_id"] == rid for c in data["clips"] for r in c["revisions"]):
+                    return None
+                return out
+            if not out.exists() and not out.with_suffix(".srt").exists():
+                editions[rid] = number
+                _store(m, data)
+                return out
+            number += 1
+
+
 def _render(m, session, snap, destination):
     if destination.is_file():
         return  # Retry after cancellation: MP4 is published last.
@@ -243,15 +268,21 @@ def export(repo, report, session, snaps):
     m = manager(repo, session)
     if os.getenv("STUDIO_SHORTS_CPU") == "1":
         renderer._NVENC_AVAILABLE = False
-    results = {}
+    results, keys = {}, {}
     for i, snap in enumerate(snaps):
         cid = snap["clip_id"]
         if not re.fullmatch(r"clip-\d+", cid):
             raise ValueError("Mã đoạn không hợp lệ.")
         report(f"Đang xuất đoạn {i+1} trên {len(snaps)} · {snap['title']}", i, len(snaps), 100*i/len(snaps))
         try:
-            out = _target(repo, session, f"{session}.{cid}.{snap['revision_id']}.mp4")
+            key = f"{session}-{cid}"
+            out = _edition(repo, m, session, key, snap["revision_id"])
+            if out is None:
+                results[cid], keys[cid] = "ready", key
+                continue
             _render(m, session, snap, out)
+            set_studio_title(out.parent, key, snap["title"] or cid)
+            keys[cid] = key
             status = "ready"
         except Exception:
             traceback.print_exc()
@@ -273,16 +304,21 @@ def export(repo, report, session, snaps):
                         c["latest_ready_revision_id"] = rid
                     _store(m, data)
                     break
-    return {"clips": results}
+    return {"clips": results, "keys": keys}
 
 
 def compare(repo, report, key, left, right, audio):
     report("Đang lưu thành video")
-    target = _target(repo, key, f"{key}.so-sanh-{uuid4().hex}.mp4")
+    target = _target(repo, key, f"{key}.so-sanh.mp4")
     with TemporaryDirectory(dir=target.parent) as temp:
         out = render_ab_comparison(Path(left), Path(right), Path(temp) / "building.tmp",
                                    left_label="Trái", right_label="Phải", audio_from=audio, full_length=True)
-        out.replace(target)
+        with _lock(repo / "work" / "studio-comparisons"):
+            number = 1
+            while target.exists():
+                number += 1
+                target = target.with_name(f"{key}.so-sanh-{number}.mp4")
+            out.replace(target)
     return {"key": key}
 
 

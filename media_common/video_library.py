@@ -109,6 +109,18 @@ def project_catalog(root: Path):
                    aspect=data.get("aspect"), updated=updated)
 
 
+def set_studio_title(folder: Path, key: str, title: str) -> None:
+    """Publish Studio labels beside the renders, independent of project.json."""
+    with _lock(folder.parent.parent / "work" / "studio-titles"):
+        path = folder / "studio.json"
+        data = _read(path)
+        titles = data.get("titles")
+        if not isinstance(titles, dict):
+            titles = data["titles"] = {}
+        titles[key] = title
+        _write(path, json.dumps(data, ensure_ascii=False))
+
+
 def _groups(root: Path) -> dict:
     mapping = _aliases()
     for project in project_catalog(root):
@@ -120,6 +132,18 @@ def _groups(root: Path) -> dict:
         slug = folder.name.lower()
         if not TRIAL.search(slug) and not (folder / "project.json").is_file():
             mapping.setdefault(slug, (slug, _channel(slug), _readable(slug)))
+    for path in (root / "output").glob("*/studio.json"):
+        try:
+            if path.resolve(strict=True) != path or not path.is_file():
+                continue
+        except (OSError, RuntimeError):
+            continue
+        titles = _read(path).get("titles")
+        if isinstance(titles, dict):
+            for key, title in titles.items():
+                if key and isinstance(title, str) and title.strip():
+                    key = key.lower()
+                    mapping.setdefault(key, (key, _channel(key), title.strip()))
     return dict(sorted(mapping.items(), key=lambda item: -len(item[0])))
 
 

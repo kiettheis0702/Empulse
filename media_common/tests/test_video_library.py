@@ -154,3 +154,19 @@ def test_ignores_external_work_and_does_not_fail_render_on_index_error(output, m
     assert not log
     library.after_render(_make(output / "film.mp4", 100), log.append)
     assert len(log) == 1 and "locked" in log[0]
+
+
+def test_studio_titles_and_broken_metadata(output):
+    folder = output / "phien"
+    _make(folder / "phien.mp4", 100)
+    _make(folder / "phien.ban-2.mp4", 200)
+    _make(folder / "phien.so-sanh.mp4", 300)
+    original = library.scan(output.parent)
+    metadata = folder / "studio.json"
+    for broken in ("{", "[]", '{"titles":[]}', '{"titles":{"phien":123}}'):
+        metadata.write_text(broken, encoding="utf8")
+        assert library.scan(output.parent) == original
+    metadata.write_text('{"titles":{"phien":"Toán lớp chín"}}', encoding="utf8")
+    item, = library.scan(output.parent)
+    assert item["title"] == "Toán lớp chín"
+    assert [v["kind"] for v in item["versions"]] == ["Video", "Video", "So sánh"]

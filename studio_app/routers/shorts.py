@@ -56,8 +56,8 @@ def compare(request: Request, body: Comparison):
 
 
 @router.get("/{session}")
-def read(request: Request, session: str):
-    return request.app.state.worker.call("shorts.read", session=session)
+def read(request: Request, session: str, base: str | None = None):
+    return request.app.state.worker.call("shorts.read", session=session, base=base)
 
 
 @router.get("/{session}/proxy")
