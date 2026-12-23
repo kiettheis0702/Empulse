@@ -15,6 +15,7 @@ def test_edit_contract(client, tmp_path, monkeypatch):
     src = tmp_path / "Bài giảng.mp4"
     src.write_bytes(b"video")
     state.sources.remember("tep:a", src)
+    monkeypatch.setattr(state.sources, "get", lambda ref: {"name": src.name})
     created = client.post(url, json={"source": "tep:a", "captions": True})
     assert created.status_code == 200, created.text
     assert submitted[0][2]["cost"] == "gpu"

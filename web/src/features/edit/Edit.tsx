@@ -36,11 +36,11 @@ function Start({ params }: { params: URLSearchParams }) {
   const [custom, setCustom] = useState('')
   const [length, setLength] = useState('12')
   const [mode, setMode] = useState('nhac')
-  const [aspect, setAspect] = useState('9:16')
+  const [chosenAspect, setAspect] = useState<string>()
   const [profile, setProfile] = useState('')
-  const [cut, setCut] = useState(true),
-    [captions, setCaptions] = useState(true),
-    [sfx, setSfx] = useState(true)
+  const [chosenCut, setCut] = useState<boolean>(),
+    [chosenCaptions, setCaptions] = useState<boolean>(),
+    [chosenSfx, setSfx] = useState<boolean>()
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
   const shelf = useShelf()
@@ -63,6 +63,19 @@ function Start({ params }: { params: URLSearchParams }) {
     }
   }, [ref, selected.data])
   const source = ref ? selected.data?.file : value
+  const fromLibrary = source?.ref.startsWith('video:') ?? false
+  const cut = chosenCut ?? !fromLibrary
+  const captions = chosenCaptions ?? !fromLibrary
+  const sfx = chosenSfx ?? !fromLibrary
+  const aspect =
+    chosenAspect ??
+    (fromLibrary && source?.width && source.height
+      ? source.width === source.height
+        ? '1:1'
+        : source.width > source.height
+          ? '16:9'
+          : '9:16'
+      : '9:16')
   const off = !source || source.missing || busy
   const song = music || (shelf.music[0] ? 'music:' + shelf.music[0].file : '')
   function update(key: string, v: string) {

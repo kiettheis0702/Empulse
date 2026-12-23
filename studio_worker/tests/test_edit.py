@@ -63,7 +63,7 @@ def test_prepare_and_publish(tmp_path, monkeypatch):
     def interrupted(project, path, *args, **kwargs):
         path.write_bytes(b"unfinished")
         raise InterruptedError
-    monkeypatch.setattr("studio_worker.edit.renderer.render_project", interrupted)
+    monkeypatch.setattr("edit_studio.renderer.render_project", interrupted)
     with pytest.raises(InterruptedError):
         publish(tmp_path, report, sid, version, "mp4")
     assert not (tmp_path / "output").exists()
@@ -115,6 +115,7 @@ def test_shorts_and_edits_share_recent_list(tmp_path):
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"slug": "a", "title": "Short", "clips": [
         {"latest_ready_revision_id": "r1"}, {}]}))
+    (path.parent / "ready").touch()
     session = reserve(tmp_path, "Edit", {"ref": "video:1"}, {}, "chinh")
     rows = recent(tmp_path)
     assert len(rows) == 2 and rows[0]["updated_at"] >= rows[1]["updated_at"]

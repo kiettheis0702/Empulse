@@ -724,7 +724,7 @@ def render_safezone_sheet(mp4_path: Path, out_jpg: Path, catalog: AssetCatalog |
 
 def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
                    preview: bool = False, qa_sheet: bool = False,
-                   catalog: AssetCatalog | None = None, log=print) -> tuple[Path, Path | None]:
+                   catalog: AssetCatalog | None = None, log=print, progress=None) -> tuple[Path, Path | None]:
     """Render an `EditProject` to finished MP4 (+ optional QA Safe-Zone Contact Sheet)."""
     cat = catalog or AssetCatalog(ROOT)
     default_src = Path(project.source).resolve()
@@ -742,6 +742,8 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
     fps = min(project.fps, 15.0) if preview else project.fps
     enc = _pick_encoder(preview=preview)
 
+    if progress:
+        progress(1, 0)
     log(f"[1/4] Cắt & dựng {len(project.segments)} đoạn video ({project.original_duration:.1f}s -> {project.edited_duration:.1f}s, profile={project.profile})")
     seg_v: list[Path] = []
     seg_a: list[Path] = []
@@ -785,6 +787,8 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
                     "-vn", "-af", f"{spd_af}{fade_af}", "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le", str(ap),
                 ])
             seg_a.append(ap)
+        if progress:
+            progress(1, len(seg_v))
 
     spine_mp4 = work_dir / "spine.mp4"
     _assemble_video_spine(project, seg_v, spine_mp4, fps, enc)
@@ -799,6 +803,8 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
         )
 
     vfx_list = getattr(project, "vfx_cues", None) or []
+    if progress:
+        progress(2, 0)
     log(f"[2/4] Chèn {len(project.brolls)} B-Roll, {len(vfx_list)} Heavy-VFX, {len(getattr(project, 'callouts', []))} Callout & LUT ({project.lut})")
     broll_mp4 = _overlay_brolls(spine_mp4, project, work_dir / "with_broll.mp4", tw, th, fps, enc, cat)
 
@@ -822,9 +828,13 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
     callout_mp4 = _overlay_callouts(broll_mp4, project, work_dir / "with_callouts.mp4", work_dir, tw, th, fps, enc)
     polished_mp4 = _apply_polish_and_captions(callout_mp4, project, actual_dur, work_dir / "polished.mp4", work_dir, tw, th, enc, cat)
 
+    if progress:
+        progress(3, 0)
     log(f"[3/4] Mastering âm thanh ({project.target_lufs} LUFS) + trộn {len(project.sfx_cues)} SFX Stereo 48kHz")
     master_wav = _assemble_audio_master(project, seg_a, actual_dur, work_dir / "master.wav", work_dir, cat)
 
+    if progress:
+        progress(4, 0)
     log(f"[4/4] Đóng gói MP4 hoàn chỉnh -> {out_mp4}")
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     _run_ffmpeg([

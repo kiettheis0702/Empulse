@@ -1,3 +1,4 @@
+import { mapTranscript } from '../features/edit/editJobs'
 import { expect, test } from 'vitest'
 import {
   layout,
@@ -69,4 +70,19 @@ test('60 undo steps and redo preserve immutable versions', () => {
   for (let i = 0; i < 60; i++) h = step(h, 'undo')
   expect(h.present).toBe(p)
   expect(step(h, 'redo').present.music_volume).toBe(0)
+})
+test('nhận lời sau khi đảo đoạn, đổi tốc độ, ghép chồng hai nguồn', () => {
+  const p = project()
+  const [first, last] = p.segments
+  p.segments = [
+    { ...last, speed: 2, transition: 'fade', transition_duration: 0.5 },
+    { ...first, source: 'tep:b' },
+  ]
+  const line = (t: number, text: string) => [{ t0: t, t1: t + 0.4, words: [{ text, t0: t, t1: t + 0.4 }] }]
+  const result = mapTranscript(p, { 'tep:a': line(6, 'A'), 'tep:b': line(2, 'B') })
+  expect(result.map((c) => [c.words[0].text, c.t0])).toEqual([
+    ['A', 0.5],
+    ['B', 2.5],
+  ])
+  expect(result[0].t1).toBeCloseTo(0.7)
 })

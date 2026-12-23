@@ -1,19 +1,22 @@
 """Edit Studio jobs run in their own process, outside the RPC server."""
 from hashlib import sha256
+from dataclasses import asdict
 import os
+import re
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from edit_studio import exporters, renderer
+from edit_studio import exporters
 from edit_studio.heavy_vfx import clone_katana_reference_edit
 from edit_studio.subtitles_asr import generate_subtitles_for_media, write_srt_from_cues
 from edit_studio.timeline import (EditProject, build_beat_montage_project, build_edit_project,
-                                  remap_captions_to_edited_timeline)
+                                  load_captions_from_file, remap_captions_to_edited_timeline)
 from media_common.video import ffmpeg_bin, probe_media
 from .edit_store import (create_from_project, document, focus, folder, music, read, recent,
-                         reserve, save, snapshot, write)
+                         reserve, save, session_info, snapshot, write)
+from .edit_render import render
 
 
 def waveform(source):
@@ -107,23 +110,46 @@ def install(project, path):
     exporters.export_capcut_draft(project, path, install_to_capcut=True)
 
 
-def publish(repo, report, session, version, format):
+def transcribe(repo, report, session, version):
+    """Keep word spans on the source clock until the editor applies its current cuts."""
     root = folder(repo, session)
     project = EditProject.from_dict(read(root / "snapshots" / (version[:32] + ".json")))
-    slug = session + "." + uuid4().hex[:10]
+    paths = {path: ref for ref, path in read(root / "session.json")["files"].items()}
+    token = uuid4().hex
+    tracks = {}
+    sources = dict.fromkeys(s.source or project.source for s in project.segments)
+    for i, path in enumerate(sources):
+        src = Path(path)
+        ref = paths.get(path) or "local:" + sha256(path.encode()).hexdigest()[:24]
+        report("Đang chép lời trên máy", i, len(sources))
+        if src.with_suffix(".srt").is_file():
+            cues = load_captions_from_file(src.with_suffix(".srt"))
+        elif probe_media(src)["has_audio"]:
+            with TemporaryDirectory(dir=root) as tmp:
+                cues, _ = generate_subtitles_for_media(src, out_srt=Path(tmp) / "sub.srt",
+                                                        caption_style=project.caption_style)
+        else:
+            continue
+        tracks[ref] = [asdict(cue) for cue in cues]
+    write(root / ("words-" + token + ".json"), tracks)
+    return dict(token=token)
+
+
+def transcript(repo, session, token):
+    if not re.fullmatch("[a-f0-9]{32}", token):
+        raise FileNotFoundError
+    path = folder(repo, session) / ("words-" + token + ".json")
+    if path.resolve() != path:
+        raise FileNotFoundError
+    return read(path)
+
+
+def publish(repo, report, session, version, format, request=None, library_key=None):
+    root = folder(repo, session)
+    project = EditProject.from_dict(read(root / "snapshots" / (version[:32] + ".json")))
     if format == "mp4":
-        report("Bạn có thể rời trang, việc vẫn chạy.")
-        with TemporaryDirectory(dir=root) as tmp:
-            mp4 = Path(tmp) / (slug + ".mp4")
-            renderer.render_project(project, mp4, Path(tmp), log=lambda msg: report(str(msg).split(" -> ")[0]))
-            out = repo / "output" / session
-            if out.resolve() != out:
-                raise ValueError("Sai thư mục xuất.")
-            out.mkdir(parents=True, exist_ok=True)
-            srt = write_srt_from_cues(project.captions, mp4.with_suffix(".srt"))
-            srt.replace(out / srt.name)
-            mp4.replace(out / mp4.name)
-        return dict(key=session)
+        return render(repo, root, session, project, report, request or uuid4().hex, library_key)
+    slug = session + "." + uuid4().hex[:10]
     report("Đang xuất bản dựng")
     out = repo / "exports" / session
     if out.resolve() != out:
@@ -146,6 +172,6 @@ def publish(repo, report, session, version, format):
     return dict(url=f"/v1/edit/sessions/{session}/files/{path.name}")
 
 
-METHODS = {"edit.list": recent, "edit.reserve": reserve, "edit.get": document,
+METHODS = {"edit.info": session_info, "edit.transcript": transcript, "edit.list": recent, "edit.reserve": reserve, "edit.get": document,
            "edit.save": save, "edit.snapshot": snapshot, "edit.focus": focus}
-JOBS = {"edit-prepare": prepare, "edit-proxy": proxies, "edit-render": publish, "edit-export": publish}
+JOBS = {"edit-captions": transcribe, "edit-prepare": prepare, "edit-proxy": proxies, "edit-render": publish, "edit-export": publish}

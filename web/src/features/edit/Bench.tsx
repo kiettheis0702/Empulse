@@ -21,6 +21,7 @@ import { Timeline, Menu } from './Timeline'
 import { Preview } from './Preview'
 import { Properties } from './Properties'
 import { useDocument } from './useDocument'
+import { useTranscript, exportMessage } from './editJobs'
 import './Stage.css'
 import './Bench.css'
 
@@ -46,7 +47,16 @@ export default function Bench({ id }: { id: string }) {
   const list = Array.isArray(jobs.data) ? jobs.data : []
   const job = list.find(active) || list[0]
   const refresh = () => void client.invalidateQueries({ queryKey: ['work', 'jobs', owner] })
-  if (doc.data?.project) return <Editor initial={doc.data} path={path} job={job} refresh={refresh} />
+  if (doc.data?.project)
+    return (
+      <Editor
+        transcript={list.find((j) => j.kind === 'edit-captions')}
+        initial={doc.data}
+        path={path}
+        job={job}
+        refresh={refresh}
+      />
+    )
   return (
     <main className="work" aria-label="Bàn dựng">
       <WorkBar back="Về Biên tập" onBack={back} title={doc.data?.title || 'Bàn dựng'} />
@@ -62,11 +72,13 @@ export default function Bench({ id }: { id: string }) {
 function Editor({
   initial,
   path,
+  transcript,
   job,
   refresh,
 }: {
   initial: Session
   path: string
+  transcript?: Job
   job?: Job
   refresh: () => void
 }) {
@@ -78,6 +90,7 @@ function Editor({
   const { startChat } = useApp()
   const shelf = useShelf(),
     p = history.present
+  const captions = useTranscript(path, transcript, p, change, flush, refresh, setError)
   const timing = useMemo(() => layout(p.segments), [p.segments])
   const list = useMemo(() => clips(p, shelf, meta.assets), [p, shelf, meta.assets])
   const [selected, select] = useState<Selection | undefined>({
@@ -330,13 +343,12 @@ function Editor({
       ) : job?.state === 'done' && job.kind === 'edit-export' ? (
         <div className="work-note" role="status">
           <CircleCheck />
+          {exportMessage(job.result)}
           {result?.url ? (
             <a className="btn quiet" href={String(result.url)} download>
               Tải về
             </a>
-          ) : (
-            'CapCut'
-          )}
+          ) : null}
         </div>
       ) : null}
       <div className="bench">
@@ -346,6 +358,7 @@ function Editor({
           missing={meta.missing}
         />
         <Properties
+          {...captions}
           stop={() => play(false)}
           playing={playing}
           {...{ path, p, c, now, shelf, panel, setPanel, change, register }}

@@ -17,6 +17,7 @@ export function useDocument(path: string, initial: Session, refreshJobs: () => v
   const [meta, set] = useState(initial)
   const [newer, setNewer] = useState<Session>()
   const [error, setError] = useState('')
+  const [pollError, setPollError] = useState('')
   const pending = useRef('')
   async function updateProxy(refs: string[]) {
     if (!refs.length || pending.current === refs.join()) return
@@ -120,6 +121,7 @@ export function useDocument(path: string, initial: Session, refreshJobs: () => v
       try {
         const doc = await api<Session>(path + '?known=' + base)
         if (!mounted || base !== revision.current) return
+        setPollError('')
         if (doc.base !== base) setNewer(doc)
         else set((m) => (m.missing.join() === doc.missing.join() ? m : { ...m, missing: doc.missing }))
         if (!doc.pending.length && pending.current) {
@@ -129,7 +131,12 @@ export function useDocument(path: string, initial: Session, refreshJobs: () => v
             set((m) => ({ ...m, assets: { ...m.assets, ...fresh.assets } }))
         }
       } catch (e) {
-        if (mounted) setError((e as Error).message)
+        if (mounted)
+          setPollError(
+            e instanceof ApiError
+              ? e.message
+              : 'Không kết nối được với ViVoice. Kiểm tra máy chủ và thử lại.',
+          )
       }
     }
     const timer = setInterval(poll, 3000)
@@ -175,7 +182,7 @@ export function useDocument(path: string, initial: Session, refreshJobs: () => v
     change,
     accept,
     newer,
-    error,
+    error: error || pollError,
     setError,
     register,
     save,

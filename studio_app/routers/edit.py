@@ -1,5 +1,7 @@
 """The web client addresses media by handle, never by filesystem path."""
 import re
+from pathlib import Path
+from uuid import uuid4
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
@@ -43,6 +45,15 @@ def sessions(request: Request, source: str | None = None):
     return request.app.state.worker.call("edit.list", source=source)
 
 
+def source_title(state, ref):
+    if ref.startswith("video:"):
+        for row in state.video_library.listing([])["items"]:
+            if any(v["id"] == ref[6:] for v in row["versions"]):
+                return row["title"], row["key"]
+        raise HTTPException(404, "Không tìm thấy video trong kho.")
+    return Path(state.sources.get(ref)["name"]).stem, None
+
+
 @router.post("/sessions")
 def start(request: Request, body: Start):
     state = request.app.state
@@ -64,8 +75,12 @@ def start(request: Request, body: Start):
                 raise HTTPException(422, "Chọn nhạc nền.")
         elif not body.music:
             raise HTTPException(422, "Chọn nhạc nền.")
-    session = state.worker.call("edit.reserve", title=paths[refs[0]].stem,
-                                origin={"ref": body.source}, kind="chinh" if body.source else "ghep",
+    title, key = source_title(state, refs[0])
+    if len(refs) > 1:
+        title += f" và {len(refs) - 1} clip khác"
+    origin = {"ref": refs[0], "key": key if body.source else None}
+    session = state.worker.call("edit.reserve", title=title,
+                                origin=origin, kind="chinh" if body.source else "ghep",
                                 files={ref: str(path) for ref, path in paths.items()})
     job = state.work_lane.submit("edit-prepare", dict(session=session, refs=refs, options=body.model_dump()),
                                  owner="edit:" + session, title="Đang chuẩn bị video",
@@ -106,11 +121,31 @@ def submit(request, session, base, format):
     state = request.app.state
     version = state.worker.call("edit.snapshot", session=session, base=base)
     render = format == "mp4"
-    return state.work_lane.submit("edit-render" if render else "edit-export",
-                                  dict(session=session, version=version, format=format),
+    params = dict(session=session, version=version, format=format)
+    if render:
+        params["request"] = uuid4().hex
+        meta = state.worker.call("edit.info", session=session)
+        ref = meta.get("ref") or ""
+        if meta["kind"] == "chinh" and ref.startswith("video:"):
+            params["library_key"] = meta.get("key") or source_title(state, ref)[1]
+    return state.work_lane.submit("edit-render" if render else "edit-export", params,
                                   owner="edit:" + session, cost="heavy",
                                   title="Đang dựng video" if render else "Đang xuất bản dựng",
                                   key=f"edit:{session}:{version}:{format}")
+
+
+@router.post("/sessions/{session}/captions")
+def captions(request: Request, session: str, body: Revision):
+    state = request.app.state
+    version = state.worker.call("edit.snapshot", session=session, base=body.base)
+    return state.work_lane.submit("edit-captions", dict(session=session, version=version),
+                                  owner="edit:" + session, title="Đang chép lời trên máy",
+                                  cost="gpu", key="edit-captions:" + session)
+
+
+@router.get("/sessions/{session}/transcript/{token}")
+def transcript(request: Request, session: str, token: str):
+    return request.app.state.worker.call("edit.transcript", session=session, token=token)
 
 
 @router.post("/sessions/{session}/render")
@@ -139,5 +174,7 @@ def download(request: Request, session: str, name: str):
             re.escape(session) + r"\.[a-f0-9]{10}\.(xml|fcpxml|srt)", name):
         path = request.app.state.sources.projects.path("exports", session, name)
         if path.is_file() and path.resolve() == path:
-            return FileResponse(path, filename=name)
+            title = request.app.state.worker.call("edit.info", session=session)["title"]
+            safe = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", title).strip(" .") or "Bản dựng"
+            return FileResponse(path, filename=safe[:150] + path.suffix)
     raise HTTPException(404, "Không tìm thấy tệp xuất.")

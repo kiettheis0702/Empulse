@@ -59,6 +59,17 @@ def create_from_project(repo, project: EditProject, *, title: str, origin: dict)
     return session
 
 
+def session_info(repo, session):
+    meta = read(folder(repo, session) / "session.json")
+    return dict(title=meta["title"], kind=meta["kind"], ref=meta["origin"].get("ref"),
+                key=meta["origin"].get("key"))
+
+
+def when(stamp):
+    date = datetime.fromtimestamp(stamp)
+    return date.strftime("lúc %H:%M" if date.date() == datetime.now().date() else "%d/%m")
+
+
 def recent(repo, source=None):
     rows = []
     for path in (repo / "work" / "edits").glob("edit-*/session.json"):
@@ -67,12 +78,20 @@ def recent(repo, source=None):
             root = folder(repo, session)
             meta = read(path)
             ref = meta["origin"].get("ref")
-            if source and ref != source:
+            if source and (ref != source or meta["kind"] != "chinh"):
                 continue
             doc = root / "edit-project.json"
             stamp = (doc if doc.exists() else path).stat().st_mtime
             label = "Ghép clip" if meta["kind"] == "ghep" else "Bàn dựng"
-            note = label + " · sửa lúc " + datetime.fromtimestamp(stamp).strftime("%H:%M")
+            rendered = max((p.stat().st_mtime for p in (repo / "output" / session).glob("*.mp4")
+                            if p.is_file()), default=0)
+            action = "sửa " + when(stamp)
+            if rendered >= stamp:
+                stamp = rendered
+                action = "đã dựng " + when(stamp)
+            elif not doc.is_file():
+                action = "chưa chuẩn bị xong"
+            note = label + " · " + action
             poster = f"/v1/work/sources/{ref}/poster" if ref else None
             rows.append(dict(id=session, title=meta["title"], kind=meta["kind"], note=note,
                              href="bien-tap?ban=" + session, poster=poster, updated_at=stamp))
@@ -80,8 +99,16 @@ def recent(repo, source=None):
             continue
     if not source:
         for row in ShortsManager(work_root=repo / "work", output_root=repo / "output").list_sessions():
+            directory = repo / "work/shorts" / row["slug"]
+            if directory.resolve().parent != repo / "work/shorts" or not (directory / "ready").is_file():
+                continue
+            try:
+                ref = read(directory / "session.json").get("source_ref")
+            except (OSError, ValueError):
+                continue
+            poster = f"/v1/work/sources/{ref}/poster" if ref else None
             note = f"Cắt Shorts · đã xuất {row['rendered_count']} trên {row['clip_count']} đoạn"
-            rows.append(dict(id=row["slug"], title=row["title"], note=note, poster=None, kind="shorts",
+            rows.append(dict(id=row["slug"], title=row["title"], note=note, poster=poster, kind="shorts",
                              updated_at=row["mtime"], href="bien-tap?shorts=" + row["slug"]))
     return sorted(rows, key=lambda r: -r["updated_at"])
 

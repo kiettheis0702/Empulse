@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Play, Trash2 } from 'lucide-react'
+import { Play, Trash2, Captions } from 'lucide-react'
 import { api } from '../../shared/api'
 import { clock, secs, Tick, Dial, Segments, type Source } from '../../shared/work'
 import { changeFilm, drag, effects, replace, type Assets, type Clip, type Project, type Shelf } from './model'
@@ -8,6 +8,8 @@ import { Music, Pick } from './Fields'
 import { Cues, words } from './Cues'
 import { usePlayback } from '../../shared/Player'
 interface Props {
+  transcribe: () => void
+  transcribing: boolean
   stop: () => void
   playing: boolean
   path: string
@@ -95,12 +97,30 @@ export function Properties(props: Props) {
                 items={shelf.captions.map((x) => [x.id, x.name])}
                 onChange={(caption_style) => change({ ...p, caption_style })}
               />
-              <Cues
-                cues={p.captions}
-                active={p.captions.findIndex((c) => now >= c.t0 && now < c.t1)}
-                seek={seek}
-                onChange={editCue}
-              />
+              {p.captions.length ? (
+                <Cues
+                  cues={p.captions}
+                  active={p.captions.findIndex((c) => now >= c.t0 && now < c.t1)}
+                  seek={seek}
+                  onChange={editCue}
+                />
+              ) : (
+                <div>
+                  <p className="meta">
+                    {p.has_audio ? 'Bản dựng này chưa có phụ đề.' : 'Video này không có tiếng.'}
+                  </p>
+                  <div className="under">
+                    <button
+                      className="btn quiet"
+                      disabled={!p.has_audio || props.transcribing}
+                      onClick={props.transcribe}
+                    >
+                      <Captions />
+                      Tạo phụ đề
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           ) : panel === 'phong-cach' ? (
             <>
