@@ -50,6 +50,7 @@ const shots = [
   ['ban-dung-phong-cach', '&panel=phong-cach&menu=xuat', '#/bien-tap?ban=1', [desk]],
   ['ban-dung-doan', 'running&clip=film-1&menu=them', '#/bien-tap?ban=1', [desk]],
   ['shorts', '&part=1', '#/bien-tap?shorts=1', [wide, desk, tab, phone]],
+  ['dung-chua-ve', 'undrawn', '#/dung-moi?du-an=1&buoc=dung', [desk, phone]],
   ['dung-tinh-phi', 'paid', '#/dung-moi?du-an=1&buoc=dung', [desk, phone]],
   ['dung-anh-loi', 'failed&dialog=loi', '#/dung-moi?du-an=1&buoc=dung', [desk, phone]],
   ['kich-ban-web', '&pic=web', '#/dung-moi?du-an=1', [desk]],

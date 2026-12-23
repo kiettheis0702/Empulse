@@ -1,6 +1,6 @@
 /* ViVoice Studio: Dựng mới, Biên tập, Kho mẫu and the new Settings blocks. SOURCE OF TRUTH.
-   Copy section 1 into src/features/video/work.css, 2-3 into src/features/create/, 4-7 into
-   src/features/edit/, 8 into src/features/assets/ and 9 into Settings.css. Tokens and shared
+   Copy section 1 into src/shared/work/work.css, 2-3 into src/features/create/, 4-7 into
+   src/features/edit/, 8 into src/features/assets/, 9 into Settings.css and 10 beside Chooser.tsx. Tokens and shared
    controls come from index.css. Class names, spacing and breakpoints are part of the design. */
 
 /* 1. Shared by every working page. */
@@ -1453,7 +1453,7 @@ input.field.wide {
   font-size: 0.75rem;
 }
 
-/* 10. Chooser: a modal dialog, opened with showModal() → src/features/video/Chooser.tsx */
+/* 10. Chooser: a modal dialog, opened with showModal() → src/shared/work/Chooser.tsx */
 .chooser {
   position: fixed;
   z-index: 60;
