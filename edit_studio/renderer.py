@@ -46,7 +46,8 @@ _NVENC_AVAILABLE: bool | None = None
 
 def _pick_encoder(preview: bool = False) -> list[str]:
     global _NVENC_AVAILABLE
-    if _NVENC_AVAILABLE is None:
+    cpu_only = os.getenv("STUDIO_CPU_ONLY") == "1"
+    if _NVENC_AVAILABLE is None and not cpu_only:
         try:
             probe = subprocess.run(
                 [ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1",
@@ -56,7 +57,7 @@ def _pick_encoder(preview: bool = False) -> list[str]:
             _NVENC_AVAILABLE = probe.returncode == 0
         except Exception:  # noqa: BLE001
             _NVENC_AVAILABLE = False
-    if _NVENC_AVAILABLE:
+    if _NVENC_AVAILABLE and not cpu_only:
         return ["-c:v", "h264_nvenc", "-preset", "p3" if preview else "p5", "-rc", "vbr", "-cq", "27" if preview else "19", "-b:v", "0"]
     if preview:
         return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "26"]
@@ -637,10 +638,13 @@ def _assemble_audio_master(project: EditProject, seg_audios: list[Path], total_d
         if project.music_drop_window is not None:
             d0, d1 = project.music_drop_window
             drop_expr = f",volume=0.12:enable='between(t,{d0:.2f},{d1:.2f})'"
+        length = project.music_duration or total_dur
+        delay = round(project.music_start * 1000)
+        offset = f",adelay={delay}|{delay}" if delay else ""
         filters.append(
-            f"[{inp_idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,atrim=0:{total_dur:.3f},"
+            f"[{inp_idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,atrim=0:{length:.3f},"
             f"loudnorm=I=-18:TP=-2:LRA=11,volume={project.music_volume:.3f}{drop_expr},"
-            f"afade=t=in:d=0.8,afade=t=out:st={max(0.0, total_dur - 1.4):.3f}:d=1.4[mus]"
+            f"afade=t=in:d=0.8,afade=t=out:st={max(0.0, length - 1.4):.3f}:d=1.4{offset}[mus]"
         )
         filters.append("[mus][sc]sidechaincompress=threshold=0.05:ratio=4.2:attack=55:release=420[ducked]")
         mix_labels.append("[ducked]")
@@ -658,9 +662,10 @@ def _assemble_audio_master(project: EditProject, seg_audios: list[Path], total_d
         in_args += ["-i", str(spath)]
         delay_ms = int(round(max(0.0, cue.time) * 1000))
         lbl = f"[sfx{inp_idx}]"
+        trim = f"atrim=0:{cue.duration:.4f}," if cue.duration else ""
         filters.append(
             f"[{inp_idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,"
-            f"volume={cue.gain:.3f},adelay={delay_ms}|{delay_ms}{lbl}"
+            f"{trim}volume={cue.gain:.3f},adelay={delay_ms}|{delay_ms}{lbl}"
         )
         mix_labels.append(lbl)
         inp_idx += 1
