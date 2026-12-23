@@ -351,7 +351,7 @@ def export_capcut_draft(
         aid = add_audio_material(sp, dur_s)
         spd = add_speed(1.0)
         st_us = _us(cue.time)
-        du_us = _us(min(dur_s, max(0.1, project.edited_duration - cue.time)))
+        du_us = _us(min(cue.duration or dur_s, dur_s, max(0.1, project.edited_duration - cue.time)))
         seg_obj = {
             "clip": None,
             "enable_adjust": False,
@@ -388,6 +388,7 @@ def export_capcut_draft(
             mp = cand if cand.is_file() else mp
         if mp.is_file():
             mid = add_audio_material(mp, project.edited_duration)
+            music_us = _us(project.music_duration or project.edited_duration)
             spd = add_speed(1.0)
             tracks.append({
                 "attribute": 0, "flag": 0, "id": _uid(), "is_default_name": True,
@@ -399,9 +400,9 @@ def export_capcut_draft(
                     "id": _uid(),
                     "material_id": mid,
                     "reverse": False,
-                    "source_timerange": {"duration": total_us, "start": 0},
+                    "source_timerange": {"duration": music_us, "start": 0},
                     "speed": 1.0,
-                    "target_timerange": {"duration": total_us, "start": 0},
+                    "target_timerange": {"duration": music_us, "start": _us(project.music_start)},
                     "visible": True,
                     "volume": round(project.music_volume, 3),
                 }],
@@ -617,7 +618,7 @@ def export_fcpxml(project: EditProject, out_file: Path, *, catalog: AssetCatalog
                 first_clip_el, "asset-clip",
                 name=cue.sfx_id, lane=str(-1 - (idx % 2)), ref=srid,
                 offset=_rational_sec(first_src_start + cue.time, fps_i),
-                start="0s", duration=_rational_sec(s_dur, fps_i), role="effects",
+                start="0s", duration=_rational_sec(min(s_dur, cue.duration or s_dur), fps_i), role="effects",
             )
 
     ET.indent(fcpxml, space="  ")
@@ -678,6 +679,7 @@ def export_premiere_xml(project: EditProject, out_file: Path, *, catalog: AssetC
         if not sp or not sp.is_file():
             continue
         sdur = entry.duration if entry else 0.8
+        sdur = min(sdur, cue.duration or sdur)
         aci = ET.SubElement(sfx_track, "clipitem", id=f"sfx-{idx}")
         ET.SubElement(aci, "name").text = cue.sfx_id
         ET.SubElement(aci, "start").text = fnum(cue.time)
