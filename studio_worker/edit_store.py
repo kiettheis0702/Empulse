@@ -75,28 +75,62 @@ def media_token(ref):
     return sha256(ref.encode()).hexdigest()[:24]
 
 
-def proxy_ready(info):
-    # A cache may have lost the binary while retaining its waveform metadata.
-    return info.is_file() and any(info.with_suffix(ext).is_file() for ext in (".mp4", ".jpg", ".m4a"))
+def shorts_stamp(directory, source):
+    proxy = directory / "proxy.mp4"
+    if (not (directory / "ready").is_file() or proxy.resolve() != proxy or not proxy.is_file()):
+        return None
+    stat = proxy.stat()
+    if stat.st_nlink != 1 or not stat.st_size:
+        return None
+    fp = read(directory / "session.json")["source_fingerprint"]
+    if _compute_source_fingerprint(source, fp) != fp:
+        return None
+    return dict(slug=directory.name, source=fp, size=stat.st_size, mtime=stat.st_mtime_ns, inode=stat.st_ino)
+
+
+def proxy_url(repo, session, info, source, slug):
+    """Shared previews use the Shorts HTTP boundary. Never publish a second link."""
+    try:
+        shared = slug and re.fullmatch("[a-z0-9-]{1,60}", slug)
+        if shared:
+            directory = repo / "work/shorts" / slug
+            old = info.with_suffix(".mp4")
+            if old.is_file() and old.resolve() == old and old.stat().st_nlink > 1:
+                # Migrate only the editor's entry, even if Shorts was replaced.
+                original = directory / "proxy.mp4"
+                matched = original.is_file() and original.resolve() == original and old.samefile(original)
+                old.unlink()
+                stamp = shorts_stamp(directory, source) if matched else None
+                if not stamp or not info.is_file():
+                    return None
+                write(info, dict(read(info), shorts=stamp))
+        if not info.is_file():
+            return None
+        if shared:
+            stamp = read(info).get("shorts")
+            if stamp:
+                if stamp == shorts_stamp(directory, source):
+                    return f"/v1/edit/shorts/{slug}/proxy"
+                return None
+        for ext in (".mp4", ".jpg", ".m4a"):
+            local = info.with_suffix(ext)
+            if local.is_file() and local.resolve() == local and local.stat().st_nlink == 1:
+                return f"/v1/edit/sessions/{session}/media/{info.stem}"
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
 
 
 def reuse_shorts(repo, root, slug, project, ref):
-    if not re.fullmatch(r"[\w-]+", slug):
+    if not re.fullmatch("[a-z0-9-]{1,60}", slug):
         return
     directory = repo / "work/shorts" / slug
     proxy = directory / "proxy.mp4"
-    if not proxy.is_file() or proxy.resolve() != proxy or not (directory / "ready").is_file():
-        return
     try:
-        source = Path(project.source)
-        data = read(directory / "session.json")
-        fp = data["source_fingerprint"]
-        if _compute_source_fingerprint(source, fp) != fp:
+        stamp = shorts_stamp(directory, Path(project.source))
+        if not stamp:
             return
         base = root / "proxy" / media_token(ref)
-        base.parent.mkdir(exist_ok=True)
-        base.with_suffix(".mp4").hardlink_to(proxy)
-        duration = fp["duration"]
+        duration = stamp["source"]["duration"]
         wave = directory / "wave.json"
         peaks = read(wave) if wave.is_file() else []
         if peaks and duration:
@@ -105,7 +139,8 @@ def reuse_shorts(repo, root, slug, project, ref):
         start = min(s.start for s in project.segments)
         end = max(s.end for s in project.segments)
         freezes = scan_range(proxy, start, end)
-        write(base.with_suffix(".json"), dict(peaks=peaks, duration=duration, image=False, freezes=freezes))
+        write(base.with_suffix(".json"), dict(peaks=peaks, duration=duration, image=False,
+                                              freezes=freezes, shorts=stamp))
     except (OSError, ValueError, TypeError, KeyError):
         # A missing, stale or unreadable cache falls back to the normal proxy job.
         return
@@ -266,9 +301,11 @@ def document(repo, session, known=None):
         asset = dict(name=p.name, url=None, poster=poster_url(session, ref), peaks=[])
         if not p.is_file() or p.resolve() != p:
             missing.append(ref)
-        elif proxy_ready(info):
+        elif url := proxy_url(repo, session, info, p, meta["origin"].get("session_slug")):
             if known != base:
-                asset.update(read(info), url=f"/v1/edit/sessions/{session}/media/{token}")
+                preview = read(info)
+                preview.pop("shorts", None)
+                asset.update(preview, url=url)
         else:
             pending.append(ref)
         assets[ref] = asset

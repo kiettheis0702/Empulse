@@ -15,7 +15,7 @@ from edit_studio.timeline import (EditProject, build_beat_montage_project, build
 from media_common.video import ffmpeg_bin, probe_media
 from .edit_store import (create_from_project, document, focus, folder, music, read, recent,
                          reserve, save, session_info, snapshot, write, poster_source, media_token, local_ref,
-                         proxy_ready)
+                         proxy_url)
 from .edit_render import render
 from . import edit_freezes
 
@@ -35,14 +35,15 @@ def waveform(source):
 
 def proxies(repo, report, session, refs):
     root = folder(repo, session)
-    files = read(root / "session.json")["files"]
+    details = read(root / "session.json")
+    files = details["files"]
     dest = root / "proxy"
     dest.mkdir(exist_ok=True)
     for i, ref in enumerate(refs):
         token = media_token(ref)
         meta = dest / (token + ".json")
         src = Path(files[ref])
-        if proxy_ready(meta) or not src.is_file():
+        if not src.is_file() or proxy_url(repo, session, meta, src, details["origin"].get("session_slug")):
             continue
 
         def progress(fraction):

@@ -98,6 +98,13 @@ async function shots(page: Page, name: string) {
     })
   }
 }
+test('Báo lỗi nếu bản xem thử biến mất trước khi phát', async ({ page }) => {
+  await setup(page)
+  await page.route('**/movie.mp4', (r) => r.fulfill({ status: 404 }))
+  await page.goto(bench)
+  await expect(page.locator('.bench-stage [role=alert]')).toHaveText('Không đọc được bản xem thử.')
+})
+
 test('Chờ bản xem thử có ảnh, chưa truy cập media và chưa vẽ chữ', async ({ page }) => {
   const req = await setup(page, true)
   await page.goto(bench)
