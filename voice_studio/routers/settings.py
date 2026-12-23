@@ -26,10 +26,12 @@ def settings(request: Request):
     except (ValueError, OSError) as exc:
         raise HTTPException(503, "Không đọc được tệp cài đặt. Hãy kiểm tra bản sao lưu.") from exc
     jobs = getattr(request.app.state, "jobs", None)
+    mode = ui_mode()
     return {
-        "ui": ui_mode(), "saved_ui": "next" if saved == "next" else "gradio",
+        "ui": mode, "saved_ui": "next" if saved == "next" else "gradio",
         "environment": os.getenv("VIVOICE_UI") in ("next", "gradio"),
-        "port": request.scope["server"][1], "ports": {"ui": 7865, "studio": 7866, "serve": 8010},
+        "port": request.scope["server"][1],
+        "ports": {"ui": 8010 if mode == "next" else 7865, "studio": 8010, "serve": 8010},
         "data_root": state_dir().parent.name, "gpu_holder": current_holder(),
         "service": "online" if jobs is not None else "starting",
         "queue_length": jobs.queue_length() if jobs is not None else None,

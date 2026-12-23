@@ -21,11 +21,10 @@ Hệ thống tổng hợp giọng đọc tiếng Việt chuẩn phòng thu **48 
 ## 🚀 Cách Dùng Nhanh Nhất (Chỉ Cần Đưa File Giọng Vào Là Chạy)
 
 ### Cách 1: Mở Giao Diện Web Trực Quan (Khuyên dùng)
-Nháy đúp file **`voice_studio\run_studio_ui.bat`** (hoặc chạy lệnh dưới đây) để mở giao diện tại `http://127.0.0.1:7865`:
+Mở [run_studio.bat](../run_studio.bat) từ gốc repo hoặc chạy `.\voice_studio\vs.ps1 studio` để dùng [Studio](http://127.0.0.1:8010/studio/) và API giọng. Nếu chỉ cần API, dùng `.\voice_studio\vs.ps1 serve`. Hai lệnh dùng chung cổng mặc định 8010.
 
-```powershell
-D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio ui
-```
+Để dùng bốn tab Gradio cũ trên cổng 7865, chạy `.\voice_studio\vs.ps1 ui --gradio`. Khi bỏ `--gradio`, lệnh `ui` chọn giao diện theo biến `VIVOICE_UI` hoặc cài đặt đã lưu.
+
 - **Tab 1 (Clone 1 Chạm):** Kéo-thả bất kỳ file `.wav`, `.mp3`, `.m4a`, `.mp4` (kể cả video có nhạc nền — hệ thống tự tách nhạc bằng `HDemucs` GPU!) hoặc chọn giọng đã lưu $\rightarrow$ Dán kịch bản $\rightarrow$ Bấm **Tạo Voice 48 kHz Ngay**.
 - **Tab 2 (Kho Giọng):** Lưu vĩnh viễn các giọng clone thường dùng.
 - **Tab 3 (Project `gen-video`):** Chọn thẳng `projects/<slug>/project.json` để xuất toàn bộ audio cảnh + word timestamps.

@@ -58,7 +58,8 @@ class LocalEngine:
             tree.close()
 
     def probe(self):
-        info = dict(installed=False, signed_in=None, version=None, models=[], asks_permission=self.asks_permission)
+        info = dict(installed=False, signed_in=None, version=None, models=[], efforts={"": []},
+                    asks_permission=self.asks_permission)
         try:
             info.update(installed=True, version=self.output("--version"))
             self.discover(info)

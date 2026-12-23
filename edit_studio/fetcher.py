@@ -42,6 +42,8 @@ def render_ab_comparison(
     left_label: str = "BẢN GỐC / CREATOR",
     right_label: str = "EDIT STUDIO AI",
     audio_from: str = "right",
+    full_length: bool = False,
+    progress=None,
 ) -> Path:
     """Render a `1920x1080` side-by-side comparison MP4 putting `left_mp4` vs `right_mp4` on one canvas."""
     left_mp4 = Path(left_mp4).resolve()
@@ -51,7 +53,7 @@ def render_ab_comparison(
 
     l_meta = probe_media(left_mp4)
     r_meta = probe_media(right_mp4)
-    dur = min(l_meta["duration"], r_meta["duration"])
+    dur = (max if full_length else min)(l_meta["duration"], r_meta["duration"])
 
     with tempfile.TemporaryDirectory() as td:
         banner_png = Path(td) / "banner.png"
@@ -75,8 +77,22 @@ def render_ab_comparison(
             "-map", "[vout]", "-map", f"{aud_map}?",
             "-c:v", "libx264", "-preset", "fast", "-crf", "19",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            str(out_mp4),
+            *(["-f", "mp4"] if full_length else []), str(out_mp4),
         ]
-        subprocess.run(cmd, check=True)
+        if progress is None:
+            subprocess.run(cmd, check=True)
+        else:
+            cmd[1:1] = ["-progress", "pipe:1", "-nostats", "-stats_period", "0.25"]
+            with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, encoding="utf8") as proc:
+                try:
+                    for line in proc.stdout:
+                        name, _, value = line.partition("=")
+                        if name == "out_time_us" and value.strip().isdigit():
+                            progress(int(value) / 1_000_000, dur)
+                except BaseException:
+                    proc.kill()
+                    raise
+                if proc.wait():
+                    raise subprocess.CalledProcessError(proc.returncode, cmd)
     after_render(out_mp4, trial=True)
     return out_mp4

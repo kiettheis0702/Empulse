@@ -28,6 +28,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+from media_common.video import STRIPPED_API_ENV_KEYS as _STRIPPED_API_ENV_KEYS
+
 from . import exporters, fetcher, renderer, subtitles_asr, timeline
 from .catalog import ROOT, AssetCatalog
 from .timeline import (
@@ -58,20 +60,6 @@ ROLE_LABELS_VI: dict[str, str] = {
 }
 
 FRAMING_MODES = ("auto_focus", "manual_focus", "keep_board_blur", "split_board")
-
-_STRIPPED_API_ENV_KEYS = (
-    "OPENAI_API_KEY",
-    "GEMINI_API_KEY",
-    "GOOGLE_API_KEY",
-    "FPT_API_KEY",
-    "PEXELS_API_KEY",
-    "PIXABAY_API_KEY",
-    "HF_KEY",
-    "HF_API_KEY",
-    "HF_API_SECRET",
-    "HF_TOKEN",
-    "FAL_KEY",
-)
 
 _CLEAN_TOK_RE = re.compile(r"[^\wÀ-ỹ0-9]+", re.UNICODE)
 _SENT_END_RE = re.compile(r"[.!?…]+[\"'”’)]*$")
@@ -869,7 +857,9 @@ def render_clip_framing_strip(
 class ShortsManager:
     """Thread-safe coordinator for Long-Video-to-Shorts sessions, transcript cache, clip review, and isolated renders."""
 
-    def __init__(self, *, work_root: Path | None = None, output_root: Path | None = None) -> None:
+    def __init__(self, *, work_root: Path | None = None, output_root: Path | None = None,
+                 auto_style: bool = True) -> None:
+        self.auto_style = auto_style
         self.work_root = (work_root or (ROOT / "work")).resolve()
         self.output_root = (output_root or (ROOT / "output")).resolve()
         self.sessions_root = self.work_root / "shorts"
@@ -986,6 +976,7 @@ class ShortsManager:
         profile: str = "empire-edu",
         session_slug: str | None = None,
         force_reindex: bool = False,
+        progress=None,
     ) -> dict[str, Any]:
         """Ingest a long video, index its transcript ONCE (reusing cache when unchanged), and generate initial candidates."""
         if url and str(url).strip():
@@ -1052,6 +1043,7 @@ class ShortsManager:
                     res_words_json=res_words_json,
                     res_srt=res_srt,
                     script_clean=script_clean,
+                    progress=progress,
                     language=language,
                 )
                 sentences = build_transcript_sentences(words_objs, float(vchk["duration"]))
@@ -1099,7 +1091,7 @@ class ShortsManager:
                     continue
                 cid = f"clip-{next_num:02d}"
                 next_num += 1
-                new_clips.append(self._candidate_to_clip_record(cid, cand, profile=profile))
+                new_clips.append(self._suggestion(cid, cand, profile, sentences))
 
             session = {
                 "schema_version": SHORTS_SCHEMA_VERSION,
@@ -1147,6 +1139,7 @@ class ShortsManager:
         res_srt: Path | None,
         script_clean: str,
         language: str,
+        progress=None,
     ) -> tuple[list[WordSpan], str, str, list[dict[str, str]]]:
         diags: list[dict[str, str]] = []
         words: list[WordSpan] = []
@@ -1219,7 +1212,8 @@ class ShortsManager:
                 })
                 return [], "manual_missing_asr", "none", diags
 
-            words = subtitles_asr.transcribe_media_words(src_abs, language=language, force=False, env=_offline_env())
+            words = subtitles_asr.transcribe_media_words(src_abs, language=language, force=False, env=_offline_env(),
+                                                          progress=progress)
             method = "whisper_local"
             precision = "exact_words"
             if not words:
@@ -1234,6 +1228,19 @@ class ShortsManager:
             method = f"{method}+script"
 
         return words, method, precision, diags
+
+    @staticmethod
+    def _sentence_title(first: str) -> str:
+        title = " ".join(first.split())
+        if len(title) > 60:
+            title = title[:61].rsplit(" ", 1)[0][:60]
+        return title.rstrip(" .…,:;")
+
+    def _suggestion(self, cid, cand, profile, sentences):
+        record = self._candidate_to_clip_record(cid, cand, profile=profile)
+        if not self.auto_style:
+            record["title"] = self._sentence_title(sentences[cand["sentence_start_idx"]]["text"])
+        return record
 
     def _candidate_to_clip_record(self, clip_id: str, cand: dict[str, Any], *, profile: str = "empire-edu") -> dict[str, Any]:
         cat = AssetCatalog(ROOT)
@@ -1260,7 +1267,7 @@ class ShortsManager:
             "focus_x_after": None,
             "profile": profile,
             "caption_style": str(prof.get("caption_style") or "empire-clean"),
-            "lut": str(prof.get("lut") or "clean-crisp-edu"),
+            "lut": str(prof.get("lut") or "clean-crisp-edu") if self.auto_style else "none",
             "hook_behind_text": "",
             "spec_version": 1,
             "revisions": [],
@@ -1279,6 +1286,7 @@ class ShortsManager:
         min_duration: float = 30.0,
         max_duration: float = 60.0,
         max_candidates: int = 5,
+        preserve_edits: bool = False,
     ) -> dict[str, Any]:
         """Re-rank & propose new candidates instantaneously from cached `transcript_index.json` (0 ASR runs!)."""
         clean = _slugify(slug, max_len=64)
@@ -1307,7 +1315,8 @@ class ShortsManager:
             # Keep approved, rendered, or manual clips; replace unreviewed `suggested` clips with fresh search hits
             kept = [
                 c for c in (session.get("clips") or [])
-                if c.get("review_status") in ("approved",) or c.get("latest_ready_revision_id") or c.get("origin") == "manual"
+                if (preserve_edits and c.get("web_edited"))
+                or c.get("review_status") in ("approved",) or c.get("latest_ready_revision_id") or c.get("origin") == "manual"
             ]
             next_num = 1 + max(
                 (int(str(c.get("clip_id", "0")).split("-")[-1]) for c in kept if str(c.get("clip_id", "")).startswith("clip-")),
@@ -1323,7 +1332,7 @@ class ShortsManager:
                     continue
                 cid = f"clip-{next_num:02d}"
                 next_num += 1
-                kept.append(self._candidate_to_clip_record(cid, cand, profile=profile))
+                kept.append(self._suggestion(cid, cand, profile, sentences))
 
             session["clips"] = kept
             session["transcript_reused_from_cache"] = True
@@ -1472,11 +1481,24 @@ class ShortsManager:
                 default=0,
             )
             cid = f"clip-{next_num:02d}"
-            ctx = compute_clip_context(tr.get("sentences") or [], st, en)
-            quote = " ".join(x["text"] for x in ctx["inside"][:2]) if ctx["inside"] else "(Đoạn cắt theo mốc thủ công)"
+            inside = compute_clip_context(tr.get("sentences") or [], st, en)["inside"]
+            quote = " ".join(x["text"] for x in inside[:2])
+            title = title.strip()
+            if self.auto_style:
+                title = title or f"Đoạn cắt thủ công #{next_num} ({format_tc(st)}–{format_tc(en)})"
+                if not inside:
+                    quote = "(Đoạn cắt theo mốc thủ công)"
+            elif not title and inside:
+                title = self._sentence_title(inside[0]["text"])
+            if not title:
+                used = {c["title"].strip() for c in clips}
+                number = 1
+                while f"Đoạn {number}" in used:
+                    number += 1
+                title = f"Đoạn {number}"
             eff_prof = profile or str((session.get("search_config") or {}).get("default_profile") or "empire-edu")
             cand = {
-                "title": title.strip() or f"Đoạn cắt thủ công #{next_num} ({format_tc(st)}–{format_tc(en)})",
+                "title": title,
                 "role_tag": "manual",
                 "role_label_vi": ROLE_LABELS_VI["manual"],
                 "start": st,
@@ -1726,17 +1748,18 @@ class ShortsManager:
             has_audio=bool(session.get("source_has_audio", True)),
             original_duration=float(session.get("source_duration") or clip_dur),
             lut=str(snap.get("lut") or prof.get("lut") or "clean-crisp-edu"),
-            vignette=bool(prof.get("vignette", False)),
-            film_grain=float(prof.get("film_grain", 0.0)),
-            progress_bar=True,
-            hook_behind_text=str(snap.get("hook_behind_text") or ""),
+            vignette=self.auto_style and bool(prof.get("vignette", False)),
+            film_grain=float(prof.get("film_grain", 0.0)) if self.auto_style else 0.0,
+            progress_bar=self.auto_style,
+            hook_behind_text=str(snap.get("hook_behind_text") or "") if self.auto_style else "",
             caption_style=caption_style,
             target_lufs=float(prof.get("target_lufs", -15.0)),
             segments=segments,
             brolls=brolls,
             captions=clip_captions,
         )
-        proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
+        if self.auto_style:
+            proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
 
         ep_offset = float(session.get("episode_offset_sec") or 0.0)
         provenance = {

@@ -3,6 +3,6 @@
 *.bat text eol=crlf
 
 # Vite copies these inputs into dist. Keep text reproducible without converting fonts.
-voice_studio/web/index.html text eol=lf
-voice_studio/web/THIRD_PARTY.md text eol=lf
-voice_studio/web/dist/** text=auto eol=lf
+web/index.html text eol=lf
+web/THIRD_PARTY.md text eol=lf
+web/dist/** text=auto eol=lf

@@ -15,7 +15,7 @@ from media_common.proc import ProcessTree
 
 from ..events import Event
 from ..policy import Action
-from .base import Decide, SessionSpec, UserTurn
+from .base import EFFORTS, Decide, SessionSpec, UserTurn
 
 LOG = logging.getLogger(__name__)
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
@@ -80,7 +80,8 @@ class ClaudeEngine:
         return [path]
 
     def probe(self):
-        info = dict(installed=False, version=None, signed_in=None, models=[], asks_permission=True)
+        info = dict(installed=False, version=None, signed_in=None, models=[], asks_permission=True,
+                    efforts={"": list(EFFORTS)})
         try:
             cli = self._cli()
             info["installed"] = True

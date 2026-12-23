@@ -30,6 +30,7 @@ class SfxEntry:
     use_case_vi: str
     license: str
     source: str
+    name_vi: str = ""
 
 
 class AssetCatalog:
@@ -58,6 +59,7 @@ class AssetCatalog:
                     default_gain=float(item.get("default_gain", 0.34)),
                     tags=tuple(t.strip() for t in item.get("tags", [])),
                     use_case_vi=str(item.get("use_case_vi", "")),
+                    name_vi=str(item.get("name_vi", "")),
                     license=str(item.get("license", "CC0-1.0")),
                     source=str(item.get("source", "")),
                 )

@@ -1,0 +1,58 @@
+.page-settings dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.page-settings dl > div + div {
+  border-top: 1px solid var(--border);
+}
+.page-settings dl > div:last-child {
+  padding-bottom: 0;
+}
+.page-settings dl > div:hover {
+  background: var(--hover);
+}
+.page-settings [data-online='true']::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.setting-row .segments button {
+  min-height: 32px;
+  padding: 0 14px;
+}
+/* 9. Settings: this machine. */
+.health {
+  margin-top: 8px;
+}
+.health li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+}
+.health svg {
+  margin-top: 3px;
+}
+
+.health .state-ok {
+  color: var(--success);
+}
+.health .state-wait {
+  color: var(--faint);
+}

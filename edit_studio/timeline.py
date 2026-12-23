@@ -49,6 +49,7 @@ class ClipSegment:
     speed_ramp: str = "none"  # none | fast_in_slow | slow_in_fast
     role: str = "body"  # hook | body | reveal | outro
     note: str = ""
+    auto_focus: bool = False
 
     @property
     def raw_duration(self) -> float:
@@ -110,6 +111,7 @@ class SfxCue:
     gain: float = 0.35
     path: str = ""
     reason: str = ""
+    duration: float = 0.0
 
 
 @dataclass
@@ -158,6 +160,8 @@ class EditProject:
     vfx_cues: list[VfxCue] = field(default_factory=list)
     sfx_cues: list[SfxCue] = field(default_factory=list)
     captions: list[CaptionCue] = field(default_factory=list)
+    music_start: float = 0.0
+    music_duration: float = 0.0
 
     def effective_overlap(self, seg_idx: int) -> float:
         """Overlap (seconds) between `segments[seg_idx]` and `segments[seg_idx + 1]`."""
@@ -262,6 +266,8 @@ class EditProject:
             target_lufs=float(data.get("target_lufs", -15.0)),
             music_path=str(data.get("music_path", "")),
             music_volume=float(data.get("music_volume", 0.24)),
+            music_start=float(data.get("music_start", 0.0)),
+            music_duration=float(data.get("music_duration", 0.0)),
             music_drop_window=drop_tuple,
             segments=segs,
             brolls=brolls,

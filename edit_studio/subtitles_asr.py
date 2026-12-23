@@ -14,6 +14,7 @@ import json
 import os
 import re
 import subprocess
+from tempfile import TemporaryFile
 import unicodedata
 from pathlib import Path
 
@@ -252,9 +253,14 @@ if bad_words_ids:
 
 words = []
 texts = []
+def emit_progress(seconds):
+    print("ASR_PROGRESS", seconds, total_s, flush=True)
+
+emit_progress(0)
 for s0, s1 in segments:
     seg = samples[int(s0 * sr) : int(s1 * sr)]
     if len(seg) < int(0.18 * sr) or float(np.sqrt(np.mean(seg * seg))) < 0.0025:
+        emit_progress(s1)
         continue
     res = asr({"array": seg, "sampling_rate": sr}, return_timestamps="word", generate_kwargs=gen_kw)
     t_seg = str(res.get("text", "")).strip()
@@ -276,10 +282,23 @@ for s0, s1 in segments:
                 continue
             words.append({"text": txt, "t0": round(s0 + lt0, 3), "t1": round(s0 + lt1, 3)})
 
+    emit_progress(s1)
+
 Path(out_json).write_text(json.dumps({"text": " ".join(texts).strip(), "words": words}, ensure_ascii=False, indent=2), encoding="utf-8")
 del asr
 release_gpu_memory()
 """
+
+
+def transcription_progress(report):
+    def clock(seconds):
+        minutes, seconds = divmod(int(seconds), 60)
+        return f"{minutes}:{seconds:02d}"
+
+    def update(done, total):
+        stage = f"Đang chép lời trên máy · {clock(done)} trên {clock(total)}"
+        report(stage, int(done), int(total), min(100, 100 * done / total) if total else None)
+    return update
 
 
 def transcribe_media_words(
@@ -288,6 +307,7 @@ def transcribe_media_words(
     language: str = "vi",
     force: bool = False,
     env: dict[str, str] | None = None,
+    progress=None,
 ) -> list[WordSpan]:
     """Extract word-level timestamps from any video/audio file using local GPU `whisper-large-v3-turbo`."""
     media_path = Path(media_path).resolve()
@@ -316,12 +336,24 @@ def transcribe_media_words(
             "-af", "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
             "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav_16k),
         ], env=env, check=True)
-        proc = subprocess.run(
-            [str(VOICE_STUDIO_PY), "-c", _WORKER_CODE, str(ROOT), str(wav_16k), language, str(cache_file)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
-        )
-        if proc.returncode != 0:
-            raise RuntimeError(f"Whisper GPU lỗi ({proc.returncode}): {proc.stderr.strip()[:500]}")
+        cmd = [str(VOICE_STUDIO_PY), "-u", "-c", _WORKER_CODE, str(ROOT), str(wav_16k), language, str(cache_file)]
+        # Stderr can exceed pipe capacity before the first segment. Spool it
+        # separately and retain only the end of the traceback on failure.
+        with TemporaryFile(dir=tmp_dir) as errors, subprocess.Popen(
+            cmd, stdout=subprocess.PIPE, stderr=errors, text=True, encoding="utf-8", errors="replace", env=env,
+        ) as proc:
+            try:
+                for line in proc.stdout:
+                    if progress and line.startswith("ASR_PROGRESS "):
+                        _, done, total = line.split()
+                        progress(float(done), float(total))
+            except BaseException:
+                proc.kill()
+                raise
+            if proc.wait():
+                errors.seek(max(0, errors.tell() - 8192))
+                tail = errors.read().decode("utf-8", errors="replace").strip()[-1500:]
+                raise RuntimeError(f"Whisper GPU lỗi ({proc.returncode}): {tail}")
     finally:
         wav_16k.unlink(missing_ok=True)
 
@@ -338,9 +370,11 @@ def generate_subtitles_for_media(
     caption_style: str = "tiktok-pop",
     total_duration: float = 0.0,
     force: bool = False,
+    report=None,
 ) -> tuple[list[CaptionCue], Path]:
     """End-to-end auto-subtitle generator: Video/Audio -> Word-Level ASR -> Optional Script Alignment -> `.srt` + `.words.json`."""
-    words = transcribe_media_words(media_path, language=language, force=force)
+    words = transcribe_media_words(media_path, language=language, force=force,
+                                   progress=transcription_progress(report) if report else None)
     if script_text and script_text.strip():
         dur = total_duration or (words[-1].t1 if words else 1.0)
         words = align_script_to_asr_words(script_text, words, dur)

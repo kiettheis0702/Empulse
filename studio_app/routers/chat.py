@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..engines.base import Effort
 from ..guard import PREFIX
 
 REPO = Path(__file__).resolve().parents[2]
@@ -25,6 +26,7 @@ class Create(BaseModel):
     engine: EngineId = "claude"
     confirm_limited_permissions: bool = Field(default=False, strict=True)
     model: Model | None = None
+    effort: Effort | None = None
     mode: Mode = "auto"
 
 
@@ -34,7 +36,7 @@ class Patch(BaseModel):
     confirm_limited_permissions: bool = Field(default=False, strict=True)
     mode: Mode = "auto"
     model: Model | None = None
-    effort: Literal["low", "medium", "high", "xhigh", "max"] | None = None
+    effort: Effort | None = None
     title: str = Field(default="Trò chuyện mới", min_length=1, max_length=200)
 
 

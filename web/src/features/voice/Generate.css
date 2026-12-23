@@ -1,0 +1,4 @@
+.editor header .search {
+  flex: 1;
+  max-width: none;
+}

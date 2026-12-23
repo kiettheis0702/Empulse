@@ -322,6 +322,8 @@ def judge(action: Action, *, mode: str, repo: Path, voice_root: Path,
 
 ### Task 7: Sắp lại điều hướng và trang Video
 
+> **22/12/2026:** Task này chuyển sang [Studio một giao diện](2026-12-22-studio-mot-giao-dien.md), trừ Step 4 (Bộ não trong Cài đặt). Mã giao diện chuyển từ `voice_studio/web` sang `web/`.
+
 **Files:**
 - Create: `voice_studio/web/src/pages/{Videos.tsx,Videos.css}`, `src/test/videos.e2e.ts`
 - Modify: `src/nav.tsx`, `src/main.tsx`, `voice_studio/web/DESIGN.md`

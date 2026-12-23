@@ -191,6 +191,11 @@ async function refreshDoctor() {
 
 function updatePortDots(ports) {
   if (!ports) return;
+  // Studio may listen on another port than the default, so show the one the server reports.
+  document.querySelectorAll('[data-port]').forEach(el => {
+    const port = ports[el.dataset.port]?.port;
+    if (port) el.textContent = el.textContent.replace(/ :\d+$/, '') + ' :' + port;
+  });
   document.getElementById('dotVoice').classList.toggle('online', !!(ports.voice_gradio && ports.voice_gradio.online));
   const apiDot = document.getElementById('dotVoiceApi');
   if (apiDot) apiDot.classList.toggle('online', !!(ports.voice_api && ports.voice_api.online));
@@ -2087,7 +2092,7 @@ function renderSkillsAndPrompts() {
 }
 
 /* ========================================================================
- * FILE UPLOAD & SUB-SERVICES (:7865 / :8765) & ASYNC JOB CONSOLE
+ * FILE UPLOAD & SUB-SERVICES & ASYNC JOB CONSOLE
  * ======================================================================== */
 async function uploadMediaFile(file, targetInputId, previewInEdit = false) {
   if (!file) return;
@@ -2135,8 +2140,8 @@ async function uploadMediaFile(file, targetInputId, previewInEdit = false) {
 
 async function launchSubService(service) {
   const msgMap = {
-    voice_gradio: 'Đang bật cổng ViVoice Studio (:7865)…',
-    voice_api: 'Đang bật cổng OpenAI-compatible TTS Server (:8010)...',
+    voice_gradio: 'Đang mở ViVoice Studio…',
+    voice_api: 'Đang bật TTS Server…',
     edit_timeline: 'Đang bật cổng Live Timeline (:8765)...',
   };
   showToast(msgMap[service] || 'Đang khởi động cổng phụ...');

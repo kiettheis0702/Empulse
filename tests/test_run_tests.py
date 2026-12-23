@@ -11,8 +11,8 @@ def test_unknown_package_exits_2():
 def test_list_prints_every_suite(capsys):
     assert main(["--list"]) == 0
     names = [line.split()[0] for line in capsys.readouterr().out.splitlines()]
-    assert names == ["contracts", "vidgen", "edit_studio", "studio_hub", "media_common", "voice_studio",
-                     "studio_app"]
+    assert names == ["contracts", "vidgen", "edit_studio", "studio_worker", "studio_hub", "media_common", "voice_studio",
+                     "studio_app", "web"]
 
 
 def test_runs_suites_in_order_and_reports_failure(tmp_path, capsys):
@@ -88,3 +88,39 @@ def test_selects_package_and_forwards_pytest_args(tmp_path, monkeypatch, capsys)
 
 def test_parse_summary():
     assert parse_summary("...\n267 passed, 23 deselected in 12.30s\n") == "267 passed, 23 deselected in 12.30s"
+
+
+def test_web_skip_with_install_instructions(tmp_path, monkeypatch, capsys):
+    (tmp_path / "web").mkdir()
+    for binary in (None, "installed"):
+        monkeypatch.setattr("tools.run_tests.shutil.which", lambda name: binary)
+        assert main(["--package", "web"], repo_root=tmp_path) == 0
+        output = capsys.readouterr().out
+        assert "SKIP" in output and "npm ci" in output
+
+
+def test_web_commands_isolate_build_and_ignore_pytest_flags(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    tsc = tmp_path / "web/node_modules/typescript/bin/tsc"
+    tsc.parent.mkdir(parents=True)
+    tsc.touch()
+    monkeypatch.setattr("tools.run_tests.shutil.which", lambda name: name)
+    calls = []
+
+    def run(command, cwd, env):
+        assert cwd == tmp_path / "web"
+        calls.append((command, env.get("STUDIO_TEST_DIST")))
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr("tools.run_tests.subprocess.run", run)
+    for flags in ([], ["--integration"]):
+        assert main(["--package", "web", *flags, "--", "-k", "abc"], repo_root=tmp_path) == 0
+    assert [cmd for cmd, _ in calls] == [
+        ["node", str(tsc), "--noEmit"], ["npm", "test"], ["npm", "run", "build"], ["npm", "run", "e2e"],
+    ]
+    assert calls[2][1] and calls[2][1] == calls[3][1]
+    assert not Path(calls[2][1]).exists()
+
+    monkeypatch.setattr("tools.run_tests.subprocess.run", lambda *a, **kw: SimpleNamespace(returncode=1))
+    assert main(["--package", "web"], repo_root=tmp_path) == 1

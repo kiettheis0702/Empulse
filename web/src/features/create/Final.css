@@ -1,0 +1,84 @@
+/* Final: checks first, then one build. */
+.final {
+  display: grid;
+  grid-template-columns: minmax(0, 680px) 264px;
+  gap: 24px clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+.final > div {
+  display: grid;
+  gap: 24px;
+}
+.final h2 {
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+}
+.checks {
+  border-top: 1px solid var(--border);
+}
+.check-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.check-row > svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.check-row > .btn {
+  min-height: 34px;
+}
+.check-row > .more {
+  grid-column: 2 / -1;
+  margin-top: 8px;
+}
+.openings {
+  display: grid;
+  gap: 8px;
+}
+.choice {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.choice input {
+  margin-top: 3px;
+}
+.choice:has(input:checked) {
+  border-color: var(--gold);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.stages {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+}
+.stages li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.stages li[aria-current] {
+  color: var(--foreground);
+}
+.stages svg {
+  width: 14px;
+  height: 14px;
+}

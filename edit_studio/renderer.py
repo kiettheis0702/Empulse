@@ -46,7 +46,8 @@ _NVENC_AVAILABLE: bool | None = None
 
 def _pick_encoder(preview: bool = False) -> list[str]:
     global _NVENC_AVAILABLE
-    if _NVENC_AVAILABLE is None:
+    cpu_only = os.getenv("STUDIO_CPU_ONLY") == "1"
+    if _NVENC_AVAILABLE is None and not cpu_only:
         try:
             probe = subprocess.run(
                 [ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=256x256:d=0.1",
@@ -56,7 +57,7 @@ def _pick_encoder(preview: bool = False) -> list[str]:
             _NVENC_AVAILABLE = probe.returncode == 0
         except Exception:  # noqa: BLE001
             _NVENC_AVAILABLE = False
-    if _NVENC_AVAILABLE:
+    if _NVENC_AVAILABLE and not cpu_only:
         return ["-c:v", "h264_nvenc", "-preset", "p3" if preview else "p5", "-rc", "vbr", "-cq", "27" if preview else "19", "-b:v", "0"]
     if preview:
         return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "26"]
@@ -637,10 +638,13 @@ def _assemble_audio_master(project: EditProject, seg_audios: list[Path], total_d
         if project.music_drop_window is not None:
             d0, d1 = project.music_drop_window
             drop_expr = f",volume=0.12:enable='between(t,{d0:.2f},{d1:.2f})'"
+        length = project.music_duration or total_dur
+        delay = round(project.music_start * 1000)
+        offset = f",adelay={delay}|{delay}" if delay else ""
         filters.append(
-            f"[{inp_idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,atrim=0:{total_dur:.3f},"
+            f"[{inp_idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,atrim=0:{length:.3f},"
             f"loudnorm=I=-18:TP=-2:LRA=11,volume={project.music_volume:.3f}{drop_expr},"
-            f"afade=t=in:d=0.8,afade=t=out:st={max(0.0, total_dur - 1.4):.3f}:d=1.4[mus]"
+            f"afade=t=in:d=0.8,afade=t=out:st={max(0.0, length - 1.4):.3f}:d=1.4{offset}[mus]"
         )
         filters.append("[mus][sc]sidechaincompress=threshold=0.05:ratio=4.2:attack=55:release=420[ducked]")
         mix_labels.append("[ducked]")
@@ -658,9 +662,10 @@ def _assemble_audio_master(project: EditProject, seg_audios: list[Path], total_d
         in_args += ["-i", str(spath)]
         delay_ms = int(round(max(0.0, cue.time) * 1000))
         lbl = f"[sfx{inp_idx}]"
+        trim = f"atrim=0:{cue.duration:.4f}," if cue.duration else ""
         filters.append(
             f"[{inp_idx}:a]aresample={SAMPLE_RATE},aformat=channel_layouts=stereo,"
-            f"volume={cue.gain:.3f},adelay={delay_ms}|{delay_ms}{lbl}"
+            f"{trim}volume={cue.gain:.3f},adelay={delay_ms}|{delay_ms}{lbl}"
         )
         mix_labels.append(lbl)
         inp_idx += 1
@@ -719,7 +724,7 @@ def render_safezone_sheet(mp4_path: Path, out_jpg: Path, catalog: AssetCatalog |
 
 def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
                    preview: bool = False, qa_sheet: bool = False,
-                   catalog: AssetCatalog | None = None, log=print) -> tuple[Path, Path | None]:
+                   catalog: AssetCatalog | None = None, log=print, progress=None) -> tuple[Path, Path | None]:
     """Render an `EditProject` to finished MP4 (+ optional QA Safe-Zone Contact Sheet)."""
     cat = catalog or AssetCatalog(ROOT)
     default_src = Path(project.source).resolve()
@@ -737,6 +742,8 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
     fps = min(project.fps, 15.0) if preview else project.fps
     enc = _pick_encoder(preview=preview)
 
+    if progress:
+        progress(1, 0)
     log(f"[1/4] Cắt & dựng {len(project.segments)} đoạn video ({project.original_duration:.1f}s -> {project.edited_duration:.1f}s, profile={project.profile})")
     seg_v: list[Path] = []
     seg_a: list[Path] = []
@@ -780,6 +787,8 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
                     "-vn", "-af", f"{spd_af}{fade_af}", "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le", str(ap),
                 ])
             seg_a.append(ap)
+        if progress:
+            progress(1, len(seg_v))
 
     spine_mp4 = work_dir / "spine.mp4"
     _assemble_video_spine(project, seg_v, spine_mp4, fps, enc)
@@ -794,6 +803,8 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
         )
 
     vfx_list = getattr(project, "vfx_cues", None) or []
+    if progress:
+        progress(2, 0)
     log(f"[2/4] Chèn {len(project.brolls)} B-Roll, {len(vfx_list)} Heavy-VFX, {len(getattr(project, 'callouts', []))} Callout & LUT ({project.lut})")
     broll_mp4 = _overlay_brolls(spine_mp4, project, work_dir / "with_broll.mp4", tw, th, fps, enc, cat)
 
@@ -817,9 +828,13 @@ def render_project(project: EditProject, out_mp4: Path, work_dir: Path, *,
     callout_mp4 = _overlay_callouts(broll_mp4, project, work_dir / "with_callouts.mp4", work_dir, tw, th, fps, enc)
     polished_mp4 = _apply_polish_and_captions(callout_mp4, project, actual_dur, work_dir / "polished.mp4", work_dir, tw, th, enc, cat)
 
+    if progress:
+        progress(3, 0)
     log(f"[3/4] Mastering âm thanh ({project.target_lufs} LUFS) + trộn {len(project.sfx_cues)} SFX Stereo 48kHz")
     master_wav = _assemble_audio_master(project, seg_a, actual_dur, work_dir / "master.wav", work_dir, cat)
 
+    if progress:
+        progress(4, 0)
     log(f"[4/4] Đóng gói MP4 hoàn chỉnh -> {out_mp4}")
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     _run_ffmpeg([

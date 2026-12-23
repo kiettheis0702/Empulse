@@ -18,6 +18,7 @@
   "sounds": [
     {
       "id": "card-slide-1",
+      "name_vi": "Trượt thẻ lên bàn",
       "category": "transitions",
       "path": "assets/sfx/transitions/card-slide-1.wav",
       "rel_to_sfx": "transitions/card-slide-1.wav",
@@ -38,6 +39,7 @@
     },
     {
       "id": "card-slide-2",
+      "name_vi": "Trượt thẻ tiếp",
       "category": "transitions",
       "path": "assets/sfx/transitions/card-slide-2.wav",
       "rel_to_sfx": "transitions/card-slide-2.wav",
@@ -58,6 +60,7 @@
     },
     {
       "id": "cloth-swoosh",
+      "name_vi": "Vải khẽ phất",
       "category": "transitions",
       "path": "assets/sfx/transitions/cloth-swoosh.wav",
       "rel_to_sfx": "transitions/cloth-swoosh.wav",
@@ -78,6 +81,7 @@
     },
     {
       "id": "swipe-cinematic",
+      "name_vi": "Lướt mượt",
       "category": "transitions",
       "path": "assets/sfx/transitions/swipe-cinematic.wav",
       "rel_to_sfx": "transitions/swipe-cinematic.wav",
@@ -98,6 +102,7 @@
     },
     {
       "id": "swipe-organic",
+      "name_vi": "Lướt nhẹ",
       "category": "transitions",
       "path": "assets/sfx/transitions/swipe-organic.wav",
       "rel_to_sfx": "transitions/swipe-organic.wav",
@@ -118,6 +123,7 @@
     },
     {
       "id": "swipe-studio",
+      "name_vi": "Lướt gọn",
       "category": "transitions",
       "path": "assets/sfx/transitions/swipe-studio.wav",
       "rel_to_sfx": "transitions/swipe-studio.wav",
@@ -138,6 +144,7 @@
     },
     {
       "id": "whip-snap",
+      "name_vi": "Quất vun vút",
       "category": "transitions",
       "path": "assets/sfx/transitions/whip-snap.wav",
       "rel_to_sfx": "transitions/whip-snap.wav",
@@ -158,6 +165,7 @@
     },
     {
       "id": "whoosh-deep",
+      "name_vi": "Gió ù sâu",
       "category": "transitions",
       "path": "assets/sfx/transitions/whoosh-deep.wav",
       "rel_to_sfx": "transitions/whoosh-deep.wav",
@@ -178,6 +186,7 @@
     },
     {
       "id": "whoosh-fast",
+      "name_vi": "Lướt nhanh",
       "category": "transitions",
       "path": "assets/sfx/transitions/whoosh-fast.wav",
       "rel_to_sfx": "transitions/whoosh-fast.wav",
@@ -199,6 +208,7 @@
     },
     {
       "id": "whoosh-swish-large",
+      "name_vi": "Lướt ngang dài",
       "category": "transitions",
       "path": "assets/sfx/transitions/whoosh-swish-large.wav",
       "rel_to_sfx": "transitions/whoosh-swish-large.wav",
@@ -219,6 +229,7 @@
     },
     {
       "id": "bass-drop",
+      "name_vi": "Cú rơi trầm",
       "category": "impacts",
       "path": "assets/sfx/impacts/bass-drop.wav",
       "rel_to_sfx": "impacts/bass-drop.wav",
@@ -239,6 +250,7 @@
     },
     {
       "id": "bass-impact",
+      "name_vi": "Dậm mạnh",
       "category": "impacts",
       "path": "assets/sfx/impacts/bass-impact.wav",
       "rel_to_sfx": "impacts/bass-impact.wav",
@@ -259,6 +271,7 @@
     },
     {
       "id": "bell-hit-heavy",
+      "name_vi": "Chuông trầm",
       "category": "impacts",
       "path": "assets/sfx/impacts/bell-hit-heavy.wav",
       "rel_to_sfx": "impacts/bell-hit-heavy.wav",
@@ -279,6 +292,7 @@
     },
     {
       "id": "double-hit-hook",
+      "name_vi": "Hai nhịp trống",
       "category": "impacts",
       "path": "assets/sfx/impacts/double-hit-hook.wav",
       "rel_to_sfx": "impacts/double-hit-hook.wav",
@@ -299,6 +313,7 @@
     },
     {
       "id": "explosion-cinematic",
+      "name_vi": "Tiếng nổ lớn",
       "category": "impacts",
       "path": "assets/sfx/impacts/explosion-cinematic.wav",
       "rel_to_sfx": "impacts/explosion-cinematic.wav",
@@ -319,6 +334,7 @@
     },
     {
       "id": "punch-heavy",
+      "name_vi": "Va đập mạnh",
       "category": "impacts",
       "path": "assets/sfx/impacts/punch-heavy.wav",
       "rel_to_sfx": "impacts/punch-heavy.wav",
@@ -339,6 +355,7 @@
     },
     {
       "id": "soft-hit-heavy",
+      "name_vi": "Nhịp trầm êm",
       "category": "impacts",
       "path": "assets/sfx/impacts/soft-hit-heavy.wav",
       "rel_to_sfx": "impacts/soft-hit-heavy.wav",
@@ -359,6 +376,7 @@
     },
     {
       "id": "sub-boom-cinema",
+      "name_vi": "Tiếng rền sâu",
       "category": "impacts",
       "path": "assets/sfx/impacts/sub-boom-cinema.wav",
       "rel_to_sfx": "impacts/sub-boom-cinema.wav",
@@ -379,6 +397,7 @@
     },
     {
       "id": "thud-dull",
+      "name_vi": "Rơi bịch",
       "category": "impacts",
       "path": "assets/sfx/impacts/thud-dull.wav",
       "rel_to_sfx": "impacts/thud-dull.wav",
@@ -399,6 +418,7 @@
     },
     {
       "id": "wood-hit-medium",
+      "name_vi": "Gõ mặt bàn",
       "category": "impacts",
       "path": "assets/sfx/impacts/wood-hit-medium.wav",
       "rel_to_sfx": "impacts/wood-hit-medium.wav",
@@ -419,6 +439,7 @@
     },
     {
       "id": "reverse-shimmer-swell",
+      "name_vi": "Âm ngân hút ngược",
       "category": "risers",
       "path": "assets/sfx/risers/reverse-shimmer-swell.wav",
       "rel_to_sfx": "risers/reverse-shimmer-swell.wav",
@@ -439,6 +460,7 @@
     },
     {
       "id": "riser-cinema-2s",
+      "name_vi": "Căng thẳng dâng dần",
       "category": "risers",
       "path": "assets/sfx/risers/riser-cinema-2s.wav",
       "rel_to_sfx": "risers/riser-cinema-2s.wav",
@@ -459,6 +481,7 @@
     },
     {
       "id": "riser-short-1s",
+      "name_vi": "Cao trào ngắn",
       "category": "risers",
       "path": "assets/sfx/risers/riser-short-1s.wav",
       "rel_to_sfx": "risers/riser-short-1s.wav",
@@ -479,6 +502,7 @@
     },
     {
       "id": "sci-fi-powerup",
+      "name_vi": "Nạp năng lượng",
       "category": "risers",
       "path": "assets/sfx/risers/sci-fi-powerup.wav",
       "rel_to_sfx": "risers/sci-fi-powerup.wav",
@@ -499,6 +523,7 @@
     },
     {
       "id": "suckback-vacuum",
+      "name_vi": "Hút mạnh rồi ngắt",
       "category": "risers",
       "path": "assets/sfx/risers/suckback-vacuum.wav",
       "rel_to_sfx": "risers/suckback-vacuum.wav",
@@ -519,6 +544,7 @@
     },
     {
       "id": "click-mechanical",
+      "name_vi": "Bấm phím cơ",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/click-mechanical.wav",
       "rel_to_sfx": "pops_clicks/click-mechanical.wav",
@@ -539,6 +565,7 @@
     },
     {
       "id": "click-mouse-1",
+      "name_vi": "Nhấp chuột",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/click-mouse-1.wav",
       "rel_to_sfx": "pops_clicks/click-mouse-1.wav",
@@ -559,6 +586,7 @@
     },
     {
       "id": "click-mouse-2",
+      "name_vi": "Nhấp chuột đanh",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/click-mouse-2.wav",
       "rel_to_sfx": "pops_clicks/click-mouse-2.wav",
@@ -579,6 +607,7 @@
     },
     {
       "id": "drop-bubble",
+      "name_vi": "Giọt nước",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/drop-bubble.wav",
       "rel_to_sfx": "pops_clicks/drop-bubble.wav",
@@ -599,6 +628,7 @@
     },
     {
       "id": "pluck-soft",
+      "name_vi": "Bật nhẹ",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/pluck-soft.wav",
       "rel_to_sfx": "pops_clicks/pluck-soft.wav",
@@ -619,6 +649,7 @@
     },
     {
       "id": "pop-hand",
+      "name_vi": "Bật chữ",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/pop-hand.wav",
       "rel_to_sfx": "pops_clicks/pop-hand.wav",
@@ -639,6 +670,7 @@
     },
     {
       "id": "pop-message",
+      "name_vi": "Tin nhắn đến",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/pop-message.wav",
       "rel_to_sfx": "pops_clicks/pop-message.wav",
@@ -659,6 +691,7 @@
     },
     {
       "id": "pop-organic",
+      "name_vi": "Búng tay",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/pop-organic.wav",
       "rel_to_sfx": "pops_clicks/pop-organic.wav",
@@ -679,6 +712,7 @@
     },
     {
       "id": "pop-rubber",
+      "name_vi": "Nảy như cao su",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/pop-rubber.wav",
       "rel_to_sfx": "pops_clicks/pop-rubber.wav",
@@ -699,6 +733,7 @@
     },
     {
       "id": "snap-glass",
+      "name_vi": "Kính ngân trong",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/snap-glass.wav",
       "rel_to_sfx": "pops_clicks/snap-glass.wav",
@@ -719,6 +754,7 @@
     },
     {
       "id": "snap-studio",
+      "name_vi": "Bật từng dòng",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/snap-studio.wav",
       "rel_to_sfx": "pops_clicks/snap-studio.wav",
@@ -739,6 +775,7 @@
     },
     {
       "id": "switch-toggle",
+      "name_vi": "Bật công tắc",
       "category": "pops_clicks",
       "path": "assets/sfx/pops_clicks/switch-toggle.wav",
       "rel_to_sfx": "pops_clicks/switch-toggle.wav",
@@ -759,6 +796,7 @@
     },
     {
       "id": "cash-register-coins",
+      "name_vi": "Máy tính tiền",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/cash-register-coins.wav",
       "rel_to_sfx": "dings_reveals/cash-register-coins.wav",
@@ -779,6 +817,7 @@
     },
     {
       "id": "coins-drop",
+      "name_vi": "Đồng xu rơi",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/coins-drop.wav",
       "rel_to_sfx": "dings_reveals/coins-drop.wav",
@@ -799,6 +838,7 @@
     },
     {
       "id": "confirm-bright",
+      "name_vi": "Chuông nhận thưởng",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/confirm-bright.wav",
       "rel_to_sfx": "dings_reveals/confirm-bright.wav",
@@ -819,6 +859,7 @@
     },
     {
       "id": "ding-airplane",
+      "name_vi": "Chuông máy bay",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/ding-airplane.wav",
       "rel_to_sfx": "dings_reveals/ding-airplane.wav",
@@ -839,6 +880,7 @@
     },
     {
       "id": "ding-elevator",
+      "name_vi": "Chuông thang máy",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/ding-elevator.wav",
       "rel_to_sfx": "dings_reveals/ding-elevator.wav",
@@ -859,6 +901,7 @@
     },
     {
       "id": "ding-notification",
+      "name_vi": "Chuông báo tin",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/ding-notification.wav",
       "rel_to_sfx": "dings_reveals/ding-notification.wav",
@@ -879,6 +922,7 @@
     },
     {
       "id": "reveal-cinematic",
+      "name_vi": "Hợp âm bừng sáng",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/reveal-cinematic.wav",
       "rel_to_sfx": "dings_reveals/reveal-cinematic.wav",
@@ -899,6 +943,7 @@
     },
     {
       "id": "reveal-glass",
+      "name_vi": "Pha lê ngân",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/reveal-glass.wav",
       "rel_to_sfx": "dings_reveals/reveal-glass.wav",
@@ -919,6 +964,7 @@
     },
     {
       "id": "reveal-zen",
+      "name_vi": "Chuông thiền",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/reveal-zen.wav",
       "rel_to_sfx": "dings_reveals/reveal-zen.wav",
@@ -939,6 +985,7 @@
     },
     {
       "id": "shimmer-aha",
+      "name_vi": "Chợt hiểu ra",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/shimmer-aha.wav",
       "rel_to_sfx": "dings_reveals/shimmer-aha.wav",
@@ -959,6 +1006,7 @@
     },
     {
       "id": "success-studio",
+      "name_vi": "Đáp án đúng",
       "category": "dings_reveals",
       "path": "assets/sfx/dings_reveals/success-studio.wav",
       "rel_to_sfx": "dings_reveals/success-studio.wav",
@@ -979,6 +1027,7 @@
     },
     {
       "id": "book-flip-1",
+      "name_vi": "Lật trang sách",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/book-flip-1.wav",
       "rel_to_sfx": "foley_editorial/book-flip-1.wav",
@@ -999,6 +1048,7 @@
     },
     {
       "id": "book-flip-2",
+      "name_vi": "Lật trang tiếp",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/book-flip-2.wav",
       "rel_to_sfx": "foley_editorial/book-flip-2.wav",
@@ -1019,6 +1069,7 @@
     },
     {
       "id": "book-open",
+      "name_vi": "Mở sách",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/book-open.wav",
       "rel_to_sfx": "foley_editorial/book-open.wav",
@@ -1039,6 +1090,7 @@
     },
     {
       "id": "camera-analog-film",
+      "name_vi": "Máy ảnh phim",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/camera-analog-film.wav",
       "rel_to_sfx": "foley_editorial/camera-analog-film.wav",
@@ -1059,6 +1111,7 @@
     },
     {
       "id": "camera-burst-paparazzi",
+      "name_vi": "Chụp liên tiếp",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/camera-burst-paparazzi.wav",
       "rel_to_sfx": "foley_editorial/camera-burst-paparazzi.wav",
@@ -1079,6 +1132,7 @@
     },
     {
       "id": "camera-flash-charge",
+      "name_vi": "Nạp đèn flash",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/camera-flash-charge.wav",
       "rel_to_sfx": "foley_editorial/camera-flash-charge.wav",
@@ -1099,6 +1153,7 @@
     },
     {
       "id": "camera-shutter",
+      "name_vi": "Bấm máy ảnh",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/camera-shutter.wav",
       "rel_to_sfx": "foley_editorial/camera-shutter.wav",
@@ -1119,6 +1174,7 @@
     },
     {
       "id": "card-place",
+      "name_vi": "Đặt ảnh xuống",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/card-place.wav",
       "rel_to_sfx": "foley_editorial/card-place.wav",
@@ -1139,6 +1195,7 @@
     },
     {
       "id": "page-turn-crisp",
+      "name_vi": "Lật giấy giòn",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/page-turn-crisp.wav",
       "rel_to_sfx": "foley_editorial/page-turn-crisp.wav",
@@ -1159,6 +1216,7 @@
     },
     {
       "id": "typing-burst",
+      "name_vi": "Gõ vài phím",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/typing-burst.wav",
       "rel_to_sfx": "foley_editorial/typing-burst.wav",
@@ -1179,6 +1237,7 @@
     },
     {
       "id": "typing-realistic",
+      "name_vi": "Gõ bàn phím",
       "category": "foley_editorial",
       "path": "assets/sfx/foley_editorial/typing-realistic.wav",
       "rel_to_sfx": "foley_editorial/typing-realistic.wav",
@@ -1199,6 +1258,7 @@
     },
     {
       "id": "beep-censor",
+      "name_vi": "Bíp ngắn",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/beep-censor.wav",
       "rel_to_sfx": "tension_quiz/beep-censor.wav",
@@ -1219,6 +1279,7 @@
     },
     {
       "id": "clock-countdown-3s",
+      "name_vi": "Đếm ngược ba giây",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/clock-countdown-3s.wav",
       "rel_to_sfx": "tension_quiz/clock-countdown-3s.wav",
@@ -1239,6 +1300,7 @@
     },
     {
       "id": "error-buzzer-clean",
+      "name_vi": "Còi báo sai",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/error-buzzer-clean.wav",
       "rel_to_sfx": "tension_quiz/error-buzzer-clean.wav",
@@ -1259,6 +1321,7 @@
     },
     {
       "id": "heartbeat-suspense",
+      "name_vi": "Tim đập hồi hộp",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/heartbeat-suspense.wav",
       "rel_to_sfx": "tension_quiz/heartbeat-suspense.wav",
@@ -1279,6 +1342,7 @@
     },
     {
       "id": "question-curious",
+      "name_vi": "Âm hỏi tò mò",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/question-curious.wav",
       "rel_to_sfx": "tension_quiz/question-curious.wav",
@@ -1299,6 +1363,7 @@
     },
     {
       "id": "tick-single",
+      "name_vi": "Một tiếng tích",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/tick-single.wav",
       "rel_to_sfx": "tension_quiz/tick-single.wav",
@@ -1319,6 +1384,7 @@
     },
     {
       "id": "warning-alert",
+      "name_vi": "Chuông cảnh báo",
       "category": "tension_quiz",
       "path": "assets/sfx/tension_quiz/warning-alert.wav",
       "rel_to_sfx": "tension_quiz/warning-alert.wav",
@@ -1339,6 +1405,7 @@
     },
     {
       "id": "crowd-applause-short",
+      "name_vi": "Vỗ tay reo mừng",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/crowd-applause-short.wav",
       "rel_to_sfx": "glitches_hooks/crowd-applause-short.wav",
@@ -1359,6 +1426,7 @@
     },
     {
       "id": "dj-scratch",
+      "name_vi": "Tua đĩa ngược",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/dj-scratch.wav",
       "rel_to_sfx": "glitches_hooks/dj-scratch.wav",
@@ -1379,6 +1447,7 @@
     },
     {
       "id": "gasp-surprise",
+      "name_vi": "Ồ lên bất ngờ",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/gasp-surprise.wav",
       "rel_to_sfx": "glitches_hooks/gasp-surprise.wav",
@@ -1399,6 +1468,7 @@
     },
     {
       "id": "glitch-digital",
+      "name_vi": "Nhiễu chớp nhoáng",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/glitch-digital.wav",
       "rel_to_sfx": "glitches_hooks/glitch-digital.wav",
@@ -1419,6 +1489,7 @@
     },
     {
       "id": "glitch-logo",
+      "name_vi": "Nhiễu điện tử",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/glitch-logo.wav",
       "rel_to_sfx": "glitches_hooks/glitch-logo.wav",
@@ -1439,6 +1510,7 @@
     },
     {
       "id": "record-scratch",
+      "name_vi": "Kéo kim đĩa",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/record-scratch.wav",
       "rel_to_sfx": "glitches_hooks/record-scratch.wav",
@@ -1459,6 +1531,7 @@
     },
     {
       "id": "tape-stop-brake",
+      "name_vi": "Băng chậm rồi dừng",
       "category": "glitches_hooks",
       "path": "assets/sfx/glitches_hooks/tape-stop-brake.wav",
       "rel_to_sfx": "glitches_hooks/tape-stop-brake.wav",

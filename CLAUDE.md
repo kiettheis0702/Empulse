@@ -1,5 +1,7 @@
 # gen-video
 
+Tính năng giao diện Studio mới chỉ thêm vào `web/` và `studio_app/`. `studio_hub/` chỉ sửa lỗi. Mở Studio bằng `run_studio.bat` hoặc Python của ViVoice với `-m studio_app` (mặc định `http://127.0.0.1:8010/studio/`). Chạy `python tools/run_tests.py --package web`, thêm `--integration` cho Playwright.
+
 Dự án này là hệ thống AI tự đạo diễn & biên tập video TikTok/Shorts có giọng đọc tiếng Việt ngay trên máy: mặc định hoạt động ở chế độ **Bespoke AI Film Studio (`template: "bespoke"` — không gò bó template, tự do phối camera 3D, UI mockup, zine collage, kinetic typography, bản đồ, mô phỏng cho mọi chủ đề)**, đồng thời có kho 55+ template chuyên ngành, FFmpeg auto-editor, Beat-Sheet reverse-engineering và tích hợp tuỳ chọn AI Video Higgsfield / fal.ai.
 
 Khi người dùng muốn tạo hoặc biên tập video (`/gen-video`, `/edit-video`, `/dissect-video`): đọc và làm theo `skills/gen-video/SKILL.md` (cùng `skills/gen-video/references/bespoke-director-guide.md` và `skills/higgsfield/SKILL.md` khi dùng Higgsfield AI), đồng thời tuân thủ đầy đủ `AGENTS.md`.
@@ -16,7 +18,7 @@ Khi người dùng muốn tạo hoặc biên tập video (`/gen-video`, `/edit-v
   - Tạo giọng đọc & Clone giọng 48 kHz Offline (`ViVoice Studio` trên `D:\AI\VoiceStudio` — `ngoc-huyen-2-0`, `empire-nam`, `hf-*`, `vbee-*`, `vieneu-*`): đọc `docs/VOICE-STUDIO-HUONG-DAN.md` và mục Voice trong `AGENTS.md`. Dùng `.\voice_studio\vs.ps1 speak|project` cho kịch bản thường, và **bắt buộc dùng `.\voice_studio\vs.ps1 dub <cues.json>`** (`--audit-only` trước khi chạy GPU; mẫu tại `projects/english9-motion/mai_motion_cues.json`) khi lồng tiếng cho video đã cố định mốc thời gian để khóa khớp từng khung hình, tăng tốc TikTok `1.15x` WSOLA và tự động ducking SFX chuẩn `-14 LUFS` Stereo.
 - Video cho **Empire**: tự thiết kế mới mỗi lần; không dùng kit/template `empire/*`, không thanh header cố định (logo + pill + thanh tiến độ), không mặc định nền navy kẻ lưới + vàng. Đọc và cập nhật `docs/EMPIRE-STYLE-LOG.md` (mục Empire trong `AGENTS.md`).
 - Schema: `skills/gen-video/references/project-schema.md`. Nghiên cứu xu hướng 2026: `docs/NGHIEN-CUU-AI-VIDEO-2026.md`.
-- Khi thiết kế, nâng cấp hoặc kiểm duyệt giao diện Web / Frontend (`studio_hub/`, `edit_studio/studio_server.py`, các trang HTML showcase/review): đọc và làm theo `skills/impeccable/SKILL.md`, `skills/ui-ux-pro-max/SKILL.md` và `skills/web-design-guidelines/SKILL.md`.
+- Khi thiết kế, nâng cấp hoặc kiểm duyệt giao diện Web / Frontend (`web/`, `studio_hub/`, `edit_studio/studio_server.py`, các trang HTML showcase/review): đọc và làm theo `skills/impeccable/SKILL.md`, `skills/ui-ux-pro-max/SKILL.md` và `skills/web-design-guidelines/SKILL.md`.
 - Sửa skill trong `skills/` và command trong `commands/`, sau đó chạy `python tools/sync_skills.py` để đồng bộ sang `.claude/`, `.codex/` và `.agents/`.
 - `python tools/run_tests.py` chạy lần lượt từng bộ test bằng đúng venv. Thêm `--package <tên>` để chạy một gói. `python -m pytest -q -m "not integration"` vẫn chạy các gói dùng `.venv` của repo.
 - `work/` và `output/` là file sinh ra, không sửa tay. Không commit `work/`.

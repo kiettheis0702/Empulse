@@ -12,7 +12,8 @@ ALLOWED = {
     "voice_studio": {"voicecard", "media_common"},
     "studio_app": {"voice_studio", "voicecard", "media_common"},
     "edit_studio": {"vidgen", "voicecard", "media_common"},
-    "studio_hub": set(),  # unrestricted
+    "studio_worker": {"vidgen", "edit_studio", "media_common"},
+    "studio_hub": {"studio_app", "vidgen", "voice_studio", "edit_studio", "media_common", "voicecard"},
 }
 
 
@@ -79,7 +80,7 @@ def test_import_boundaries():
             tree = ast.parse(path.read_bytes(), filename=str(path))
             for line, module in sorted(imports(tree)):
                 target = module.partition(".")[0]
-                if not target or target == source or source == "studio_hub":
+                if not target or target == source:
                     continue
                 if source == "voicecard":
                     forbidden = target not in sys.stdlib_module_names

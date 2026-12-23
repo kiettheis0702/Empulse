@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 from edit_studio import cutout, exporters, subtitles_asr
 from edit_studio.catalog import AssetCatalog
+from edit_studio.shelf import CAPTION_STYLES, LUT_METADATA
 from vidgen import compose, env
 from vidgen.tts import EDGE_VI_VOICES, FPT_VOICES, GEMINI_VOICES, OPENAI_VOICES
 
@@ -138,14 +139,17 @@ def _voice_mode():
 def _voice_health(port, mode):
     conn = HTTPConnection("127.0.0.1", port, timeout=0.5)
     try:
-        conn.request("GET", "/health" if mode == "next" else "/config")
+        conn.request("GET", {"next": "/studio/", "api": "/health", "gradio": "/config"}[mode])
         response = conn.getresponse()
         if response.status != 200:
             return False
+        if mode == "next":
+            # An API-only server also answers /health, but cannot bootstrap the browser session.
+            return "studio_session=" in (response.getheader("Set-Cookie") or "")
         data = json.loads(response.read(1024 * 1024))
         return isinstance(data, dict) and (
             data.get("status") == "ok" and "voxcpm2" in (data.get("engines") or [])
-            if mode == "next" else "components" in data and "version" in data
+            if mode == "api" else "components" in data and "version" in data
         )
     except (ValueError, TypeError, HTTPException, OSError):
         return False
@@ -153,12 +157,26 @@ def _voice_health(port, mode):
         conn.close()
 
 
+def _studio_port():
+    # After a crash app.port may remain. Trust a custom port only if Studio answers.
+    try:
+        port = int((VOICE_STUDIO_ROOT / "state/studio/app.port").read_text(encoding="ascii"))
+        if 0 < port <= 65535 and port != 8010 and _voice_health(port, "next"):
+            return port
+    except (ValueError, OSError):
+        pass
+    return 8010
+
+
 def probe_ports() -> dict[str, Any]:
     mode = _voice_mode()
-    url = "http://127.0.0.1:7865" + ("/studio/" if mode == "next" else "")
+    studio_port = _studio_port()
+    port = studio_port if mode == "next" else 7865
+    url = f"http://127.0.0.1:{port}" + ("/studio/" if mode == "next" else "")
     return {
-        "voice_gradio": {"port": 7865, "url": url, "mode": mode, "online": _voice_health(7865, mode)},
-        "voice_api": {"port": 8010, "url": "http://127.0.0.1:8010/docs", "online": _voice_health(8010, "next")},
+        "voice_gradio": {"port": port, "url": url, "mode": mode, "online": _voice_health(port, mode)},
+        "voice_api": {"port": studio_port, "url": f"http://127.0.0.1:{studio_port}/docs",
+                      "online": _voice_health(studio_port, "api")},
         "edit_timeline": {"port": 8765, "url": "http://127.0.0.1:8765", "online": _port_open(8765)},
     }
 
@@ -998,56 +1016,6 @@ def scan_voices() -> dict[str, Any]:
     }
 
 
-LUT_METADATA: dict[str, dict[str, str]] = {
-    "clean-crisp-edu": {
-        "title": "Clean Crisp Edu",
-        "css_filter": "contrast(1.06) saturate(1.10) brightness(1.03)",
-        "swatch": "linear-gradient(135deg, #f8fafc 0%, #38bdf8 55%, #0f172a 100%)",
-        "desc": "Sáng trong, rõ nét phấn/bảng và da mặt tự nhiên — mặc định cho bài giảng giáo dục Empire.",
-    },
-    "vibrant-tiktok-pop": {
-        "title": "Vibrant TikTok Pop",
-        "css_filter": "contrast(1.12) saturate(1.26) brightness(1.02)",
-        "swatch": "linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #6366f1 100%)",
-        "desc": "Đẩy độ bão hoà và tương phản năng lượng cao kiểu Hormozi / creator nói trực diện.",
-    },
-    "moody-dan-koe": {
-        "title": "Moody Minimal Dark",
-        "css_filter": "contrast(1.16) saturate(0.76) brightness(0.92)",
-        "swatch": "linear-gradient(135deg, #090d16 0%, #334155 60%, #94a3b8 100%)",
-        "desc": "Hạ bão hoà sang trọng, dải tối sâu cho bình luận triết lý / tư duy hệ thống kiểu Dan Koe.",
-    },
-    "kodak-warm-film": {
-        "title": "Kodak 2383 Warm Film",
-        "css_filter": "contrast(1.08) sepia(0.18) saturate(1.12)",
-        "swatch": "linear-gradient(135deg, #78350f 0%, #d97706 52%, #fef3c7 100%)",
-        "desc": "Màu phim tài liệu ấm áp kiểu Vox Explainer / kể chuyện lịch sử & văn hoá.",
-    },
-    "cinema-teal-orange": {
-        "title": "Cinema Teal & Orange",
-        "css_filter": "contrast(1.15) saturate(1.18) hue-rotate(-6deg)",
-        "swatch": "linear-gradient(135deg, #0f766e 0%, #0f172a 48%, #ea580c 100%)",
-        "desc": "Tách vùng tối xanh cổ vịt và vùng da cam ấm chuẩn điện ảnh / B-roll Higgsfield.",
-    },
-    "vintage-halation-soft": {
-        "title": "Vintage Halation Soft",
-        "css_filter": "contrast(0.97) sepia(0.22) brightness(1.04) saturate(0.92)",
-        "swatch": "linear-gradient(135deg, #fde68a 0%, #fda4af 52%, #475569 100%)",
-        "desc": "Mềm vùng sáng, hơi thở hoài niệm cho vlog, tản văn sống chậm và hồi ức.",
-    },
-}
-
-CAPTION_STYLES: list[dict[str, str]] = [
-    {"id": "tiktok-pop", "title": "TikTok Pop", "sample": "TỪ KHOÁ NẢY SÁNG", "desc": "Chữ trắng viền đen dày, từ đang đọc phóng nhẹ và tô màu nổi bật — dễ đọc trên mọi nền."},
-    {"id": "neon-glow", "title": "Neon Glow", "sample": "ÁNH SÁNG ĐIỆN QUANG", "desc": "Hào quang phát sáng mềm quanh từ đang nói — rất bắt mắt trên nền tối / công nghệ / hook."},
-    {"id": "hormozi", "title": "Hormozi Bold", "sample": "GIỮ CHÂN 3 GIÂY ĐẦU", "desc": "In hoa siêu đậm, đổi màu vàng/xanh lá theo cụm nhịp nhanh cho talking-head."},
-    {"id": "empire-clean", "title": "Empire Clean", "sample": "Lực đẩy Ác-si-mét", "desc": "Gọn sạch chuẩn học thuật, giữ nguyên hoa/thường cho công thức và thuật ngữ giáo khoa."},
-    {"id": "karaoke", "title": "Karaoke Sweep", "sample": "Quét màu từng chữ mượt", "desc": "Quét màu liên tục theo mốc mili-giây từng từ của Whisper / Edge."},
-    {"id": "dan-koe", "title": "Dan Koe Minimal", "sample": "ít chữ nhưng thấm sâu.", "desc": "Chữ mảnh tinh tế đặt thoáng trên nền tối trầm, không viền thô."},
-    {"id": "box-pill", "title": "Vox Box Pill", "sample": "Hộp mờ kiểu phóng sự", "desc": "Nền thẻ bo góc bán trong suốt giúp đọc rõ trên cảnh quay nhiều chi tiết."},
-]
-
-
 def scan_edit_studio() -> dict[str, Any]:
     cat = AssetCatalog(REPO_ROOT)
     sfx_list = [
@@ -1580,7 +1548,7 @@ def scan_skills_and_pages() -> dict[str, Any]:
 
 
 def build_bootstrap_payload(force_doctor: bool = False) -> dict[str, Any]:
-    from .preprod import PreprodManager, get_pilot_templates
+    from vidgen.preprod import PreprodManager, get_pilot_templates
 
     doctor = scan_doctor(force=force_doctor)
     templates_data = scan_templates()
@@ -1590,7 +1558,7 @@ def build_bootstrap_payload(force_doctor: bool = False) -> dict[str, Any]:
     edit = scan_edit_studio()
     pro_edit = scan_pro_edit()
     meta = scan_skills_and_pages()
-    preprod_sessions = PreprodManager().list_sessions()
+    preprod_sessions = PreprodManager(file_url=file_url, vtt_url=vtt_url).list_sessions()
     preprod_active = sum(1 for s in preprod_sessions if s.get("has_preprod"))
 
     rendered_count = sum(1 for p in projects if p["mp4_url"])

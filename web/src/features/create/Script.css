@@ -1,0 +1,203 @@
+/* Rhythm of a sample video: each beat as wide as it lasts. */
+.beats {
+  display: flex;
+  gap: 2px;
+  height: 112px;
+}
+.beats .still {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 4px;
+}
+.beats .still span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2px 4px;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: #f2f0ec;
+  background: rgba(12, 11, 10, 0.78);
+}
+.beat-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+.beat-facts div {
+  display: flex;
+  gap: 6px;
+}
+.beat-facts dt {
+  color: var(--muted);
+}
+.beat-facts dd {
+  font-weight: 500;
+}
+
+/* 3. A project: script, rough cut, final. The three steps are the real order of work. */
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin: 0 auto;
+}
+.steps button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  line-height: 1.4;
+}
+.steps button small {
+  font-weight: 400;
+}
+.steps button[aria-current] {
+  color: var(--foreground);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.steps > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--faint);
+}
+.script {
+  display: grid;
+  grid-template-columns: 312px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.scenes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+.scene-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+.scene-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 16px;
+  gap: 12px;
+  width: 100%;
+  min-height: 84px;
+  padding: 8px 10px;
+  justify-content: stretch;
+  text-align: left;
+  color: var(--foreground);
+  border-radius: 10px;
+}
+.scene-row .still {
+  width: 40px;
+  height: 68px;
+}
+.scene-row strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+.scene-row[aria-current] {
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.scene-row.brief {
+  min-height: 48px;
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.scene-row.brief > svg {
+  justify-self: center;
+}
+.state-ok {
+  color: var(--success);
+}
+.state-fix {
+  color: var(--warning);
+}
+.state-wait {
+  color: var(--faint);
+}
+.scenes-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 10px 12px 10px 22px;
+  border-top: 1px solid var(--border);
+}
+.scenes-foot .btn {
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 12px;
+}
+.scene-edit {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px var(--pad) 40px;
+}
+.scene-form {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 620px);
+  gap: 28px;
+  align-items: start;
+}
+.scene-form > div {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.scene-pic {
+  position: sticky;
+  top: 0;
+}
+.scene-pic .still {
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+}
+.scene-pic .still p {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.under {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.under .btn {
+  min-height: 32px;
+  padding: 0 12px;
+}
+.under .meta {
+  margin-right: auto;
+}
+.title-field {
+  width: 100%;
+  min-height: 42px;
+  font-size: 1rem;
+}
+.scene-form textarea:is(.title-field, .emphasis-field) {
+  margin: 0;
+  max-height: none;
+  field-sizing: content;
+}
+.scene-form .emphasis-field {
+  font-size: inherit;
+}
+.scene-form .pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
