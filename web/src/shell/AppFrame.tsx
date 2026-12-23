@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AudioLines, Sun, Moon } from 'lucide-react'
 import { AudioPlayer, usePlayback } from '../shared/Player'
 import { useJobs } from '../shared/jobs'
+import { api } from '../shared/api'
 import { AppContext, type ChatStart } from './app'
 import { go, useRoute } from './route'
 import { NAV, findPage, groupOf } from './nav'
@@ -20,6 +21,26 @@ export function AppFrame() {
   const track = usePlayback((s) => s.track)
   const jobs = useJobs()
   const route = useRoute()
+  useEffect(() => {
+    if (route.page !== 'tro-chuyen') return
+    const pending = sessionStorage.getItem('create.chat')
+    if (!pending) return
+    const { slug, id, base } = JSON.parse(pending)
+    if (!id || route.params.get('id') !== id) return
+    let stopped = false
+    const timer = setInterval(async () => {
+      if (document.hidden) return
+      const data = await api<{ base: string; busy: boolean }>('create/sessions/' + slug).catch(() => null)
+      if (!stopped && data && !data.busy && data.base !== base) {
+        sessionStorage.removeItem('create.chat')
+        go('dung-moi', { 'du-an': slug })
+      }
+    }, 3000)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+    }
+  }, [route])
   const current = findPage(route.page)
   const client = useQueryClient()
   async function startChat({ title, slug, text }: ChatStart) {

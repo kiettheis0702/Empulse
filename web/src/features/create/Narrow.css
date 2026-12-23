@@ -1,0 +1,73 @@
+@media (max-width: 1279px) {
+  .scene-form {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+@media (max-width: 1023px) {
+  .final {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .script,
+  .review {
+    display: block;
+    overflow-y: auto;
+  }
+  .scenes,
+  .side {
+    border: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .scene-list,
+  .scene-edit,
+  .side-body {
+    overflow: visible;
+  }
+  .scene-list {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .scene-row {
+    flex: 0 0 220px;
+  }
+  .scene-row.brief {
+    flex-basis: 150px;
+  }
+  .stage-screen {
+    flex: none;
+    height: 50dvh;
+  }
+  .steps {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+  .steps button {
+    flex: 1;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 640px) {
+  .choices,
+  .scene-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scene-pic {
+    position: static;
+    justify-self: center;
+    width: 168px;
+  }
+  .beats {
+    overflow-x: auto;
+  }
+  .beats .still {
+    flex-basis: 56px;
+    flex-shrink: 0;
+  }
+  .check-row > .btn {
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 6px;
+  }
+}

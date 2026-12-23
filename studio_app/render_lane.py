@@ -1,4 +1,6 @@
 """One independent render worker. ViVoice's GPU queue stays available to vidgen."""
+from concurrent.futures import Future
+from copy import deepcopy
 import hashlib
 import json
 import logging
@@ -9,7 +11,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 import threading
-from time import sleep
+from time import sleep, time
 from uuid import uuid4
 
 import psutil
@@ -17,7 +19,7 @@ import psutil
 from media_common.proc import ProcessTree
 
 from .events import Event
-from .worker import repo_python
+from .worker import CODE, clean, repo_python
 from .projects import check_name, read_object, scenes as project_scenes
 
 ACTIVE = {"queued", "running", "approval"}
@@ -28,11 +30,61 @@ import hashlib, sys
 from pathlib import Path
 from vidgen import build, cli
 build.OUTPUT_ROOT = Path(sys.argv.pop(1))
+build.WORK_ROOT = Path.cwd() / "work"
 digest = sys.argv.pop(1)
 if hashlib.sha256(Path(sys.argv[2]).read_bytes()).hexdigest() != digest:
     sys.exit("Dự án đã thay đổi. Hãy kiểm tra lại.")
 sys.exit(cli.main())
 """
+
+
+PREFLIGHT = """
+from pathlib import Path
+from functools import partial
+from vidgen import cli
+try:
+    from vidgen import plan, qa
+except ImportError:
+    pass
+else:
+    work = Path.cwd() / 'work'
+    plan.plan_project = partial(plan.plan_project, work_root=work)
+    qa.run_qa = partial(qa.run_qa, work_root=work, capture_widths=True)
+raise SystemExit(cli.main())
+"""
+
+
+def undrawn(path):
+    template = read_object(path).get("template")
+    if template == "bespoke":
+        script, marker = "film.js", "Visual-First Bespoke Film"
+    elif template in ("empire/vi-sao", "empire/on-thi", "empire/english-review"):
+        script, marker = "visual.js", "continuous motion stage (EK + MK simulation kit)"
+    else:
+        return False
+    file = path.with_name(script)
+    text = file.read_text("utf-8-sig").strip() if file.is_file() else ""
+    return not text or marker in text.splitlines()[0]
+
+
+def calls(plan, hooks):
+    paid = [a for a in plan["actions"] if a["paid"] and not a["cached"]]
+    # hooks synthesizes each alternative independently of continuous narration.
+    for index, h in enumerate(hooks.get("hook_variants", []), 2):
+        for a in plan["actions"]:
+            if a.get("stage") == "tts" and a["paid"]:
+                paid.append(dict(a, scene_id=h.get("id"), opening=index, cached=False, detail=h.get("narration")))
+                break
+    return [{k: clean(v) if isinstance(v, str) else v for k, v in a.items()} for a in paid]
+
+
+def publish_hooks(projects, slug, sid, stage):
+    for video in stage.glob(f"{slug}-hook-*.mp4"):
+        sub = video.with_name(video.stem.removesuffix(".preview") + ".srt")
+        with TemporaryDirectory(dir=stage) as pair:
+            for file in (video, sub):
+                file.replace(Path(pair) / file.name)
+            projects.publish(slug, uuid4().hex, sid, Path(pair))
 
 
 class RenderLane:
@@ -45,6 +97,8 @@ class RenderLane:
         self.queue = Queue()
         self.jobs = {}
         self.pending = {}
+        self.tickets = {}
+        self.checks = {}
         self.closed = False
         self.trees = {}
         for row in self.db.query("SELECT * FROM renders"):
@@ -77,28 +131,48 @@ class RenderLane:
                 and (slug is None or j["slug"].casefold() == slug.casefold())
                 and (cid is None or j["conv_id"] == cid)]
 
-    def submit(self, slug, *, preview=False, scenes=(), conv_id=None, confirmed_paid=False):
+    def issue_ticket(self, slug, digest, calls, hook_calls):
+        with self.lock:
+            token = uuid4().hex
+            self.tickets[slug] = (token, digest, calls, hook_calls)
+            return token
+
+    def submit(self, slug, *, preview=False, scenes=(), conv_id=None, confirmed_paid=False, hooks=False, consent=None):
         with self.lock:
             if self.closed:
                 raise ValueError("Studio đang tắt.")
-            self.projects.project(slug)
+            path = self.projects.project(slug)
+            if hooks and (scenes or not read_object(path).get("hook_variants")):
+                raise ValueError("Chọn cả video và ít nhất hai câu mở đầu.")
+            if undrawn(path):
+                raise ValueError("Chưa có hình chuyển động.")
             for name in scenes:
                 check_name(name)
             if self.active(slug) or self.runner.busy(slug, conv_id):
                 raise ValueError("Dự án đang bận.")
+            if consent:
+                ticket = consent.pop("ticket", None)
+                if consent["calls"]:
+                    issued = self.tickets.get(slug)
+                    if (not issued or issued[:2] != (ticket, consent["digest"])
+                            or issued[3 if hooks else 2] != consent["calls"]):
+                        raise ValueError("Kế hoạch đã thay đổi. Hãy kiểm tra lại chi phí.")
+                    del self.tickets[slug]
             if conv_id:
                 self.runner.bind(conv_id, slug)
             jid = uuid4().hex
             job = self.jobs[jid] = dict(job_id=jid, slug=slug, preview=preview, scenes=list(scenes),
-                                        conv_id=conv_id, step=0, total=6, reason="")
-            self.queue.put((jid, confirmed_paid))
+                                        conv_id=conv_id, step=0, total=6, reason="", hooks=hooks,
+                                        scene_total=len(scenes) or len(read_object(path).get("scenes", [])))
+            self.queue.put((jid, consent or confirmed_paid))
             return self._update(job, state="queued")
 
     def retry(self, job_id):
         job = self.get(job_id)
         if job["state"] not in ("failed", "interrupted", "cancelled"):
             raise ValueError("Không thể chạy lại việc này.")
-        return self.submit(job["slug"], preview=job["preview"], scenes=job["scenes"], conv_id=job["conv_id"])
+        return self.submit(job["slug"], preview=job["preview"], scenes=job["scenes"], conv_id=job["conv_id"],
+                           hooks=job.get("hooks", False))
 
     def cancel(self, job_id):
         with self.lock:
@@ -133,6 +207,7 @@ class RenderLane:
     def _command(self, cmd, job=None, *, check=True):
         jid = job["job_id"] if job else uuid4().hex
         env = dict(os.environ, PYTHONUNBUFFERED="1", VOICE_STUDIO_URL=self.runner.url)
+        env["PYTHONPATH"] = str(CODE)
         with self.lock:
             if self.closed or job and job["state"] != "running":
                 raise ValueError("Đã dừng.")
@@ -148,7 +223,11 @@ class RenderLane:
                     if job and (match := re.match(r"^\[([1-6])/6\]", line)):
                         with self.lock:
                             if job["state"] == "running":
-                                self._update(job, step=int(match[1]), stage=line.strip())
+                                self._update(job, step=int(match[1]), stage=clean(line.strip()))
+                    elif job and job["step"] == 5 and re.match(r"^  [\w.-]+: (cached|\d+ frames in)", line):
+                        with self.lock:
+                            if job["state"] == "running":
+                                self._update(job, scene_step=job.get("scene_step", 0) + 1)
             code = tree.child.wait()
         finally:
             with self.lock:
@@ -156,7 +235,7 @@ class RenderLane:
                     tree.close()
         output = "".join(lines)
         if code and check:
-            raise ValueError(output[-2000:] or "Lỗi khi chạy vidgen.")
+            raise ValueError(clean(output[-2000:]) or "Lỗi khi chạy vidgen.")
         return code, output
 
     def _plan(self, slug, job=None):
@@ -168,7 +247,7 @@ class RenderLane:
             check_name(name)
         self.projects.path("work", slug)
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        _, raw = self._command(["-m", "vidgen", "plan", str(path), "--json"], job)
+        _, raw = self._command(["-c", PREFLIGHT, "plan", str(path), "--json"], job)
         plan = json.loads(raw)
         if (plan["slug"] != slug or not isinstance(plan["actions"], list)
                 or any(type(a[k]) is not bool for a in plan["actions"] for k in ("paid", "cached"))):
@@ -176,11 +255,34 @@ class RenderLane:
         return path, digest, plan
 
     def check(self, slug):
-        if self.free_gib() < 8:
-            raise ValueError("Cần ít nhất 8 GB RAM trống.")
-        path, _, plan = self._plan(slug)
-        code, output = self._command(["-m", "vidgen", "qa", str(path), "--widths", "320,360,736"], check=False)
-        return dict(plan=plan, qa=dict(ok=code == 0, output=output[-8000:]))
+        # A browser can leave while the CLI is still writing the report. Reuse that
+        # invocation on return, without holding the chat lock during the wait.
+        key = slug.casefold()
+        with self.lock:
+            pending = self.checks.get(key)
+            if pending is None:
+                free = self.free_gib()
+                if free < 8:
+                    return {"waiting_ram": round(free, 2)}
+                self.checks[key] = future = Future()
+        if pending is not None:
+            return deepcopy(pending.result())
+        try:
+            result = self._check(slug)
+            future.set_result(result)
+            return deepcopy(result)
+        except Exception as exc:
+            future.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                del self.checks[key]
+
+    def _check(self, slug):
+        path, digest, plan = self._plan(slug)
+        code, output = self._command(["-c", PREFLIGHT, "qa", str(path), "--widths", "320,360,736"], check=False)
+        return dict(plan=plan, digest=digest, undrawn=undrawn(path),
+                    qa=dict(ok=code == 0, unreadable=code not in (0, 1), output=clean(output[-8000:])))
 
     def answer(self, cid, rid, body):
         with self.lock:
@@ -207,7 +309,7 @@ class RenderLane:
                 with self.lock:
                     if job["state"] in ACTIVE:
                         logging.exception("Render failed")
-                        self._update(job, state="failed", reason=str(exc))
+                        self._update(job, state="failed", reason=clean(str(exc)))
                         self._report_failure(job)
 
     def _tell(self, job, text):
@@ -232,19 +334,23 @@ class RenderLane:
                 if job["state"] != "queued":
                     return
                 if self.free_gib() >= 8:
-                    self._update(job, state="running", reason="")
+                    self._update(job, state="running", reason="", started_at=time())
                     break
                 if not job["reason"]:
                     self._update(job, reason="Chờ đủ 8 GB RAM trống.")
             sleep(1)
         path, digest, plan = self._plan(slug, job)
-        paid = [a for a in plan["actions"] if a["paid"] and not a["cached"]]
+        paid = calls(plan, read_object(path) if job.get("hooks") else {})
         with self.lock:
             if job["state"] != "running":
                 return
-            if paid and consent is not True and consent != (digest, paid):
+            if undrawn(path):
+                raise ValueError("Chưa có hình chuyển động.")
+            if isinstance(consent, dict) and consent != dict(digest=digest, calls=paid):
+                raise ValueError("Kế hoạch đã thay đổi. Hãy kiểm tra lại chi phí.")
+            if paid and consent != (digest, paid) and not isinstance(consent, dict):
                 if not cid:
-                    raise ValueError("Cần mở hội thoại để duyệt chi phí.")
+                    raise ValueError("Cần duyệt chi phí cho lần dựng này.")
                 rid = uuid4().hex
                 self.pending[rid] = job, (digest, paid)
                 self._update(job, state="approval", request_id=rid)
@@ -257,7 +363,7 @@ class RenderLane:
         work = self.projects.path("work", slug)
         work.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=work) as stage:
-            args = ["-c", BUILD, stage, digest, "build", str(path)]
+            args = ["-c", BUILD, stage, digest, "hooks" if job.get("hooks") else "build", str(path)]
             if job["preview"]:
                 args.append("--preview")
             if job["scenes"]:
@@ -266,6 +372,8 @@ class RenderLane:
             with self.lock:
                 if job["state"] != "running":
                     return
+                if job.get("hooks"):
+                    publish_hooks(self.projects, slug, sid, Path(stage))
                 artifact = self.projects.publish(slug, jid, sid, Path(stage))
                 self._event(job, "artifact", artifact)
                 self._update(job, state="done", artifact=artifact)
