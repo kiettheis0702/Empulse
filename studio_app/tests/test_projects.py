@@ -155,8 +155,15 @@ def test_repo_option_points_studio_at_another_checkout(tmp_path, monkeypatch):
     sockets = MagicMock()
     sockets.socket.return_value.__enter__.return_value.getsockname.return_value = ("127.0.0.1", 7891)
     monkeypatch.setattr(__main__, "socket", sockets)
-    monkeypatch.setattr(uvicorn.Server, "run", lambda self, **kwargs: setattr(self, "started", True))
+    stop = []
+
+    def run(self, **kwargs):
+        self.started = True
+        stop.append(self.config.timeout_graceful_shutdown)
+
+    monkeypatch.setattr(uvicorn.Server, "run", run)
     assert __main__.main(["--no-browser", "--repo", str(tmp_path)]) == 0
     assert chat.REPO == tmp_path.resolve()
+    assert stop == [2], "an open tab must not keep Studio from closing"
     with pytest.raises(OSError):
         __main__.main(["--no-browser", "--repo", str(tmp_path / "missing")])

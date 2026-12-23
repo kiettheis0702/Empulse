@@ -42,7 +42,9 @@ def serve(args, port_file):
                     pending.replace(port_file)
                     announce(port, args.no_browser)
 
-        config = uvicorn.Config(app, host=HOST, port=port, workers=1, proxy_headers=False)
+        # An open tab keeps its chat stream and videos connected: do not wait for it to close.
+        config = uvicorn.Config(app, host=HOST, port=port, workers=1, proxy_headers=False,
+                                timeout_graceful_shutdown=2)
         server = StudioServer(config)
         server.run(sockets=[sock])
         return 0 if server.started else 1
