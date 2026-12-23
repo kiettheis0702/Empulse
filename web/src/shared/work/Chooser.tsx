@@ -38,12 +38,12 @@ export function Chooser({
   })
   const clips = useQuery({
     queryKey: ['shelf', 'clips'],
-    queryFn: () => api<Source[]>('shelf/clips'),
+    queryFn: () => api<{ items: Source[] }>('shelf/clips'),
     enabled: where === 'clip',
   })
   const items: Item[] =
     where === 'clip'
-      ? (clips.data ?? [])
+      ? (clips.data?.items ?? [])
       : (library.data?.items ?? []).flatMap((v) => {
           const x = v.versions[0]
           return x ? [{ ...x, ref: 'video:' + x.id, name: v.title }] : []
