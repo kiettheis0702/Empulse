@@ -568,8 +568,12 @@
     padding: 6px 12px;
   }
 }
-/* With both Dừng and Xếp hàng, leave room for the model ellipsis even beside Hỏi trước. */
+/* The names matter more than the arrows on the narrowest phones. */
 @media (max-width: 360px) {
+  .chat-pick > svg:last-child {
+    display: none;
+  }
+  /* With both Dừng and Xếp hàng, leave room for the model ellipsis even beside Hỏi trước. */
   .chat-controls:has(.stop + .chat-send) .chat-pick {
     padding-inline: 2px;
     gap: 2px;

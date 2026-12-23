@@ -1918,3 +1918,9 @@ input.field.wide {
     height: 40px;
   }
 }
+/* The names matter more than the arrows on the narrowest phones. */
+@media (max-width: 360px) {
+  .chat-pick > svg:last-child {
+    display: none;
+  }
+}

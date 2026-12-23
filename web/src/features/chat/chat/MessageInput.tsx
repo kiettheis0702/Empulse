@@ -82,6 +82,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
   const [defaults, setDefaults] = useState<Settings>({ engine: 'claude', model: null, mode: 'auto' })
   const settings = current ?? defaults
   const [drag, setDrag] = useState(false)
+  const started = chat.events.some((e) => e.type !== 'notice' || e.data.kind !== 'engine')
   const empty = !draft.text.trim() && !draft.files.length
   const checks = useQueries({
     queries: engines.map(({ id }) => ({
@@ -103,7 +104,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
     settings.model && !available.includes(settings.model) ? [settings.model, ...available] : available
   function choose(id: string) {
     const next = options.find((o) => o.id === id)!
-    const history = current && chat.events.length ? ' Trợ lý mới sẽ nhận tối đa 20 tin gần nhất.' : ''
+    const history = current && started ? ' Trợ lý mới sẽ nhận tối đa 20 tin gần nhất.' : ''
     if (next.warning && !confirm(next.warning + history + ' Dùng ' + next.label + ' cho hội thoại này?')) return
     void change({
       engine: id,
@@ -167,7 +168,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
         else await sendMessage(conv.id, msg)
         next = blank
         save(next)
-        if (!chat.events.length && conv.title === 'Trò chuyện mới') {
+        if (!started && conv.title === 'Trò chuyện mới') {
           const title = shortTitle(msg.text.trim() || draft.files[0].filename)
           editChat(conv.id, { title })
             .then(update)

@@ -204,5 +204,8 @@ export function threadItems(events: ChatEvent[]): Item[] {
       }
     }
   }
-  return groups.flat()
+  // Changing the assistant before the first message is only a setting, not part of the conversation.
+  const items = groups.flat()
+  const first = items.findIndex((i) => i.type !== 'engine')
+  return first < 0 ? [] : items.slice(first)
 }
