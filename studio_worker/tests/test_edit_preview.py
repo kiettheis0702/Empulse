@@ -89,7 +89,8 @@ def test_shorts_bench_reuses_only_matching_source(tmp_path, valid):
         fingerprint["mtime_ns"] += 1
     edit.write(directory / "session.json", dict(source_fingerprint=fingerprint, source_ref="tep:1",
                                                  source_path=str(src), source_duration=7))
-    (directory / "proxy.mp4").hardlink_to(src)
+    proxy = directory / "proxy.mp4"
+    proxy.write_bytes(src.read_bytes())
     (directory / "ready").touch()
     project = EditProject("A", str(src), segments=[ClipSegment(1, 1, 6, note="clip-01 (00:01.0-00:06.0)")])
     sid = edit.create_from_project(tmp_path, project, title="A", origin=dict(session_slug=slug, clip_id="clip-01"))
@@ -103,11 +104,42 @@ def test_shorts_bench_reuses_only_matching_source(tmp_path, valid):
     token = asset["poster"].rsplit("/", 1)[1]
     assert edit.poster_source(tmp_path, sid, token) == str(src)
     if valid:
-        proxy = next((edit.folder(tmp_path, sid) / "proxy").glob("*.mp4"))
-        assert proxy.samefile(directory / "proxy.mp4")
+        assert not list((edit.folder(tmp_path, sid) / "proxy").glob("*.mp4"))
+        assert asset["url"] == f"/v1/edit/shorts/{slug}/proxy" and "shorts" not in asset
+        assert proxy.stat().st_nlink == 1
+        edit.proxies(tmp_path, lambda *args: pytest.fail("Unexpected re-encode"), sid, [doc["project"]["source"]])
         proxy.unlink()
         missing = edit.document(tmp_path, sid)
         assert missing["pending"] and not missing["assets"][doc["project"]["source"]]["url"]
+
+
+@pytest.mark.parametrize("changed", ["source", "proxy", "session", "ready", "hardlink"])
+def test_borrowed_proxy_invalidated(tmp_path, changed):
+    src = sample(tmp_path)
+    slug = "shorts-test"
+    directory = tmp_path / "work/shorts" / slug
+    fp = _compute_source_fingerprint(src, probe_media(src))
+    edit.write(directory / "session.json", dict(source_fingerprint=fp))
+    proxy = directory / "proxy.mp4"
+    proxy.write_bytes(src.read_bytes())
+    (directory / "ready").touch()
+    project = EditProject("A", str(src), segments=[ClipSegment(1, 1, 6)])
+    sid = edit.create_from_project(tmp_path, project, title="A", origin=dict(session_slug=slug))
+    doc = edit.document(tmp_path, sid)
+    assert not doc["pending"]
+    if changed == "source":
+        src.touch()
+    elif changed == "session":
+        edit.write(directory / "session.json", dict(source_fingerprint={}))
+    elif changed == "ready":
+        (directory / "ready").unlink()
+    elif changed == "hardlink":
+        (tmp_path / "other.mp4").hardlink_to(proxy)
+    else:
+        proxy.write_bytes(b"replaced")
+    ref = doc["project"]["source"]
+    assert edit.document(tmp_path, sid, known=doc["base"])["pending"] == [ref]
+    assert not edit.document(tmp_path, sid)["assets"][ref]["url"]
 
 
 def test_freezes_edited_clock_and_covered_intervals():

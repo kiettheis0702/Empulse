@@ -168,10 +168,13 @@ def frame(request: Request, session: str, token: str):
 def media(request: Request, session: str, token: str):
     if re.fullmatch("edit-[a-f0-9]{16}", session) and re.fullmatch("[a-f0-9]{24}", token):
         for ext in [".mp4", ".jpg", ".m4a"]:
-            path = request.app.state.sources.projects.path("work", "edits", session, "proxy", token + ext)
-            if path.is_file() and path.resolve() == path:
-                return FileResponse(path)
-    raise HTTPException(404, "Không còn tệp gốc.")
+            try:
+                path = request.app.state.sources.projects.path("work", "edits", session, "proxy", token + ext)
+                if path.is_file() and path.resolve() == path:
+                    return FileResponse(path)
+            except (ValueError, OSError):
+                break
+    raise HTTPException(404, "Không còn bản xem thử.")
 
 
 @router.get("/sessions/{session}/files/{name}")

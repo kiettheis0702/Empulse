@@ -65,6 +65,7 @@ export function Preview(props: Props) {
   latest.current = props
   const lost = missing.includes(ref)
   const [error, setError] = useState('')
+  useEffect(() => setError(''), [src])
   useEffect(() => {
     const el = video.current
     if (!el || lost) return
@@ -115,7 +116,7 @@ export function Preview(props: Props) {
     animation = requestAnimationFrame(fallback)
     void el.play().catch((e) => {
       if (active) {
-        setError(e.message)
+        setError(el.error ? 'Không đọc được bản xem thử.' : e.message)
         latest.current.play(false)
       }
     })
@@ -178,6 +179,11 @@ export function Preview(props: Props) {
                 <video
                   ref={video}
                   src={src}
+                  onError={() => {
+                    if (!src) return
+                    play(false)
+                    setError('Không đọc được bản xem thử.')
+                  }}
                   muted={!p.has_audio}
                   playsInline
                   preload="auto"
