@@ -1267,6 +1267,7 @@ class ShortsManager:
         min_duration: float = 30.0,
         max_duration: float = 60.0,
         max_candidates: int = 5,
+        preserve_edits: bool = False,
     ) -> dict[str, Any]:
         """Re-rank & propose new candidates instantaneously from cached `transcript_index.json` (0 ASR runs!)."""
         clean = _slugify(slug, max_len=64)
@@ -1295,7 +1296,8 @@ class ShortsManager:
             # Keep approved, rendered, or manual clips; replace unreviewed `suggested` clips with fresh search hits
             kept = [
                 c for c in (session.get("clips") or [])
-                if c.get("review_status") in ("approved",) or c.get("latest_ready_revision_id") or c.get("origin") == "manual"
+                if (preserve_edits and c.get("web_edited"))
+                or c.get("review_status") in ("approved",) or c.get("latest_ready_revision_id") or c.get("origin") == "manual"
             ]
             next_num = 1 + max(
                 (int(str(c.get("clip_id", "0")).split("-")[-1]) for c in kept if str(c.get("clip_id", "")).startswith("clip-")),

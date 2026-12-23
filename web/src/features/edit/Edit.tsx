@@ -1,19 +1,30 @@
-import { useState } from 'react'
+import { lazy, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { go, useRoute, replaceRoute } from '../../shell/route'
 import { Recent, Segments, SourcePicker, WorkBar, getSource, type Source } from '../../shared/work'
 
+const ShortsStart = lazy(() => import('./ShortsStart'))
+const Shorts = lazy(() => import('./Shorts'))
 export default function Edit() {
   const { params } = useRoute()
   const type = params.get('loai') || 'chinh'
   const ref = params.get('tep')
   const [value, setValue] = useState<Source | null>(null)
+  const recent = useQuery({
+    queryKey: ['edit', 'sessions'],
+    enabled: type === 'shorts' && !params.get('shorts'),
+    queryFn: async () => {
+      const response = await fetch('/v1/edit/sessions')
+      return response.ok ? await response.json() : []
+    },
+  })
   const source = useQuery({
     queryKey: ['source', ref],
     queryFn: () => getSource(ref!),
     enabled: !!ref,
   })
-  if (params.get('ban') || params.get('shorts'))
+  if (params.get('shorts')) return <Shorts />
+  if (params.get('ban'))
     return (
       <main className="work">
         <WorkBar
@@ -45,24 +56,28 @@ export default function Edit() {
               className="inline"
               label="Loại việc"
             />
-            <h1>
-              {type === 'ghep'
-                ? 'Ghép những clip nào?'
-                : type === 'shorts'
-                  ? 'Cắt Shorts từ video nào?'
-                  : 'Chỉnh video nào?'}
-            </h1>
-            {source.error && <p role="alert">{source.error.message}</p>}
-            <SourcePicker
-              storageKey="fetch:bien-tap"
-              value={ref ? (source.data ?? null) : value}
-              onChange={(v) => {
-                if (ref) update('tep', '')
-                setValue(v)
-              }}
-            />
+            {type === 'shorts' ? (
+              <ShortsStart />
+            ) : (
+              <>
+                <h1>{type === 'ghep' ? 'Ghép những clip nào?' : 'Chỉnh video nào?'}</h1>
+                {source.error && <p role="alert">{source.error.message}</p>}
+                <SourcePicker
+                  storageKey="fetch:bien-tap"
+                  value={ref ? (source.data ?? null) : value}
+                  onChange={(v) => {
+                    if (ref) update('tep', '')
+                    setValue(v)
+                  }}
+                />
+              </>
+            )}
           </section>
-          <Recent title="Gần đây" rows={[]} empty="Video bạn chỉnh sẽ nằm ở đây để làm tiếp." />
+          <Recent
+            title="Gần đây"
+            rows={Array.isArray(recent.data) ? recent.data : []}
+            empty="Video bạn chỉnh sẽ nằm ở đây để làm tiếp."
+          />
         </div>
       </div>
     </main>

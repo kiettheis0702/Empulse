@@ -42,6 +42,7 @@ def render_ab_comparison(
     left_label: str = "BẢN GỐC / CREATOR",
     right_label: str = "EDIT STUDIO AI",
     audio_from: str = "right",
+    full_length: bool = False,
 ) -> Path:
     """Render a `1920x1080` side-by-side comparison MP4 putting `left_mp4` vs `right_mp4` on one canvas."""
     left_mp4 = Path(left_mp4).resolve()
@@ -51,7 +52,7 @@ def render_ab_comparison(
 
     l_meta = probe_media(left_mp4)
     r_meta = probe_media(right_mp4)
-    dur = min(l_meta["duration"], r_meta["duration"])
+    dur = (max if full_length else min)(l_meta["duration"], r_meta["duration"])
 
     with tempfile.TemporaryDirectory() as td:
         banner_png = Path(td) / "banner.png"
@@ -75,7 +76,7 @@ def render_ab_comparison(
             "-map", "[vout]", "-map", f"{aud_map}?",
             "-c:v", "libx264", "-preset", "fast", "-crf", "19",
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-            str(out_mp4),
+            *(["-f", "mp4"] if full_length else []), str(out_mp4),
         ]
         subprocess.run(cmd, check=True)
     after_render(out_mp4, trial=True)

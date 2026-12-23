@@ -5,7 +5,7 @@ import { useApp } from '../../shell/app'
 import { go, replaceRoute, useRoute } from '../../shell/route'
 import { FieldSelect } from '../../shared/FieldSelect'
 import { labels, probe, useLibrary, stamp, type Version } from './api'
-import { WorkBar } from '../../shared/work/Controls'
+import Compare from './Compare'
 import { VideoCard } from './VideoCard'
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
@@ -89,16 +89,7 @@ export default function Videos() {
     history.back()
   }
   const { startChat } = useApp()
-  if (params.get('so'))
-    return (
-      <main className="work" aria-label="So sánh hai bản">
-        <WorkBar
-          back="Về Kho video"
-          title={open?.title ?? 'So sánh hai bản'}
-          onBack={() => update({ so: '', trai: '', phai: '' })}
-        />
-      </main>
-    )
+  if (params.get('so')) return <Compare key={open?.key} video={open} update={update} />
   const createButton = (
     <button className="btn-primary" data-new="" onClick={() => go('dung-moi')}>
       <Plus aria-hidden />
