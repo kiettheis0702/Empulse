@@ -172,7 +172,7 @@ test('Bản không phát được vẫn tải được, lỗi thao tác hiện n
   await viewer.getByText('Chat để sửa').click()
   await expect(viewer.locator('p[role=alert]')).toHaveText('Chưa tạo được hội thoại.')
   await page.getByText('Video mới', { exact: true }).click()
-  await expect(page.locator('.library-note')).toHaveText('Chưa tạo được hội thoại.')
+  await expect(page).toHaveURL('/studio/#/dung-moi')
 })
 
 test('Đổi cỡ cửa sổ và đổi bản giữ nguyên lúc phát, tiếng và phụ đề', async ({ page }) => {
@@ -351,7 +351,7 @@ test('Mở video dừng giọng, phát giọng dừng video, quay lại còn l�
   await expect(page.locator('#script')).toHaveValue('Giữ lời')
 })
 
-test('Ba thao tác chat giữ nháp, dùng tên tệp khi không có slug và không gửi', async ({ page }) => {
+test('Hai thao tác chat giữ nháp, dùng tên tệp khi không có slug và không gửi', async ({ page }) => {
   const { calls, data } = await setup(page)
   const first = data.items[0]
   first.slug = null
@@ -360,7 +360,6 @@ test('Ba thao tác chat giữ nháp, dùng tên tệp khi không có slug và kh
   const input = page.locator('#chat-input')
   await input.fill('Nháp')
   for (const [key, action, prefix] of [
-    ['', 'Video mới', ''],
     [first.key, 'Chat để sửa', 'Sửa video “' + first.title + '” (' + first.versions[0].name + '): '],
     [todo.key, 'Chat để dựng', 'Dựng video “' + todo.title + '” (projects/' + todo.slug + '): '],
   ]) {
@@ -371,7 +370,7 @@ test('Ba thao tác chat giữ nháp, dùng tên tệp khi không có slug và kh
     expect(await input.evaluate((e) => (e as HTMLTextAreaElement).selectionStart)).toBe(prefix.length + 4)
     await input.fill('Nháp')
   }
-  expect(calls.filter((c) => c === 'POST /v1/studio-chat/conversations')).toHaveLength(3)
+  expect(calls.filter((c) => c === 'POST /v1/studio-chat/conversations')).toHaveLength(2)
   expect(calls.some((c) => c.endsWith('/messages'))).toBe(false)
 })
 

@@ -16,7 +16,10 @@ test('Năm nhóm, liên kết cũ, tham số, mặc định và tab gần nhất
   for (const [id, label, group] of [
     ['tro-chuyen', 'Trò chuyện', 'Trò chuyện'],
     ['abc', 'Trò chuyện', 'Trò chuyện'],
-    ['video', 'Video', 'Video'],
+    ['video', 'Kho video', 'Video'],
+    ['dung-moi', 'Dựng mới', 'Video'],
+    ['bien-tap', 'Biên tập', 'Video'],
+    ['kho-mau', 'Kho mẫu', 'Video'],
     ['cai-dat', 'Cài đặt', 'Cài đặt'],
     ['cong-cu', 'Công cụ', 'Công cụ'],
     ['mo-hinh', 'Mô hình', 'Công cụ'],

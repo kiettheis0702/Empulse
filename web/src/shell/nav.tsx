@@ -6,6 +6,7 @@ export interface PageDef {
   id: string
   label: string
   page: ComponentType
+  focused?(params: URLSearchParams): boolean
 }
 export interface Group {
   id: string
@@ -38,8 +39,26 @@ export const NAV: Group[] = [
     pages: [
       {
         id: 'video',
-        label: 'Video',
+        label: 'Kho video',
         page: lazy(() => import('../features/video/Videos')),
+        focused: (p) => !!p.get('so'),
+      },
+      {
+        id: 'dung-moi',
+        label: 'Dựng mới',
+        page: lazy(() => import('../features/create/Create')),
+        focused: (p) => !!p.get('du-an'),
+      },
+      {
+        id: 'bien-tap',
+        label: 'Biên tập',
+        page: lazy(() => import('../features/edit/Edit')),
+        focused: (p) => !!(p.get('ban') || p.get('shorts')),
+      },
+      {
+        id: 'kho-mau',
+        label: 'Kho mẫu',
+        page: lazy(() => import('../features/assets/Shelf')),
       },
     ],
   },

@@ -1,0 +1,47 @@
+/* 2. Start screens: what to do on the left, unfinished work on the right. */
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 24px clamp(28px, 4vw, 72px);
+  align-items: start;
+  max-width: 1180px;
+}
+.start-form {
+  display: grid;
+  gap: 20px;
+  max-width: 680px;
+}
+.start-form h1 {
+  margin: 0;
+}
+.start-form > .segments {
+  justify-self: start;
+  max-width: 100%;
+}
+.start-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.start-actions .meta {
+  flex: 1 1 220px;
+}
+@media (max-width: 1023px) {
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .start-form {
+    max-width: none;
+  }
+}
+@media (max-width: 640px) {
+  .start-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

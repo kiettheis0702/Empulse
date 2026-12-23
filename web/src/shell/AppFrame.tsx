@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { AudioLines, Sun, Moon } from 'lucide-react'
 import { AudioPlayer, usePlayback } from '../shared/Player'
 import { useJobs } from '../shared/jobs'
-import { AppContext } from './app'
+import { AppContext, type ChatStart } from './app'
 import { go, useRoute } from './route'
 import { NAV, findPage, groupOf } from './nav'
 import { startVideoChat, conversationsKey } from '../features/chat/drafts'
@@ -11,6 +11,8 @@ import type { Conversation } from '../features/chat/api/chat'
 import { useBuilding } from '../features/video/api'
 import { PageTabs } from './PageTabs'
 import './shell.css'
+import '../shared/work/work.css'
+import '../features/create/Start.css'
 import '../features/video/Videos.css'
 
 export function AppFrame() {
@@ -20,7 +22,8 @@ export function AppFrame() {
   const route = useRoute()
   const current = findPage(route.page)
   const client = useQueryClient()
-  async function newChat(prefix = '') {
+  async function startChat({ title, slug, text }: ChatStart) {
+    const prefix = title ? '“' + title + '”' + (slug ? ' (projects/' + slug + ')' : '') + ': ' + text : text
     const row = await startVideoChat(prefix)
     client.setQueryData<Conversation[]>(conversationsKey, (old) => [
       row,
@@ -51,7 +54,7 @@ export function AppFrame() {
     document.title = 'ViVoice Studio · ' + current.label
   }, [current])
   return (
-    <AppContext.Provider value={{ newChat, jobs, light, setLight: toggle }}>
+    <AppContext.Provider value={{ startChat, jobs, light, setLight: toggle }}>
       <div className="frame flex flex-col">
         {current.id === 'tao-giong' && (
           <button className="skip" onClick={() => document.getElementById('script')?.focus()}>
@@ -106,7 +109,7 @@ export function AppFrame() {
             </button>
           </nav>
           <div className="stack">
-            <PageTabs group={group} current={current.id} />
+            {!current.focused?.(route.params) && <PageTabs group={group} current={current.id} />}
             <Suspense fallback={<p role="status">Đang mở {current.label.toLowerCase()}…</p>}>
               <Page />
             </Suspense>

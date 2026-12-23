@@ -1,9 +1,11 @@
 import { createContext, useContext } from 'react'
 import type { Jobs } from '../shared/jobs'
 
+export type ChatStart = { title?: string; slug?: string | null; text: string }
+
 /** State every page may use. Voices come from the react-query cache key ['voices']. */
 export interface App {
-  newChat: (prefix?: string) => Promise<void>
+  startChat: (input: ChatStart) => Promise<void>
   jobs: Jobs
   light: boolean
   setLight: (light: boolean) => void

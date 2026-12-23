@@ -183,3 +183,43 @@ with `role="alert"`, under the viewer actions or in `.library-note`. Never use `
 5. For empty, loading and error states use a faint icon, one sentence and a relevant action.
    Keep live status and alert semantics. Let the player take its own space below the workspace.
 6. Verify 320px long names, 390px touch, 1440px keyboard and mouse, both themes and reduced motion.
+
+## Video work pages
+
+Keep Kho video, Dựng mới, Biên tập and Kho mẫu in that order. Video mới opens Dựng mới.
+The four focused views replace the tabs with WorkBar and leave Video active on the rail.
+Use go() to enter a focused view so Back can restore the previous filters. Provide a fallback
+for direct links. Keep the opener accessible by keyboard.
+
+Use the approved [work layout](../docs/mockups/studio/work.css) and
+[markup](../docs/mockups/studio/work.js). The source area shows a drop zone and a paste field
+until a file is selected. Then it shows a still, filename, measured facts and Đổi. Open Chooser
+with showModal(). It has two source tabs, search, local file selection, a scrolling video grid
+and the Hủy and Dùng tệp này actions. At 640px and below the dialog fills the viewport.
+Use a native progress element and Dừng while working. Leave progress indeterminate without
+a measured percentage. On failure keep the reason visible and the log under Chi tiết lỗi.
+
+Import the following from `src/shared/work`. The names in braces are React props.
+
+- `WorkBar({back, onBack, title, children?})`, `Segments({items, value, onChange, label, className?})`.
+  Items are pairs of string id and React label. Use inline or fill as in the mockup.
+- `Tick({title, note?, checked, onChange})`, `Dial({name, value, display?, min?, max?, step?, onChange})`,
+  `Still({src?, position?})`, `Wave({peaks})` with normalized amplitudes.
+- `Transport({now, duration, playing, muted, onPlay, onSeek, onMute, onFullscreen})` uses seconds.
+  `clock(seconds)` and `secs(seconds)` round to tenths and use a decimal comma.
+- `Recent({title, rows, empty, loading?, retry?})` accepts rows of `{src?, name, note, to}`,
+  where to is the hash path without the leading #/.
+- `SourcePicker({value, onChange, many?, accept?, storageKey?})` takes Source or null and calls
+  onChange for each upload or null on Đổi. Use a distinct storageKey per picker to recover a
+  download after reload. `Chooser({onClose, onPick, onFile})` passes a ref to onPick.
+  `getSource(ref)` resolves it to public metadata. The clips endpoint returns Source[].
+- `useJobs(owner)` returns a React Query result with Job[] data. Invalidate the query key
+  `['work', 'jobs', owner]` after submitting. `TaskCard({job, onChange?})` handles stop and retry.
+- `useAutosave(base, save)` takes `save(value, base, {keepalive}) => Promise<{base: string}>`.
+  Mount by session key. Keep the local input controlled, call change(value) on edits and attach
+  onBlur. The hook serializes writes after 600 ms, on blur, pagehide and unmount. Forward
+  keepalive to fetch. Throw ApiError with status 409 for a conflict. Keep local text and show
+  the AI change notice in .work-note. For error show Chưa lưu được and call retry() on request.
+  Use reset(newBase) only after accepting the replacement. flush() waits for pending edits.
+- Get `startChat({title?, slug?, text})` from `useApp()` in shell/app. It opens a fresh conversation,
+  keeps the original draft and waits for the user to send.

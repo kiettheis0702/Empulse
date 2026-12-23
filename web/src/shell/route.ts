@@ -34,5 +34,13 @@ export function replaceRoute(page: string, params: URLSearchParams) {
 }
 export function go(page: string, params?: Record<string, string>) {
   const query = params ? new URLSearchParams(params).toString() : ''
+  const previous = location.hash
   location.hash = '/' + encodeURIComponent(page) + (query ? '?' + query : '')
+  if (
+    previous &&
+    previous !== location.hash &&
+    (params?.['du-an'] || params?.ban || params?.shorts || params?.so)
+  ) {
+    history.replaceState({ workFrom: previous }, '')
+  }
 }

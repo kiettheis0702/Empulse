@@ -5,6 +5,7 @@ import { useApp } from '../../shell/app'
 import { go, replaceRoute, useRoute } from '../../shell/route'
 import { FieldSelect } from '../../shared/FieldSelect'
 import { labels, probe, useLibrary, stamp, type Version } from './api'
+import { WorkBar } from '../../shared/work/Controls'
 import { VideoCard } from './VideoCard'
 
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase()
@@ -87,24 +88,19 @@ export default function Videos() {
     )
     history.back()
   }
-  const { newChat } = useApp()
-  const starting = useRef(false)
-  const [problem, report] = useState('')
-  async function start(prefix = '') {
-    if (starting.current) return
-    starting.current = true
-    try {
-      await newChat(prefix)
-    } finally {
-      starting.current = false
-    }
-  }
-  function create() {
-    report('')
-    start().catch((e: Error) => report(e.message))
-  }
+  const { startChat } = useApp()
+  if (params.get('so'))
+    return (
+      <main className="work" aria-label="So sánh hai bản">
+        <WorkBar
+          back="Về Kho video"
+          title={open?.title ?? 'So sánh hai bản'}
+          onBack={() => update({ so: '', trai: '', phai: '' })}
+        />
+      </main>
+    )
   const createButton = (
-    <button className="btn-primary" data-new="" onClick={create}>
+    <button className="btn-primary" data-new="" onClick={() => go('dung-moi')}>
       <Plus aria-hidden />
       Video mới
     </button>
@@ -112,8 +108,8 @@ export default function Videos() {
   return (
     <main className="page-video" aria-label="Video">
       <section className="library" aria-label="Kho video">
+        <h1 className="sr-only">Kho video</h1>
         <div className="library-head">
-          <h1>Video</h1>
           <label className="search">
             <Search aria-hidden />
             <input
@@ -172,12 +168,6 @@ export default function Videos() {
             <option value="name">Theo tên</option>
           </FieldSelect>
         </div>
-        {problem && (
-          <div className="library-note" role="alert">
-            <CircleAlert aria-hidden />
-            {problem}
-          </div>
-        )}
         {!bare && issue && (
           <div className="library-note" role="alert">
             <CircleAlert aria-hidden />
@@ -260,14 +250,15 @@ export default function Videos() {
           markMissing={markMissing}
           close={close}
           chat={(version) =>
-            start(
-              (version ? 'Sửa' : 'Dựng') +
+            startChat({
+              text:
+                (version ? 'Sửa' : 'Dựng') +
                 ' video “' +
                 open.title +
                 '” (' +
                 (open.slug ? 'projects/' + open.slug : (version?.name ?? open.title)) +
                 '): ',
-            )
+            })
           }
         />
       )}
