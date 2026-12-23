@@ -1918,9 +1918,23 @@ input.field.wide {
     height: 40px;
   }
 }
+/* Phones have no room for a third label: the level is an icon there, its name is in the menu. */
+@media (max-width: 480px) {
+  .effort-pick > span {
+    display: none;
+  }
+  .effort-pick[data-set='true'] {
+    color: var(--accent);
+  }
+}
 /* The names matter more than the arrows on the narrowest phones. */
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .chat-pick > svg:last-child {
     display: none;
+  }
+}
+@media (max-width: 360px) {
+  .chat-pick {
+    padding: 0 6px;
   }
 }

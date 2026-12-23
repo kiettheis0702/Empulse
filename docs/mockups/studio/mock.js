@@ -193,19 +193,31 @@ const MODES = [
   ['ask', 'hand', 'Hỏi trước', 'Hỏi bạn trước khi sửa, dựng video hoặc chạy lệnh.'],
   ['plan', 'message-square-text', 'Chỉ bàn', 'Chỉ đọc và trao đổi, không sửa gì.'],
 ]
+const EFFORTS = [
+  ['', 'Mặc định', ''],
+  ['low', 'Thấp', 'Trả lời nhanh, hợp việc đơn giản.'],
+  ['medium', 'Vừa', 'Cân bằng giữa nhanh và kỹ.'],
+  ['high', 'Cao', 'Nghĩ kỹ hơn, hợp viết kịch bản và sửa lỗi khó.'],
+  ['xhigh', 'Rất cao', 'Kỹ hơn nữa, chậm hơn và tốn hạn mức hơn.'],
+  ['max', 'Tối đa', 'Kỹ nhất, chậm nhất và tốn hạn mức nhất.'],
+]
 const chatState = query.get('chat') ?? ''
-const chatPick = { agent: chatState === 'login' ? 'codex' : ['codex', 'antigravity'].includes(chatState) ? chatState : 'claude', model: chatState === 'codex' ? 'gpt-6.3-codex' : '', mode: 'auto', open: query.get('open') ?? '' }
+const chatPick = { agent: chatState === 'login' ? 'codex' : ['codex', 'antigravity'].includes(chatState) ? chatState : 'claude', model: chatState === 'codex' ? 'gpt-6.3-codex' : '', mode: 'auto', effort: query.get('effort') ?? '', open: query.get('open') ?? '' }
 function composer() {
   const running = chatState === 'running'
   const [, name, , models] = AGENTS.find(([id]) => id === chatPick.agent)
   const [, modeIcon, modeName] = MODES.find(([id]) => id === chatPick.mode)
+  const [, effortName] = EFFORTS.find(([id]) => id === chatPick.effort)
   const text = view.draft || (chatState === 'typing' ? 'Làm video 40 giây giải thích vì sao bầu trời màu xanh, giọng Ngọc Huyền, nền tối.' : '')
   const ready = text || chatState === 'files'
   const login = chatState === 'login'
+  // Antigravity puts the level in the model name, so it has no picker.
+  const pickEffort = chatPick.agent !== 'antigravity'
   const item = (attr, on, body) => `<button role="menuitemradio" aria-checked="${on}" ${attr}>${body}${on ? icon('check', 'class="check"') : ''}</button>`
   const agentMenu = `<div class="menu chat-menu agent-menu" role="menu" aria-label="Trợ lý và mô hình">
       <div role="group" aria-label="Trợ lý">${AGENTS.map(([id, label]) => `<button role="menuitemradio" aria-checked="${id === chatPick.agent}" data-agent="${id}">${AGENT_MARKS[id]}<span>${label}${login && id === 'codex' ? '<small>Chưa đăng nhập</small>' : ''}</span></button>`).join('')}</div>
       <div role="group" aria-label="Mô hình">${[['', 'Mặc định', `${name} tự chọn mô hình`], ...models.map((m) => [m, m, ''])].map(([id, label, note]) => item(`data-model="${id}"`, id === chatPick.model, `<span>${label}${note ? `<small>${note}</small>` : ''}</span>`)).join('')}</div></div>`
+  const effortMenu = `<div class="menu chat-menu" role="menu" aria-label="Mức suy nghĩ">${EFFORTS.map(([id, label, note]) => item(`data-effort="${id}"`, id === chatPick.effort, `<span>${label}<small>${note || `${name} tự chọn mức.`}</small></span>`)).join('')}</div>`
   const modeMenu = `<div class="menu chat-menu" role="menu" aria-label="Quyền">${MODES.map(([id, i, label, note]) => item(`data-mode="${id}"`, id === chatPick.mode, `${icon(i)}<span>${label}<small>${note}</small></span>`)).join('')}</div>`
   return `<div class="chat-compose" style="overflow:visible">
       ${login ? '<p class="meta warn" role="status">Chưa đăng nhập Codex. Chạy <code>codex login</code>. <button class="btn">Kiểm tra lại</button></p>' : ''}
@@ -215,6 +227,7 @@ function composer() {
           <label class="file-picker" title="Đính kèm tệp"><span class="icon-btn">${icon('paperclip')}</span><input type="file" aria-label="Đính kèm tệp" /></label>
           <div class="chat-settings">
             <span class="chat-pop"><button class="chat-pick" data-pop="tro-ly" aria-haspopup="menu" aria-expanded="${chatPick.open === 'tro-ly'}" aria-label="Trợ lý: ${name}, mô hình ${chatPick.model || 'mặc định'}" ${running ? 'disabled' : ''}>${AGENT_MARKS[chatPick.agent]}<span>${chatPick.model && chatPick.agent !== 'claude' ? chatPick.model : name + (chatPick.model ? ' ' + chatPick.model : '')}</span>${icon('chevron-down')}</button>${chatPick.open === 'tro-ly' ? agentMenu : ''}</span>
+            ${pickEffort ? `<span class="chat-pop"><button class="chat-pick effort-pick" data-set="${!!chatPick.effort}" data-pop="suy-nghi" aria-haspopup="menu" aria-expanded="${chatPick.open === 'suy-nghi'}" aria-label="Mức suy nghĩ: ${effortName.toLowerCase()}" title="Mức suy nghĩ: ${effortName.toLowerCase()}" ${running ? 'disabled' : ''}>${icon('brain')}<span>${chatPick.effort ? effortName : 'Suy nghĩ'}</span>${icon('chevron-down')}</button>${chatPick.open === 'suy-nghi' ? effortMenu : ''}</span>` : ''}
             <span class="chat-pop"><button class="chat-pick" data-pop="quyen" aria-haspopup="menu" aria-expanded="${chatPick.open === 'quyen'}" aria-label="Quyền: ${modeName}" ${running || chatPick.agent === 'antigravity' ? 'disabled' : ''}>${icon(modeIcon)}<span>${modeName}</span>${icon('chevron-down')}</button>${chatPick.open === 'quyen' ? modeMenu : ''}</span>
           </div>
           ${running ? `<button class="chat-send stop" title="Dừng" aria-label="Dừng">${icon('square')}</button>` : ''}
@@ -283,8 +296,9 @@ document.addEventListener('click', (e) => {
   if (!el) return
   const d = el.dataset
   if (d.pop) { chatPick.open = chatPick.open === d.pop ? '' : d.pop; return render(`[data-pop="${d.pop}"]`) }
-  if (d.agent) { Object.assign(chatPick, { agent: d.agent, model: '', mode: d.agent === 'antigravity' ? 'auto' : chatPick.mode }); return render(`[data-agent="${d.agent}"]`) }
+  if (d.agent) { Object.assign(chatPick, { agent: d.agent, model: '', effort: '', mode: d.agent === 'antigravity' ? 'auto' : chatPick.mode }); return render(`[data-agent="${d.agent}"]`) }
   if ('model' in d) { Object.assign(chatPick, { model: d.model, open: '' }); return render('[data-pop="tro-ly"]') }
+  if ('effort' in d) { Object.assign(chatPick, { effort: d.effort, open: '' }); return render('[data-pop="suy-nghi"]') }
   if (d.mode) { Object.assign(chatPick, { mode: d.mode, open: '' }); return render('[data-pop="quyen"]') }
   if (d.group) { const g = NAV.find((x) => x.id === d.group); go(remembered[g.id] ?? g.pages[0][0]) }
   else if (el.classList.contains('theme')) { document.documentElement.classList.toggle('dark'); render() }
