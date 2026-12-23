@@ -1,0 +1,1 @@
+import{j as r}from"./index-IWSZEKkA.js";function a(){return r.jsx("main",{className:"work","aria-label":"Kho mẫu",children:r.jsx("div",{className:"work-scroll",children:r.jsx("h1",{children:"Kho mẫu"})})})}export{a as default};
