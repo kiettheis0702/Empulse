@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { MessageSquare, Plus, Search, Sparkles } from 'lucide-react'
+import { MessageSquare, Plus, Scissors, Search, Sparkles } from 'lucide-react'
 import { useApp } from '../../shell/app'
 import { go, replaceRoute, useRoute } from '../../shell/route'
 import { api } from '../../shared/api'
@@ -171,6 +171,8 @@ function Editor({
   }
   const locked = busy || !!waiting || doc.missing
   const manualStart = Math.min(current?.end ?? 0, Math.max(0, doc.duration - 1))
+  const add = () => action('add', { start: manualStart, end: Math.min(doc.duration, manualStart + 30) })
+  const noSpeech = doc.sentences.length === 0
   return (
     <main className="work" aria-label="Cắt Shorts">
       <WorkBar back="Về Biên tập" title={doc.title} onBack={back}>
@@ -200,7 +202,7 @@ function Editor({
           disabled={locked || !selected.length}
           onClick={() => action('export', { ids: selected })}
         >
-          Xuất {selected.length} đoạn
+          {selected.length ? 'Xuất ' + selected.length + ' đoạn' : 'Xuất đoạn đã chọn'}
         </button>
       </WorkBar>
       {task}
@@ -250,6 +252,7 @@ function Editor({
                 type="search"
                 aria-label="Tìm đoạn khác"
                 placeholder="Tìm đoạn nói về…"
+                disabled={noSpeech}
                 value={topic}
                 maxLength={500}
                 onChange={(e) => setTopic(e.target.value)}
@@ -289,23 +292,33 @@ function Editor({
                 )}
               </div>
             ))}
-            <button
-              className="btn quiet"
-              style={{ margin: '8px 12px' }}
-              disabled={!!waiting || doc.duration < 1}
-              onClick={() =>
-                action('add', {
-                  start: manualStart,
-                  end: Math.min(doc.duration, manualStart + 30),
-                })
-              }
-            >
-              <Plus />
+            {current && (
+              <button
+                className="btn quiet"
+                style={{ margin: '8px 12px' }}
+                disabled={!!waiting || doc.duration < 1}
+                onClick={add}
+              >
+                <Plus />
+                Tự chọn đoạn
+              </button>
+            )}
+          </div>
+        </section>
+        {!current ? (
+          <div className="library-empty">
+            <Scissors aria-hidden />
+            <h2>{noSpeech ? 'Chưa có đoạn nào' : 'Không có đoạn phù hợp'}</h2>
+            <p className="meta">
+              {noSpeech
+                ? 'Video này không có lời nói nên Studio không tự gợi ý được. Bạn vẫn có thể tự chọn đoạn.'
+                : 'Thử chủ đề khác ở ô tìm bên trái, hoặc tự chọn đoạn.'}
+            </p>
+            <button className="btn-primary" disabled={!!waiting || doc.duration < 1} onClick={add}>
               Tự chọn đoạn
             </button>
           </div>
-        </section>
-        {current && (
+        ) : (
           <>
             <Cutter
               key={current.id + ':' + doc.source}

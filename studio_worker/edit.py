@@ -82,7 +82,7 @@ def prepare(repo, report, session, refs, options):
         if srt and not srt.exists() and project.has_audio:
             report("Đang chép lời trên máy")
             cues, _ = generate_subtitles_for_media(src, out_srt=root / "voice.srt",
-                                                    caption_style=project.caption_style)
+                                                    caption_style=project.caption_style, report=report)
             project.captions = remap_captions_to_edited_timeline(cues, project)
     elif options["mode"] == "mau":
         project = clone_katana_reference_edit(Path(files[options["reference"]]), clips,
@@ -127,7 +127,7 @@ def transcribe(repo, report, session, version):
         elif probe_media(src)["has_audio"]:
             with TemporaryDirectory(dir=root) as tmp:
                 cues, _ = generate_subtitles_for_media(src, out_srt=Path(tmp) / "sub.srt",
-                                                        caption_style=project.caption_style)
+                                                        caption_style=project.caption_style, report=report)
         else:
             continue
         tracks[ref] = [asdict(cue) for cue in cues]

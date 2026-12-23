@@ -168,3 +168,28 @@ def test_internal(client, monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **kw: [(2, 1, 6, "", ("192.168.0.3", 80))])
     for url in ["http://127.0.0.1", "https://example.org", "file:///a", "https://[::1]"]:
         assert client.post(ROOT + "/link", json={"url": url}).status_code == 422
+
+
+def test_queue_names_follow_running_job(tmp_path, monkeypatch):
+    monkeypatch.setattr(worker, "command", lambda *a: [str(worker.repo_python()), "-c", "import time;time.sleep(30)"])
+    store = Store(tmp_path / "chat.sqlite3")
+    lane = WorkLane(store, tmp_path)
+    monkeypatch.setattr(lane, "free_gib", lambda: 10)
+    def submit(title):
+        return lane.submit("test", {}, owner="test", title=title, cost="gpu")
+    try:
+        first = submit("Một")
+        wait(lambda: lane.get(first["id"])["state"] == "running")
+        second = submit("Hai")
+        third = submit("Ba")
+        assert third["reason"] == "Đang chờ «Một» xong."
+        assert lane.list()[0]["reason"] == third["reason"]
+        lane.cancel(first["id"])
+        wait(lambda: lane.get(second["id"])["state"] == "running")
+        assert lane.get(third["id"])["reason"] == "Đang chờ «Hai» xong."
+        monkeypatch.setattr(lane, "free_gib", lambda: 1)
+        lane.cancel(second["id"])
+        wait(lambda: "8 GB" in lane.get(third["id"])["reason"])
+    finally:
+        lane.close()
+        store.close()

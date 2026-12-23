@@ -43,15 +43,24 @@ class WorkLane:
                          jid, json.dumps([job, self.inputs[jid]]))
         return job.copy()
 
+    def _snapshot(self, job):
+        # Queue positions change while workers finish. Do not persist stale names.
+        if job["state"] == "queued" and not job["reason"]:
+            cost = self.inputs[job["id"]]["cost"]
+            for other in self.jobs.values():
+                if other["state"] == "running" and self.inputs[other["id"]]["cost"] == cost:
+                    return dict(job, reason=f"Đang chờ «{other['title']}» xong.")
+        return job.copy()
+
     def get(self, jid):
         with self.lock:
             if jid not in self.jobs:
                 raise HTTPException(404, "Không tìm thấy việc.")
-            return self.jobs[jid].copy()
+            return self._snapshot(self.jobs[jid])
 
     def list(self, owner=None, active=False):
         with self.lock:
-            return [j.copy() for j in reversed(self.jobs.values()) if (owner is None or owner == j["owner"])
+            return [self._snapshot(j) for j in reversed(self.jobs.values()) if (owner is None or owner == j["owner"])
                     and (not active or j["state"] in ACTIVE)]
 
     def submit(self, kind, params, *, owner, title, cost="light", key=None) -> Job:
@@ -71,9 +80,9 @@ class WorkLane:
             job = self.jobs[jid] = dict(id=jid, kind=kind, owner=owner, title=title, state="queued",
                                        stage="", step=0, total=0, progress=None, reason="", log="", result=None,
                                        created_at=time(), started_at=None, finished_at=None)
-            snapshot = self._save(job)
+            self._save(job)
             self.pools[cost].submit(self._run, job)
-            return snapshot
+            return self._snapshot(job)
 
     def retry(self, jid):
         with self.lock:

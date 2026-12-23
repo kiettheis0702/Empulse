@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
 import { Columns2, Play, Pause } from 'lucide-react'
-import { useRoute } from '../../shell/route'
+import { go, useRoute } from '../../shell/route'
 import { api } from '../../shared/api'
 import { FieldSelect } from '../../shared/FieldSelect'
 import { usePlayback } from '../../shared/Player'
 import { Segments, TaskCard, WorkBar, useJobs, active, type Job } from '../../shared/work'
-import { clock, probe, type Video, type Version } from './api'
+import { clock, probe, useLibrary, type Video, type Version } from './api'
 import { versionName } from './Playback'
 import './Compare.css'
 
@@ -23,8 +23,15 @@ export default function Compare({ video, update }: Props) {
   const [broken, setBroken] = useState<Record<string, string>>({})
   const position = useRef(0)
   const screens = useRef<(HTMLVideoElement | null)[]>([])
+  const { retry: refreshLibrary } = useLibrary()
   const jobs = useJobs(video ? 'compare:' + video.key : '')
   const job = jobs.data?.[0]
+  const saving = useRef('')
+  const [savedVersion, setSavedVersion] = useState('')
+  function track(next: Job) {
+    saving.current = next.id
+    setSavedVersion('')
+  }
   const duration = Math.max(left?.duration || 0, right?.duration || 0)
   const blocked = !left || !right || !!broken[left.id] || !!broken[right.id]
   function seek(seconds: number) {
@@ -40,8 +47,14 @@ export default function Compare({ video, update }: Props) {
     [],
   )
   useEffect(() => {
-    if (job?.state === 'done') void api('videos-library/refresh', {}).catch(() => {})
-  }, [job?.state])
+    if (!job) return
+    if (active(job) && jobs.isFetchedAfterMount) track(job)
+    if (job.state === 'done' && job.id === saving.current) {
+      saving.current = ''
+      setSavedVersion(String(job.result?.version ?? ''))
+      void refreshLibrary()
+    }
+  }, [job, jobs.isFetchedAfterMount])
   useEffect(() => {
     const pair = screens.current.filter((v): v is HTMLVideoElement => !!v)
     if (pair.length !== 2 || blocked) return
@@ -110,12 +123,13 @@ export default function Compare({ video, update }: Props) {
     if (!video || blocked || !left || !right) return
     error('')
     try {
-      await api<Job>('edit/shorts/compare', {
+      const next = await api<Job>('edit/shorts/compare', {
         key: video.key,
         left: left.id,
         right: right.id,
         audio,
       })
+      track(next)
       await jobs.refetch()
     } catch (e) {
       error((e as Error).message)
@@ -204,7 +218,15 @@ export default function Compare({ video, update }: Props) {
       )}
       {job && job.state !== 'done' && job.state !== 'cancelled' && (
         <div className="running">
-          <TaskCard job={job} />
+          <TaskCard job={job} onChange={track} />
+        </div>
+      )}
+      {video && savedVersion && (
+        <div className="work-note" role="status">
+          Đã lưu video so sánh.
+          <button className="btn quiet" onClick={() => go('video', { key: video.key, ban: savedVersion })}>
+            Xem trong Kho video
+          </button>
         </div>
       )}
       {video && (
