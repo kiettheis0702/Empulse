@@ -124,6 +124,14 @@ async function shots(page: Page, tag: string) {
 const bench = '/studio/#/bien-tap?ban=1'
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
+test('Các thanh kéo của đoạn phim có tên cho trình đọc màn hình', async ({ page }) => {
+  await setup(page)
+  await page.goto(bench)
+  await expect(page.getByRole('slider', { name: 'Tốc độ' })).toHaveValue('1')
+  await expect(page.getByRole('slider', { name: 'Phóng to' })).toHaveValue('100')
+  await expect(page.getByRole('slider', { name: 'Khung lấy hình, trái sang phải' })).toBeVisible()
+})
+
 test('Kho video giữ khung ngang và tắt các bước làm sẵn, giữ lựa chọn tay khi đổi nguồn', async ({
   page,
 }) => {
@@ -198,13 +206,39 @@ test('Tiến độ dựng từng đoạn', async ({ page }) => {
       ...job,
       kind: 'edit-render',
       title: 'Đang dựng video',
-      stage: 'Cắt và dựng từng đoạn. Bạn có thể rời trang, việc vẫn chạy.',
+      stage: 'Cắt và dựng từng đoạn',
       progress: 25,
     },
   ]
   await page.goto(bench)
   await expect(page.locator('progress')).toHaveAttribute('value', '25')
+  await expect(page.locator('.task .meta')).toHaveText(
+    'Cắt và dựng từng đoạn. Bạn có thể rời trang, việc vẫn chạy.',
+  )
   await shots(page, '5-dung')
+})
+test('Dựng hỏng chỉ hiện tên bước, nhật ký nằm trong Chi tiết lỗi', async ({ page }) => {
+  const state = await setup(page)
+  const failed = {
+    ...job,
+    kind: 'edit-render',
+    state: 'failed',
+    title: 'Đang dựng video',
+    stage: 'Vẽ hình',
+    log: 'RuntimeError: FFmpeg',
+  }
+  state.jobs = [failed]
+  await page.goto(bench)
+  const card = page.locator('.task')
+  await expect(card.locator('strong')).toHaveText('Dựng video')
+  await expect(card.locator('.meta')).toHaveText('Dừng ở bước «Vẽ hình».')
+  await expect(card.locator('pre')).not.toBeVisible()
+  await shots(page, 'render-failed')
+  await card.locator('summary').click()
+  await expect(card.locator('pre')).toHaveText(failed.log)
+  failed.stage += '. Bạn có thể rời trang, việc vẫn chạy.'
+  await page.reload()
+  await expect(card.locator('.meta')).toHaveText('Dừng ở bước «Vẽ hình».')
 })
 test('Lỗi hỏi phiên tự hết khi kết nối lại và không xóa lỗi xuất', async ({ page }) => {
   const state = await setup(page)

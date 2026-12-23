@@ -91,10 +91,10 @@ class WorkLane:
                 raise HTTPException(409, "Không thể chạy lại việc này.")
             return self.submit(job["kind"], owner=job["owner"], title=job["title"], **self.inputs[jid])
 
-    def _finish(self, job, state, **fields):
+    def _finish(self, job, state, *, reason="", **fields):
         if tree := self.trees.pop(job["id"], None):
             tree.close()
-        return self._save(job, state=state, finished_at=time(), reason="", **fields)
+        return self._save(job, state=state, finished_at=time(), reason=reason, **fields)
 
     def cancel(self, jid):
         with self.lock:
@@ -122,6 +122,7 @@ class WorkLane:
 
     def _run(self, job):
         args = self.inputs[job["id"]]
+        reason = ""
         try:
             while args["cost"] != "light" and self.free_gib() < 8:
                 with self.lock:
@@ -161,6 +162,8 @@ class WorkLane:
                                     return
                                 if "result" in row:
                                     result = row["result"]
+                                elif "reason" in row:
+                                    reason = worker.clean(row["reason"])
                                 else:
                                     self._save(job, stage=worker.clean(row["stage"]), step=row["step"],
                                                total=row["total"], progress=row["progress"])
@@ -178,4 +181,4 @@ class WorkLane:
         except Exception as exc:
             with self.lock:
                 if job["state"] in ACTIVE:
-                    self._finish(job, "failed", log=(job["log"] + worker.clean(str(exc)))[-8000:])
+                    self._finish(job, "failed", reason=reason, log=(job["log"] + worker.clean(str(exc)))[-8000:])

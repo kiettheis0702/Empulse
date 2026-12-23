@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../shared/api'
 import { FieldSelect } from '../../shared/FieldSelect'
+import { LookFilters, lookFilter } from '../../shared/work/LookFilters'
 import type { Clip } from './ShortsModel'
 
 const modes = [
@@ -10,7 +11,7 @@ const modes = [
   ['keep_board_blur', 'Cả bảng, nền mờ'],
   ['split_board', 'Bảng ở trên, người ở dưới'],
 ]
-type Choice = { id: string; name: string; css_filter?: string }
+type Choice = { id: string; name: string; matrix?: number[] }
 type Shelf = { looks: Choice[]; captions: Choice[] }
 
 export default function Settings({
@@ -44,6 +45,7 @@ export default function Settings({
           disabled={!choices.length}
           onChange={(e) => edit(current, { [key]: e.target.value })}
         >
+          {shelf.isPending && !choices.length && <option value={current[key]}>Đang tải…</option>}
           {choices.map(({ id, name }) => (
             <option key={id} value={id}>
               {name}
@@ -55,6 +57,7 @@ export default function Settings({
   }
   return (
     <aside className="side" aria-label="Cách xuất">
+      <LookFilters looks={shelf.data?.looks ?? []} />
       <div className="side-body">
         <div className="props">
           <div className="framed">
@@ -64,7 +67,7 @@ export default function Settings({
                 width="270"
                 height="480"
                 style={{
-                  filter: look?.css_filter,
+                  filter: lookFilter(look),
                   backgroundImage: 'url(/v1/work/sources/' + encodeURIComponent(source) + '/poster)',
                   backgroundSize: 'cover',
                   backgroundPosition: current.focus_x * 100 + '% center',

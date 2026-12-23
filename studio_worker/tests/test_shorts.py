@@ -208,6 +208,34 @@ def test_library_separates_clips_and_keeps_renames(tmp_path, doc, monkeypatch):
     assert {x["file"].split("/")[-1] for x in groups[key]["versions"]} == {key+".mp4", key+".ban-2.mp4"}
 
 
+def test_manual_title_and_quote(tmp_path, doc, monkeypatch):
+    from media_common import video_library
+
+    data = s.change(tmp_path, SESSION, doc["base"], "add", start=6, end=12)
+    clip = data["clips"][-1]
+    assert clip["title"] == "Câu hỏi số 6 có mấy tam giác?"
+    assert clip["quote"].startswith(clip["title"])
+    m = s.manager(tmp_path, SESSION)
+    m._write_json_atomic(m._transcript_json_path(SESSION), dict(sentences=[], words=[]))
+    data = s.change(tmp_path, SESSION, data["base"], "edit", patches=[dict(clip, title="Đoạn 2")])
+    for number in (1, 3):
+        data = s.change(tmp_path, SESSION, data["base"], "add", start=0, end=3)
+        clip = data["clips"][-1]
+        assert clip["title"] == f"Đoạn {number}" and clip["quote"] == ""
+    monkeypatch.setattr(video_library, "_inspect", lambda path: dict(duration=3, width=540, height=960, poster=""))
+    monkeypatch.setattr(s, "_render", lambda m, session, snap, dest: dest.write_bytes(b"mp4"))
+    messages = []
+    snaps = s.prepare(tmp_path, SESSION, data["base"], [clip["id"]])
+    s.export(tmp_path, lambda msg, *a: messages.append(msg), SESSION, snaps)
+    assert messages == ["Đang xuất đoạn 1 trên 1 · Đoạn 3"]
+    assert video_library.scan(tmp_path)[0]["title"] == "Đoạn 3"
+    cli = s.ShortsManager(work_root=tmp_path / "work", output_root=tmp_path / "output")
+    cli.add_manual_clip(SESSION, start=0, end=2)
+    legacy = cli._read_session_raw(SESSION)["clips"][-1]
+    assert legacy["title"].startswith("Đoạn cắt thủ công #")
+    assert legacy["quote"] == "(Đoạn cắt theo mốc thủ công)"
+
+
 def test_compare_short_names(tmp_path, monkeypatch):
     def fake(left, right, dest, **params):
         dest.write_bytes(b"mp4")

@@ -41,10 +41,26 @@ def test_measured_progress(tmp_path):
                  sid, version, "mp4")
     for expected in ["Cắt và dựng từng đoạn", "Chèn hình và hiệu ứng", "Trộn âm thanh", "Đóng gói video"]:
         assert any(expected in msg for msg, _ in events)
-    assert all("profile=" not in msg and "Bạn có thể rời trang, việc vẫn chạy." in msg for msg, _ in events)
+    assert all("profile=" not in msg and "Bạn có thể rời trang" not in msg for msg, _ in events)
     pct = [v for _, v in events]
     assert pct == sorted(pct) and pct[-1] == 100
     assert len(set(v for msg, v in events if msg.startswith("Cắt và dựng từng đoạn"))) >= 3
+
+
+def test_exporter_details_stay_out_of_public_messages(tmp_path, monkeypatch):
+    from studio_worker import JobError
+
+    sid, version = make(tmp_path)
+    events = []
+
+    def fail(*args):
+        raise ValueError("internal exporter diagnostics")
+
+    monkeypatch.setattr(edit, "install", fail)
+    with pytest.raises(ValueError) as error:
+        edit.publish(tmp_path, events.append, sid, version, "capcut")
+    assert not isinstance(error.value, JobError)
+    assert events == ["Đang xuất bản dựng"]
 
 
 def test_transcript_is_source_timed_and_never_overwrites_edit(tmp_path, monkeypatch):

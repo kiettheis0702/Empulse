@@ -1,4 +1,5 @@
 import io
+import json
 import socket
 import time
 import wave
@@ -190,6 +191,61 @@ def test_queue_names_follow_running_job(tmp_path, monkeypatch):
         monkeypatch.setattr(lane, "free_gib", lambda: 1)
         lane.cancel(second["id"])
         wait(lambda: "8 GB" in lane.get(third["id"])["reason"])
+    finally:
+        lane.close()
+        store.close()
+
+
+@pytest.mark.parametrize("kind,stage,reason", [
+    ("broll-index", "Đang mở thư mục clip", "Không mở được thư mục clip. Kiểm tra ổ đĩa rồi thử lại."),
+    ("edit-export", "Đang xuất bản dựng", "Chưa cài CapCut trên máy này hoặc chưa mở lần đầu."),
+    ("edit-render", "Cắt và dựng từng đoạn", ""),
+    ("edit-captions", "Đang chép lời trên máy", ""),
+    ("fetch", "Đang tải video", ""),
+    ("compare", "", ""),
+])
+def test_failed_job_protocol(tmp_path, monkeypatch, kind, stage, reason):
+    """Exercise -m studio_worker job through WorkLane, without network, models or CapCut."""
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    session = "edit-" + "a" * 16
+    folder = tmp_path / "work/edits" / session
+    snapshots = folder / "snapshots"
+    snapshots.mkdir(parents=True)
+    (folder / "session.json").write_text(json.dumps(dict(files={}, title="Test", origin={}, kind="chinh")))
+    project = dict(title="Test", source=str(tmp_path / "missing.mp4"), segments=[dict(start=0, end=1)])
+    (snapshots / "test.json").write_text(json.dumps(project))
+    edit = dict(session=session, version="test")
+    params = {
+        "broll-index": dict(folder=str(tmp_path / "missing")),
+        "edit-export": dict(edit, format="capcut"),
+        "edit-render": dict(edit, format="mp4"),
+        "edit-captions": edit,
+        "fetch": dict(url="https://93.184.216.34/clip.mp4", ref="tep:test"),
+        "compare": {},  # Unexpected exception before the first progress event.
+    }
+    if kind == "fetch":
+        # A numeric host avoids DNS. Only the downloader is replaced in the job process.
+        (tmp_path / "input/studio/test").mkdir(parents=True)
+        (tmp_path / "yt_dlp.py").write_text("""
+def YoutubeDL(options):
+    options["progress_hooks"][0](dict(status="downloading", downloaded_bytes=42, total_bytes=100))
+    raise OSError("offline download interrupted")
+""")
+        monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+    store = Store(tmp_path / "chat.sqlite3")
+    lane = WorkLane(store, tmp_path)
+    try:
+        jid = lane.submit(kind, params[kind], owner="test", title="Test")["id"]
+        wait(lambda: lane.get(jid)["state"] not in {"queued", "running"})
+        lane.close()
+        lane = WorkLane(store, tmp_path)
+        job = lane.get(jid)
+        assert job["state"] == "failed"
+        assert job["stage"] == stage, job["log"]
+        assert job["reason"] == reason
+        assert "Traceback" in job["log"]
+        if kind == "fetch":
+            assert job["progress"] == 42 and "offline download interrupted" in job["log"]
     finally:
         lane.close()
         store.close()

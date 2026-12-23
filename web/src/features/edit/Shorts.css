@@ -310,7 +310,12 @@
 
 .shorts .library-empty {
   align-self: start;
+  max-width: 100%;
   padding-inline: var(--pad);
+}
+.shorts .library-empty p {
+  max-width: 44ch;
+  text-wrap: balance;
 }
 .shorts-player {
   margin-inline: auto;

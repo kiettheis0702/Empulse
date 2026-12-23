@@ -44,7 +44,7 @@ def render(repo, root, session, project, report, request, library_key):
     def progress(stage, completed):
         count = len(project.segments)
         pct = 50 * completed / (count + 1) if stage == 1 else (50, 80, 95)[stage - 2]
-        report(STAGES[stage - 1] + ". Bạn có thể rời trang, việc vẫn chạy.", stage, 4, round(pct, 3))
+        report(STAGES[stage - 1], stage, 4, round(pct, 3))
 
     with TemporaryDirectory(dir=root) as tmp:
         mp4 = Path(tmp) / "render.mp4"
@@ -58,5 +58,5 @@ def render(repo, root, session, project, report, request, library_key):
         write(ledger, names)
         srt.replace((out / name).with_suffix(".srt"))
         mp4.replace(out / name)
-    report(STAGES[-1] + ". Bạn có thể rời trang, việc vẫn chạy.", 4, 4, 100)
+    report(STAGES[-1], 4, 4, 100)
     return result
