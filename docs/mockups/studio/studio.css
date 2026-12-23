@@ -142,15 +142,13 @@
   flex: none;
   padding: 20px var(--pad) 0;
 }
-.library-head h1 {
-  margin-right: auto;
-}
 .library-head .search {
   display: flex;
   align-items: center;
   gap: 8px;
   flex: 0 1 300px;
   max-width: none;
+  margin-right: auto;
 }
 .library-filters {
   display: flex;

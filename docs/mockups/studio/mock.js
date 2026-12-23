@@ -10,7 +10,7 @@ document.documentElement.classList.toggle('dark', query.get('theme') !== 'light'
 
 const NAV = [
   { id: 'tro-chuyen', label: 'Trò chuyện', icon: 'message-square', pages: [['tro-chuyen', 'Trò chuyện']] },
-  { id: 'video', label: 'Video', icon: 'clapperboard', pages: [['video', 'Video']] },
+  { id: 'video', label: 'Video', icon: 'clapperboard', pages: [['video', 'Kho video'], ['dung-moi', 'Dựng mới'], ['bien-tap', 'Biên tập'], ['kho-mau', 'Kho mẫu']] },
   {
     id: 'giong-doc', label: 'Giọng đọc', icon: 'mic',
     pages: [['tao-giong', 'Tạo giọng'], ['kho-giong', 'Kho giọng'], ['phat-am', 'Phát âm'], ['hieu-ung', 'Hiệu ứng'], ['long-tieng', 'Lồng tiếng'], ['du-an', 'Dự án giọng']],
@@ -36,7 +36,7 @@ const player = `<footer><button class="btn-primary round" aria-label="Phát">${i
 function shell(page, content) {
   const group = NAV.find((g) => g.pages.some(([id]) => id === page))
   remembered[group.id] = page
-  const tabs = group.pages.length > 1
+  const tabs = group.pages.length > 1 && !focused(page, route().params)
     ? `<nav class="page-tabs" aria-label="${group.label}">${group.pages.map(([id, label]) =>
         `<a href="#/${id}" ${id === page ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</nav>`
     : ''
@@ -111,7 +111,7 @@ function viewer(v) {
     <button class="icon-btn" data-close title="Đóng" aria-label="Đóng">${icon('x')}</button></div>`
   if (!x) return `<${tag} class="viewer" aria-labelledby="viewer-title">${head}<div class="viewer-body">
     <p>Video này đã có kịch bản nhưng chưa dựng lần nào.</p>
-    <div class="viewer-actions"><button class="btn-primary" data-chat="build">${icon('message-square')}Chat để dựng</button></div></div></${tag}>`
+    <div class="viewer-actions main"><button class="btn-primary" data-go="dung-moi?du-an=empire-cot-den-bong">${icon('file-text')}Mở kịch bản</button><button class="btn" data-chat="build">${icon('message-square')}Chat để dựng</button></div></div></${tag}>`
   return `<${tag} class="viewer" data-aspect="${wide ? 'wide' : 'tall'}" aria-labelledby="viewer-title">${head}
     <div class="viewer-body">
       <div class="viewer-top">
@@ -136,14 +136,19 @@ function viewer(v) {
         <button class="icon-btn" title="Tắt tiếng" aria-label="Tắt tiếng" ${v.missing ? 'disabled' : ''}>${icon('volume-2')}</button>
         <button class="icon-btn" title="Toàn màn hình" aria-label="Toàn màn hình" ${v.missing ? 'disabled' : ''}>${icon('maximize')}</button>
       </div>
+      <div class="viewer-actions main">
+        <button class="btn-primary" ${v.missing ? 'disabled' : ''} data-go="bien-tap?ban=bai-giang">${icon('scissors')}Biên tập</button>
+        <button class="btn" data-chat="edit">${icon('message-square')}Chat để sửa</button>
+        ${v.key === 'nam-sau-gap-lai' ? '' : `<button class="btn" data-go="dung-moi?du-an=empire-cot-den-bong">${icon('file-text')}Kịch bản</button>
+        <button class="btn" data-go="dung-moi?du-an=empire-cot-den-bong&buoc=dung">${icon('clapperboard')}Dựng lại</button>`}
+      </div>
       <div class="viewer-actions">
-        <button class="btn-primary" data-chat="edit">${icon('message-square')}Chat để sửa</button>
         <button class="btn" ${v.missing ? 'disabled' : ''}>${icon('download')}Tải MP4</button>
         <button class="btn" ${x.srt ? '' : 'disabled title="Bản này không có tệp phụ đề"'}>${icon('download')}Tải SRT</button>
         <button class="btn" ${v.missing ? 'disabled' : ''}>${icon('folder-open')}Mở thư mục</button>
       </div>
       <section class="versions" aria-label="Phiên bản">
-        <h3>${main.length ? 'Bản chính' : 'Bản thử'} <span>${(main.length ? main : other).length}</span></h3>
+        <h3>${main.length ? 'Bản chính' : 'Bản thử'} <span>${(main.length ? main : other).length}</span>${v.versions.length > 1 ? `<button class="btn quiet" data-go="video?key=${v.key}&so=1">${icon('columns-2')}So sánh</button>` : ''}</h3>
         ${(main.length ? main : other).map(row).join('')}
         ${main.length && other.length ? `<details ${view.version >= main.length ? 'open' : ''}><summary>${icon('chevron-right')}Bản thử và so sánh <span>${other.length}</span></summary>${other.map(row).join('')}</details>` : ''}
       </section>
@@ -166,7 +171,7 @@ function videoPage(params) {
           : `<div class="video-grid">${list.map((v) => card(v, v === open)).join('')}</div>`
   const bare = state === 'loading' || state === 'empty' || state === 'error'
   return `<main class="page-video" aria-label="Video"><section class="library" aria-label="Kho video">
-    <div class="library-head"><h1>Video</h1>
+    <h1 class="sr-only">Kho video</h1><div class="library-head">
       <label class="search">${icon('search')}<input id="video-search" type="search" aria-label="Tìm video" placeholder="Tìm video…" autocomplete="off" value="${esc(view.q)}" ${bare ? 'disabled' : ''} /></label>
       ${state === 'empty' ? '' : `<button class="btn-primary" data-new>${icon('plus')}Video mới</button>`}
     </div>
@@ -213,7 +218,7 @@ function settingsPage() {
   return `<main class="page page-settings" aria-label="Cài đặt"><div class="grid max-w-3xl gap-6"><h1>Cài đặt</h1>
     <section class="surface padded setting-row"><div><h3 class="item-title">Màu giao diện</h3><p class="meta">Áp dụng ngay trên trình duyệt này.</p></div>
       <div class="segments" role="group" aria-label="Màu giao diện"><button data-theme="dark" aria-pressed="${dark}">${icon('moon')}Tối</button><button data-theme="light" aria-pressed="${!dark}">${icon('sun')}Sáng</button></div></section>
-    <p class="meta">Các mục cài đặt hiện có nằm tiếp bên dưới, giữ nguyên.</p></div></main>`
+    <p class="meta">Các mục cài đặt hiện có nằm ở đây, giữ nguyên.</p>${machine()}</div></main>`
 }
 const oldPage = (label) => `<main class="page" aria-label="${label}"><h2 class="sr-only">${label}</h2><p class="meta">Nội dung trang ${label} giữ như hiện tại. Tiêu đề chỉ còn cho trình đọc màn hình vì tab phía trên đã ghi tên trang. Các nút ở đầu trang giữ nguyên chỗ bên phải.</p></main>`
 
@@ -222,7 +227,7 @@ function render(focus) {
   const { page, params } = route()
   const label = NAV.flatMap((g) => g.pages).find(([id]) => id === page)[1]
   const old = $('.library-scroll')?.scrollTop ?? 0
-  const content = page === 'video' ? videoPage(params) : page === 'tro-chuyen' ? chatPage() : page === 'tao-giong' ? voicePage() : page === 'cai-dat' ? settingsPage() : oldPage(label)
+  const content = WORK[page] ? WORK[page](params) : params.get('so') ? comparePage(VIDEOS.find((v) => v.key === params.get('key'))) : page === 'video' ? videoPage(params) : page === 'tro-chuyen' ? chatPage() : page === 'tao-giong' ? voicePage() : page === 'cai-dat' ? settingsPage() : oldPage(label)
   $('#root').innerHTML = shell(page, content)
   document.title = 'ViVoice Studio · ' + label
   if ($('.library-scroll')) $('.library-scroll').scrollTop = old
@@ -238,7 +243,7 @@ function close() {
   setTimeout(() => $(`[data-key="${lastKey}"]`)?.focus())
 }
 addEventListener('hashchange', () => render())
-addEventListener('resize', () => route().page === 'video' && route().params.get('key') && render())
+addEventListener('resize', () => render())
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('aside.viewer')) close() })
 document.addEventListener('click', (e) => {
   const el = e.target.closest('button')
@@ -253,7 +258,7 @@ document.addEventListener('click', (e) => {
   else if ('captions' in d) { view.captions = !view.captions; render('[data-captions]') }
   else if ('status' in d) { view.status = d.status; render(`[data-status="${d.status}"]`) }
   else if ('reset' in d) { Object.assign(view, { q: '', status: '', channel: '' }); render('#video-search') }
-  else if ('new' in d) { view.draft = ''; go('tro-chuyen'); setTimeout(() => $('#chat-input').focus()) }
+  else if ('new' in d) go('dung-moi')
   else if (d.chat) {
     const v = VIDEOS.find((x) => x.key === route().params.get('key'))
     view.draft = `${d.chat === 'edit' ? 'Sửa' : 'Dựng'} video “${v.title}” (projects/${v.key}): `
