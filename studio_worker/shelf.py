@@ -55,7 +55,7 @@ def catalog(repo):
     from vidgen.compose import CREATIVE, list_templates, load_meta
     assets = AssetCatalog()
     url = "/v1/shelf/media/"
-    sounds = [dict(id=s.id, name=s.use_case_vi, category=labels.CATEGORIES[s.category],
+    sounds = [dict(id=s.id, name=s.name_vi or s.use_case_vi, category=labels.CATEGORIES[s.category],
                    use=s.use_case_vi, duration=s.duration, gain=s.default_gain, url=url + s.id)
               for s in assets.list_sfx() if s.path.is_file() and s.path.resolve() == s.path]
     music = []
@@ -71,8 +71,9 @@ def catalog(repo):
     available = dict(list_templates())
     if creative := load_meta(CREATIVE):
         available[CREATIVE] = creative
-    templates = [dict(id=k, name=m.get("title") or k, group=labels.GROUPS.get(k.split("/")[0], "Khác"),
-                      description=m.get("description", "")) for k, m in available.items()
+    templates = [dict(id=k, name=labels.TEMPLATE_NAMES.get(k, m.get("title") or k),
+                      group=labels.GROUPS.get(k.split("/")[0], "Khác"),
+                      description=labels.TEMPLATE_NOTES.get(k, m.get("description", ""))) for k, m in available.items()
                  if not any(p.startswith("_") for p in k.split("/"))]
     captions = [dict(id=k, name=n, note=d) for k, (n, d) in labels.CAPTION_LABELS.items()]
     looks = [dict(id=k, name=n, note=d, css_filter=labels.LUT_METADATA[k]["css_filter"])

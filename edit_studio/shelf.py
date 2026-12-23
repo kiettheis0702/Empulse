@@ -107,6 +107,38 @@ GROUPS = {
     "whiteboard": "Bảng vẽ",
 }
 
+TEMPLATE_NAMES = {
+    "bespoke": "Thiết kế riêng cho video này",
+    "creative": "Cảnh viết tay từng phần",
+    "cinema/higgsfield-reel": "Phim ngắn dọc từ clip AI",
+    "kinetic/dan-koe": "Chữ chuyển động tối giản",
+    "empire/on-thi": "Empire, ôn thi theo chương",
+}
+
+TEMPLATE_NOTES = {
+    "bespoke": "AI chọn hình ảnh, màu sắc và nhịp chuyển cảnh theo nội dung của bạn. "
+               "Có thể kết hợp cảnh quay, hình vẽ, bản đồ và biểu đồ trong cùng một video.",
+    "creative": "AI vẽ riêng từng cảnh, không theo khung có sẵn. Hợp video cần hình khác hẳn các mẫu.",
+    "cinema/higgsfield-reel": "Máy quay tiến chậm vào cảnh, ánh sáng mềm như phim nhựa. "
+                              "Tiêu đề nằm phía trên để nhân vật ở giữa luôn rõ.",
+    "kinetic/dan-koe": "Chữ trắng hiện theo nhịp trên nền đen. Các dòng phụ mờ dần để người xem tập trung "
+                       "vào ý chính. Hợp video phân tích, kinh doanh và chia sẻ góc nhìn.",
+    "empire/on-thi": "Mỗi chủ đề có một mô phỏng xuyên suốt. Công thức hiện từng bước theo lời giảng, "
+                     "từng ký hiệu được tô màu và gọi tên khi xuất hiện.",
+    "empire/vi-sao": "Mở đầu bằng câu hỏi về một hiện tượng quen thuộc. Người xem thử đoán rồi theo dõi "
+                     "một vật chuyển động qua các cảnh để tìm ra lời giải.",
+    "geo/map-dark": "Bản đồ nền xanh đậm, quốc gia đang nói đến được tô vàng. Có bản đồ nhỏ, bảng xếp hạng "
+                    "và dòng thời gian cho video về kinh tế và quan hệ quốc tế.",
+    "geo/map-fullscreen": "Bản đồ toàn màn hình phóng gần đến từng quốc gia. Hai màu phân biệt hai nước, "
+                          "các thanh số liệu giúp so sánh nhanh. Hợp tin quốc tế và thương mại.",
+    "whiteboard/hand": "Một bàn tay phác hình và viết từng chữ bằng bút chì trên giấy kem theo lời kể. "
+                       "Hợp video giải thích và hướng dẫn từng bước.",
+    "whiteboard/paper": "Nét chữ viết tay trên nền giấy kem có nếp gấp nhẹ. Từ khóa được tô vàng như "
+                        "trong sổ ghi chú. Hợp mẹo học tập và tóm tắt sách.",
+    "whiteboard/sketch": "Tranh phác chì hiện dần trên giấy kem, bên dưới là vài dòng ghi chú viết tay. "
+                         "Hợp video kể chuyện, giải thích khái niệm và hướng dẫn.",
+}
+
 PROFILE_NAMES = {
     "empire-edu": "Giáo dục, rõ và gọn",
     "hormozi-fast": "Nói nhanh, chữ lớn",

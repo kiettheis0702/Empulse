@@ -41,6 +41,21 @@ def test_music_and_audio(client, tmp_path):
     assert client.get(URL + "/media/unknown").status_code == 404
 
 
+def test_music_empty_repo_and_stock_collision(client, tmp_path):
+    client.get("/studio/")
+    music = client.get(URL).json()["music"]
+    data = client.get(music[0]["url"]).content
+    def send(name):
+        return client.post(URL + "/music", params={"name": name}, content=data)
+    assert not (tmp_path / "input/studio").exists()
+    assert send("Nhạc mới.mp3").status_code == 200
+    for name in ("calm-synth.mp3", "NEWS-SYNTH.MP3", "NHẠC MỚI.mp3"):
+        res = send(name)
+        assert res.status_code == 409, name
+        assert res.json()["detail"] == "Đã có tệp nhạc trùng tên. Đổi tên rồi thử lại."
+    assert [p.name for p in (tmp_path / "input/studio/music").iterdir()] == ["Nhạc mới.mp3"]
+
+
 def test_clip_ref(client, tmp_path, monkeypatch):
     client.get("/studio/")
     path = URL + "/clips"

@@ -35,6 +35,18 @@ print(json.dumps(c))
     assert any(x["id"] == "creative" for x in data["templates"])
     assert not any("_hidden" in x["id"] or x["id"].startswith("_") for x in data["templates"])
     assert data["counts"]["sounds"] == len(data["sounds"]) == 73
+    names = [s["name"] for s in data["sounds"]]
+    assert len({n.casefold() for n in names}) == 73
+    assert all(1 <= len(n.split()) <= 4 for n in names)
+    assert all(s["use"] and s["use"] != s["name"] for s in data["sounds"])
+    templates = {t["id"]: t for t in data["templates"]}
+    assert templates["bespoke"]["name"] == "Thiết kế riêng cho video này"
+    assert templates["creative"]["name"] == "Cảnh viết tay từng phần"
+    assert templates["cinema/higgsfield-reel"]["name"] == "Phim ngắn dọc từ clip AI"
+    assert templates["kinetic/dan-koe"]["name"] == "Chữ chuyển động tối giản"
+    assert templates["empire/on-thi"]["name"] == "Empire, ôn thi theo chương"
+    assert not any(marker in t["description"] for t in templates.values()
+                   for marker in ("<", "projects/", "window.", ".js", "HTML", "_kit", "cubic-bezier"))
     assert data["counts"]["looks"] == 6
 
 

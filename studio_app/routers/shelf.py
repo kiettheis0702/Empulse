@@ -17,6 +17,7 @@ from voice_studio import config
 from voice_studio.runtime.gpu_lock import gpu_lock
 from .library import HEADERS
 from ..sources import kind
+from ..worker import CODE
 
 
 @asynccontextmanager
@@ -57,7 +58,11 @@ async def music(request: Request, name: str):
         if not upload["duration"]:
             raise HTTPException(422, "Không đọc được thời lượng nhạc.")
         target = sources.projects.path("input", "studio", "music", name)
-        target.parent.mkdir(exist_ok=True)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # The editing timeline identifies music by filename, with built-ins first.
+        if any(p.name.casefold() == name.casefold()
+               for folder in (CODE / "assets/music", target.parent) for p in folder.glob("*")):
+            raise FileExistsError
         # Same volume. Link atomically without overwriting another import.
         os.link(path, target)
         return dict(id=target.relative_to(sources.projects.repo).as_posix())

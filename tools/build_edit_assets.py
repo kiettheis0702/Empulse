@@ -1,5 +1,5 @@
 """Download, synthesize, normalize, and verify royalty-free (CC0 / MIT) video editing assets:
-- 68 curated studio SFX across 8 editing categories -> `assets/sfx/<category>/*.wav` (48 kHz, 16-bit stereo PCM)
+- 73 curated studio SFX across 8 editing categories -> `assets/sfx/<category>/*.wav` (48 kHz, 16-bit stereo PCM)
 - `assets/sfx/manifest.json` + `assets/sfx/audition.html` (interactive browser soundboard)
 - 6 industry-standard 33x33x33 3D Color Grading LUTs -> `assets/luts/*.cube`
 - 5 visual overlays & safe-zone guides -> `assets/overlays/*`
@@ -31,6 +31,82 @@ WOVEN_RAW = "https://raw.githubusercontent.com/woven-video/woven-sfx/main/sounds
 UISFX_RAW = "https://raw.githubusercontent.com/romainsimon/uisfx/main/packages/uisfx/sounds"
 SOUNDCN_RAW = "https://raw.githubusercontent.com/kapishdima/soundcn/main/assets"
 REMOTION_CDN = "https://remotion.media"
+
+SFX_NAMES_VI = {
+    "card-slide-1": "Trượt thẻ lên bàn",
+    "card-slide-2": "Trượt thẻ tiếp",
+    "cloth-swoosh": "Vải khẽ phất",
+    "swipe-cinematic": "Lướt mượt",
+    "swipe-organic": "Lướt nhẹ",
+    "swipe-studio": "Lướt gọn",
+    "whip-snap": "Quất vun vút",
+    "whoosh-deep": "Gió ù sâu",
+    "whoosh-fast": "Lướt nhanh",
+    "whoosh-swish-large": "Lướt ngang dài",
+    "bass-drop": "Cú rơi trầm",
+    "bass-impact": "Dậm mạnh",
+    "bell-hit-heavy": "Chuông trầm",
+    "double-hit-hook": "Hai nhịp trống",
+    "explosion-cinematic": "Tiếng nổ lớn",
+    "punch-heavy": "Va đập mạnh",
+    "soft-hit-heavy": "Nhịp trầm êm",
+    "sub-boom-cinema": "Tiếng rền sâu",
+    "thud-dull": "Rơi bịch",
+    "wood-hit-medium": "Gõ mặt bàn",
+    "reverse-shimmer-swell": "Âm ngân hút ngược",
+    "riser-cinema-2s": "Căng thẳng dâng dần",
+    "riser-short-1s": "Cao trào ngắn",
+    "sci-fi-powerup": "Nạp năng lượng",
+    "suckback-vacuum": "Hút mạnh rồi ngắt",
+    "click-mechanical": "Bấm phím cơ",
+    "click-mouse-1": "Nhấp chuột",
+    "click-mouse-2": "Nhấp chuột đanh",
+    "drop-bubble": "Giọt nước",
+    "pluck-soft": "Bật nhẹ",
+    "pop-hand": "Bật chữ",
+    "pop-message": "Tin nhắn đến",
+    "pop-organic": "Búng tay",
+    "pop-rubber": "Nảy như cao su",
+    "snap-glass": "Kính ngân trong",
+    "snap-studio": "Bật từng dòng",
+    "switch-toggle": "Bật công tắc",
+    "cash-register-coins": "Máy tính tiền",
+    "coins-drop": "Đồng xu rơi",
+    "confirm-bright": "Chuông nhận thưởng",
+    "ding-airplane": "Chuông máy bay",
+    "ding-elevator": "Chuông thang máy",
+    "ding-notification": "Chuông báo tin",
+    "reveal-cinematic": "Hợp âm bừng sáng",
+    "reveal-glass": "Pha lê ngân",
+    "reveal-zen": "Chuông thiền",
+    "shimmer-aha": "Chợt hiểu ra",
+    "success-studio": "Đáp án đúng",
+    "book-flip-1": "Lật trang sách",
+    "book-flip-2": "Lật trang tiếp",
+    "book-open": "Mở sách",
+    "camera-analog-film": "Máy ảnh phim",
+    "camera-burst-paparazzi": "Chụp liên tiếp",
+    "camera-flash-charge": "Nạp đèn flash",
+    "camera-shutter": "Bấm máy ảnh",
+    "card-place": "Đặt ảnh xuống",
+    "page-turn-crisp": "Lật giấy giòn",
+    "typing-burst": "Gõ vài phím",
+    "typing-realistic": "Gõ bàn phím",
+    "beep-censor": "Bíp ngắn",
+    "clock-countdown-3s": "Đếm ngược ba giây",
+    "error-buzzer-clean": "Còi báo sai",
+    "heartbeat-suspense": "Tim đập hồi hộp",
+    "question-curious": "Âm hỏi tò mò",
+    "tick-single": "Một tiếng tích",
+    "warning-alert": "Chuông cảnh báo",
+    "crowd-applause-short": "Vỗ tay reo mừng",
+    "dj-scratch": "Tua đĩa ngược",
+    "gasp-surprise": "Ồ lên bất ngờ",
+    "glitch-digital": "Nhiễu chớp nhoáng",
+    "glitch-logo": "Nhiễu điện tử",
+    "record-scratch": "Kéo kim đĩa",
+    "tape-stop-brake": "Băng chậm rồi dừng"
+}
 
 # (id, category, source_type, url_or_dsp_key, license_str, source_label, default_gain, tags, use_case_vi)
 REMOTE_SFX_SPECS: list[tuple[str, str, str, str, str, str, float, list[str], str]] = [
@@ -418,6 +494,7 @@ def _fetch_one_remote(spec: tuple[str, str, str, str, str, str, float, list[str]
         stats = _probe_wav(out_wav)
     return {
         "id": sfx_id,
+        "name_vi": SFX_NAMES_VI[sfx_id],
         "category": category,
         "path": f"assets/sfx/{category}/{sfx_id}.wav",
         "rel_to_sfx": f"{category}/{sfx_id}.wav",
@@ -449,6 +526,7 @@ def build_sfx_library() -> list[dict[str, Any]]:
         stats = _probe_wav(out_wav)
         entries.append({
             "id": sfx_id,
+            "name_vi": SFX_NAMES_VI[sfx_id],
             "category": category,
             "path": f"assets/sfx/{category}/{sfx_id}.wav",
             "rel_to_sfx": f"{category}/{sfx_id}.wav",

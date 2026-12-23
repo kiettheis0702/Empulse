@@ -200,7 +200,7 @@ export default function Shelf() {
       }
       case 'am-thanh': {
         const rows = d.sounds.filter(
-          (t) => (!group || group === t.category) && matches(t.use, t.category, t.id),
+          (t) => (!group || group === t.category) && matches(t.name, t.use, t.category, t.id),
         )
         return (
           <>

@@ -4,7 +4,7 @@ import { voices, wav } from './fixtures/library'
 test('Kho mẫu tìm theo loại, phát độc quyền, dừng khi rời và mở đúng mẫu', async ({ page }) => {
   const sounds = ['Đánh dấu', 'Chuông', 'Gõ cửa'].map((use, i) => ({
     use,
-    name: use,
+    name: i === 0 ? 'Lướt nhanh' : use,
     id: String(i),
     duration: 2,
     category: 'Tiếng đồ vật',
@@ -47,9 +47,10 @@ test('Kho mẫu tìm theo loại, phát độc quyền, dừng khi rời và m�
     await expect(page.locator('body')).toHaveAttribute('data-active', '1')
   }
   const search = page.getByLabel('Tìm trong kho mẫu')
-  for (const text of ['DANH DAU', 'đánh dấu']) {
+  for (const text of ['DANH DAU', 'đánh dấu', 'luot nhanh', 'Lướt nhanh']) {
     await search.fill(text)
     await expect(buttons).toHaveCount(1)
+    await expect(page.locator('.sound p')).toHaveText('Đánh dấu')
   }
   await search.fill('không khớp')
   await page.getByText('Xóa bộ lọc').click()
@@ -58,6 +59,24 @@ test('Kho mẫu tìm theo loại, phát độc quyền, dừng khi rời và m�
   await expect(page.locator('body')).toHaveAttribute('data-active', '0')
   await page.getByText('Dựng theo mẫu').click()
   await expect(page).toHaveURL(/dung-moi\?mau-video=auto%2Fxe/)
+})
+
+test('Clip hiển thị giờ hôm nay và ngày khi đọc từ hôm trước', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-23T10:00:00'))
+  let indexed = '2026-12-23T09:12:00'
+  await page.route('**/v1/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/shelf/clips'))
+      return route.fulfill({ json: { items: [], folder: 'Kho', indexed_at: Date.parse(indexed) / 1000 } })
+    if (path.endsWith('/shelf')) return route.fulfill({ json: { counts: { clips: 0 }, sounds: [] } })
+    if (path.endsWith('/work/jobs')) return route.fulfill({ json: [] })
+    return route.fulfill({ json: { items: [], jobs: [] } })
+  })
+  await page.goto('/studio/#/kho-mau?loai=clip')
+  await expect(page.locator('.under')).toContainText('đọc lúc 09:12')
+  indexed = '2026-12-21T09:12:00'
+  await page.reload()
+  await expect(page.locator('.under')).toContainText('đọc ngày 21/12')
 })
 
 test('Máy này giữ kết quả và dọn đúng khoảng đã xác nhận', async ({ page }) => {

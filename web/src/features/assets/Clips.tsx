@@ -12,6 +12,13 @@ type Index = {
 }
 const owner = 'shelf:clips'
 
+function indexedAt(seconds: number) {
+  const date = new Date(seconds * 1000)
+  return date.toDateString() === new Date().toDateString()
+    ? 'đọc lúc ' + date.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+    : 'đọc ngày ' + String(date.getDate()).padStart(2, '0') + '/' + String(date.getMonth() + 1).padStart(2, '0')
+}
+
 async function choose() {
   let choice = await api<Choice>('shelf/folder', {})
   while (choice.pending) {
@@ -87,13 +94,7 @@ export function Clips({ search, empty }: { search: string; empty: ReactNode }) {
           <div className="under flex-wrap" style={{ margin: '0 0 16px' }}>
             <span className="meta wrap-anywhere">
               {items.length} clip trong {folder}
-              {time
-                ? ' · đọc lúc ' +
-                  new Date(time * 1000).toLocaleTimeString('vi-VN', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
-                : ''}
+              {time != null && ' · ' + indexedAt(time)}
             </span>
             <button className="btn quiet" disabled={busy} onClick={() => read.mutate(folder)}>
               <RefreshCw />
