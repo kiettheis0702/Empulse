@@ -1,3 +1,4 @@
+import { LookFilters, lookFilter } from '../../shared/work/LookFilters'
 import { Fragment, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
@@ -18,7 +19,7 @@ const tabs = [
   ['mau-video', 'Mẫu video', 'templates'],
 ] as const
 
-type Style = { id: string; name: string; note: string; css_filter?: string }
+type Style = { id: string; name: string; note: string; matrix?: number[] }
 type Template = {
   id: string
   name: string
@@ -85,6 +86,7 @@ function Styles({ rows, looks }: { rows: Style[]; looks: boolean }) {
   const src = poster && poster !== broken ? poster : lecture
   return (
     <>
+      {looks && <LookFilters looks={rows} />}
       {looks && (
         <p className="meta" style={{ marginBottom: 12 }}>
           Nửa trái là màu gốc, nửa phải là màu đã chỉnh.
@@ -96,7 +98,7 @@ function Styles({ rows, looks }: { rows: Style[]; looks: boolean }) {
             {looks ? (
               <div className="still looks-ab">
                 <img src={src} alt="" onError={() => setBroken(src)} />
-                <img src={src} alt="" style={{ filter: row.css_filter }} />
+                <img src={src} alt="" style={{ filter: lookFilter(row) }} />
               </div>
             ) : (
               <div className="still">

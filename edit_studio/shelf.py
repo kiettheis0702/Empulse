@@ -151,7 +151,8 @@ PROFILE_NAMES = {
 }
 
 MUSIC = {"calm-synth.mp3": "Nhẹ nhàng", "news-synth.mp3": "Bản tin", "tech-synth.mp3": "Tươi sáng, công nghệ"}
-ORIGINAL = {"id": "none", "name": "Giữ màu gốc", "css_filter": "none", "note": ""}
+ORIGINAL = {"id": "none", "name": "Giữ màu gốc", "css_filter": "none", "note": "",
+            "matrix": [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0]}
 
 
 def music_files(repo):

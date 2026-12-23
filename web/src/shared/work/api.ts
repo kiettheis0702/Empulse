@@ -60,7 +60,7 @@ export function facts(source: Pick<Source, 'duration' | 'width' | 'height' | 'si
   return [
     duration != null ? clock(Math.round(duration)) : null,
     width && height ? width + ' × ' + height : null,
-    size ? (size / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB' : null,
+    size ? (size / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB' : null,
   ]
     .filter(Boolean)
     .join(' · ')

@@ -1,3 +1,4 @@
+import { lookFilter } from '../../shared/work/LookFilters'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Sound, Insert } from './Media'
 import { Maximize, Pause, Play, SkipBack } from 'lucide-react'
@@ -19,6 +20,7 @@ type Props = {
   assets: Assets
   shelf: Shelf
   missing: string[]
+  pending: string[]
   now: number
   playing: boolean
   seek: (v: number) => void
@@ -26,6 +28,16 @@ type Props = {
   timing: ReturnType<typeof layout>
 }
 const tenth = (v: number) => clock(v).replace(/^([^,]+)$/, '$1,0')
+export function PreviewPoster({ poster, style }: { poster?: string; style?: CSSProperties }) {
+  return (
+    <div className="stage-frame" style={style}>
+      {poster && <img alt="" src={poster} />}
+      <span className="preview-pending" role="status">
+        Đang tạo bản xem thử
+      </span>
+    </div>
+  )
+}
 export function Preview(props: Props) {
   const {
     p,
@@ -45,7 +57,8 @@ export function Preview(props: Props) {
     s = p.segments[i],
     offset = now - starts[i]
   const ref = s.source || p.source,
-    src = assets[ref]?.url
+    waiting = props.pending.includes(ref),
+    src = waiting ? undefined : (assets[ref]?.url ?? undefined)
   const target = sourceTime(s, offset)
   const rate = clamp((sourceTime(s, offset + 0.001) - target) * 1000, 0.25, 4)
   const latest = useRef(props)
@@ -124,208 +137,222 @@ export function Preview(props: Props) {
     s.motion !== 'push_in' && s.motion !== 'pull_out'
       ? s.zoom
       : 1 + 0.065 * (s.motion === 'pull_out' ? 1 - offset / lengths[i] : offset / lengths[i])
-  const filter = shelf.looks.find((l) => l.id === p.lut)?.css_filter
-  const music = shelf.music.find((m) => 'music:' + m.file === p.music_path)?.url || assets[p.music_path]?.url
+  const filter = lookFilter(shelf.looks.find((l) => l.id === p.lut))
+  const music = props.pending.includes(p.music_path)
+    ? undefined
+    : shelf.music.find((m) => 'music:' + m.file === p.music_path)?.url || assets[p.music_path]?.url
   const musicTime = now - (p.music_start || 0)
   const caption = p.caption_style
   const prev = p.segments[i - 1],
     overlap = i ? starts[i - 1] + lengths[i - 1] - starts[i] : 0
   const progress = overlap ? offset / overlap : 1
+  const frameStyle: CSSProperties = {
+    containerType: 'size',
+    aspectRatio: p.width + '/' + p.height,
+    height: 'min(100%, ' + (100 * p.height) / p.width + 'cqw)',
+  }
   return (
     <section className="bench-stage" aria-label="Xem trước">
-      <div className="stage-screen" ref={frame}>
-        <div className="stage-frame" style={{ containerType: 'size', aspectRatio: p.width + '/' + p.height }}>
-          {lost ? (
-            <span className="lost">Không còn tệp gốc</span>
-          ) : (
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                filter:
-                  fx?.effect === 'rgb_glitch'
-                    ? 'hue-rotate(' + Math.round(Math.cos(now * 50) * fx.intensity * 90) + 'deg)'
-                    : filter,
-                transform:
-                  fx?.effect === 'impact_shake'
-                    ? 'translateX(' + Math.sin(now * 80) * fx.intensity * 2 + '%)'
-                    : undefined,
-              }}
-            >
-              <video
-                ref={video}
-                src={src}
-                muted={!p.has_audio}
-                playsInline
-                preload="auto"
+      <div className="stage-screen" ref={frame} style={{ containerType: 'inline-size' }}>
+        {waiting ? (
+          <PreviewPoster poster={assets[ref]?.poster} style={frameStyle} />
+        ) : (
+          <div className="stage-frame" style={frameStyle}>
+            {lost ? (
+              <span className="lost">Không còn tệp gốc</span>
+            ) : (
+              <div
                 style={{
                   position: 'absolute',
-                  width: '100%',
-                  height: '100%',
-                  top: split ? '37%' : 0,
-                  objectFit: p.reframe === 'blur' ? 'contain' : 'cover',
-                  objectPosition: s.focus_x * 100 + '% 50%',
-                  transformOrigin:
-                    (s.motion !== 'push_in' && s.motion !== 'pull_out' ? s.focus_x * 100 : 50) + '% 50%',
-                  transform: 'scale(' + zoom + ')',
+                  inset: 0,
+                  filter:
+                    fx?.effect === 'rgb_glitch'
+                      ? 'hue-rotate(' + Math.round(Math.cos(now * 50) * fx.intensity * 90) + 'deg)'
+                      : filter,
+                  transform:
+                    fx?.effect === 'impact_shake'
+                      ? 'translateX(' + Math.sin(now * 80) * fx.intensity * 2 + '%)'
+                      : undefined,
                 }}
-              />
-              {progress < 1 && prev && (
-                <Insert
-                  src={assets[prev.source || p.source]?.url}
-                  time={sourceTime(prev, now - starts[i - 1])}
-                  playing={playing}
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    objectPosition: prev.focus_x * 100 + '% 50%',
-                    opacity: prev.transition.includes('left') ? 1 : 1 - progress,
-                    transform: prev.transition.includes('left')
-                      ? 'translateX(-' + progress * 100 + '%)'
-                      : undefined,
-                  }}
-                />
-              )}
-              {fx?.effect === 'freeze_cutout' && (
-                <Insert
+              >
+                <video
+                  ref={video}
                   src={src}
-                  time={sourceTime(s, Math.max(0, fx.time - starts[i]))}
-                  playing={false}
+                  muted={!p.has_audio}
+                  playsInline
+                  preload="auto"
                   style={{
                     position: 'absolute',
-                    inset: 0,
                     width: '100%',
                     height: '100%',
-                    objectFit: 'cover',
+                    top: split ? '37%' : 0,
+                    objectFit: p.reframe === 'blur' ? 'contain' : 'cover',
                     objectPosition: s.focus_x * 100 + '% 50%',
+                    transformOrigin:
+                      (s.motion !== 'push_in' && s.motion !== 'pull_out' ? s.focus_x * 100 : 50) + '% 50%',
+                    transform: 'scale(' + zoom + ')',
                   }}
                 />
-              )}
-              {inserts.map((b) => {
-                const asset = assets[b.path]
-                if (!asset || missing.includes(b.path)) return null
-                const pip = b.mode === 'pip_card'
-                const style: CSSProperties = {
-                  position: 'absolute',
-                  objectFit: 'cover',
-                  left: pip ? '11%' : 0,
-                  top: pip ? '14%' : 0,
-                  width: pip ? '78%' : '100%',
-                  height: pip ? 'auto' : b.mode === 'split_top' ? '50%' : '100%',
-                  aspectRatio: pip ? '16/9' : undefined,
-                  border: pip ? '2px solid white' : undefined,
-                }
-                return asset.image ? (
-                  <img alt="" key={b.index} src={asset.url} style={style} />
-                ) : (
+                {progress < 1 &&
+                  prev &&
+                  !props.pending.includes(prev.source || p.source) &&
+                  assets[prev.source || p.source]?.url && (
+                    <Insert
+                      src={assets[prev.source || p.source].url!}
+                      time={sourceTime(prev, now - starts[i - 1])}
+                      playing={playing}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        objectPosition: prev.focus_x * 100 + '% 50%',
+                        opacity: prev.transition.includes('left') ? 1 : 1 - progress,
+                        transform: prev.transition.includes('left')
+                          ? 'translateX(-' + progress * 100 + '%)'
+                          : undefined,
+                      }}
+                    />
+                  )}
+                {src && fx?.effect === 'freeze_cutout' && (
                   <Insert
-                    key={b.index}
-                    src={asset.url}
-                    time={now - b.timeline_start + (b.in_point || 0)}
-                    playing={playing}
-                    style={style}
+                    src={src}
+                    time={sourceTime(s, Math.max(0, fx.time - starts[i]))}
+                    playing={false}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      objectPosition: s.focus_x * 100 + '% 50%',
+                    }}
                   />
-                )
-              })}
-              {p.vignette && (
-                <div
-                  style={{
+                )}
+                {inserts.map((b) => {
+                  const asset = assets[b.path]
+                  if (!asset?.url || props.pending.includes(b.path) || missing.includes(b.path)) return null
+                  const pip = b.mode === 'pip_card'
+                  const style: CSSProperties = {
                     position: 'absolute',
-                    inset: 0,
-                    background: 'radial-gradient(transparent 45%,rgba(0,0,0,.5))',
-                  }}
-                />
-              )}
-            </div>
-          )}
-          {now < 2.4 && p.hook_behind_text && (
-            <strong className="caption" style={{ bottom: '75%' }}>
-              {p.hook_behind_text}
-            </strong>
-          )}
-          {p.callouts.filter(shown).map((t) => (
-            <div
-              key={t.index}
-              className="caption"
-              style={{
-                inset: '13.5% auto auto 50%',
-                transform: 'translateX(-50%)',
-                width: 'max-content',
-                maxWidth: '80%',
-                textAlign: 'left',
-                fontSize: '3.52cqmin',
-                padding: '2cqmin 3.4cqmin',
-                background: 'rgba(11,17,32,.9)',
-                borderRadius: '2.22cqmin',
-                border: '0.28cqmin solid',
-                borderColor:
-                  t.style === 'alert-red'
-                    ? 'var(--warning)'
-                    : t.style === 'emerald-win'
-                      ? 'var(--success)'
-                      : 'var(--gold)',
-              }}
-            >
-              {t.title}
-              <div style={{ fontSize: '2.4cqmin', color: 'var(--gold-hi)' }}>{t.subtitle}</div>
-            </div>
-          ))}
-          {fx && ['hud_track', 'counter_card'].includes(fx.effect) && (
-            <span className="caption" style={{ bottom: '50%', opacity: fx.intensity }}>
-              {fx.effect === 'counter_card' ? Math.floor((now - fx.time) * 100) : '◎'}
-            </span>
-          )}
-          {cue && (
-            <span
-              className="caption"
-              style={{
-                textTransform: caption === 'hormozi' ? 'uppercase' : undefined,
-                fontWeight: caption === 'dan-koe' ? 400 : undefined,
-                textShadow: caption === 'neon-glow' ? '0 0 6px currentColor' : undefined,
-                background: caption === 'box-pill' ? 'rgba(0,0,0,.5)' : undefined,
-              }}
-            >
-              {cue.words.map((w, j) => (
-                <span
-                  key={j}
-                  style={{
-                    color: (
-                      caption === 'karaoke'
-                        ? now >= w.t0
-                        : caption === 'tiktok-pop' && now >= w.t0 && now < w.t1
-                    )
-                      ? 'var(--gold-hi)'
-                      : undefined,
-                  }}
-                >
-                  {j ? ' ' : ''}
-                  {w.text}
-                </span>
-              ))}
-            </span>
-          )}
-          {safe && (
-            <span className="safe">
-              <i />
-              <i />
-              <i />
-            </span>
-          )}
-          {playing && music && musicTime >= 0 && musicTime < (p.music_duration || total) && (
-            <Sound at={musicTime} url={music} volume={p.music_volume} playing loop />
-          )}
-          {playing &&
-            p.sfx_cues.map((c, j) => {
-              const sound = shelf.sounds.find((x) => x.id === c.sfx_id)
-              const t = now - c.time
-              return sound && t >= 0 && t < (c.duration || sound.duration) ? (
-                <Sound key={j} at={t} url={sound.url} volume={c.gain} playing />
-              ) : null
-            })}
-        </div>
+                    objectFit: 'cover',
+                    left: pip ? '11%' : 0,
+                    top: pip ? '14%' : 0,
+                    width: pip ? '78%' : '100%',
+                    height: pip ? 'auto' : b.mode === 'split_top' ? '50%' : '100%',
+                    aspectRatio: pip ? '16/9' : undefined,
+                    border: pip ? '2px solid white' : undefined,
+                  }
+                  return asset.image ? (
+                    <img alt="" key={b.index} src={asset.url} style={style} />
+                  ) : (
+                    <Insert
+                      key={b.index}
+                      src={asset.url}
+                      time={now - b.timeline_start + (b.in_point || 0)}
+                      playing={playing}
+                      style={style}
+                    />
+                  )
+                })}
+                {p.vignette && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'radial-gradient(transparent 45%,rgba(0,0,0,.5))',
+                    }}
+                  />
+                )}
+              </div>
+            )}
+            {now < 2.4 && p.hook_behind_text && (
+              <strong className="caption" style={{ bottom: '75%' }}>
+                {p.hook_behind_text}
+              </strong>
+            )}
+            {p.callouts.filter(shown).map((t) => (
+              <div
+                key={t.index}
+                className="caption"
+                style={{
+                  inset: '13.5% auto auto 50%',
+                  transform: 'translateX(-50%)',
+                  width: 'max-content',
+                  maxWidth: '80%',
+                  textAlign: 'left',
+                  fontSize: '3.52cqmin',
+                  padding: '2cqmin 3.4cqmin',
+                  background: 'rgba(11,17,32,.9)',
+                  borderRadius: '2.22cqmin',
+                  border: '0.28cqmin solid',
+                  borderColor:
+                    t.style === 'alert-red'
+                      ? 'var(--warning)'
+                      : t.style === 'emerald-win'
+                        ? 'var(--success)'
+                        : 'var(--gold)',
+                }}
+              >
+                {t.title}
+                <div style={{ fontSize: '2.4cqmin', color: 'var(--gold-hi)' }}>{t.subtitle}</div>
+              </div>
+            ))}
+            {fx && ['hud_track', 'counter_card'].includes(fx.effect) && (
+              <span className="caption" style={{ bottom: '50%', opacity: fx.intensity }}>
+                {fx.effect === 'counter_card' ? Math.floor((now - fx.time) * 100) : '◎'}
+              </span>
+            )}
+            {cue && (
+              <span
+                className="caption"
+                style={{
+                  textTransform: caption === 'hormozi' ? 'uppercase' : undefined,
+                  fontWeight: caption === 'dan-koe' ? 400 : undefined,
+                  textShadow: caption === 'neon-glow' ? '0 0 6px currentColor' : undefined,
+                  background: caption === 'box-pill' ? 'rgba(0,0,0,.5)' : undefined,
+                }}
+              >
+                {cue.words.map((w, j) => (
+                  <span
+                    key={j}
+                    style={{
+                      color: (
+                        caption === 'karaoke'
+                          ? now >= w.t0
+                          : caption === 'tiktok-pop' && now >= w.t0 && now < w.t1
+                      )
+                        ? 'var(--gold-hi)'
+                        : undefined,
+                    }}
+                  >
+                    {j ? ' ' : ''}
+                    {w.text}
+                  </span>
+                ))}
+              </span>
+            )}
+            {safe && (
+              <span className="safe">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+            {playing && music && musicTime >= 0 && musicTime < (p.music_duration || total) && (
+              <Sound at={musicTime} url={music} volume={p.music_volume} playing loop />
+            )}
+            {playing &&
+              p.sfx_cues.map((c, j) => {
+                const sound = shelf.sounds.find((x) => x.id === c.sfx_id)
+                const t = now - c.time
+                return sound && t >= 0 && t < (c.duration || sound.duration) ? (
+                  <Sound key={j} at={t} url={sound.url} volume={c.gain} playing />
+                ) : null
+              })}
+          </div>
+        )}
       </div>
       {error && <span role="alert">{error}</span>}
       <div className="transport">
@@ -344,7 +371,7 @@ export function Preview(props: Props) {
           className="icon-btn"
           title={playing ? 'Tạm dừng' : 'Phát'}
           aria-label={playing ? 'Tạm dừng' : 'Phát'}
-          disabled={lost}
+          disabled={lost || waiting}
           onClick={() => {
             if (now >= total) seek(0)
             play(!playing)

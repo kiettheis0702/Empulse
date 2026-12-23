@@ -50,6 +50,29 @@ def media(repo, id):
     return str(labels.resolve_music(repo, id))
 
 
+@lru_cache(maxsize=16)
+def color_matrix(path, mtime_ns):
+    """Least-squares affine RGB approximation of the full red-fastest cube."""
+    import numpy as np
+
+    with path.open(encoding="utf-8-sig") as stream:
+        for line in stream:
+            if line.startswith("LUT_3D_SIZE"):
+                size = int(line.split()[1])
+                break
+        else:
+            raise ValueError("Thiếu kích thước LUT.")
+        outputs = np.loadtxt(line for line in stream if line.strip() and
+                             not line.lstrip().startswith(("DOMAIN_", "#")))
+    rgb = np.indices((size, size, size))[::-1].reshape(3, -1).T / (size - 1)
+    design = np.column_stack((rgb, np.ones(len(rgb))))
+    weights = np.linalg.lstsq(design, outputs, rcond=None)[0].T
+    matrix = np.eye(4, 5)
+    matrix[:3, :3] = weights[:, :3]
+    matrix[:3, 4] = weights[:, 3]
+    return matrix.ravel().tolist()
+
+
 def catalog(repo):
     from vidgen.catalog import AssetCatalog
     from vidgen.compose import CREATIVE, list_templates, load_meta
@@ -76,8 +99,10 @@ def catalog(repo):
                       description=labels.TEMPLATE_NOTES.get(k, m.get("description", ""))) for k, m in available.items()
                  if not any(p.startswith("_") for p in k.split("/"))]
     captions = [dict(id=k, name=n, note=d) for k, (n, d) in labels.CAPTION_LABELS.items()]
-    looks = [dict(id=k, name=n, note=d, css_filter=labels.LUT_METADATA[k]["css_filter"])
-             for k, (n, d) in labels.LOOK_LABELS.items() if assets.resolve_lut(k)]
+    # ShortsSettings still reads css_filter.
+    looks = [dict(id=k, name=n, note=d, css_filter=labels.LUT_METADATA[k]["css_filter"],
+                  matrix=color_matrix(path, path.stat().st_mtime_ns))
+             for k, (n, d) in labels.LOOK_LABELS.items() if (path := assets.resolve_lut(k))]
     profiles = [dict(id=k, name=n) for k, n in labels.PROFILE_NAMES.items() if k in assets.profiles]
     return dict(sounds=sounds, music=music, captions=captions, looks=[labels.ORIGINAL, *looks],
                 profiles=profiles, templates=templates, counts=dict(sounds=len(sounds), music=len(music),

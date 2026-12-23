@@ -1,3 +1,5 @@
+import { FieldSelect } from '../../shared/FieldSelect'
+import { empty } from './model'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Film, Plus, X } from 'lucide-react'
@@ -269,12 +271,21 @@ function Start({ params }: { params: URLSearchParams }) {
                       ]}
                     />
                   </div>
-                  <Pick
-                    name="Kiểu dựng"
-                    value={profile || shelf.profiles[0]?.id || ''}
-                    onChange={setProfile}
-                    items={shelf.profiles.map((p) => [p.id, p.name])}
-                  />
+                  {shelf === empty ? (
+                    <label>
+                      <span className="label">Kiểu dựng</span>
+                      <FieldSelect className="wide" disabled>
+                        <option>Đang tải…</option>
+                      </FieldSelect>
+                    </label>
+                  ) : (
+                    <Pick
+                      name="Kiểu dựng"
+                      value={profile || shelf.profiles[0]?.id || ''}
+                      onChange={setProfile}
+                      items={shelf.profiles.map((p) => [p.id, p.name])}
+                    />
+                  )}
                 </div>
                 <div className="start-actions">
                   <button className="btn-primary" disabled={off} onClick={start}>

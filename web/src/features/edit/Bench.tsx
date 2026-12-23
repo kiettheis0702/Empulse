@@ -1,3 +1,4 @@
+import { LookFilters } from '../../shared/work/LookFilters'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { MessageSquare, Sparkles, CircleCheck, FileX2 } from 'lucide-react'
@@ -10,6 +11,7 @@ import {
   clamp,
   clips,
   layout,
+  locate,
   remove,
   replace,
   split,
@@ -18,7 +20,7 @@ import {
   type Session,
 } from './model'
 import { Timeline, Menu } from './Timeline'
-import { Preview } from './Preview'
+import { Preview, PreviewPoster } from './Preview'
 import { Properties } from './Properties'
 import { useDocument } from './useDocument'
 import { useTranscript, exportMessage } from './editJobs'
@@ -63,6 +65,11 @@ export default function Bench({ id }: { id: string }) {
       {job && (
         <div className="running">
           <TaskCard job={job.state === 'cancelled' ? { ...job, state: 'interrupted' } : job} />
+        </div>
+      )}
+      {doc.data?.preparing && job && active(job) && (
+        <div className="stage-screen">
+          <PreviewPoster poster={doc.data.poster} />
         </div>
       )}
       {(doc.error || jobs.error) && <p role="alert">{(doc.error || jobs.error)?.message}</p>}
@@ -120,8 +127,9 @@ function Editor({
   }
   function del() {
     if (c) {
-      change(remove(p, c))
-      select(undefined)
+      const next = remove(p, c)
+      change(next)
+      select({ lane: 'film', i: locate(layout(next.segments).starts, now) })
     }
   }
   function add(lane: string) {
@@ -351,13 +359,16 @@ function Editor({
           ) : null}
         </div>
       ) : null}
+      <LookFilters looks={shelf.looks} />
       <div className="bench">
         <Preview
           {...{ p, shelf, now, seek, play, playing, timing }}
           assets={meta.assets}
           missing={meta.missing}
+          pending={meta.pending}
         />
         <Properties
+          pending={meta.pending}
           {...captions}
           stop={() => play(false)}
           playing={playing}

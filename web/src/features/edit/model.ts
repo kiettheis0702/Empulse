@@ -61,7 +61,8 @@ export type Clip = Selection & {
   title: string
 }
 export type Asset = {
-  url: string
+  poster?: string
+  url: string | null
   name: string
   duration?: number
   peaks: number[]
@@ -73,7 +74,7 @@ export type Shelf = {
   profiles: Named[]
   sounds: (Named & { url: string; gain: number; duration: number })[]
   music: (Named & { file: string; url: string })[]
-  looks: (Named & { css_filter: string })[]
+  looks: (Named & { matrix?: number[] })[]
   captions: Named[]
 }
 export type Session = {
@@ -81,6 +82,7 @@ export type Session = {
   title: string
   updated: number
   preparing?: boolean
+  poster?: string
   project: Project
   assets: Assets
   pending: string[]
