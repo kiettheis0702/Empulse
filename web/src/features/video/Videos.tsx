@@ -68,8 +68,10 @@ export default function Videos() {
   // and keeps the filters chosen meanwhile. A viewer opened from a link has no entry to go back to.
   const closing = useRef(false)
   function show(key: string) {
-    if (open) return update({ key })
-    go('video', { ...Object.fromEntries(params), key })
+    if (open) return update({ key, ban: '' })
+    const next = new URLSearchParams(params)
+    next.delete('ban')
+    go('video', { ...Object.fromEntries(next), key })
     history.replaceState({ viewer: true }, '')
   }
   function close() {

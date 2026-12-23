@@ -16,7 +16,9 @@ interface Props {
 
 export function VideoViewer({ video: v, read, close, missing, markMissing, chat }: Props) {
   const { params } = useRoute()
-  const [id, select] = useState(v.versions[0]?.id)
+  const requested = params.get('ban')
+  const [id, select] = useState(requested)
+  useEffect(() => select(requested), [requested])
   const [problem, report] = useState('')
   const x = v.versions.find((q) => q.id === id) ?? v.versions[0]
   const main = v.versions.filter((q) => q.kind === 'Video')

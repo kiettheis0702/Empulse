@@ -44,6 +44,7 @@ export type Session = Form & {
   template: string
   busy: boolean
   built?: boolean
+  trial?: boolean
   changed: boolean
   rhythm?: boolean
   approved?: string

@@ -99,7 +99,7 @@ export default function Script({ doc, change, selected, select, blur, shot, lock
                 <Still src={x.src} />
                 <span className="min-w-0">
                   <strong>
-                    {i + 1}. {x.title}
+                    {i + 1}. {x.title.replace(/\r?\n/g, ' ')}
                   </strong>
                   <small>{secs(x.seconds)}</small>
                 </span>
@@ -203,7 +203,8 @@ export default function Script({ doc, change, selected, select, blur, shot, lock
             <div>
               <label>
                 <span className="label">Tên cảnh</span>
-                <input
+                <textarea
+                  rows={1}
                   className="field title-field"
                   value={s.title}
                   onChange={(e) => edit({ title: e.target.value })}
@@ -246,8 +247,9 @@ export default function Script({ doc, change, selected, select, blur, shot, lock
               </div>
               <label>
                 <span className="label">Chữ cần nhấn</span>
-                <input
-                  className="field wide"
+                <textarea
+                  rows={1}
+                  className="field emphasis-field"
                   value={s.emphasis}
                   onChange={(e) => edit({ emphasis: e.target.value })}
                 />

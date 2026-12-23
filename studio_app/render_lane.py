@@ -23,6 +23,16 @@ from .worker import CODE, clean, repo_python
 from .projects import check_name, read_object, scenes as project_scenes
 
 ACTIVE = {"queued", "running", "approval"}
+
+
+def failure_message(step, log):
+    if "edge-tts failed after" in log or (step < 2 and "NoAudioReceived" in log):
+        return ("Dịch vụ giọng Edge không trả lời. Đợi vài phút rồi thử lại, "
+                "hoặc chọn giọng chạy trên máy trong Kịch bản.")
+    stage = "Giọng đọc" if step < 3 else "Hình từng cảnh" if step < 6 else "Ghép âm thanh và phụ đề"
+    return f"Dừng ở bước {stage}."
+
+
 # Run the repository CLI under its own interpreter. The CLI has no --out for
 # builds and writes the shared subtitle before muxing, so redirect OUTPUT_ROOT.
 BUILD = """
@@ -223,7 +233,12 @@ class RenderLane:
                     if job and (match := re.match(r"^\[([1-6])/6\]", line)):
                         with self.lock:
                             if job["state"] == "running":
-                                self._update(job, step=int(match[1]), stage=clean(line.strip()))
+                                self._update(job, step=int(match[1]), stage=clean(line.strip()), reason="")
+                    elif job and (retry := re.match(r"^\s*tts retry (\d+)/(\d+):", line)):
+                        with self.lock:
+                            if job["state"] == "running":
+                                self._update(job, reason="Dịch vụ giọng Edge chưa trả lời, "
+                                             f"đang thử lại lần {retry[1]} trên {retry[2]}.")
                     elif job and job["step"] == 5 and re.match(r"^  [\w.-]+: (cached|\d+ frames in)", line):
                         with self.lock:
                             if job["state"] == "running":
@@ -309,7 +324,8 @@ class RenderLane:
                 with self.lock:
                     if job["state"] in ACTIVE:
                         logging.exception("Render failed")
-                        self._update(job, state="failed", reason=clean(str(exc)))
+                        log = clean(str(exc))
+                        self._update(job, state="failed", reason=failure_message(job["step"], log), log=log)
                         self._report_failure(job)
 
     def _tell(self, job, text):
@@ -325,7 +341,7 @@ class RenderLane:
                   if before[-1:] == ["failed"] else
                   "Hãy tìm nguyên nhân. Nếu lỗi nằm trong tệp của dự án thì sửa rồi dựng lại một lần, "
                   "nếu không thì báo người dùng.")
-        self._tell(job, f"Dựng {job['slug']} không thành công. {job['reason']}\n{advice}")
+        self._tell(job, f"Dựng {job['slug']} không thành công. {job['reason']}\n{job['log']}\n{advice}")
 
     def _build(self, job, consent):
         slug, jid, cid = job["slug"], job["job_id"], job["conv_id"]
@@ -376,6 +392,6 @@ class RenderLane:
                     publish_hooks(self.projects, slug, sid, Path(stage))
                 artifact = self.projects.publish(slug, jid, sid, Path(stage))
                 self._event(job, "artifact", artifact)
-                self._update(job, state="done", artifact=artifact)
+                self._update(job, state="done", artifact=artifact, finished_at=time(), reason="")
                 self._tell(job, f"Đã dựng {slug}. Hãy xem lại chuỗi khung hình của "
                                 f"work/{slug}/versions/{jid}/ và báo kết quả. Không tự dựng lại.")

@@ -243,7 +243,7 @@ function Project({ initial, params }: { initial: Session; params: URLSearchParam
       doc.scenes.filter((x) => x.review === 'approved').length + '/' + doc.scenes.length + ' cảnh đã chốt',
     ],
     ['nhap', 'Bản nháp', rev ? 'Bản ' + rev.number : 'Chưa dựng'],
-    ['dung', 'Dựng', data.built ? 'Đã dựng' : 'Chưa dựng'],
+    ['dung', 'Dựng', data.trial ? 'Có bản thử' : data.built ? 'Đã dựng' : 'Chưa dựng'],
   ]
   const running = job && active(job)
   return (

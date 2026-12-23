@@ -157,3 +157,23 @@ def test_studio_fields_on_reimport(tmp_path):
     sc = result["scenes"][0]
     assert sc["ref"] == "tep:photo" and sc["mode"] == "tep" and sc["note"] == "Old note"
     assert create.Draft(tmp_path, "demo").read()["scenes"][0]["visual_source"]["path"]
+
+
+def test_preserve_scene_whitespace_through_handoff(tmp_path):
+    path = project(tmp_path)
+    original = dict(id="s1", title="  23 người.\nTrùng sinh nhật?\t ", narration=" \tLời một.\nLời hai.  ",
+                    visual_note="  Ảnh\nthử\t ", emphasis=["  Hai, ba\nbốn\t", "Chữ hai "])
+    path.write_text(json.dumps(dict(title="Demo", slug="demo", scenes=[original])))
+    data = create.load(tmp_path, "demo")
+    row = data["scenes"][0]
+    assert row["title"] == original["title"]
+    assert row["text"] == original["narration"]
+    assert row["note"] == original["visual_note"]
+    row["title"] = row["title"].replace("23", "24")
+    saved = create.save(tmp_path, "demo", data["base"], data, {})
+    assert saved["scenes"][0]["title"] == row["title"]
+    draft = create.Draft(tmp_path, "demo")
+    session = draft.read()
+    _, rev = draft.allocate_revision("demo")
+    spec, _ = draft._build_vidgen_spec_from_revision("demo", session, rev, tmp_path, preserve_source=True)
+    assert spec["scenes"][0] == {**original, "kind": "points", "title": row["title"]}
