@@ -11,6 +11,7 @@ from uuid import uuid4
 from vidgen.preprod import PreprodManager, _working_inputs_fingerprint, _normalize_scene_dict
 from vidgen.spec import slugify
 from . import Conflict
+from .create_shot import shot
 
 CHANGED = "Kịch bản gốc đã đổi ngoài Studio."
 
@@ -24,6 +25,20 @@ def base(data):
     fields = {k: v for k, v in data.items() if k not in
               ("revisions", "active_revision_id", "viewed_revisions", "metrics")}
     return sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def script_key(data):
+    """Track the editable content independently of notes, review and render history."""
+    scenes = [{k: v for k, v in scene_view(sc).items() if k != "review"} for sc in data["scenes"]]
+    return base(dict(title=data["title"], brief=data["brief"], scenes=scenes, voice=data["voice_config"],
+                     template=data["template"], aspect=data["aspect"]))
+
+
+def matches_revision(data, rev):
+    snap = rev["inputs_snapshot"]
+    return (_working_inputs_fingerprint(data) == rev["inputs_fingerprint"]
+            and all(data.get(k) == snap.get(k) for k in ("title", "template", "voice_config"))
+            and [x.get("emphasis") for x in data["scenes"]] == [x.get("emphasis") for x in snap["scenes"]])
 
 
 class Draft(PreprodManager):
@@ -44,11 +59,47 @@ class Draft(PreprodManager):
 
     def _read_raw_session(self, slug):
         if self.data is None:
-            self.data = super()._read_raw_session(slug)
-            if not self.original:
-                voice = json.loads(self.source.read_text("utf-8-sig")).get("voice") or {}
-                self.data["voice_config"]["voice_id"] = voice.get("name", "") if voice.get("provider") == "studio" else ""
+            if self.original:
+                s = self.data = super()._read_raw_session(slug)
+                if self.source.is_file() and digest(self.source) != s.get("source_snapshot_sha256"):
+                    clean = script_key(s) == s.get("imported_script")
+                    if "imported_script" not in s:
+                        clean = any(r["revision_id"] == s.get("approved_revision_id") and matches_revision(s, r)
+                                    for r in s.get("revisions", []))
+                    if clean:
+                        self.import_source()
+            else:
+                self.import_source()
         return self.data
+
+    def import_source(self):
+        old = self.data or {}
+        data = self._derive_session_from_project(self.slug)
+        voice = json.loads(self.source.read_text("utf-8-sig")).get("voice") or {}
+        data["voice_config"]["voice_id"] = voice.get("name", "") if voice.get("provider") in (
+            "studio", "voxcpm2", "vieneu") else ""
+        for key in ("revisions", "notes", "active_revision_id", "viewed_revisions", "metrics", "shared_assets"):
+            if key in old:
+                data[key] = old[key]
+        data["references"] += [r for r in old.get("references", []) if r.get("role") != "content_source"]
+        previous = {x["id"]: x for x in old.get("scenes", [])}
+        for sc in data["scenes"]:
+            prior = previous.get(sc["id"], {})
+            if prior.get("visual_note"):
+                sc["visual_note"] = prior["visual_note"]
+            vis = prior.get("visual_source", {})
+            if vis.get("studio_mode") and not sc["visual_source"].get("original_image_spec"):
+                sc["visual_source"] = dict(vis)
+            for key in ("studio_mode", "link", "ref"):
+                if key in vis:
+                    sc["visual_source"][key] = vis[key]
+        if old.get("voice_config", {}).get("voice_id") == data["voice_config"]["voice_id"]:
+            data["voice_config"] = old["voice_config"]
+        if any(r["revision_id"] == old.get("approved_revision_id") and matches_revision(data, r)
+               for r in data["revisions"]):
+            data["approved_revision_id"] = old["approved_revision_id"]
+        data["imported_script"] = script_key(data)
+        self.data = data
 
     def _write_raw_session(self, slug, session):
         self.data = session
@@ -99,18 +150,18 @@ def scene_view(sc):
 
 def view(d):
     s = d.read()
-    fp = _working_inputs_fingerprint(s)
     items = []
     for r in reversed(s.get("revisions", [])):
         if r["status"] != "ready":
             continue
         titles = {x["id"]: x.get("title", "") for x in r["inputs_snapshot"]["scenes"]}
         items.append(dict(id=r["revision_id"], number=r["revision_number"], seconds=r["total_duration_sec"],
-                          stale=fp != r["inputs_fingerprint"], viewed=r["revision_id"] in s["viewed_revisions"],
+                          stale=not matches_revision(s, r), viewed=r["revision_id"] in s["viewed_revisions"],
                           scenes=[dict(id=x["scene_id"], title=titles.get(x["scene_id"]), start=x["start_sec"],
                                        seconds=x["duration_sec"]) for x in r["scenes"]]))
     return dict(slug=d.slug, base=base(s), title=s["title"], aspect=s["aspect"], template=s["template"],
-                source=s.get("source_snapshot_sha256"), changed=s.get("source_snapshot_sha256") != digest(d.source),
+                source=s.get("source_snapshot_sha256"), latest=digest(d.source),
+                changed=s.get("source_snapshot_sha256") != digest(d.source),
                 brief=s["brief"], voice=s["voice_config"].get("voice_id", ""), scenes=[scene_view(x) for x in s["scenes"]],
                 rhythm=any(x.get("role") == "style_sample" for x in s["references"]),
                 revisions=items, approved=s.get("approved_revision_id"), notes=s.get("notes", []))
@@ -159,10 +210,25 @@ def create(repo, title, topic, aspect, duration, template, voice, sample=None):
 
 
 def load(repo, slug):
+    return view(Draft(repo, slug))
+
+
+def picture(repo, slug, sid):
+    for scene in Draft(repo, slug).read()["scenes"]:
+        if scene["id"] == sid:
+            return scene.get("visual_source", {}).get("path")
+    raise KeyError(sid)
+
+
+def reimport(repo, slug, expected, source):
     with locked(repo, slug) as d:
-        if not d.original:
-            d.read()
-            d.commit()
+        d.read(expected)
+        if not source or source != digest(d.source):
+            raise Conflict(CHANGED)
+        d.import_source()
+        if source != d.data["source_snapshot_sha256"]:
+            raise Conflict(CHANGED)
+        d.commit()
         return view(d)
 
 
@@ -230,6 +296,8 @@ def action(repo, slug, expected, op, revision, **args):
             if op == "approve":
                 d.approve_revision(slug, revision)
             else:
+                rev = next(r for r in s["revisions"] if r["revision_id"] == revision)
+                s["imported_script"] = script_key(rev["inputs_snapshot"])
                 try:
                     d.export_handoff_package(slug, revision_id=revision, apply_to_source=True, verify_source=True)
                 except ValueError as exc:
@@ -245,6 +313,8 @@ def action(repo, slug, expected, op, revision, **args):
 def animatic(repo, report, slug):
     with locked(repo, slug) as d:
         s = d.read()
+        if not d.original:
+            d.commit()
         s["scenes"] = [{**_normalize_scene_dict(x, i, d.path.parent), **x} for i, x in enumerate(s["scenes"])]
         for x in s["scenes"]:
             x["extra_data"].pop("studio_emphasis", None)
@@ -279,43 +349,6 @@ def dissect(repo, report, path, key):
                        for b in result.beats])
 
 
-def shot(repo, report, url, path, ref, scene):
-    import sys
-    from urllib.request import build_opener, ProxyHandler
-    from media_common.public_url import check_url, guard_connection
-    from playwright.sync_api import sync_playwright
-    from vidgen.render import launch_browser
-
-    check_url(url)
-    opener = build_opener(ProxyHandler({}))
-    report("Chụp trang")
-    with sync_playwright() as pw:
-        browser = launch_browser(pw)
-        page = browser.new_page(service_workers="block", java_script_enabled=False)
-        # On Windows asyncio creates a loopback socketpair when Playwright starts.
-        # Install the per-job network guard before the first navigation.
-        sys.addaudithook(guard_connection)
-
-        def load_public(route):
-            try:
-                check_url(route.request.url)
-                with opener.open(route.request.url, timeout=12) as response:
-                    body = response.read(16 * 1024 * 1024 + 1)
-                    if len(body) > 16 * 1024 * 1024:
-                        raise ValueError("Tệp quá lớn.")
-                    route.fulfill(body=body, content_type=response.headers.get("Content-Type", "text/plain"))
-            except Exception:
-                route.abort()
-
-        page.route("**/*", load_public)
-        response = page.goto(url, timeout=30000)
-        if not response or not response.ok:
-            raise ValueError("Không tải được trang web.")
-        page.screenshot(path=path)
-        browser.close()
-    return dict(ref=ref, scene=scene)
-
-
 def hooks(repo, slug, expected, obj):
     with locked(repo, slug) as d:
         s = d.read()
@@ -329,6 +362,7 @@ def hooks(repo, slug, expected, obj):
         return view(d)
 
 
-METHODS = {"create.list": recent, "create.new": create, "create.get": load, "create.save": save,
+METHODS = {"create.list": recent, "create.new": create, "create.get": load, "create.picture": picture,
+           "create.save": save, "create.reimport": reimport,
            "create.action": action, "create.hooks": hooks}
 JOBS = {"animatic": animatic, "dissect": dissect, "shot": shot}

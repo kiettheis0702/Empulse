@@ -24,3 +24,30 @@ it('chỉ dùng keepalive với thân nhỏ, giữ nguyên văn bản dài và g
     vi.unstubAllGlobals()
   }
 })
+
+import { costs, type Plan } from './BuildStatus'
+it('mô tả tiếng Việt theo nhóm cảnh, giọng cả bài và câu mở đầu', () => {
+  const call = (scene_id: string, stage = 'video', provider = 'higgsfield', opening?: number) => ({
+    scene_id,
+    stage,
+    provider,
+    model: 'secret',
+    detail: 'text',
+    opening,
+  })
+  const price = (...calls: ReturnType<typeof call>[]) =>
+    costs({ calls, scenes: ['a', 'b', 'c', 'd', 'e', 'f'] } as Plan)
+  const end = ' Studio không biết trước giá.'
+  expect(price(call('a'), call('d'))).toBe(
+    '2 cảnh cần gọi dịch vụ tính phí: cảnh 1 và cảnh 4 dùng video AI (Higgsfield).' + end,
+  )
+  expect(price(call('a'), call('d'), call('f'))).toBe(
+    '3 cảnh cần gọi dịch vụ tính phí: cảnh 1, 4 và 6 dùng video AI (Higgsfield).' + end,
+  )
+  expect(price(call('b', 'tts', 'gemini'))).toBe(
+    '1 cảnh cần gọi dịch vụ tính phí: cảnh 2 dùng giọng đọc AI (Gemini).' + end,
+  )
+  expect(
+    price(call('all-scenes', 'tts', 'openai'), call('v1', 'tts', 'openai', 2), call('v2', 'tts', 'openai', 3)),
+  ).toBe('Cả video dùng giọng đọc AI (OpenAI); câu mở đầu 2 và 3 dùng giọng đọc AI (OpenAI).' + end)
+})

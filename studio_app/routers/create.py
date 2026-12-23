@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from media_common.public_url import check_url
-from ..projects import check_name, read_object
+from ..projects import check_name
 from ..sources import kind
 
 router = APIRouter(prefix="/v1/create")
@@ -41,6 +41,11 @@ class Edit(BaseModel):
     scenes: list[Scene]
     brief: dict
     voice: str
+
+
+class Reimport(BaseModel):
+    base: str
+    source: str
 
 
 class Command(BaseModel):
@@ -124,6 +129,18 @@ def session(request: Request, slug: str):
     return public(state, state.worker.call("create.get", slug=slug))
 
 
+@router.post("/sessions/{slug}/reimport")
+def reimport(request: Request, slug: str, body: Reimport):
+    state = checked(request.app.state, slug)
+    runner = state.chat_runner
+    with runner.lock:
+        if runner.lane.active(slug):
+            raise HTTPException(409, "Dự án đang dựng.")
+        sid = runner.projects.snapshot(slug)
+        data = state.worker.call("create.reimport", slug=slug, expected=body.base, source=body.source)
+        return dict(public(state, data), snapshot=sid)
+
+
 @router.patch("/sessions/{slug}")
 def save(request: Request, slug: str, body: Edit):
     state = checked(request.app.state, slug)
@@ -168,15 +185,12 @@ def preview(request: Request, slug: str, revision: str):
 
 @router.get("/sessions/{slug}/picture/{sid}")
 def picture(request: Request, slug: str, sid: str):
-    projects = checked(request.app.state, slug).chat_runner.projects
-    data = read_object(projects.path("projects", slug, "preprod.json"))
-    for sc in data.get("scenes", []):
-        if sc["id"] == sid:
-            name = sc.get("visual_source", {}).get("path")
-            if name and not Path(name).is_absolute() and ".." not in Path(name).parts:
-                path = projects.path("projects", slug, name)
-                if path.is_file() and kind(path) == "image":
-                    return FileResponse(path)
+    state = checked(request.app.state, slug)
+    name = state.worker.call("create.picture", slug=slug, sid=sid)
+    if name and not Path(name).anchor and ".." not in Path(name).parts:
+        path = state.chat_runner.projects.path("projects", slug, name)
+        if path.is_file() and kind(path) == "image":
+            return FileResponse(path)
     raise HTTPException(404)
 
 

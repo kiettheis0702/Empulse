@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, MessageSquare } from 'lucide-react'
+import { ChevronRight, MessageSquare, Sparkles } from 'lucide-react'
 import { api } from '../../shared/api'
 import { active, getSource, useAutosave, useJobs, WorkBar, TaskCard, type Job } from '../../shared/work'
 import { useApp } from '../../shell/app'
@@ -90,12 +90,40 @@ function Project({ initial, params }: { initial: Session; params: URLSearchParam
     addEventListener('beforeunload', warn)
     return () => removeEventListener('beforeunload', warn)
   }, [])
-  function accept(result: Session) {
-    if (dirty.current || !save.reset(result.base)) return
+  function accept(result: Session, discard = false) {
+    if ((!discard && dirty.current) || !save.reset(result.base)) return
+    if (discard) {
+      sessionStorage.removeItem(backup)
+      dirty.current = null
+    }
     fresh.current++
     server.current = result
     set(result)
     write(form(result))
+  }
+  async function reloadDraft() {
+    const pending = dirty.current
+    wait(true)
+    error('')
+    try {
+      const result = await api<Session>(url)
+      if (pending !== dirty.current) return
+      accept(result, true)
+      const selected = params.get('canh')
+      if (selected && selected !== '-1' && !result.scenes.some((x) => x.id === selected))
+        navigate(step, result.scenes[0]?.id ?? '-1')
+    } catch (e) {
+      error((e as Error).message)
+    } finally {
+      wait(false)
+    }
+  }
+  function importSource() {
+    void run(async () => {
+      const current = server.current
+      const result = await api<Session>(url + '/reimport', { base: current.base, source: current.latest })
+      accept(result)
+    })
   }
   useEffect(() => {
     let stopped = false
@@ -204,7 +232,7 @@ function Project({ initial, params }: { initial: Session; params: URLSearchParam
       startChat({
         slug,
         title: doc.title,
-        text: text + ' Đọc projects/' + slug + '/preprod.json trước khi sửa.',
+        text: text + ' Đọc projects/' + slug + '/preprod.json nếu có và project.json trước khi sửa.',
       }),
     )
   }
@@ -260,13 +288,26 @@ function Project({ initial, params }: { initial: Session; params: URLSearchParam
         ) : null}
       </WorkBar>
       {save.status === 'conflict' ? (
-        <p className="work-note" role="alert">
-          AI vừa sửa kịch bản. Nội dung bạn đang gõ vẫn còn ở đây.
-        </p>
+        <div className="work-note" role="status">
+          <Sparkles aria-hidden />
+          AI vừa sửa kịch bản này trong Trò chuyện. Nội dung bạn đang gõ vẫn còn ở đây.
+          <button className="btn quiet" disabled={waiting} onClick={reloadDraft}>
+            Xem bản mới
+          </button>
+          {issue}
+        </div>
+      ) : data.changed ? (
+        <div className="work-note" role="status">
+          Kịch bản gốc đã đổi ngoài Studio.
+          <button className="btn quiet" disabled={waiting} onClick={importSource}>
+            Lấy kịch bản mới
+          </button>
+          {issue}
+        </div>
       ) : (
-        (data.changed || issue || data.busy) && (
+        (issue || data.busy) && (
           <p className="work-note" role="status">
-            {data.changed ? 'Kịch bản gốc đã đổi ngoài Studio.' : issue || 'AI đang sửa dự án này.'}
+            {issue || 'AI đang sửa dự án này.'}
           </p>
         )
       )}
@@ -282,7 +323,9 @@ function Project({ initial, params }: { initial: Session; params: URLSearchParam
             change={change}
             selected={params.get('canh')}
             select={(id) => navigate('kich-ban', id)}
-            blur={save.onBlur}
+            blur={() => {
+              if (save.status === 'dirty') void save.onBlur()
+            }}
             shot={capture}
             locked={!!data.rhythm}
           />

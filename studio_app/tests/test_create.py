@@ -100,5 +100,39 @@ def test_real_round_trip(client, tmp_path, slug):
         assert new["scenes"][0][key] == old["scenes"][0][key]
     assert new["unknown"] == old["unknown"]
     assert all(p.read_bytes() == b for p, b in js.items())
+    new["title"] = "Changed after approval"
+    source.write_text(json.dumps(new))
+    reopened = ok(client.get(url))
+    if slug == "thu-bau-troi-xanh":
+        assert reopened["changed"] and reopened["scenes"][0]["text"] == "Đang sửa"
+    else:
+        assert not reopened["changed"] and reopened["title"] == new["title"]
+        assert reopened["revisions"][0]["stale"]
     ok(client.post(f"/v1/videos/{slug}/restore/{result['snapshot']}"))
     assert source.read_bytes() == saved
+
+
+def test_reimport_keeps_history_and_studio_fields(client, tmp_path):
+    client.get("/studio/")
+    target = tmp_path / "projects/demo/project.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(dict(title="Old", slug="demo", scenes=[dict(id="s1", narration="Hi")])))
+    url = "/v1/create/sessions/demo"
+    original = ok(client.get(url))
+    form = edit(original, "Working")
+    form["scenes"][0].update(mode="web", link="https://example.org", note="My drawing")
+    data = ok(client.patch(url, json=form))
+    assert wait(client, ok(client.post(url + "/animatic")))["state"] == "done"
+    data = ok(client.post(url + "/actions/note", json=dict(base=data["base"], revision="v1", text="My note")))
+    target.write_text(json.dumps(dict(title="New", slug="demo", scenes=[dict(id="s1", narration="New")])))
+    current = ok(client.get(url))
+    assert current["changed"] and current["scenes"][0]["text"] == "Working"
+    resp = ok(client.post(url + "/reimport", json=dict(base=current["base"], source=current["latest"])))
+    assert not resp["changed"] and resp["title"] == "New"
+    assert resp["revisions"][0]["stale"] and resp["notes"][0]["text"] == "My note"
+    scene = resp["scenes"][0]
+    assert scene["text"] == "New" and scene["mode"] == "web"
+    assert scene["link"] == "https://example.org" and scene["note"] == "My drawing"
+    snap = client.app.state.chat_runner.projects.snapshots / resp["snapshot"] / "preprod.json"
+    assert json.loads(snap.read_bytes())["scenes"][0]["narration"] == "Working"
+    assert client.post(url + "/reimport", json=dict(base=current["base"], source=current["latest"])).status_code == 409

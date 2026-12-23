@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Play, X, Check, Circle, LoaderCircle } from 'lucide-react'
+import { Image, MessageSquare, Play, X, Check, Circle, LoaderCircle } from 'lucide-react'
 import { clock } from '../../shared/work'
 import { usePlayback } from '../../shared/Player'
 import type { Revision } from './model'
@@ -10,6 +10,7 @@ type Call = {
   provider: string
   stage: string
   scene_id: string
+  opening?: number
   detail: string
 }
 export type Plan = {
@@ -23,6 +24,9 @@ export type Plan = {
   openings: string[]
   qa: {
     ok: boolean
+    issues?: string[]
+    overlap?: boolean
+    unreadable?: boolean
     count?: number
     issue?: string
     scene?: number
@@ -41,7 +45,17 @@ export type Render = {
   scene_step?: number
   scene_total?: number
 }
-export function Frames({ scene, frames, close }: { scene?: number; frames: Frame[]; close: () => void }) {
+export function Frames({
+  scene,
+  frames,
+  close,
+  overlap,
+}: {
+  scene?: number
+  frames: Frame[]
+  close: () => void
+  overlap?: boolean
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current!
@@ -51,7 +65,9 @@ export function Frames({ scene, frames, close }: { scene?: number; frames: Frame
   return createPortal(
     <dialog className="chooser" ref={ref} onCancel={close} aria-labelledby="chooser-title">
       <header>
-        <h2 id="chooser-title">Chữ đè hình ở cảnh {scene}</h2>
+        <h2 id="chooser-title">
+          {overlap ? 'Chữ đè hình' : 'Ảnh lỗi'} ở cảnh {scene}
+        </h2>
         <button className="icon-btn" title="Đóng" aria-label="Đóng" onClick={close}>
           <X />
         </button>
@@ -113,31 +129,54 @@ export function Progress({ job, stop }: { job: Render; stop: () => void }) {
     </div>
   )
 }
+const services: Record<string, string> = {
+  tts: 'giọng đọc AI',
+  whisper: 'chép lời tự động',
+  image: 'hình ảnh AI',
+  video: 'video AI',
+  stock: 'tư liệu',
+  website: 'ảnh chụp trang web',
+}
+const providers: Record<string, string> = {
+  openai: 'OpenAI',
+  fpt: 'FPT',
+  fal: 'fal.ai',
+  higgsfield: 'Higgsfield',
+  gemini: 'Gemini',
+}
+
+function numbers(values: Set<number>, unit: string) {
+  const list = [...values].sort((a, b) => a - b)
+  if (list.length < 2) return String(list[0])
+  const last = list.pop()
+  return list.join(', ') + ' và ' + (list.length === 1 && unit ? unit + ' ' : '') + last
+}
 export function costs(plan: Plan) {
   const { calls, scenes } = plan
   if (!calls.length) return plan.external ? 'Không tốn phí.' : 'Không tốn phí. Giọng đọc và hình đều chạy trên máy.'
-  const indices = calls.map((c) => scenes.indexOf(c.scene_id) + 1)
-  if (
-    calls.length === 2 &&
-    indices.every(Boolean) &&
-    calls.every(
-      (c) => c.stage === 'video' && c.provider.toLowerCase() === 'higgsfield' && c.model === calls[0].model,
-    )
-  )
-    return (
-      '2 cảnh cần gọi dịch vụ tính phí: cảnh ' +
-      indices[0] +
-      ' và cảnh ' +
-      indices[1] +
-      ' dùng video AI (Higgsfield). Studio không biết trước giá.'
-    )
-  return (
-    calls
-      .map((c, i) =>
-        [indices[i] ? 'Cảnh ' + indices[i] : c.scene_id, c.stage, c.provider, c.model, c.detail].join(' · '),
-      )
-      .join('. ') + '. Studio không biết trước giá.'
-  )
+  const groups = new Map<string, { unit: string; indices: Set<number>; description: string }>()
+  const affected = new Set<number>()
+  for (const call of calls) {
+    const index = call.opening ?? scenes.indexOf(call.scene_id?.split('[')[0]) + 1
+    const unit = call.opening ? 'câu mở đầu' : index ? 'cảnh' : 'cả video'
+    if (unit === 'cảnh') affected.add(index)
+    const provider = providers[call.provider?.toLowerCase()] ?? 'dịch vụ bên ngoài'
+    const description = (services[call.stage] ?? 'dịch vụ AI') + ' (' + provider + ')'
+    const key = unit + description
+    if (!groups.has(key)) groups.set(key, { unit, description, indices: new Set() })
+    groups.get(key)!.indices.add(index)
+  }
+  const parts = [...groups.values()]
+    .map(({ unit, indices, description }) => {
+      const label = unit === 'cả video' ? unit : unit + ' ' + numbers(indices, unit === 'cảnh' ? unit : '').trim()
+      return label + ' dùng ' + description
+    })
+    .join('; ')
+  const text =
+    affected.size && [...groups.values()].every((g) => g.unit === 'cảnh')
+      ? affected.size + ' cảnh cần gọi dịch vụ tính phí: ' + parts
+      : parts.charAt(0).toUpperCase() + parts.slice(1)
+  return text + '. Studio không biết trước giá.'
 }
 
 export function Approved({ rev, count, session }: { rev: Revision; count: number; session: { aspect: string } }) {
@@ -230,6 +269,47 @@ export function Quality({
           </span>
         </label>
       ))}
+    </div>
+  )
+}
+export function qaSummary(qa: Plan['qa']) {
+  if (qa.ok) return 'Không có chữ đè hình.' + (qa.count ? ' Đã kiểm ' + qa.count + ' khung ở 3 cỡ màn hình.' : '')
+  if (qa.unreadable) return 'Không kiểm được hình.'
+  const count = (qa.issues?.length ?? 1) - 1
+  const first = qa.missing
+    ? 'Chưa có hình để kiểm tra.'
+    : qa.issue
+      ? 'Cảnh ' + qa.scene + ': ' + qa.issue
+      : 'Không kiểm được hình.'
+  return first + (count > 0 ? ' Còn ' + count + ' chỗ khác.' : '')
+}
+
+export function QaActions({ qa, show, ask }: { qa: Plan['qa']; show: () => void; ask: (text: string) => void }) {
+  const errors = qa.issues?.join('\n') || qa.output || qaSummary(qa)
+  const actions = (
+    <>
+      {!!qa.frames?.length && (
+        <button className="btn quiet" onClick={show}>
+          <Image />
+          Xem ảnh lỗi
+        </button>
+      )}
+      <button className="btn quiet" onClick={() => ask('Sửa tất cả các lỗi sau trong video.\n' + errors)}>
+        <MessageSquare />
+        Nhờ AI sửa
+      </button>
+    </>
+  )
+  if (!qa.unreadable) return <div className="more under">{actions}</div>
+  return (
+    <div className="more">
+      <details>
+        <summary>Chi tiết lỗi</summary>
+        <pre className="meta" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+          {qa.output}
+        </pre>
+      </details>
+      <div className="under">{actions}</div>
     </div>
   )
 }

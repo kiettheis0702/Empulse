@@ -1,4 +1,6 @@
 """One independent render worker. ViVoice's GPU queue stays available to vidgen."""
+from concurrent.futures import Future
+from copy import deepcopy
 import hashlib
 import json
 import logging
@@ -68,10 +70,10 @@ def undrawn(path):
 def calls(plan, hooks):
     paid = [a for a in plan["actions"] if a["paid"] and not a["cached"]]
     # hooks synthesizes each alternative independently of continuous narration.
-    for h in hooks.get("hook_variants", []):
+    for index, h in enumerate(hooks.get("hook_variants", []), 2):
         for a in plan["actions"]:
             if a.get("stage") == "tts" and a["paid"]:
-                paid.append(dict(a, scene_id=h.get("id"), cached=False, detail=h.get("narration")))
+                paid.append(dict(a, scene_id=h.get("id"), opening=index, cached=False, detail=h.get("narration")))
                 break
     return [{k: clean(v) if isinstance(v, str) else v for k, v in a.items()} for a in paid]
 
@@ -96,6 +98,7 @@ class RenderLane:
         self.jobs = {}
         self.pending = {}
         self.tickets = {}
+        self.checks = {}
         self.closed = False
         self.trees = {}
         for row in self.db.query("SELECT * FROM renders"):
@@ -252,13 +255,34 @@ class RenderLane:
         return path, digest, plan
 
     def check(self, slug):
-        while self.free_gib() < 8:
-            if self.closed:
-                raise ValueError("Studio đang tắt.")
-            sleep(1)
+        # A browser can leave while the CLI is still writing the report. Reuse that
+        # invocation on return, without holding the chat lock during the wait.
+        key = slug.casefold()
+        with self.lock:
+            pending = self.checks.get(key)
+            if pending is None:
+                free = self.free_gib()
+                if free < 8:
+                    return {"waiting_ram": round(free, 2)}
+                self.checks[key] = future = Future()
+        if pending is not None:
+            return deepcopy(pending.result())
+        try:
+            result = self._check(slug)
+            future.set_result(result)
+            return deepcopy(result)
+        except Exception as exc:
+            future.set_exception(exc)
+            raise
+        finally:
+            with self.lock:
+                del self.checks[key]
+
+    def _check(self, slug):
         path, digest, plan = self._plan(slug)
         code, output = self._command(["-c", PREFLIGHT, "qa", str(path), "--widths", "320,360,736"], check=False)
-        return dict(plan=plan, digest=digest, undrawn=undrawn(path), qa=dict(ok=code == 0, output=clean(output[-8000:])))
+        return dict(plan=plan, digest=digest, undrawn=undrawn(path),
+                    qa=dict(ok=code == 0, unreadable=code not in (0, 1), output=clean(output[-8000:])))
 
     def answer(self, cid, rid, body):
         with self.lock:

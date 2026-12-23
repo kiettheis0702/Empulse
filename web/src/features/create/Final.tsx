@@ -1,17 +1,18 @@
 import { useEffect, useState, useRef, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  CircleAlert,
-  CircleCheck,
-  Clapperboard,
-  Flag,
-  Image,
-  MessageSquare,
-  RefreshCw,
-  TriangleAlert,
-} from 'lucide-react'
+import { CircleAlert, CircleCheck, Clapperboard, Flag, MessageSquare, RefreshCw, TriangleAlert } from 'lucide-react'
 import { api } from '../../shared/api'
-import { type Plan, type Render, Approved, costs, Frames, Progress, Quality } from './BuildStatus'
+import {
+  type Plan,
+  type Render,
+  Approved,
+  costs,
+  Frames,
+  Progress,
+  Quality,
+  qaSummary,
+  QaActions,
+} from './BuildStatus'
 import { FieldSelect } from '../../shared/FieldSelect'
 
 import { go } from '../../shell/route'
@@ -48,11 +49,11 @@ export default function Final({ session, ask, accept }: Props) {
   })
   const job = status.data?.jobs?.at(-1)
   const busy = job && ['queued', 'running', 'approval'].includes(job.state)
-  async function inspect() {
-    const res = await fetch('/v1/' + url + '/check', { method: 'POST' })
+  async function inspect({ signal }: { signal: AbortSignal }) {
+    const res = await fetch('/v1/' + url + '/check', { method: 'POST', signal })
     const data = await res.json()
     if (!res.ok) throw Error(data.detail)
-    return data as Plan
+    return data as Plan | { waiting_ram: number }
   }
   const check = useQuery({
     queryKey: ['create', 'check', url, session.source],
@@ -61,9 +62,11 @@ export default function Final({ session, ask, accept }: Props) {
     retry: false,
     refetchOnWindowFocus: false,
     staleTime: 1000,
+    refetchInterval: (q) => (q.state.data && 'waiting_ram' in q.state.data ? 3000 : false),
     queryFn: inspect,
   })
-  const plan = check.data
+  const ram = check.data && 'waiting_ram' in check.data ? check.data.waiting_ram : undefined
+  const plan = check.data && 'digest' in check.data ? check.data : undefined
   useEffect(() => {
     if (plan) {
       edit(plan.openings)
@@ -75,7 +78,12 @@ export default function Final({ session, ask, accept }: Props) {
   if (!plan)
     return (
       <div className="work-note" role="status">
-        {!session.source ? 'Chưa có bản nháp đã chốt' : check.error?.message || 'Kiểm tra trước khi dựng'}
+        {!session.source
+          ? 'Chưa có bản nháp đã chốt'
+          : check.error?.message ||
+            (ram !== undefined
+              ? 'Chờ đủ 8 GB RAM trống. Đang còn ' + ram.toLocaleString('vi-VN') + ' GB.'
+              : 'Đang kiểm tra trước khi dựng…')}
         {check.error && (
           <button className="btn quiet" onClick={() => check.refetch()}>
             Kiểm lại
@@ -103,12 +111,14 @@ export default function Final({ session, ask, accept }: Props) {
           texts: checked,
         })
         savedSelection.current = checked
-        current = await client.fetchQuery({
+        const updated = await client.fetchQuery({
           queryKey: ['create', 'check', url, next.source],
           queryFn: inspect,
           retry: false,
         })
         accept(next)
+        if ('waiting_ram' in updated) return
+        current = updated
         if ((current.hook_calls ?? current.calls).length || current.undrawn) {
           error('Kế hoạch đã thay đổi. Hãy kiểm tra lại chi phí.')
           return
@@ -168,19 +178,17 @@ export default function Final({ session, ask, accept }: Props) {
   }
   const title = preview ? 'Dựng bản thử' : 'Dựng bản cuối'
   const count = session.notes.filter((n) => n.revision_id === rev?.id && n.status === 'open').length
-  const warning = qa.ok
-    ? 'Không có chữ đè hình.' + (qa.count ? ' Đã kiểm ' + qa.count + ' khung ở 3 cỡ màn hình.' : '')
-    : qa.missing
-      ? 'Chưa có hình để kiểm tra.'
-      : qa.issue
-        ? 'Cảnh ' + qa.scene + ': ' + qa.issue
-        : qa.output
   return (
     <div className="work-scroll">
       <div className="final">
         <div>
           <section aria-label="Kiểm tra trước khi dựng">
             <h2 style={{ marginBottom: 10 }}>Kiểm tra trước khi dựng</h2>
+            {check.isFetching && (
+              <p className="meta" role="status">
+                Đang kiểm tra trước khi dựng…
+              </p>
+            )}
             <div className="checks">
               {undrawn
                 ? row(
@@ -229,24 +237,11 @@ export default function Final({ session, ask, accept }: Props) {
               )}
               {row(
                 'Chữ và vùng an toàn',
-                warning,
+                qaSummary(qa),
                 qa.ok ? 'ok' : 'fix',
                 'Kiểm lại',
                 again,
-                !qa.ok && !qa.missing && (
-                  <div className="more under">
-                    {!!qa.frames?.length && (
-                      <button className="btn quiet" onClick={() => show(true)}>
-                        <Image />
-                        Xem ảnh lỗi
-                      </button>
-                    )}
-                    <button className="btn quiet" onClick={() => ask(warning)}>
-                      <MessageSquare />
-                      Nhờ AI sửa
-                    </button>
-                  </div>
-                ),
+                !qa.ok && !qa.missing && <QaActions qa={qa} ask={ask} show={() => show(true)} />,
               )}
               {row(
                 'Câu mở đầu',
@@ -385,7 +380,9 @@ export default function Final({ session, ask, accept }: Props) {
           )}
         </div>
         {rev && <Approved session={session} rev={rev} count={count} />}
-        {modal && qa.frames && <Frames scene={qa.scene} frames={qa.frames} close={() => show(false)} />}
+        {modal && qa.frames && (
+          <Frames scene={qa.scene} overlap={qa.overlap} frames={qa.frames} close={() => show(false)} />
+        )}
       </div>
     </div>
   )

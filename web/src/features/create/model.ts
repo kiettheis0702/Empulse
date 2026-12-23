@@ -39,6 +39,7 @@ export type Session = Form & {
   slug: string
   base: string
   source: string | null
+  latest?: string | null
   aspect: string
   template: string
   busy: boolean

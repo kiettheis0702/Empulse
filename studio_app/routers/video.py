@@ -105,6 +105,8 @@ def openings(slug: str, body: Openings, request: Request, runner=Depends(service
 def check(slug: str, runner=Depends(service)):
     # FastAPI runs synchronous routes on its thread pool. Never compose here (would run TTS).
     data = runner.lane.check(slug)
+    if "waiting_ram" in data:
+        return data
     path = runner.projects.project(slug)
     obj = read_object(path)
     if hashlib.sha256(path.read_bytes()).hexdigest() != data["digest"]:
@@ -120,25 +122,52 @@ def check(slug: str, runner=Depends(service)):
                         if x.get("narration")]
     data["scenes"] = [sid for sid, _ in scenes(obj)]
     root = runner.projects.path("work", slug, "qa")
-    report = read_object(root / "qa-report.json")
     qa = data["qa"]
-    if report.get("slug") == slug:
-        qa["count"] = report["total_frames_checked"]
-        for index, item in enumerate(report["scenes"], 1):
-            if not item["issues"]:
-                continue
-            issue = item["issues"][0]
-            qa.update(scene=index, issue=clean(str(issue.get("detail") or issue["type"])),
-                      missing=issue["type"] == "missing_html")
-            if not qa["missing"]:
-                prefix = f"/v1/videos/{slug}/qa/"
-                names = [(f"{item['id']}-w{w}.jpg", w) for w in (320, 360, 736)]
-                if "viewport" not in issue and "t" in issue:
-                    names = [(f"{item['id']}-{issue['t']:05.2f}.jpg", None)]
-                qa["frames"] = [dict(url=prefix + name, width=w) for name, w in names
-                                if (root / "frames" / name).is_file()]
-            break
+    try:
+        report = read_object(runner.projects.path("work", slug, "qa", "qa-report.json"))
+        if qa.get("unreadable") or report.get("slug") != slug:
+            raise ValueError
+        qa.update(describe_qa(slug, root, report))
+    except (KeyError, TypeError, AttributeError, ValueError):
+        qa.update(ok=False, unreadable=True)
     return data
+
+
+ISSUES = {
+    "text_overlap": "Hai dòng chữ đè lên nhau", "text_hits_shape": "Chữ đè lên hình",
+    "text_hits_stroke": "Chữ đè lên nét vẽ", "text_overflows_container": "Chữ tràn khỏi khung chứa",
+    "out_of_frame": "Chữ nằm ngoài khung hình", "safe_zone_top": "Chữ quá sát mép trên",
+    "safe_zone_tiktok": "Chữ nằm ngoài vùng an toàn", "text_density_high": "Quá nhiều chữ trên màn hình",
+    "long_text_block": "Đoạn chữ quá dài", "missing_html": "Chưa có hình để kiểm tra",
+    "js_error": "Lỗi khi vẽ hình", "pageerror": "Lỗi khi chạy cảnh",
+}
+
+
+def describe_qa(slug, root, report):
+    rows = [(i, sc["id"], issue) for i, sc in enumerate(report["scenes"], 1) for issue in sc["issues"]]
+    result = dict(count=report["total_frames_checked"], ok=not rows, issues=[])
+    if not rows:
+        if not result["count"] or report.get("ok") is False:
+            raise ValueError
+        return result
+    for number, sid, issue in rows:
+        kind = issue["type"]
+        label = ISSUES.get(kind, "Hình chưa đạt yêu cầu")
+        texts = [f'“{issue[k]}”' for k in ("text", "a", "b") if issue.get(k)]
+        message = clean(label + (" — " + " và ".join(texts) if texts else "")) + "."
+        if not result["issues"]:
+            result.update(scene=number, issue=message, missing=kind == "missing_html",
+                          overlap=kind in ("text_hits_shape", "text_hits_stroke"))
+        detail = clean(str({k: v for k, v in issue.items() if k not in ("text", "a", "b")}))
+        result["issues"].append(f"Cảnh {number}: {message} {detail}")
+    _, sid, issue = rows[0]
+    check_name(sid)
+    names = [(f"{sid}-w{w}.jpg", w) for w in (320, 360, 736)]
+    if "viewport" not in issue and "t" in issue:
+        names = [(f"{sid}-{issue['t']:05.2f}.jpg", None)]
+    result["frames"] = [dict(url=f"/v1/videos/{slug}/qa/{name}", width=w) for name, w in names
+                        if not result["missing"] and (root / "frames" / name).is_file()]
+    return result
 
 
 @router.get("/{slug}/qa/{name}")
