@@ -576,7 +576,7 @@
   .chat-pick > svg:last-child {
     display: none;
   }
-  .effort-pick[data-set='true'] {
+  .effort-pick[data-set='true']:enabled {
     color: var(--accent);
   }
 }

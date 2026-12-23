@@ -1923,7 +1923,7 @@ input.field.wide {
   .effort-pick > span {
     display: none;
   }
-  .effort-pick[data-set='true'] {
+  .effort-pick[data-set='true']:enabled {
     color: var(--accent);
   }
 }
