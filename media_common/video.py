@@ -9,6 +9,21 @@ from pathlib import Path
 from typing import Any
 
 
+STRIPPED_API_ENV_KEYS = (
+    "OPENAI_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "FPT_API_KEY",
+    "PEXELS_API_KEY",
+    "PIXABAY_API_KEY",
+    "HF_KEY",
+    "HF_API_KEY",
+    "HF_API_SECRET",
+    "HF_TOKEN",
+    "FAL_KEY",
+)
+
+
 def ffmpeg_bin() -> str:
     return shutil.which("ffmpeg") or "ffmpeg"
 
@@ -48,6 +63,7 @@ def fetch_video(
     start: float | None = None,
     duration: float | None = None,
     max_height: int = 1080,
+    progress_hook=None,
 ) -> tuple[Path, dict[str, Any]]:
     """Download a video from TikTok / YouTube / Shorts / web URL to an H.264+AAC `.mp4` (with optional `[start, start+duration]` slice)."""
     import yt_dlp
@@ -74,6 +90,13 @@ def fetch_video(
             f"bestvideo[height<={max_height}][ext=mp4]+bestaudio[ext=m4a]/"
             f"bestvideo[height<={max_height}]+bestaudio/best[height<={max_height}]/best"
         )
+        if progress_hook:
+            # Studio permits only native HTTP downloads. External downloaders
+            # would bypass the isolated fetch job's socket policy.
+            opts.update(progress_hooks=[progress_hook], noplaylist=True, proxy="",
+                        js_runtimes={}, cachedir=False, fixup="never",
+                        format="bestvideo[protocol^=http][height<=%s]+bestaudio[protocol^=http]/"
+                               "best[protocol^=http]" % max_height)
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=True)
 
@@ -87,7 +110,7 @@ def fetch_video(
         trim_args = ["-t", f"{float(duration):.3f}"] if duration is not None else []
         cmd = [
             ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-y",
-            *seek_args, "-i", str(dl_file), *trim_args,
+            *seek_args, "-protocol_whitelist", "file,pipe", "-i", str(dl_file), *trim_args,
             "-c:v", "libx264", "-preset", "fast", "-crf", "19", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k",
             "-movflags", "+faststart", str(out_mp4),

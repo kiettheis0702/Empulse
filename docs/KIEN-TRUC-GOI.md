@@ -3,6 +3,7 @@
 Mũi tên `A → B` nghĩa là A được phép import B. Sơ đồ chỉ liệt kê các gói trong repo.
 
 ```text
+studio_worker → vidgen, edit_studio, media_common (chỉ gọi bằng tiến trình con)
 studio_hub   → mọi gói bên dưới
 studio_app   → voice_studio, media_common, voicecard
 edit_studio  → vidgen, media_common, voicecard
@@ -29,6 +30,7 @@ Chạy `python -m pytest -q tests/test_import_boundaries.py` để kiểm tra im
 | `media_common` | Cả hai venv | `media_common/tests/` | `media` | thư viện |
 | `vidgen` | `.venv` của repo | `vidgen/tests/` | `vidgen` | `python -m vidgen` |
 | `edit_studio` | `.venv` của repo | `edit_studio/tests/` | `edit` | `python -m edit_studio` |
+| `studio_worker` | `.venv` của repo | `studio_worker/tests/` | `edit` | `python -m studio_worker` |
 | `studio_hub` | `.venv` của repo | `studio_hub/tests/` | `hub` | `python -m studio_hub` |
 | `voice_studio` | `D:\AI\VoiceStudio\.venv` | `voice_studio/tests/` | `vivoice` | `python -m voice_studio` |
 | `studio_app` | `D:\AI\VoiceStudio\.venv` | `studio_app/tests/` | `vivoice` | `python -m studio_app` |
@@ -47,3 +49,14 @@ Chạy từ thư mục gốc. Nếu worktree thiếu `.venv`, dùng Python của
 - `--integration` chỉ chạy test tích hợp. Đặt tham số pytest sau `--`, ví dụ `python tools/run_tests.py --package vidgen -- -k tts`.
 - Bộ `web` chạy TypeScript và Vitest, hoặc build vào thư mục tạm và chạy Playwright khi có `--integration`. Tham số sau `--` chỉ dành cho pytest.
 - Đặt `VOICE_STUDIO_PYTHON` để chọn trực tiếp Python của ViVoice hoặc `VOICE_STUDIO_ROOT` để đổi thư mục gốc. Công cụ báo `SKIP` khi thiếu Python của ViVoice, thiếu thư mục test hoặc không có test nào được chọn.
+
+## Studio và tiến trình video
+
+Không gói nào import `studio_worker`. Chạy từ thư mục chứa mã và lấy `assets/` ở đó. Tham số `--repo` trỏ tới gốc dữ liệu. Máy chủ tìm Python trong `.venv` cạnh mã, rồi trong checkout chính của Git worktree. Đặt `STUDIO_WORKER_PYTHON` thành đường dẫn tuyệt đối tới Python của repo để chỉ định trực tiếp. Python ViVoice vẫn chạy máy chủ.
+
+Các router dùng `request.app.state.worker`, `request.app.state.work_lane` và `request.app.state.sources` sau khi Studio khởi động. Các lệnh này đồng bộ, gọi trong route `def` hoặc qua `asyncio.to_thread`. Các router `create`, `edit`, `shorts`, `shelf` đã có tiền tố tương ứng `/v1/create`, `/v1/edit`, `/v1/edit/shorts`, `/v1/shelf`. Bốn module cùng tên bên worker đăng ký theo khóa duy nhất trong hai bảng.
+
+- `Worker.call(method, **params)` gọi `METHODS[method](repo: Path, **params)` qua `python -m studio_worker serve --repo <gốc>`. Truyền cùng một mã phiên qua `session`, `session_id`, `slug`, `id` hoặc `owner` để tuần tự hóa. Các phiên khác nhau dùng chung bốn luồng. Kết quả tuần tự hóa được bằng JSON. `FileNotFoundError` hoặc `KeyError` trả 404, `from . import Conflict` cho 409, `ValueError` cho 422, lỗi còn lại 500. Thời gian chờ 60 giây. Không tự gửi lại lệnh bị mất phản hồi.
+- `WorkLane.submit(kind, params, *, owner, title, cost="light", key=None) -> Job` gọi `JOBS[kind](repo: Path, report, **params) -> dict` qua `python -m studio_worker job <kind> <params.json> --repo <gốc>`. Gọi `report(stage, step=0, total=0, progress=None)` theo tiến độ thực, phần trăm từ 0 đến 100 hoặc null. Dùng `key` có tiền tố loại việc và phiên. Chỉ trả dữ liệu công khai trong kết quả, không trả đường dẫn, khóa hay tham số riêng.
+- `GET /v1/work/jobs?owner=…&active=1` gọi `list(owner=None, active=False)`, trả mảng việc mới nhất trước. `GET /v1/work/jobs/{id}` gọi `get(jid)`. Hai lệnh POST với hậu tố `/cancel` và `/retry` gọi `cancel(jid)`, `retry(jid)`. Cả ba trả một Job. Thử lại tạo mã mới, giữ owner. Việc bị ngắt không tự chạy lại.
+- `POST /v1/work/sources?name=<tên đã mã hóa>` nhận thân tệp nhị phân có Content-Length. `POST /v1/work/sources/link` nhận JSON `{"url":"…"}`. Tệp trên máy trả Source ngay, link HTTP(S) trả Job với `kind="fetch"` và khi xong `result.ref`. Tra `GET /v1/work/sources/{ref}` và hai đuôi `/media`, `/poster`. `Sources.resolve(ref) -> Path` chỉ dùng bên máy chủ. `Sources.register(path: Path, *, ref=None)` trả Source, truyền `ref="clip:<id>"` khi lập kho clip. `Sources.get(ref)` trả thông tin nguồn. Dùng mã ổn định riêng cho từng tệp. Kích thước nguồn tính bằng byte, thời lượng bằng giây.

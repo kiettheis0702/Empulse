@@ -22,7 +22,7 @@ def command(tmp_path, monkeypatch):
 
 
 def available_port():
-    for port in range(7899, 7890, -1):
+    for port in range(7884, 7879, -1):
         with socket.socket() as sock:
             try:
                 sock.bind((HOST, port))

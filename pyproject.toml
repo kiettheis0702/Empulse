@@ -31,13 +31,13 @@ vivoice-extra = ["onnxruntime", "resemble-perth", "torchaudio", "utmosv2", "vien
 dev = ["pytest>=8"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "vidgen/tests", "edit_studio/tests", "studio_hub/tests", "media_common/tests"]
+testpaths = ["tests", "vidgen/tests", "edit_studio/tests", "studio_worker/tests", "studio_hub/tests", "media_common/tests"]
 # No fixed --basetemp: concurrent sessions sharing one basetemp wipe each other's tmp files.
 # conftest.py points pytest's numbered per-run temp dirs at work/pytest-tmp instead.
 markers = ["integration: needs network, Chrome or ffmpeg"]
 
 [tool.setuptools.packages.find]
-include = ["voicecard*", "media_common*", "vidgen*", "edit_studio*", "studio_hub*", "voice_studio*", "studio_app*"]
+include = ["voicecard*", "media_common*", "vidgen*", "edit_studio*", "studio_hub*", "voice_studio*", "studio_app*", "studio_worker*"]
 exclude = ["*.tests", "*.tests.*"]
 
 [tool.setuptools.package-data]

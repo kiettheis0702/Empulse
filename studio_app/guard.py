@@ -41,7 +41,8 @@ class ChatGuard:
             return await self.app(scope, receive, send)
         path = scope["path"]
         bootstrap = scope["method"] == "GET" and path in ("/studio/", "/studio/index.html")
-        if not bootstrap and path != "/mcp" and not path.startswith((PREFIX, "/v1/videos")):
+        if not bootstrap and path != "/mcp" and not path.startswith((
+                PREFIX, "/v1/videos", "/v1/work", "/v1/create", "/v1/edit", "/v1/shelf")):
             return await self.app(scope, receive, send)
         if not self.trusted(Request(scope), bootstrap):
             return await Response(status_code=403)(scope, receive, send)

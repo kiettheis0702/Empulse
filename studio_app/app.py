@@ -12,7 +12,7 @@ from .engines.codex import CodexEngine
 from .engines.antigravity import AntigravityEngine
 from .guard import ChatGuard
 from . import mcp
-from .routers import chat, library, video
+from .routers import chat, create, edit, library, shelf, shorts, video, work
 from .runner import Runner
 from .store import Store
 from .web import StudioFiles
@@ -40,6 +40,11 @@ chat.router.lifespan_context = lifespan
 app.include_router(chat.router)
 app.include_router(video.router)
 app.include_router(library.router)
+app.include_router(work.router)
+app.include_router(create.router)
+app.include_router(edit.router)
+app.include_router(shorts.router)
+app.include_router(shelf.router)
 app.include_router(mcp.router)
 app.add_middleware(ChatGuard)
 app.mount("/studio", StudioFiles(Path(__file__).resolve().parents[1] / "web/dist"), name="studio")

@@ -32,6 +32,8 @@ class Store:
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, conv_id TEXT REFERENCES conversations ON DELETE CASCADE,
                 turn_id TEXT, type TEXT, data TEXT);
             CREATE INDEX IF NOT EXISTS replay ON events(conv_id,seq);
+            CREATE TABLE IF NOT EXISTS work_jobs(id TEXT PRIMARY KEY, data TEXT);
+            CREATE TABLE IF NOT EXISTS work_sources(ref TEXT PRIMARY KEY, path TEXT, data TEXT);
             CREATE TABLE IF NOT EXISTS renders(id TEXT PRIMARY KEY, data TEXT);
             CREATE TABLE IF NOT EXISTS versions(id TEXT PRIMARY KEY, slug TEXT, created REAL,
                 snapshot TEXT, pinned INTEGER DEFAULT 0, files TEXT);

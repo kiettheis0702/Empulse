@@ -29,6 +29,7 @@ SUITES = (
     Suite("contracts", "tests", "repo"),
     Suite("vidgen", "vidgen/tests", "repo"),
     Suite("edit_studio", "edit_studio/tests", "repo"),
+    Suite("studio_worker", "studio_worker/tests", "repo"),
     Suite("studio_hub", "studio_hub/tests", "repo"),
     Suite("media_common", "media_common/tests", "repo"),
     Suite("voice_studio", "voice_studio/tests", "voice"),

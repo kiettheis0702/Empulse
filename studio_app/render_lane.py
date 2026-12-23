@@ -17,6 +17,7 @@ import psutil
 from media_common.proc import ProcessTree
 
 from .events import Event
+from .worker import repo_python
 from .projects import check_name, read_object, scenes as project_scenes
 
 ACTIVE = {"queued", "running", "approval"}
@@ -40,7 +41,7 @@ class RenderLane:
         self.lock = runner.lock
         self.db = runner.store
         self.projects = runner.projects
-        self.python = python or runner.repo / ".venv/Scripts/python.exe"
+        self.python = python or repo_python()
         self.queue = Queue()
         self.jobs = {}
         self.pending = {}

@@ -28,6 +28,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+from media_common.video import STRIPPED_API_ENV_KEYS as _STRIPPED_API_ENV_KEYS
+
 from . import exporters, fetcher, renderer, subtitles_asr, timeline
 from .catalog import ROOT, AssetCatalog
 from .timeline import (
@@ -58,20 +60,6 @@ ROLE_LABELS_VI: dict[str, str] = {
 }
 
 FRAMING_MODES = ("auto_focus", "manual_focus", "keep_board_blur", "split_board")
-
-_STRIPPED_API_ENV_KEYS = (
-    "OPENAI_API_KEY",
-    "GEMINI_API_KEY",
-    "GOOGLE_API_KEY",
-    "FPT_API_KEY",
-    "PEXELS_API_KEY",
-    "PIXABAY_API_KEY",
-    "HF_KEY",
-    "HF_API_KEY",
-    "HF_API_SECRET",
-    "HF_TOKEN",
-    "FAL_KEY",
-)
 
 _CLEAN_TOK_RE = re.compile(r"[^\wÀ-ỹ0-9]+", re.UNICODE)
 _SENT_END_RE = re.compile(r"[.!?…]+[\"'”’)]*$")
