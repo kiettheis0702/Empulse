@@ -307,3 +307,18 @@
 .shorts .part strong {
   overflow-wrap: anywhere;
 }
+
+.shorts .library-empty {
+  align-self: start;
+  padding-inline: var(--pad);
+}
+.shorts-player {
+  margin-inline: auto;
+}
+.shorts-player .transport {
+  margin-right: 0;
+  flex-wrap: wrap;
+}
+.shorts-player .transport .meta {
+  text-align: right;
+}

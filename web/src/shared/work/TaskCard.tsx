@@ -64,30 +64,44 @@ export function TaskCard({ job, onChange }: { job: Job; onChange?: (job: Job) =>
     job.kind === 'fetch' && job.total > 0
       ? Math.round(job.step / 1048576) + ' trên ' + Math.round(job.total / 1048576) + ' MB'
       : ''
+  const transcribing = job.kind === 'edit-captions' || job.stage?.startsWith('Đang chép lời')
+  const title = job.kind === 'edit-captions' ? 'Tạo phụ đề' : job.title
+  const percent =
+    job.progress != null && (transcribing || job.kind === 'compare')
+      ? ' · ' + Math.round(job.progress) + '%'
+      : ''
   if (active(job))
     return (
       <Progress
-        title={job.title}
-        note={issue || job.reason || bytes || job.stage}
+        title={title}
+        note={
+          issue ||
+          job.reason ||
+          bytes ||
+          (job.stage ? job.stage + percent : job.state === 'queued' ? 'Đang xếp hàng' : '')
+        }
         progress={job.progress}
         onStop={() => void act('cancel')}
       />
     )
   if (job.state !== 'failed' && job.state !== 'interrupted') return null
   const failed = job.kind === 'fetch' && job.state === 'failed'
+  const stopped =
+    job.state === 'interrupted'
+      ? 'Bị ngắt'
+      : transcribing
+        ? 'Không chép được lời. Mở Chi tiết lỗi để xem nguyên nhân.'
+        : job.stage
+          ? 'Dừng ở bước: ' + job.stage
+          : failed
+            ? 'Video có thể ở chế độ riêng tư hoặc đã bị xóa. Thử link khác hoặc chọn tệp trên máy.'
+            : job.reason || 'Không thực hiện được việc này.'
   return (
     <div className="task" role="alert" data-failed="true">
       <span>
-        <strong>{failed ? 'Không tải được video từ link này' : job.title}</strong>
+        <strong>{failed ? 'Không tải được video từ link này' : title}</strong>
         <br />
-        <span className="meta">
-          {issue ||
-            (failed
-              ? 'Video có thể ở chế độ riêng tư hoặc đã bị xóa. Thử link khác hoặc chọn tệp trên máy.'
-              : job.state === 'interrupted'
-                ? 'Bị ngắt'
-                : job.reason || job.stage)}
-        </span>
+        <span className="meta">{issue || stopped}</span>
       </span>
       <div className="actions">
         <button type="button" className="btn quiet" disabled={busy} onClick={() => void act('retry')}>

@@ -107,7 +107,8 @@ def recent(repo, source=None):
             except (OSError, ValueError):
                 continue
             poster = f"/v1/work/sources/{ref}/poster" if ref else None
-            note = f"Cắt Shorts · đã xuất {row['rendered_count']} trên {row['clip_count']} đoạn"
+            note = (f"Cắt Shorts · đã xuất {row['rendered_count']} trên {row['clip_count']} đoạn"
+                    if row["clip_count"] else "Cắt Shorts · chưa có đoạn nào")
             rows.append(dict(id=row["slug"], title=row["title"], note=note, poster=poster, kind="shorts",
                              updated_at=row["mtime"], href="bien-tap?shorts=" + row["slug"]))
     return sorted(rows, key=lambda r: -r["updated_at"])

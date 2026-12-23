@@ -141,75 +141,80 @@ export default function Cutter({ c, data, path, change, preview }: Props) {
   return (
     <section className="cutter" aria-label="Đoạn đang chọn">
       <div
-        className="wide-screen"
-        style={{ aspectRatio: data.width + '/' + data.height }}
-        onPointerDown={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect()
-          if (e.target === video.current)
-            move(((e.clientX - rect.left) / rect.width - box.w / 2) / (1 - box.w))
-        }}
+        className="shorts-player"
+        style={{ maxWidth: 'min(860px, ' + (44 * data.width) / data.height + 'dvh)' }}
       >
-        <video
-          ref={video}
-          playsInline
-          src={'/v1/' + path + '/proxy'}
-          poster={'/v1/work/sources/' + data.source + '/poster'}
-          onLoadedMetadata={() => seek(c.start)}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-          onError={() => error('Không phát được bản này ở đây.')}
-        />
-        {c.framing_mode !== 'keep_board_blur' && (
-          <span
-            className="crop"
-            style={{
-              left: box.x * 100 + '%',
-              top: box.y * 100 + '%',
-              width: box.w * 100 + '%',
-              height: box.h * 100 + '%',
-            }}
-            role="slider"
-            tabIndex={0}
-            aria-label="Khung lấy hình"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(x * 100)}
-            aria-disabled={locked}
-            onPointerDown={(e) => {
-              if (locked) return
-              e.currentTarget.setPointerCapture(e.pointerId)
-              drag.current = {
-                client: e.clientX,
-                x,
-                travel: e.currentTarget.parentElement!.clientWidth * (1 - box.w),
-              }
-            }}
-            onPointerMove={(e) => {
-              const d = drag.current
-              if (d && (!auto || e.clientX !== d.client) && e.currentTarget.hasPointerCapture(e.pointerId))
-                move(d.x + (e.clientX - d.client) / d.travel)
-            }}
-            onKeyDown={(e) => {
-              if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
-                e.preventDefault()
-                move(x + (e.key === 'ArrowLeft' ? -0.01 : 0.01))
-              }
-            }}
-          />
-        )}
-      </div>
-      <div className="transport">
-        <button
-          className="icon-btn"
-          title={icon}
-          aria-label={icon}
-          onClick={() => (playing ? video.current?.pause() : play(c.start))}
+        <div
+          className="wide-screen"
+          style={{ aspectRatio: data.width + '/' + data.height }}
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect()
+            if (e.target === video.current)
+              move(((e.clientX - rect.left) / rect.width - box.w / 2) / (1 - box.w))
+          }}
         >
-          {playing ? <Pause /> : <Play />}
-        </button>
-        <span className="clock">{clock(time)}</span>
-        {!locked && <span className="ml-auto meta">Kéo khung vàng để chọn phần hình lên Shorts</span>}
+          <video
+            ref={video}
+            playsInline
+            src={'/v1/' + path + '/proxy'}
+            poster={'/v1/work/sources/' + data.source + '/poster'}
+            onLoadedMetadata={() => seek(c.start)}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+            onError={() => error('Không phát được bản này ở đây.')}
+          />
+          {c.framing_mode !== 'keep_board_blur' && (
+            <span
+              className="crop"
+              style={{
+                left: box.x * 100 + '%',
+                top: box.y * 100 + '%',
+                width: box.w * 100 + '%',
+                height: box.h * 100 + '%',
+              }}
+              role="slider"
+              tabIndex={0}
+              aria-label="Khung lấy hình"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(x * 100)}
+              aria-disabled={locked}
+              onPointerDown={(e) => {
+                if (locked) return
+                e.currentTarget.setPointerCapture(e.pointerId)
+                drag.current = {
+                  client: e.clientX,
+                  x,
+                  travel: e.currentTarget.parentElement!.clientWidth * (1 - box.w),
+                }
+              }}
+              onPointerMove={(e) => {
+                const d = drag.current
+                if (d && (!auto || e.clientX !== d.client) && e.currentTarget.hasPointerCapture(e.pointerId))
+                  move(d.x + (e.clientX - d.client) / d.travel)
+              }}
+              onKeyDown={(e) => {
+                if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                  e.preventDefault()
+                  move(x + (e.key === 'ArrowLeft' ? -0.01 : 0.01))
+                }
+              }}
+            />
+          )}
+        </div>
+        <div className="transport">
+          <button
+            className="icon-btn"
+            title={icon}
+            aria-label={icon}
+            onClick={() => (playing ? video.current?.pause() : play(c.start))}
+          >
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <span className="clock">{clock(time)}</span>
+          {!locked && <span className="ml-auto meta">Kéo khung vàng để chọn phần hình lên Shorts</span>}
+        </div>
       </div>
       {issue && <p role="alert">{issue}</p>}
       <Trim c={c} data={data} change={change} seek={seek} />

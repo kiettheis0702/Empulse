@@ -22,7 +22,7 @@ from . import Conflict
 
 
 def manager(repo, session):
-    m = ShortsManager(work_root=repo / "work", output_root=repo / "output")
+    m = ShortsManager(work_root=repo / "work", output_root=repo / "output", auto_style=False)
     if not re.fullmatch("[a-z0-9-]{1,60}", session) or m.session_dir(session) != repo / "work/shorts" / session:
         raise ValueError("Mã phiên không hợp lệ.")
     return m
@@ -69,7 +69,7 @@ def ingest(repo, report, session, source, path, width, height, topic, length, co
     path = Path(path)
     m.ingest_source(video_path=path, session_slug=session, topic_query=topic,
                     min_duration=length, max_duration={15: 30, 30: 60, 60: 90}[length],
-                    max_candidates=count)
+                    max_candidates=count, progress=subtitles_asr.transcription_progress(report))
     data = m._read_session_raw(session)
     data.update(source_ref=source, source_width=width, source_height=height)
     report("Đang đọc sóng âm", 2, 3)
@@ -308,18 +308,24 @@ def export(repo, report, session, snaps):
 
 
 def compare(repo, report, key, left, right, audio):
+    def progress(done, total):
+        if total > 0:
+            report("Đang lưu thành video", int(done), int(total), min(99, 100 * done / total))
+
     report("Đang lưu thành video")
     target = _target(repo, key, f"{key}.so-sanh.mp4")
     with TemporaryDirectory(dir=target.parent) as temp:
         out = render_ab_comparison(Path(left), Path(right), Path(temp) / "building.tmp",
-                                   left_label="Trái", right_label="Phải", audio_from=audio, full_length=True)
+                                   left_label="Trái", right_label="Phải", audio_from=audio, full_length=True,
+                                   progress=progress)
         with _lock(repo / "work" / "studio-comparisons"):
             number = 1
             while target.exists():
                 number += 1
                 target = target.with_name(f"{key}.so-sanh-{number}.mp4")
             out.replace(target)
-    return {"key": key}
+    report("Đã lưu video so sánh.", 1, 1, 100)
+    return {"key": key, "version": hashlib.sha256(target.relative_to(repo).as_posix().encode()).hexdigest()}
 
 
 METHODS = {"shorts.read": read, "shorts.change": change, "shorts.prepare": prepare, "shorts.focus": focus}

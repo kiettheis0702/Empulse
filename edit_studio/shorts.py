@@ -857,7 +857,9 @@ def render_clip_framing_strip(
 class ShortsManager:
     """Thread-safe coordinator for Long-Video-to-Shorts sessions, transcript cache, clip review, and isolated renders."""
 
-    def __init__(self, *, work_root: Path | None = None, output_root: Path | None = None) -> None:
+    def __init__(self, *, work_root: Path | None = None, output_root: Path | None = None,
+                 auto_style: bool = True) -> None:
+        self.auto_style = auto_style
         self.work_root = (work_root or (ROOT / "work")).resolve()
         self.output_root = (output_root or (ROOT / "output")).resolve()
         self.sessions_root = self.work_root / "shorts"
@@ -974,6 +976,7 @@ class ShortsManager:
         profile: str = "empire-edu",
         session_slug: str | None = None,
         force_reindex: bool = False,
+        progress=None,
     ) -> dict[str, Any]:
         """Ingest a long video, index its transcript ONCE (reusing cache when unchanged), and generate initial candidates."""
         if url and str(url).strip():
@@ -1040,6 +1043,7 @@ class ShortsManager:
                     res_words_json=res_words_json,
                     res_srt=res_srt,
                     script_clean=script_clean,
+                    progress=progress,
                     language=language,
                 )
                 sentences = build_transcript_sentences(words_objs, float(vchk["duration"]))
@@ -1087,7 +1091,7 @@ class ShortsManager:
                     continue
                 cid = f"clip-{next_num:02d}"
                 next_num += 1
-                new_clips.append(self._candidate_to_clip_record(cid, cand, profile=profile))
+                new_clips.append(self._suggestion(cid, cand, profile, sentences))
 
             session = {
                 "schema_version": SHORTS_SCHEMA_VERSION,
@@ -1135,6 +1139,7 @@ class ShortsManager:
         res_srt: Path | None,
         script_clean: str,
         language: str,
+        progress=None,
     ) -> tuple[list[WordSpan], str, str, list[dict[str, str]]]:
         diags: list[dict[str, str]] = []
         words: list[WordSpan] = []
@@ -1207,7 +1212,8 @@ class ShortsManager:
                 })
                 return [], "manual_missing_asr", "none", diags
 
-            words = subtitles_asr.transcribe_media_words(src_abs, language=language, force=False, env=_offline_env())
+            words = subtitles_asr.transcribe_media_words(src_abs, language=language, force=False, env=_offline_env(),
+                                                          progress=progress)
             method = "whisper_local"
             precision = "exact_words"
             if not words:
@@ -1222,6 +1228,16 @@ class ShortsManager:
             method = f"{method}+script"
 
         return words, method, precision, diags
+
+    def _suggestion(self, cid, cand, profile, sentences):
+        record = self._candidate_to_clip_record(cid, cand, profile=profile)
+        if not self.auto_style:
+            first = sentences[cand["sentence_start_idx"]]["text"]
+            title = " ".join(first.split())
+            if len(title) > 60:
+                title = title[:61].rsplit(" ", 1)[0][:60]
+            record["title"] = title.rstrip(" .…,:;")
+        return record
 
     def _candidate_to_clip_record(self, clip_id: str, cand: dict[str, Any], *, profile: str = "empire-edu") -> dict[str, Any]:
         cat = AssetCatalog(ROOT)
@@ -1248,7 +1264,7 @@ class ShortsManager:
             "focus_x_after": None,
             "profile": profile,
             "caption_style": str(prof.get("caption_style") or "empire-clean"),
-            "lut": str(prof.get("lut") or "clean-crisp-edu"),
+            "lut": str(prof.get("lut") or "clean-crisp-edu") if self.auto_style else "none",
             "hook_behind_text": "",
             "spec_version": 1,
             "revisions": [],
@@ -1313,7 +1329,7 @@ class ShortsManager:
                     continue
                 cid = f"clip-{next_num:02d}"
                 next_num += 1
-                kept.append(self._candidate_to_clip_record(cid, cand, profile=profile))
+                kept.append(self._suggestion(cid, cand, profile, sentences))
 
             session["clips"] = kept
             session["transcript_reused_from_cache"] = True
@@ -1716,17 +1732,18 @@ class ShortsManager:
             has_audio=bool(session.get("source_has_audio", True)),
             original_duration=float(session.get("source_duration") or clip_dur),
             lut=str(snap.get("lut") or prof.get("lut") or "clean-crisp-edu"),
-            vignette=bool(prof.get("vignette", False)),
-            film_grain=float(prof.get("film_grain", 0.0)),
-            progress_bar=True,
-            hook_behind_text=str(snap.get("hook_behind_text") or ""),
+            vignette=self.auto_style and bool(prof.get("vignette", False)),
+            film_grain=float(prof.get("film_grain", 0.0)) if self.auto_style else 0.0,
+            progress_bar=self.auto_style,
+            hook_behind_text=str(snap.get("hook_behind_text") or "") if self.auto_style else "",
             caption_style=caption_style,
             target_lufs=float(prof.get("target_lufs", -15.0)),
             segments=segments,
             brolls=brolls,
             captions=clip_captions,
         )
-        proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
+        if self.auto_style:
+            proj.sfx_cues = choreograph_sfx(proj, catalog=cat)
 
         ep_offset = float(session.get("episode_offset_sec") or 0.0)
         provenance = {

@@ -218,3 +218,50 @@ def test_compare_short_names(tmp_path, monkeypatch):
         s.compare(tmp_path, report, "bai", "left", "right", "left")
     names = {p.name for p in (tmp_path / "output/bai").glob("*.mp4")}
     assert names == {"bai.so-sanh.mp4", "bai.so-sanh-2.mp4"}
+
+
+def test_web_has_no_implicit_polish(tmp_path, doc, monkeypatch):
+    outputs = []
+    def render(project, path, work):
+        outputs.append(project.to_dict())
+        path.write_bytes(b"mp4")
+
+    monkeypatch.setattr(s.renderer, "render_project", render)
+    monkeypatch.setattr(s, "_tracking", lambda *args: [{"time": 0, "x": .5}])
+    assert doc["clips"][0]["title"].startswith("Câu hỏi số")
+    assert all(c["lut"] == "none" for c in doc["clips"])
+    snaps = s.prepare(tmp_path, SESSION, doc["base"], [doc["clips"][0]["id"]])
+    s.export(tmp_path, report, SESSION, snaps)
+    result = s.bench(tmp_path, report, SESSION, snaps[0])
+    outputs.append(json.loads((tmp_path / "work/edits" / result["id"] / "edit-project.json").read_bytes()))
+    assert len(outputs) == 2
+    for project in outputs:
+        assert not project["sfx_cues"] and not project["vfx_cues"] and not project["callouts"]
+        assert not project["progress_bar"] and not project["vignette"] and not project["film_grain"]
+        assert not project["hook_behind_text"] and project["lut"] == "none"
+        assert project["captions"]
+    assert s.ShortsManager()._candidate_to_clip_record("clip-01", dict(
+        title="CLI", role_tag="manual", role_label_vi="", start=0, end=15))["lut"] == "clean-crisp-edu"
+
+
+def test_web_title_and_empty_session(tmp_path, doc):
+    m = s.manager(tmp_path, SESSION)
+    data = m._read_session_raw(SESSION)
+    data["clips"] = []
+    s._store(m, data)
+    assert edit.recent(tmp_path)[0]["note"] == "Cắt Shorts · chưa có đoạn nào"
+    updated = s.change(tmp_path, SESSION, s.read(tmp_path, SESSION)["base"], "search", topic="")
+    assert updated["clips"][0]["title"].startswith("Câu hỏi số")
+    assert updated["clips"][0]["lut"] == "none"
+
+
+@pytest.mark.integration
+def test_compare_progress_and_version(tmp_path):
+    video = tmp_path / "source.mp4"
+    subprocess.run([ffmpeg_bin(), "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=20:d=4",
+                    "-threads", "1", str(video)], check=True)
+    events = []
+    result = s.compare(tmp_path, lambda *row: events.append(row), "test", video, video, "left")
+    assert result["version"]
+    assert any(len(row) == 4 and 0 < row[-1] < 100 for row in events)
+    assert events[-1][-1] == 100

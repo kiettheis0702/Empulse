@@ -22,8 +22,12 @@ import {
 } from 'lucide-react'
 export function versionName(video: Video, version: Version) {
   const stem = version.name.replace(/\.[^.]+$/, '')
-  const label =
+  const suffix =
     (stem.startsWith(video.key) ? stem.slice(video.key.length).replace(/^[.\-_ ]+/, '') : stem) || 'Bản gốc'
+  const label = suffix
+    .replace(/^ban-dung-(\d+)$/, 'Bản dựng $1')
+    .replace(/^ban-(\d+)$/, 'Bản $1')
+    .replace(/^so-sanh(?:-(\d+))?$/, (_, number) => (number ? 'So sánh ' + number : 'So sánh'))
   const same = video.versions.filter((v) => v.kind === version.kind && v.name === version.name)
   const index = same.indexOf(version)
   return index > 0 ? label + ' (' + (index + 1) + ')' : label
