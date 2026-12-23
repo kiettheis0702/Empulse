@@ -553,6 +553,9 @@
   .agent-menu {
     grid-template-columns: 136px minmax(0, 1fr);
   }
+  .effort-menu {
+    width: calc(100vw - 24px);
+  }
   .chat-intro h2 {
     font-size: 1.2rem;
     margin-bottom: 8px;
@@ -568,10 +571,18 @@
     padding: 6px 12px;
   }
 }
-/* The names matter more than the arrows on the narrowest phones. */
-@media (max-width: 360px) {
+@media (max-width: 480px) {
+  .effort-pick > span,
   .chat-pick > svg:last-child {
     display: none;
+  }
+  .effort-pick[data-set='true'] {
+    color: var(--accent);
+  }
+}
+@media (max-width: 360px) {
+  .chat-pick {
+    padding: 0 6px;
   }
   /* With both Dừng and Xếp hàng, leave room for the model ellipsis even beside Hỏi trước. */
   .chat-controls:has(.stop + .chat-send) .chat-pick {
@@ -580,6 +591,10 @@
   }
 }
 @media (pointer: coarse) {
+  .chat-pop,
+  .chat-pick {
+    min-width: 44px;
+  }
   .chat-pick,
   .chat-menu button,
   .chat-tools summary,
@@ -592,5 +607,13 @@
   .chat-controls .chat-send {
     width: 40px;
     height: 40px;
+  }
+}
+@media (pointer: coarse) and (max-width: 360px) {
+  .chat-pick {
+    gap: 4px;
+  }
+  .chat-controls:has(.stop + .chat-send) .chat-pop:has(.effort-pick) {
+    display: none;
   }
 }

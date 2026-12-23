@@ -67,11 +67,11 @@ class Store:
                 raise KeyError(conv_id)
             return dict(row)
 
-    def create(self, *, engine: str, model: str | None, mode: str) -> dict:
+    def create(self, *, engine: str, model: str | None, mode: str, effort: str | None = None) -> dict:
         cid = uuid4().hex
         with self.lock, self.db:
-            self.db.execute("INSERT INTO conversations(id,engine,model,mode,updated_at) VALUES(?,?,?,?,?)",
-                            (cid, engine, model, mode, time()))
+            self.db.execute("INSERT INTO conversations(id,engine,model,mode,effort,updated_at) VALUES(?,?,?,?,?,?)",
+                            (cid, engine, model, mode, effort, time()))
             return self.get(cid)
 
     def update(self, conv_id: str, **fields) -> dict:
@@ -81,9 +81,8 @@ class Store:
         fields["updated_at"] = time()
         with self.lock, self.db:
             if "engine" in fields and self.get(conv_id)["engine"] != fields["engine"]:
-                fields.update(native_id=None)
+                fields.update(native_id=None, effort=None)
                 fields.setdefault("model", None)
-                fields.setdefault("effort", None)
                 self._insert(conv_id, None, Event("notice", dict(kind="engine", engine=fields["engine"])))
             setters = ", ".join(f"{key}=?" for key in fields)
             self.db.execute(f"UPDATE conversations SET {setters} WHERE id=?", (*fields.values(), conv_id))

@@ -1,10 +1,13 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Literal, Protocol, get_args
 
 from ..events import Event
 from ..policy import Action, Verdict
+
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+EFFORTS = get_args(Effort)
 
 
 @dataclass(frozen=True)
@@ -12,7 +15,7 @@ class SessionSpec:
     conv_id: str
     cwd: Path
     model: str | None
-    effort: str | None
+    effort: Effort | None
     mode: Literal["auto", "ask", "plan"]
     native_id: str | None
     system_append: str

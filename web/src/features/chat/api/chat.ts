@@ -15,10 +15,19 @@ export const engines = [
     warning: 'Antigravity có thể tự đọc, ghi tệp và chạy lệnh mà không hỏi trước.',
   },
 ]
+export const effortLabels = {
+  low: ['Thấp', 'Trả lời nhanh, hợp việc đơn giản.'],
+  medium: ['Vừa', 'Cân bằng giữa nhanh và kỹ.'],
+  high: ['Cao', 'Nghĩ kỹ hơn, hợp viết kịch bản và sửa lỗi khó.'],
+  xhigh: ['Rất cao', 'Kỹ hơn nữa, chậm hơn và tốn hạn mức hơn.'],
+  max: ['Tối đa', 'Kỹ nhất, chậm nhất và tốn hạn mức nhất.'],
+} as const
+export type Effort = keyof typeof effortLabels
 interface Capabilities {
   installed: boolean
   signed_in: boolean | null
   models: string[]
+  efforts: Record<string, Effort[]>
   asks_permission: boolean
 }
 export const probe = (id: string) =>
@@ -31,10 +40,11 @@ export interface Conversation {
   title: string
   engine: string
   model: string | null
+  effort: Effort | null
   mode: keyof typeof modes
   status: string
 }
-export type Settings = Pick<Conversation, 'engine' | 'model' | 'mode'> & {
+export type Settings = Pick<Conversation, 'engine' | 'model' | 'effort' | 'mode'> & {
   confirm_limited_permissions?: boolean
 }
 export interface VideoContext {

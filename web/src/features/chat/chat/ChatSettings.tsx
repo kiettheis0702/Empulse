@@ -1,7 +1,7 @@
 import { useId, type KeyboardEvent, type ReactNode } from 'react'
 import * as Popover from '@radix-ui/react-popover'
-import { Check, ChevronDown, Hand, MessageSquareText, WandSparkles } from 'lucide-react'
-import { modes, type Settings } from '../api/chat'
+import { Brain, Check, ChevronDown, Hand, MessageSquareText, WandSparkles } from 'lucide-react'
+import { effortLabels, modes, type Effort, type Settings } from '../api/chat'
 import { AgentMark } from './AgentMark'
 
 const permissions = {
@@ -38,17 +38,19 @@ interface PickerProps {
   icon: ReactNode
   disabled: boolean
   agents?: boolean
+  effortSet?: boolean
   children: ReactNode
 }
 
-function Picker({ name, label, title, icon, disabled, agents, children }: PickerProps) {
+function Picker({ name, label, title, icon, disabled, agents, effortSet, children }: PickerProps) {
   return (
     <span className="chat-pop">
       <Popover.Root>
         <Popover.Trigger
-          className="chat-pick"
+          className={effortSet == null ? 'chat-pick' : 'chat-pick effort-pick'}
+          data-set={effortSet}
           aria-label={name}
-          title={title}
+          title={effortSet == null ? title : name}
           aria-haspopup="menu"
           disabled={disabled}
         >
@@ -58,7 +60,7 @@ function Picker({ name, label, title, icon, disabled, agents, children }: Picker
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content
-            className={'menu chat-menu' + (agents ? ' agent-menu' : '')}
+            className={'menu chat-menu' + (agents ? ' agent-menu' : effortSet != null ? ' effort-menu' : '')}
             side="top"
             align="end"
             sideOffset={6}
@@ -119,16 +121,38 @@ interface Props {
   selected: Assistant
   settings: Settings
   models: string[]
+  efforts?: Record<string, Effort[]>
   disabled: boolean
   choose: (id: string) => void
   change: (patch: Partial<Settings>) => void
 }
 
-export function ChatSettings({ options, selected, settings, models, disabled, choose, change }: Props) {
+export function ChatSettings({
+  options,
+  selected,
+  settings,
+  models,
+  efforts,
+  disabled,
+  choose,
+  change,
+}: Props) {
   const claude = selected.id === 'claude'
   const modelLabel = (value: string) => (claude ? value.charAt(0).toUpperCase() + value.slice(1) : value)
   const model = modelLabel(settings.model ?? '')
   const automatic = selected.id === 'antigravity'
+  const modelDisabled = disabled || !!selected.status || !models.length
+  const levelsFor = (id: string) =>
+    efforts && Object.hasOwn(efforts, id) ? efforts[id] : (efforts?.[''] ?? [])
+  const levels = levelsFor(settings.model ?? '')
+  const effort = settings.effort ?? null
+  const level = effort ? effortLabels[effort][0] : 'Mặc định'
+  function selectModel(id: string) {
+    if (id === (settings.model ?? '')) return
+    const patch: Partial<Settings> = { model: id || null }
+    if (effort && !levelsFor(id).includes(effort)) patch.effort = null
+    change(patch)
+  }
   const mode = automatic ? 'auto' : (settings.mode ?? 'auto')
   const [ModeIcon] = permissions[mode]
   return (
@@ -164,14 +188,35 @@ export function ChatSettings({ options, selected, settings, models, disabled, ch
               label={m ? modelLabel(m) : 'Mặc định'}
               note={m ? undefined : selected.label + ' tự chọn mô hình'}
               selected={m === (settings.model ?? '')}
-              disabled={disabled || !!selected.status || !models.length}
-              choose={() => {
-                if (m !== (settings.model ?? '')) change({ model: m || null })
-              }}
+              disabled={modelDisabled}
+              choose={() => selectModel(m)}
             />
           ))}
         </div>
       </Picker>
+      {!!levels.length && !automatic && (
+        <Picker
+          label="Mức suy nghĩ"
+          name={'Mức suy nghĩ: ' + level.toLowerCase()}
+          title={effort ? level : 'Suy nghĩ'}
+          effortSet={!!effort}
+          icon={<Brain aria-hidden />}
+          disabled={modelDisabled}
+        >
+          {[null, ...levels].map((id) => (
+            <Choice
+              key={id ?? 'default'}
+              label={id ? effortLabels[id][0] : 'Mặc định'}
+              note={id ? effortLabels[id][1] : selected.label + ' tự chọn mức.'}
+              selected={id === effort}
+              disabled={modelDisabled}
+              choose={() => {
+                if (id !== effort) change({ effort: id })
+              }}
+            />
+          ))}
+        </Picker>
+      )}
       <Picker
         label="Quyền"
         name={'Quyền: ' + modes[mode]}

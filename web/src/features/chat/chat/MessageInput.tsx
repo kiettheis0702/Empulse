@@ -79,7 +79,7 @@ interface Props {
 }
 export function MessageInput({ chat, current, editor, update }: Props) {
   const { draft, field, hint, setHint, error, setError, busy, setBusy, edit, save } = editor
-  const [defaults, setDefaults] = useState<Settings>({ engine: 'claude', model: null, mode: 'auto' })
+  const [defaults, setDefaults] = useState<Settings>({ engine: 'claude', model: null, effort: null, mode: 'auto' })
   const settings = current ?? defaults
   const [drag, setDrag] = useState(false)
   const started = chat.events.some((e) => e.type !== 'notice' || e.data.kind !== 'engine')
@@ -109,6 +109,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
     void change({
       engine: id,
       model: null,
+      effort: null,
       mode: id === 'antigravity' ? 'auto' : settings.mode,
       confirm_limited_permissions: !!next.warning,
     })
@@ -336,6 +337,7 @@ export function MessageInput({ chat, current, editor, update }: Props) {
             selected={selected}
             settings={settings}
             models={models}
+            efforts={selected.data?.efforts}
             disabled={chat.running || chat.building || busy}
             choose={choose}
             change={change}

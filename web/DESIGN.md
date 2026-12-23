@@ -122,7 +122,10 @@ Reserve gold for the brand, primary action and meaningful state. Names stay fore
   Put buttons and links inside. The 4px inset and 8px item corners leave room for keyboard focus.
   Use `.panel` for larger settings popovers.
 - Keep the chat controls on one row. Truncate the assistant or model label and keep its full
-  text in `title`. Open the two `.chat-pick` menus above the row in a Portal so the scrolling
+  text in `title`. Show the thinking level between assistant and permissions only for models
+  that support it. At 480px and below, hide the chevrons and use the brain icon alone for the
+  level. On touch screens up to 360px, hide that disabled picker while both stop and queue
+  are shown. Open the `.chat-pick` menus above the row in a Portal so the scrolling
   composer cannot clip them. Arrow keys move between choices and columns. Escape restores focus.
 - `.warn` and `.accent` supply warning and link colors. Keep visible text for important warnings.
 

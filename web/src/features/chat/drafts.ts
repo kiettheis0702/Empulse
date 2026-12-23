@@ -2,7 +2,7 @@ import { createChat, type Upload, type VideoContext } from './api/chat'
 
 export const conversationsKey = ['studio-chat', 'conversations']
 export const last = 'viv.chat.active'
-export const newConversation = () => createChat({ engine: 'claude', model: null, mode: 'auto' })
+export const newConversation = () => createChat({ engine: 'claude', model: null, effort: null, mode: 'auto' })
 
 export interface Draft {
   text: string

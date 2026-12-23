@@ -20,7 +20,13 @@ while True:
         else:
             result(msg, data=[dict(name="studio", tools=dict(show={}))], nextCursor="2")
     elif method == "model/list":
-        result(msg, data=[dict(id="local-model")])
+        if params.get("cursor"):
+            result(msg, data=[dict(id="local-model", isDefault=True, supportedReasoningEfforts=[
+                dict(reasoningEffort=e) for e in ("low", "high", "xhigh", "persistent", "ultra")])])
+        else:
+            result(msg, nextCursor="2", data=[
+                dict(id="basic", supportedReasoningEfforts=[dict(reasoningEffort="medium")]),
+                dict(id="hidden", hidden=True), dict(id="plain")])
     elif method in ("thread/start", "thread/resume"):
         assert params["config"]["mcp_servers"]["mail"] == dict(enabled=False)
         assert params["config"]["features"].items() >= dict(plugins=False, apps=False).items()

@@ -6,6 +6,7 @@ import threading
 from uuid import uuid4
 
 from ..policy import Action
+from .base import EFFORTS
 from .claude import STUDIO, describe
 from .rpc import LocalEngine, RpcSession, blocks, environment
 
@@ -32,7 +33,17 @@ class CodexEngine(LocalEngine):
         rpc = RpcSession(self.command(), None, None, None, environment())
 
         def models(result):
-            info["models"].extend(m["id"] for m in result["data"] if not m.get("hidden"))
+            for model in result["data"]:
+                if model.get("hidden"):
+                    continue
+                mid = model["id"]
+                info["models"].append(mid)
+                supported = [item.get("reasoningEffort") for item in model.get("supportedReasoningEfforts") or []]
+                # Only expose levels for the current turn, never autonomous modes.
+                levels = [level for level in EFFORTS if level in supported]
+                info["efforts"][mid] = levels
+                if model.get("isDefault"):
+                    info["efforts"][""] = levels
             if result.get("nextCursor"):
                 rpc.call("model/list", {"cursor": result["nextCursor"]}, models)
             else:

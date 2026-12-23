@@ -108,8 +108,15 @@ def test_crash(connect):
 def test_login_and_models(peer, connect, monkeypatch):
     info = peer.probe()
     assert info["installed"] and info["signed_in"]
-    if peer.id != "claude":
+    if peer.id == "claude":
+        assert info["efforts"] == {"": ["low", "medium", "high", "xhigh", "max"]}
+    elif peer.id == "codex":
+        assert info["models"] == ["basic", "plain", "local-model"] and not info["asks_permission"]
+        assert info["efforts"] == {"": ["low", "high", "xhigh"], "local-model": ["low", "high", "xhigh"],
+                                   "basic": ["medium"], "plain": []}
+    else:
         assert info["models"] == ["local-model"] and not info["asks_permission"]
+        assert info["efforts"] == {"": []}
     monkeypatch.setenv("FAKE_LOGGED_OUT", "1")
     assert peer.probe()["signed_in"] is False
     cli, out = connect()
@@ -164,6 +171,33 @@ def test_codex_choices(tmp_path):
         assert wire(tmp_path)[-1]["result"]["answers"]["color"]["answers"] == ["Đỏ"]
     finally:
         cli.close()
+
+
+@pytest.mark.parametrize("engine_id", ["claude", "codex"])
+def test_conversation_effort_reaches_engine_and_clears_on_switch(client, tmp_path, engine_id):
+    client.get("/studio/")
+    runner = client.app.state.chat_runner
+    runner.engines["codex"] = fake(CodexEngine, "codex")
+    path = "/v1/studio-chat/conversations"
+    settings = dict(engine=engine_id, confirm_limited_permissions=True)
+    for invalid in ("ultra", "persistent", "bad"):
+        assert client.post(path, json=dict(settings, effort=invalid)).status_code == 422
+    row = client.post(path, json=dict(settings, effort="high")).json()
+    assert row["effort"] == "high"
+    cid = row["id"]
+    url = f"{path}/{cid}"
+    assert client.patch(url, json={"effort": "ultra"}).status_code == 422
+    assert client.post(url + "/messages", json={"client_id": "test", "text": "plain"}).status_code == 202
+    wait_for(lambda: events(runner.store, cid, "turn_end"))
+    if engine_id == "claude":
+        args = json.loads((tmp_path / "launch.jsonl").read_text("utf8").splitlines()[0])
+        assert args[args.index("--effort") + 1] == "high"
+    else:
+        turn = next(m for m in wire(tmp_path) if m.get("method") == "turn/start")
+        assert turn["params"]["effort"] == "high"
+    target = "codex" if engine_id == "claude" else "claude"
+    switch = dict(engine=target, confirm_limited_permissions=True, effort="high")
+    assert client.patch(url, json=switch).json()["effort"] is None
 
 
 def test_switch_preserves_history_and_project(client, tmp_path):

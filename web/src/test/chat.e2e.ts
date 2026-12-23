@@ -6,6 +6,7 @@ const input = (page: Page) => page.getByRole('textbox', { name: 'Tin nhắn', ex
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const assistant = (page: Page) => page.getByRole('button', { name: /^Trợ lý:/ })
 const permission = (page: Page) => page.getByRole('button', { name: /^Quyền:/ })
+const effort = (page: Page) => page.getByRole('button', { name: /^Mức suy nghĩ:/ })
 const choice = (page: Page, name: string) => page.getByRole('menuitemradio', { name, exact: true })
 const message = { client_id: 'u', text: 'Làm video về chợ sớm.', attachments: [] }
 const question = {
@@ -41,6 +42,7 @@ async function setup(page: Page, initial: Row[] = [], fail = false) {
     engine: 'claude',
     mode: 'auto',
     model: null,
+    effort: null,
     status: 'idle',
   }
   let stops = 0
@@ -55,7 +57,12 @@ async function setup(page: Page, initial: Row[] = [], fail = false) {
       return json({
         installed: true,
         signed_in: true,
-        models: ['local-model'],
+        models: ['local-model', 'basic', 'plain'],
+        efforts: path.endsWith('/claude')
+          ? { '': ['low', 'medium', 'high', 'xhigh', 'max'] }
+          : path.endsWith('/codex')
+            ? { '': ['low', 'high'], 'local-model': ['low', 'high', 'xhigh'], basic: ['low'], plain: [] }
+            : { '': [] },
         asks_permission: path.endsWith('/claude'),
       })
     if (path.endsWith('/conversations'))
@@ -157,6 +164,7 @@ test('đổi trợ lý có xác nhận, mô hình từ CLI và vạch chuyển p
   await expect(agent).toHaveAccessibleName('Trợ lý: Antigravity, mô hình mặc định')
   await expect(choice(page, 'Mặc định')).toBeChecked()
   await expect(button(page, 'Quyền: Tự làm')).toBeDisabled()
+  await expect(effort(page)).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.getByText(/Antigravity có thể tự đọc/)).toBeVisible()
   for (const width of [1440, 390, 320]) {
@@ -170,10 +178,11 @@ test('đổi trợ lý có xác nhận, mô hình từ CLI và vạch chuyển p
 test('chưa đăng nhập, kiểm tra lại và thiếu CLI', async ({ page }) => {
   await setup(page)
   await page.route('**/engines/claude', (route) =>
-    route.fulfill({ json: { installed: true, signed_in: false, models: [] } }))
+    route.fulfill({ json: { installed: true, signed_in: false, models: [], efforts: { '': ['high'] } } }))
   await page.reload()
   await expect(page.getByText('claude auth login')).toBeVisible()
   await expect(button(page, 'Gửi')).toHaveJSProperty('disabled', true)
+  await expect(effort(page)).toBeDisabled()
   await assistant(page).click()
   await expect(page.getByRole('group', { name: 'Trợ lý' })).toContainText('Chưa đăng nhập')
   await expect(choice(page, 'Opus')).toBeDisabled()
@@ -578,6 +587,103 @@ test('bàn phím chọn trợ lý, mô hình và quyền, Escape trả tiêu đi
   await expect(mode).toBeFocused()
 })
 
+test('chọn mức suy nghĩ bằng bàn phím trước khi tạo hội thoại', async ({ page }) => {
+  await setup(page)
+  const created: object[] = []
+  await page.route('**/studio-chat/conversations', (route) => {
+    const req = route.request()
+    if (req.method() === 'GET') return route.fulfill({ json: [] })
+    created.push(req.postDataJSON())
+    return route.fulfill({ json: { id: 'new', title: 'Mới', ...req.postDataJSON() } })
+  })
+  await page.reload()
+  const trigger = effort(page)
+  await expect(trigger).toHaveText('Suy nghĩ')
+  await expect(trigger).toHaveAttribute('title', 'Mức suy nghĩ: mặc định')
+  await trigger.press('Enter')
+  await expect(choice(page, 'Mặc định')).toBeFocused()
+  await expect(choice(page, 'Mặc định')).toHaveAccessibleDescription('Claude tự chọn mức.')
+  await page.keyboard.press('End')
+  await expect(choice(page, 'Tối đa')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Space')
+  await expect(trigger).toHaveAccessibleName('Mức suy nghĩ: cao')
+  await expect(trigger).toHaveAttribute('title', 'Mức suy nghĩ: cao')
+  await trigger.press('Enter')
+  await expect(choice(page, 'Cao')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await assistant(page).click()
+  await choice(page, 'Sonnet').click()
+  await expect(trigger).toHaveText('Cao')
+  expect(created).toHaveLength(0)
+  await input(page).fill('Làm video')
+  await input(page).press('Enter')
+  await expect
+    .poll(() => created)
+    .toEqual([{ engine: 'claude', model: 'sonnet', mode: 'auto', effort: 'high' }])
+})
+
+test('đổi trợ lý khi chưa gửi cũng trả mức suy nghĩ về mặc định', async ({ page }) => {
+  await setup(page)
+  await page.route('**/studio-chat/conversations', (route) => route.fulfill({ json: [] }))
+  await page.reload()
+  await effort(page).click()
+  await choice(page, 'Cao').click()
+  await assistant(page).click()
+  page.once('dialog', (d) => d.accept())
+  await choice(page, 'Codex').click()
+  await page.keyboard.press('Escape')
+  await expect(effort(page)).toHaveText('Suy nghĩ')
+})
+
+test('mức suy nghĩ theo mô hình, chỉ xóa mức không hỗ trợ trong cùng lần lưu', async ({ page }) => {
+  await setup(page)
+  const patches: object[] = []
+  page.on('request', (r) => {
+    if (r.method() === 'PATCH') patches.push(r.postDataJSON())
+  })
+  await effort(page).click()
+  await choice(page, 'Cao').click()
+  await expect(effort(page)).toHaveText('Cao')
+  await page.reload()
+  await expect(effort(page)).toHaveText('Cao')
+  await assistant(page).click()
+  page.once('dialog', (d) => d.accept())
+  await choice(page, 'Codex').click()
+  await expect(choice(page, 'Codex')).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(effort(page)).toHaveText('Suy nghĩ')
+  expect(patches.at(-1)).toMatchObject({ engine: 'codex', effort: null })
+  await effort(page).click()
+  await expect(page.getByRole('menuitemradio')).toHaveCount(3)
+  await choice(page, 'Cao').click()
+  await assistant(page).click()
+  await choice(page, 'local-model').click()
+  await expect(effort(page)).toHaveText('Cao')
+  await effort(page).click()
+  await expect(page.getByRole('menuitemradio')).toHaveCount(4)
+  await choice(page, 'Rất cao').click()
+  await expect(effort(page)).toHaveText('Rất cao')
+  const before = patches.length
+  await assistant(page).click()
+  await choice(page, 'basic').click()
+  await expect(effort(page)).toHaveText('Suy nghĩ')
+  expect(patches.slice(before)).toEqual([{ model: 'basic', effort: null }])
+  await effort(page).click()
+  await choice(page, 'Thấp').click()
+  await expect(effort(page)).toHaveText('Thấp')
+  await effort(page).click()
+  await choice(page, 'Mặc định').click()
+  await expect(effort(page)).toHaveText('Suy nghĩ')
+  expect(patches.at(-1)).toEqual({ effort: null })
+  await assistant(page).click()
+  await choice(page, 'plain').click()
+  await expect(assistant(page)).toHaveText('plain')
+  await expect(effort(page)).toHaveCount(0)
+})
+
 test.describe('thanh soạn tin trên màn cảm ứng', () => {
   test.use({ hasTouch: true })
   test('giữ một hàng với tên mô hình dài, kể cả khi xếp hàng', async ({ page }) => {
@@ -588,12 +694,23 @@ test.describe('thanh soạn tin trên màn cảm ứng', () => {
         json: {
           installed: true,
           signed_in: true,
+          efforts: { '': ['high'] },
           models: [...Array.from({ length: 50 }, (_, i) => 'model-' + i), model],
         },
       }),
     )
     await page.reload()
     await page.setViewportSize({ width: 320, height: 640 })
+    await expect(effort(page)).toBeVisible()
+    await expect(effort(page).locator('span')).toBeHidden()
+    expect(
+      await assistant(page)
+        .locator('span')
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true)
+    await effort(page).click()
+    await choice(page, 'Cao').click()
+    await expect(effort(page)).toHaveAttribute('data-set', 'true')
     await assistant(page).click()
     page.once('dialog', (dialog) => dialog.accept())
     await choice(page, 'Codex').click()
@@ -610,11 +727,11 @@ test.describe('thanh soạn tin trên màn cảm ứng', () => {
     await permission(page).click()
     await choice(page, 'Hỏi trước').click()
     await expect(permission(page)).toHaveText('Hỏi trước')
-    async function row(count: number) {
+    async function row(queue: boolean) {
       for (const width of [1366, 390, 320]) {
         await page.setViewportSize({ width, height: width === 320 ? 640 : 768 })
         const box = page.locator('.chat-controls')
-        const sizes = await box.locator('.file-picker, .chat-pick, .chat-send').evaluateAll((items) =>
+        const sizes = await box.locator('.file-picker, .chat-pick:visible, .chat-send').evaluateAll((items) =>
           items.map((el) => {
             const { y, height, width, left, right } = el.getBoundingClientRect()
             return {
@@ -627,12 +744,13 @@ test.describe('thanh soạn tin trên màn cảm ứng', () => {
             }
           }),
         )
-        expect(sizes).toHaveLength(count)
+        const hidden = queue && width === 320
+        expect(sizes).toHaveLength(queue && !hidden ? 6 : 5)
         const centers = sizes.map((s) => s.center)
         expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1)
         expect(sizes.every((s) => s.left >= 0 && s.right <= width && !s.overflow)).toBeTruthy()
-        expect(sizes.slice(0, 3).every((s) => s.height >= 44 && s.width >= 44)).toBeTruthy()
-        expect(sizes.slice(3).every((s) => s.height === 40)).toBeTruthy()
+        expect(sizes.slice(0, hidden ? 3 : 4).every((s) => s.height >= 44 && s.width >= 44)).toBeTruthy()
+        expect(sizes.slice(hidden ? 3 : 4).every((s) => s.height === 40)).toBeTruthy()
         expect(await box.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy()
         expect(
           await assistant(page)
@@ -641,17 +759,18 @@ test.describe('thanh soạn tin trên màn cảm ứng', () => {
         ).toBeTruthy()
       }
     }
-    await row(4)
+    await row(false)
     await emit(page, ['turn_start', message])
     await expect(input(page)).toHaveAttribute('placeholder', 'Nhắn tiếp, tin sẽ chờ đến lượt…')
     await expect(button(page, 'Dừng')).toHaveAttribute('title', 'Dừng')
     await expect(assistant(page)).toBeDisabled()
     await expect(permission(page)).toBeDisabled()
+    await expect(effort(page)).toBeDisabled()
     await expect(button(page, 'Xếp hàng')).toHaveCount(0)
     await input(page).fill('Làm tiếp')
     await expect(button(page, 'Xếp hàng')).toHaveAttribute('title', 'Xếp hàng')
     await expect(button(page, 'Dừng')).toBeVisible()
-    await row(5)
+    await row(true)
     await button(page, 'Xếp hàng').click()
     await expect.poll(() => api.sent[0]?.text).toBe('Làm tiếp')
   })
