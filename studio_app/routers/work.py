@@ -63,7 +63,7 @@ class Link(BaseModel):
 @router.post("/sources/link")
 def link(request: Request, body: Link):
     state = request.app.state
-    url = body.url.strip()
+    url = body.url.strip().strip('"')  # Explorer's "Copy as path" adds quotes.
     if Path(url).is_absolute():
         return state.sources.register(Path(url))
     try:

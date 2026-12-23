@@ -9,5 +9,6 @@ test('Thời lượng theo giây và đồng hồ, làm tròn qua phút', () => 
   expect(facts({ duration: 768, width: 1920, height: 1080, size: 486 * 1048576 })).toBe(
     '12:48 · 1920 × 1080 · 486 MB',
   )
+  expect(facts({ duration: 46.3, width: null, height: null, size: null })).toBe('0:46')
   expect(facts({ duration: null, width: null, height: null, size: null })).toBe('')
 })

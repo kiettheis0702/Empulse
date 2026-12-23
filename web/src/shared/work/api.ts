@@ -58,7 +58,7 @@ export const getSource = (ref: string) => api<Source>('work/sources/' + encodeUR
 export function facts(source: Pick<Source, 'duration' | 'width' | 'height' | 'size'>) {
   const { duration, width, height, size } = source
   return [
-    duration != null ? clock(duration) : null,
+    duration != null ? clock(Math.round(duration)) : null,
     width && height ? width + ' × ' + height : null,
     size ? (size / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' MB' : null,
   ]

@@ -135,6 +135,7 @@ def test_sources(client, tmp_path, monkeypatch):
     assert media.status_code == 206 and media.content == data[1:4]
     path = next((tmp_path / "input").rglob(name))
     local = client.post(ROOT + "/link", json={"url": str(path)}).json()
+    assert client.post(ROOT + "/link", json={"url": f'"{path}"'}).status_code == 200
     path.unlink()
     for ref in (source["ref"], local["ref"]):
         assert client.get(ROOT + "/" + ref).json()["missing"]

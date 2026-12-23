@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../api'
 
 // Mount once per document (key by session). Serialize writes so the next edit
-// always uses the revision returned by the preceding save.
+// always uses the revision returned by the preceding save. Browsers reject a
+// keepalive body over 64 KB: `save` must send large documents some other way.
 export function useAutosave<T>(
   base: string,
   save: (value: T, base: string, options: { keepalive: boolean }) => Promise<{ base: string }>,
@@ -65,7 +66,8 @@ export function useAutosave<T>(
     return () => {
       window.removeEventListener('pagehide', leave)
       window.removeEventListener('pageshow', resume)
-      leave()
+      // The document stays open, so skip keepalive and its 64 KB body limit.
+      void flush()
     }
   }, [])
   return {
