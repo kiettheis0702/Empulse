@@ -46,6 +46,8 @@ $chrome = @("$env:ProgramFiles", "${env:ProgramFiles(x86)}", "$env:LOCALAPPDATA"
 if (!$chrome) { Run winget install --id Google.Chrome -e --source winget --accept-package-agreements --accept-source-agreements }
 
 Step "2/6 Python dựng video"
+# Git không giữ các thư mục này, nhưng build.sh của project ghi thẳng vào đó.
+foreach ($dir in "output", "work", "input") { New-Item -ItemType Directory -Force "$repo\$dir" | Out-Null }
 if (!(Test-Path "$repo\.venv\Scripts\python.exe")) { Run uv venv --python 3.13 --seed "$repo\.venv" }
 Run uv pip install --python "$repo\.venv\Scripts\python.exe" -r "$PSScriptRoot\requirements-repo-lock.txt"
 
