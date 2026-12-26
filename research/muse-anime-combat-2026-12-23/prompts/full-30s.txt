@@ -1,0 +1,44 @@
+Make a complete 30-second hand-drawn 2D anime fight film in 16:9, sixteen shots joined by hard cuts, with sound. It looks like the climax episode of a top Japanese action anime, and it is a drawing from the first frame to the last.
+
+REFERENCES
+@Image1 is the character sheet of TEP. Use it only for her face, hair, clothes and proportions.
+@Image2 is the character sheet of BE. Use it only for his face, beard, clothes and proportions.
+The film shows only the finished scene, full screen, never the sheets or their grey background.
+
+FIGHTERS
+TEP from @Image1: a small, wiry adult woman with freckles, a high black ponytail tied with rope, an oversized mustard-yellow raincoat, grey leggings and white rubber boots. Extremely fast. Her power is thin GOLD lightning around her boots and fists. She fights from the LEFT side of the frame.
+BE from @Image2: a huge, broad adult man, twice her size, bald, with a long grey braided beard, a rust-red sleeveless vest, pale cloth wraps on both forearms, a rope belt, dark green trousers and bare feet. Heavy, slow to start, unstoppable once moving. His power is deep BLUE seawater that follows his fists. He fights from the RIGHT side of the frame.
+Exactly these two people. Both are bare-handed.
+
+PLACE
+A long wooden fishing pier in a black stormy sea at night, thin rain, heavy clouds. The world is dark blue and near black, so her gold light and his blue water are the brightest things in the picture.
+
+DRAWING STYLE
+Japanese theatrical action animation. Thin pencil outlines that change in thickness, two flat tones per colour, matte painted backgrounds. Extreme foreshortening: fists and boots become huge near the lens. Fast limbs stretch into a smear for one or two drawings, then snap back to a clean pose. Water, lightning and debris are drawn by hand in the same flat style.
+
+IMPACT DRAWINGS
+On the three big hits only (Shots 4, 12 and 14), the picture becomes a burst of rough black-and-white ink drawings for about a fifth of a second, each drawing different, then colour returns with the fighters still at the point of contact.
+
+PACE
+Real-time speed or faster, except where a hold is written. Each shot starts in the middle of a movement and cuts at its peak. Both fighters act in every exchange. Every blow has a visible consequence. During holds the pose stays still while coat, beard, rain and debris keep moving.
+
+SHOTS
+0.0-1.2 s, Shot 1, low angle, camera close to the planks: TEP is already in the air, her right fist flying straight at the lens until it fills half the frame. BE's wrapped forearm swings in and knocks it aside.
+1.2-2.8 s, Shot 2, side view, both seen head to foot, camera racing right beside them: TEP drives two quick punches into his ribs and his vest dents. He sweeps his right arm at her head, she drops under it with one palm on the planks and spins.
+2.8-3.4 s, Shot 3, extreme close-up: her white boot plants on the wet wood, water bursts from under the sole and gold lightning runs up the rubber.
+3.4-5.6 s, Shot 4, low three-quarter view: her flying side kick slams into his raised, wrapped forearm. FIRST BIG HIT with impact drawings. Colour returns and they stay locked, boot against forearm, both straining, for one second.
+5.6-7.4 s, Shot 5, straight down from high above, camera pulling up fast: both fighters are tiny. The planks around them crack outward in a ring and they are thrown apart, two long trails of spray on the pier.
+7.4-9.4 s, Shot 6, close-up on BE: rain runs down his face and he slowly grins under the beard. Then his open palm slams down on the pier, and blue water light flashes up his arm.
+9.4-11.4 s, Shot 7, very wide: a black wave as tall as a house rises behind him and curls over the pier. The tiny yellow figure of TEP runs straight at it and up its face, leaving a zigzag of gold lightning.
+11.4-13.0 s, Shot 8, on the crest of the wave, camera circling them: TEP throws a spinning kick, BE blocks it with his shoulder and his huge hand closes around her ankle.
+13.0-14.6 s, Shot 9, wide: he swings her by the ankle and hurls her away. She skips across the sea like a flat stone, three bursts of spray, and goes under.
+14.6-16.8 s, Shot 10, underwater, slow and nearly silent: TEP sinks in dark blue water, hair and coat floating. Her eyes snap open and gold light fills the frame.
+16.8-18.6 s, Shot 11, low angle at the water surface: she explodes out of the sea and sprints across the waves toward the camera in sharp zigzags. BE hurls three columns of blue water, and she slips past each one.
+18.6-20.6 s, Shot 12, side view on the pier: BE throws a giant right punch. She slides under his arm and drives her elbow into his chest. SECOND BIG HIT with impact drawings. He is already flying backward as the colour returns, his heels tearing two lines through the planks.
+20.6-22.6 s, Shot 13, quick close views in one breath: his fist closing, blue water spinning around it; her fist closing, gold lightning gathering; then both faces, teeth bared. The sound drops to near silence.
+22.6-25.2 s, Shot 14, side view: both charge. His huge right fist meets her small left fist in the exact centre of the frame. THIRD AND BIGGEST HIT, with the longest burst of impact drawings, black and white reversing once. Colour returns: fist against fist, gold on the left, blue on the right, a ring of light bursting outward.
+25.2-27.4 s, Shot 15, extreme wide from far out at sea: the pier is a thin line. The sea is pushed back in a huge circle, the pier breaks apart outward from the centre, and the storm clouds open into a round hole full of stars.
+27.4-30.0 s, Shot 16, medium shot, held: the last small piece of pier still stands. TEP on the left and BE on the right, soaked and breathing hard, fists still touching. The rain stops. She smirks, he laughs quietly. Splinters and drops fall around them.
+
+SOUND
+Storm wind, rain, boots slapping wet wood, a sharp whoosh before every strike, dry body hits, crackling lightning, roaring water. Each big hit is one very deep impact exactly on its first impact drawing. Muffled silence in Shot 10. Near silence in Shot 13 before the biggest hit. Fast taiko drums drive the fight, stop in Shot 13 and stay out until the end. No speech.

@@ -1,0 +1,24 @@
+Make an 8-second hand-drawn 2D anime fight in 16:9, four shots joined by hard cuts, with sound. It is a drawing from the first frame to the last.
+
+REFERENCES
+@Image1 is the character sheet of TEP. Use it only for her face, hair, clothes and proportions.
+@Image2 is the character sheet of BE. Use it only for his face, beard, clothes and proportions.
+@Image3 is the key drawing for Shot 3: it sets the framing, the pose, the pier, the grey sky and the drawing style of the whole film.
+The film shows only the finished scene, full screen, never the sheets.
+
+FIGHTERS
+TEP from @Image1: small, wiry adult woman, freckles, high black ponytail tied with rope, oversized mustard-yellow raincoat, grey leggings, white rubber boots. Very fast. She always fights from the LEFT.
+BE from @Image2: huge bald adult man, long grey braided beard, rust-red sleeveless vest, pale cloth wraps on both forearms, rope belt, dark green trousers, bare feet. Heavy. He always fights from the RIGHT.
+Exactly these two people. Both are bare-handed.
+
+DRAWING STYLE
+Thin, slightly uneven pencil outlines, two flat tones per colour, matte painted background. Fast limbs stretch into a smear for one or two drawings, then snap back to a clean pose.
+
+SHOTS, all at real-time speed or faster
+0.0-2.2 s, Shot 1, side view, both seen head to foot, camera tracking right: TEP is already rushing in from the left. She throws a left punch and a right punch into his ribs. BE sweeps his right arm at her head, and she ducks under it and spins.
+2.2-3.4 s, Shot 2, low angle: TEP kicks off a fish crate, which splinters under her boot. The sole of her white boot flies straight at the lens until it fills the frame. BE is raising his left forearm.
+3.4-5.2 s, Shot 3 opens on @Image3: the sole of her boot is planted against his raised, wrapped forearm. His elbow folds under the force, water jumps off the planks in a ring, and he is already shoving her away.
+5.2-8.0 s, Shot 4, very wide shot of the whole pier, both fighters tiny: TEP shoots away to the left, flips once and slides to a stop in a crouch, her boots cutting two long lines through the water. BE slides back one step on the right. Spray falls between them.
+
+SOUND
+Low waves, boots on wet wood, a sharp whoosh before each strike, two dry body hits, wood splintering, one deep heavy impact at the start of Shot 3, then falling drops. No music and no speech.

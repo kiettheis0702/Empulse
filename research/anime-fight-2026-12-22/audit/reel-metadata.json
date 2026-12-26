@@ -1,0 +1,26 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "vp9",
+            "width": 1916,
+            "height": 1078,
+            "r_frame_rate": "24/1",
+            "start_time": "0.000000",
+            "duration": "92.375000",
+            "nb_frames": "2217"
+        },
+        {
+            "codec_name": "aac",
+            "r_frame_rate": "0/0",
+            "start_time": "0.000000",
+            "duration": "92.390998",
+            "nb_frames": "1992"
+        }
+    ]
+}

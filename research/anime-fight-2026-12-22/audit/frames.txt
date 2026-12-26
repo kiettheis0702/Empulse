@@ -1,0 +1,40 @@
+frame:0    pts:241664  pts_time:19.666667
+lavfi.signalstats.SATAVG=23.9584
+frame:1    pts:242176  pts_time:19.708333
+lavfi.signalstats.SATAVG=32.739
+frame:2    pts:242688  pts_time:19.75
+lavfi.signalstats.SATAVG=33.4239
+frame:3    pts:243200  pts_time:19.791667
+lavfi.signalstats.SATAVG=10.0134
+frame:4    pts:243712  pts_time:19.833333
+lavfi.signalstats.SATAVG=9.97639
+frame:5    pts:244224  pts_time:19.875
+lavfi.signalstats.SATAVG=2.38838
+frame:6    pts:244736  pts_time:19.916667
+lavfi.signalstats.SATAVG=2.38337
+frame:7    pts:245248  pts_time:19.958333
+lavfi.signalstats.SATAVG=41.9922
+frame:8    pts:245760  pts_time:20
+lavfi.signalstats.SATAVG=39.5294
+frame:9    pts:246272  pts_time:20.041667
+lavfi.signalstats.SATAVG=36.7202
+frame:10   pts:246784  pts_time:20.083333
+lavfi.signalstats.SATAVG=35.4961
+frame:11   pts:720384  pts_time:58.625
+lavfi.signalstats.SATAVG=38.3663
+frame:12   pts:720896  pts_time:58.666667
+lavfi.signalstats.SATAVG=36.4101
+frame:13   pts:721408  pts_time:58.708333
+lavfi.signalstats.SATAVG=34.8668
+frame:14   pts:721920  pts_time:58.75
+lavfi.signalstats.SATAVG=2.84663
+frame:15   pts:722432  pts_time:58.791667
+lavfi.signalstats.SATAVG=12.1933
+frame:16   pts:722944  pts_time:58.833333
+lavfi.signalstats.SATAVG=7.06648
+frame:17   pts:723456  pts_time:58.875
+lavfi.signalstats.SATAVG=30.2329
+frame:18   pts:723968  pts_time:58.916667
+lavfi.signalstats.SATAVG=30.9412
+frame:19   pts:724480  pts_time:58.958333
+lavfi.signalstats.SATAVG=31.7219
