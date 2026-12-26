@@ -1,4 +1,9 @@
-<h1 align="center"><img src="docs/readme/mark.svg" width="34" alt=""> Empulse</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/empulse-dark.svg">
+    <img src="docs/readme/empulse-light.svg" width="257" alt="Empulse">
+  </picture>
+</h1>
 
 <p align="center">
   <strong>Dựng phim theo nhịp lời kể tiếng&nbsp;Việt.</strong><br>
