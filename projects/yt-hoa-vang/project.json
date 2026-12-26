@@ -1,0 +1,979 @@
+{
+ "title": "What If Everything You Touched Turned to Gold?",
+ "slug": "yt-hoa-vang",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F",
+  "bpm": 86,
+  "lead": "bell",
+  "seed": 79
+ },
+ "scenes": [
+  {
+   "id": "tao-vang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The king touches an apple. The apple turns to gold. And a hand goes up.",
+   "display": "The king touches an apple. The apple turns to gold. And a hand goes up.",
+   "vi": "Nhà vua chạm vào quả táo. Quả táo hóa vàng. Và có một cánh tay giơ lên.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "turns to gold",
+     "volume": 0.3
+    },
+    {
+     "type": "pop-rubber",
+     "at": "hand goes up",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gio-tay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The hand belongs to a physicist, who has one question. Does the golden apple weigh the same as the old one?",
+   "display": "The hand belongs to a physicist, who has one question. Does the golden apple weigh the same as the old one?",
+   "vi": "Tay của một nhà vật lý, và nhà vật lý có một câu hỏi. Quả táo vàng có nặng bằng quả táo cũ không?",
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "one question",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ovid",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The poet Ovid wrote this story down two thousand years ago. About the weight, he says nothing at all.",
+   "display": "The poet Ovid wrote this story down two thousand years ago. About the weight, he says nothing at all.",
+   "vi": "Thi sĩ Ovid chép chuyện này từ hai nghìn năm trước. Còn chuyện nặng nhẹ, ông không nói một lời.",
+   "vi_display": "Thi sĩ Ovid chép chuyện này từ 2.000 năm trước. Còn chuyện nặng nhẹ, ông không nói một lời.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "wrote",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ba-luat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So we have to choose. When the magic works, what does it keep? The weight? The size? Or the number of atoms?",
+   "display": "So we have to choose. When the magic works, what does it keep? The weight? The size? Or the number of atoms?",
+   "vi": "Vậy ta phải chọn. Lúc phép chạy, nó giữ lại cái gì? Cân nặng? Kích cỡ? Hay số nguyên tử?",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "weight",
+     "volume": 0.25
+    },
+    {
+     "type": "click-mechanical",
+     "at": "size",
+     "volume": 0.25
+    },
+    {
+     "type": "click-mechanical",
+     "at": "atoms",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "giu-nang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Keep the weight, and the apple shrinks to the size of a cherry. Gold is that heavy. And dinner is for forty.",
+   "display": "Keep the weight, and the apple shrinks to the size of a cherry. Gold is that heavy. And dinner is for forty.",
+   "vi": "Giữ cân nặng, quả táo co lại bằng quả anh đào. Vàng nặng đến thế đấy. Mà tiệc tối nay có bốn mươi khách.",
+   "vi_display": "Giữ cân nặng, quả táo co lại bằng quả anh đào. Vàng nặng đến thế đấy. Mà tiệc tối nay có 40 khách.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "shrinks",
+     "volume": 0.25
+    },
+    {
+     "type": "tick-single",
+     "at": "forty",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "giu-co",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Keep the size, and it looks like a perfect apple. But now it weighs more than four kilograms. That is one apple, as heavy as a cat.",
+   "display": "Keep the size, and it looks like a perfect apple. But now it weighs more than four kilograms. That is one apple, as heavy as a cat.",
+   "vi": "Giữ kích cỡ, nó trông y một quả táo. Nhưng giờ nó nặng hơn bốn ki lô gam. Một quả táo mà nặng bằng một con mèo.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "four kilograms",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "giu-hat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Or keep the atoms, and swap them one for one. Now the apple swells up, and comes out about thirty times heavier.",
+   "display": "Or keep the atoms, and swap them one for one. Now the apple swells up, and comes out about thirty times heavier.",
+   "vi": "Hoặc giữ số nguyên tử, đổi một lấy một. Lần này quả táo phồng lên, và nặng gấp khoảng ba mươi lần.",
+   "vi_display": "Hoặc giữ số nguyên tử, đổi một lấy một. Lần này quả táo phồng lên, và nặng gấp khoảng 30 lần.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "one for one",
+     "volume": 0.25
+    },
+    {
+     "type": "bass-impact",
+     "at": "thirty times",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hydro",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "That is because an apple is mostly water, and most atoms in water are hydrogen. One gold atom weighs as much as almost two hundred of those.",
+   "display": "That is because an apple is mostly water, and most atoms in water are hydrogen. One gold atom weighs as much as almost two hundred of those.",
+   "vi": "Vì táo phần lớn là nước, mà nguyên tử trong nước đa số là hy đrô. Một nguyên tử vàng nặng gần bằng hai trăm hạt như thế.",
+   "vi_display": "Vì táo phần lớn là nước, mà nguyên tử trong nước đa số là hydro. Một nguyên tử vàng nặng gần bằng 200 hạt như thế.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "hydrogen",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cai-dia",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The physicist also looks at the plate. The golden apple is sitting on it, and the plate is still a plate. So the magic does not spread. Rule one.",
+   "display": "The physicist also looks at the plate. The golden apple is sitting on it, and the plate is still a plate. So the magic does not spread. Rule one.",
+   "vi": "Nhà vật lý nhìn cả cái đĩa. Quả táo vàng nằm trên đĩa, mà đĩa vẫn là đĩa. Vậy phép không lây. Luật số một.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "still a plate",
+     "volume": 0.2
+    },
+    {
+     "type": "confirm-bright",
+     "at": "Rule one",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hoa-don",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But turning atoms into other atoms is a nuclear reaction. Done honestly, this one apple would go off like three thousand tonnes of explosives.",
+   "display": "But turning atoms into other atoms is a nuclear reaction. Done honestly, this one apple would go off like 3,000 tonnes of explosives.",
+   "vi": "Nhưng biến nguyên tử này thành nguyên tử khác là phản ứng hạt nhân. Tính sòng phẳng thì riêng quả táo này nổ ngang ba nghìn tấn thuốc nổ.",
+   "vi_display": "Nhưng biến nguyên tử này thành nguyên tử khác là phản ứng hạt nhân. Tính sòng phẳng thì riêng quả táo này nổ ngang 3.000 tấn thuốc nổ.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "go off",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "phep-tra",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So we make a deal. For tonight, the magic pays for the energy, and the king keeps his castle. Rule two.",
+   "display": "So we make a deal. For tonight, the magic pays for the energy, and the king keeps his castle. Rule two.",
+   "vi": "Nên hai bên thỏa thuận. Riêng tối nay, năng lượng để phép lo, và nhà vua giữ được lâu đài. Luật số hai.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "keeps his castle",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "uong-nuoc",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The physicist would also like a glass of water. We wait.",
+   "display": "The physicist would also like a glass of water. We wait.",
+   "vi": "Nhà vật lý còn xin một cốc nước nữa. Ta đợi.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "We wait",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "cai-ghe",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Next page. The king puts his hands on a chair. It turns to gold, and this time it keeps its size.",
+   "display": "Next page. The king puts his hands on a chair. It turns to gold, and this time it keeps its size.",
+   "vi": "Sang trang. Nhà vua đặt tay lên cái ghế. Ghế hóa vàng, và lần này nó giữ nguyên kích cỡ.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Next page",
+     "volume": 0.28
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "turns to gold",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nang-ghe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A wooden chair weighs about five kilograms. In gold, the same chair weighs as much as two grown men. He can't pull it up to the table.",
+   "display": "A wooden chair weighs about five kilograms. In gold, the same chair weighs as much as two grown men. He can't pull it up to the table.",
+   "vi": "Ghế gỗ nặng chừng năm ki lô gam. Bằng vàng, cũng cái ghế ấy nặng bằng hai người đàn ông. Ông không sao kéo nó lại gần bàn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "two grown men",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "chan-ghe",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Gold is soft, so everyone expects the legs to fold. The physicist does the sum. Four thick legs, one king. They hold easily.",
+   "display": "Gold is soft, so everyone expects the legs to fold. The physicist does the sum. Four thick legs, one king. They hold easily.",
+   "vi": "Vàng mềm, nên ai cũng chờ chân ghế gập xuống. Nhà vật lý ngồi tính. Bốn chân to, một ông vua. Dư sức đỡ.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "fold",
+     "volume": 0.18
+    },
+    {
+     "type": "confirm-bright",
+     "at": "easily",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "lanh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "What nobody expects is the cold. The chair is no colder than the room. But gold drains the heat out of him, and he gets up again rather quickly.",
+   "display": "What nobody expects is the cold. The chair is no colder than the room. But gold drains the heat out of him, and he gets up again rather quickly.",
+   "vi": "Điều không ai ngờ là lạnh. Ghế đâu có lạnh hơn căn phòng. Nhưng vàng hút hơi ấm của ông đi, và ông đứng bật dậy khá là nhanh.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "quickly",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "dan-nhiet",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Heat runs through gold about two thousand times more easily than through wood. Here, that is bad news. Keep it anyway.",
+   "display": "Heat runs through gold about two thousand times more easily than through wood. Here, that is bad news. Keep it anyway.",
+   "vi": "Hơi nóng đi trong vàng dễ hơn trong gỗ chừng hai nghìn lần. Ở đây thì đó là tin xấu. Cứ giữ lấy, lát nữa sẽ cần.",
+   "vi_display": "Hơi nóng đi trong vàng dễ hơn trong gỗ chừng 2.000 lần. Ở đây thì đó là tin xấu. Cứ giữ lấy, lát nữa sẽ cần.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "two thousand times",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chan-vang",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "That night his blanket turns to gold. It is about thirteen times heavier than before, and it keeps nobody warm.",
+   "display": "That night his blanket turns to gold. It is about thirteen times heavier than before, and it keeps nobody warm.",
+   "vi": "Đêm ấy tấm chăn hóa vàng. Nó nặng gấp chừng mười ba lần lúc trước, và chẳng làm ai ấm.",
+   "vi_display": "Đêm ấy tấm chăn hóa vàng. Nó nặng gấp chừng 13 lần lúc trước, và chẳng làm ai ấm.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "heavier",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bua-an",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Food is worse. In the old poem his bread goes hard in his hand, and his wine runs gold in his mouth. That part Ovid did notice.",
+   "display": "Food is worse. In the old poem his bread goes hard in his hand, and his wine runs gold in his mouth. That part Ovid did notice.",
+   "vi": "Chuyện ăn còn khổ hơn. Trong bài thơ cổ, bánh mì cứng lại trong tay, rượu chảy thành vàng trong miệng. Chỗ này thì Ovid có để ý.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "goes hard",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ra-song",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In that poem, he washes the magic off in a river. The physicist would like to see that part again, slowly.",
+   "display": "In that poem, he washes the magic off in a river. The physicist would like to see that part again, slowly.",
+   "vi": "Trong thơ, ông xuống sông rửa cho trôi phép. Nhà vật lý muốn xem lại đoạn này, thật chậm.",
+   "hold": 0.2
+  },
+  {
+   "id": "cham-song",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So he kneels on the bank, and one finger touches the water.",
+   "display": "So he kneels on the bank, and one finger touches the water.",
+   "vi": "Ông quỳ xuống bờ, và một ngón tay chạm mặt nước.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "touches the water",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "song-phong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "This time, we count atoms. Every atom in the river becomes gold, and gold atoms take up more space. The river swells by seventy percent.",
+   "display": "This time, we count atoms. Every atom in the river becomes gold, and gold atoms take up more space. The river swells by seventy percent.",
+   "vi": "Lần này ta đếm nguyên tử. Mỗi nguyên tử trong sông thành vàng, mà hạt vàng thì choán chỗ hơn. Con sông phồng thêm bảy mươi phần trăm.",
+   "vi_display": "Lần này ta đếm nguyên tử. Mỗi nguyên tử trong sông thành vàng, mà hạt vàng thì choán chỗ hơn. Con sông phồng thêm 70%.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "swells",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "song-tran",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "It climbs out of its bed, all the way along, all at once. The boats go up with it. And then everything stops.",
+   "display": "It climbs out of its bed, all the way along, all at once. The boats go up with it. And then everything stops.",
+   "vi": "Nó trồi khỏi lòng sông, suốt chiều dài, cùng một lúc. Thuyền bè bị đội lên theo. Rồi tất cả đứng im.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "climbs",
+     "volume": 0.28
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "stops",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "nuoc-moi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The springs up in the hills have not heard the news. New water keeps coming down, over the gold, and goes looking for another way to the sea.",
+   "display": "The springs up in the hills have not heard the news. New water keeps coming down, over the gold, and goes looking for another way to the sea.",
+   "vi": "Mấy con suối trên đồi chưa hay tin. Nước mới cứ đổ xuống, tràn qua lớp vàng, rồi đi tìm đường khác ra biển.",
+   "hold": 0.2
+  },
+  {
+   "id": "khoi-vang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "How much gold is that? Melt down all the gold that people have ever mined, and you get one cube, about twenty-three metres wide.",
+   "display": "How much gold is that? Melt down all the gold that people have ever mined, and you get one cube, about twenty-three metres wide.",
+   "vi": "Chừng ấy là bao nhiêu vàng? Nấu chảy toàn bộ vàng loài người từng đào, ta được một khối vuông, cạnh chừng hai mươi ba mét.",
+   "vi_display": "Chừng ấy là bao nhiêu vàng? Nấu chảy toàn bộ vàng loài người từng đào, ta được một khối vuông, cạnh chừng 23 m.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "ever mined",
+     "volume": 0.3
+    },
+    {
+     "type": "bass-impact",
+     "at": "one cube",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ba-tram-met",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Pour it into a river like this one, twenty metres across and two metres deep. It runs out in less than three hundred metres.",
+   "display": "Pour it into a river like this one, twenty metres across and two metres deep. It runs out in less than three hundred metres.",
+   "vi": "Đổ nó vào một con sông cỡ này, ngang hai mươi mét, sâu hai mét. Chưa đầy ba trăm mét đã hết sạch.",
+   "vi_display": "Đổ nó vào một con sông cỡ này, ngang 20 m, sâu 2 m. Chưa đầy 300 m đã hết sạch.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "runs out",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cern",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "People have made gold, though. For four years, physicists near Geneva fired lead atoms past each other. Now and then, three tiny pieces fell off. That made it gold.",
+   "display": "People have made gold, though. For four years, physicists near Geneva fired lead atoms past each other. Now and then, three tiny pieces fell off. That made it gold.",
+   "vi": "Nhưng con người từng tạo ra vàng thật. Suốt bốn năm, giới vật lý gần Geneva bắn các hạt chì sượt qua nhau. Thi thoảng có ba mẩu bé xíu rơi ra. Thế là thành vàng.",
+   "vi_display": "Nhưng con người từng tạo ra vàng thật. Suốt 4 năm, giới vật lý gần Geneva bắn các hạt chì sượt qua nhau. Thi thoảng có 3 mẩu bé xíu rơi ra. Thế là thành vàng.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "fired",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-organic",
+     "at": "fell off",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cern-it",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "They got eighty-six billion atoms of it, for a fraction of a second. One grain of salt weighs two million times more.",
+   "display": "They got eighty-six billion atoms of it, for a fraction of a second. One grain of salt weighs two million times more.",
+   "vi": "Họ được tám mươi sáu tỉ nguyên tử, tồn tại một phần của giây. Một hạt muối nặng hơn chừng ấy hai triệu lần.",
+   "vi_display": "Họ được 86 tỉ nguyên tử, tồn tại một phần của giây. Một hạt muối nặng hơn chừng ấy 2 triệu lần.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "fraction",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nguon-goc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nature needs more violence. Much of the gold on Earth was probably made when dead stars crashed together. Some may come from giant flares on magnetic ones.",
+   "display": "Nature needs more violence. Much of the gold on Earth was probably made when dead stars crashed together. Some may come from giant flares on magnetic ones.",
+   "vi": "Thiên nhiên thì phải mạnh tay hơn. Phần lớn vàng trên Trái Đất có lẽ sinh ra khi các ngôi sao chết đâm vào nhau. Một ít có thể từ sao từ trường mạnh bùng lửa.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "crashed",
+     "volume": 0.2
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "together",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "song-dau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Back at the river, the physicist finds a problem. The magic turns one whole thing at a time. So where does a river end?",
+   "display": "Back at the river, the physicist finds a problem. The magic turns one whole thing at a time. So where does a river end?",
+   "vi": "Quay lại con sông, nhà vật lý thấy một chỗ khó. Mỗi lần, phép biến trọn một vật. Vậy con sông kết thúc ở đâu?",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "where does",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ra-bien",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In the sea. And every ocean is joined to every other ocean. Counted in atoms, the golden sea rises about two kilometres.",
+   "display": "In the sea. And every ocean is joined to every other ocean. Counted in atoms, the golden sea rises about two kilometres.",
+   "vi": "Ở biển. Mà mọi đại dương đều nối liền nhau. Đếm theo nguyên tử, mặt biển vàng dâng lên chừng hai ki lô mét.",
+   "vi_display": "Ở biển. Mà mọi đại dương đều nối liền nhau. Đếm theo nguyên tử, mặt biển vàng dâng lên chừng 2 km.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "rises",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "lui-trang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The physicist asks if we can go back a page. I was about to suggest it.",
+   "display": "The physicist asks if we can go back a page. I was about to suggest it.",
+   "vi": "Nhà vật lý hỏi mình lùi lại một trang được không. Tôi cũng đang định bảo thế.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "go back",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "giua-ngon",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But there is something he has been touching this whole time. It is between his fingers right now. Air.",
+   "display": "But there is something he has been touching this whole time. It is between his fingers right now. Air.",
+   "vi": "Nhưng có một thứ ông vẫn chạm từ nãy tới giờ. Nó đang ở giữa mấy ngón tay ông đây. Không khí.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "right now",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-hoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "If air keeps its size, one small breath becomes ten kilograms of gold. The physicist looks at the king, and crosses that one out.",
+   "display": "If air keeps its size, one small breath becomes ten kilograms of gold. The physicist looks at the king, and crosses that one out.",
+   "vi": "Nếu không khí giữ kích cỡ, một hơi thở nhẹ thành mười ki lô gam vàng. Nhà vật lý nhìn nhà vua, rồi gạch bỏ phương án ấy.",
+   "vi_display": "Nếu không khí giữ kích cỡ, một hơi thở nhẹ thành 10 kg vàng. Nhà vật lý nhìn nhà vua, rồi gạch bỏ phương án ấy.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "ten kilograms",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cot-khi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So we keep the weight. Air feels like nothing. But every square metre of ground has ten tonnes of it stacked on top.",
+   "display": "So we keep the weight. Air feels like nothing. But every square metre of ground has ten tonnes of it stacked on top.",
+   "vi": "Vậy ta giữ cân nặng. Không khí tưởng như chẳng có gì. Nhưng trên mỗi mét vuông đất có tới mười tấn, chồng lên tận trời.",
+   "vi_display": "Vậy ta giữ cân nặng. Không khí tưởng như chẳng có gì. Nhưng trên mỗi mét vuông đất có tới 10 tấn, chồng lên tận trời.",
+   "hold": 0.2
+  },
+  {
+   "id": "tat-tieng",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "All of it turns to gold in the same instant. There is no bang. There is no air left to carry one.",
+   "display": "All of it turns to gold in the same instant. There is no bang. There is no air left to carry one.",
+   "vi": "Tất cả hóa vàng trong cùng một khoảnh khắc. Không có tiếng nổ. Chẳng còn không khí để truyền tiếng nổ.",
+   "hold": 1.6,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "same instant",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "roi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then the sky comes down. Nothing slows it. Gold dust from eight kilometres up reaches the ground in forty seconds, faster than a jet.",
+   "display": "Then the sky comes down. Nothing slows it. Gold dust from eight kilometres up reaches the ground in forty seconds, faster than a jet.",
+   "vi": "Rồi bầu trời rơi xuống. Không gì cản nó. Bụi vàng ở độ cao tám ki lô mét chạm đất sau bốn mươi giây, nhanh hơn máy bay phản lực.",
+   "vi_display": "Rồi bầu trời rơi xuống. Không gì cản nó. Bụi vàng ở độ cao 8 km chạm đất sau 40 giây, nhanh hơn máy bay phản lực.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "comes down",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nua-met",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "When it is over, every roof and every field and every sea lies under half a metre of gold.",
+   "display": "When it is over, every roof and every field and every sea lies under half a metre of gold.",
+   "vi": "Khi xong xuôi, mọi mái nhà, mọi cánh đồng, mọi mặt biển nằm dưới nửa mét vàng.",
+   "hold": 0.5
+  },
+  {
+   "id": "nong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It looks like snow, but it is hot. All that falling carries as much energy as four weeks of sunshine on the whole Earth.",
+   "display": "It looks like snow, but it is hot. All that falling carries as much energy as four weeks of sunshine on the whole Earth.",
+   "vi": "Trông như tuyết, nhưng nóng. Cú rơi ấy mang năng lượng bằng bốn tuần nắng chiếu xuống cả Trái Đất.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "it is hot",
+     "volume": 0.2
+    },
+    {
+     "type": "snap-glass",
+     "at": "sunshine",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bay-met",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "And that was keeping the weight. If we count atoms instead, it is not half a metre deep. It is seven.",
+   "display": "And that was keeping the weight. If we count atoms instead, it is not half a metre deep. It is seven.",
+   "vi": "Mà đó là giữ cân nặng thôi đấy. Nếu đếm nguyên tử, lớp vàng không dày nửa mét nữa. Mà là bảy mét.",
+   "vi_display": "Mà đó là giữ cân nặng thôi đấy. Nếu đếm nguyên tử, lớp vàng không dày nửa mét nữa. Mà là 7 m.",
+   "hold": 0.2
+  },
+  {
+   "id": "luat-khi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "New rule, in red crayon. Air does not count. The physicist yawns, and would like more water.",
+   "display": "New rule, in red crayon. Air does not count. The physicist yawns, and would like more water.",
+   "vi": "Thêm luật mới, viết bằng sáp đỏ. Không khí không tính. Nhà vật lý ngáp một cái, và xin thêm nước.",
+   "hold": 0.4
+  },
+  {
+   "id": "vap",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Then the king trips. His hands go out, the way anyone's would, and they land on the ground.",
+   "display": "Then the king trips. His hands go out, the way anyone's would, and they land on the ground.",
+   "vi": "Rồi nhà vua vấp chân. Hai tay ông chìa ra, ai mà chẳng thế, và chống xuống đất.",
+   "hold": 0.9
+  },
+  {
+   "id": "lan-dat",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "And where does the ground end? It goes down, and round, and comes up again on the other side.",
+   "display": "And where does the ground end? It goes down, and round, and comes up again on the other side.",
+   "vi": "Mà mặt đất kết thúc ở đâu? Nó đi xuống, đi vòng, rồi trồi lên ở phía bên kia.",
+   "hold": 0.3
+  },
+  {
+   "id": "ba-qua",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Three rules, so three golden planets. A small one, one just like ours, and a big one.",
+   "display": "Three rules, so three golden planets. A small one, one just like ours, and a big one.",
+   "vi": "Ba luật, nên có ba hành tinh vàng. Một nhỏ, một y như của ta, và một to.",
+   "hold": 0.2
+  },
+  {
+   "id": "lo-hong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Keep the weight, and every rock and every grain of sand shrinks right where it is. For one moment, most of the Earth is gaps.",
+   "display": "Keep the weight, and every rock and every grain of sand shrinks right where it is. For one moment, most of the Earth is gaps.",
+   "vi": "Giữ cân nặng, mọi tảng đá, mọi hạt cát co lại ngay tại chỗ. Trong một thoáng, Trái Đất phần lớn là khe hở.",
+   "hold": 0.4
+  },
+  {
+   "id": "sup",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then it falls in. The surface drops by more than two thousand kilometres, in about ten minutes.",
+   "display": "Then it falls in. The surface drops by more than two thousand kilometres, in about ten minutes.",
+   "vi": "Rồi nó sụp vào trong. Mặt đất tụt xuống hơn hai nghìn ki lô mét, trong khoảng mười phút.",
+   "vi_display": "Rồi nó sụp vào trong. Mặt đất tụt xuống hơn 2.000 km, trong khoảng 10 phút.",
+   "hold": 0.4
+  },
+  {
+   "id": "nho-nang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nothing was added, so this Earth is no heavier. But you are standing much closer to the middle of it, and you weigh more than twice as much.",
+   "display": "Nothing was added, so this Earth is no heavier. But you are standing much closer to the middle of it, and you weigh more than twice as much.",
+   "vi": "Chẳng thêm gì vào, nên Trái Đất này không nặng hơn. Nhưng bạn đứng gần tâm hơn nhiều, và bạn nặng hơn gấp đôi.",
+   "hold": 0.2
+  },
+  {
+   "id": "vua-trang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Keep the size, and the planet is three and a half times heavier. Even the Moon feels it. It swings in until it is six times closer.",
+   "display": "Keep the size, and the planet is three and a half times heavier. Even the Moon feels it. It swings in until it is six times closer.",
+   "vi": "Giữ kích cỡ, hành tinh nặng gấp ba lần rưỡi. Đến Mặt Trăng cũng thấy. Nó lượn vào, tới khi gần gấp sáu lần.",
+   "vi_display": "Giữ kích cỡ, hành tinh nặng gấp 3,5 lần. Đến Mặt Trăng cũng thấy. Nó lượn vào, tới khi gần gấp 6 lần.",
+   "hold": 0.3
+  },
+  {
+   "id": "to-bep",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Count atoms, and you get a bigger, far heavier Earth, where everyone weighs more than four times as much. Paper does not stand up to that.",
+   "display": "Count atoms, and you get a bigger, far heavier Earth, where everyone weighs more than four times as much. Paper does not stand up to that.",
+   "vi": "Đếm nguyên tử, ta có Trái Đất to hơn, nặng hơn hẳn, nơi ai cũng nặng gấp hơn bốn lần. Giấy thì không chịu nổi.",
+   "vi_display": "Đếm nguyên tử, ta có Trái Đất to hơn, nặng hơn hẳn, nơi ai cũng nặng gấp hơn 4 lần. Giấy thì không chịu nổi.",
+   "hold": 0.3
+  },
+  {
+   "id": "soi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "And none of the three can hold still. That much gold crushes itself, and sinking makes heat. Even the small one gets far more than it needs to boil.",
+   "display": "And none of the three can hold still. That much gold crushes itself, and sinking makes heat. Even the small one gets far more than it needs to boil.",
+   "vi": "Mà cả ba đều không đứng yên được. Chừng ấy vàng tự đè bẹp mình, và lún thì sinh nhiệt. Ngay quả nhỏ cũng nhận nhiều hơn hẳn mức đủ để nó sôi.",
+   "hold": 0.2
+  },
+  {
+   "id": "nhu-den",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So a golden Earth does not shine like treasure. It shines like a lamp.",
+   "display": "So a golden Earth does not shine like treasure. It shines like a lamp.",
+   "vi": "Nên Trái Đất vàng không sáng như kho báu. Nó sáng như một ngọn đèn.",
+   "hold": 0.8
+  },
+  {
+   "id": "ve-lang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "We close that page together. Ground does not count either. The king walks home, touching one thing at a time.",
+   "display": "We close that page together. Ground does not count either. The king walks home, touching one thing at a time.",
+   "vi": "Ta cùng khép trang ấy lại. Mặt đất cũng không tính. Nhà vua đi bộ về nhà, mỗi lần chạm một thứ.",
+   "hold": 0.2
+  },
+  {
+   "id": "ca-lang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "By winter, his whole kingdom is gold. The ladders. The spoons. The bucket with the hole in it.",
+   "display": "By winter, his whole kingdom is gold. The ladders. The spoons. The bucket with the hole in it.",
+   "vi": "Tới mùa đông, cả vương quốc là vàng. Cái thang. Cái thìa. Cả cái xô thủng.",
+   "hold": 0.2
+  },
+  {
+   "id": "re-mat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And here is the price of gold when everything is gold. People prop doors open with it. They fill holes in the road.",
+   "display": "And here is the price of gold when everything is gold. People prop doors open with it. They fill holes in the road.",
+   "vi": "Và đây là giá của vàng khi mọi thứ là vàng. Người ta lấy nó chặn cửa. Lấp ổ gà trên đường.",
+   "hold": 0.2
+  },
+  {
+   "id": "qua-cuoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The royal vault has a new lock and four guards. Inside is the last apple.",
+   "display": "The royal vault has a new lock and four guards. Inside is the last apple.",
+   "vi": "Kho báu hoàng gia có ổ khóa mới và bốn lính canh. Bên trong là quả táo cuối cùng.",
+   "hold": 0.5
+  },
+  {
+   "id": "tay-sau-lung",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The king comes to look at it every evening. He keeps his hands behind his back.",
+   "display": "The king comes to look at it every evening. He keeps his hands behind his back.",
+   "vi": "Tối nào nhà vua cũng tới ngắm nó. Ông chắp hai tay ra sau lưng.",
+   "hold": 0.8
+  },
+  {
+   "id": "cong-chua",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Then comes the page I don't like. The king has a daughter. She can't sleep, and she holds out her hand.",
+   "display": "Then comes the page I don't like. The king has a daughter. She can't sleep, and she holds out her hand.",
+   "vi": "Rồi tới trang tôi không thích. Nhà vua có một cô con gái. Cô bé không ngủ được, và chìa tay ra.",
+   "hold": 0.5
+  },
+  {
+   "id": "hawthorne",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "She isn't in Ovid's poem. Nathaniel Hawthorne put her in the story in eighteen fifty-one, and admitted that nobody but him had ever heard of her.",
+   "display": "She isn't in Ovid's poem. Nathaniel Hawthorne put her in the story in 1851, and admitted that nobody but him had ever heard of her.",
+   "vi": "Thơ Ovid không có cô bé. Nhà văn Nathaniel Hawthorne thêm cô vào năm một tám năm mốt, và tự nhận ngoài ông ra chẳng ai từng nghe về cô.",
+   "vi_display": "Thơ Ovid không có cô bé. Nhà văn Nathaniel Hawthorne thêm cô vào năm 1851, và tự nhận ngoài ông ra chẳng ai từng nghe về cô.",
+   "hold": 0.2
+  },
+  {
+   "id": "trang-cuoi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "In his book, the king forgets, and kisses her good morning. I have my thumb on that page. I am not turning it.",
+   "display": "In his book, the king forgets, and kisses her good morning. I have my thumb on that page. I am not turning it.",
+   "vi": "Trong sách của ông, nhà vua quên mất, và hôn cô bé buổi sáng. Ngón cái tôi đang đặt ở trang ấy. Tôi chưa lật.",
+   "hold": 0.7
+  },
+  {
+   "id": "tay-gio",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And a hand goes up.",
+   "display": "And a hand goes up.",
+   "vi": "Và có một cánh tay giơ lên.",
+   "hold": 1.6
+  },
+  {
+   "id": "sau-tuoi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "I should say that this physicist is six years old, and was supposed to be asleep an hour ago.",
+   "display": "I should say that this physicist is six years old, and was supposed to be asleep an hour ago.",
+   "vi": "Phải nói thêm: nhà vật lý này sáu tuổi, và đáng lẽ đã ngủ từ một tiếng trước.",
+   "vi_display": "Phải nói thêm: nhà vật lý này 6 tuổi, và đáng lẽ đã ngủ từ một tiếng trước.",
+   "hold": 0.8
+  },
+  {
+   "id": "lai-cai-dia",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The plate, says the physicist. The apple was on the plate, and the plate was fine.",
+   "display": "The plate, says the physicist. The apple was on the plate, and the plate was fine.",
+   "vi": "Cái đĩa, nhà vật lý nói. Quả táo nằm trên đĩa, mà đĩa có sao đâu.",
+   "hold": 0.4
+  },
+  {
+   "id": "gang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So give him mittens.",
+   "display": "So give him mittens.",
+   "vi": "Thế thì cho ông ấy đeo găng.",
+   "hold": 1.2
+  },
+  {
+   "id": "gang-vang",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The mittens turn to gold. They get heavy. And there it stops, because the magic does not spread.",
+   "display": "The mittens turn to gold. They get heavy. And there it stops, because the magic does not spread.",
+   "vi": "Đôi găng hóa vàng. Nặng trĩu xuống. Rồi dừng ở đó, vì phép không lây.",
+   "hold": 0.4
+  },
+  {
+   "id": "am",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And heat runs through gold, remember, better than through almost anything. So his warmth goes straight across. She can feel that it is him.",
+   "display": "And heat runs through gold, remember, better than through almost anything. So his warmth goes straight across. She can feel that it is him.",
+   "vi": "Mà hơi ấm đi qua vàng, nhớ không, dễ hơn qua hầu hết mọi thứ. Nên hơi ấm của ông truyền thẳng sang. Cô bé biết ngay là cha.",
+   "hold": 1
+  },
+  {
+   "id": "viet-lai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "That is not how the book ends. So we write it in, at the bottom, in red crayon.",
+   "display": "That is not how the book ends. So we write it in, at the bottom, in red crayon.",
+   "vi": "Sách không kết như thế. Nên hai bên viết thêm vào, ở cuối trang, bằng sáp đỏ.",
+   "hold": 0.4
+  },
+  {
+   "id": "vang-trong-em",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Is any of me gold, asks the physicist. A little, I say. A speck, smaller than a grain of salt. It has always been there.",
+   "display": "Is any of me gold, asks the physicist. A little, I say. A speck, smaller than a grain of salt. It has always been there.",
+   "vi": "Trong con có vàng không, nhà vật lý hỏi. Có một tí, tôi đáp. Một đốm nhỏ hơn hạt muối. Lúc nào cũng có sẵn.",
+   "hold": 0.8
+  },
+  {
+   "id": "tat-den",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "I close the book. I turn off the lamp.",
+   "display": "I close the book. I turn off the lamp.",
+   "vi": "Tôi gấp sách. Tôi tắt đèn.",
+   "hold": 1.2
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And in the dark, a hand goes up.",
+   "display": "And in the dark, a hand goes up.",
+   "vi": "Và trong bóng tối, một cánh tay giơ lên.",
+   "hold": 2.6
+  }
+ ]
+}

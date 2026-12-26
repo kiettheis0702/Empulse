@@ -1,0 +1,25 @@
+// ---------- PHÔNG LÀNG theo giờ ----------
+const GIO={
+ toi:{sky:['#0f4457','#2c8a8a','#f7cf9a','#ff9a6a'],xa:'#2f8583',xa2:'#1f6570',giua:'#a4505a',dat:'#7c3546',duong:'#d2805f',tuong:'#c29183',bui:'#1b8576',cay:'#1e6f72',cay2:'#e07a54',trang:KEM,co:'#2a9a84',den:1,mai:'#dca255',nha:'#cf6f4e',sao:.7,toi:'#1a1030'},
+ dem:{sky:['#07202f','#0f4452','#1f7576','#58b39c'],xa:'#175d66',xa2:'#114852',giua:'#4e3352',dat:'#3a2440',duong:'#6e4458',tuong:'#7d6a86',bui:'#12655f',cay:'#125058',cay2:'#8a4a55',trang:'#fff6df',co:'#17766c',den:1,mai:'#9c7a5c',nha:'#80485a',sao:1,toi:'#0a0f26'},
+ sang:{sky:['#7fdcc2','#c6efd2','#fff2d2','#ffd3a4'],xa:'#93d8b8',xa2:'#5fbf9f',giua:'#eda56c',dat:'#d17c50',duong:'#f6cf98',tuong:'#dfb39a',bui:'#2aa383',cay:'#35a88c',cay2:'#f08a5a',trang:'#fff7dd',co:'#4fbf94',den:0,mai:'#f0bd62',nha:'#e58a58',sao:0,toi:'#5a2a35'}};
+function trangKhac(x,y,r,c){glow(x,y,r*2.6,c,.45);for(let i=0;i<3;i++){g.save();fade(.22-.05*i);g.setLineDash([22,18]);ring(x,y,r*(1.28+i*.3),c,6,T*.02*(i%2?-1:1),T*.02*(i%2?-1:1)+TAU);g.restore()}dot(x,y,r,c);g.save();fade(.3);xoan(x+r*.05,y,r*.68,'#d9a46a',r*.07,2.4,T*.01);g.restore();dot(x-r*.4,y-r*.42,r*.1,'#ffffff99')}
+// dx = quãng máy đã đi (px ở lớp gần nhất). y = mép đất
+function lang(p,o={}){const {dx=0,y=800,trang=[1490,210,96],nha=1,cay=1,duong=1,co=1}=o;bg(...p.sky);if(p.sao)stars({n:90,seed:3,a:p.sao*.8});if(trang)trangKhac(trang[0]-dx*.02,trang[1],trang[2],p.trang);
+  clouds(4,{c:mix(p.sky[2],'#ffffff',.25),y0:120,y1:400,s:.8,seed:7,a:.4,sp:.003});
+  doiKhau(y-250,p.xa,{amp:60,wl:360,dx:dx*.08,n:4});doiKhau(y-160,p.xa2,{amp:44,wl:250,ph:2,dx:dx*.16,n:3});
+  if(cay)for(let i=-1;i<9;i++){const w=290,k=floor(dx*.26/w)+i,x=i*w-dem(dx*.26,w)+110*rand(k*3+1);cayLa(x,y-96+26*rand(k+5),.42+.3*rand(k*7+2),dem(k,3)?p.cay:p.cay2,{tr:dark(p.giua,.4),seed:k})}
+  doiKhau(y-84,p.giua,{amp:22,wl:300,ph:1,dx:dx*.36,n:3,b:26});
+  if(nha)for(let i=-1;i<5;i++){const w=620,k=floor(dx*.46/w)+i,x=i*w-dem(dx*.46,w)+170*rand(k*5+3);nhaDat(x+120,y+8,.62+.16*rand(k+9),{key:p.nha,tuong:p.nha,mai:p.mai,den:p.den,v:dem(k,3),khoi:dem(k,2)?alpha(p.sky[2],1):null})}
+  datNen(p,y,dx,{duong,co})}
+function datNen(p,y,dx,o={}){box(-80,y,W+160,H-y+90,vgrad(y,H+40,p.dat,dark(p.dat,.35)));if(o.co!==0)for(let i=0;i<46;i++){const w=2100/46,k=floor(dx*.8/w)+i,x=i*w-dem(dx*.8,w)-80,h=22+30*rand(k*3+4),b=5*sin(T*1.6+k);path(`M${round(x)-9} ${y+4}Q${round(x+b*.3)} ${round(y-h*.6)} ${round(x+b)} ${round(y-h)}Q${round(x+6)} ${round(y-h*.4)} ${round(x)+9} ${y+4}Z`,dem(k,3)?p.co:lite(p.co,.2))}
+  if(o.duong!==0){g.beginPath();g.moveTo(-80,y+66);for(let x=-80;x<=W+80;x+=80)g.lineTo(x,y+66+8*sin((x+dx)/140));for(let x=W+80;x>=-80;x-=80)g.lineTo(x,y+204+9*sin((x+dx)/170+2));g.closePath();fill(p.duong);
+    for(let i=0;i<30;i++){const w=70,k=floor(dx/w)+i,x=i*w-dem(dx,w)-60,yy=y+82+104*rand(k*3+7);oval(x+50*rand(k),yy,9+18*rand(k*5),4+4*rand(k*9),dem(k,2)?dark(p.duong,.16):lite(p.duong,.25))}}
+  for(let i=0;i<16;i++){const w=150,k=floor(dx*1.05/w)+i,x=i*w-dem(dx*1.05,w)-120;g.save();fade(.5);xoan(x+60*rand(k*3),y+246+20*rand(k),15+9*rand(k*7),lite(p.dat,.16),4,1.7,k);g.restore()}}
+// lá tiền cảnh kiểu in khắc gỗ
+function laTruoc(x,y,s,rot,c,o={}){at(x,y,rot,s);const n=o.n||5;for(let i=0;i<n;i++){at(0,0,-1.1+i*2.2/(n-1)+.03*sin(T*1.2+i),.85+.3*rand(i+(o.seed||0)));path('M0 0C-70-90-64-230 0-330C64-230 70-90 0 0Z',i%2?c:dark(c,.2));line(0,-20,0,-300,alpha(lite(c,.4),.5),5);for(let j=0;j<5;j++)for(const d of[-1,1])curve(0,-70-j*42,d*20,-90-j*42,d*(40-j*4),-112-j*42,alpha(lite(c,.4),.4),4);done()}done()}
+function chum(x,y,s,rot=0,o={}){at(x,y,rot,s);path('M-46-150C-60-140-100-110-96-60C-92-20-60 0-40 0H40C60 0 92-20 96-60C100-110 60-140 46-150Z',DAT);path('M20-150H46C60-140 100-110 96-60C92-20 60 0 40 0H14C60-40 60-110 20-150Z',dark(DAT,.2));line(-92,-88,92,-88,KEM,5);line(-94,-40,94,-40,KEM,5);for(let i=0;i<4;i++)xoan(-62+i*42,-64,17,KEM,5,1.8,i%2?PI:0);oval(0,-152,56,15,dark(DAT,.3));oval(0,-153,44,10,o.can?NAU:KEM);done()}
+// bàn tay lớn chìa cốc: lớp sau (ống tay, lòng bàn tay) và lớp trước (ngón tay). gốc = chỗ đáy cốc
+function tayToSau(x,y,s,o={}){const {da='#f3ae7c',ao=BH2,vien=KEM,dir=1,rot=0,dai=700}=o;at(x,y,rot,s*dir,s);path(`M-150 ${dai}L-74 120Q-10 92 58 120L130 ${dai}Z`,ao);path(`M20 ${dai}L22 106L58 120L130 ${dai}Z`,dark(ao,.2));path('M-88 116Q-8 84 70 116L78 160Q-8 128-96 160Z',vien);rang(-88,74,158,-22,8,dark(ao,.3));
+  path('M-62 116C-84 60-100 20-84-30C-76-52-44-40-46-14L-40 6H44C62 40 58 90 48 114Q-6 96-62 116Z',da);path('M18 6H44C62 40 58 90 48 114Q34 108 20 106C34 70 30 34 18 6Z',dark(da,.16));done()}
+function tayToTruoc(x,y,s,o={}){const {da='#f3ae7c',dir=1,rot=0}=o;at(x,y,rot,s*dir,s);g.save();g.lineCap='round';for(let i=0;i<4;i++){const yy=-66+i*24;g.beginPath();g.moveTo(74,yy+10);g.quadraticCurveTo(48,yy-6,4+i*3,yy);pen(dark(da,.2),27);g.beginPath();g.moveTo(74,yy+8);g.quadraticCurveTo(48,yy-8,4+i*3,yy-2);pen(i%2?da:lite(da,.06),22);oval(6+i*3,yy-4,8,6,lite(da,.5))}path('M58-70C96-56 98 20 60 56C44 60 40 30 52 10Z',da);g.restore();done()}

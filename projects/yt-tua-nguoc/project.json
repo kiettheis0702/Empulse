@@ -1,0 +1,895 @@
+{
+ "title": "I Rewound the Universe. Someone Was in Every Shot.",
+ "slug": "yt-tua-nguoc",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "D",
+  "bpm": 88,
+  "lead": "bell",
+  "seed": 1380
+ },
+ "scenes": [
+  {
+   "id": "mua-len",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The rain is going back up. Drops climb out of the puddles. A soaking wet dog walks backwards past you, and leaves dry.",
+   "display": "The rain is going back up. Drops climb out of the puddles. A soaking wet dog walks backwards past you, and leaves dry.",
+   "vi": "Mưa đang bay ngược lên trời. Từng giọt chui ra khỏi vũng nước. Một con chó ướt sũng đi giật lùi qua mặt bạn, rồi khô ráo đi khuất.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "climb out",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nut-tua",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You are holding a remote, and you pressed rewind. Not on a movie. On the universe.",
+   "display": "You are holding a remote, and you pressed rewind. Not on a movie. On the universe.",
+   "vi": "Bạn đang cầm cái điều khiển, và vừa bấm tua lại. Không phải tua phim. Tua cả vũ trụ.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "pressed rewind",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nhieu-dau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "First, the screen showed some static. You skipped it. Everybody skips the static.",
+   "display": "First, the screen showed some static. You skipped it. Everybody skips the static.",
+   "vi": "Lúc đầu, màn hình có hiện chút nhiễu hạt. Bạn tua qua luôn. Ai mà chẳng tua qua đoạn nhiễu.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "skipped it",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "luat-bang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "On this tape, everything that ever happened happens again, the wrong way round. Someone breathes in, and a birthday cake catches fire.",
+   "display": "On this tape, everything that ever happened happens again, the wrong way round. Someone breathes in, and a birthday cake catches fire.",
+   "vi": "Trong cuộn băng này, mọi chuyện từng xảy ra sẽ xảy ra lần nữa, nhưng ngược. Có người hít vào một hơi, thế là cái bánh sinh nhật bốc lửa.",
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "breathes in",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ban-thang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A goal is taken back. The ball leaves the net, and the striker stops it with one foot. Nobody looks happy.",
+   "display": "A goal is taken back. The ball leaves the net, and the striker stops it with one foot. Nobody looks happy.",
+   "vi": "Một bàn thắng bị rút lại. Bóng rời khỏi lưới, tiền đạo đưa một chân ra đỡ. Chẳng ai vui nổi.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "one foot",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "thanh-pho",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Faster. Towers come down floor by floor, and trucks drive the pieces away. Roads roll up. The forest walks back in.",
+   "display": "Faster. Towers come down floor by floor, and trucks drive the pieces away. Roads roll up. The forest walks back in.",
+   "vi": "Nhanh hơn. Các tòa tháp thấp dần từng tầng, xe tải chở từng mảnh đi. Đường sá cuộn lại. Rừng bước trở về.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "one floor",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "mat-troi-uong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Now the Sun. Light streams in from every side, and the Sun swallows it. On this tape, stars are not lamps. They are drains.",
+   "display": "Now the Sun. Light streams in from every side, and the Sun swallows it. On this tape, stars are not lamps. They are drains.",
+   "vi": "Giờ tới Mặt Trời. Ánh sáng từ mọi phía đổ về, và Mặt Trời nuốt hết. Trong cuộn băng này, sao không phải là đèn. Sao là cái cống.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "swallows it",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "trai-dat-tan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Four and a half billion years back, the Earth comes apart into rocks, and the rocks into dust. The Sun spreads out into cold gas, and goes out.",
+   "display": "4.5 billion years back, the Earth comes apart into rocks, and the rocks into dust. The Sun spreads out into cold gas, and goes out.",
+   "vi": "Lùi bốn tỉ rưỡi năm, Trái Đất rã ra thành đá, đá vụn ra thành bụi. Mặt Trời loãng thành khí lạnh, rồi tắt.",
+   "vi_display": "Lùi 4,5 tỉ năm, Trái Đất rã ra thành đá, đá vụn ra thành bụi. Mặt Trời loãng thành khí lạnh, rồi tắt.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "comes apart",
+     "volume": 0.28
+    },
+    {
+     "type": "suckback-vacuum",
+     "at": "goes out",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-phan-ba",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "You have used a third of the tape, and lost the only place you know. The rest of the universe did not notice.",
+   "display": "You have used a third of the tape, and lost the only place you know. The rest of the universe did not notice.",
+   "vi": "Bạn mới tua một phần ba cuộn băng mà đã mất nơi duy nhất mình quen. Phần còn lại của vũ trụ chẳng hề để ý.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "a third",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sao-dung-day",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Here is a star that blew up. The glowing cloud rushes together, flashes, and the giant star stands up again, perfectly fine.",
+   "display": "Here is a star that blew up. The glowing cloud rushes together, flashes, and the giant star stands up again, perfectly fine.",
+   "vi": "Đây là một ngôi sao đã nổ tung. Đám mây sáng ập vào nhau, lóe lên, rồi ngôi sao khổng lồ đứng dậy, lành lặn như chưa có gì.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "flashes",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "sat-trong-mau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Stars also want their things back. The iron in your blood was made in stars. So was the oxygen in the rain. They collect almost all of it.",
+   "display": "Stars also want their things back. The iron in your blood was made in stars. So was the oxygen in the rain. They collect almost all of it.",
+   "vi": "Các vì sao còn đòi lại đồ của mình. Sắt trong máu bạn được làm ra trong các ngôi sao. Oxy trong nước mưa cũng vậy. Chúng thu về gần hết."
+  },
+  {
+   "id": "ngan-ha-tan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The Milky Way comes apart too. Around ten billion years ago, a smaller galaxy crashed into it. Now it climbs out, and leaves without a word.",
+   "display": "The Milky Way comes apart too. Around 10 billion years ago, a smaller galaxy crashed into it. Now it climbs out, and leaves without a word.",
+   "vi": "Ngân Hà cũng rã ra. Khoảng mười tỉ năm trước, một thiên hà nhỏ đâm sầm vào nó. Giờ thiên hà ấy chui ra, rồi lặng lẽ bỏ đi.",
+   "vi_display": "Ngân Hà cũng rã ra. Khoảng 10 tỉ năm trước, một thiên hà nhỏ đâm sầm vào nó. Giờ thiên hà ấy chui ra, rồi lặng lẽ bỏ đi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "comes apart",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "troi-sang-hon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "You might expect the sky to get darker. It gets brighter first. Around ten billion years ago, the universe made stars faster than at any time since.",
+   "display": "You might expect the sky to get darker. It gets brighter first. Around 10 billion years ago, the universe made stars faster than at any time since.",
+   "vi": "Bạn tưởng trời sẽ tối dần. Nó lại sáng lên trước đã. Khoảng mười tỉ năm trước, vũ trụ sinh sao nhanh hơn mọi thời kỳ về sau.",
+   "vi_display": "Bạn tưởng trời sẽ tối dần. Nó lại sáng lên trước đã. Khoảng 10 tỉ năm trước, vũ trụ sinh sao nhanh hơn mọi thời kỳ về sau.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "brighter first",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "deu-lao-toi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And everything is coming closer. Far galaxies rush at you from all sides. You seem to be standing at the center of the universe.",
+   "display": "And everything is coming closer. Far galaxies rush at you from all sides. You seem to be standing at the center of the universe.",
+   "vi": "Và mọi thứ đang áp sát lại. Các thiên hà xa lao về phía bạn từ khắp nơi. Trông cứ như bạn đang đứng giữa tâm vũ trụ.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "from all sides",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bai-do-xe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "But picture a car park where nobody is driving. The ground between the cars is shrinking. Every driver looks out and says, they are all coming at me!",
+   "display": "But picture a car park where nobody is driving. The ground between the cars is shrinking. Every driver looks out and says, they are all coming at me!",
+   "vi": "Nhưng cứ nghĩ tới một bãi xe mà không ai lái cả. Khoảng đất giữa các xe đang co lại. Tài xế nào nhìn ra cũng la: họ lao cả vào tôi kìa!",
+   "sfx_cues": [
+    {
+     "type": "gasp-surprise",
+     "at": "coming at me",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khong-phai-bom",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So the Big Bang was not a bomb in an empty room. There was no empty room. Space itself was packed together, and it was full.",
+   "display": "So the Big Bang was not a bomb in an empty room. There was no empty room. Space itself was packed together, and it was full.",
+   "vi": "Vậy nên Vụ Nổ Lớn không phải quả bom giữa căn phòng trống. Làm gì có căn phòng trống nào. Chính không gian bị ép sít lại, và nó đầy ắp.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "packed together",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "o-dau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then where did it happen? In your kitchen. On the Moon. In a galaxy you will never see. It happened everywhere, because everywhere used to be close together.",
+   "display": "Then where did it happen? In your kitchen. On the Moon. In a galaxy you will never see. It happened everywhere, because everywhere used to be close together.",
+   "vi": "Vậy nó xảy ra ở đâu? Ngay trong bếp nhà bạn. Trên Mặt Trăng. Ở một thiên hà bạn chẳng bao giờ thấy. Nó xảy ra khắp nơi, vì khắp nơi từng ở sát bên nhau.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "your kitchen",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-toc-do",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The tape has a real problem here. Nearby galaxies say space stretches about nine percent faster than the oldest light predicts. Nobody knows yet who is wrong, or what is missing.",
+   "display": "The tape has a real problem here. Nearby galaxies say space stretches about 9% faster than the oldest light predicts. Nobody knows yet who is wrong, or what is missing.",
+   "vi": "Đoạn này cuộn băng có lỗi thật. Đo bằng các thiên hà gần, không gian giãn nhanh hơn khoảng chín phần trăm so với con số suy từ ánh sáng già nhất. Chưa ai biết là một bên sai, hay ta còn thiếu điều gì.",
+   "vi_display": "Đoạn này cuộn băng có lỗi thật. Đo bằng các thiên hà gần, không gian giãn nhanh hơn khoảng 9% so với con số suy từ ánh sáng già nhất. Chưa ai biết là một bên sai, hay ta còn thiếu điều gì."
+  },
+  {
+   "id": "cham-do",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Ninety-eight percent of the tape is gone. This red dot is the farthest galaxy confirmed so far, just two hundred and eighty million years after the start.",
+   "display": "98% of the tape is gone. This red dot is the farthest galaxy confirmed so far, just 280 million years after the start.",
+   "vi": "Chín mươi tám phần trăm cuộn băng đã hết. Chấm đỏ này là thiên hà xa nhất được xác nhận tới nay, khi vũ trụ mới hai trăm tám mươi triệu năm tuổi.",
+   "vi_display": "98% cuộn băng đã hết. Chấm đỏ này là thiên hà xa nhất được xác nhận tới nay, khi vũ trụ mới 280 triệu năm tuổi."
+  },
+  {
+   "id": "ngoi-cuoi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Then the first stars switch off, one by one. One of them is the very first. Nobody knows which. Click.",
+   "display": "Then the first stars switch off, one by one. One of them is the very first. Nobody knows which. Click.",
+   "vi": "Rồi những ngôi sao đầu tiên tắt, hết ngôi này tới ngôi khác. Một ngôi trong đó là ngôi đầu tiên. Chẳng ai biết ngôi nào. Tách.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Click",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "mat-hinh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Black. Did you break it?",
+   "display": "Black. Did you break it?",
+   "vi": "Tối thui. Bạn làm hỏng băng rồi à?",
+   "hold": 1.3,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "break it",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ky-toi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "No. This part really happened. For more than fifty million years there was gas everywhere, and not one star. The dark ages.",
+   "display": "No. This part really happened. For more than 50 million years there was gas everywhere, and not one star. The dark ages.",
+   "vi": "Không. Đoạn này là thật. Hơn năm mươi triệu năm, đâu đâu cũng là khí, mà không có lấy một ngôi sao. Đó là kỷ tối.",
+   "vi_display": "Không. Đoạn này là thật. Hơn 50 triệu năm, đâu đâu cũng là khí, mà không có lấy một ngôi sao. Đó là kỷ tối."
+  },
+  {
+   "id": "dieu-khien-am",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But touch the remote. It is getting warm. There is old light in this darkness, stretched too thin to see. Rewind squeezes it tight again.",
+   "display": "But touch the remote. It is getting warm. There is old light in this darkness, stretched too thin to see. Rewind squeezes it tight again.",
+   "vi": "Nhưng sờ thử cái điều khiển xem. Nó đang ấm lên. Trong bóng tối này có ánh sáng cũ, bị kéo mỏng tới mức không thấy nổi. Tua lại thì nó bị nén chặt trở lại.",
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "squeezes",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "chieu-xuan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Pause. Around fifteen million years after the start, all of space is about twenty-four degrees. Everywhere in the universe, a lovely afternoon. Nobody is there to enjoy it.",
+   "display": "Pause. Around 15 million years after the start, all of space is about 24 degrees Celsius. Everywhere in the universe, a lovely afternoon. Nobody is there to enjoy it.",
+   "vi": "Dừng chút. Khoảng mười lăm triệu năm sau lúc khởi đầu, cả không gian ấm chừng hai mươi bốn độ. Khắp vũ trụ, chỗ nào cũng là một chiều dễ chịu. Chẳng có ai để tận hưởng.",
+   "vi_display": "Dừng chút. Khoảng 15 triệu năm sau lúc khởi đầu, cả không gian ấm chừng 24 độ C. Khắp vũ trụ, chỗ nào cũng là một chiều dễ chịu. Chẳng có ai để tận hưởng.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Pause",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ruc-do",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Rewind. Now space could boil water. Now it is a pizza oven. And then the darkness itself begins to glow. Deep red. Then orange.",
+   "display": "Rewind. Now space could boil water. Now it is a pizza oven. And then the darkness itself begins to glow. Deep red. Then orange.",
+   "vi": "Tua tiếp. Giờ không gian đủ nóng để đun sôi nước. Giờ thành lò nướng bánh. Rồi chính bóng tối bắt đầu phát sáng. Đỏ sẫm. Rồi cam.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Rewind",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "buc-tuong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Three hundred and eighty thousand years after the start, the picture turns solid orange, in every direction. It is as hot as the surface of a small red star.",
+   "display": "380,000 years after the start, the picture turns solid orange, in every direction. It is as hot as the surface of a small red star.",
+   "vi": "Ba trăm tám mươi nghìn năm sau lúc khởi đầu, nhìn hướng nào hình cũng cam đặc một màu. Nóng bằng bề mặt một ngôi sao đỏ nhỏ.",
+   "vi_display": "380.000 năm sau lúc khởi đầu, nhìn hướng nào hình cũng cam đặc một màu. Nóng bằng bề mặt một ngôi sao đỏ nhỏ.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "solid orange",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "suong-mu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The atoms have come apart, and loose electrons are everywhere. Light tries to leave, and bumps into one. And another. The universe is a glowing fog.",
+   "display": "The atoms have come apart, and loose electrons are everywhere. Light tries to leave, and bumps into one. And another. The universe is a glowing fog.",
+   "vi": "Nguyên tử đã rã ra, electron lang thang khắp nơi. Ánh sáng định đi ra ngoài thì đụng ngay một hạt. Rồi thêm hạt nữa. Cả vũ trụ là một đám sương mù phát sáng.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "bumps into one",
+     "volume": 0.25
+    },
+    {
+     "type": "pop-rubber",
+     "at": "And another",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tieng-xi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Pause. New Jersey, nineteen sixty-four. Two astronomers have a giant antenna, and it hisses, day and night, wherever they point it.",
+   "display": "Pause. New Jersey, 1964. Two astronomers have a giant antenna, and it hisses, day and night, wherever they point it.",
+   "vi": "Dừng. Bang New Jersey, năm một chín sáu tư. Hai nhà thiên văn có cái ăng ten khổng lồ, mà nó cứ xì xì, cả ngày lẫn đêm, chĩa đi đâu cũng vậy.",
+   "vi_display": "Dừng. Bang New Jersey, năm 1964. Hai nhà thiên văn có cái ăng ten khổng lồ, mà nó cứ xì xì, cả ngày lẫn đêm, chĩa đi đâu cũng vậy."
+  },
+  {
+   "id": "lau-ang-ten",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "They check every joint. They find two pigeons living inside. They scrub away what the pigeons left behind. It still hisses.",
+   "display": "They check every joint. They find two pigeons living inside. They scrub away what the pigeons left behind. It still hisses.",
+   "vi": "Họ soát từng mối nối. Họ thấy hai con bồ câu ở nhờ bên trong. Họ cọ sạch thứ bồ câu để lại. Nó vẫn xì xì."
+  },
+  {
+   "id": "tieng-xi-la-gi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The hiss was the orange wall. Its light had been traveling ever since, cooling down to less than three degrees above absolute zero.",
+   "display": "The hiss was the orange wall. Its light had been traveling ever since, cooling down to less than 3 degrees above absolute zero.",
+   "vi": "Tiếng xì ấy chính là bức tường cam. Ánh sáng của nó cứ đi từ bấy tới giờ, nguội dần còn chưa đầy ba độ trên độ không tuyệt đối.",
+   "vi_display": "Tiếng xì ấy chính là bức tường cam. Ánh sáng của nó cứ đi từ bấy tới giờ, nguội dần còn chưa đầy 3 độ trên độ không tuyệt đối.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "traveling ever since",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "lat-nhieu",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Now remember the static you skipped. On an old television with an antenna, a small part of that snow is this light. The oldest picture there is was already on your screen.",
+   "display": "Now remember the static you skipped. On an old television with an antenna, a small part of that snow is this light. The oldest picture there is was already on your screen.",
+   "vi": "Giờ nhớ lại đoạn nhiễu bạn đã tua qua. Trên chiếc tivi cũ có cần ăng ten, một phần nhỏ của đám hạt ấy chính là ánh sáng này. Tấm hình cổ nhất từng có đã nằm sẵn trên màn hình của bạn.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "is this light",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "tam-hinh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Satellites have photographed the whole wall. It is almost perfectly even. The spots differ by about one part in a hundred thousand.",
+   "display": "Satellites have photographed the whole wall. It is almost perfectly even. The spots differ by about 1 part in 100,000.",
+   "vi": "Các vệ tinh đã chụp trọn bức tường. Nó gần như đều tăm tắp. Mấy cái đốm chỉ chênh nhau cỡ một phần một trăm nghìn.",
+   "vi_display": "Các vệ tinh đã chụp trọn bức tường. Nó gần như đều tăm tắp. Mấy cái đốm chỉ chênh nhau cỡ 1 phần 100.000.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "photographed",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "dom-thanh-thien-ha",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "But those spots became everything. A slightly thicker patch pulled in more gas, and grew into a crowd of galaxies. You live in a former spot.",
+   "display": "But those spots became everything. A slightly thicker patch pulled in more gas, and grew into a crowd of galaxies. You live in a former spot.",
+   "vi": "Nhưng những đốm đó rồi thành tất cả. Chỗ nào hơi đặc hơn thì hút thêm khí, lớn thành cả đám thiên hà. Bạn đang sống trong một cái đốm ngày xưa.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "became everything",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "het-ghi-hinh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Behind this fog, no telescope that uses light can see. From here on, the tape is not footage. It is a drawing, made from clues.",
+   "display": "Behind this fog, no telescope that uses light can see. From here on, the tape is not footage. It is a drawing, made from clues.",
+   "vi": "Sau màn sương này, không kính nào dùng ánh sáng mà nhìn thấy được. Từ đây trở đi, băng không còn là cảnh quay. Nó là bản vẽ, dựng từ manh mối.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "not footage",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vai-phut",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "A few minutes after the start, all of space is a nuclear furnace. Up to a billion degrees, sixty times hotter than the center of the Sun.",
+   "display": "A few minutes after the start, all of space is a nuclear furnace. Up to 1 billion degrees, 60 times hotter than the center of the Sun.",
+   "vi": "Vài phút sau lúc khởi đầu, toàn bộ không gian là một lò phản ứng hạt nhân. Nóng tới một tỉ độ, gấp khoảng sáu mươi lần tâm Mặt Trời.",
+   "vi_display": "Vài phút sau lúc khởi đầu, toàn bộ không gian là một lò phản ứng hạt nhân. Nóng tới 1 tỉ độ, gấp khoảng 60 lần tâm Mặt Trời.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "billion degrees",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "heli-ra",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "This is where the first helium was put together. So on the tape, it falls apart. Two protons and two neutrons let go, and run.",
+   "display": "This is where the first helium was put together. So on the tape, it falls apart. Two protons and two neutrons let go, and run.",
+   "vi": "Đây là lúc những hạt heli đầu tiên được ghép lại. Nên trên băng, chúng rã ra. Hai proton và hai neutron buông tay nhau, rồi chạy.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "falls apart",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-phan-tu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "How can anyone check that? Theory says about a quarter of ordinary matter became helium. People measured the oldest gas they could find. One quarter.",
+   "display": "How can anyone check that? Theory says about a quarter of ordinary matter became helium. People measured the oldest gas they could find. One quarter.",
+   "vi": "Làm sao kiểm được chuyện đó? Lý thuyết nói khoảng một phần tư vật chất thường đã thành heli. Người ta đo đám khí cổ nhất tìm được. Một phần tư.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "One quarter",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "nguoi-quen",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Now look closely at one of those runners. A proton, the heart of a hydrogen atom. You have met before.",
+   "display": "Now look closely at one of those runners. A proton, the heart of a hydrogen atom. You have met before.",
+   "vi": "Giờ nhìn kỹ một trong mấy kẻ đang chạy kia. Đó là một proton, hạt nhân của nguyên tử hydro. Hai bạn gặp nhau rồi đấy.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "met before",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "lat-canh-cu",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It was in the raindrop at the beginning. It was in the city, beside the Sun, out in the dark. It has been an extra in every single shot.",
+   "display": "It was in the raindrop at the beginning. It was in the city, beside the Sun, out in the dark. It has been an extra in every single shot.",
+   "vi": "Nó ở trong giọt mưa ngay cảnh đầu tiên. Nó ở giữa thành phố, bên cạnh Mặt Trời, trong bóng tối. Cảnh nào nó cũng có mặt, làm vai quần chúng.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "every single shot",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "coc-nuoc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Cities, planets and stars all came later. Almost all the hydrogen on Earth comes from right here. The oldest thing in your kitchen is a glass of water.",
+   "display": "Cities, planets and stars all came later. Almost all the hydrogen on Earth comes from right here. The oldest thing in your kitchen is a glass of water.",
+   "vi": "Thành phố, hành tinh, các vì sao đều sinh sau. Gần như toàn bộ hydro trên Trái Đất đến từ đúng quãng này. Thứ già nhất trong bếp nhà bạn là cốc nước.",
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "glass of water",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-giay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One second after the start. Everything we can see from Earth today fits in a ball less than twenty light-years wide. Hardly a dot. And all of space may have been endless, even then.",
+   "display": "1 second after the start. Everything we can see from Earth today fits in a ball less than 20 light-years wide. Hardly a dot. And all of space may have been endless, even then.",
+   "vi": "Một giây sau lúc khởi đầu. Mọi thứ ngày nay nhìn được từ Trái Đất nằm gọn trong quả cầu rộng chưa tới hai mươi năm ánh sáng. Đâu phải một chấm tí xíu. Mà cả không gian có khi đã vô tận, ngay từ lúc ấy.",
+   "vi_display": "1 giây sau lúc khởi đầu. Mọi thứ ngày nay nhìn được từ Trái Đất nằm gọn trong quả cầu rộng chưa tới 20 năm ánh sáng. Đâu phải một chấm tí xíu. Mà cả không gian có khi đã vô tận, ngay từ lúc ấy."
+  },
+  {
+   "id": "cap-doi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Before that, light is so hot that it keeps turning into twins, matter and antimatter. They touch, and turn back into light.",
+   "display": "Before that, light is so hot that it keeps turning into twins, matter and antimatter. They touch, and turn back into light.",
+   "vi": "Trước nữa, ánh sáng nóng tới mức cứ hóa thành cặp song sinh, vật chất và phản vật chất. Chạm vào nhau thì hóa lại thành ánh sáng.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "They touch",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "du-mot",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "For every billion antimatter particles, there were about a billion and one of ours. The pairs cancelled out. The one left over became every star, and you. Nobody knows why.",
+   "display": "For every billion antimatter particles, there were about a billion and one of ours. The pairs cancelled out. The one left over became every star, and you. Nobody knows why.",
+   "vi": "Cứ một tỉ hạt phản vật chất thì có khoảng một tỉ lẻ một hạt phe ta. Từng cặp triệt tiêu nhau hết. Hạt dư ra ấy thành mọi vì sao, và thành bạn. Chẳng ai biết vì sao.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "one left over",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "proton-tan",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "About ten millionths of a second. Two trillion degrees. Our extra does not feel well. Then the proton itself melts, into a soup of quarks.",
+   "display": "About 10 millionths of a second. 2 trillion degrees. Our extra does not feel well. Then the proton itself melts, into a soup of quarks.",
+   "vi": "Khoảng mười phần triệu giây. Hai nghìn tỉ độ. Vai quần chúng của ta thấy khó ở. Rồi chính proton tan chảy, thành nồi súp quark.",
+   "vi_display": "Khoảng 10 phần triệu giây. 2 nghìn tỉ độ. Vai quần chúng của ta thấy khó ở. Rồi chính proton tan chảy, thành nồi súp quark.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "melts",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tay-cam-tan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The remote is made of protons and neutrons too. So is your thumb. From here back, nobody is pressing rewind.",
+   "display": "The remote is made of protons and neutrons too. So is your thumb. From here back, nobody is pressing rewind.",
+   "vi": "Cái điều khiển cũng làm từ proton và neutron. Ngón tay cái của bạn cũng vậy. Từ đây trở về trước, chẳng còn ai bấm nút tua.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "your thumb",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "trang-cuoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Physicists have made tiny drops of this soup by smashing atoms. The strongest collider reaches back to about a trillionth of a second. Beyond that, theory draws alone.",
+   "display": "Physicists have made tiny drops of this soup by smashing atoms. The strongest collider reaches back to about a trillionth of a second. Beyond that, theory draws alone.",
+   "vi": "Các nhà vật lý đã tạo được vài giọt súp này bằng cách cho nguyên tử đâm nhau. Máy gia tốc mạnh nhất lùi được tới khoảng một phần nghìn tỉ giây. Xa hơn, chỉ còn lý thuyết tự vẽ một mình.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "smashing atoms",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "lam-phat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The favorite idea here is called inflation. In a tiny fraction of a second, one small patch was stretched enormously. That would explain why the orange wall looks the same everywhere.",
+   "display": "The favorite idea here is called inflation. In a tiny fraction of a second, one small patch was stretched enormously. That would explain why the orange wall looks the same everywhere.",
+   "vi": "Ý tưởng được ưa nhất ở đoạn này gọi là lạm phát vũ trụ. Trong một phần cực nhỏ của giây, một mảnh bé xíu bị kéo giãn ra khổng lồ. Vậy mới hiểu được vì sao bức tường cam phía nào cũng giống nhau.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "stretched",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chua-chac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "It fits many clues. It is not proven. In two thousand fourteen, a team announced its fingerprint. Most of it was dust in our own galaxy.",
+   "display": "It fits many clues. It is not proven. In 2014, a team announced its fingerprint. Most of it was dust in our own galaxy.",
+   "vi": "Nó khớp với nhiều manh mối. Nó chưa được chứng minh. Năm hai nghìn không trăm mười bốn, một nhóm công bố dấu vân tay của nó. Phần lớn hóa ra là bụi trong thiên hà của ta.",
+   "vi_display": "Nó khớp với nhiều manh mối. Nó chưa được chứng minh. Năm 2014, một nhóm công bố dấu vân tay của nó. Phần lớn hóa ra là bụi trong thiên hà của ta."
+  },
+  {
+   "id": "bang-nhieu",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And then the tape does this.",
+   "display": "And then the tape does this.",
+   "vi": "Rồi cuộn băng thành ra thế này.",
+   "hold": 1.3,
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "does this",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "vo-cuc",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Our best theory of gravity says the start was infinitely hot and dense. That is not an answer. That is the noise of a theory breaking.",
+   "display": "Our best theory of gravity says the start was infinitely hot and dense. That is not an answer. That is the noise of a theory breaking.",
+   "vi": "Lý thuyết tốt nhất của ta về lực hấp dẫn bảo lúc đầu nóng và đặc tới vô hạn. Đó không phải câu trả lời. Đó là tiếng kêu của một lý thuyết khi nó gãy.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "theory breaking",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-loai-nhieu",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So this static is not like the first one. The first hid the oldest light. This one marks where our knowledge stops.",
+   "display": "So this static is not like the first one. The first hid the oldest light. This one marks where our knowledge stops.",
+   "vi": "Nên đám nhiễu này không giống đám đầu tiên. Đám đầu giấu thứ ánh sáng già nhất. Đám này đánh dấu chỗ hiểu biết của ta dừng lại."
+  },
+  {
+   "id": "truoc-do",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "What came before? Maybe another universe shrank and bounced. Maybe time starts here, and there is no before. Maybe something nobody has thought of.",
+   "display": "What came before? Maybe another universe shrank and bounced. Maybe time starts here, and there is no before. Maybe something nobody has thought of.",
+   "vi": "Trước đó có gì? Có thể một vũ trụ khác co lại rồi nảy ra. Có thể thời gian bắt đầu từ đây, và chẳng có trước đó nào. Có thể là điều chưa ai nghĩ tới.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "bounced",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bam-chay",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "There is one more button. Play. The soup cools. Quarks lock together in threes, and there is our extra, right on time.",
+   "display": "There is one more button. Play. The soup cools. Quarks lock together in threes, and there is our extra, right on time.",
+   "vi": "Còn một cái nút nữa. Chạy. Nồi súp nguội đi. Các quark khóa vào nhau từng bộ ba, và vai quần chúng của ta đây rồi, đúng giờ.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Play",
+     "volume": 0.35
+    },
+    {
+     "type": "pop-rubber",
+     "at": "our extra",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "suong-tan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "A few minutes, and there is helium. Three hundred and eighty thousand years, and the fog clears. At last, light is free to go.",
+   "display": "A few minutes, and there is helium. 380,000 years, and the fog clears. At last, light is free to go.",
+   "vi": "Vài phút, và có heli. Ba trăm tám mươi nghìn năm, và sương tan. Cuối cùng, ánh sáng được tự do lên đường.",
+   "vi_display": "Vài phút, và có heli. 380.000 năm, và sương tan. Cuối cùng, ánh sáng được tự do lên đường.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "free to go",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "den-bat",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It gets dark. Then one star comes on. Then a hundred. Then galaxies, strung along threads of gas, where the spots used to be.",
+   "display": "It gets dark. Then one star comes on. Then a hundred. Then galaxies, strung along threads of gas, where the spots used to be.",
+   "vi": "Trời tối đi. Rồi một ngôi sao sáng lên. Rồi một trăm. Rồi các thiên hà, xâu dọc những sợi khí, đúng chỗ các đốm ngày xưa.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "one star",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "sao-cho-lai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Stars explode, and hand back the iron and the oxygen. Dust gathers into rock. One rock gets oceans. Someone on it invents the umbrella.",
+   "display": "Stars explode, and hand back the iron and the oxygen. Dust gathers into rock. One rock gets oceans. Someone on it invents the umbrella.",
+   "vi": "Sao nổ, và trả lại sắt, trả lại oxy. Bụi gom thành đá. Một trong mấy hòn đá có đại dương. Ai đó trên ấy phát minh ra cái ô.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "umbrella",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "pho-xuoi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And here is your street again. The dog gets wet. The cake goes out. The rain comes down.",
+   "display": "And here is your street again. The dog gets wet. The cake goes out. The rain comes down.",
+   "vi": "Và đây lại là con phố của bạn. Chó bị ướt. Nến tắt. Mưa rơi xuống.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "rain comes down",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "giot-roi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One drop lands on the back of your hand. Somebody is in there. Almost thirteen point eight billion years old, and it made your hand wet.",
+   "display": "One drop lands on the back of your hand. Somebody is in there. Almost 13.8 billion years old, and it made your hand wet.",
+   "vi": "Một giọt rơi xuống mu bàn tay bạn. Có ai đó ở trong ấy. Gần mười ba phẩy tám tỉ năm tuổi, và nó vừa làm ướt tay bạn.",
+   "vi_display": "Một giọt rơi xuống mu bàn tay bạn. Có ai đó ở trong ấy. Gần 13,8 tỉ năm tuổi, và nó vừa làm ướt tay bạn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "lands",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "van-ghi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It looks up. A small red light is on. The tape is still recording.",
+   "display": "It looks up. A small red light is on. The tape is still recording.",
+   "vi": "Nó ngước lên. Một đốm đèn đỏ đang sáng. Cuộn băng vẫn đang ghi.",
+   "hold": 1.4,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "red light",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

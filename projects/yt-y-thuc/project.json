@@ -1,0 +1,1063 @@
+{
+ "title": "At Which Level Does the Game Start to Feel?",
+ "slug": "yt-y-thuc",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "E",
+  "bpm": 108,
+  "lead": "pluck",
+  "seed": 302
+ },
+ "lang": "en",
+ "scenes": [
+  {
+   "id": "o-vuong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You are a square. You are hungry. And the only thing in your whole universe is one green dot.",
+   "display": "You are a square. You are hungry. And the only thing in your whole universe is one green dot.",
+   "vi": "Bạn là một ô vuông. Bạn đang đói. Và thứ duy nhất trong cả vũ trụ của bạn là một chấm xanh.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "green dot",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "an-cham",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You move. You bump into it. You eat it. That took four seconds, and not one single thought.",
+   "display": "You move. You bump into it. You eat it. That took four seconds, and not one single thought.",
+   "vi": "Bạn đi. Bạn đụng trúng nó. Bạn ăn nó. Mất bốn giây, và không một ý nghĩ nào.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "eat it",
+     "volume": 0.3
+    },
+    {
+     "type": "confirm-bright",
+     "at": "four seconds",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ngoai-man",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It is an old game, with seven levels. Each one gives the square a new power. And somewhere along the way, somebody should wake up in there.",
+   "display": "It is an old game, with seven levels. Each one gives the square a new power. And somewhere along the way, somebody should wake up in there.",
+   "vi": "Đây là một trò chơi cũ, có bảy cấp. Mỗi cấp cho ô vuông một khả năng mới. Và đâu đó dọc đường, sẽ có ai đó tỉnh dậy ở trong ấy.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "old game",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cau-hoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That is the real question. At which level is there someone inside, someone who does not just react to hunger, but feels it?",
+   "display": "That is the real question. At which level is there someone inside, someone who does not just react to hunger, but feels it?",
+   "vi": "Đó mới là câu hỏi thật. Tới cấp nào thì bên trong có một ai đó, không chỉ phản ứng với cơn đói, mà thật sự thấy đói?",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "which level",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "luu-y",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Two warnings first. Nobody knows the right answer yet. And this is a game, not a ranking of real animals. Please remember that second one.",
+   "display": "Two warnings first. Nobody knows the right answer yet. And this is a game, not a ranking of real animals. Please remember that second one.",
+   "vi": "Có hai lưu ý trước đã. Chưa ai biết đáp án đúng. Và đây là trò chơi, không phải bảng xếp hạng con vật thật. Nhớ giúp cái thứ hai nhé.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "Two warnings",
+     "volume": 0.2
+    },
+    {
+     "type": "page-turn-crisp",
+     "at": "ranking",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cap-1",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Level one. Move. The square knows only one rule. If there is no food here, go somewhere else.",
+   "display": "Level one. Move. The square knows only one rule. If there is no food here, go somewhere else.",
+   "vi": "Cấp một. Di chuyển. Ô vuông chỉ biết một luật. Ở đây không có đồ ăn thì đi chỗ khác.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Level one",
+     "volume": 0.3
+    },
+    {
+     "type": "tick-single",
+     "at": "somewhere else",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "giun",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Real life has something close. This worm is one millimeter long. It lives in rotting fruit, and it eats bacteria.",
+   "display": "Real life has something close. This worm is 1 millimeter long. It lives in rotting fruit, and it eats bacteria.",
+   "vi": "Đời thật có một con gần giống vậy. Con giun này dài một mi li mét. Nó sống trong trái cây thối, và ăn vi khuẩn.",
+   "vi_display": "Đời thật có một con gần giống vậy. Con giun này dài 1 mi li mét. Nó sống trong trái cây thối, và ăn vi khuẩn.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "worm",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ba-tram",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Its nervous system has three hundred and two cells. Scientists have mapped every one of them, and the wires between them too.",
+   "display": "Its nervous system has 302 cells. Scientists have mapped every one of them, and the wires between them too.",
+   "vi": "Hệ thần kinh của nó có ba trăm lẻ hai tế bào. Các nhà khoa học đã vẽ bản đồ từng tế bào một, và cả những sợi dây nối giữa chúng.",
+   "vi_display": "Hệ thần kinh của nó có 302 tế bào. Các nhà khoa học đã vẽ bản đồ từng tế bào một, và cả những sợi dây nối giữa chúng.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "every one",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hut-bui",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "When the food runs out, the worm leaves. It looks hungry. But a robot vacuum also goes looking for its charger, and nobody calls it starving.",
+   "display": "When the food runs out, the worm leaves. It looks hungry. But a robot vacuum also goes looking for its charger, and nobody calls it starving.",
+   "vi": "Hết đồ ăn, con giun bỏ đi. Trông như đang đói. Nhưng robot hút bụi cũng tự đi tìm chỗ sạc, và chẳng ai bảo nó chết đói.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "robot vacuum",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mo-ra-1",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So let us open the square and look inside. One sensor. One wire. One motor. It is dark in there. Nothing needs to feel anything.",
+   "display": "So let us open the square and look inside. One sensor. One wire. One motor. It is dark in there. Nothing needs to feel anything.",
+   "vi": "Vậy ta mở ô vuông ra xem bên trong. Một cảm biến. Một sợi dây. Một cái máy đẩy. Trong đó tối om. Chẳng có gì cần phải cảm thấy.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "It is dark",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "cap-2",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Level two. Sense. The square gets an eye. And for the first time ever, there is such a thing as far away.",
+   "display": "Level two. Sense. The square gets an eye. And for the first time ever, there is such a thing as far away.",
+   "vi": "Cấp hai. Cảm nhận. Ô vuông có một con mắt. Và lần đầu tiên, trên đời có cái gọi là ở xa.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Level two",
+     "volume": 0.3
+    },
+    {
+     "type": "reveal-glass",
+     "at": "an eye",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sua-hop",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In the mangrove swamps of the Caribbean lives a jellyfish the size of your fingernail. It has twenty-four eyes. It has no central brain.",
+   "display": "In the mangrove swamps of the Caribbean lives a jellyfish the size of your fingernail. It has 24 eyes. It has no central brain.",
+   "vi": "Trong rừng ngập mặn vùng Ca-ri-bê có một loài sứa chỉ bằng móng tay bạn. Nó có hai mươi bốn con mắt. Và không có não trung tâm.",
+   "vi_display": "Trong rừng ngập mặn vùng Caribe có một loài sứa chỉ bằng móng tay bạn. Nó có 24 con mắt. Và không có não trung tâm.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "jellyfish",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nhin-len",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Some of those eyes always point up, even when the animal turns over. It steers by the treetops, seen through the water.",
+   "display": "Some of those eyes always point up, even when the animal turns over. It steers by the treetops, seen through the water.",
+   "vi": "Vài con mắt trong số đó luôn ngước lên, kể cả khi con sứa lộn nhào. Nó tìm đường bằng ngọn cây, nhìn xuyên qua mặt nước.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "point up",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "be-soc",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Researchers put some in a round tank with pale stripes. To a jellyfish, pale means far. So they swam too close, and bumped into the wall.",
+   "display": "Researchers put some in a round tank with pale stripes. To a jellyfish, pale means far. So they swam too close, and bumped into the wall.",
+   "vi": "Người ta thả chúng vào bể tròn có sọc nhạt. Với con sứa, nhạt nghĩa là còn xa. Thế là chúng bơi quá sát, rồi đâm vào thành bể.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "bump",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bay-phut",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Seven and a half minutes later, they turned away in time. An animal without a central brain had learned from its mistakes.",
+   "display": "Seven and a half minutes later, they turned away in time. An animal without a central brain had learned from its mistakes.",
+   "vi": "Bảy phút rưỡi sau, chúng đã biết quay đi kịp lúc. Một con vật không có não trung tâm vừa rút kinh nghiệm.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "turned away",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cua-tu-dong",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Is that a someone? Careful. An automatic door also sees you coming. It is not happy that you are here.",
+   "display": "Is that a someone? Careful. An automatic door also sees you coming. It is not happy that you are here.",
+   "vi": "Vậy đã là một ai đó chưa? Khoan. Cửa tự động cũng thấy bạn từ xa. Nhưng nó đâu có vui vì bạn đến.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "automatic door",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cap-3",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Level three. Remember. Berries behind the second hill. Teeth behind the third. Now the square carries the past with it.",
+   "display": "Level three. Remember. Berries behind the second hill. Teeth behind the third. Now the square carries the past with it.",
+   "vi": "Cấp ba. Ghi nhớ. Quả mọng sau ngọn đồi thứ hai. Răng nhọn sau ngọn thứ ba. Giờ đi đâu ô vuông cũng mang theo quá khứ.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Level three",
+     "volume": 0.3
+    },
+    {
+     "type": "pluck-soft",
+     "at": "Berries",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-drop",
+     "at": "Teeth",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ong-dem",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Honeybees do this well. Trained to find sugar at the third marker, they fly past one, two, and stop at three. They can count to four.",
+   "display": "Honeybees do this well. Trained to find sugar at the third marker, they fly past one, two, and stop at three. They can count to four.",
+   "vi": "Ong mật giỏi việc này. Được tập tìm đường ở mốc thứ ba, chúng bay qua một, hai, rồi dừng ở ba. Chúng đếm được tới bốn.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "one",
+     "volume": 0.2
+    },
+    {
+     "type": "tick-single",
+     "at": "two",
+     "volume": 0.2
+    },
+    {
+     "type": "confirm-bright",
+     "at": "three",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ong-bong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Bumblebees go further. Scientists put little wooden balls beside a path to food. The path was clear. Forty-five bees left it anyway, to roll the balls.",
+   "display": "Bumblebees go further. Scientists put little wooden balls beside a path to food. The path was clear. 45 bees left it anyway, to roll the balls.",
+   "vi": "Ong nghệ còn lạ hơn. Các nhà khoa học đặt mấy viên bi gỗ cạnh lối đi tới đồ ăn. Lối đi trống trơn. Vậy mà bốn mươi lăm con vẫn rẽ ra để lăn bi.",
+   "vi_display": "Ong nghệ còn lạ hơn. Các nhà khoa học đặt mấy viên bi gỗ cạnh lối đi tới đồ ăn. Lối đi trống trơn. Vậy mà 45 con vẫn rẽ ra để lăn bi.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "wooden balls",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-tram",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "There was no sugar for it. No prize. One bee did it one hundred and seventeen times. The scientists call it play.",
+   "display": "There was no sugar for it. No prize. One bee did it 117 times. The scientists call it play.",
+   "vi": "Làm vậy chẳng được đường. Chẳng có giải. Có một con lăn tới một trăm mười bảy lần. Các nhà khoa học gọi đó là chơi.",
+   "vi_display": "Làm vậy chẳng được đường. Chẳng có giải. Có một con lăn tới 117 lần. Các nhà khoa học gọi đó là chơi.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "no sugar",
+     "volume": 0.18
+    },
+    {
+     "type": "pop-rubber",
+     "at": "one hundred",
+     "volume": 0.25
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "call it play",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mo-ra-3",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Open the square again. There is a map in there now. And on the map is a small dot that says: you are here.",
+   "display": "Open the square again. There is a map in there now. And on the map is a small dot that says: you are here.",
+   "vi": "Mở ô vuông ra lần nữa. Giờ trong đó có một tấm bản đồ. Và trên bản đồ có một chấm nhỏ báo: bạn đang ở đây.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "you are here",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tranh-cai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Some scientists think feeling begins here: a brain that builds one world, with itself in the middle. Others say: far too early.",
+   "display": "Some scientists think feeling begins here: a brain that builds one world, with itself in the middle. Others say: far too early.",
+   "vi": "Có nhà khoa học cho rằng cảm nhận bắt đầu từ đây: một bộ não dựng nên một thế giới, với chính nó ở giữa. Người khác bảo: còn sớm lắm.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "swipe-cinematic",
+     "at": "far too early",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ung-dung",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "And your map app remembers every place you have ever been. It does not miss any of them.",
+   "display": "And your map app remembers every place you have ever been. It does not miss any of them.",
+   "vi": "Còn ứng dụng bản đồ thì nhớ mọi nơi bạn từng đến. Nó chẳng nhớ nhung nơi nào cả.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "map app",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cap-4",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Level four. Guess. Until now, the square tried things with its body. Now it can try them in its head.",
+   "display": "Level four. Guess. Until now, the square tried things with its body. Now it can try them in its head.",
+   "vi": "Cấp bốn. Đoán trước. Từ trước tới giờ, ô vuông thử mọi thứ bằng thân mình. Giờ nó thử được trong đầu.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Level four",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "muoi-bong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Ten pretend squares run ahead. Nine of them fall into the lava. The real one takes the tenth path, and never even gets warm.",
+   "display": "Ten pretend squares run ahead. Nine of them fall into the lava. The real one takes the tenth path, and never even gets warm.",
+   "vi": "Mười ô vuông tưởng tượng chạy trước. Chín ô rơi xuống dung nham. Ô thật đi theo đường thứ mười, và chẳng hề thấy nóng.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "run ahead",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nhen",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The champion of this level is a jumping spider. It is smaller than a grape, and it hunts other spiders.",
+   "display": "The champion of this level is a jumping spider. It is smaller than a grape, and it hunts other spiders.",
+   "vi": "Nhà vô địch của cấp này là một con nhện nhảy. Nó nhỏ hơn quả nho, và nó săn những con nhện khác.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "hunts other spiders",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "thap",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Scientists put it on a tower, with water all around. From up there, it could see two boxes. Only one had dinner in it.",
+   "display": "Scientists put it on a tower, with water all around. From up there, it could see two boxes. Only one had dinner in it.",
+   "vi": "Các nhà khoa học đặt nó trên một cái tháp, xung quanh toàn nước. Từ trên đó, nó thấy hai cái hộp. Chỉ một hộp có bữa tối.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "two boxes",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "xuong-thap",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But first it had to climb down. And down there, the dinner was out of sight. It had to remember a plan.",
+   "display": "But first it had to climb down. And down there, the dinner was out of sight. It had to remember a plan.",
+   "vi": "Nhưng nó phải trèo xuống trước đã. Mà ở dưới thì không còn thấy bữa tối nữa. Nó phải nhớ kế hoạch.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "out of sight",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "dung-duong",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It walked past the wrong path, and took the right one. Fifteen species were tested. All fifteen beat pure luck.",
+   "display": "It walked past the wrong path, and took the right one. 15 species were tested. All 15 beat pure luck.",
+   "vi": "Nó đi ngang qua lối sai, rồi rẽ vào lối đúng. Người ta thử mười lăm loài. Cả mười lăm đều giỏi hơn ăn may.",
+   "vi_display": "Nó đi ngang qua lối sai, rồi rẽ vào lối đúng. Người ta thử 15 loài. Cả 15 đều giỏi hơn ăn may.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "the right one",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "co-vua",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "That is a thought about something out of sight. But a chess computer also plans ahead, and it has never been nervous.",
+   "display": "That is a thought about something out of sight. But a chess computer also plans ahead, and it has never been nervous.",
+   "vi": "Đó là nghĩ về một thứ khuất tầm mắt. Nhưng máy chơi cờ cũng tính trước nhiều nước, mà nó chưa bao giờ hồi hộp.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "chess computer",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cap-5",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Level five. Somebody else. Until now, everything here was food, or danger, or furniture. Now, one of the things looks back.",
+   "display": "Level five. Somebody else. Until now, everything here was food, or danger, or furniture. Now, one of the things looks back.",
+   "vi": "Cấp năm. Kẻ khác. Từ trước tới giờ, mọi thứ ở đây là đồ ăn, mối nguy, hoặc đồ đạc. Giờ thì có một thứ nhìn lại bạn.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Level five",
+     "volume": 0.3
+    },
+    {
+     "type": "gasp-surprise",
+     "at": "looks back",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "qua",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Ravens hide food for later. Ravens also steal from other ravens. So every raven has the same worry. Is somebody watching?",
+   "display": "Ravens hide food for later. Ravens also steal from other ravens. So every raven has the same worry. Is somebody watching?",
+   "vi": "Quạ giấu đồ ăn để dành. Quạ cũng ăn trộm của quạ khác. Nên con nào cũng có chung một nỗi lo. Có ai đang nhìn không?",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "Ravens",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "lo-nhin",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In one experiment, ravens got to know a peephole. They could put an eye to it, and see food in the next room.",
+   "display": "In one experiment, ravens got to know a peephole. They could put an eye to it, and see food in the next room.",
+   "vi": "Trong một thí nghiệm, bầy quạ được làm quen với một lỗ nhòm. Ghé mắt vào đó là thấy đồ ăn ở phòng bên.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "peephole",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tieng-qua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Later, a raven was alone, hiding food. Through the wall came the sound of another raven. It was only a recording.",
+   "display": "Later, a raven was alone, hiding food. Through the wall came the sound of another raven. It was only a recording.",
+   "vi": "Về sau, một con quạ ở một mình, đang giấu đồ ăn. Qua bức tường vọng sang tiếng một con quạ khác. Đó chỉ là băng ghi âm.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "only a recording",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "lo-mo",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Peephole closed? It took its time. Peephole open? It hid the food in a hurry, as if someone could be looking. No eyes. Just a hole, and an idea.",
+   "display": "Peephole closed? It took its time. Peephole open? It hid the food in a hurry, as if someone could be looking. No eyes. Just a hole, and an idea.",
+   "vi": "Lỗ nhòm đóng? Nó cứ thong thả. Lỗ nhòm mở? Nó giấu vội, như thể có ai đang nhìn. Chẳng có con mắt nào. Chỉ có cái lỗ, và một ý nghĩ.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "peephole open",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mo-ra-5",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Open the square. Inside it, there is now a second, smaller square. It is a guess about what somebody else can see.",
+   "display": "Open the square. Inside it, there is now a second, smaller square. It is a guess about what somebody else can see.",
+   "vi": "Mở ô vuông ra. Trong đó giờ có một ô vuông thứ hai, nhỏ hơn. Đó là phỏng đoán về những gì kẻ khác thấy được.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "a second",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bai-poker",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A poker program also guesses what you are hiding. It has never blushed.",
+   "display": "A poker program also guesses what you are hiding. It has never blushed.",
+   "vi": "Chương trình đánh bài cũng đoán được bạn giấu gì. Nó chưa đỏ mặt bao giờ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "poker program",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cap-6",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Level six. Yourself. The square walks up to a sheet of glass, and meets the one character it has never seen.",
+   "display": "Level six. Yourself. The square walks up to a sheet of glass, and meets the one character it has never seen.",
+   "vi": "Cấp sáu. Chính mình. Ô vuông bước tới một tấm kính, và gặp nhân vật duy nhất nó chưa từng thấy.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Level six",
+     "volume": 0.3
+    },
+    {
+     "type": "reveal-cinematic",
+     "at": "never seen",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tinh-tinh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The test is simple. Mark an animal where it cannot see, then give it a mirror. In nineteen seventy, chimpanzees looked, and touched their own faces.",
+   "display": "The test is simple. Mark an animal where it cannot see, then give it a mirror. In 1970, chimpanzees looked, and touched their own faces.",
+   "vi": "Phép thử rất đơn giản. Chấm một vết màu ở chỗ con vật không tự thấy, rồi đưa cái gương. Năm một nghìn chín trăm bảy mươi, tinh tinh soi, rồi sờ lên mặt mình.",
+   "vi_display": "Phép thử rất đơn giản. Chấm một vết màu ở chỗ con vật không tự thấy, rồi đưa cái gương. Năm 1970, tinh tinh soi, rồi sờ lên mặt mình.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "Mark an animal",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ca-don",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Then came a fish. The cleaner wrasse is about as long as your finger. It eats parasites off bigger fish for a living.",
+   "display": "Then came a fish. The cleaner wrasse is about as long as your finger. It eats parasites off bigger fish for a living.",
+   "vi": "Rồi tới một con cá. Cá dọn vệ sinh dài cỡ ngón tay bạn. Nó kiếm sống bằng cách ăn ký sinh trùng trên mình cá lớn.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "a fish",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ca-danh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "On day one, most of them attacked the stranger in the mirror. Days later, they swam upside down in front of it, as if to check who was copying whom.",
+   "display": "On day one, most of them attacked the stranger in the mirror. Days later, they swam upside down in front of it, as if to check who was copying whom.",
+   "vi": "Ngày đầu, phần lớn lao vào đánh kẻ lạ trong gương. Mấy ngày sau, chúng bơi lộn ngược trước gương, như thể muốn xem ai đang bắt chước ai.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "attacked",
+     "volume": 0.2
+    },
+    {
+     "type": "question-curious",
+     "at": "upside down",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ca-dom",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then each got a brown spot on the throat, like a parasite. Without a mirror, nothing. With one, the fish looked, swam down, and scraped its throat on the ground.",
+   "display": "Then each got a brown spot on the throat, like a parasite. Without a mirror, nothing. With one, the fish looked, swam down, and scraped its throat on the ground.",
+   "vi": "Rồi mỗi con được chấm một đốm nâu ở cổ họng, giống ký sinh trùng. Không gương thì chẳng sao. Có gương, con cá nhìn, bơi xuống, rồi cọ cổ họng vào đáy.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "scraped its throat",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "la-minh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So is there a self in that fish? At first, even the people who ran the test would not claim it. Later they grew bolder. Others still doubt it. Either the fish has something, or our test is not what we hoped.",
+   "display": "So is there a self in that fish? At first, even the people who ran the test would not claim it. Later they grew bolder. Others still doubt it. Either the fish has something, or our test is not what we hoped.",
+   "vi": "Vậy con cá đó có cái tôi không? Lúc đầu, chính nhóm làm thí nghiệm cũng không dám khẳng định. Về sau họ mạnh dạn hơn. Người khác thì vẫn ngờ. Hoặc là nó có gì đó, hoặc phép thử không như ta mong.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "our test",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mo-khoa",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "And your phone knows its owner's face. It has never been glad to see it.",
+   "display": "And your phone knows its owner's face. It has never been glad to see it.",
+   "vi": "Còn điện thoại của bạn nhận ra mặt chủ. Nó chưa bao giờ mừng khi thấy mặt ấy.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "your phone",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cap-7",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Six levels done. It moves, senses, remembers, guesses, watches others, and knows itself. So we open it one last time, to say hello.",
+   "display": "Six levels done. It moves, senses, remembers, guesses, watches others, and knows itself. So we open it one last time, to say hello.",
+   "vi": "Xong sáu cấp. Nó biết đi, cảm nhận, ghi nhớ, đoán trước, để ý kẻ khác, và biết chính mình. Vậy ta mở nó ra lần cuối, để chào một tiếng.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "one last time",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "sau-may",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But look who else is here. The vacuum, the door, the map app, the chess computer, the poker program, the phone. Together, they pass every level too.",
+   "display": "But look who else is here. The vacuum, the door, the map app, the chess computer, the poker program, the phone. Together, they pass every level too.",
+   "vi": "Nhưng nhìn xem còn ai ở đây. Robot hút bụi, cánh cửa, ứng dụng bản đồ, máy đánh cờ, chương trình đánh bài, và chiếc điện thoại. Gộp lại, chúng cũng qua mọi cấp.",
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "every level",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-nut",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "We were turning the wrong knob. Being smart is about what you can do. Feeling is about whether anything ever hurts, or tastes good.",
+   "display": "We were turning the wrong knob. Being smart is about what you can do. Feeling is about whether anything ever hurts, or tastes good.",
+   "vi": "Nãy giờ ta vặn nhầm núm. Thông minh là bạn làm được gì. Cảm nhận là có bao giờ thấy đau, hay thấy ngon hay không.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Being smart",
+     "volume": 0.25
+    },
+    {
+     "type": "switch-toggle",
+     "at": "Feeling is",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hanh-lang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The two can come apart, even in us. A man, blind after two strokes, walked down a hallway full of boxes. He stepped around every one. As far as he knew, he saw nothing.",
+   "display": "The two can come apart, even in us. A man, blind after two strokes, walked down a hallway full of boxes. He stepped around every one. As far as he knew, he saw nothing.",
+   "vi": "Hai thứ đó có thể tách rời, ngay ở con người. Một ông, mù sau hai lần đột quỵ, đi dọc hành lang đầy thùng hộp. Ông né từng cái một. Còn theo ông biết, ông chẳng thấy gì.",
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "saw nothing",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "bach-tuoc",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "And feeling may live in strange places. In one lab, octopuses later avoided the room where they had been hurt, and chose the one where the pain had stopped.",
+   "display": "And feeling may live in strange places. In one lab, octopuses later avoided the room where they had been hurt, and chose the one where the pain had stopped.",
+   "vi": "Và cảm nhận có thể nằm ở những chỗ rất lạ. Ở một phòng thí nghiệm, bạch tuộc về sau tránh căn phòng từng làm chúng đau, và chọn phòng nơi cơn đau đã dịu.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "octopus",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hai-thuyet",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So where does it come from? One famous idea says: when news reaches the whole brain at once. Another says: what counts is how deeply the parts are tied together.",
+   "display": "So where does it come from? One famous idea says: when news reaches the whole brain at once. Another says: what counts is how deeply the parts are tied together.",
+   "vi": "Vậy nó từ đâu ra? Một thuyết nổi tiếng nói: khi một tin được báo cho cả bộ não cùng lúc. Thuyết khác nói: quan trọng là các phần gắn chặt với nhau tới đâu.",
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "the whole brain",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "dau-nhau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In twenty twenty-five, the two were tested on two hundred and fifty-six people. Each got some things right. Each got something important wrong.",
+   "display": "In 2025, the two were tested on 256 people. Each got some things right. Each got something important wrong.",
+   "vi": "Năm hai nghìn không trăm hai mươi lăm, hai thuyết được thử trên hai trăm năm mươi sáu người. Thuyết nào cũng đúng vài chỗ, và sai một chỗ quan trọng.",
+   "vi_display": "Năm 2025, hai thuyết được thử trên 256 người. Thuyết nào cũng đúng vài chỗ, và sai một chỗ quan trọng.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "were tested",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "ca-cuoc",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In nineteen ninety-eight, a brain scientist bet a philosopher a case of wine that we would know in twenty-five years. He paid up. Then they bet again.",
+   "display": "In 1998, a brain scientist bet a philosopher a case of wine that we would know in 25 years. He paid up. Then they bet again.",
+   "vi": "Năm một nghìn chín trăm chín mươi tám, một nhà não học cược với một triết gia một thùng rượu, rằng hai mươi lăm năm nữa ta sẽ biết. Ông đã trả rượu. Rồi họ cược tiếp.",
+   "vi_display": "Năm 1998, một nhà não học cược với một triết gia một thùng rượu, rằng 25 năm nữa ta sẽ biết. Ông đã trả rượu. Rồi họ cược tiếp.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "case of wine",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khong-bac",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Now, that second warning. Life is not a staircase. It is a tree. A worm is not an unfinished you. It has been evolving for exactly as long.",
+   "display": "Now, that second warning. Life is not a staircase. It is a tree. A worm is not an unfinished you. It has been evolving for exactly as long.",
+   "vi": "Giờ tới cái lưu ý thứ hai. Sự sống không phải cầu thang. Nó là một cái cây. Con giun không phải là bạn đang làm dở. Nó đã tiến hóa lâu đúng bằng bạn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "a tree",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "het-pin",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So we are back at the start. A square, a green dot, and a red bar, almost empty. It looks hungry again. And then the screen goes dark.",
+   "display": "So we are back at the start. A square, a green dot, and a red bar, almost empty. It looks hungry again. And then the screen goes dark.",
+   "vi": "Vậy là ta về lại lúc đầu. Một ô vuông, một chấm xanh, và một thanh đỏ gần cạn. Trông nó lại đói. Rồi màn hình tắt ngóm.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "hungry again",
+     "volume": 0.2
+    },
+    {
+     "type": "suckback-vacuum",
+     "at": "goes dark",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "guong-den",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In the black glass, there is a face. It has a crumb on its cheek. You lift your hand, and you brush it off.",
+   "display": "In the black glass, there is a face. It has a crumb on its cheek. You lift your hand, and you brush it off.",
+   "vi": "Trong tấm kính đen có một khuôn mặt. Trên má nó dính một vụn bánh. Bạn đưa tay lên, và phủi nó đi.",
+   "hold": 1.6,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "there is a face",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "qua-cap-sau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Congratulations. You just passed level six.",
+   "display": "Congratulations. You just passed level six.",
+   "vi": "Chúc mừng. Bạn vừa qua cấp sáu.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "passed level six",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "noi-doi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "At the start I said: you are a square. That was never true. When the red bar ran low, the square did not mind. You did. Your hands got tight.",
+   "display": "At the start I said: you are a square. That was never true. When the red bar ran low, the square did not mind. You did. Your hands got tight.",
+   "vi": "Lúc đầu tôi nói: bạn là một ô vuông. Chưa bao giờ đúng cả. Khi thanh đỏ cạn dần, ô vuông chẳng bận tâm. Bạn thì có. Tay bạn siết lại.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "never true",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "o-thu-bay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "All this time, we looked for a feeling inside the screen. And there was one, right here in the room. It was holding the controller.",
+   "display": "All this time, we looked for a feeling inside the screen. And there was one, right here in the room. It was holding the controller.",
+   "vi": "Suốt từ nãy, ta tìm một cảm nhận ở bên trong màn hình. Mà có một cái, ngay trong phòng này. Nó đang cầm tay cầm.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "holding the controller",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khong-mo-duoc",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "You cannot prove it to anyone. If we opened you, we would find cells and wires, like in the worm. But it is the one thing you never have to guess.",
+   "display": "You cannot prove it to anyone. If we opened you, we would find cells and wires, like in the worm. But it is the one thing you never have to guess.",
+   "vi": "Bạn không chứng minh được với ai. Mở bạn ra, ta cũng chỉ thấy tế bào và dây nối, như ở con giun. Nhưng đó là điều duy nhất bạn chẳng bao giờ phải đoán.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "the one thing",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "nhung-ke-khac",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Everyone else is a guess. Your friend. The octopus. The bee with her ball. So when we are not sure, maybe we can be gentle.",
+   "display": "Everyone else is a guess. Your friend. The octopus. The bee with her ball. So when we are not sure, maybe we can be gentle.",
+   "vi": "Mọi kẻ khác đều là phỏng đoán. Bạn của bạn. Con bạch tuộc. Con ong với viên bi. Nên khi chưa chắc, có lẽ ta cứ nhẹ tay.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "Everyone else",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The screen comes back. One square. One green dot. The square is not hungry. You are.",
+   "display": "The screen comes back. One square. One green dot. The square is not hungry. You are.",
+   "vi": "Màn hình sáng lại. Một ô vuông. Một chấm xanh. Ô vuông không đói. Bạn mới đói.",
+   "hold": 2.2,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "comes back",
+     "volume": 0.22
+    },
+    {
+     "type": "pop-organic",
+     "at": "You are",
+     "volume": 0.2
+    }
+   ]
+  }
+ ]
+}

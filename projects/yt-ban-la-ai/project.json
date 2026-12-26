@@ -1,0 +1,1017 @@
+{
+ "title": "The Person in Your Old Photo Is Mostly Gone",
+ "slug": "yt-ban-la-ai",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "D",
+  "bpm": 94,
+  "lead": "bell",
+  "seed": 3210
+ },
+ "scenes": [
+  {
+   "id": "anh-cu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The clerk looks at your old photo, then at you, and says that the person in it is gone.",
+   "display": "The clerk looks at your old photo, then at you, and says that the person in it is gone.",
+   "vi": "Nhân viên nhìn tấm ảnh cũ của bạn, nhìn sang bạn, rồi bảo: người trong ảnh này không còn nữa.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "old photo",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ban-that",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You only came to renew your identity card. The clerk leans closer. Prove that you are you.",
+   "display": "You only came to renew your identity card. The clerk leans closer. Prove that you are you.",
+   "vi": "Bạn chỉ định đi làm lại cái thẻ căn cước thôi mà. Nhân viên chồm tới gần. Chứng minh bạn là bạn đi.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "Prove",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chin-muoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "It sounds silly. But the photo is ten years old. Count the cells of the person in it, and more than nine in ten have died since.",
+   "display": "It sounds silly. But the photo is 10 years old. Count the cells of the person in it, and more than 9 in 10 have died since.",
+   "vi": "Nghe hơi buồn cười. Nhưng tấm ảnh đã mười năm tuổi. Đếm tế bào của người trong ảnh, thì hơn chín phần mười đã chết từ dạo đó.",
+   "vi_display": "Nghe hơi buồn cười. Nhưng tấm ảnh đã 10 năm tuổi. Đếm tế bào của người trong ảnh, thì hơn 9/10 đã chết từ dạo đó.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "nine in ten",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "luc-nao",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Nobody told you. It happened while you ate breakfast, while you slept, and while you were standing in this queue.",
+   "display": "Nobody told you. It happened while you ate breakfast, while you slept, and while you were standing in this queue.",
+   "vi": "Chẳng ai báo cho bạn cả. Chuyện xảy ra lúc bạn ăn sáng, lúc bạn ngủ, và cả lúc bạn đứng xếp hàng ở đây."
+  },
+  {
+   "id": "cui-mot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The clerk ducks under the counter, comes back up with a form, and slides it across. Six small boxes. How hard can it be?",
+   "display": "The clerk ducks under the counter, comes back up with a form, and slides it across. 6 small boxes. How hard can it be?",
+   "vi": "Nhân viên chui xuống gầm quầy, ngoi lên với một tờ khai, rồi đẩy sang cho bạn. Sáu ô nhỏ. Khó gì đâu?",
+   "vi_display": "Nhân viên chui xuống gầm quầy, ngoi lên với một tờ khai, rồi đẩy sang cho bạn. 6 ô nhỏ. Khó gì đâu?",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "ducks",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "o-dia-chi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Box one. Address. That is easy. You live in your body, all day, every day.",
+   "display": "Box 1. Address. That is easy. You live in your body, all day, every day.",
+   "vi": "Ô số một. Địa chỉ. Dễ ợt. Bạn sống trong cơ thể bạn, cả ngày, ngày nào cũng vậy.",
+   "vi_display": "Ô số 1. Địa chỉ. Dễ ợt. Bạn sống trong cơ thể bạn, cả ngày, ngày nào cũng vậy.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Address",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "toa-nha",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So let us go in. About thirty trillion cells live at this address. Each one is alive, and almost none of them has heard of you.",
+   "display": "So let us go in. About 30 trillion cells live at this address. Each one is alive, and almost none of them has heard of you.",
+   "vi": "Thế thì vào thôi. Khoảng ba mươi nghìn tỉ tế bào đang ở địa chỉ này. Con nào cũng sống, và gần như chẳng con nào nghe nói tới bạn.",
+   "vi_display": "Thế thì vào thôi. Khoảng 30 nghìn tỉ tế bào đang ở địa chỉ này. Con nào cũng sống, và gần như chẳng con nào nghe nói tới bạn."
+  },
+  {
+   "id": "hong-cau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "More than eight in ten of them are red blood cells. They deliver oxygen all day and all night, and they never sit down.",
+   "display": "More than 8 in 10 of them are red blood cells. They deliver oxygen all day and all night, and they never sit down.",
+   "vi": "Hơn tám phần mười là hồng cầu. Chúng giao ôxy cả ngày lẫn đêm, và không bao giờ được ngồi.",
+   "vi_display": "Hơn 8/10 là hồng cầu. Chúng giao ôxy cả ngày lẫn đêm, và không bao giờ được ngồi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "deliver",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bo-nhan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "To make room for the cargo, each one throws away its own control centre, the nucleus. So it can never make itself new parts.",
+   "display": "To make room for the cargo, each one throws away its own control centre, the nucleus. So it can never make itself new parts.",
+   "vi": "Để lấy chỗ chở hàng, mỗi con vứt luôn trung tâm điều khiển của mình, tức là cái nhân. Vì vậy nó không bao giờ làm được phụ tùng mới cho mình."
+  },
+  {
+   "id": "bon-thang",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "It lasts about four months. Then a bigger cell swallows it, and saves the iron for the next one.",
+   "display": "It lasts about 4 months. Then a bigger cell swallows it, and saves the iron for the next one.",
+   "vi": "Nó trụ được khoảng bốn tháng. Rồi một tế bào lớn hơn nuốt nó, và giữ sắt lại cho con sau.",
+   "vi_display": "Nó trụ được khoảng 4 tháng. Rồi một tế bào lớn hơn nuốt nó, và giữ sắt lại cho con sau.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "swallows",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bon-trieu",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Add up the whole body, and nearly four million of your cells die every second. Do not worry. Nearly four million more arrive.",
+   "display": "Add up the whole body, and nearly 4 million of your cells die every second. Do not worry. Nearly 4 million more arrive.",
+   "vi": "Cộng cả cơ thể lại, mỗi giây có gần bốn triệu tế bào của bạn chết đi. Đừng lo. Gần bốn triệu con khác vừa tới.",
+   "vi_display": "Cộng cả cơ thể lại, mỗi giây có gần 4 triệu tế bào của bạn chết đi. Đừng lo. Gần 4 triệu con khác vừa tới.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "every second",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tam-muoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That is three hundred and thirty billion a day. In about eighty days, you make as many new cells as you have.",
+   "display": "That is 330 billion a day. In about 80 days, you make as many new cells as you have.",
+   "vi": "Tức là ba trăm ba mươi tỉ con mỗi ngày. Trong khoảng tám mươi ngày, bạn làm ra số tế bào mới bằng đúng số bạn đang có.",
+   "vi_display": "Tức là 330 tỉ con mỗi ngày. Trong khoảng 80 ngày, bạn làm ra số tế bào mới bằng đúng số bạn đang có."
+  },
+  {
+   "id": "khong-deu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But the moving is not fair. Some rooms get a new tenant every week. Some doors have not opened since you were born.",
+   "display": "But the moving is not fair. Some rooms get a new tenant every week. Some doors have not opened since you were born.",
+   "vi": "Nhưng chuyện dọn nhà không đều. Có phòng tuần nào cũng thay người mới. Có cánh cửa chưa mở lần nào từ khi bạn ra đời."
+  },
+  {
+   "id": "ruot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The busiest street is your gut. Living there means acid, salt, and yesterday's dinner, so a cell lasts only three to five days.",
+   "display": "The busiest street is your gut. Living there means acid, salt, and yesterday's dinner, so a cell lasts only 3 to 5 days.",
+   "vi": "Con phố bận nhất là ruột. Ở đó phải chịu axit, muối và bữa tối hôm qua, nên một tế bào chỉ trụ được ba tới năm ngày.",
+   "vi_display": "Con phố bận nhất là ruột. Ở đó phải chịu axit, muối và bữa tối hôm qua, nên một tế bào chỉ trụ được 3–5 ngày."
+  },
+  {
+   "id": "thang-cuon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "New cells are born at the bottom. They ride up the wall like people on an escalator, and at the top they fall off.",
+   "display": "New cells are born at the bottom. They ride up the wall like people on an escalator, and at the top they fall off.",
+   "vi": "Tế bào mới sinh ra ở dưới đáy. Chúng đi dọc theo vách như người đứng trên thang cuốn, và lên tới đỉnh thì rơi ra.",
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "ride up",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "da",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Your skin works the same way, but slower. The surface that everyone sees is already dead, and it leaves you in tiny flakes.",
+   "display": "Your skin works the same way, but slower. The surface that everyone sees is already dead, and it leaves you in tiny flakes.",
+   "vi": "Da cũng làm y vậy, chỉ chậm hơn. Lớp ngoài cùng mà ai cũng thấy thật ra đã chết, và nó rời bạn thành những mảnh vụn li ti."
+  },
+  {
+   "id": "lau-ban",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Some of you is lying on this counter right now. The clerk wipes it off.",
+   "display": "Some of you is lying on this counter right now. The clerk wipes it off.",
+   "vi": "Một ít của bạn đang nằm ngay trên mặt quầy này. Nhân viên lau đi luôn.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "wipes",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nguoi-moi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So who lives at your address? Mostly newcomers. The clerk accepts it anyway.",
+   "display": "So who lives at your address? Mostly newcomers. The clerk accepts it anyway.",
+   "vi": "Vậy ai đang sống ở địa chỉ của bạn? Đa số là người mới tới. Nhân viên vẫn duyệt.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "accepts",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "o-tuoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Box two. Age. You write thirty two. The box turns red, and asks: which part?",
+   "display": "Box 2. Age. You write 32. The box turns red, and asks: which part?",
+   "vi": "Ô số hai. Tuổi. Bạn ghi ba mươi hai. Cái ô đỏ mặt lên và hỏi: phần nào cơ?",
+   "vi_display": "Ô số 2. Tuổi. Bạn ghi 32. Cái ô đỏ mặt lên và hỏi: phần nào cơ?",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "turns red",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bau-troi-lich",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "How could anyone know the age of a cell? Cells do not keep birthday cards. But by accident, the sky kept a calendar.",
+   "display": "How could anyone know the age of a cell? Cells do not keep birthday cards. But by accident, the sky kept a calendar.",
+   "vi": "Làm sao biết tuổi của một tế bào? Tế bào đâu có giữ thiệp sinh nhật. Nhưng tình cờ, bầu trời lại giữ một cuốn lịch."
+  },
+  {
+   "id": "thu-bom",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In the nineteen fifties and early sixties, nuclear weapons were tested in the open air. They nearly doubled one rare kind of carbon in the atmosphere.",
+   "display": "In the 1950s and early 1960s, nuclear weapons were tested in the open air. They nearly doubled one rare kind of carbon in the atmosphere.",
+   "vi": "Những năm năm mươi và đầu sáu mươi, vũ khí hạt nhân được thử ngay ngoài trời. Chúng làm một loại carbon hiếm trong khí quyển tăng gần gấp đôi.",
+   "vi_display": "Những năm 1950 và đầu 1960, vũ khí hạt nhân được thử ngay ngoài trời. Chúng làm một loại carbon hiếm trong khí quyển tăng gần gấp đôi.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "tested",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "giam-dan",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "After nineteen sixty three, most of these tests stopped, and the level fell, year by year. So every year had its own number.",
+   "display": "After 1963, most of these tests stopped, and the level fell, year by year. So every year had its own number.",
+   "vi": "Sau năm sáu mươi ba, phần lớn các vụ thử dừng lại, và mức ấy giảm dần theo từng năm. Thế là mỗi năm có một con số riêng.",
+   "vi_display": "Sau năm 1963, phần lớn các vụ thử dừng lại, và mức ấy giảm dần theo từng năm. Thế là mỗi năm có một con số riêng."
+  },
+  {
+   "id": "vao-nguoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Plants took that carbon from the air. Animals ate the plants. People ate both.",
+   "display": "Plants took that carbon from the air. Animals ate the plants. People ate both.",
+   "vi": "Cây lấy carbon ấy từ không khí. Con vật ăn cây. Người ăn cả hai."
+  },
+  {
+   "id": "dong-moc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And when a cell is born, it builds its D N A from dinner. The carbon of that year is locked inside, like a date stamp.",
+   "display": "And when a cell is born, it builds its DNA from dinner. The carbon of that year is locked inside, like a date stamp.",
+   "vi": "Và khi một tế bào ra đời, nó xây DNA từ bữa tối. Carbon của năm đó bị khóa bên trong, như một dấu ngày tháng.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "locked",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "stockholm",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In two thousand and five, a team in Stockholm read those stamps. Different parts of the same person had different birthdays.",
+   "display": "In 2005, a team in Stockholm read those stamps. Different parts of the same person had different birthdays.",
+   "vi": "Năm hai nghìn không trăm linh năm, một nhóm ở Xtốc-khôm đọc những con dấu ấy. Các phần của cùng một người lại có ngày sinh khác nhau.",
+   "vi_display": "Năm 2005, một nhóm ở Stockholm đọc những con dấu ấy. Các phần của cùng một người lại có ngày sinh khác nhau."
+  },
+  {
+   "id": "gan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Your liver is a toddler. Its cells are less than three years old on average, even in people over eighty.",
+   "display": "Your liver is a toddler. Its cells are less than 3 years old on average, even in people over 80.",
+   "vi": "Gan của bạn là đứa trẻ tập đi. Tế bào gan trung bình chưa tới ba tuổi, kể cả ở người ngoài tám mươi.",
+   "vi_display": "Gan của bạn là đứa trẻ tập đi. Tế bào gan trung bình chưa tới 3 tuổi, kể cả ở người ngoài 80.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "toddler",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mo",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Fat takes longer. In thin people and in heavy people, about one fat cell in ten is replaced each year.",
+   "display": "Fat takes longer. In thin people and in heavy people, about 1 fat cell in 10 is replaced each year.",
+   "vi": "Mỡ thì lâu hơn. Ở người gầy lẫn người nặng, mỗi năm khoảng một phần mười số tế bào mỡ được thay.",
+   "vi_display": "Mỡ thì lâu hơn. Ở người gầy lẫn người nặng, mỗi năm khoảng 1/10 số tế bào mỡ được thay.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "replaced",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "xuong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Even your skeleton is a building site. Old bone is torn down, new bone goes up, and in about ten years most of it has been replaced.",
+   "display": "Even your skeleton is a building site. Old bone is torn down, new bone goes up, and in about 10 years most of it has been replaced.",
+   "vi": "Bộ xương cũng là một công trường. Xương cũ bị phá đi, xương mới dựng lên, và sau khoảng mười năm thì phần lớn đã được thay.",
+   "vi_display": "Bộ xương cũng là một công trường. Xương cũ bị phá đi, xương mới dựng lên, và sau khoảng 10 năm thì phần lớn đã được thay.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "torn down",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bay-nam",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Maybe you have heard that your whole body is new every seven years. It is a lovely idea. It is also wrong.",
+   "display": "Maybe you have heard that your whole body is new every 7 years. It is a lovely idea. It is also wrong.",
+   "vi": "Có thể bạn từng nghe rằng cứ bảy năm là cả cơ thể mới tinh. Ý nghe rất hay. Mà sai.",
+   "vi_display": "Có thể bạn từng nghe rằng cứ 7 năm là cả cơ thể mới tinh. Ý nghe rất hay. Mà sai.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "wrong",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "trung-binh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Seven to ten was an estimate of the average age of a cell. An average is good at hiding those who never left.",
+   "display": "7 to 10 was an estimate of the average age of a cell. An average is good at hiding those who never left.",
+   "vi": "Bảy tới mười năm chỉ là ước tính tuổi trung bình của tế bào. Số trung bình rất giỏi giấu những ai chưa từng rời đi.",
+   "vi_display": "7–10 năm chỉ là ước tính tuổi trung bình của tế bào. Số trung bình rất giỏi giấu những ai chưa từng rời đi."
+  },
+  {
+   "id": "tim",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Look at the heart. At the age of fifty, by one estimate, six in ten of its muscle cells are still the originals.",
+   "display": "Look at the heart. At the age of 50, by one estimate, 6 in 10 of its muscle cells are still the originals.",
+   "vi": "Nhìn trái tim mà xem. Ở tuổi năm mươi, theo một ước tính, sáu phần mười tế bào cơ tim vẫn là những con đầu tiên.",
+   "vi_display": "Nhìn trái tim mà xem. Ở tuổi 50, theo một ước tính, 6/10 tế bào cơ tim vẫn là những con đầu tiên.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Look at the heart",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vo-nao",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In the wrinkled outer layer of the brain, the nerve cells are as old as you are. They were there for your first word.",
+   "display": "In the wrinkled outer layer of the brain, the nerve cells are as old as you are. They were there for your first word.",
+   "vi": "Ở lớp vỏ nhăn nheo ngoài cùng của não, các tế bào thần kinh già bằng tuổi bạn. Chúng đã có mặt khi bạn nói tiếng đầu tiên.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "first word",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tranh-cai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "One small region deeper down may still grow new ones. Some teams find hundreds a day. Others look and find none. They are still arguing.",
+   "display": "One small region deeper down may still grow new ones. Some teams find hundreds a day. Others look and find none. They are still arguing.",
+   "vi": "Một vùng nhỏ nằm sâu hơn có thể vẫn mọc thêm tế bào mới. Có nhóm tìm thấy hàng trăm con mỗi ngày. Nhóm khác tìm mà không thấy con nào. Họ vẫn đang cãi nhau.",
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "still arguing",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "thuy-tinh-the",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And one of the oldest things you own is right behind your pupil. The centre of the lens in your eye was built around the time you were born.",
+   "display": "And one of the oldest things you own is right behind your pupil. The centre of the lens in your eye was built around the time you were born.",
+   "vi": "Và một trong những thứ lâu đời nhất bạn có nằm ngay sau con ngươi. Phần lõi của thủy tinh thể trong mắt được làm ra vào khoảng lúc bạn chào đời.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "lens",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cua-so",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It has no blood supply, and its proteins are never replaced. Every face you have ever loved came in through that same small window.",
+   "display": "It has no blood supply, and its proteins are never replaced. Every face you have ever loved came in through that same small window.",
+   "vi": "Nó không có mạch máu, và protein trong đó không bao giờ được thay. Mọi gương mặt bạn từng thương đều đi vào qua ô cửa nhỏ ấy.",
+   "hold": 0.8
+  },
+  {
+   "id": "men-rang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Then there are your teeth. Their enamel is finished in childhood, and no cell will ever come back to repair it.",
+   "display": "Then there are your teeth. Their enamel is finished in childhood, and no cell will ever come back to repair it.",
+   "vi": "Rồi tới răng. Men răng hoàn thành từ thuở nhỏ, và không tế bào nào quay lại sửa nữa.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "finished",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "doc-rang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But it keeps the date. From the carbon in enamel, researchers could tell when people were born, to within about two years.",
+   "display": "But it keeps the date. From the carbon in enamel, researchers could tell when people were born, to within about 2 years.",
+   "vi": "Nhưng nó giữ ngày tháng. Từ carbon trong men răng, người nghiên cứu đoán được một người sinh năm nào, chỉ lệch khoảng hai năm.",
+   "vi_display": "Nhưng nó giữ ngày tháng. Từ carbon trong men răng, người nghiên cứu đoán được một người sinh năm nào, chỉ lệch khoảng 2 năm."
+  },
+  {
+   "id": "nhieu-tuoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So part of you is three days old, and part of you has been here since the beginning. The clerk sighs, and gives you a longer box.",
+   "display": "So part of you is 3 days old, and part of you has been here since the beginning. The clerk sighs, and gives you a longer box.",
+   "vi": "Vậy là có phần của bạn mới ba ngày tuổi, có phần ở đây từ thuở đầu. Nhân viên thở dài, rồi cho bạn một cái ô dài hơn.",
+   "vi_display": "Vậy là có phần của bạn mới 3 ngày tuổi, có phần ở đây từ thuở đầu. Nhân viên thở dài, rồi cho bạn một cái ô dài hơn."
+  },
+  {
+   "id": "cui-hai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Box three. Material. The clerk ducks under the counter, and comes back up with a very large magnifying glass.",
+   "display": "Box 3. Material. The clerk ducks under the counter, and comes back up with a very large magnifying glass.",
+   "vi": "Ô số ba. Vật liệu. Nhân viên chui xuống gầm quầy, ngoi lên với một cái kính lúp rất to.",
+   "vi_display": "Ô số 3. Vật liệu. Nhân viên chui xuống gầm quầy, ngoi lên với một cái kính lúp rất to.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "ducks",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "doi-linh-kien",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Because even the cells that stay do not stay the same inside. They keep swapping their own parts while the machine is running.",
+   "display": "Because even the cells that stay do not stay the same inside. They keep swapping their own parts while the machine is running.",
+   "vi": "Vì ngay cả tế bào ở lại cũng không giữ nguyên ruột. Chúng cứ thay phụ tùng trong lúc máy vẫn chạy."
+  },
+  {
+   "id": "nuoc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Start with water, about half of you or more. In about ten days, half of that water has left, and other water has taken its place.",
+   "display": "Start with water, about half of you or more. In about 10 days, half of that water has left, and other water has taken its place.",
+   "vi": "Bắt đầu từ nước, khoảng một nửa con người bạn hoặc hơn. Khoảng mười ngày sau, một nửa chỗ nước ấy đã đi, và nước khác vào thế chỗ.",
+   "vi_display": "Bắt đầu từ nước, khoảng một nửa con người bạn hoặc hơn. Khoảng 10 ngày sau, một nửa chỗ nước ấy đã đi, và nước khác vào thế chỗ.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "water",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khoai-tay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The solid parts come from lunch. Some of your left arm was recently a potato.",
+   "display": "The solid parts come from lunch. Some of your left arm was recently a potato.",
+   "vi": "Phần đặc thì đến từ bữa trưa. Một ít của cánh tay trái mới đây còn là củ khoai tây."
+  },
+  {
+   "id": "hydro",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Zoom in until there are only atoms. About six in ten of yours are hydrogen.",
+   "display": "Zoom in until there are only atoms. About 6 in 10 of yours are hydrogen.",
+   "vi": "Phóng to tới khi chỉ còn nguyên tử. Khoảng sáu phần mười số nguyên tử của bạn là hiđrô.",
+   "vi_display": "Phóng to tới khi chỉ còn nguyên tử. Khoảng 6/10 số nguyên tử của bạn là hiđrô."
+  },
+  {
+   "id": "rat-gia",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And nearly all hydrogen is left over from the beginning of the universe, almost fourteen billion years ago. You wrote thirty two.",
+   "display": "And nearly all hydrogen is left over from the beginning of the universe, almost 14 billion years ago. You wrote 32.",
+   "vi": "Mà gần như mọi hiđrô đều còn lại từ thuở vũ trụ mới bắt đầu, gần mười bốn tỉ năm trước. Còn bạn thì ghi ba mươi hai.",
+   "vi_display": "Mà gần như mọi hiđrô đều còn lại từ thuở vũ trụ mới bắt đầu, gần 14 tỉ năm trước. Còn bạn thì ghi 32.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "beginning",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "khong-ten",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Not one of these atoms has your name on it. They were something else before, and they will be something else after.",
+   "display": "Not one of these atoms has your name on it. They were something else before, and they will be something else after.",
+   "vi": "Không nguyên tử nào có ghi tên bạn. Trước đây chúng là thứ khác, và sau này chúng sẽ lại là thứ khác."
+  },
+  {
+   "id": "theseus",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Athens, an old story says, kept the ship of the hero Theseus, and swapped each rotten plank for a new one. Is it still the same ship? Philosophers have been arguing at the dock ever since.",
+   "display": "Athens, an old story says, kept the ship of the hero Theseus, and swapped each rotten plank for a new one. Is it still the same ship? Philosophers have been arguing at the dock ever since.",
+   "vi": "Chuyện xưa kể thành Athens giữ con tàu của người anh hùng Theseus, ván nào mục thì thay ván mới. Nó có còn là con tàu cũ không? Các triết gia đứng cãi nhau ở bến từ đó tới nay.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "rotten plank",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "khong-tho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "You are stranger than that ship. It rested in the harbour while carpenters worked. You are repaired while moving, by your own planks.",
+   "display": "You are stranger than that ship. It rested in the harbour while carpenters worked. You are repaired while moving, by your own planks.",
+   "vi": "Bạn còn lạ hơn con tàu ấy. Nó nằm nghỉ trong cảng cho thợ mộc sửa. Còn bạn được sửa khi đang chạy, bởi chính những tấm ván của mình."
+  },
+  {
+   "id": "hang-nguoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Look at the queue behind you. It has been here all morning. Nobody in it has.",
+   "display": "Look at the queue behind you. It has been here all morning. Nobody in it has.",
+   "vi": "Nhìn hàng người sau lưng bạn đi. Hàng này đứng đây cả buổi sáng. Người trong hàng thì không.",
+   "hold": 0.2
+  },
+  {
+   "id": "muon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So under material, you write: borrowed. The stamp comes down.",
+   "display": "So under material, you write: borrowed. The stamp comes down.",
+   "vi": "Thế là ở ô vật liệu, bạn ghi: đồ mượn. Con dấu nện xuống.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "comes down",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "o-chung",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Box four. Who else lives with you? You write: one cat. The clerk waits.",
+   "display": "Box 4. Who else lives with you? You write: 1 cat. The clerk waits.",
+   "vi": "Ô số bốn. Ai sống chung với bạn? Bạn ghi: một con mèo. Nhân viên chờ.",
+   "vi_display": "Ô số 4. Ai sống chung với bạn? Bạn ghi: 1 con mèo. Nhân viên chờ.",
+   "hold": 0.4
+  },
+  {
+   "id": "vi-khuan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Fine. One cat, and about thirty eight trillion bacteria. Most of them live in your large intestine, and none of them has ever paid rent.",
+   "display": "Fine. 1 cat, and about 38 trillion bacteria. Most of them live in your large intestine, and none of them has ever paid rent.",
+   "vi": "Thôi được. Một con mèo, và khoảng ba mươi tám nghìn tỉ vi khuẩn. Đa số sống trong ruột già, và chưa con nào từng trả tiền nhà.",
+   "vi_display": "Thôi được. 1 con mèo, và khoảng 38 nghìn tỉ vi khuẩn. Đa số sống trong ruột già, và chưa con nào từng trả tiền nhà."
+  },
+  {
+   "id": "bo-phieu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "That is more than your own thirty trillion cells. If your body ever held a vote, you might lose.",
+   "display": "That is more than your own 30 trillion cells. If your body ever held a vote, you might lose.",
+   "vi": "Con số đó nhiều hơn ba mươi nghìn tỉ tế bào của chính bạn. Nếu cơ thể bạn bỏ phiếu, có khi bạn thua.",
+   "vi_display": "Con số đó nhiều hơn 30 nghìn tỉ tế bào của chính bạn. Nếu cơ thể bạn bỏ phiếu, có khi bạn thua."
+  },
+  {
+   "id": "muoi-mot",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "People used to say they outnumber you ten to one. That was a rough guess that got repeated. A careful count brought it close to even.",
+   "display": "People used to say they outnumber you 10 to 1. That was a rough guess that got repeated. A careful count brought it close to even.",
+   "vi": "Người ta từng bảo chúng đông gấp mười bạn. Đó là một phép đoán thô được chép đi chép lại. Đếm kỹ thì hai bên gần bằng nhau.",
+   "vi_display": "Người ta từng bảo chúng đông gấp 10 bạn. Đó là một phép đoán thô được chép đi chép lại. Đếm kỹ thì hai bên gần bằng nhau."
+  },
+  {
+   "id": "hai-lang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "They are tiny. Together they weigh about two hundred grams. And one visit to the toilet sends a quarter of them away.",
+   "display": "They are tiny. Together they weigh about 200 grams. And one visit to the toilet sends a quarter of them away.",
+   "vi": "Chúng bé xíu. Cả đám cộng lại chỉ nặng khoảng hai trăm gam. Và một lần đi vệ sinh là tiễn đi một phần tư.",
+   "vi_display": "Chúng bé xíu. Cả đám cộng lại chỉ nặng khoảng 200 g. Và một lần đi vệ sinh là tiễn đi 1/4.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "toilet",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tra-cong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "They do work, though. They break down plant fibre that your own cells cannot handle, and you absorb what they leave.",
+   "display": "They do work, though. They break down plant fibre that your own cells cannot handle, and you absorb what they leave.",
+   "vi": "Nhưng chúng có làm việc. Chúng phá vỡ chất xơ mà tế bào của bạn bó tay, và bạn hấp thu những gì chúng để lại."
+  },
+  {
+   "id": "cho-nha",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "They also visit. People who share a home share skin bacteria, with each other, and even with their dogs.",
+   "display": "They also visit. People who share a home share skin bacteria, with each other, and even with their dogs.",
+   "vi": "Chúng còn đi chơi nhà nữa. Người ở chung nhà thì chung vi khuẩn trên da, với nhau, và cả với con chó của mình."
+  },
+  {
+   "id": "con-chuot",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And they leave a trail. In one small study, scientists matched computer mice to their owners, using only the bacteria left behind.",
+   "display": "And they leave a trail. In one small study, scientists matched computer mice to their owners, using only the bacteria left behind.",
+   "vi": "Và chúng để lại dấu vết. Trong một nghiên cứu nhỏ, các nhà khoa học tìm ra chủ của những con chuột máy tính, chỉ nhờ vi khuẩn còn dính lại.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "matched",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cai-but",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So the best proof that you are you may be crawling along this pen.",
+   "display": "So the best proof that you are you may be crawling along this pen.",
+   "vi": "Vậy thì bằng chứng tốt nhất rằng bạn là bạn có khi đang bò dọc cây bút này.",
+   "hold": 0.4
+  },
+  {
+   "id": "me",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "There may be someone else, too. Before you were born, a few of your mother's cells crossed over into you. In one small study, about half of the people still had them.",
+   "display": "There may be someone else, too. Before you were born, a few of your mother's cells crossed over into you. In one small study, about half of the people still had them.",
+   "vi": "Có thể còn một người nữa. Trước khi bạn ra đời, vài tế bào của mẹ đã lạc sang bạn. Trong một nghiên cứu nhỏ, khoảng một nửa số người vẫn còn chúng.",
+   "hold": 0.4
+  },
+  {
+   "id": "nguoc-lai",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "And some of yours crossed the other way. They can stay in a mother's blood for decades.",
+   "display": "And some of yours crossed the other way. They can stay in a mother's blood for decades.",
+   "vi": "Và vài tế bào của bạn đã đi chiều ngược lại. Chúng có thể ở trong máu người mẹ hàng chục năm.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "decades",
+     "volume": 0.08
+    }
+   ]
+  },
+  {
+   "id": "cui-ba",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Your list no longer fits in the box. The clerk ducks under the counter, and comes back up with more paper.",
+   "display": "Your list no longer fits in the box. The clerk ducks under the counter, and comes back up with more paper.",
+   "vi": "Danh sách không còn vừa trong ô nữa. Nhân viên chui xuống gầm quầy, ngoi lên với thêm giấy.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "ducks",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "o-ky",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Box five. Signature. At last, something that is only you.",
+   "display": "Box 5. Signature. At last, something that is only you.",
+   "vi": "Ô số năm. Chữ ký. Cuối cùng cũng có thứ chỉ riêng bạn mới có.",
+   "vi_display": "Ô số 5. Chữ ký. Cuối cùng cũng có thứ chỉ riêng bạn mới có."
+  },
+  {
+   "id": "van-tay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Your fingertips were signed before you were born. The skin there is replaced again and again, and the same lines keep coming back.",
+   "display": "Your fingertips were signed before you were born. The skin there is replaced again and again, and the same lines keep coming back.",
+   "vi": "Đầu ngón tay bạn đã được ký từ trước khi bạn ra đời. Da ở đó thay hết lần này tới lần khác, và những đường vân cũ lại hiện ra."
+  },
+  {
+   "id": "hinh-xam",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "How does a picture outlive the thing it is drawn on? Ask a tattoo. The ink sits inside cells in your skin.",
+   "display": "How does a picture outlive the thing it is drawn on? Ask a tattoo. The ink sits inside cells in your skin.",
+   "vi": "Làm sao một bức hình sống lâu hơn thứ nó được vẽ lên? Hỏi hình xăm ấy. Mực nằm trong các tế bào dưới da bạn."
+  },
+  {
+   "id": "chuyen-muc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In mice, researchers saw what happens when such a cell dies. It drops the ink, and a new cell picks it up. The picture stays where it was.",
+   "display": "In mice, researchers saw what happens when such a cell dies. It drops the ink, and a new cell picks it up. The picture stays where it was.",
+   "vi": "Ở chuột, người nghiên cứu thấy điều xảy ra khi một tế bào như vậy chết. Nó buông mực ra, và một tế bào mới nhặt lên. Bức hình vẫn ở nguyên chỗ cũ.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "picks it up",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "khac-nhau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Your D N A is handed on too, and over the years it picks up small changes. In single brain cells, one team counted about fifteen hundred each. Your cells do not quite agree about who you are.",
+   "display": "Your DNA is handed on too, and over the years it picks up small changes. In single brain cells, one team counted about 1,500 each. Your cells do not quite agree about who you are.",
+   "vi": "DNA cũng được chuyền tay, và theo năm tháng nó có thêm những thay đổi nhỏ. Trong từng tế bào não, một nhóm đếm được khoảng một nghìn rưỡi chỗ. Các tế bào của bạn không hoàn toàn đồng ý với nhau về việc bạn là ai.",
+   "vi_display": "DNA cũng được chuyền tay, và theo năm tháng nó có thêm những thay đổi nhỏ. Trong từng tế bào não, một nhóm đếm được khoảng 1.500 chỗ. Các tế bào của bạn không hoàn toàn đồng ý với nhau về việc bạn là ai."
+  },
+  {
+   "id": "ky-hai-lan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Now sign your name. Sign it again. One loop is wider. One tail is shorter. It never comes out exactly the same.",
+   "display": "Now sign your name. Sign it again. One loop is wider. One tail is shorter. It never comes out exactly the same.",
+   "vi": "Giờ ký tên đi. Ký lại lần nữa. Một vòng rộng hơn. Một đuôi ngắn hơn. Chẳng bao giờ ra y hệt."
+  },
+  {
+   "id": "giong-qua",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Here is the strange part. When two signatures match perfectly, experts get suspicious. A perfect match may be a copy.",
+   "display": "Here is the strange part. When two signatures match perfectly, experts get suspicious. A perfect match may be a copy.",
+   "vi": "Đây mới là chỗ lạ. Khi hai chữ ký trùng khít nhau, các chuyên gia lại nghi ngờ. Trùng khít có khi là đồ chép.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "suspicious",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "nguoi-that",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The real one is always slightly off. The clerk holds your new signature beside the old one, sees that they differ, and is satisfied.",
+   "display": "The real one is always slightly off. The clerk holds your new signature beside the old one, sees that they differ, and is satisfied.",
+   "vi": "Chữ ký thật lúc nào cũng lệch một chút. Nhân viên đặt chữ ký mới cạnh chữ cũ, thấy chúng khác nhau, và yên tâm.",
+   "hold": 0.3
+  },
+  {
+   "id": "o-cuoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "One box left. For office use only.",
+   "display": "One box left. For office use only.",
+   "vi": "Còn một ô. Dành riêng cho cơ quan.",
+   "hold": 0.3
+  },
+  {
+   "id": "harvard",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "At Harvard University, researchers once set up a counter like this one. A man took a form, ducked down to put it away, and a different man stood up.",
+   "display": "At Harvard University, researchers once set up a counter like this one. A man took a form, ducked down to put it away, and a different man stood up.",
+   "vi": "Ở đại học Harvard, các nhà nghiên cứu từng dựng một cái quầy giống thế này. Một người nhận tờ giấy, chui xuống cất, và một người khác đứng lên.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "ducked down",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "muoi-lam",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Fifteen out of twenty people did not notice.",
+   "display": "15 out of 20 people did not notice.",
+   "vi": "Mười lăm trên hai mươi người không hề nhận ra.",
+   "vi_display": "15 trên 20 người không hề nhận ra.",
+   "hold": 0.3
+  },
+  {
+   "id": "con-ban",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Did you? Since this film began, four different clerks have served you.",
+   "display": "Did you? Since this film began, 4 different clerks have served you.",
+   "vi": "Còn bạn thì sao? Từ đầu phim tới giờ, đã có bốn nhân viên khác nhau phục vụ bạn.",
+   "vi_display": "Còn bạn thì sao? Từ đầu phim tới giờ, đã có 4 nhân viên khác nhau phục vụ bạn.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "four different",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "xem-lai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Look again. Down for the form, and somebody else comes up. Down for the magnifying glass. Down for more paper.",
+   "display": "Look again. Down for the form, and somebody else comes up. Down for the magnifying glass. Down for more paper.",
+   "vi": "Xem lại nhé. Chui xuống lấy tờ khai, và người khác ngoi lên. Chui xuống lấy kính lúp. Chui xuống lấy thêm giấy.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "Look again",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khong-ngung",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It was easy to miss, because the work never stopped. The same window, the same stamp, the same question, passed from hand to hand.",
+   "display": "It was easy to miss, because the work never stopped. The same window, the same stamp, the same question, passed from hand to hand.",
+   "vi": "Dễ bỏ lỡ lắm, vì công việc chưa từng dừng. Vẫn ô cửa ấy, con dấu ấy, câu hỏi ấy, chuyền từ tay này sang tay kia."
+  },
+  {
+   "id": "co-the",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Your body does this nearly four million times a second. Somebody leaves, somebody sits down, and the queue keeps moving.",
+   "display": "Your body does this nearly 4 million times a second. Somebody leaves, somebody sits down, and the queue keeps moving.",
+   "vi": "Cơ thể bạn làm chuyện này gần bốn triệu lần mỗi giây. Có người đi, có người ngồi xuống, và hàng vẫn nhích lên.",
+   "vi_display": "Cơ thể bạn làm chuyện này gần 4 triệu lần mỗi giây. Có người đi, có người ngồi xuống, và hàng vẫn nhích lên."
+  },
+  {
+   "id": "chua-ai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Does that make you the same person as the one in the photo? Science can count what was replaced. It cannot tell you which answer to write.",
+   "display": "Does that make you the same person as the one in the photo? Science can count what was replaced. It cannot tell you which answer to write.",
+   "vi": "Vậy bạn có còn là người trong ảnh không? Khoa học đếm được những gì đã thay. Nó không bảo được bạn phải ghi câu trả lời nào.",
+   "hold": 0.4
+  },
+  {
+   "id": "dong-dau",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The clerk does not write one either. There is only a stamp, and it says: renewed.",
+   "display": "The clerk does not write one either. There is only a stamp, and it says: renewed.",
+   "vi": "Nhân viên cũng chẳng ghi. Chỉ có một con dấu, trên đó là: đã làm mới.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "renewed",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "anh-moi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You look up. A flash. And before the new photo has dried, a few hundred million of the cells that posed for it are gone.",
+   "display": "You look up. A flash. And before the new photo has dried, a few hundred million of the cells that posed for it are gone.",
+   "vi": "Bạn ngẩng lên. Đèn chớp. Và khi tấm ảnh mới còn chưa khô, vài trăm triệu tế bào vừa tạo dáng cho nó đã không còn.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "flash",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "doi-ca",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The shift ends. A new clerk sits down, picks up your card, and looks at the photo, then at you.",
+   "display": "The shift ends. A new clerk sits down, picks up your card, and looks at the photo, then at you.",
+   "vi": "Hết ca. Một nhân viên mới ngồi vào, cầm thẻ của bạn lên, nhìn tấm ảnh, rồi nhìn bạn.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "picks up",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cau-ket",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "This clerk has never seen you before. The clerk smiles, and says that you have not changed at all.",
+   "display": "This clerk has never seen you before. The clerk smiles, and says that you have not changed at all.",
+   "vi": "Người này chưa gặp bạn bao giờ. Nhân viên mỉm cười, bảo rằng bạn chẳng thay đổi chút nào.",
+   "hold": 2.4,
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "not changed",
+     "volume": 0.2
+    }
+   ]
+  }
+ ]
+}

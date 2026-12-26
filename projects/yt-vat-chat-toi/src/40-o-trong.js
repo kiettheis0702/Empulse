@@ -1,0 +1,51 @@
+// CẢNH 16–19: con số cuối cùng, 21 ngăn tủ, khối nặng không sáng, cái tên
+// cái thùng rỗng: khung nét đứt, lòng tím. gốc ở giữa mép dưới mặt trước
+function thungRong(x,y,s,o={}){const {t=T,w=760,h=430,sau=130}=o;at(x,y,0,s);softShadow(0,8,w*.62,34,.5);const f=[[-w/2,0],[w/2,0],[w/2,-h],[-w/2,-h]],b=f.map(([a,c])=>[a*.84,c-(c===0?sau*.62:sau*.8)]);
+  poly([b[0],b[1],b[2],b[3]],T0);for(let i=0;i<6;i++){const k=i/6;g.save();fade(.5);poly(f.map((p,j)=>[lerp(p[0],b[j][0]*.7,k),lerp(p[1],lerp(b[j][1],-h*.6,.35),k)]),mix(T3,T0,k));g.restore()}
+  if(o.trongLong)o.trongLong(w,h);
+  g.save();fade(.34);poly(f,T2);g.restore();const net=(p,q,l=9)=>{line(p[0],p[1],q[0],q[1],T0,l+7);g.setLineDash([34,22]);g.lineDashOffset=-t*24;line(p[0],p[1],q[0],q[1],T4,l);g.setLineDash([])};net(b[3],b[2],6);net(f[3],b[3],6);net(f[2],b[2],6);for(let i=0;i<4;i++)net(f[i],f[(i+1)%4]);if(o.truoc)o.truoc(w,h);done()}
+KZ.film({
+'chuyen-gu'(s){const tu=s.at('refused to guess')-.2,vi=s.at('matter of taste'),ra=outCubic((s.t+.25)/1.5),ve=clamp((s.t-.7)/(tu-1.0)),nhac=smooth((s.t-tu)/.5),bd=s.at('beyond'),xoa=smooth((s.t-s.at('That, they')+.1)/.7);
+  bg('#1f4f7a','#2f7fa0','#7fd0c4');stamp('xuongin',0,0,W,H,()=>{box(0,0,W,H,vgrad(0,1080,'#1b3f6b','#2b7a94'));for(let i=0;i<5;i++){box(i*400+20,60,340,600,'#17365e',14);for(let k=0;k<4;k++){box(i*400+44,96+k*140,292,112,['#d95a4e','#e8a23c','#f3e2bd','#3aa088'][(i+k)%4],6);for(let m=0;m<3;m++)box(i*400+64,120+k*140+m*26,250-60*rand(i+k+m),10,'#0f2440aa',4)}}box(0,900,W,200,'#132a4a');box(0,900,W,14,'#e8a23c')});
+  camera(lerp(900,960,ra),540,lerp(1.14,1,smooth(s.t/2.6)));
+  // hai trục lăn nhả trang giấy
+  for(const [y,c] of[[70,D1],[1010,'#c9334f']]){box(60,y-52,1290,104,dark(c,.4),52);box(60,y-52,1290,64,c,40);box(90,y-42,1230,14,lite(c,.4),7);for(let i=0;i<9;i++){const q=frac(i/9+s.t*.25*(ra<1?3:.0));line(90+q*1230,y-50,60+q*1230,y+50,dark(c,.25),5)}for(const x of[40,1340]){dot(x,y,66,D0);dot(x-3,y-3,56,D2);dot(x,y,18,D0)}}
+  const yT=lerp(-760,86,ra);g.save();Q(()=>g.rect(100,70,1210,940));g.clip();box(118,yT+10,1190,1000,'#0d1f3866');box(106,yT-20,1190,1000,G3);dongKe(1190,900,{cot:0});
+  const px=x=>210+x*900,py=v=>yT+760-v*2.02,V=k=>k<.12?225*k/.1*.9:k<.25?lerp(243,205,smooth((k-.12)/.13)):k<.42?lerp(205,270,smooth((k-.25)/.17)):lerp(270,228,smooth((k-.42)/.42));
+  arrow(210,yT+772,210,yT+130,MUC,9);arrow(200,yT+762,1230,yT+762,MUC,9);
+  // ngoài con số cuối: trắng tím
+  if(nhac>0){g.save();fade(nhac);longO(px(.845),yT+140,300,610,{t:s.t,r:10});g.restore();
+    // ba cách đoán tiếp, rồi bị gạt đi
+    const d=outCubic((s.t-bd+.5)/1.1);if(d>0&&xoa<1){g.save();fade(1-xoa);g.setLineDash([22,18]);g.lineDashOffset=-s.t*50;for(let j=0;j<3;j++){const f=j-1,n=20;Q(()=>{for(let i=0;i<=n*d;i++){const u=i/n;g.lineTo(px(.85)+u*265,py(222)+f*150*u*u-f*0+(j===1?10*sin(u*9+s.t*4):8*sin(u*5+s.t*5+j))+260*xoa*xoa*(1+j*.4))}});pen(['#8dffcb','#ffe27a','#ff9ac0'][j],10)}g.setLineDash([]);g.restore();if(xoa<=0)for(let j=0;j<3;j++){const e=outBack((d-.75-j*.07)*5);if(e>0){at(px(.85)+282,py(222)+(j-1)*150,.15*sin(s.t*5+j),e);dot(0,0,27,'#1a0848');curve(-9,-9,0,-20,9,-9,T5,6);curve(9,-9,8,0,0,4,T5,6);dot(0,15,4,T5);done()}}}}
+  Q(()=>{for(let i=0;i<=80*ve;i++)g.lineTo(px(i/80*.82),py(V(i/80*.82)))});pen('#1f8fa6',10);const nD=22;for(let i=0;i<nD;i++){const k=.03+i/(nD-1)*.79;if(k<ve*.82+.004){dot(px(k),py(V(k)+(rand(i)-.5)*16),14,SH2);dot(px(k)-2,py(V(k)+(rand(i)-.5)*16)-2,8,SH)}}g.restore();
+  // Rubin cầm bút tới điểm cuối rồi thôi
+  const kx=min(.82,ve*.82),dt5=[px(kx),py(V(kx))],X=lerp(min(1600,dt5[0]+lerp(560,440,smooth(ve*2))),1640,nhac)+0,Y=960+(ve>0&&ve<1?8*abs(sin(s.t*7)):0),S=1.42,tip=[lerp(dt5[0],1235,nhac),lerp(dt5[1],505,nhac)],nhun=s.t>vi-.3?smooth((s.t-vi+.3)/.4):0,hand=[tip[0]+150,tip[1]+190];
+  dang('r',X,Y-10*nhun,S,{dir:-1,chan:0,look:[lerp(.8,.2,nhun),lerp(.1,-.1,nhun)],smile:nhun?.9:.45,mood:nhun*.8,dau:-.1*nhun,lh:nhun>0?[lerp(-90,-190,nhun),lerp(-20,-170,nhun)]:[-90,-20],rh:rieng2(X,Y,S,lerp(hand[0],1330,nhac),lerp(hand[1],690,nhac),-1),kr:'nam',hold:(l,r)=>{const q=rieng2(X,Y,S,tip[0],tip[1],-1),dx=r[0]-q[0],dy=r[1]-q[1];butMay(q[0],q[1],max(.62,hypot(dx,dy)/235),atan2(dx,-dy),{c:'#ffb52e'})}});
+  const e=s.on('nineteen seventy',.5,.2,x=>x);const mat=smooth((s.t-vi+.8)/.35);if(e>0&&mat<1){g.save();fade(1-mat);tag(1640,150,'1970',{p:e,size:96,b:SH2,c:'#fff',pad:36,r:.03});g.restore()}if(nhun>0)tag(1500,140,'a matter of taste',{p:nhun,size:66,b:T1,c:D4,pad:34,r:-.02});done()},
+'hai-muoi-mot'(s){const t=s.t,a=s.at('twenty-one galaxies'),b=s.at('Not one')-.15,c=s.at('empty boxes')-.3,kq=['xoan','thanh','nhieu'],mm=['tim','vang','lam','ngoc','do_'],CX=i=>(i%7-3)*268,CY=i=>(floor(i/7)-1)*322,q1=inOut((t-.55)/.75),q2=inOut((t-1.4)/.7),q3=inOut((t-a+.05)/1.15),
+    fx=lerp(lerp(lerp(CX(8)-60,CX(10),q1),CX(3),q2),0,q3),fy=lerp(lerp(0,CY(3)*0-CY(16)*0,q1),0,q3)+lerp(lerp(0,CY(16)*.5,q1),CY(3),q2)*(1-q3),k=lerp(3.1,1,q3),ng=.05*sin(t*.5)*(1-q3)+.0;
+  bg('#0a0a34','#241263','#4a1670');nebula(['#2a2aa0','#a0308a','#0f6fa0'],{seed:12,a:.5});stars({n:190,seed:2,dx:fx*.5});g.save();g.translate(960,540);g.rotate(ng);g.scale(k,k);g.translate(-fx,-fy);
+  for(let i=0;i<21;i++){const x=CX(i),y=CY(i),z=smooth((t-c-(i%7)*.05-floor(i/7)*.09)/.35);if(abs((x-fx)*k)>1300||abs((y-fy)*k)>900)continue;const nhun=5*sin(t*1.3+i);
+    at(x,y+nhun,.02*sin(t*.8+i*2));box(-120+8,-144+14,240,288,'#05031c77',14);box(-120,-144,240,288,'#cfe8ff',14);box(-112,-136,224,272,mix('#0d0b34','#1d1a5a',rand(i)),9);clip(()=>g.roundRect(-112,-136,224,272,9),()=>{for(let j=0;j<12;j++)dot((rand(i*9+j)-.5)*216,(rand(i*7+j*3)-.5)*262,1.8,'#ffffffaa');
+      if(z>0){g.save();fade(z);longO(-112,-136,224,272,{t:t+i,r:8});g.restore()}
+      thienHa(0,-40,104,{tilt:.3+.55*rand(i+3),rot:(rand(i)-.5)*1.7,mau:mm[(i*3+floor(i/7))%5],seed:1+i%4,kieu:kq[(i*5+i%7)%3],spin:t*.8+i,hao:.7,N:i===7||i===9||i===3||i===16?700:260});
+      box(-112,58,224,3,'#8fb8ff55');const l=clamp((t-(q3>.2?b+(i%7)*.05+floor(i/7)*.06:9))/.5),H=u=>118-52*(1-exp(-u*7))-8*u;if(l>0){const gay=clamp((t-b-.75)/.5);if(gay<1){g.save();fade(.9*(1-gay)*l);g.setLineDash([10,9]);Q(()=>{for(let u=.2;u<=l;u+=.05)g.lineTo(-98+196*u,H(.2)+ (u-.2)*70+90*gay*gay)});pen('#ff8a9a',5);g.setLineDash([]);g.restore()}
+        Q(()=>{for(let j=0;j<=24*l;j++)g.lineTo(-98+196*j/24,H(j/24))});pen('#07051c',15);Q(()=>{for(let j=0;j<=24*l;j++)g.lineTo(-98+196*j/24,H(j/24))});pen('#8dffcb',8);dot(-98+196*l,H(l),9,'#ffffff')}});
+    if(z>0){g.save();fade(z);g.setLineDash([22,14]);g.lineDashOffset=-t*30;Q(()=>g.roundRect(-114,-138,228,276,10));pen(T4,10);g.setLineDash([]);g.restore()}
+    g.save();fade(.18);poly([[-112,-136],[-20,-136],[-90,136],[-112,136]],'#ffffff');g.restore();done()}
+  g.restore();vignette(.3,'#0a0420')},
+'quang-toi'(s){const q=s.at('giant ball'),z=inOut((s.t-q+1.1)/2.1),k=lerp(1.28,.40,z),dn=clamp((s.t-q+.7)/1.1);bg('#02031a','#0a0a3a','#191456');stars({n:240,seed:21,dx:s.t*10});nebula(['#2a1a80','#0f3a7a'],{seed:3,a:.3,t:s.t});
+  // những thiên hà khác cũng có khối của mình
+  for(const [x,y,r,m,i] of[[250,220,70,'lam',1],[1690,860,84,'do_',2],[1700,190,52,'ngoc',3],[190,880,60,'vang',4]]){const a=smooth((z-.55)*3);if(a>0){khoiToi(x,y,r*2.6*a,r*2.4*a,{t:s.t+i*7,a:.6*a,seed:i+4,n:4});thienHa(x,y,r,{mau:m,seed:i,spin:s.t*.5,tilt:.5,rot:i,a})}}
+  camera(960,540,k);const R=620;if(dn>0)khoiToi(960,540,1220*outCubic(dn),1120*outCubic(dn),{t:s.t,a:.95,seed:8,n:6});thienHa(960,540,R,{mau:'tim',seed:1,tilt:.42,rot:-.22,spin:s.t*.32,hao:.9});
+  // sao ngoài rìa bị kéo giữ bằng dây tím
+  for(let i=0;i<12;i++){const f=i/12*TAU+s.t*.55,p=trenDia(960,540,R,.42,-.22,1.06,f),h=smooth((s.t-.2)/.8),c=['#ffd75a','#8fe5ff','#ff9ac0'][i%3],o=[960+(p[0]-960)*.3,540+(p[1]-540)*.3];if(dn<=0||1){g.save();fade(.85*h);g.setLineDash([26,16]);g.lineDashOffset=s.t*90;line(o[0],o[1],p[0],p[1],T5,7/max(.6,k));g.setLineDash([]);g.restore()}glow(p[0],p[1],90,c,.7);spark(p[0],p[1],50,c);dot(p[0],p[1],25,c);eyes(p[0],p[1]-3,7.5,{gap:2.6,look:[cos(f+1.57),.2],mood:.8});mouth(p[0],p[1]+10,14,{smile:.2,open:.4})}
+  done();vignette(.3,'#02021a')},
+'cai-ten'(s){const d=s.at('dark matter')-.1,n=s.at('It is not'),dan=clamp((s.t-d+.35)/.35),bong=smooth((s.t-n+.1)/.7);camera(960+20*sin(s.t*.4),560,lerp(1.1,1.02,smooth(s.t/2)));bg('#0a1a3a','#155a78','#3fb0a0');nebula(['#1fa0a0','#2a4ab0','#0f6f7a'],{seed:14,a:.5});stars({n:200,seed:15,dx:s.t*16});thienHa(1640,190,260,{mau:'vang',seed:2,tilt:.34,rot:-.3,spin:s.t*.12});sphere(170,240,130,'#ff9a6a',{draw:r=>{for(let i=0;i<4;i++)box(-r,-r*.7+i*r*.4,2*r,r*.16,i%2?'#e0704a':'#ffc49a')}});matDa(860,'#7a5a9a',{seed:8,rx:2000,ry:800});
+  const X=820,Y=868,lac=6*exp(-max(0,s.t-d)*5)*sin(s.t*40)*(s.t>d),chui=clamp((s.t-s.at('empty box')+.5)/.9),len=smooth((s.t-n-.1)/.7),dx=X+lerp(300,30,outCubic(chui)),dy=lerp(lerp(120,470+20*sin(s.t*2),inOut(chui)),180,len);
+  const D=()=>dom(dx,dy,.95,{look:len>.4?[.6*sin(s.t*7),0]:[.4*sin(s.t*3),.5],glow:.9,smile:len>.3?-.4:.4,mood:.7,open:len>.3?.2:.35,lh:len>.4?[-110,-10]:[-80,70],rh:len>.4?[110,-10]:[80,70]});
+  thungRong(X+lac,Y,1.05,{t:s.t,w:860,h:470,trongLong:(w,h)=>{if(chui>.4&&len<.5){at(-X/1.05,-Y/1.05,0,1/1.05);glow(dx,dy+80,330,'#ffe46b',.38);D();done()}},truoc:(w,h)=>{const p=dan;if(p>0){at(0,-h*.44+8,-.03+lerp(.18,0,p),lerp(1.35,1,outCubic(p)));fade(p*3);g.rotate(.045*bong*(1+.2*sin(s.t*5)));box(-370+10,-92+16,740,190,'#05021a66',10);box(-370,-96,740,190,G2,10);Q(()=>g.roundRect(-354,-80,708,158,6));pen(SH,6);text(0,2,'DARK MATTER',74,{c:MUC,w:900,max:520});if(bong>0){const c=62*bong*(1+.1*sin(s.t*5));poly([[376,-102],[370-c*1.6,-102],[376,-96+c*1.3]],T2);poly([[370-c*1.6,-98],[372,-96+c*1.3],[370-c*1.25,-96+c*1.05]],G0);poly([[370-c*1.6,-98],[370-c*1.4,-96+c*.9],[370-c*1.25,-96+c*1.05]],G1)}for(const [a,b] of[[-370,-96],[-370,94]]){at(a,b,-.7);box(-46,-15,92,30,'#8fe5c0cc',3);done()}done()}}});
+  if(chui<=.4||len>=.5)D();
+  const bx=1560,by=890,bs=1.3,vo=s.t<d?0:exp(-(s.t-d)*3);ba(bx,by,bs,{dir:-1,chan:0,look:[lerp(.8,.5,len),lerp(.2,-.5,len)],smile:len>.3?-.2:.6,mood:len>.3?.9:.1,open:.1,lh:s.t<n?rieng2(bx,by,bs,lerp(1330,1250,dan),lerp(560,700,dan)+vo*20,-1):[-160+0,-80],rh:s.t<n?rieng2(bx,by,bs,lerp(1300,1190,dan),lerp(540,640,dan),-1):[150,-90],kl:'mo'});
+  done();vignette(.25,X0)}
+});

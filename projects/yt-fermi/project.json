@@ -1,0 +1,877 @@
+{
+  "title": "Phiên tòa xử Sự Im Lặng: người ngoài hành tinh đâu cả rồi?",
+  "slug": "yt-fermi",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "continuous": true
+  },
+  "music": {
+    "file": "none",
+    "volume": 0.5
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "score": {
+    "key": "F#",
+    "bpm": 88,
+    "lead": "bell",
+    "seed": 19
+  },
+  "scenes": [
+    {
+      "id": "ghe-trong",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Đây là phiên tòa lạ nhất vũ trụ. Ghế nhân chứng dành cho người ngoài hành tinh, và nó trống trơn.",
+      "display": "Đây là phiên tòa lạ nhất vũ trụ. Ghế nhân chứng dành cho người ngoài hành tinh, và nó trống trơn.",
+      "hold": 0.6
+    },
+    {
+      "id": "bi-cao",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Bị cáo bước vào, to hơn mọi căn phòng từng được xây. Tên nó là Sự Im Lặng.",
+      "display": "Bị cáo bước vào, to hơn mọi căn phòng từng được xây. Tên nó là Sự Im Lặng.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "Bị cáo",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cao-trang",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Cáo trạng ghi: giấu nhẹm tung tích của mọi hàng xóm trong vũ trụ. Bị cáo có nhận tội không?",
+      "display": "Cáo trạng ghi: giấu nhẹm tung tích của mọi hàng xóm trong vũ trụ. Bị cáo có nhận tội không?",
+      "hold": 1.6,
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "Cáo trạng",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "ghi-nhan",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Tòa ghi nhận: bị cáo không nói gì.",
+      "display": "Tòa ghi nhận: bị cáo không nói gì.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "Tòa ghi nhận",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "mo-noc",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Mái vòm mở ra. Hiện trường vụ án là toàn bộ bầu trời trên đầu chúng ta.",
+      "display": "Mái vòm mở ra. Hiện trường vụ án là toàn bộ bầu trời trên đầu chúng ta.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "reveal-cinematic",
+          "at": "toàn bộ bầu trời",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cong-to",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Công tố viên Bàn Tính đứng dậy, kêu lách cách. Nó chỉ tin vào con số, và hôm nay nó mang theo rất nhiều.",
+      "display": "Công tố viên Bàn Tính đứng dậy, kêu lách cách. Nó chỉ tin vào con số, và hôm nay nó mang theo rất nhiều.",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "lách cách",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tram-ty-sao",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Vật chứng thứ nhất: riêng dải Ngân Hà đã có cỡ một trăm tỉ ngôi sao. Đếm mỗi giây một ngôi, không ăn không ngủ, cũng mất hơn ba nghìn năm.",
+      "display": "Vật chứng thứ nhất: riêng dải Ngân Hà đã có cỡ 100 tỉ ngôi sao. Đếm mỗi giây 1 ngôi, không ăn không ngủ, cũng mất hơn 3.000 năm.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "một trăm tỉ",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "sau-nghin",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Quanh những ngôi sao ấy, con người đã xác nhận hơn sáu nghìn hành tinh. Và đó mới là phần đầu danh sách.",
+      "display": "Quanh những ngôi sao ấy, con người đã xác nhận hơn 6.000 hành tinh. Và đó mới là phần đầu danh sách."
+    },
+    {
+      "id": "ba-tram-trieu",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Tính dè dặt từ dữ liệu của kính Kép-lơ, ít nhất ba trăm triệu nơi trong Ngân Hà có thể giữ nước lỏng trên mặt.",
+      "display": "Tính dè dặt từ dữ liệu của kính Kepler, ít nhất 300 triệu nơi trong Ngân Hà có thể giữ nước lỏng trên mặt.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "drop-bubble",
+          "at": "nước lỏng",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tuoi-gia",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Vật chứng thứ hai: thời gian. Trái Đất bốn tỉ rưỡi năm tuổi. Ngân Hà thì hơn mười ba tỉ.",
+      "display": "Vật chứng thứ hai: thời gian. Trái Đất 4,5 tỉ năm tuổi. Ngân Hà thì hơn 13 tỉ.",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "Trái Đất",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "dan-anh",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Có nghiên cứu ước tính phần lớn hành tinh giống ta ra đời trước ta, trung bình gần hai tỉ năm. Ta gần như là đứa út.",
+      "display": "Có nghiên cứu ước tính phần lớn hành tinh giống ta ra đời trước ta, trung bình gần 2 tỉ năm. Ta gần như là đứa út.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "camera-shutter",
+          "at": "đứa út",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "voyager",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Vật chứng thứ ba: đường đi. Tàu Voi-a-giơ Một mà cứ bay thẳng, sẽ đi hết bề ngang Ngân Hà trong chưa tới hai tỉ năm.",
+      "display": "Vật chứng thứ ba: đường đi. Tàu Voyager 1 mà cứ bay thẳng, sẽ đi hết bề ngang Ngân Hà trong chưa tới 2 tỉ năm.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "Voi-a-giơ",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "bay-luot",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Chậm như rùa, vậy mà từ lúc Ngân Hà ra đời tới nay, nó đủ giờ đi hơn bảy lượt.",
+      "display": "Chậm như rùa, vậy mà từ lúc Ngân Hà ra đời tới nay, nó đủ giờ đi hơn 7 lượt."
+    },
+    {
+      "id": "bo-cong-anh",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Chỉ cần ai đó chịu lan từ sao này sang sao kế bên, như bồ công anh, họ thừa thời gian để phủ kín thiên hà.",
+      "display": "Chỉ cần ai đó chịu lan từ sao này sang sao kế bên, như bồ công anh, họ thừa thời gian để phủ kín thiên hà.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "cloth-swoosh",
+          "at": "bồ công anh",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "cua-nha",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Thế mà trước cửa nhà ta, không một vị khách. Không tín hiệu nào được xác nhận. Đến một mẩu rác lạ cũng không.",
+      "display": "Thế mà trước cửa nhà ta, không một vị khách. Không tín hiệu nào được xác nhận. Đến một mẩu rác lạ cũng không.",
+      "hold": 1
+    },
+    {
+      "id": "bua-trua",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Câu hỏi này nổi tiếng nhờ một bữa trưa. Khoảng năm một nghìn chín trăm năm mươi, nhà vật lý Féc-mi ngồi ăn với ba đồng nghiệp.",
+      "display": "Câu hỏi này nổi tiếng nhờ một bữa trưa. Khoảng năm 1950, nhà vật lý Fermi ngồi ăn với 3 đồng nghiệp."
+    },
+    {
+      "id": "dau-ca-roi",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Đang nói chuyện khác, ông bỗng hỏi: thế mọi người đâu cả rồi? Cả bàn cười ồ, vì ai cũng hiểu ngay ông đang nói về ai.",
+      "display": "Đang nói chuyện khác, ông bỗng hỏi: thế mọi người đâu cả rồi? Cả bàn cười ồ, vì ai cũng hiểu ngay ông đang nói về ai.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "at": "đâu cả rồi",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "dinh-chinh",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Tòa đính chính một chút. Theo lời kể lại, Féc-mi nghi ngờ chuyện bay giữa các vì sao, chứ không hẳn nghi ngờ người ngoài hành tinh.",
+      "display": "Tòa đính chính một chút. Theo lời kể lại, Fermi nghi ngờ chuyện bay giữa các vì sao, chứ không hẳn nghi ngờ người ngoài hành tinh.",
+      "sfx_cues": [
+        {
+          "type": "punch-heavy",
+          "at": "giữa các vì sao",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "ong-hart",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Người kết luận thẳng thừng rằng họ không ở đây, vậy họ không tồn tại, là Mai-cồ Hát, năm một nghìn chín trăm bảy mươi lăm.",
+      "display": "Người kết luận thẳng thừng rằng họ không ở đây, vậy họ không tồn tại, là Michael Hart, năm 1975.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "bass-drop",
+          "at": "không tồn tại",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "cap-tap",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Đến lượt bào chữa. Luật sư Cặp Táp há miệng, và từ trong đó, các nhân chứng lần lượt chui ra.",
+      "display": "Đến lượt bào chữa. Luật sư Cặp Táp há miệng, và từ trong đó, các nhân chứng lần lượt chui ra.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "suckback-vacuum",
+          "at": "há miệng",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ba-hiem",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Nhân chứng đầu tiên là quý bà Đất Hiếm, đeo vàng từ đầu tới chân. Bà nói: các người tìm không ra, vì hàng như tôi chỉ có một.",
+      "display": "Nhân chứng đầu tiên là quý bà Đất Hiếm, đeo vàng từ đầu tới chân. Bà nói: các người tìm không ra, vì hàng như tôi chỉ có một.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "Đất Hiếm",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "nhot-xanh",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Bà kể chuyện nhà. Sự sống đến khá sớm: trong đá gần ba tỉ rưỡi năm tuổi đã có dấu vết vi khuẩn.",
+      "display": "Bà kể chuyện nhà. Sự sống đến khá sớm: trong đá gần 3,5 tỉ năm tuổi đã có dấu vết vi khuẩn.",
+      "hold": 0.2
+    },
+    {
+      "id": "mot-lan",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Nhưng loại tế bào phức tạp, thứ làm nên cây, nấm, con mực và bạn, theo những dấu vết còn lại, dường như chỉ nảy ra đúng một lần.",
+      "display": "Nhưng loại tế bào phức tạp, thứ làm nên cây, nấm, con mực và bạn, theo những dấu vết còn lại, dường như chỉ nảy ra đúng một lần.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "sci-fi-powerup",
+          "at": "đúng một lần",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "doc-dac",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Một lần, trong bốn tỉ năm. Nếu nơi nào cũng khó thế, vũ trụ có thể đầy nhớt xanh mà chẳng có ai biết viết thư.",
+      "display": "Một lần, trong 4 tỉ năm. Nếu nơi nào cũng khó thế, vũ trụ có thể đầy nhớt xanh mà chẳng có ai biết viết thư.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "nhớt xanh",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mot-ve",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Bàn Tính phản đối. Ta mới xem được đúng một hành tinh có sự sống. Cầm một tấm vé, sao biết trúng dễ hay khó?",
+      "display": "Bàn Tính phản đối. Ta mới xem được đúng 1 hành tinh có sự sống. Cầm 1 tấm vé, sao biết trúng dễ hay khó?",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "phản đối",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "bo-loc",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Nhân chứng thứ hai vừa bước vào, sân đã rung. Anh tên Bộ Lọc Lớn, thủ môn bắt chính của vũ trụ.",
+      "display": "Nhân chứng thứ hai vừa bước vào, sân đã rung. Anh tên Bộ Lọc Lớn, thủ môn bắt chính của vũ trụ.",
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "sân đã rung",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cu-sut",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Mỗi hành tinh là một cú sút. Từ hóa chất thành tế bào, thành bộ não, thành tàu liên sao, chặng nào anh cũng chực vồ.",
+      "display": "Mỗi hành tinh là một cú sút. Từ hóa chất thành tế bào, thành bộ não, thành tàu liên sao, chặng nào anh cũng chực vồ.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "punch-heavy",
+          "at": "bộ não",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "truoc-hay-sau",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Trời im lặng thế này, tức là gần như chưa ai ghi bàn. Vậy Trái Đất đã lọt qua anh rồi, hay anh còn đứng phía trước?",
+      "display": "Trời im lặng thế này, tức là gần như chưa ai ghi bàn. Vậy Trái Đất đã lọt qua anh rồi, hay anh còn đứng phía trước?",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "ghi bàn",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "hai-nga",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Nếu anh ở phía sau, ta là kẻ sống sót may mắn. Nếu anh ở phía trước, ta nên bớt nghịch dại.",
+      "display": "Nếu anh ở phía sau, ta là kẻ sống sót may mắn. Nếu anh ở phía trước, ta nên bớt nghịch dại.",
+      "hold": 0.3
+    },
+    {
+      "id": "tin-buon",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Thế nên có triết gia lại mong đừng tìm thấy hóa thạch trên Sao Hỏa. Sự sống càng dễ nảy sinh, thủ môn càng dễ đứng ở khúc sau.",
+      "display": "Thế nên có triết gia lại mong đừng tìm thấy hóa thạch trên Sao Hỏa. Sự sống càng dễ nảy sinh, thủ môn càng dễ đứng ở khúc sau.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "hóa thạch",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "vien-da",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Trớ trêu là NASA đang có một viên đá Sao Hỏa mang dấu hiệu khả nghi. Mới là khả nghi, chưa ai dám kết luận.",
+      "display": "Trớ trêu là NASA đang có một viên đá Sao Hỏa mang dấu hiệu khả nghi. Mới là khả nghi, chưa ai dám kết luận.",
+      "hold": 0.3
+    },
+    {
+      "id": "shipper",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Nhân chứng thứ ba tới muộn, mồ hôi nhễ nhại. Nghề của anh là giao hàng giữa các vì sao.",
+      "display": "Nhân chứng thứ ba tới muộn, mồ hôi nhễ nhại. Nghề của anh là giao hàng giữa các vì sao.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "at": "tới muộn",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "mot-ngay",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Anh chìa hóa đơn. Tháng mười một năm hai nghìn không trăm hai mươi sáu, sau bốn mươi chín năm bay, Voi-a-giơ Một mới cách ta đúng một ngày ánh sáng.",
+      "display": "Anh chìa hóa đơn. Tháng 11 năm 2026, sau 49 năm bay, Voyager 1 mới cách ta đúng 1 ngày ánh sáng.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "tick-single",
+          "at": "một ngày ánh sáng",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "bat-pho",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Còn ngôi sao gần nhất cách hơn bốn năm ánh sáng. Cỡ tốc độ ấy, giao một bát phở mất hơn bảy mươi ba nghìn năm.",
+      "display": "Còn ngôi sao gần nhất cách hơn 4 năm ánh sáng. Cỡ tốc độ ấy, giao 1 bát phở mất hơn 73.000 năm.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "bát phở",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "doi-tra-loi",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Nhắn tin bằng sóng thì nhanh hơn. Nhưng hỏi sang bên kia Ngân Hà, đợi trả lời cũng cỡ một trăm năm mươi nghìn năm.",
+      "display": "Nhắn tin bằng sóng thì nhanh hơn. Nhưng hỏi sang bên kia Ngân Hà, đợi trả lời cũng cỡ 150.000 năm.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "pop-message",
+          "at": "Nhắn tin",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "vung-trong",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Bàn Tính cãi: xa thì xa, thời gian thừa mà. Nhưng có mô hình cho thấy thiên hà có thể đông khách, chỉ là ta ở đúng xóm vắng.",
+      "display": "Bàn Tính cãi: xa thì xa, thời gian thừa mà. Nhưng có mô hình cho thấy thiên hà có thể đông khách, chỉ là ta ở đúng xóm vắng.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "xóm vắng",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "dom-khai",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Nhân chứng thứ tư chính là cậu thư ký. Đom xin kể chuyện họ hàng nhà cậu.",
+      "display": "Nhân chứng thứ tư chính là cậu thư ký. Đom xin kể chuyện họ hàng nhà cậu.",
+      "hold": 0.2
+    },
+    {
+      "id": "dong-dem",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Trên cánh đồng tối, mỗi con đom đóm chỉ sáng một thoáng. Con này vừa tắt, con kia mới lóe.",
+      "display": "Trên cánh đồng tối, mỗi con đom đóm chỉ sáng một thoáng. Con này vừa tắt, con kia mới lóe.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "pluck-soft",
+          "at": "mới lóe",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mot-phan-nghin",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Nén tuổi Ngân Hà vào một đêm, thì quãng thời gian ta biết lắng nghe sóng từ vũ trụ dài chưa tới một phần nghìn giây.",
+      "display": "Nén tuổi Ngân Hà vào một đêm, thì quãng thời gian ta biết lắng nghe sóng từ vũ trụ dài chưa tới một phần nghìn giây.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "tick-single",
+          "at": "một phần nghìn giây",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "lo-nhau",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Có thể hàng nghìn nền văn minh đã sáng lên, rồi tắt, mà chưa từng có hai ngọn đèn nhìn thấy nhau.",
+      "display": "Có thể hàng nghìn nền văn minh đã sáng lên, rồi tắt, mà chưa từng có hai ngọn đèn nhìn thấy nhau.",
+      "hold": 1.4,
+      "sfx_cues": [
+        {
+          "type": "soft-hit-heavy",
+          "at": "rồi tắt",
+          "volume": 0.18
+        }
+      ]
+    },
+    {
+      "id": "bach-tuoc",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Nhân chứng thứ năm khai qua một lỗ băng. Đó là một giáo sư bạch tuộc tưởng tượng, sống dưới lớp băng dày hàng chục cây số.",
+      "display": "Nhân chứng thứ năm khai qua một lỗ băng. Đó là một giáo sư bạch tuộc tưởng tượng, sống dưới lớp băng dày hàng chục cây số.",
+      "hold": 0.2
+    },
+    {
+      "id": "mat-trang-bang",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Chuyện này không quá xa vời. Mặt trăng Ơ-rô-pa của Sao Mộc có lẽ giấu một đại dương nhiều nước gấp đôi mọi biển trên Trái Đất.",
+      "display": "Chuyện này không quá xa vời. Mặt trăng Europa của Sao Mộc có lẽ giấu một đại dương nhiều nước gấp đôi mọi biển trên Trái Đất.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "Ơ-rô-pa",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "cai-tran",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Trí khôn lớn lên ở đó sẽ ngước nhìn và thấy một cái trần. Không sao, không trời, không có ai để gọi.",
+      "display": "Trí khôn lớn lên ở đó sẽ ngước nhìn và thấy một cái trần. Không sao, không trời, không có ai để gọi.",
+      "hold": 1,
+      "sfx_cues": [
+        {
+          "type": "thud-dull",
+          "at": "cái trần",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ba-mat-na",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Rồi ba nhân chứng đeo mặt nạ ùa vào cùng lúc, tranh nhau nói.",
+      "display": "Rồi ba nhân chứng đeo mặt nạ ùa vào cùng lúc, tranh nhau nói.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "at": "ba nhân chứng",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "rung-toi",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Người thứ nhất thì thào: vũ trụ là khu rừng tối. Ai lên tiếng trước là chết trước, nên tất cả nín thở.",
+      "display": "Người thứ nhất thì thào: vũ trụ là khu rừng tối. Ai lên tiếng trước là chết trước, nên tất cả nín thở.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "rừng tối",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "vuon-thu",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Người thứ hai cười: họ biết ta ở đây từ lâu, chỉ là treo biển cấm cho thú ăn.",
+      "display": "Người thứ hai cười: họ biết ta ở đây từ lâu, chỉ là treo biển cấm cho thú ăn.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "treo biển",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ngu-dong",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Người thứ ba ngáp: họ ngủ đông cả rồi, chờ vũ trụ nguội bớt để chạy máy tính cho đỡ tốn.",
+      "display": "Người thứ ba ngáp: họ ngủ đông cả rồi, chờ vũ trụ nguội bớt để chạy máy tính cho đỡ tốn.",
+      "hold": 0.2
+    },
+    {
+      "id": "khong-nhich",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Chuyện nào nghe cũng hay. Nhưng thử hỏi làm sao chứng minh họ sai? Cái cân không nhích một li.",
+      "display": "Chuyện nào nghe cũng hay. Nhưng thử hỏi làm sao chứng minh họ sai? Cái cân không nhích một li.",
+      "hold": 0.5
+    },
+    {
+      "id": "tram-nghin",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Bàn Tính tung đòn nặng nhất. Các nhà thiên văn đã soi khoảng một trăm nghìn thiên hà, tìm hơi nóng thải ra từ những đế chế khổng lồ.",
+      "display": "Bàn Tính tung đòn nặng nhất. Các nhà thiên văn đã soi khoảng 100.000 thiên hà, tìm hơi nóng thải ra từ những đế chế khổng lồ.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "bass-impact",
+          "at": "đòn nặng",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "khong-de-che",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Không thiên hà nào có vẻ bị ai dùng gần hết ánh sao. Vậy có một điều khá chắc: những kẻ nuốt trọn thiên hà, nếu có, phải rất hiếm.",
+      "display": "Không thiên hà nào có vẻ bị ai dùng gần hết ánh sao. Vậy có một điều khá chắc: những kẻ nuốt trọn thiên hà, nếu có, phải rất hiếm.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "explosion-cinematic",
+          "at": "nuốt trọn",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "hat-la",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Cặp Táp bật cười, chỉ vào bàn tính. Trong phép nhân của ngài có một hạt mà chưa ai biết giá trị.",
+      "display": "Cặp Táp bật cười, chỉ vào bàn tính. Trong phép nhân của ngài có một hạt mà chưa ai biết giá trị.",
+      "hold": 0.4
+    },
+    {
+      "id": "da-nuoc-set",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Hạt đó là khả năng để đá, nước và sét tự thành sự sống. Có thể gần như chắc chắn. Cũng có thể hiếm tới mức một lần đã là phép màu.",
+      "display": "Hạt đó là khả năng để đá, nước và sét tự thành sự sống. Có thể gần như chắc chắn. Cũng có thể hiếm tới mức một lần đã là phép màu.",
+      "hold": 0.3
+    },
+    {
+      "id": "ox-pho",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Năm hai nghìn không trăm mười tám, một nhóm ở Ốc-xphớt đưa hết sự mù mờ ấy vào phép tính. Theo họ, khả năng ta một mình trong Ngân Hà ít nhất cũng ngang tung đồng xu.",
+      "display": "Năm 2018, một nhóm ở Oxford đưa hết sự mù mờ ấy vào phép tính. Theo họ, khả năng ta một mình trong Ngân Hà ít nhất cũng ngang tung đồng xu.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "coins-drop",
+          "at": "tung đồng xu",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tu-tin",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Nghĩa là im lặng chưa chắc đã bí ẩn. Có khi ta chỉ quá tự tin vào một con số mình chưa hề biết.",
+      "display": "Nghĩa là im lặng chưa chắc đã bí ẩn. Có khi ta chỉ quá tự tin vào một con số mình chưa hề biết.",
+      "hold": 0.6
+    },
+    {
+      "id": "chao-nghe",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Lúc ấy, một nhân chứng không ai gọi tự bước lên. Đó là Chảo Nghe, người đã đi tìm suốt hơn sáu mươi năm.",
+      "display": "Lúc ấy, một nhân chứng không ai gọi tự bước lên. Đó là Chảo Nghe, người đã đi tìm suốt hơn 60 năm.",
+      "hold": 0.3
+    },
+    {
+      "id": "wow",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Có một lần, năm một nghìn chín trăm bảy mươi bảy, bà nghe thấy gì đó suốt bảy mươi hai giây. Mấy hôm sau, người dò giấy in khoanh bút đỏ, viết chữ Oao. Nó chưa bao giờ gọi lại.",
+      "display": "Có một lần, năm 1977, bà nghe thấy gì đó suốt 72 giây. Mấy hôm sau, người dò giấy in khoanh bút đỏ, viết chữ Wow! Nó chưa bao giờ gọi lại.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "khoanh bút đỏ",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "tim-ky-chua",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Thẩm phán hỏi: bà đã tìm kỹ chưa? Bà nhìn xuống đất rất lâu.",
+      "display": "Thẩm phán hỏi: bà đã tìm kỹ chưa? Bà nhìn xuống đất rất lâu.",
+      "hold": 1.4
+    },
+    {
+      "id": "ca-dai-duong",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Hãy tưởng tượng mọi nơi, mọi tần số, mọi kiểu sóng cần dò là toàn bộ đại dương trên Trái Đất.",
+      "display": "Hãy tưởng tượng mọi nơi, mọi tần số, mọi kiểu sóng cần dò là toàn bộ đại dương trên Trái Đất.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "whoosh-swish-large",
+          "at": "toàn bộ đại dương",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "bon-tam",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Theo một nghiên cứu năm hai nghìn không trăm mười tám, phần sóng vô tuyến ta đã dò chỉ cỡ tám nghìn lít. Một bồn tắm nước nóng cỡ lớn.",
+      "display": "Theo một nghiên cứu năm 2018, phần sóng vô tuyến ta đã dò chỉ cỡ 8.000 lít. Một bồn tắm nước nóng cỡ lớn.",
+      "hold": 0.8
+    },
+    {
+      "id": "khong-ca",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Múc lên một bồn nước, không thấy con cá nào, rồi tuyên bố đại dương không có cá?",
+      "display": "Múc lên một bồn nước, không thấy con cá nào, rồi tuyên bố đại dương không có cá?",
+      "hold": 1.6,
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "không có cá",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "trai-dat-sinh-doi",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Còn nữa. Đặt một Trái Đất y hệt cách đây mười năm ánh sáng, máy tốt nhất ta sắp có vẫn chưa nghe nổi sóng điện thoại của nó.",
+      "display": "Còn nữa. Đặt một Trái Đất y hệt cách đây 10 năm ánh sáng, máy tốt nhất ta sắp có vẫn chưa nghe nổi sóng điện thoại của nó.",
+      "hold": 0.3
+    },
+    {
+      "id": "im-hay-diec",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Vậy bị cáo im lặng thật, hay ta mới áp tai vào cửa được một giây?",
+      "display": "Vậy bị cáo im lặng thật, hay ta mới áp tai vào cửa được một giây?",
+      "hold": 0.9,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "áp tai",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "can-dong",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Cán Cân đặt mọi vật chứng lên hai đĩa. Nó nghiêng bên này, rồi bên kia, rồi dừng lại ở giữa.",
+      "display": "Cán Cân đặt mọi vật chứng lên hai đĩa. Nó nghiêng bên này, rồi bên kia, rồi dừng lại ở giữa.",
+      "hold": 0.6
+    },
+    {
+      "id": "phan-quyet",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Phán quyết: chưa đủ bằng chứng. Không kết tội, cũng không tha bổng. Phiên tòa tạm hoãn để điều tra tiếp.",
+      "display": "Phán quyết: chưa đủ bằng chứng. Không kết tội, cũng không tha bổng. Phiên tòa tạm hoãn để điều tra tiếp.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "Phán quyết",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "dieu-tra",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Điều tra viên đang lên đường. Năm hai nghìn không trăm ba mươi, một con tàu sẽ tới Sao Mộc để soi Ơ-rô-pa. Những chiếc kính khác thì học cách ngửi bầu khí quyển của thế giới xa.",
+      "display": "Điều tra viên đang lên đường. Năm 2030, một con tàu sẽ tới Sao Mộc để soi Europa. Những chiếc kính khác thì học cách ngửi bầu khí quyển của thế giới xa.",
+      "hold": 0.3
+    },
+    {
+      "id": "con-lai",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Phòng xử vãn người. Chỉ còn Sự Im Lặng ngồi lại, và trông nó chẳng có vẻ gì đắc thắng.",
+      "display": "Phòng xử vãn người. Chỉ còn Sự Im Lặng ngồi lại, và trông nó chẳng có vẻ gì đắc thắng.",
+      "hold": 0.8
+    },
+    {
+      "id": "ghe-kia",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Có lẽ ở đâu đó, trong một phòng xử khác, cũng đang có một chiếc ghế trống.",
+      "display": "Có lẽ ở đâu đó, trong một phòng xử khác, cũng đang có một chiếc ghế trống.",
+      "hold": 0.8
+    },
+    {
+      "id": "ten-ta",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Và tấm biển trên ghế ghi tên chúng ta.",
+      "display": "Và tấm biển trên ghế ghi tên chúng ta.",
+      "hold": 5.2,
+      "sfx_cues": [
+        {
+          "type": "reveal-zen",
+          "at": "tên chúng ta",
+          "volume": 0.3
+        }
+      ]
+    }
+  ]
+}

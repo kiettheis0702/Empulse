@@ -1,0 +1,866 @@
+{
+ "title": "Một hạt bụi rơi 11 km: dưới biển sâu có gì?",
+ "slug": "yt-bien-sau",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F#",
+  "bpm": 84,
+  "lead": "bell",
+  "seed": 8
+ },
+ "scenes": [
+  {
+   "id": "mau-rac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đây là một mẩu rác. Nó nhỏ hơn hạt gạo, mềm, dính, và không ai thèm nhìn.",
+   "display": "Đây là một mẩu rác. Nó nhỏ hơn hạt gạo, mềm, dính, và không ai thèm nhìn.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "mẩu rác",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ba-lan-ruoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Trong vài tháng tới, nó sẽ bị ăn ba lần rưỡi, bị thải ra ba lần, và rơi xuống nơi sâu gần mười một cây số.",
+   "display": "Trong vài tháng tới, nó sẽ bị ăn 3 lần rưỡi, bị thải ra 3 lần, và rơi xuống nơi sâu gần 11 km.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "rơi xuống",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bau-troi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nhưng lạ nhất là chuyện này. Thiếu những mẩu rác như nó, khí các-bô-níc trên trời đã nhiều hơn hẳn, và Trái Đất đã nóng hơn.",
+   "display": "Nhưng lạ nhất là chuyện này. Thiếu những mẩu rác như nó, khí CO₂ trên trời đã nhiều hơn hẳn, và Trái Đất đã nóng hơn.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "nhiều hơn hẳn",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dat-ten",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nó chưa có tên. Ta gọi nó là Vụn. Và đây là chuyến đi của Vụn.",
+   "display": "Nó chưa có tên. Ta gọi nó là Vụn. Và đây là chuyến đi của Vụn.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "là Vụn",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "giot-nuoc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Chuyện bắt đầu ở mặt biển, trong một giọt nước đầy nắng. Nhìn thật gần, nó đông như chợ.",
+   "display": "Chuyện bắt đầu ở mặt biển, trong một giọt nước đầy nắng. Nhìn thật gần, nó đông như chợ.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "giọt nước",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tao-silic",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Dân ở đây là tảo si-líc. Chúng sống trong những chiếc hộp trong veo như thủy tinh, và ăn ánh sáng.",
+   "display": "Dân ở đây là tảo silic. Chúng sống trong những chiếc hộp trong veo như thủy tinh, và ăn ánh sáng."
+  },
+  {
+   "id": "dom-xanh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Chúng hút khí các-bô-níc tan trong nước, rồi giữ lại phần các-bon để xây cơ thể. Nhớ đốm xanh này nhé. Nó sẽ quay lại.",
+   "display": "Chúng hút khí CO₂ tan trong nước, rồi giữ lại phần carbon để xây cơ thể. Nhớ đốm xanh này nhé. Nó sẽ quay lại.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "đốm xanh",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nua-oxy",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Lũ tí hon này cùng họ hàng trong biển làm ra chừng một nửa lượng ô-xy mới của Trái Đất.",
+   "display": "Lũ tí hon này cùng họ hàng trong biển làm ra chừng một nửa lượng oxy mới của Trái Đất."
+  },
+  {
+   "id": "tao-chet",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Nhưng đời tảo ngắn lắm. Thường chỉ vài ngày là hết.",
+   "display": "Nhưng đời tảo ngắn lắm. Thường chỉ vài ngày là hết.",
+   "hold": 0.8
+  },
+  {
+   "id": "ra-doi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Xác tảo dính vào nhau. Thêm vỏ cũ của một con tôm tí hon, vài hạt bụi, một ít chất nhầy. Và thế là Vụn ra đời.",
+   "display": "Xác tảo dính vào nhau. Thêm vỏ cũ của một con tôm tí hon, vài hạt bụi, một ít chất nhầy. Và thế là Vụn ra đời.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "ra đời",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "tuyet-bien",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Giới khoa học gọi nó là tuyết biển. Nghe rất thơ, cho tới khi bạn đọc bảng thành phần.",
+   "display": "Giới khoa học gọi nó là tuyết biển. Nghe rất thơ, cho tới khi bạn đọc bảng thành phần.",
+   "hold": 1,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "cho tới khi",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cham-chap",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Vụn bắt đầu rơi. Mỗi ngày chừng một trăm mét, bằng quãng đường bạn đi bộ hơn một phút.",
+   "display": "Vụn bắt đầu rơi. Mỗi ngày chừng 100 m, bằng quãng đường bạn đi bộ hơn 1 phút.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "bắt đầu rơi",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bao-tuyet",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nó không rơi một mình. Khắp đại dương, thứ tuyết này rơi suốt ngày đêm, chẳng cần mùa đông.",
+   "display": "Nó không rơi một mình. Khắp đại dương, thứ tuyết này rơi suốt ngày đêm, chẳng cần mùa đông."
+  },
+  {
+   "id": "vet-mui",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Có điều, vừa rơi, Vụn vừa để lại một vệt mùi. Và có kẻ đang lần theo.",
+   "display": "Có điều, vừa rơi, Vụn vừa để lại một vệt mùi. Và có kẻ đang lần theo."
+  },
+  {
+   "id": "chan-cheo",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Đây là giáp xác chân chèo. Nó chỉ dài một hai mi-li-mét, nhưng với Vụn, nó là quái vật. Mà họ nhà nó thì có lẽ đông nhất giới động vật.",
+   "display": "Đây là giáp xác chân chèo. Nó chỉ dài 1–2 mm, nhưng với Vụn, nó là quái vật. Mà họ nhà nó thì có lẽ đông nhất giới động vật.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "quái vật",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "phong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Lúc giật mình, trong chớp mắt nó phóng nhanh tới vài trăm lần chiều dài thân mỗi giây. Xe đua công thức một chỉ được chừng hai mươi.",
+   "display": "Lúc giật mình, trong chớp mắt nó phóng nhanh tới vài trăm lần chiều dài thân mỗi giây. Xe đua F1 chỉ được chừng 20.",
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "phóng nhanh",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bi-an-mot",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Còn Vụn thì không có chân để phóng. Nó bị ăn. Lần thứ nhất.",
+   "display": "Còn Vụn thì không có chân để phóng. Nó bị ăn. Lần thứ nhất.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "bị ăn",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "trong-ruot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Trong ruột, mọi thứ bị bóp, vắt, rồi gói lại. Phần ngon bị giữ, phần thừa ép thành một viên.",
+   "display": "Trong ruột, mọi thứ bị bóp, vắt, rồi gói lại. Phần ngon bị giữ, phần thừa ép thành một viên.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "bóp",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vien-dan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Rồi Vụn được thải ra. Lúc vào là bông tuyết, lúc ra là viên đạn: gọn hơn, chắc hơn, và lại rơi.",
+   "display": "Rồi Vụn được thải ra. Lúc vào là bông tuyết, lúc ra là viên đạn: gọn hơn, chắc hơn, và lại rơi.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "thải ra",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "chin-phan-muoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Vậy là còn may. Trong mười phần các-bon của cái bơm tuyết này, chừng chín phần đã bị ăn và tái chế ngay ở tầng trên.",
+   "display": "Vậy là còn may. Trong 10 phần carbon của cái bơm tuyết này, chừng 9 phần đã bị ăn và tái chế ngay ở tầng trên."
+  },
+  {
+   "id": "hai-tram-met",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Hai trăm mét. Nắng ở đây yếu tới mức không cây cỏ nào sống nổi.",
+   "display": "200 mét. Nắng ở đây yếu tới mức không cây cỏ nào sống nổi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Hai trăm mét",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mau-do",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Màu đỏ tắt trước tiên. Một con tôm đỏ chót xuống tới đây thì gần như tàng hình.",
+   "display": "Màu đỏ tắt trước tiên. Một con tôm đỏ chót xuống tới đây thì gần như tàng hình."
+  },
+  {
+   "id": "het-rau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Từ đây trở xuống không còn ai trồng rau. Gần như cả thế giới bên dưới sống nhờ thứ rơi từ trên xuống.",
+   "display": "Từ đây trở xuống không còn ai trồng rau. Gần như cả thế giới bên dưới sống nhờ thứ rơi từ trên xuống."
+  },
+  {
+   "id": "vi-khuan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Vụn cũng chẳng rơi một mình. Trên lưng nó có cả đám vi khuẩn ở trọ. Chúng không trả tiền nhà, chúng ăn luôn căn nhà.",
+   "display": "Vụn cũng chẳng rơi một mình. Trên lưng nó có cả đám vi khuẩn ở trọ. Chúng không trả tiền nhà, chúng ăn luôn căn nhà."
+  },
+  {
+   "id": "ca-riu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Cá rìu luôn ngửa mắt lên rình bóng con mồi. Còn bụng nó tự phát sáng, để kẻ rình bên dưới không thấy bóng nó.",
+   "display": "Cá rìu luôn ngửa mắt lên rình bóng con mồi. Còn bụng nó tự phát sáng, để kẻ rình bên dưới không thấy bóng nó.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "tự phát sáng",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "day-gia",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Hồi Thế chiến thứ hai, máy dò âm của tàu chiến gặp chuyện quái lạ: cứ tối đến, đáy biển lại nổi lên.",
+   "display": "Hồi Thế chiến 2, máy dò âm của tàu chiến gặp chuyện quái lạ: cứ tối đến, đáy biển lại nổi lên.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "nổi lên",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "buc-tuong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Đó không phải đáy. Đó là một bức tường sinh vật, dày tới mức dội lại cả âm thanh.",
+   "display": "Đó không phải đáy. Đó là một bức tường sinh vật, dày tới mức dội lại cả âm thanh."
+  },
+  {
+   "id": "tan-tam",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Trời tối, chúng bơi hàng trăm mét lên kiếm ăn. Gần sáng, chúng lại lặn xuống. Y như ngã tư giờ tan tầm, chỉ thiếu còi xe.",
+   "display": "Trời tối, chúng bơi hàng trăm mét lên kiếm ăn. Gần sáng, chúng lại lặn xuống. Y như ngã tư giờ tan tầm, chỉ thiếu còi xe."
+  },
+  {
+   "id": "lon-nhat",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Tính theo số lượng, đây là cuộc di cư lớn nhất hành tinh. Và nó diễn ra mỗi đêm.",
+   "display": "Tính theo số lượng, đây là cuộc di cư lớn nhất hành tinh. Và nó diễn ra mỗi đêm."
+  },
+  {
+   "id": "giao-hang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Lên trên ăn các-bon, xuống dưới lại thải ra. Nói cách khác, đây là đội giao hàng đông nhất thế giới, làm ca đêm, không lương.",
+   "display": "Lên trên ăn carbon, xuống dưới lại thải ra. Nói cách khác, đây là đội giao hàng đông nhất thế giới, làm ca đêm, không lương."
+  },
+  {
+   "id": "nguoc-chieu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cả thành phố đang đi lên. Riêng Vụn đi xuống, và phải xin lỗi từng người một.",
+   "display": "Cả thành phố đang đi lên. Riêng Vụn đi xuống, và phải xin lỗi từng người một.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "Riêng Vụn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bi-an-hai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Một con cá đèn lồng đớp trúng nó. Lần thứ hai. Nhưng lần này giống đi nhờ xe hơn.",
+   "display": "Một con cá đèn lồng đớp trúng nó. Lần thứ hai. Nhưng lần này giống đi nhờ xe hơn.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "đớp trúng",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "di-nho",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Gần sáng, con cá lặn về chỗ ngủ, chở theo Vụn xuống thêm mấy trăm mét. Tới nơi, nó trả khách theo cách quen thuộc.",
+   "display": "Gần sáng, con cá lặn về chỗ ngủ, chở theo Vụn xuống thêm mấy trăm mét. Tới nơi, nó trả khách theo cách quen thuộc.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "trả khách",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ma-ca-rong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Sâu bảy trăm mét, có một chiếc áo choàng đỏ sẫm lơ lửng. Nó tên là mực ma cà rồng.",
+   "display": "Sâu 700 m, có một chiếc áo choàng đỏ sẫm lơ lửng. Nó tên là mực ma cà rồng.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "ma cà rồng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cau-tuyet",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nghe thì ghê, nhưng nó chẳng hút máu ai. Nó thả một sợi dây dính, dài có thể gấp tám lần thân, để câu tuyết.",
+   "display": "Nghe thì ghê, nhưng nó chẳng hút máu ai. Nó thả một sợi dây dính, dài có thể gấp 8 lần thân, để câu tuyết.",
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "sợi dây",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "lon-ao",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Nó vừa trộn Vụn với chất nhầy, vo thành viên, thì một cái bóng lớn lướt qua. Con mực lật ngược áo choàng, đầu tay nhấp nháy xanh.",
+   "display": "Nó vừa trộn Vụn với chất nhầy, vo thành viên, thì một cái bóng lớn lướt qua. Con mực lật ngược áo choàng, đầu tay nhấp nháy xanh.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "lật ngược",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "nua-lan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nửa viên tuyết tuột khỏi tay nó. Đó là nửa lần bị ăn. Vụn mất nửa người, nhưng đốm xanh vẫn còn.",
+   "display": "Nửa viên tuyết tuột khỏi tay nó. Đó là nửa lần bị ăn. Vụn mất nửa người, nhưng đốm xanh vẫn còn.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "vẫn còn",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "mot-nghin",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Một nghìn mét. Từ đây trở xuống, mặt trời coi như không tồn tại. Nước lạnh cỡ ngăn mát tủ lạnh.",
+   "display": "1.000 mét. Từ đây trở xuống, mặt trời coi như không tồn tại. Nước lạnh cỡ ngăn mát tủ lạnh.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "Một nghìn mét",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "co-nguoi-dap",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Vậy mà nơi này không hề tối. Chỉ cần ai đó thắp một ngọn đèn, cả bóng đêm sẽ trả lời.",
+   "display": "Vậy mà nơi này không hề tối. Chỉ cần ai đó thắp một ngọn đèn, cả bóng đêm sẽ trả lời.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "thắp một",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bay-sau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Ngoài khơi Ca-li-phoóc-ni-a, người ta quay phim suốt mười bảy năm và nhận ra cứ bốn con vật thì ba con biết phát sáng.",
+   "display": "Ngoài khơi California, người ta quay phim suốt 17 năm và nhận ra cứ 4 con vật thì 3 con biết phát sáng.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "ba con",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "sua-ong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Một sợi dây sáng trôi qua, dài mãi không hết. Đó là sứa ống, cả một tập thể dính liền nhau: đứa lo bơi, đứa bắt mồi, đứa tiêu hóa.",
+   "display": "Một sợi dây sáng trôi qua, dài mãi không hết. Đó là sứa ống, cả một tập thể dính liền nhau: đứa lo bơi, đứa bắt mồi, đứa tiêu hóa."
+  },
+  {
+   "id": "bon-xe-buyt",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Con dài nhất từng gặp ước chừng bốn mươi bảy mét, bằng gần bốn chiếc xe buýt. Và nó vẫn được tính là một con.",
+   "display": "Con dài nhất từng gặp ước chừng 47 m, bằng gần 4 chiếc xe buýt. Và nó vẫn được tính là một con."
+  },
+  {
+   "id": "nha-nhot",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Bỗng một ngôi nhà rơi trúng đầu Vụn. Nhà thật, xây bằng chất nhầy, của một con vật cỡ ngón tay út.",
+   "display": "Bỗng một ngôi nhà rơi trúng đầu Vụn. Nhà thật, xây bằng chất nhầy, của một con vật cỡ ngón tay út.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "rơi trúng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nha-chuyen-phat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cứ khoảng một ngày là lưới lọc tắc, chủ nhà bỏ đi xây cái mới. Nhà cũ xẹp xuống, lao thẳng xuống sâu, kéo theo Vụn.",
+   "display": "Cứ khoảng một ngày là lưới lọc tắc, chủ nhà bỏ đi xây cái mới. Nhà cũ xẹp xuống, lao thẳng xuống sâu, kéo theo Vụn."
+  },
+  {
+   "id": "den-cau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Hai nghìn mét. Có một ngọn đèn nhỏ xinh đang vẫy vẫy.",
+   "display": "2.000 mét. Có một ngọn đèn nhỏ xinh đang vẫy vẫy.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "vẫy vẫy",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ca-can-cau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Sau ngọn đèn là một cái miệng. Cá cần câu không tự thắp được đèn. Nó nuôi vi khuẩn phát sáng trong đó.",
+   "display": "Sau ngọn đèn là một cái miệng. Cá cần câu không tự thắp được đèn. Nó nuôi vi khuẩn phát sáng trong đó.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "cái miệng",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "o-re",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Con đực thì bé tí. Ở vài loài, nó cắn vào con cái rồi dính luôn, chung cả mạch máu. Ở rể tới cuối đời.",
+   "display": "Con đực thì bé tí. Ở vài loài, nó cắn vào con cái rồi dính luôn, chung cả mạch máu. Ở rể tới cuối đời.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "dính luôn",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "ke-rang",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Hàm sập. Cá con vừa kịp chạy. Còn Vụn lọt qua kẽ răng, rơi tiếp.",
+   "display": "Hàm sập. Cá con vừa kịp chạy. Còn Vụn lọt qua kẽ răng, rơi tiếp.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "Hàm sập",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "cham-day",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Sau nhiều tuần, Vụn chạm đáy, sâu gần bốn nghìn mét. Không một tiếng động.",
+   "display": "Sau nhiều tuần, Vụn chạm đáy, sâu gần 4.000 mét. Không một tiếng động.",
+   "hold": 1.5
+  },
+  {
+   "id": "bun",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Dưới lưng nó là lớp bùn làm từ vô số bông tuyết đi trước. Nhanh nhất, lớp bùn này cũng chỉ dày thêm sáu mét sau mỗi một triệu năm.",
+   "display": "Dưới lưng nó là lớp bùn làm từ vô số bông tuyết đi trước. Nhanh nhất, lớp bùn này cũng chỉ dày thêm 6 m sau mỗi 1 triệu năm."
+  },
+  {
+   "id": "lon-bien",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Và đây là máy hút bụi của đáy biển: một loài hải sâm hồng hào, đi lạch bạch bằng những cái chân bơm đầy nước.",
+   "display": "Và đây là máy hút bụi của đáy biển: một loài hải sâm hồng hào, đi lạch bạch bằng những cái chân bơm đầy nước."
+  },
+  {
+   "id": "bi-an-ba",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nó húp bùn, lọc lấy phần ăn được. Vụn bị ăn lần thứ ba, rồi ra lần thứ ba. Giờ thì quen rồi.",
+   "display": "Nó húp bùn, lọc lấy phần ăn được. Vụn bị ăn lần thứ ba, rồi ra lần thứ ba. Giờ thì quen rồi.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "ra lần",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ca-voi-roi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Rồi mặt bùn rung lên. Một con cá voi bốn mươi tấn vừa hạ cánh.",
+   "display": "Rồi mặt bùn rung lên. Một con cá voi 40 tấn vừa hạ cánh.",
+   "hold": 1,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "hạ cánh",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "hai-nghin-nam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Chỗ bùn ngay dưới xác nó, trong một lần, nhận lượng thức ăn bằng hai nghìn năm tuyết rơi.",
+   "display": "Chỗ bùn ngay dưới xác nó, trong một lần, nhận lượng thức ăn bằng 2.000 năm tuyết rơi."
+  },
+  {
+   "id": "tiec-thit",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Cá mập ngủ và cá nhầy kéo tới, mỗi ngày ăn bốn mươi tới sáu mươi ki-lô. Tiệc kéo dài nhiều tháng.",
+   "display": "Cá mập ngủ và cá nhầy kéo tới, mỗi ngày ăn 40–60 kg. Tiệc kéo dài nhiều tháng."
+  },
+  {
+   "id": "giun-xuong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Hết thịt thì tới xương. Giun ăn xương không có miệng, chẳng có dạ dày. Nó cắm rễ vào xương, nhờ vi khuẩn tiêu hóa giúp.",
+   "display": "Hết thịt thì tới xương. Giun ăn xương không có miệng, chẳng có dạ dày. Nó cắm rễ vào xương, nhờ vi khuẩn tiêu hóa giúp."
+  },
+  {
+   "id": "thi-tran",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Dầu trong xương còn nuôi cả một thị trấn thêm mấy chục năm nữa. Có tới một trăm chín mươi loài ở trọ.",
+   "display": "Dầu trong xương còn nuôi cả một thị trấn thêm mấy chục năm nữa. Có tới 190 loài ở trọ.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "thị trấn",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "dat-truot",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Vụn vừa định ở lại thì mặt đất trượt. Động đất hất cả sườn bùn xuống vực.",
+   "display": "Vụn vừa định ở lại thì mặt đất trượt. Động đất hất cả sườn bùn xuống vực.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "mặt đất",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "cai-pheu",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Dưới sáu nghìn mét là thế giới của những rãnh sâu. Rãnh hẹp dần như cái phễu, dồn thức ăn xuống đáy.",
+   "display": "Dưới 6.000 mét là thế giới của những rãnh sâu. Rãnh hẹp dần như cái phễu, dồn thức ăn xuống đáy."
+  },
+  {
+   "id": "ca-oc",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Người ta từng quay được cá ở độ sâu tám nghìn ba trăm ba mươi sáu mét. Không răng nanh, không gai. Nó mềm nhũn, trong trong, như miếng thạch biết bơi.",
+   "display": "Người ta từng quay được cá ở độ sâu 8.336 mét. Không răng nanh, không gai. Nó mềm nhũn, trong trong, như miếng thạch biết bơi.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "Không răng",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ap-suat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nước ở đây ép mạnh gấp tám trăm lần trên mặt biển. Trong tế bào cá có những phân tử đặc biệt giúp nó chống đỡ.",
+   "display": "Nước ở đây ép mạnh gấp 800 lần trên mặt biển. Trong tế bào cá có những phân tử đặc biệt giúp nó chống đỡ."
+  },
+  {
+   "id": "het-ca",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Nhưng chừng tám nghìn bốn trăm mét là kịch trần của chúng. Xuống nữa, có lẽ không còn con cá nào.",
+   "display": "Nhưng chừng 8.400 mét là kịch trần của chúng. Xuống nữa, có lẽ không còn con cá nào.",
+   "hold": 0.6
+  },
+  {
+   "id": "dat-giap-xac",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Dưới này là đất của bọn giáp xác bé tí. Chúng đông nghịt, và thứ gì rơi trúng đầu cũng là bữa tối.",
+   "display": "Dưới này là đất của bọn giáp xác bé tí. Chúng đông nghịt, và thứ gì rơi trúng đầu cũng là bữa tối."
+  },
+  {
+   "id": "day-ranh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Mười nghìn chín trăm ba mươi lăm mét. Hết đường rơi. Đây là đáy rãnh Ma-ri-a-na, chỗ sâu nhất đại dương.",
+   "display": "10.935 mét. Hết đường rơi. Đây là đáy rãnh Mariana, chỗ sâu nhất đại dương.",
+   "hold": 1.8,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "Hết đường",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bun-tho",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Vậy mà ngay cả ở đây, bùn vẫn thở. Bữa tối của lũ vi khuẩn đã tới, và nó mang theo một đốm xanh.",
+   "display": "Vậy mà ngay cả ở đây, bùn vẫn thở. Bữa tối của lũ vi khuẩn đã tới, và nó mang theo một đốm xanh.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "vẫn thở",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mot-phan-tram",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đi được tới đáy là chuyện hiếm. Trong số các-bon biển hút vào, chỉ chừng một phần trăm chạm đáy. Vậy phần kia đi đâu?",
+   "display": "Đi được tới đáy là chuyện hiếm. Trong số carbon biển hút vào, chỉ chừng 1% chạm đáy. Vậy phần kia đi đâu?"
+  },
+  {
+   "id": "hoi-tho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nó thành bữa ăn, rồi thành hơi thở của mọi kẻ ta vừa gặp. Hơi thở ấy tan vào nước sâu, có khi cả nghìn năm mới gặp lại bầu trời.",
+   "display": "Nó thành bữa ăn, rồi thành hơi thở của mọi kẻ ta vừa gặp. Hơi thở ấy tan vào nước sâu, có khi cả 1.000 năm mới gặp lại bầu trời."
+  },
+  {
+   "id": "tua-nguoc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Giờ tua ngược lại. Đốm xanh trong ngực Vụn từ đâu ra?",
+   "display": "Giờ tua ngược lại. Đốm xanh trong ngực Vụn từ đâu ra?",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "tua ngược",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tu-dau-ra",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Từ con tảo. Trước đó, từ không khí. Trước nữa, có thể là khói xe, là bếp nhà ai, hay một hơi thở ra.",
+   "display": "Từ con tảo. Trước đó, từ không khí. Trước nữa, có thể là khói xe, là bếp nhà ai, hay một hơi thở ra.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "hơi thở ra",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "bang-chuyen",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Biển sâu chưa bao giờ nằm ngoài đời ta. Mỗi năm, sinh vật biển chuyển chừng mười tỉ tấn các-bon từ bầu trời xuống dưới.",
+   "display": "Biển sâu chưa bao giờ nằm ngoài đời ta. Mỗi năm, sinh vật biển chuyển chừng 10 tỉ tấn carbon từ bầu trời xuống dưới."
+  },
+  {
+   "id": "tat-bom",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Các nhà khoa học đã thử tắt sự sống trong biển, trên máy tính thôi. Khí các-bô-níc trên trời tăng hơn một nửa, Trái Đất nóng thêm chừng một phẩy sáu độ.",
+   "display": "Các nhà khoa học đã thử tắt sự sống trong biển, trên máy tính thôi. Khí CO₂ trên trời tăng hơn một nửa, Trái Đất nóng thêm chừng 1,6 °C.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "thử tắt",
+     "volume": 0.3
+    },
+    {
+     "type": "riser-short-1s",
+     "at": "tăng hơn",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khong-phep-mau",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Nó không phải phép màu. Biển chỉ gánh giúp khoảng một phần tư lượng khí ta thải ra, và nó làm việc theo tốc độ của tuyết.",
+   "display": "Nó không phải phép màu. Biển chỉ gánh giúp khoảng 1/4 lượng khí ta thải ra, và nó làm việc theo tốc độ của tuyết."
+  },
+  {
+   "id": "ban-an",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Cứ nghĩ xem. Cả thế giới tối om ấy sống bằng vụn bánh rơi từ bàn ăn của ánh sáng.",
+   "display": "Cứ nghĩ xem. Cả thế giới tối om ấy sống bằng vụn bánh rơi từ bàn ăn của ánh sáng."
+  },
+  {
+   "id": "van-dang-roi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Còn Vụn nằm yên, chờ lớp tuyết sau đắp lên. Có thể nó sẽ ở đó hàng triệu năm. Ngoài khơi đêm nay trời quang, nhưng dưới mặt nước, tuyết vẫn đang rơi.",
+   "display": "Còn Vụn nằm yên, chờ lớp tuyết sau đắp lên. Có thể nó sẽ ở đó hàng triệu năm. Ngoài khơi đêm nay trời quang, nhưng dưới mặt nước, tuyết vẫn đang rơi.",
+   "hold": 2.5,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "tuyết vẫn",
+     "volume": 0.22
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "spin": "spin-motion",
+ "edl": [
+  [
+   "a100-throw",
+   0,
+   80,
+   120
+  ],
+  [
+   "a100-dive",
+   0,
+   80,
+   120
+  ]
+ ],
+ "grade": "eq=contrast=1.012:saturation=1.018:brightness=0.003"
+}

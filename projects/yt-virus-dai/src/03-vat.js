@@ -1,0 +1,43 @@
+// VẬT CỦA NỬA SAU: đầu "bạn" cận cảnh, cổ chân, thuốc, xe, giường, tế bào thần kinh, tường thành não…
+// đổi màu lông cho cả bầy: chạy fn với bộ lông khác rồi trả lại
+function voiLong(b,fn){const o=[LONG,LONG2,KEM,TAI];[LONG,LONG2,KEM,TAI]=b;try{fn()}finally{[LONG,LONG2,KEM,TAI]=o}}
+const BAY=[['#e0924a','#b9672f','#ffdcae','#7a3f2b'],['#f4ead8','#d3c0a4','#ffffff','#8a6a4e'],['#6a5148','#4a352f','#d9b48c','#2e1f1c'],['#f2c45a','#cf9630','#fff0c0','#8a5a1e'],['#8f97b0','#666e8c','#e6eaf5','#3e4560']];
+// chỉ cái đầu của "bạn", để quay cận
+function dauBan(x,y,s=1,rot=0,o={}){const {t=T,look=[.4,0],smile=.4,open=0,mood=0,shut,lid=0,do:sot=0,sau}=o;at(x,y,rot,s);if(sau)sau();box(-14,34,28,60,DA2,10);
+  path('M-66 6C-78-60-34-90 6-84C58-84 78-40 66 8C60 40-58 46-66 6Z','#2a1640');for(const[a,b,c]of[[-54,-40,24],[-20,-74,26],[24,-76,24],[56,-46,22]])dot(a,b,c,'#2a1640');
+  const F='M-50-14C-50-44 54-48 58-10C62 40 34 58 6 58C-26 58-50 34-50-14Z';path(F,DA);if(sot){g.save();fade(.42*sot);path(F,'#ff4a4a');g.restore()}dot(-50,8,13,DA);dot(-50,8,6,DA2);
+  path('M-54-18C-40-26-34-48-22-52C6-40 40-50 62-24C66-54 40-72 4-70C-40-70-60-50-54-18Z','#2a1640');dot(-6,-58,12,'#4a2a6a');dot(26,-62,9,'#4a2a6a');
+  oval(-22,24,12,7,'#ff6a5a88');oval(46,24,12,7,'#ff6a5a88');eyes(14,2,12.5,{gap:3.4,look,mood,shut:shut??blink(t,.6),lid,lidc:DA2,bc:'#2a1640'});curve(18,14,24,20,18,22,DA2,4);mouth(16,36,24,{smile,open});if(o.mu)o.mu();done()}
+// cổ chân cỡ lớn, bàn chân hướng phải. (x,y) = gót
+function coChan(x,y,s=1,o={}){const {rot=0,vet=1,lanh=1,bang=0,te=0,t=T}=o;at(x,y,rot,s);const q=te?2*sin(t*42)*te:0;at(q,0);
+  path('M-96-640C-100-420-92-250-78-120C-92-60-84-6-40 0H270C318 0 322-44 286-66C220-92 150-110 104-168C96-300 106-460 108-640Z',DA2);path('M-86-640C-90-420-82-250-68-124C-80-66-74-16-36-12H262C300-14 300-44 274-60C206-84 136-104 86-166C78-300 84-460 84-640Z',DA);
+  path('M-60-620C-64-420-56-280-48-170',alpha('#ffffff',.16),26);for(let i=0;i<4;i++)curve(272-i*28,-58-i*5,284-i*28,-48,280-i*30,-36,DA2,6);
+  if(vet)for(const[a,b]of[[-20,-330],[44,-340],[-10,-256],[50,-262]]){oval(a,b,16,12,mix('#e0604a',lite(DA,.32),lanh));oval(a,b,7,5,mix('#8c2f3a',lite(DA,.5),lanh))}
+  if(te)for(let i=0;i<9;i++){const k=frac(t*1.6+i*.37),a=i/9*TAU;g.save();fade(sin(k*PI)*te);at(14+cos(a)*(90+70*k),-298+sin(a)*(90+70*k),a);poly([[0,0],[18,-13],[14,4],[36,-6],[8,20],[12,6]],i%2?'#ffe27a':'#ff9a3d');done();g.restore()}
+  if(bang>0){g.save();fade(bang*2);g.beginPath();g.rect(-130,-420,300*clamp(bang),300);g.clip();for(let i=0;i<5;i++)box(-92,-396+i*40,188,46,i%2?'#fff6ea':'#ffe9d2',10);at(8,-300);box(-13,-44,26,88,'#2fd27c',5);box(-44,-13,88,26,'#2fd27c',5);done();g.restore()}
+  done();done()}
+// viên thuốc con nhộng có mặt
+function vienThuoc(x,y,s=1,rot=0,o={}){const {c='#ff5d8f',mood=1,smile=-.4,t=T,look=[.4,0]}=o;at(x,y,rot,s);for(const d of[-1,1])limb(d*22,60,d*26+14*sin(t*8+d),112,28,28,-1,'#5a3270',13);box(-52,-86,104,166,dark(c,.3),52);box(-52,-90,104,160,'#ffffff',52);clip(()=>g.roundRect(-52,-90,104,160,52),()=>{box(-60,-96,120,84,c);box(18,-96,40,190,'#00000018')});box(-36,-72,16,54,'#ffffffaa',8);eyes(0,14,14,{gap:2.7,look,mood,bc:'#5a1230'});mouth(0,42,26,{smile,c:'#5a1230'});done()}
+// tế bào thần kinh hình sao. k = độ cháy cam
+function noron(x,y,s,k=0,o={}){const {seed=1,t=T}=o,A=mix('#4a7bff','#ff7a2e',k),D=mix('#2446b8','#c6392f',k),n=6;at(x,y,rand(seed)*TAU,s);if(k>.05)glow(0,0,230,'#ff9a3d',.65*k);for(let i=0;i<n;i++){const a=i/n*TAU,L=170+60*rand(seed*7+i),q=a+.35*(rand(seed+i)-.5);for(const[w,c]of[[34,D],[22,A]]){curve(cos(a)*40,sin(a)*40,cos(a)*L*.6,sin(a)*L*.6,cos(q)*L,sin(q)*L,c,w);curve(cos(q)*L*.74,sin(q)*L*.74,cos(q+.2)*L*.95,sin(q+.2)*L*.95,cos(q+.4)*L*1.1,sin(q+.4)*L*1.1,c,w*.5)}dot(cos(q)*L,sin(q)*L,15,A)}blob(0,0,84,D,{seed,amp:.06});blob(-4,-4,74,A,{seed,amp:.06});dot(8,8,32,D);dot(4,3,15,mix('#a8c2ff','#ffe27a',k));done()}
+// tường thành quanh não: tế bào thành mạch xếp khít. y = mép trên
+function tuongThanh(y,dx=0,o={}){const {h=300,hang=2,c='#b04a9c',c2='#8a3486'}=o,q=h/hang;box(-300,y-6,W+600,h+40,'#3a1050');for(let r=0;r<hang;r++)for(let i=-1;i<9;i++){const x=i*260-(((dx+r*130)%260)+260)%260,yy=y+r*q;box(x+5,yy+5,250,q-8,dark((i+r)%2?c:c2,.22),40);box(x+5,yy,250,q-14,(i+r)%2?c:c2,40);box(x+30,yy+14,150,16,'#ffb8ee55',8);oval(x+130,yy+q*.52,44,24,'#5a1a66');for(const e of[.3,.7]){box(x-12,yy+q*e-9,30,18,'#ffcf5a',8)}}}
+// chuột rút gọn: bóng đèn đường
+function denDuong(x,y,s=1,k=1){at(x,y,0,s);box(-12,-620,24,620,'#1c1248',8);box(-34,-24,68,28,'#1c1248',8);curve(0,-610,10,-690,110,-680,'#1c1248',18);path('M66-690H170L190-640H46Z','#2f2170');if(k>0){glow(118,-600,420,'#ffd98a',.6*k);g.save();fade(.22*k);poly([[50,-640],[186,-640],[420,0],[-190,0]],'#ffe6a0');g.restore();oval(118,-638,62,14,mix('#5a4a90','#fff3c0',k))}done()}
+// lọ thuốc: thân thủy tinh, đội áo ngọc bên trong
+function loThuoc(x,y,s=1,o={}){const {rot=0,n=3,muc=1,nap=1,t=T}=o;at(x,y,rot,s);box(-150,-230,300,460,'#0d4a6a55',50);box(-150,-236,300,460,'#d9f6ff66',50);clip(()=>g.roundRect(-150,-236,300,460,50),()=>{box(-150,lerp(224,-130,muc),300,460,'#7feaf0aa');for(let i=0;i<n;i++)chuY(-84+i*84,206-(i%2)*8,.92,{bo:NGOC,chay:0,ph:i*2,look:[.2+.3*sin(t+i),-.6],bong:0})});box(-126,-206,26,360,'#ffffff88',13);box(-96,-300,192,72,'#c9d8ea',14);if(nap){box(-112,-340,224,66,'#ff5d8f',18);box(-112,-340,224,20,'#ffb0c8',10)}box(-150,-40,300,96,'#ffffff');box(-150,-40,300,16,'#27c8d8');for(let i=0;i<3;i++)box(-110,-4+i*18,150-i*36,8,'#a8c4d8',4);done()}
+// xe buýt nhỏ chạy về bên phải. (x,y) = mặt đường
+function xeBuyt(x,y,s=1,o={}){const {t=T,khach,di=0}=o,b=3*sin(t*22);at(x,y,0,s);softShadow(0,6,330,26,.4);at(0,b);box(-310,-300,600,250,'#d99a12',46);box(-310,-306,600,240,'#ffc233',46);box(-310,-150,600,26,'#ffffff');box(-310,-130,600,12,'#ff5470');for(let i=0;i<3;i++){clip(()=>g.roundRect(-270+i*142,-276,122,112,16),()=>{box(-270+i*142,-276,122,112,'#9fe4ff');if(khach&&khach[i])khach[i](-209+i*142,-190);poly([[-250+i*142,-160],[-190+i*142,-280],[-168+i*142,-280],[-228+i*142,-160]],'#ffffff44')})}path('M160-276H232Q262-270 272-220L278-164H160Z','#9fe4ff');box(268,-112,34,36,'#fff3b0',10);glow(320,-94,150,'#fff3b0',.7);box(-322,-74,640,28,'#5a3270',12);done();for(const X of[-190,180]){dot(X,-38,58,'#1b0b3a');dot(X,-38,28,'#d9e2f5');for(let i=0;i<5;i++){const a=di/58+i/5*TAU;line(X,-38,X+cos(a)*24,-38+sin(a)*24,'#7a86a8',7)}}done()}
+// chuồng chó mái đỏ. cua 0 mở, 1 khóa
+function chuong2(x,y,s=1,o={}){const {c='#ff8a5c',cua=0,m='#e8435f'}=o;at(x,y,0,s);softShadow(0,4,150,20,.3);box(-120,-170,240,170,dark(c,.25),10);box(-120,-170,214,170,c,10);for(let i=0;i<3;i++)box(-120,-120+i*46,214,6,dark(c,.2));path('M-150-160L0-270L150-160L126-140L0-232L-126-140Z',dark(m,.25));path('M-150-168L0-280L150-168L134-150L0-248L-134-150Z',m);path('M-54 0V-76A54 54 0 0 1 54-76V0Z','#2a1240');if(cua>0){g.save();g.beginPath();g.rect(-60,-134*cua,120,134*cua+2);g.clip();path('M-54 0V-76A54 54 0 0 1 54-76V0Z','#2fd27c');line(0,-130,0,0,'#128a5c',6);path('M-20-74L-4-54L26-92','#ffffff',14);g.restore()}done()}
+// tuyến nước bọt: chùm túi tròn trên cuống
+function tuyen(x,y,s=1,k=0){at(x,y,0,s);const P5=[[-150,-120],[0,-170],[150,-110],[-210,10],[-70,-20],[80,-10],[220,30],[-140,130],[10,120],[150,140]];for(const[a,b]of P5)curve(a,b,a*.4,b*.4+90,0,330,'#c05a86',40);for(const[a,b]of P5)curve(a,b,a*.4,b*.4+90,0,330,'#ff9ac0',22);P5.forEach(([a,b],i)=>{dot(a,b+7,92,'#a84478');dot(a,b,90,mix('#ff8fb8','#ffa04a',k*(.4+.6*rand(i))));dot(a+6,b+6,50,mix('#d9608e','#ff7a2e',k));dot(a-30,b-34,18,'#ffffffaa')});done()}
+// giọt nước / nước bọt, nhọn trên
+function giot(x,y,r,c='#8fe3ff',draw){at(x,y);const p=`M0 ${-r*1.62}C${r*.34} ${-r*1.05} ${r} ${-r*.5} ${r} ${r*.06}A${r} ${r} 0 1 1 ${-r} ${r*.06}C${-r} ${-r*.5} ${-r*.34} ${-r*1.05} 0 ${-r*1.62}Z`;path(p,alpha(c,.55));if(draw)draw();path(p,rgrad(-r*.3,-r*.3,r*.2,r*1.5,alpha('#ffffff',.05),alpha(c,.12),alpha(c,.5)));path(p,'#ffffffcc',max(3,r*.035));curve(-r*.72,r*.1,-r*.7,-r*.5,-r*.3,-r*.86,'#ffffffdd',max(4,r*.08));done()}
+// lá cờ nhỏ cắm đất
+function coNho(x,y,s,c,k=1){if(k<=0)return;at(x,y,0,s*outBack(k));oval(0,0,24,8,'#00000033');line(0,0,0,-150,'#ffffff',9);const w=6*sin(T*6);path(`M4-150Q50-${166+w} 104-${132+w}Q60-${104-w} 4-92Z`,c);done()}
+// bác sĩ / y tá: người của kit mặc áo trắng
+const AO_TRANG={top:'#f2fbff',leg:'#3aa7a0'};
+function yTa(i,x,y,s,o={}){folk(i,x,y,s,{...o,c:{...AO_TRANG,...(o.c||{})},hat(){box(-44,-226,92,30,'#ffffff',10);box(-6,-222,10,22,'#2fd27c',2);box(-12,-216,22,10,'#2fd27c',2);if(o.hat)o.hat()}})}
+// cây gậy tiếp sức
+const gay=()=>{at(0,0,-.5);box(-11,-46,22,92,'#ffcf3d',11);box(-11,-14,22,28,'#ff5d5d');done()};

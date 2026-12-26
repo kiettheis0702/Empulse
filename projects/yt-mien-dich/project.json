@@ -1,0 +1,796 @@
+{
+  "title": "Trực tiếp từ một vết xước: ai mới là kẻ phá nhà?",
+  "slug": "yt-mien-dich",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "continuous": true
+  },
+  "music": {
+    "file": "none",
+    "volume": 0.5
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "score": {
+    "key": "E",
+    "bpm": 100,
+    "lead": "pluck",
+    "seed": 71
+  },
+  "scenes": [
+    {
+      "id": "khan",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Bản tin khẩn. Một ngón tay vừa sưng to, đỏ rực, nóng ran, và đang có mủ.",
+      "display": "Bản tin khẩn. Một ngón tay vừa sưng to, đỏ rực, nóng ran, và đang có mủ.",
+      "sfx_cues": [
+        {
+          "type": "warning-alert",
+          "at": "Bản tin khẩn",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "nghi-pham",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Cả đài chỉ tay vào vi khuẩn. Bằng chứng rõ rành rành. Và ba ngày sau, chính đài này phải lên sóng xin lỗi.",
+      "display": "Cả đài chỉ tay vào vi khuẩn. Bằng chứng rõ rành rành. Và ba ngày sau, chính đài này phải lên sóng xin lỗi.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "xin lỗi",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "tua-lai",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Để hiểu vì sao, ta tua lại từ đầu. Một buổi chiều, một giàn hoa giấy, và một cái gai rất bình thường.",
+      "display": "Để hiểu vì sao, ta tua lại từ đầu. Một buổi chiều, một giàn hoa giấy, và một cái gai rất bình thường.",
+      "sfx_cues": [
+        {
+          "type": "suckback-vacuum",
+          "at": "tua lại",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "xuoc",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Xoẹt. Một vết xước nhỏ tới mức bạn chẳng buồn kêu.",
+      "display": "Xoẹt. Một vết xước nhỏ tới mức bạn chẳng buồn kêu.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "whip-snap",
+          "at": "Xoẹt",
+          "volume": 0.32
+        }
+      ]
+    },
+    {
+      "id": "hem-nui",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Nhưng thu mình lại cỡ một con vi khuẩn, thì đó là một hẻm núi vừa nứt toác giữa đường.",
+      "display": "Nhưng thu mình lại cỡ một con vi khuẩn, thì đó là một hẻm núi vừa nứt toác giữa đường.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "thu mình",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "dom-xuong",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Phóng viên Đom đã có mặt tại hiện trường. Hành lý gồm một mũ bảo hiểm, một micro, và một chút hối hận.",
+      "display": "Phóng viên Đom đã có mặt tại hiện trường. Hành lý gồm một mũ bảo hiểm, một micro, và một chút hối hận."
+    },
+    {
+      "id": "mai-ngoi",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Bức tường ở đây là da. Lớp ngoài cùng toàn tế bào đã chết, khô khốc, xếp chồng như mái ngói. Khi mái còn lành, phần lớn vi khuẩn chỉ biết đứng ngoài gõ cửa.",
+      "display": "Bức tường ở đây là da. Lớp ngoài cùng toàn tế bào đã chết, khô khốc, xếp chồng như mái ngói. Khi mái còn lành, phần lớn vi khuẩn chỉ biết đứng ngoài gõ cửa."
+    },
+    {
+      "id": "roi-xuong",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Giờ thì mái thủng. Dân trọ sẵn trên mặt da, cộng thêm mấy vị khách đi nhờ cái gai, rơi thẳng xuống dưới.",
+      "display": "Giờ thì mái thủng. Dân trọ sẵn trên mặt da, cộng thêm mấy vị khách đi nhờ cái gai, rơi thẳng xuống dưới.",
+      "sfx_cues": [
+        {
+          "type": "drop-bubble",
+          "at": "rơi thẳng",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "khoa-nuoc",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Việc đầu tiên cơ thể làm không phải là đánh nhau. Mà là khóa nước. Mạch máu đứt tự co thắt lại, cho máu chảy chậm đi.",
+      "display": "Việc đầu tiên cơ thể làm không phải là đánh nhau. Mà là khóa nước. Mạch máu đứt tự co thắt lại, cho máu chảy chậm đi.",
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "khóa nước",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tieu-cau",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Rồi tiểu cầu tới. Bình thường chúng trôi lững lờ như những cái đĩa. Chạm vào mép rách, chúng xòe gai, trở nên dính, rồi bám chùm thành một cái nút.",
+      "display": "Rồi tiểu cầu tới. Bình thường chúng trôi lững lờ như những cái đĩa. Chạm vào mép rách, chúng xòe gai, trở nên dính, rồi bám chùm thành một cái nút.",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "xòe gai",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "sap-cua",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Lưới sợi phủ lên trên, cửa đóng sập. Chỉ có một vấn đề nhỏ. Đám vi khuẩn đã ở phía trong.",
+      "display": "Lưới sợi phủ lên trên, cửa đóng sập. Chỉ có một vấn đề nhỏ. Đám vi khuẩn đã ở phía trong.",
+      "hold": 0.9,
+      "sfx_cues": [
+        {
+          "type": "cloth-swoosh",
+          "at": "Lưới sợi",
+          "volume": 0.25
+        },
+        {
+          "type": "thud-dull",
+          "at": "đóng sập",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "nhan-doi",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Dưới này ấm, ẩm, và đầy thức ăn. Gặp điều kiện lý tưởng trong phòng thí nghiệm, có loài cứ hai mươi phút lại nhân đôi.",
+      "display": "Dưới này ấm, ẩm, và đầy thức ăn. Gặp điều kiện lý tưởng trong phòng thí nghiệm, có loài cứ 20 phút lại nhân đôi.",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "nhân đôi",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "thanh-pho",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Giả sử không ai cản, một con sẽ thành hơn mười sáu triệu con sau tám tiếng. Bạn ngủ một giấc, chúng xây xong một thành phố.",
+      "display": "Giả sử không ai cản, một con sẽ thành hơn 16 triệu con sau 8 tiếng. Bạn ngủ một giấc, chúng xây xong một thành phố.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "riser-short-1s",
+          "at": "mười sáu triệu",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "linh-gac",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "May là trong da luôn có người gác. Đại thực bào. To gấp cả chục lần con vi khuẩn, ở ngay tại chỗ, và lúc nào cũng đói.",
+      "display": "May là trong da luôn có người gác. Đại thực bào. To gấp cả chục lần con vi khuẩn, ở ngay tại chỗ, và lúc nào cũng đói.",
+      "sfx_cues": [
+        {
+          "type": "bass-drop",
+          "at": "Đại thực bào",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "so-mat",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Nó không có mắt đâu, mắt là do họa sĩ của đài vẽ thêm. Nó nhận ra kẻ lạ bằng cách sờ. Vỏ vi khuẩn có những hoa văn mà tế bào người không có.",
+      "display": "Nó không có mắt đâu, mắt là do họa sĩ của đài vẽ thêm. Nó nhận ra kẻ lạ bằng cách sờ. Vỏ vi khuẩn có những hoa văn mà tế bào người không có."
+    },
+    {
+      "id": "nuot",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Sờ trúng là ôm. Ôm xong là nuốt. Con vi khuẩn rơi vào một cái túi đầy axit và enzim, rồi bị cắt vụn.",
+      "display": "Sờ trúng là ôm. Ôm xong là nuốt. Con vi khuẩn rơi vào một cái túi đầy axit và enzyme, rồi bị cắt vụn.",
+      "sfx_cues": [
+        {
+          "type": "drop-bubble",
+          "at": "nuốt",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "no-cang",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Nhưng bụng nó có hạn. Mỗi miếng ăn, nó phải lấy chính lớp vỏ của mình ra bọc. Hết vỏ là hết nuốt. Khổ nỗi, ngoài kia vẫn còn cả một hàng dài.",
+      "display": "Nhưng bụng nó có hạn. Mỗi miếng ăn, nó phải lấy chính lớp vỏ của mình ra bọc. Hết vỏ là hết nuốt. Khổ nỗi, ngoài kia vẫn còn cả một hàng dài.",
+      "hold": 0.4
+    },
+    {
+      "id": "no-het",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Nên vừa ăn, nó vừa làm một việc còn quan trọng hơn. Nó hét. Không bằng tiếng, mà bằng hóa chất, lan ra khắp khu phố.",
+      "display": "Nên vừa ăn, nó vừa làm một việc còn quan trọng hơn. Nó hét. Không bằng tiếng, mà bằng hóa chất, lan ra khắp khu phố.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-swish-large",
+          "at": "Nó hét",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "bom-mast",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Nhà bên cạnh nghe thấy liền. Đó là tế bào mát, một quả bom nước đầy túi hít-xta-min. Có báo động là bung hết túi, theo đúng nhiệm vụ.",
+      "display": "Nhà bên cạnh nghe thấy liền. Đó là tế bào mast, một quả bom nước đầy túi histamine. Có báo động là bung hết túi, theo đúng nhiệm vụ.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "bass-impact",
+          "at": "bung hết túi",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "phong-vien-hong",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Xin chuyển sang phóng viên Hồng, thường trú trong mạch máu. Nghề chính là chở ô xi. Nghề phụ là bị cuốn trôi giữa lúc đang dẫn.",
+      "display": "Xin chuyển sang phóng viên Hồng, thường trú trong mạch máu. Nghề chính là chở oxy. Nghề phụ là bị cuốn trôi giữa lúc đang dẫn.",
+      "sfx_cues": [
+        {
+          "type": "swipe-organic",
+          "at": "cuốn trôi",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mach-gian",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Hít-xta-min vừa chạm tới, mạch máu phình ra. Máu dồn về nhiều hơn. Nhìn từ ngoài, chỗ đó đỏ lên, và nóng lên.",
+      "display": "Histamine vừa chạm tới, mạch máu phình ra. Máu dồn về nhiều hơn. Nhìn từ ngoài, chỗ đó đỏ lên, và nóng lên.",
+      "sfx_cues": [
+        {
+          "type": "riser-short-1s",
+          "at": "phình ra",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "thanh-ho",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Thành mạch cũng hở kẽ. Nước trong máu rỉ qua, ngập cả khu phố. Nhìn từ ngoài, người ta gọi đó là sưng.",
+      "display": "Thành mạch cũng hở kẽ. Nước trong máu rỉ qua, ngập cả khu phố. Nhìn từ ngoài, người ta gọi đó là sưng.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "ngập cả",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "ai-van-van",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Khoan, tua chậm lại. Trận lụt này phần lớn không do kẻ địch phá đê. Người vặn van chính là quân nhà.",
+      "display": "Khoan, tua chậm lại. Trận lụt này phần lớn không do kẻ địch phá đê. Người vặn van chính là quân nhà.",
+      "hold": 0.7,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "quân nhà",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mo-cho-ai",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Tự làm ngập nhà mình để làm gì? Để mở đường cho một đoàn xe.",
+      "display": "Tự làm ngập nhà mình để làm gì? Để mở đường cho một đoàn xe."
+    },
+    {
+      "id": "trung-tinh",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Bạch cầu trung tính. Chiếm hơn nửa số bạch cầu trong máu, đông, nhanh, nóng tính, và sống rất ngắn.",
+      "display": "Bạch cầu trung tính. Chiếm hơn nửa số bạch cầu trong máu, đông, nhanh, nóng tính, và sống rất ngắn."
+    },
+    {
+      "id": "lo-tuy",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Tủy xương sản xuất khoảng năm mươi tới một trăm tỷ con mỗi ngày. Kể cả hôm bạn chẳng làm gì ra hồn.",
+      "display": "Tủy xương sản xuất khoảng 50 tới 100 tỷ con mỗi ngày. Kể cả hôm bạn chẳng làm gì ra hồn.",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "Tủy xương",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "lan-banh",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Gần chỗ báo động, thành mạch mọc ra chất dính. Đoàn quân chậm lại, lăn lông lốc như bóng trên sân cỏ ướt.",
+      "display": "Gần chỗ báo động, thành mạch mọc ra chất dính. Đoàn quân chậm lại, lăn lông lốc như bóng trên sân cỏ ướt."
+    },
+    {
+      "id": "chui-khe",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Rồi chúng ép người bẹp dí, lách qua khe giữa hai tế bào. Phóng viên Hồng xin phép không đi theo.",
+      "display": "Rồi chúng ép người bẹp dí, lách qua khe giữa hai tế bào. Phóng viên Hồng xin phép không đi theo.",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "lách qua",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "den-noi",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Vài giờ sau vết xước, tốp đầu tiên có mặt. Chúng không hỏi han gì cả. Nuốt, phun hóa chất, rồi nuốt tiếp.",
+      "display": "Vài giờ sau vết xước, tốp đầu tiên có mặt. Chúng không hỏi han gì cả. Nuốt, phun hóa chất, rồi nuốt tiếp.",
+      "sfx_cues": [
+        {
+          "type": "punch-heavy",
+          "at": "Nuốt",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "bay-ong",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Con tới trước thả tín hiệu gọi con tới sau. Con tới sau lại gọi thêm con nữa. Cả bầy đổ về một điểm, như ong vỡ tổ.",
+      "display": "Con tới trước thả tín hiệu gọi con tới sau. Con tới sau lại gọi thêm con nữa. Cả bầy đổ về một điểm, như ong vỡ tổ."
+    },
+    {
+      "id": "tung-luoi",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Rồi có con làm một việc rất khó tin. Nó tung chính đê en a của mình ra ngoài, thành một tấm lưới tẩm đầy chất độc.",
+      "display": "Rồi có con làm một việc rất khó tin. Nó tung chính DNA của mình ra ngoài, thành một tấm lưới tẩm đầy chất độc.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "cloth-swoosh",
+          "at": "tấm lưới",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "mac-luoi",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Vi khuẩn mắc vào là hết đường chạy. Chiêu này mãi tới năm hai nghìn không trăm linh bốn mới được mô tả.",
+      "display": "Vi khuẩn mắc vào là hết đường chạy. Chiêu này mãi tới năm 2004 mới được mô tả."
+    },
+    {
+      "id": "van-no",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Nhưng chất độc không biết đọc thẻ căn cước. Tế bào nhà đứng gần đó cũng cháy theo.",
+      "display": "Nhưng chất độc không biết đọc thẻ căn cước. Tế bào nhà đứng gần đó cũng cháy theo.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "cháy theo",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "phim-dem",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Đom gửi về thước phim cuối ngày thứ nhất. Khói, xác, nhà sập, và một câu hỏi. Ai đã phá chỗ này?",
+      "display": "Đom gửi về thước phim cuối ngày thứ nhất. Khói, xác, nhà sập, và một câu hỏi. Ai đã phá chỗ này?",
+      "hold": 0.6
+    },
+    {
+      "id": "nao-dau",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Còn trên phòng thu, tức là não của bạn, toàn bộ trận đánh ấy về tới nơi chỉ còn đúng một chữ. Đau.",
+      "display": "Còn trên phòng thu, tức là não của bạn, toàn bộ trận đánh ấy về tới nơi chỉ còn đúng một chữ. Đau.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "glitch-digital",
+          "at": "Đau",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "dinh-chinh",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Ngày thứ ba. Đài xin đính chính. Đỏ, nóng, và sưng phần lớn do quân nhà làm, để mở đường chở lính.",
+      "display": "Ngày thứ ba. Đài xin đính chính. Đỏ, nóng, và sưng phần lớn do quân nhà làm, để mở đường chở lính.",
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "đính chính",
+          "volume": 0.25
+        },
+        {
+          "type": "reveal-cinematic",
+          "at": "quân nhà",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mu",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Còn mủ? Phần lớn là bạch cầu trung tính đã chết, lẫn với vi khuẩn và mô vụn. Thứ bạn nhăn mặt lau đi là một nghĩa trang của phe mình.",
+      "display": "Còn mủ? Phần lớn là bạch cầu trung tính đã chết, lẫn với vi khuẩn và mô vụn. Thứ bạn nhăn mặt lau đi là một nghĩa trang của phe mình.",
+      "hold": 0.7
+    },
+    {
+      "id": "day-than-kinh",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Riêng cái đau thì hai bên cùng ký tên. Thí nghiệm trên chuột cho thấy vi khuẩn chọc được thẳng vào dây thần kinh, không cần qua hệ miễn dịch.",
+      "display": "Riêng cái đau thì hai bên cùng ký tên. Thí nghiệm trên chuột cho thấy vi khuẩn chọc được thẳng vào dây thần kinh, không cần qua hệ miễn dịch."
+    },
+    {
+      "id": "mu-dang-khen",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Ngày xưa, có thầy thuốc thấy mủ còn mừng, gọi đó là mủ đáng khen, rồi tìm cách tạo thêm. Nhưng mủ chỉ nói rằng đã có đánh nhau. Nó không hứa là bạn sắp lành.",
+      "display": "Ngày xưa, có thầy thuốc thấy mủ còn mừng, gọi đó là mủ đáng khen, rồi tìm cách tạo thêm. Nhưng mủ chỉ nói rằng đã có đánh nhau. Nó không hứa là bạn sắp lành.",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "tạo thêm",
+          "volume": 0.18
+        }
+      ]
+    },
+    {
+      "id": "nguoi-trum-chan",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Vậy sao quân nhà không đốt luôn cả ngón tay? Vì có người lo việc che lửa. Ở chuột, đại thực bào từng được quay phim đang vươn tay, trùm kín một tế bào vừa chết.",
+      "display": "Vậy sao quân nhà không đốt luôn cả ngón tay? Vì có người lo việc che lửa. Ở chuột, đại thực bào từng được quay phim đang vươn tay, trùm kín một tế bào vừa chết.",
+      "sfx_cues": [
+        {
+          "type": "reveal-zen",
+          "at": "trùm kín",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "biet-im",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Che đi rồi, tín hiệu không lọt ra, và bầy lính không ùa tới nữa. Kẻ hét to nhất trận này, hóa ra cũng biết lúc nào nên giữ im lặng.",
+      "display": "Che đi rồi, tín hiệu không lọt ra, và bầy lính không ùa tới nữa. Kẻ hét to nhất trận này, hóa ra cũng biết lúc nào nên giữ im lặng.",
+      "hold": 0.4
+    },
+    {
+      "id": "te-bao-tua",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Giữa lúc hỗn loạn, một kẻ lặng lẽ rời trận địa. Tế bào tua. Nó nhặt một mảnh vi khuẩn, giơ lên như tấm ảnh truy nã, rồi đi báo tin.",
+      "display": "Giữa lúc hỗn loạn, một kẻ lặng lẽ rời trận địa. Tế bào tua. Nó nhặt một mảnh vi khuẩn, giơ lên như tấm ảnh truy nã, rồi đi báo tin.",
+      "sfx_cues": [
+        {
+          "type": "camera-shutter",
+          "at": "tấm ảnh",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "song-bach-huyet",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Đường đi là mạch bạch huyết, một con sông không có máy bơm. Bạn cử động thì nước mới chảy. Ở chuột, chuyến này mất từ một tới ba ngày.",
+      "display": "Đường đi là mạch bạch huyết, một con sông không có máy bơm. Bạn cử động thì nước mới chảy. Ở chuột, chuyến này mất từ 1 tới 3 ngày."
+    },
+    {
+      "id": "ga-hach",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Ga cuối là hạch bạch huyết. Khắp người có chừng năm trăm tới sáu trăm ga như thế. Phóng viên Giọt đang chờ ở một ga trong nách.",
+      "display": "Ga cuối là hạch bạch huyết. Khắp người có chừng 500 tới 600 ga như thế. Phóng viên Giọt đang chờ ở một ga trong nách.",
+      "sfx_cues": [
+        {
+          "type": "pop-message",
+          "at": "Phóng viên Giọt",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "mot-guong-mat",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Trong ga chen chúc tế bào T. Mỗi con chỉ nhận ra đúng một gương mặt. Có con chờ cả đời một kẻ thù không bao giờ tới.",
+      "display": "Trong ga chen chúc tế bào T. Mỗi con chỉ nhận ra đúng một gương mặt. Có con chờ cả đời một kẻ thù không bao giờ tới."
+    },
+    {
+      "id": "cuc-hiem",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Người khớp với mảnh này hiếm vô cùng. Đếm thử ở chuột, cả cơ thể chỉ có khoảng hai mươi tới hai trăm con cho mỗi mảnh.",
+      "display": "Người khớp với mảnh này hiếm vô cùng. Đếm thử ở chuột, cả cơ thể chỉ có khoảng 20 tới 200 con cho mỗi mảnh."
+    },
+    {
+      "id": "hen-ho",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Nên tế bào tua mở tiệc hẹn hò tốc độ. Chạm tay, không hợp, mời người tiếp theo. Ở chuột, có con tiếp được tới năm nghìn lượt mỗi giờ.",
+      "display": "Nên tế bào tua mở tiệc hẹn hò tốc độ. Chạm tay, không hợp, mời người tiếp theo. Ở chuột, có con tiếp được tới 5.000 lượt mỗi giờ.",
+      "sfx_cues": [
+        {
+          "type": "tick-single",
+          "at": "không hợp",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "khop",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Rồi, cạch. Khớp.",
+      "display": "Rồi, cạch. Khớp.",
+      "hold": 1.8,
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "cạch",
+          "volume": 0.35
+        },
+        {
+          "type": "reveal-glass",
+          "at": "Khớp",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "nhan-ban",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Tế bào T hỗ trợ ấy chia đôi, rồi lại chia đôi. Từ một người thành cả một đạo quân, ai cũng thuộc lòng một gương mặt.",
+      "display": "Tế bào T hỗ trợ ấy chia đôi, rồi lại chia đôi. Từ một người thành cả một đạo quân, ai cũng thuộc lòng một gương mặt.",
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "chia đôi",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "te-bao-b",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Nó tìm tới tế bào B cũng đang cầm mảnh đó, và gật đầu một cái. Được phép rồi, tế bào B phình to, biến thành nhà máy.",
+      "display": "Nó tìm tới tế bào B cũng đang cầm mảnh đó, và gật đầu một cái. Được phép rồi, tế bào B phình to, biến thành nhà máy."
+    },
+    {
+      "id": "nha-may",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Sản phẩm là kháng thể. Mỗi nhà máy bắn ra cỡ một nghìn phân tử mỗi giây, đúng khuôn mặt cần tìm.",
+      "display": "Sản phẩm là kháng thể. Mỗi nhà máy bắn ra cỡ 1.000 phân tử mỗi giây, đúng khuôn mặt cần tìm."
+    },
+    {
+      "id": "dan-nhan",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Kháng thể dán kín mình vi khuẩn, như dán nhãn mời ăn. Đại thực bào chỉ việc ngồi vào bàn.",
+      "display": "Kháng thể dán kín mình vi khuẩn, như dán nhãn mời ăn. Đại thực bào chỉ việc ngồi vào bàn.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "at": "dán nhãn",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "tre-gio",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Nghe rất oai. Có điều, với kẻ thù lần đầu gặp mặt, cả dây chuyền ấy có khi mất tới mười ngày. Đội tinh nhuệ tới nơi, thì ở nhiều vết xước, người ta đã quét sân xong.",
+      "display": "Nghe rất oai. Có điều, với kẻ thù lần đầu gặp mặt, cả dây chuyền ấy có khi mất tới 10 ngày. Đội tinh nhuệ tới nơi, thì ở nhiều vết xước, người ta đã quét sân xong.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "quét sân",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "lenh-dung",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Quay lại ngón tay. Kẻ địch gần hết, và việc khó nhất của một cuộc chiến bắt đầu. Dừng lại.",
+      "display": "Quay lại ngón tay. Kẻ địch gần hết, và việc khó nhất của một cuộc chiến bắt đầu. Dừng lại.",
+      "hold": 0.7
+    },
+    {
+      "id": "an-toi-di",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Bạch cầu trung tính không về hưu. Xong việc, nhiều con tự tắt máy, rồi treo ra ngoài một tấm biển. Ăn tôi đi.",
+      "display": "Bạch cầu trung tính không về hưu. Xong việc, nhiều con tự tắt máy, rồi treo ra ngoài một tấm biển. Ăn tôi đi.",
+      "hold": 0.6
+    },
+    {
+      "id": "doi-tinh",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Đại thực bào đi dọn từng người một. Và chính bữa ăn ấy góp phần làm nó đổi tính. Thôi hét, nó quay sang gọi thợ xây.",
+      "display": "Đại thực bào đi dọn từng người một. Và chính bữa ăn ấy góp phần làm nó đổi tính. Thôi hét, nó quay sang gọi thợ xây.",
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "đổi tính",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "tho-xay",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Thợ kéo sợi cô la gen qua chỗ hở. Tế bào da bò từ hai mép vào giữa, gặp nhau, rồi khép lại.",
+      "display": "Thợ kéo sợi collagen qua chỗ hở. Tế bào da bò từ hai mép vào giữa, gặp nhau, rồi khép lại."
+    },
+    {
+      "id": "seo",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Nếu vết thương đủ sâu để lại sẹo, chỗ vá sẽ không bao giờ y như cũ. Nó chỉ chắc bằng khoảng tám mươi phần trăm da lành.",
+      "display": "Nếu vết thương đủ sâu để lại sẹo, chỗ vá sẽ không bao giờ y như cũ. Nó chỉ chắc bằng khoảng 80% da lành."
+    },
+    {
+      "id": "giu-anh",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Trong hạch, phần lớn đạo quân giải tán. Chỉ vài tế bào ở lại. Chúng giữ tấm ảnh truy nã, như người ta giữ ảnh trong ví.",
+      "display": "Trong hạch, phần lớn đạo quân giải tán. Chỉ vài tế bào ở lại. Chúng giữ tấm ảnh truy nã, như người ta giữ ảnh trong ví."
+    },
+    {
+      "id": "lan-sau",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Kẻ đó mà quay lại, quãng chờ ấy rút xuống còn vài ngày. Nhiều khi bạn chẳng hề biết mình vừa được cứu.",
+      "display": "Kẻ đó mà quay lại, quãng chờ ấy rút xuống còn vài ngày. Nhiều khi bạn chẳng hề biết mình vừa được cứu.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "at": "quay lại",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "khach-quen",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Nói cho công bằng, có những gương mặt rất khó nhớ. Tụ cầu vàng, khách quen trong mũi của khoảng một phần ba người lớn khỏe mạnh, vẫn hay quay lại. Vì sao thì khoa học còn đang gỡ.",
+      "display": "Nói cho công bằng, có những gương mặt rất khó nhớ. Tụ cầu vàng, khách quen trong mũi của khoảng 1/3 người lớn khỏe mạnh, vẫn hay quay lại. Vì sao thì khoa học còn đang gỡ."
+    },
+    {
+      "id": "mot-ky-hai",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Gom hết quân nhà trong một cơ thể lại, ta được khoảng một nghìn tám trăm tỷ tế bào, nặng chừng một ký hai. Ngang một trái dưa lưới.",
+      "display": "Gom hết quân nhà trong một cơ thể lại, ta được khoảng 1.800 tỷ tế bào, nặng chừng 1,2 kg. Ngang một trái dưa lưới.",
+      "sfx_cues": [
+        {
+          "type": "thud-dull",
+          "at": "dưa lưới",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "nao-ngua",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Tối hôm đó, phòng thu trên não nhận bản tin tổng kết. Nội dung vỏn vẹn hai chữ. Hơi ngứa.",
+      "display": "Tối hôm đó, phòng thu trên não nhận bản tin tổng kết. Nội dung vỏn vẹn hai chữ. Hơi ngứa.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "pop-message",
+          "at": "Hơi ngứa",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ket",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Ngoài ban công, hoa giấy lại nở. Vết xước chỉ còn một vệt mờ. Và đâu đó trong nách bạn, có người vẫn cầm một tấm ảnh, chờ một vị khách mà họ mong đừng bao giờ tới.",
+      "display": "Ngoài ban công, hoa giấy lại nở. Vết xước chỉ còn một vệt mờ. Và đâu đó trong nách bạn, có người vẫn cầm một tấm ảnh, chờ một vị khách mà họ mong đừng bao giờ tới."
+    },
+    {
+      "id": "het-tin",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Đom, trực tiếp từ đầu ngón tay của bạn. Trả sóng về phòng thu.",
+      "display": "Đom, trực tiếp từ đầu ngón tay của bạn. Trả sóng về phòng thu.",
+      "hold": 1.4,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "Trả sóng",
+          "volume": 0.25
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,857 @@
+{
+ "title": "Phóng con kiến to bằng con voi, nó khiêng được gì?",
+ "slug": "yt-tha-voi",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F",
+  "bpm": 100,
+  "lead": "pluck",
+  "seed": 58
+ },
+ "scenes": [
+  {
+   "id": "kien-khieng",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Con kiến này đang vác một viên đường nặng gấp mấy chục lần nó. Không thở dốc, không than vãn.",
+   "display": "Con kiến này đang vác một viên đường nặng gấp mấy chục lần nó. Không thở dốc, không than vãn.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "viên đường",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cau-hoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Giờ phóng nó to bằng con voi. Nó sẽ khiêng được cái gì? Một chiếc xe tải? Cả căn nhà?",
+   "display": "Giờ phóng nó to bằng con voi. Nó sẽ khiêng được cái gì? Một chiếc xe tải? Cả căn nhà?",
+   "hold": 0.4
+  },
+  {
+   "id": "may",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Trong phòng thí nghiệm của Đom có đúng cỗ máy cho việc đó. Một cái cần gạt. Lên là to, xuống là nhỏ, còn hình dáng thì giữ nguyên.",
+   "display": "Trong phòng thí nghiệm của Đom có đúng cỗ máy cho việc đó. Một cái cần gạt. Lên là to, xuống là nhỏ, còn hình dáng thì giữ nguyên.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Lên là to",
+     "volume": 0.3
+    },
+    {
+     "type": "click-mechanical",
+     "at": "xuống là nhỏ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "du-doan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đom ghi dự đoán vào sổ. Kiến voi sẽ nhấc bổng một chiếc xe tải. Nghe rất hợp lý.",
+   "display": "Đom ghi dự đoán vào sổ. Kiến voi sẽ nhấc bổng một chiếc xe tải. Nghe rất hợp lý.",
+   "hold": 0.8
+  },
+  {
+   "id": "gat-can",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Gạt lên! Dài gấp một nghìn lần. Con kiến nửa phân giờ dài tới năm mét.",
+   "display": "Gạt lên! Dài gấp 1.000 lần. Con kiến nửa phân giờ dài tới 5 mét.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Gạt lên",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "xep-lep",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Rồi nó xẹp xuống như cái bánh xèo. Khoan nói chuyện xe tải. Nó còn không nhấc nổi chính mình.",
+   "display": "Rồi nó xẹp xuống như cái bánh xèo. Khoan nói chuyện xe tải. Nó còn không nhấc nổi chính mình.",
+   "hold": 1.3,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "xẹp xuống",
+     "volume": 0.25
+    },
+    {
+     "type": "soft-hit-heavy",
+     "at": "bánh xèo",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "hinh-nom",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Yên tâm, mọi con vật trong phòng này đều là hình nộm bơm hơi. Thứ duy nhất bị thương là dự đoán của Đom.",
+   "display": "Yên tâm, mọi con vật trong phòng này đều là hình nộm bơm hơi. Thứ duy nhất bị thương là dự đoán của Đom.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "bơm hơi",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chan-kien",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Soi thử một cái chân. Chân khỏe hay yếu là ở bề dày của nó. Dày gấp một nghìn thì mặt cắt rộng gấp một triệu, và khỏe gấp một triệu lần.",
+   "display": "Soi thử một cái chân. Chân khỏe hay yếu là ở bề dày của nó. Dày gấp 1.000 thì mặt cắt rộng gấp 1 triệu, và khỏe gấp 1 triệu lần.",
+   "hold": 0.3
+  },
+  {
+   "id": "can-nang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nghe đã tai, cho tới khi bước lên cân. Từ năm mi li gam, con kiến giờ nặng năm tấn. Gấp một tỉ lần.",
+   "display": "Nghe đã tai, cho tới khi bước lên cân. Từ 5 miligam, con kiến giờ nặng 5 tấn. Gấp 1 tỉ lần.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "năm tấn",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "chia-ganh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Khỏe gấp triệu, nhưng nặng gấp tỉ. Tính ra mỗi cái chân phải gánh gấp một nghìn lần lúc trước. Sụm là phải.",
+   "display": "Khỏe gấp 1 triệu, nhưng nặng gấp 1 tỉ. Tính ra mỗi cái chân phải gánh gấp 1.000 lần lúc trước. Sụm là phải.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "Sụm",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dau-hoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đom dán một dấu hỏi vào sổ. Phóng to thì yếu đi. Vậy thu nhỏ thì sao?",
+   "display": "Đom dán một dấu hỏi vào sổ. Phóng to thì yếu đi. Vậy thu nhỏ thì sao?",
+   "hold": 0.3
+  },
+  {
+   "id": "voi-vao",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Thí nghiệm hai: mời một chú voi. Voi thật ngoài đời không nhảy lên được. Có hứng mấy cũng chịu.",
+   "display": "Thí nghiệm 2: mời một chú voi. Voi thật ngoài đời không nhảy lên được. Có hứng mấy cũng chịu.",
+   "hold": 0.5
+  },
+  {
+   "id": "thu-voi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Gạt cần xuống, nhỏ đi sáu mươi lần. Năm tấn chỉ còn hơn hai mươi gam. Đúng bằng một con chuột nhà.",
+   "display": "Gạt cần xuống, nhỏ đi 60 lần. 5 tấn chỉ còn hơn 20 gam. Đúng bằng một con chuột nhà.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Gạt cần xuống",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "voi-nhay",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Việc đầu tiên nó làm là nhảy. Chân yếu đi thật, nhưng người còn nhẹ đi nhanh hơn. Tính theo cân nặng, giờ chân nó khỏe gấp sáu mươi lần hồi còn to.",
+   "display": "Việc đầu tiên nó làm là nhảy. Chân yếu đi thật, nhưng người còn nhẹ đi nhanh hơn. Tính theo cân nặng, giờ chân nó khỏe gấp 60 lần hồi còn to.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "nhảy",
+     "volume": 0.28
+    },
+    {
+     "type": "pop-rubber",
+     "at": "sáu mươi lần",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ong-gio",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Giờ tới phần rơi. Cho tất cả vào một ống gió thổi ngược từ dưới lên. Gió phải mạnh cỡ nào mới đỡ nổi từng đứa?",
+   "display": "Giờ tới phần rơi. Cho tất cả vào một ống gió thổi ngược từ dưới lên. Gió phải mạnh cỡ nào mới đỡ nổi từng đứa?",
+   "hold": 0.2
+  },
+  {
+   "id": "gio-nguoi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Muốn một người nằm sấp mà lơ lửng, gió phải chạy gần hai trăm ki lô mét một giờ.",
+   "display": "Muốn một người nằm sấp mà lơ lửng, gió phải chạy gần 200 km/h.",
+   "hold": 0.2
+  },
+  {
+   "id": "gio-voi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Voi cỡ thật thì Đom tính ra hơn ba trăm. Cái quạt xin nghỉ việc.",
+   "display": "Voi cỡ thật thì Đom tính ra hơn 300 km/h. Cái quạt xin nghỉ việc.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "hơn ba trăm",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "gio-voi-nho",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Còn voi cỡ chuột? Đom tính ra chừng bốn mươi ki lô mét một giờ, bằng xe máy đi trong phố. Nó dang tai ra mà lượn.",
+   "display": "Còn voi cỡ chuột? Đom tính ra chừng 40 km/h, bằng xe máy đi trong phố. Nó dang tai ra mà lượn.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "bốn mươi",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gio-kien",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Con kiến thì khỏi cần ống. Có loài kiến dài cả phân, người ta đo rồi, lúc rơi chỉ nhanh cỡ người đạp xe. Nó đáp xuống, phủi chân, đi tiếp. Kiến thôi nhé, bạn thì đừng thử.",
+   "display": "Con kiến thì khỏi cần ống. Có loài kiến dài cả phân, người ta đo rồi, lúc rơi chỉ nhanh cỡ người đạp xe. Nó đáp xuống, phủi chân, đi tiếp. Kiến thôi nhé, bạn thì đừng thử.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "lúc rơi",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "so-hai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Ghi sổ: càng nhỏ, cú rơi càng hiền. Nhỏ sướng thế thì ai chẳng muốn thử.",
+   "display": "Ghi sổ: càng nhỏ, cú rơi càng hiền. Nhỏ sướng thế thì ai chẳng muốn thử.",
+   "hold": 0.3
+  },
+  {
+   "id": "nguoi-lac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Thí nghiệm ba. Bạn Tí tình nguyện nhỏ đi một trăm lần, cao đúng bằng hạt lạc. Dự đoán: tắm một giọt nước là đủ.",
+   "display": "Thí nghiệm 3. Bạn Tí tình nguyện nhỏ đi 100 lần, cao đúng bằng hạt lạc. Dự đoán: tắm một giọt nước là đủ.",
+   "hold": 0.4
+  },
+  {
+   "id": "giot-suong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Trước mặt Tí là một giọt sương căng tròn, cao ngang ngực. Nó không chảy đi đâu cả. Ở cỡ này, nước có da.",
+   "display": "Trước mặt Tí là một giọt sương căng tròn, cao ngang ngực. Nó không chảy đi đâu cả. Ở cỡ này, nước có da.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "giọt sương",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "da-nuoc",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Các phân tử nước níu chặt lấy nhau. Trên mặt nước, chúng căng thành một lớp màng. To như bạn thì chẳng để ý. Nhỏ như Tí thì đó là một bức tường.",
+   "display": "Các phân tử nước níu chặt lấy nhau. Trên mặt nước, chúng căng thành một lớp màng. To như bạn thì chẳng để ý. Nhỏ như Tí thì đó là một bức tường.",
+   "hold": 0.3
+  },
+  {
+   "id": "dinh-tay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Tí thò tay chạm thử. Giọt nước nắm lấy bàn tay. Rồi nuốt luôn cả người.",
+   "display": "Tí thò tay chạm thử. Giọt nước nắm lấy bàn tay. Rồi nuốt luôn cả người.",
+   "hold": 1.4,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "nắm lấy",
+     "volume": 0.3
+    },
+    {
+     "type": "suckback-vacuum",
+     "at": "nuốt luôn",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ao-nuoc-to",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Đom kéo Tí ra. Bình thường, bước khỏi bồn tắm, bạn mang theo chừng nửa ký nước. Chưa tới một phần trăm cơ thể.",
+   "display": "Đom kéo Tí ra. Bình thường, bước khỏi bồn tắm, bạn mang theo chừng nửa ký nước. Chưa tới 1% cơ thể.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "nửa ký",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ao-nuoc-nho",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Còn Tí vừa mặc một cái áo nước nặng hơn chính mình. Kiến còn thảm hơn. Ướt một lần là vác gấp ba cân nặng.",
+   "display": "Còn Tí vừa mặc một cái áo nước nặng hơn chính mình. Kiến còn thảm hơn. Ướt một lần là vác gấp ba cân nặng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "áo nước",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khan-giay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cứu hộ bằng một góc khăn giấy. Hóa ra thứ đáng sợ với kẻ tí hon là cốc nước ai đó quên đậy.",
+   "display": "Cứu hộ bằng một góc khăn giấy. Hóa ra thứ đáng sợ với kẻ tí hon là cốc nước ai đó quên đậy.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "khăn giấy",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gong-vo",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nhưng có kẻ biến lớp da ấy thành sàn nhảy. Chân con gọng vó phủ lông siêu nhỏ, không thấm nước. Nó đứng trên mặt ao, chỉ làm nước lõm xuống.",
+   "display": "Nhưng có kẻ biến lớp da ấy thành sàn nhảy. Chân con gọng vó phủ lông siêu nhỏ, không thấm nước. Nó đứng trên mặt ao, chỉ làm nước lõm xuống.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "đứng trên mặt ao",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "gong-vo-lon",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Loài gọng vó lớn nhất từng biết là dân Việt Nam, dài tới hai mươi xăng ti mét. To nữa thì lớp da nước hết đỡ nổi.",
+   "display": "Loài gọng vó lớn nhất từng biết là dân Việt Nam, dài tới 20 cm. To nữa thì lớp da nước hết đỡ nổi.",
+   "hold": 1.5,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "hết đỡ nổi",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "ba-trang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Ba trang sổ, ba chuyện chẳng dính gì tới nhau. Kiến to thì sụm. Voi nhỏ thì bay. Người nhỏ thì mắc kẹt trong giọt sương.",
+   "display": "3 trang sổ, 3 chuyện chẳng dính gì tới nhau. Kiến to thì sụm. Voi nhỏ thì bay. Người nhỏ thì mắc kẹt trong giọt sương.",
+   "hold": 0.4
+  },
+  {
+   "id": "vien-duong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Cho tới khi Đom nhìn lại viên đường.",
+   "display": "Cho tới khi Đom nhìn lại viên đường.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "viên đường",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khoi-to",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Đặt nó lên máy, một khối vuông gọn gàng. Rồi cho mỗi cạnh dài gấp mười.",
+   "display": "Đặt nó lên máy, một khối vuông gọn gàng. Rồi cho mỗi cạnh dài gấp 10.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "dài gấp mười",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "da-tram",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Muốn bọc kín nó, cần bao nhiêu giấy? Gấp một trăm. Mỗi mặt giờ là mười hàng, mỗi hàng mười ô.",
+   "display": "Muốn bọc kín nó, cần bao nhiêu giấy? Gấp 100. Mỗi mặt giờ là 10 hàng, mỗi hàng 10 ô.",
+   "hold": 0.3
+  },
+  {
+   "id": "ruot-nghin",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Còn bên trong? Mười lớp như thế chồng lên nhau. Một nghìn viên đường.",
+   "display": "Còn bên trong? 10 lớp như thế chồng lên nhau. 1.000 viên đường.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "Một nghìn",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "quy-tac",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Dài gấp mười thì da gấp trăm, ruột gấp nghìn. Da tăng theo bình phương, ruột tăng theo lập phương. Chỉ có vậy thôi.",
+   "display": "Dài gấp 10 thì da gấp 100, ruột gấp 1.000. Da tăng theo bình phương, ruột tăng theo lập phương. Chỉ có vậy thôi.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "Chỉ có vậy",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "giai-kien",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Sức của chân tính theo mặt cắt, nên nó lớn chậm như da. Cân nặng thì lớn nhanh như ruột. Phóng to lên, ruột thắng.",
+   "display": "Sức của chân tính theo mặt cắt, nên nó lớn chậm như da. Cân nặng thì lớn nhanh như ruột. Phóng to lên, ruột thắng.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "ruột thắng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "giai-voi-nuoc",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Không khí đỡ ở da, nước bám ở da, còn trọng lực kéo ở ruột. Thu nhỏ lại thì da thắng. Gió hóa giường êm, nước hóa keo dính.",
+   "display": "Không khí đỡ ở da, nước bám ở da, còn trọng lực kéo ở ruột. Thu nhỏ lại thì da thắng. Gió hóa giường êm, nước hóa keo dính.",
+   "hold": 0.4
+  },
+  {
+   "id": "thach-thuc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Có quy tắc trong tay, Đom hết đoán mò. Từ giờ, tính trước rồi mới gạt cần.",
+   "display": "Có quy tắc trong tay, Đom hết đoán mò. Từ giờ, tính trước rồi mới gạt cần.",
+   "hold": 0.3
+  },
+  {
+   "id": "nhiet-doan",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Thí nghiệm bốn, giữ ấm. Ruột sinh nhiệt, da nhả nhiệt. Vậy voi cỡ chuột sẽ lạnh cóng.",
+   "display": "Thí nghiệm 4, giữ ấm. Ruột sinh nhiệt, da nhả nhiệt. Vậy voi cỡ chuột sẽ lạnh cóng.",
+   "hold": 0.3
+  },
+  {
+   "id": "voi-run",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đúng thế thật. Da quá nhiều, ruột quá ít, hơi ấm chạy đi đâu hết. Muốn sống, nó phải ăn như đốt lò.",
+   "display": "Đúng thế thật. Da quá nhiều, ruột quá ít, hơi ấm chạy đi đâu hết. Muốn sống, nó phải ăn như đốt lò.",
+   "hold": 0.5
+  },
+  {
+   "id": "chuot-chu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Ngoài đời có kẻ sống đúng kiểu ấy. Chuột chù Ê-tơ-rút-xcan, nặng chưa tới hai gam. Mỗi ngày nó ăn gấp rưỡi tới gấp đôi cân nặng của mình.",
+   "display": "Ngoài đời có kẻ sống đúng kiểu ấy. Chuột chù Etruscan, nặng chưa tới 2 gam. Mỗi ngày nó ăn gấp rưỡi tới gấp đôi cân nặng của mình.",
+   "hold": 0.3
+  },
+  {
+   "id": "ta-com",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Bạn mà ăn kiểu đó thì mỗi ngày phải hết cỡ một tạ cơm. Mẹ nào nuôi cho nổi.",
+   "display": "Bạn mà ăn kiểu đó thì mỗi ngày phải hết cỡ 1 tạ cơm. Mẹ nào nuôi cho nổi.",
+   "hold": 0.6
+  },
+  {
+   "id": "tim-dap",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Tim nó có lúc đập hơn một nghìn năm trăm nhịp mỗi phút. Tim voi thì khoảng ba mươi.",
+   "display": "Tim nó có lúc đập hơn 1.500 nhịp mỗi phút. Tim voi thì khoảng 30.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Tim voi",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "chuot-to",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Giờ làm ngược lại. Một con chuột to bằng con voi, giữ nguyên cái lò trong từng gam thịt.",
+   "display": "Giờ làm ngược lại. Một con chuột to bằng con voi, giữ nguyên cái lò trong từng gam thịt.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "ngược lại",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "chuot-soi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Ruột phình quá nhanh, da không theo kịp, nhiệt kẹt bên trong. Theo phép tính thô của Đom, da nó phải nóng cỡ nước sôi thì mới thải kịp.",
+   "display": "Ruột phình quá nhanh, da không theo kịp, nhiệt kẹt bên trong. Theo phép tính thô của Đom, da nó phải nóng cỡ nước sôi thì mới thải kịp.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "nước sôi",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "noi-pho",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đom đặt lên lưng nó một nồi phở. Thí nghiệm này tốn điện, nhưng được cái có ăn.",
+   "display": "Đom đặt lên lưng nó một nồi phở. Thí nghiệm này tốn điện, nhưng được cái có ăn.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "nồi phở",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "voi-that",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Voi thật không nóng tới vậy, vì từng gam voi đốt chậm hơn hẳn từng gam chuột. Chậm theo đúng tỉ lệ nào thì các nhà khoa học còn đang cãi nhau.",
+   "display": "Voi thật không nóng tới vậy, vì từng gam voi đốt chậm hơn hẳn từng gam chuột. Chậm theo đúng tỉ lệ nào thì các nhà khoa học còn đang cãi nhau.",
+   "hold": 0.4
+  },
+  {
+   "id": "khong-phoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Thí nghiệm năm, hít thở. Kiến không có phổi. Dọc thân nó có những lỗ nhỏ, nối vào ống dẫn khí tỏa đi khắp nơi.",
+   "display": "Thí nghiệm 5, hít thở. Kiến không có phổi. Dọc thân nó có những lỗ nhỏ, nối vào ống dẫn khí tỏa đi khắp nơi.",
+   "hold": 0.3
+  },
+  {
+   "id": "oxy-troi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Ở những nhánh mảnh nhất, ô-xy cứ thế tự trôi vào. Đường ngắn, nên nhanh như bước từ giường ra bếp.",
+   "display": "Ở những nhánh mảnh nhất, oxy cứ thế tự trôi vào. Đường ngắn, nên nhanh như bước từ giường ra bếp.",
+   "hold": 0.3
+  },
+  {
+   "id": "binh-phuong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nhưng cách tự trôi có một tật xấu. Đường dài gấp mười thì phải chờ gấp một trăm.",
+   "display": "Nhưng cách tự trôi có một tật xấu. Đường dài gấp 10 thì phải chờ gấp 100.",
+   "hold": 0.3
+  },
+  {
+   "id": "tam-tieng",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Chỉ ngấm tới giữa một con chuột thôi, ô-xy cũng mất gần tám tiếng. Con chuột không có tám tiếng.",
+   "display": "Chỉ ngấm tới giữa một con chuột thôi, oxy cũng mất gần 8 tiếng. Con chuột không có 8 tiếng.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "tám tiếng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bo-canh-cung",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Bọ cánh cứng càng to thì ống khí càng chiếm chỗ, chật nhất là ở khớp chân. Có thể vì thế mà con bọ to nhất bây giờ cũng chỉ dài cỡ bàn tay.",
+   "display": "Bọ cánh cứng càng to thì ống khí càng chiếm chỗ, chật nhất là ở khớp chân. Có thể vì thế mà con bọ to nhất bây giờ cũng chỉ dài cỡ bàn tay.",
+   "hold": 0.3
+  },
+  {
+   "id": "chuon-chuon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Ngày xưa từng có loài giống chuồn chuồn, sải cánh tới bảy mươi phân. Không khí thời đó nhiều ô-xy hơn, nhưng có phải nhờ vậy không thì vẫn còn tranh luận.",
+   "display": "Ngày xưa từng có loài giống chuồn chuồn, sải cánh tới 70 phân. Không khí thời đó nhiều oxy hơn, nhưng có phải nhờ vậy không thì vẫn còn tranh luận.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "sải cánh",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "sua-kien",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Quay lại với con kiến voi đáng thương. Lần này Đom không gạt cần. Đom cầm cờ lê.",
+   "display": "Quay lại với con kiến voi đáng thương. Lần này Đom không gạt cần. Đom cầm cờ lê.",
+   "hold": 0.3
+  },
+  {
+   "id": "sua-chan",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Chân phải dày hơn hẳn mức tỉ lệ, và dựng thẳng như cột nhà. Ga-li-lê đã vẽ ra khúc xương khổng lồ như thế từ năm một nghìn sáu trăm ba mươi tám.",
+   "display": "Chân phải dày hơn hẳn mức tỉ lệ, và dựng thẳng như cột nhà. Galileo đã vẽ ra khúc xương khổng lồ như thế từ năm 1638.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "cột nhà",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bo-xuong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Xương chuột chỉ chừng bốn phần trăm cơ thể. Xương voi thì hơn mười phần trăm. To là phải nuôi cả giàn giáo.",
+   "display": "Xương chuột chỉ chừng 4% cơ thể. Xương voi thì hơn 10%. To là phải nuôi cả giàn giáo.",
+   "hold": 0.3
+  },
+  {
+   "id": "sua-phoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Ống khí thì bỏ, thay bằng phổi. Muốn thêm da mà không thêm chỗ thì gấp nó lại. Phổi của bạn trải ra được chừng bảy mươi lăm mét vuông, bằng sàn một căn hộ.",
+   "display": "Ống khí thì bỏ, thay bằng phổi. Muốn thêm da mà không thêm chỗ thì gấp nó lại. Phổi của bạn trải ra được chừng 75 mét vuông, bằng sàn một căn hộ.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "gấp nó lại",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "sua-tai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Còn nóng? Gắn hai cái quạt thật mỏng, thật rộng, đầy mạch máu. Chừa lại vài sợi lông thưa để tản nhiệt.",
+   "display": "Còn nóng? Gắn hai cái quạt thật mỏng, thật rộng, đầy mạch máu. Chừa lại vài sợi lông thưa để tản nhiệt.",
+   "hold": 0.4
+  },
+  {
+   "id": "thanh-voi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Đom lùi lại ngắm. Chân cột, phổi lớn, tai rộng. Nó vừa lắp ra một con voi.",
+   "display": "Đom lùi lại ngắm. Chân cột, phổi lớn, tai rộng. Nó vừa lắp ra một con voi.",
+   "hold": 1.5,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "một con voi",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "dap-an",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Hóa ra con voi trông như con voi là vì nó to cỡ ấy. Kích thước ra đề, cơ thể đi tìm lời giải.",
+   "display": "Hóa ra con voi trông như con voi là vì nó to cỡ ấy. Kích thước ra đề, cơ thể đi tìm lời giải.",
+   "hold": 0.5
+  },
+  {
+   "id": "cung-gach",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Và thiên nhiên thì không có cần gạt. Voi nặng gấp cả trăm lần bạn, mà hồng cầu chỉ to hơn của bạn chừng một phần ba. Gần như cùng một loại gạch, chỉ là nhiều gạch hơn.",
+   "display": "Và thiên nhiên thì không có cần gạt. Voi nặng gấp cả trăm lần bạn, mà hồng cầu chỉ to hơn của bạn chừng một phần ba. Gần như cùng một loại gạch, chỉ là nhiều gạch hơn.",
+   "hold": 0.6
+  },
+  {
+   "id": "bep-thach",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vì sao gạch phải nhỏ? Cái này thử được ngay trong bếp, nhớ rủ người lớn nấu và cắt giúp. Nấu thạch với nước hoa đậu biếc, để nguội, rồi cắt ba khối: một phân, hai phân, ba phân.",
+   "display": "Vì sao gạch phải nhỏ? Cái này thử được ngay trong bếp, nhớ rủ người lớn nấu và cắt giúp. Nấu thạch với nước hoa đậu biếc, để nguội, rồi cắt 3 khối: 1 phân, 2 phân, 3 phân.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "đậu biếc",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ngam-chanh",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Thả cả ba vào nước cốt chanh cùng một lúc, rồi vớt ra cùng một lúc. Chua ngấm tới đâu, màu xanh đổi sang tím hồng tới đó.",
+   "display": "Thả cả ba vào nước cốt chanh cùng một lúc, rồi vớt ra cùng một lúc. Chua ngấm tới đâu, màu xanh đổi sang tím hồng tới đó.",
+   "hold": 0.3
+  },
+  {
+   "id": "cat-doi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Cắt đôi ra xem. Cùng ngần ấy thời gian, vị chua đi vào khối nào cũng sâu gần như nhau. Nhưng khối càng nhỏ thì phần được ngấm càng nhiều. Khối càng to, lõi càng xa.",
+   "display": "Cắt đôi ra xem. Cùng ngần ấy thời gian, vị chua đi vào khối nào cũng sâu gần như nhau. Nhưng khối càng nhỏ thì phần được ngấm càng nhiều. Khối càng to, lõi càng xa.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "Cắt đôi",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "te-bao",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Mỗi tế bào trong bạn cũng là một khối thạch tí hon. Nhỏ để không góc nào trong nó bị bỏ đói.",
+   "display": "Mỗi tế bào trong bạn cũng là một khối thạch tí hon. Nhỏ để không góc nào trong nó bị bỏ đói.",
+   "hold": 0.5
+  },
+  {
+   "id": "tra-kien",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Đom đưa con kiến về cỡ cũ. Vẫn căn phòng này, nhưng với nó, không khí đặc hơn, nước dính hơn, còn ngã thì chẳng đáng sợ.",
+   "display": "Đom đưa con kiến về cỡ cũ. Vẫn căn phòng này, nhưng với nó, không khí đặc hơn, nước dính hơn, còn ngã thì chẳng đáng sợ.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "cỡ cũ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-hanh-tinh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Voi với kiến đứng cạnh nhau mà như ở hai hành tinh.",
+   "display": "Voi với kiến đứng cạnh nhau mà như ở hai hành tinh.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "hai hành tinh",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Đom gạch dòng dự đoán đầu tiên, viết lại: kiến khỏe vì kiến nhỏ. Rồi con kiến nhấc viên đường lên, đi về nhà.",
+   "display": "Đom gạch dòng dự đoán đầu tiên, viết lại: kiến khỏe vì kiến nhỏ. Rồi con kiến nhấc viên đường lên, đi về nhà.",
+   "hold": 2.0,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "viết lại",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

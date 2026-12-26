@@ -16,6 +16,7 @@ P=load_project(HERE/'project.json')
 W=ROOT/'work'/P.slug
 parser=argparse.ArgumentParser()
 parser.add_argument('mode',choices=['insert','full','board','cloud'])
+parser.add_argument('--render',choices=['wan-local','colab','hybrid'],default='wan-local')
 args=parser.parse_args()
 def make_scene(source,dur,kind):
     timing=SceneTiming(P.scenes[0].id,0,dur,0,0)
@@ -42,6 +43,9 @@ elif args.mode=='board':
     print(final)
 else:
     page=make_scene(W/'edit.mp4',10,'video')
-    final=ROOT/'output'/'skyrelay.wan-local.preview.mp4'
-    subprocess.run(['ffmpeg','-hide_banner','-v','error','-y','-i',str(W/'edit.mp4'),'-i',str(W/'mix.wav'),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-ar','48000','-movflags','+faststart','-t','10',str(final)],check=True)
+    final=ROOT/'output'/f'skyrelay.{args.render}.preview.mp4'
+    sound=W/('mix-'+args.render+'.wav')
+    if not sound.is_file():
+        sound=W/'mix.wav'
+    subprocess.run(['ffmpeg','-hide_banner','-v','error','-y','-i',str(W/'edit.mp4'),'-i',str(sound),'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-ar','48000','-movflags','+faststart','-t','10',str(final)],check=True)
     print(final)

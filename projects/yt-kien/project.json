@@ -1,0 +1,797 @@
+{
+ "title": "Đạo quân nửa triệu con không có tướng",
+ "slug": "yt-kien",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "G",
+  "bpm": 104,
+  "lead": "pluck",
+  "seed": 66
+ },
+ "scenes": [
+  {
+   "id": "cuc-nau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Dưới khúc gỗ đổ giữa rừng Panama có treo một cục nâu, to như cái chum. Không ai xây nó. Và nó vừa cựa quậy.",
+   "display": "Dưới khúc gỗ đổ giữa rừng Panama có treo một cục nâu, to như cái chum. Không ai xây nó. Và nó vừa cựa quậy.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "cựa quậy",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tuong-kien",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Lại gần xem. Tường là kiến. Mái là kiến. Cửa ra vào cũng là kiến. Mấy trăm nghìn con móc chân vào nhau, và thế là có nhà.",
+   "display": "Lại gần xem. Tường là kiến. Mái là kiến. Cửa ra vào cũng là kiến. Mấy trăm nghìn con móc chân vào nhau, và thế là có nhà.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "móc chân",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cau-do",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Tối nay cả ngôi nhà này sẽ biến mất, rồi hiện ra ở một chỗ khác trong rừng. Không bản đồ, không chỉ huy, và gần như không con nào nhìn rõ đường. Vậy họ làm kiểu gì?",
+   "display": "Tối nay cả ngôi nhà này sẽ biến mất, rồi hiện ra ở một chỗ khác trong rừng. Không bản đồ, không chỉ huy, và gần như không con nào nhìn rõ đường. Vậy họ làm kiểu gì?",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "biến mất",
+     "volume": 0.25
+    },
+    {
+     "type": "reveal-zen",
+     "at": "hiện ra",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "gap-sau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Muốn biết thì phải đi cùng. Đây là Sáu, kiến thợ, vừa đúng sáu chân, râu trái hơi quặp. Ta sẽ bám theo Sáu từ rạng sáng tới nửa đêm.",
+   "display": "Muốn biết thì phải đi cùng. Đây là Sáu, kiến thợ, vừa đúng sáu chân, râu trái hơi quặp. Ta sẽ bám theo Sáu từ rạng sáng tới nửa đêm.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "Đây là Sáu",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ten-loai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Họ hàng nhà Sáu tên là Ê-xi-tôn Bơ-chê-li-i, một loài kiến quân đội ở rừng Trung và Nam Mỹ. Con nhỏ nhất đàn dài cỡ ba mi li mét, con lớn nhất cỡ mười hai.",
+   "display": "Họ hàng nhà Sáu tên là Eciton burchellii, một loài kiến quân đội ở rừng Trung và Nam Mỹ. Con nhỏ nhất đàn dài cỡ 3 mm, con lớn nhất cỡ 12 mm."
+  },
+  {
+   "id": "mat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Mắt Sáu mỗi bên chỉ có đúng một thấu kính. Nhìn được tới đâu thì khoa học còn chưa chắc. Sách vở thường ghi gọn mấy chữ: gần như mù.",
+   "display": "Mắt Sáu mỗi bên chỉ có đúng một thấu kính. Nhìn được tới đâu thì khoa học còn chưa chắc. Sách vở thường ghi gọn mấy chữ: gần như mù.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "gần như mù",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "soi-mui",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Bù lại, Sáu có cặp râu. Đồng đội đi trước rải một vệt mùi xuống đất, và hai đầu râu đọc nó như ta đọc vạch kẻ đường.",
+   "display": "Bù lại, Sáu có cặp râu. Đồng đội đi trước rải một vệt mùi xuống đất, và hai đầu râu đọc nó như ta đọc vạch kẻ đường."
+  },
+  {
+   "id": "long-to",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Cả đêm qua, những thân kiến này đã giữ ấm cho phần ruột của tổ. Ở đó có ấu trùng, hàng nghìn đứa, và kiến chúa.",
+   "display": "Cả đêm qua, những thân kiến này đã giữ ấm cho phần ruột của tổ. Ở đó có ấu trùng, hàng nghìn đứa, và kiến chúa."
+  },
+  {
+   "id": "tan-nha",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Trời hửng. Lớp kiến ngoài cùng buông chân, rồi tới lớp kế trong. Ngôi nhà bắt đầu chảy xuống đất.",
+   "display": "Trời hửng. Lớp kiến ngoài cùng buông chân, rồi tới lớp kế trong. Ngôi nhà bắt đầu chảy xuống đất.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "buông chân",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dong-ho",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Chuyện này thường diễn ra khoảng sáu giờ sáng. Ai bấm chuông báo thức thì tới giờ vẫn chưa rõ. Có thể là một chiếc đồng hồ nằm sẵn trong người.",
+   "display": "Chuyện này thường diễn ra khoảng sáu giờ sáng. Ai bấm chuông báo thức thì tới giờ vẫn chưa rõ. Có thể là một chiếc đồng hồ nằm sẵn trong người.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "sáu giờ",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "rai-mui",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Con đi đầu vừa bò vừa rải mùi. Con sau dò theo, bò xa hơn một chút, rồi rải thêm phần mình.",
+   "display": "Con đi đầu vừa bò vừa rải mùi. Con sau dò theo, bò xa hơn một chút, rồi rải thêm phần mình."
+  },
+  {
+   "id": "mui-dam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Càng nhiều chân đi qua, vệt mùi càng đậm. Vệt càng đậm lại càng nhiều chân kéo tới. Chẳng mấy chốc, đất rừng có hẳn một đường cao tốc.",
+   "display": "Càng nhiều chân đi qua, vệt mùi càng đậm. Vệt càng đậm lại càng nhiều chân kéo tới. Chẳng mấy chốc, đất rừng có hẳn một đường cao tốc.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "cao tốc",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ba-lan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đường này còn tự chia làn. Đoàn chở hàng về chạy giữa, đoàn đi ra dạt sang hai bên. Không vạch sơn, không cảnh sát giao thông.",
+   "display": "Đường này còn tự chia làn. Đoàn chở hàng về chạy giữa, đoàn đi ra dạt sang hai bên. Không vạch sơn, không cảnh sát giao thông."
+  },
+  {
+   "id": "ai-lenh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Thế ai là tướng? Kiến chúa à? Không, bà ấy chỉ phụ trách đẻ trứng. Thứ dẫn đường cho cả đạo quân là một vệt mùi.",
+   "display": "Thế ai là tướng? Kiến chúa à? Không, bà ấy chỉ phụ trách đẻ trứng. Thứ dẫn đường cho cả đạo quân là một vệt mùi."
+  },
+  {
+   "id": "kien-linh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Đi hai bên mép đường là kiến lính. Đầu to, hàm cong như cặp móc câu. Bộ hàm này dành cho chim và thú, những kẻ to hơn chúng gấp bội.",
+   "display": "Đi hai bên mép đường là kiến lính. Đầu to, hàm cong như cặp móc câu. Bộ hàm này dành cho chim và thú, những kẻ to hơn chúng gấp bội.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "móc câu",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dut-an",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Có điều hàm khủng quá nên không tự ăn được. Đến bữa, chị lính oai phong phải há miệng đứng chờ đứa nhỏ hơn đút cho.",
+   "display": "Có điều hàm khủng quá nên không tự ăn được. Đến bữa, chị lính oai phong phải há miệng đứng chờ đứa nhỏ hơn đút cho.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "đút cho",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tham-quan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Ra khỏi nhà, đạo quân xòe ra thành một tấm thảm sống, có khi rộng tới hai mươi mét. Tới hai trăm nghìn con cùng lật tung từng chiếc lá khô.",
+   "display": "Ra khỏi nhà, đạo quân xòe ra thành một tấm thảm sống, có khi rộng tới 20 mét. Tới 200.000 con cùng lật tung từng chiếc lá khô.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "lật tung",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "chay-loan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Gián chạy. Nhện chạy. Bọ cạp cũng chạy. Đạo quân này không cần nhìn thấy ai cả, chỉ cần đụng trúng là đủ.",
+   "display": "Gián chạy. Nhện chạy. Bọ cạp cũng chạy. Đạo quân này không cần nhìn thấy ai cả, chỉ cần đụng trúng là đủ.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "đụng trúng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bat-gian",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Râu Sáu chạm vào một cái chân gián. Sáu cắn chặt, không buông. Chưa đầy một nhịp thở, cả chục đồng đội đã ập tới.",
+   "display": "Râu Sáu chạm vào một cái chân gián. Sáu cắn chặt, không buông. Chưa đầy một nhịp thở, cả chục đồng đội đã ập tới.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "cắn chặt",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cho-hang",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Hàng bắt đầu chảy về nhà: hơn ba nghìn món mỗi giờ. Có chuyến đi săn thu hơn ba mươi nghìn món. Shipper ngày sale cũng phải chào thua.",
+   "display": "Hàng bắt đầu chảy về nhà: hơn 3.000 món mỗi giờ. Có chuyến đi săn thu hơn 30.000 món. Shipper ngày sale cũng phải chào thua.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "ba mươi nghìn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "o-ga",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nhưng đường rừng lắm ổ gà. Một cái lỗ thủng trên lá, với Sáu đang vác hàng, sâu như cái giếng. Thế là có con nằm xuống.",
+   "display": "Nhưng đường rừng lắm ổ gà. Một cái lỗ thủng trên lá, với Sáu đang vác hàng, sâu như cái giếng. Thế là có con nằm xuống.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "ổ gà",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "vua-khit",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nó dang chân bịt kín cái lỗ, cho cả đoàn chạy qua lưng. Con nhỏ lấp lỗ nhỏ, con to lấp lỗ to. Lỗ rộng quá thì mấy con cùng lấp.",
+   "display": "Nó dang chân bịt kín cái lỗ, cho cả đoàn chạy qua lưng. Con nhỏ lấp lỗ nhỏ, con to lấp lỗ to. Lỗ rộng quá thì mấy con cùng lấp.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "bịt kín",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vuc",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Rồi Sáu tới mép lá, và đường hết. Trước mặt là một khoảng không. Vệt mùi tiếp tục ở phía bên kia.",
+   "display": "Rồi Sáu tới mép lá, và đường hết. Trước mặt là một khoảng không. Vệt mùi tiếp tục ở phía bên kia.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "khoảng không",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bac-cau",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Một con rướn ra. Con khác bám vào nó rướn tiếp. Chân móc chân, lưng nối lưng, và vực đã có cầu.",
+   "display": "Một con rướn ra. Con khác bám vào nó rướn tiếp. Chân móc chân, lưng nối lưng, và vực đã có cầu.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Chân móc chân",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ba-muoi-giay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Ở Panama, người ta từng gỡ thử cầu của chính loài này. Chỉ ba mươi giây sau, dòng kiến đã chạy lại như cũ.",
+   "display": "Ở Panama, người ta từng gỡ thử cầu của chính loài này. Chỉ 30 giây sau, dòng kiến đã chạy lại như cũ.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "gỡ thử",
+     "volume": 0.2
+    },
+    {
+     "type": "tick-single",
+     "at": "ba mươi giây",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "sau-nhip-cau",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Lần này Sáu làm một nhịp cầu. Bàn chân nối nhau giẫm lên lưng, mà Sáu đứng im. Luật rất gọn: còn bị giẫm nghĩa là còn được cần.",
+   "display": "Lần này Sáu làm một nhịp cầu. Bàn chân nối nhau giẫm lên lưng, mà Sáu đứng im. Luật rất gọn: còn bị giẫm nghĩa là còn được cần."
+  },
+  {
+   "id": "cau-biet-tinh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Cầu càng dài thì đường càng ngắn, nhưng càng tốn kiến. Người ta đo ở loài em họ Ê-xi-tôn ha-ma-tum, cầu nối tới lúc hết lời là dừng. Không con nào cầm máy tính.",
+   "display": "Cầu càng dài thì đường càng ngắn, nhưng càng tốn kiến. Người ta đo ở loài em họ Eciton hamatum, cầu nối tới lúc hết lời là dừng. Không con nào cầm máy tính."
+  },
+  {
+   "id": "cau-tan",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Dòng kiến thưa dần. Chẳng còn ai giẫm lên lưng nữa. Sáu buông chân, và cây cầu tan ra như chưa từng có.",
+   "display": "Dòng kiến thưa dần. Chẳng còn ai giẫm lên lưng nữa. Sáu buông chân, và cây cầu tan ra như chưa từng có.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "buông chân",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khan-gia",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Giữa trưa, rừng xanh ngọc. Trên đầu đạo quân có tiếng đập cánh. Đi đánh trận mà có cả khán giả.",
+   "display": "Giữa trưa, rừng xanh ngọc. Trên đầu đạo quân có tiếng đập cánh. Đi đánh trận mà có cả khán giả.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "đập cánh",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chim-kien",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Đây là một loài chim kiến, quanh mắt có mảng da xanh lơ. Tên vậy nhưng nó không rình kiến. Nó rình những con vật đang bỏ chạy khỏi đàn kiến.",
+   "display": "Đây là một loài chim kiến, quanh mắt có mảng da xanh lơ. Tên vậy nhưng nó không rình kiến. Nó rình những con vật đang bỏ chạy khỏi đàn kiến.",
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "bỏ chạy",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ngo-quan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Vài loài chim còn ghé tổ kiến từ sớm, xem hôm nay có xuất quân không. Y như ta ngó quán phở xem đã mở cửa chưa.",
+   "display": "Vài loài chim còn ghé tổ kiến từ sớm, xem hôm nay có xuất quân không. Y như ta ngó quán phở xem đã mở cửa chưa."
+  },
+  {
+   "id": "ghe-vip",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Ghế ngồi cũng có hạng. Chim to chiếm sát mép mặt trận, nơi nhiều mồi nhất. Chim nhỏ bị đẩy ra chỗ ế.",
+   "display": "Ghế ngồi cũng có hạng. Chim to chiếm sát mép mặt trận, nơi nhiều mồi nhất. Chim nhỏ bị đẩy ra chỗ ế."
+  },
+  {
+   "id": "chim-cuop",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Chim có giúp gì không? Người ta từng đuổi chim ra khỏi vài chỗ để đo thử. Kết quả là chim đang ăn bớt phần của kiến.",
+   "display": "Chim có giúp gì không? Người ta từng đuổi chim ra khỏi vài chỗ để đo thử. Kết quả là chim đang ăn bớt phần của kiến."
+  },
+  {
+   "id": "ruoi-buom",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Sau chim tới ruồi, rồi tới bướm, mà bướm tới để ăn phân chim. Một đạo quân kéo theo nguyên một khu chợ.",
+   "display": "Sau chim tới ruồi, rồi tới bướm, mà bướm tới để ăn phân chim. Một đạo quân kéo theo nguyên một khu chợ."
+  },
+  {
+   "id": "con-so",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Hai vợ chồng nhà nghiên cứu theo dấu đám ăn theo này suốt năm mươi lăm năm. Họ đếm được năm trăm năm mươi bảy loài. Chừng ba trăm loài phải nhờ đàn kiến mới sống nổi.",
+   "display": "Hai vợ chồng nhà nghiên cứu theo dấu đám ăn theo này suốt 55 năm. Họ đếm được 557 loài. Chừng 300 loài phải nhờ đàn kiến mới sống nổi.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "năm trăm năm mươi bảy",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bung-gia",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Có kẻ trốn ngay trong hàng. Ở một loài kiến họ hàng, có con bọ ngoạm vào eo kiến rồi treo mình ở đó, giả làm cái bụng thứ hai.",
+   "display": "Có kẻ trốn ngay trong hàng. Ở một loài kiến họ hàng, có con bọ ngoạm vào eo kiến rồi treo mình ở đó, giả làm cái bụng thứ hai.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "cái bụng thứ hai",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ban-chan-gia",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Ở một loài họ hàng khác nữa, có con ve bám đầu chân kiến, làm luôn bàn chân hộ chủ. Lúc cả nhà móc chân nhau, nó cũng móc.",
+   "display": "Ở một loài họ hàng khác nữa, có con ve bám đầu chân kiến, làm luôn bàn chân hộ chủ. Lúc cả nhà móc chân nhau, nó cũng móc."
+  },
+  {
+   "id": "to-khac",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nắng ngả đỏ. Đầu râu Sáu bắt được mùi của một tổ kiến khác. Hơn nửa khẩu phần của đàn Sáu chính là con non nhà kiến khác.",
+   "display": "Nắng ngả đỏ. Đầu râu Sáu bắt được mùi của một tổ kiến khác. Hơn nửa khẩu phần của đàn Sáu chính là con non nhà kiến khác.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "tổ kiến khác",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "om-con-chay",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Có đàn chẳng đợi đánh. Địch còn cách hơn hai mét, họ đã ôm hết con trèo lên cây.",
+   "display": "Có đàn chẳng đợi đánh. Địch còn cách hơn 2 mét, họ đã ôm hết con trèo lên cây."
+  },
+  {
+   "id": "mai-lo",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vài đàn kiến A-dờ-tê-ca thì như nộp tiền mãi lộ. Họ thả bớt con xuống gốc cây. Đoàn quân xúm lại nhặt rồi đi tiếp, và cái tổ trên cao thoát.",
+   "display": "Vài đàn kiến Azteca thì như nộp tiền mãi lộ. Họ thả bớt con xuống gốc cây. Đoàn quân xúm lại nhặt rồi đi tiếp, và cái tổ trên cao thoát."
+  },
+  {
+   "id": "hon-soi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Có loài tí hon chỉ lấy đúng một viên sỏi tròn, kéo vào bịt cửa. Vừa khít. Nhà không có ai đâu nhé.",
+   "display": "Có loài tí hon chỉ lấy đúng một viên sỏi tròn, kéo vào bịt cửa. Vừa khít. Nhà không có ai đâu nhé.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "Vừa khít",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tran-vao",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Tổ dưới đất này thì không kịp. Quân của Sáu tràn vào từng phòng, bế đi ấu trùng, nhộng và lũ kiến mới nở.",
+   "display": "Tổ dưới đất này thì không kịp. Quân của Sáu tràn vào từng phòng, bế đi ấu trùng, nhộng và lũ kiến mới nở.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "tràn vào",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chua-lai",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Điều lạ là kiến lớn và kiến chúa hầu như không bị đụng tới. Tổ mất gần hết con, nhưng còn mẹ, rồi sẽ đông lại.",
+   "display": "Điều lạ là kiến lớn và kiến chúa hầu như không bị đụng tới. Tổ mất gần hết con, nhưng còn mẹ, rồi sẽ đông lại.",
+   "hold": 0.6
+  },
+  {
+   "id": "hai-dao-quan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Vậy nếu đụng một đạo quân y như mình? Hiếm khi có đại chiến. Mỗi bên đặt lính canh ở ngã ba, xô nhau vài cái, rồi thôi.",
+   "display": "Vậy nếu đụng một đạo quân y như mình? Hiếm khi có đại chiến. Mỗi bên đặt lính canh ở ngã ba, xô nhau vài cái, rồi thôi.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "xô nhau",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "mua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Rồi trời đổ mưa. Giọt lớn rộng bốn tới sáu mi li mét, to hơn cả đứa nhỏ nhất đàn. Nhưng đáng sợ hơn là nước đang rửa trôi vệt mùi.",
+   "display": "Rồi trời đổ mưa. Giọt lớn rộng 4 tới 6 mm, to hơn cả đứa nhỏ nhất đàn. Nhưng đáng sợ hơn là nước đang rửa trôi vệt mùi.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "đổ mưa",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mat-duong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Thường thì chỉ vài phút sau, kiến dò lại được đường. Nhưng lần này, nhóm của Sáu đã bị cắt khỏi đoàn.",
+   "display": "Thường thì chỉ vài phút sau, kiến dò lại được đường. Nhưng lần này, nhóm của Sáu đã bị cắt khỏi đoàn.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "bị cắt",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "con-di-truoc",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Mất vệt mùi, Sáu còn một luật cuối cùng: bám theo đứa đi trước. Khổ nỗi, đứa đi trước cũng đang bám theo đứa đi trước nó.",
+   "display": "Mất vệt mùi, Sáu còn một luật cuối cùng: bám theo đứa đi trước. Khổ nỗi, đứa đi trước cũng đang bám theo đứa đi trước nó."
+  },
+  {
+   "id": "gap-duoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Rồi con đầu hàng bắt được một vệt mùi mới tinh. Nó mừng quá, bám theo ngay. Đó là cái đuôi của chính đoàn mình.",
+   "display": "Rồi con đầu hàng bắt được một vệt mùi mới tinh. Nó mừng quá, bám theo ngay. Đó là cái đuôi của chính đoàn mình.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "cái đuôi",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "vong-khep",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Vòng đã khép. Càng đi, mùi càng đậm. Mùi càng đậm, càng không con nào rời đi. Cái luật từng dựng nên đường cao tốc, giờ thành cái bẫy.",
+   "display": "Vòng đã khép. Càng đi, mùi càng đậm. Mùi càng đậm, càng không con nào rời đi. Cái luật từng dựng nên đường cao tốc, giờ thành cái bẫy.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "cái bẫy",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vong-xoay-chet",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Người ta gọi nó là vòng xoáy chết. Bị tách khỏi đàn, kiến có thể chạy vòng như thế tới lúc kiệt sức mà chết.",
+   "display": "Người ta gọi nó là vòng xoáy chết. Bị tách khỏi đàn, kiến có thể chạy vòng như thế tới lúc kiệt sức mà chết.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "vòng xoáy chết",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "beebe",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Hơn một trăm năm trước, ở Guy-a-na, nhà tự nhiên học Uy-li-am Bi-bi đo được một vòng dài gần ba trăm bảy mươi mét. Mỗi con đi hết một vòng mất chừng hai tiếng rưỡi.",
+   "display": "Hơn 100 năm trước, ở Guyana, nhà tự nhiên học William Beebe đo được một vòng dài gần 370 mét. Mỗi con đi hết một vòng mất chừng 2 tiếng rưỡi.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "một trăm năm",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ca-dem",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Chúng đi cả buổi chiều. Nửa đêm vẫn đi. Sang sáng hôm sau, nhiều con đã đánh rơi cả ấu trùng đang bế.",
+   "display": "Chúng đi cả buổi chiều. Nửa đêm vẫn đi. Sang sáng hôm sau, nhiều con đã đánh rơi cả ấu trùng đang bế.",
+   "hold": 0.5
+  },
+  {
+   "id": "khong-re",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Vậy mà không con nào rẽ ra lấy một bước. Vì với chúng, chưa bao giờ đường lại rõ đến thế.",
+   "display": "Vậy mà không con nào rẽ ra lấy một bước. Vì với chúng, chưa bao giờ đường lại rõ đến thế.",
+   "hold": 1.4
+  },
+  {
+   "id": "con-met",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Thứ phá được cái vòng của Bi-bi lại chẳng phải một con thông minh. Đó là một con mệt lả, đi lệch.",
+   "display": "Thứ phá được cái vòng của Beebe lại chẳng phải một con thông minh. Đó là một con mệt lả, đi lệch.",
+   "hold": 0.4
+  },
+  {
+   "id": "sau-lech",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Trong chuyện của ta, con đó là Sáu. Chân rã rời, râu trái quặp, Sáu trượt khỏi vệt mùi, sang trái một chút.",
+   "display": "Trong chuyện của ta, con đó là Sáu. Chân rã rời, râu trái quặp, Sáu trượt khỏi vệt mùi, sang trái một chút.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "trượt khỏi",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bung-vong",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Một con ngửi thấy vệt mới, rẽ theo. Rồi ba con. Rồi cả vòng bung ra, như cuộn len bị kéo trúng đầu sợi.",
+   "display": "Một con ngửi thấy vệt mới, rẽ theo. Rồi ba con. Rồi cả vòng bung ra, như cuộn len bị kéo trúng đầu sợi.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "bung ra",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "noi-that",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Nói cho công bằng, đây là đoạn kết có hậu. Đàn của Bi-bi tản vào rừng, và không ai biết họ có sống nổi không.",
+   "display": "Nói cho công bằng, đây là đoạn kết có hậu. Đàn của Beebe tản vào rừng, và không ai biết họ có sống nổi không.",
+   "hold": 0.4
+  },
+  {
+   "id": "gap-dan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Phía trước, râu Sáu chạm phải một vệt mùi dày cộm. Cả đàn đang dọn nhà.",
+   "display": "Phía trước, râu Sáu chạm phải một vệt mùi dày cộm. Cả đàn đang dọn nhà.",
+   "hold": 1,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "dày cộm",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "don-nha",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Chuyến dọn nhà kéo dài sáu tới tám tiếng, phần lớn trong đêm, nhiều khi đi hơn một trăm mét. Kiến thợ lớn bế ấu trùng, mỗi con một đứa.",
+   "display": "Chuyến dọn nhà kéo dài 6 tới 8 tiếng, phần lớn trong đêm, nhiều khi đi hơn 100 mét. Kiến thợ lớn bế ấu trùng, mỗi con một đứa."
+  },
+  {
+   "id": "kien-chua",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Giữa dòng là kiến chúa. Không có cánh, bà ấy cũng phải đi bộ, với vài chục chị lính vây kín chung quanh.",
+   "display": "Giữa dòng là kiến chúa. Không có cánh, bà ấy cũng phải đi bộ, với vài chục chị lính vây kín chung quanh.",
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "kiến chúa",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "khach-tro",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đám khách trọ cũng dọn theo: bọ, ve, ruồi. Chẳng ai đóng tiền nhà, nhưng ai cũng nhớ lịch chuyển.",
+   "display": "Đám khách trọ cũng dọn theo: bọ, ve, ruồi. Chẳng ai đóng tiền nhà, nhưng ai cũng nhớ lịch chuyển."
+  },
+  {
+   "id": "chu-ky",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Khoảng hai tuần, gần như đêm nào họ cũng dọn. Rồi nghỉ chừng ba tuần chờ lứa mới lớn, rồi lại lên đường.",
+   "display": "Khoảng 2 tuần, gần như đêm nào họ cũng dọn. Rồi nghỉ chừng 3 tuần chờ lứa mới lớn, rồi lại lên đường."
+  },
+  {
+   "id": "mong-nha",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Tới nơi, một con móc chân vào khúc gỗ. Con khác móc vào nó. Sợi này nối sợi kia, và cái chum lại hiện ra.",
+   "display": "Tới nơi, một con móc chân vào khúc gỗ. Con khác móc vào nó. Sợi này nối sợi kia, và cái chum lại hiện ra."
+  },
+  {
+   "id": "vien-gach",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Sáu trèo lên, móc cả sáu chân vào sáu đứa hàng xóm. Ban ngày là thợ săn, là nhịp cầu. Bây giờ Sáu là một viên gạch.",
+   "display": "Sáu trèo lên, móc cả sáu chân vào sáu đứa hàng xóm. Ban ngày là thợ săn, là nhịp cầu. Bây giờ Sáu là một viên gạch.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "sáu chân",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "y-nghia",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Trong nhà này chẳng con nào biết hết câu chuyện. Đi theo nhau làm nên đạo quân. Còn lúc cả đạo quân lạc, có khi phải nhờ một đứa đi chệch.",
+   "display": "Trong nhà này chẳng con nào biết hết câu chuyện. Đi theo nhau làm nên đạo quân. Còn lúc cả đạo quân lạc, có khi phải nhờ một đứa đi chệch.",
+   "hold": 0.8
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Vài tiếng nữa trời lại hửng, và ngôi nhà lại tan ra. Đâu đó trong bức tường, một cái râu quặp khẽ động đậy.",
+   "display": "Vài tiếng nữa trời lại hửng, và ngôi nhà lại tan ra. Đâu đó trong bức tường, một cái râu quặp khẽ động đậy.",
+   "hold": 2.2,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "động đậy",
+     "volume": 0.22
+    }
+   ]
+  }
+ ]
+}

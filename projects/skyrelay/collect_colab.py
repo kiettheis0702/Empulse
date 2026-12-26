@@ -33,7 +33,9 @@ def read_out():
     return rows,data
 
 def collect(rows,data):
-    for text in rows:
+    # The synced notebook may replace a large output with a placeholder.
+    stdout = W/'colab'/'exported.txt'
+    for text in rows+(stdout.read_text(encoding='utf8').splitlines() if stdout.exists() else []):
         m=re.search(r'EXPORTED (skyrelay-(?:throw|dive)\.mp4) (\d+) ([a-f0-9]{64})',text)
         if not m:continue
         name,length,sha=m.groups()
@@ -65,7 +67,7 @@ while True:
     except (OSError,ValueError):
         if not opts.seconds: raise
     if time.monotonic()>=limit:break
-    time.sleep(min(limit-time.monotonic(),12))
+    time.sleep(max(0,min(limit-time.monotonic(),12)))
 print('Saved',datetime.fromtimestamp(mtime).isoformat(timespec='seconds'),'now',datetime.now().isoformat(timespec='seconds'))
 print('\n'.join(rows[-5:]))
 (W/'colab'/'progress.log').write_text('\n'.join(rows),encoding='utf8')

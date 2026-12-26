@@ -1,0 +1,978 @@
+{
+ "title": "Two Satellites Crashed. Nobody Was Driving.",
+ "slug": "yt-rac-quy-dao",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "A",
+  "bpm": 88,
+  "lead": "pluck",
+  "seed": 2251
+ },
+ "scenes": [
+  {
+   "id": "nga-tu-dem",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Tenth of February, two thousand nine, high above Siberia. Two vehicles are heading for the same crossing. Neither one is slowing down.",
+   "display": "10 February 2009, high above Siberia. Two vehicles are heading for the same crossing. Neither one is slowing down.",
+   "vi": "Mười tháng hai năm hai nghìn lẻ chín, trên bầu trời Siberia. Hai phương tiện đang lao tới cùng một giao lộ. Chẳng bên nào giảm tốc.",
+   "vi_display": "10/2/2009, trên bầu trời Siberia. Hai phương tiện đang lao tới cùng một giao lộ. Chẳng bên nào giảm tốc.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Tenth",
+     "volume": 0.25
+    },
+    {
+     "type": "riser-short-1s",
+     "at": "Neither one",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cham",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Impact, at forty-two thousand kilometers an hour. The whole crash is over in less than a thousandth of a second.",
+   "display": "Impact, at 42,000 km/h. The whole crash is over in less than a thousandth of a second.",
+   "vi": "Va chạm, ở bốn mươi hai nghìn ki lô mét một giờ. Cả vụ xong trong chưa tới một phần nghìn giây.",
+   "vi_display": "Va chạm, ở 42.000 km/h. Cả vụ xong trong chưa tới một phần nghìn giây.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "Impact",
+     "volume": 0.35
+    },
+    {
+     "type": "snap-glass",
+     "at": "whole crash",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "im-lang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "There is no bang, because up there is almost no air. Down on the ground, a few reindeer keep chewing.",
+   "display": "There is no bang, because up there is almost no air. Down on the ground, a few reindeer keep chewing.",
+   "vi": "Không có tiếng nổ nào, vì trên đó gần như không có không khí. Dưới mặt đất, mấy con tuần lộc vẫn nhai.",
+   "hold": 0.6
+  },
+  {
+   "id": "thanh-tra",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Every traffic accident needs a report. So somebody has to go up there with cones, tape, and a pen that works in space.",
+   "display": "Every traffic accident needs a report. So somebody has to go up there with cones, tape, and a pen that works in space.",
+   "vi": "Tai nạn giao thông nào cũng cần biên bản. Thế là phải có người lên đó, mang theo cọc tiêu, dây chắn và cây bút viết được ngoài vũ trụ.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "somebody",
+     "volume": 0.2
+    },
+    {
+     "type": "click-mechanical",
+     "at": "pen",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "to-khai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The form looks easy. Vehicles, speed, skid marks, witnesses. And at the bottom, one small box: driver at fault.",
+   "display": "The form looks easy. Vehicles, speed, skid marks, witnesses. And at the bottom, one small box: driver at fault.",
+   "vi": "Tờ biên bản trông dễ ợt. Phương tiện, tốc độ, vết trượt, nhân chứng. Và dưới cùng là một ô nhỏ: tài xế có lỗi.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "form",
+     "volume": 0.25
+    },
+    {
+     "type": "question-curious",
+     "at": "driver at fault",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "xe-mot",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vehicle one: Iridium thirty-three. Eleven years old, four meters tall, and busy at work. It passes along calls from satellite phones.",
+   "display": "Vehicle one: Iridium 33. 11 years old, 4 meters tall, and busy at work. It passes along calls from satellite phones.",
+   "vi": "Phương tiện số một: Iridium ba mươi ba. Mười một tuổi, cao bốn mét, đang giữa ca làm. Nó chuyển cuộc gọi cho điện thoại vệ tinh.",
+   "vi_display": "Phương tiện số một: Iridium 33. 11 tuổi, cao 4 m, đang giữa ca làm. Nó chuyển cuộc gọi cho điện thoại vệ tinh.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "Iridium",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-message",
+     "at": "calls",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "doi-66",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It works in a team of sixty-six, spread around the planet. Each one hands your call to the next, like people passing buckets of water to a fire.",
+   "display": "It works in a team of 66, spread around the planet. Each one hands your call to the next, like people passing buckets of water to a fire.",
+   "vi": "Nó làm trong một đội sáu mươi sáu chiếc, rải quanh hành tinh. Chiếc này chuyền cuộc gọi cho chiếc kia, như người ta chuyền xô nước chữa cháy.",
+   "vi_display": "Nó làm trong một đội 66 chiếc, rải quanh hành tinh. Chiếc này chuyền cuộc gọi cho chiếc kia, như người ta chuyền xô nước chữa cháy.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "sixty-six",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "xe-hai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vehicle two: Cosmos twenty-two fifty-one. Nine hundred kilograms, launched in nineteen ninety-three to carry military messages.",
+   "display": "Vehicle two: Cosmos 2251. 900 kilograms, launched in 1993 to carry military messages.",
+   "vi": "Phương tiện số hai: Cosmos hai hai năm một. Chín trăm ki lô gam, phóng năm một chín chín ba để chuyển tin quân sự.",
+   "vi_display": "Phương tiện số hai: Cosmos 2251. 900 kg, phóng năm 1993 để chuyển tin quân sự.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "launched",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "tat-may",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "About two years later, it stopped working. Nobody came to collect it. Back then, there was no way to.",
+   "display": "About two years later, it stopped working. Nobody came to collect it. Back then, there was no way to.",
+   "vi": "Khoảng hai năm sau, nó ngừng hoạt động. Không ai lên đón nó về. Hồi đó cũng chẳng có cách nào.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "stopped working",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "xe-chet",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "On Earth, a dead car stays where you leave it. In orbit, a dead satellite keeps driving, at twenty-seven thousand kilometers an hour, with the lights off.",
+   "display": "On Earth, a dead car stays where you leave it. In orbit, a dead satellite keeps driving, at 27,000 km/h, with the lights off.",
+   "vi": "Dưới đất, chiếc xe chết máy nằm yên chỗ bạn bỏ nó. Trên quỹ đạo, vệ tinh chết vẫn chạy tiếp, hai mươi bảy nghìn ki lô mét một giờ, đèn tắt ngóm.",
+   "vi_display": "Dưới đất, chiếc xe chết máy nằm yên chỗ bạn bỏ nó. Trên quỹ đạo, vệ tinh chết vẫn chạy tiếp, 27.000 km/h, đèn tắt ngóm.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "In orbit",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "cung-que",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "One was American. One was Russian. And they had more in common than you might think: both rode to space on Russian rockets.",
+   "display": "One was American. One was Russian. And they had more in common than you might think: both rode to space on Russian rockets.",
+   "vi": "Một chiếc của Mỹ. Một chiếc của Nga. Nhưng hai bên gần gũi hơn bạn tưởng: cả hai đều lên vũ trụ bằng tên lửa Nga.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "both rode",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "con-duong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Now, the road. Seven hundred eighty kilometers up, there are no lanes, no traffic lights, and no brakes.",
+   "display": "Now, the road. 780 km up, there are no lanes, no traffic lights, and no brakes.",
+   "vi": "Giờ tới con đường. Ở độ cao bảy trăm tám mươi ki lô mét, không có làn xe, không đèn giao thông, và không có phanh.",
+   "vi_display": "Giờ tới con đường. Ở độ cao 780 km, không có làn xe, không đèn giao thông, và không có phanh.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "lanes",
+     "volume": 0.18
+    },
+    {
+     "type": "error-buzzer-clean",
+     "at": "no brakes",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "giao-lo",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "One orbit ran almost over the poles. The other leaned to one side. They crossed at nearly a right angle, and both vehicles came around every hundred minutes.",
+   "display": "One orbit ran almost over the poles. The other leaned to one side. They crossed at nearly a right angle, and both vehicles came around every 100 minutes.",
+   "vi": "Một quỹ đạo chạy gần như qua hai cực. Quỹ đạo kia nghiêng sang một bên. Chúng cắt nhau gần vuông góc, và cứ một trăm phút cả hai xe lại vòng về.",
+   "vi_display": "Một quỹ đạo chạy gần như qua hai cực. Quỹ đạo kia nghiêng sang một bên. Chúng cắt nhau gần vuông góc, và cứ 100 phút cả hai xe lại vòng về.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "right angle",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tam-muoi-nghin",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The dead one had gone around more than eighty thousand times without a crash. It only takes one lap with the wrong timing.",
+   "display": "The dead one had gone around more than 80,000 times without a crash. It only takes one lap with the wrong timing.",
+   "vi": "Chiếc đã chết chạy hơn tám mươi nghìn vòng mà chưa đâm vào ai. Chỉ cần một vòng sai nhịp là đủ.",
+   "vi_display": "Chiếc đã chết chạy hơn 80.000 vòng mà chưa đâm vào ai. Chỉ cần một vòng sai nhịp là đủ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "only takes one",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vet-truot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The inspector looks for skid marks. There are none. Nobody tried to stop.",
+   "display": "The inspector looks for skid marks. There are none. Nobody tried to stop.",
+   "vi": "Thanh tra đi tìm vết trượt. Không có vết nào. Chẳng ai phanh cả.",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "none",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "nhan-chung",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But here is a witness. A small screw, five grams. This morning it was holding a panel in place. Now it is traveling alone.",
+   "display": "But here is a witness. A small screw, 5 grams. This morning it was holding a panel in place. Now it is traveling alone.",
+   "vi": "Nhưng có một nhân chứng. Một con ốc nhỏ, năm gam. Sáng nay nó còn giữ một tấm vỏ. Giờ nó đi một mình.",
+   "vi_display": "Nhưng có một nhân chứng. Một con ốc nhỏ, 5 gam. Sáng nay nó còn giữ một tấm vỏ. Giờ nó đi một mình.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "witness",
+     "volume": 0.22
+    },
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "This morning",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "nang-luong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Five grams does not sound like much. At ten kilometers a second, it hits like a family car doing almost seventy kilometers an hour.",
+   "display": "5 grams does not sound like much. At 10 km/s, it hits like a family car doing almost 70 km/h.",
+   "vi": "Năm gam nghe chẳng đáng gì. Nhưng ở mười ki lô mét một giây, nó đập mạnh như chiếc xe hơi gia đình chạy gần bảy mươi cây số giờ.",
+   "vi_display": "5 gam nghe chẳng đáng gì. Nhưng ở 10 km/s, nó đập mạnh như chiếc xe hơi gia đình chạy gần 70 km/h.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "it hits",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "dem-manh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "On the ground, radars start counting. More than eight hundred large pieces by the end of March. In the years after, more than two thousand three hundred.",
+   "display": "On the ground, radars start counting. More than 800 large pieces by the end of March. In the years after, more than 2,300.",
+   "vi": "Dưới đất, ra đa bắt đầu đếm. Hết tháng ba, hơn tám trăm mảnh lớn. Những năm sau đó, hơn hai nghìn ba trăm.",
+   "vi_display": "Dưới đất, ra đa bắt đầu đếm. Hết tháng 3, hơn 800 mảnh lớn. Những năm sau đó, hơn 2.300.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "counting",
+     "volume": 0.2
+    },
+    {
+     "type": "tick-single",
+     "at": "eight hundred",
+     "volume": 0.2
+    },
+    {
+     "type": "tick-single",
+     "at": "two thousand",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hai-vong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "After three hours, the pieces are stretched along both orbits, like two strings of broken glass. After some months, the strings begin to spread sideways.",
+   "display": "After 3 hours, the pieces are stretched along both orbits, like two strings of broken glass. After some months, the strings begin to spread sideways.",
+   "vi": "Sau ba giờ, các mảnh đã kéo dài theo cả hai quỹ đạo, như hai chuỗi thủy tinh vỡ. Vài tháng sau, hai chuỗi ấy bắt đầu loang sang hai bên.",
+   "vi_display": "Sau 3 giờ, các mảnh đã kéo dài theo cả hai quỹ đạo, như hai chuỗi thủy tinh vỡ. Vài tháng sau, hai chuỗi ấy bắt đầu loang sang hai bên.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "broken glass",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "chang-day",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So the inspector cannot close off the accident scene. The scene is now a shell around the whole Earth, and it keeps moving.",
+   "display": "So the inspector cannot close off the accident scene. The scene is now a shell around the whole Earth, and it keeps moving.",
+   "vi": "Nên thanh tra không thể chăng dây quanh hiện trường. Hiện trường giờ là một cái vỏ bọc cả Trái Đất, và nó vẫn đang chạy.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "inspector",
+     "volume": 0.2
+    },
+    {
+     "type": "snap-glass",
+     "at": "keeps moving",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "tram",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In two thousand eleven, a piece of Cosmos came too close to the space station, and the station moved aside. A year later came another, too late to dodge. The crew waited in their escape ships.",
+   "display": "In 2011, a piece of Cosmos came too close to the space station, and the station moved aside. A year later came another, too late to dodge. The crew waited in their escape ships.",
+   "vi": "Năm hai nghìn mười một, một mảnh Cosmos áp sát trạm vũ trụ, và trạm phải dạt sang bên. Năm sau lại một mảnh nữa, không kịp né. Phi hành đoàn chui vào tàu thoát hiểm ngồi chờ.",
+   "vi_display": "Năm 2011, một mảnh Cosmos áp sát trạm vũ trụ, và trạm phải dạt sang bên. Năm sau lại một mảnh nữa, không kịp né. Phi hành đoàn chui vào tàu thoát hiểm ngồi chờ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "too close",
+     "volume": 0.2
+    },
+    {
+     "type": "heartbeat-suspense",
+     "at": "waited",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mo-cua",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Time for that small box at the bottom. Who was driving vehicle two? The inspector knocks, and opens the door.",
+   "display": "Time for that small box at the bottom. Who was driving vehicle two? The inspector knocks, and opens the door.",
+   "vi": "Đến lúc điền cái ô nhỏ dưới cùng. Ai lái phương tiện số hai? Thanh tra gõ cửa, rồi mở ra.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "knocks",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "ghe-trong",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Nobody. For about fourteen years, nobody had controlled this satellite. It had no engine, so even a perfect warning could not have moved it.",
+   "display": "Nobody. For about 14 years, nobody had controlled this satellite. It had no engine, so even a perfect warning could not have moved it.",
+   "vi": "Không có ai. Khoảng mười bốn năm rồi chẳng ai điều khiển vệ tinh này. Nó không có động cơ, nên có báo trước chính xác đến mấy nó cũng chẳng nhúc nhích.",
+   "vi_display": "Không có ai. Khoảng 14 năm rồi chẳng ai điều khiển vệ tinh này. Nó không có động cơ, nên có báo trước chính xác đến mấy nó cũng chẳng nhúc nhích.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "Nobody",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "xe-con-song",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Then it must be vehicle one. It was awake. It had thrusters. It could have moved out of the way.",
+   "display": "Then it must be vehicle one. It was awake. It had thrusters. It could have moved out of the way.",
+   "vi": "Vậy chắc là phương tiện số một. Nó còn thức. Nó có động cơ đẩy. Nó tránh được mà.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "vehicle one",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "chuong-bao",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "True. But nobody told it to. Warnings used to come every day. There were so many, and they were so rough, that at some point they stopped.",
+   "display": "True. But nobody told it to. Warnings used to come every day. There were so many, and they were so rough, that at some point they stopped.",
+   "vi": "Đúng. Nhưng chẳng ai bảo nó tránh. Trước đó ngày nào cũng có cảnh báo. Nhiều quá mà lại quá áng chừng, nên đến một lúc người ta ngừng luôn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "Warnings",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "hang-152",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "A public list still tried to predict close passes. That week, it showed about a thousand for the Iridium team alone. On the last list, this one was number one hundred fifty-two.",
+   "display": "A public list still tried to predict close passes. That week, it showed about 1,000 for the Iridium team alone. On the last list, this one was number 152.",
+   "vi": "Vẫn có một danh sách công khai dự báo các lần áp sát. Tuần ấy, riêng đội Iridium đã có khoảng một nghìn lượt. Ở bản cuối cùng, vụ này đứng thứ một trăm năm mươi hai.",
+   "vi_display": "Vẫn có một danh sách công khai dự báo các lần áp sát. Tuần ấy, riêng đội Iridium đã có khoảng 1.000 lượt. Ở bản cuối cùng, vụ này đứng thứ 152.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "list",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hai-ban-do",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Better maps existed. The American and Russian militaries were both tracking both objects. Neither one was checking this pair.",
+   "display": "Better maps existed. The American and Russian militaries were both tracking both objects. Neither one was checking this pair.",
+   "vi": "Có những tấm bản đồ chính xác hơn. Quân đội Mỹ và Nga đều theo dõi cả hai vật. Nhưng không bên nào kiểm tra cặp này.",
+   "hold": 0.2
+  },
+  {
+   "id": "cuon-luat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So the inspector opens the law book. For a crash in orbit, you pay if you were at fault. The treaty never explains what at fault means.",
+   "display": "So the inspector opens the law book. For a crash in orbit, you pay if you were at fault. The treaty never explains what at fault means.",
+   "vi": "Thanh tra bèn mở sách luật. Va chạm trên quỹ đạo thì ai có lỗi người đó đền. Nhưng hiệp ước không hề giải thích thế nào là có lỗi.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "law book",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "o-trong",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Two satellites, and nobody to write down. The inspector is about to leave the box empty.",
+   "display": "Two satellites, and nobody to write down. The inspector is about to leave the box empty.",
+   "vi": "Hai vệ tinh, mà chẳng có tên ai để ghi. Thanh tra định bỏ trống cái ô.",
+   "hold": 0.4
+  },
+  {
+   "id": "tua-lai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then it looks at the clock again. The crash took a thousandth of a second. The accident took fourteen years.",
+   "display": "Then it looks at the clock again. The crash took a thousandth of a second. The accident took 14 years.",
+   "vi": "Rồi nó nhìn lại đồng hồ. Cú đâm mất một phần nghìn giây. Còn vụ tai nạn kéo dài mười bốn năm.",
+   "vi_display": "Rồi nó nhìn lại đồng hồ. Cú đâm mất một phần nghìn giây. Còn vụ tai nạn kéo dài 14 năm.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "looks at the clock",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "ngay-bo-lai",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "It began on an ordinary day in the nineties, when a machine stopped answering and stayed on the road. No international guideline said it should not.",
+   "display": "It began on an ordinary day in the nineties, when a machine stopped answering and stayed on the road. No international guideline said it should not.",
+   "vi": "Nó bắt đầu vào một ngày bình thường thập niên chín mươi, khi một cỗ máy thôi trả lời và nằm lại trên đường. Khi ấy chưa có hướng dẫn quốc tế nào bảo không được.",
+   "vi_display": "Nó bắt đầu vào một ngày bình thường thập niên 90, khi một cỗ máy thôi trả lời và nằm lại trên đường. Khi ấy chưa có hướng dẫn quốc tế nào bảo không được.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "stopped answering",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "thoi-quen",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It was never just one country. Everyone who went to space left something behind. The driver at fault is not a person. It is a habit.",
+   "display": "It was never just one country. Everyone who went to space left something behind. The driver at fault is not a person. It is a habit.",
+   "vi": "Và chưa bao giờ chỉ là một nước. Ai lên vũ trụ cũng bỏ lại thứ gì đó. Tài xế có lỗi không phải một người. Đó là một thói quen.",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "habit",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bai-xe",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Look how far that habit has gone. Nearly twenty thousand satellites are up there right now. About four thousand of them no longer work.",
+   "display": "Look how far that habit has gone. Nearly 20,000 satellites are up there right now. About 4,000 of them no longer work.",
+   "vi": "Xem thói quen ấy đã đi xa tới đâu. Ngay lúc này có gần hai mươi nghìn vệ tinh trên đó. Khoảng bốn nghìn chiếc không còn hoạt động.",
+   "vi_display": "Xem thói quen ấy đã đi xa tới đâu. Ngay lúc này có gần 20.000 vệ tinh trên đó. Khoảng 4.000 chiếc không còn hoạt động.",
+   "hold": 0.2
+  },
+  {
+   "id": "dem-tat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Add the old rocket stages and the broken pieces, and we are tracking almost forty-eight thousand objects. That is only what we can see from the ground.",
+   "display": "Add the old rocket stages and the broken pieces, and we are tracking almost 48,000 objects. That is only what we can see from the ground.",
+   "vi": "Cộng cả tầng tên lửa cũ và mảnh vỡ, ta đang theo dõi gần bốn mươi tám nghìn vật. Đó mới chỉ là những gì thấy được từ mặt đất.",
+   "vi_display": "Cộng cả tầng tên lửa cũ và mảnh vỡ, ta đang theo dõi gần 48.000 vật. Đó mới chỉ là những gì thấy được từ mặt đất.",
+   "hold": 0.2
+  },
+  {
+   "id": "mot-phan",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Pieces bigger than a centimeter: about one and a half million, models say. Any one of them could end a satellite.",
+   "display": "Pieces bigger than a centimeter: about 1.5 million, models say. Any one of them could end a satellite.",
+   "vi": "Mảnh lớn hơn một xăng ti mét: khoảng một triệu rưỡi, theo mô hình tính toán. Mảnh nào trong số đó cũng đủ làm hỏng một vệ tinh.",
+   "vi_display": "Mảnh lớn hơn 1 cm: khoảng 1,5 triệu, theo mô hình tính toán. Mảnh nào trong số đó cũng đủ làm hỏng một vệ tinh.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "end a satellite",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "co-y",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Some wrecks were no accident. Four countries have blown up satellites in weapons tests. In two thousand twenty-two, one hundred fifty-five countries voted to call for an end to one kind of test.",
+   "display": "Some wrecks were no accident. Four countries have blown up satellites in weapons tests. In 2022, 155 countries voted to call for an end to one kind of test.",
+   "vi": "Có những vụ không phải tai nạn. Bốn nước từng bắn nổ vệ tinh để thử vũ khí. Năm hai nghìn hai mươi hai, một trăm năm mươi lăm nước bỏ phiếu kêu gọi chấm dứt một kiểu thử như thế.",
+   "vi_display": "Có những vụ không phải tai nạn. Bốn nước từng bắn nổ vệ tinh để thử vũ khí. Năm 2022, 155 nước bỏ phiếu kêu gọi chấm dứt một kiểu thử như thế.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "blown up",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ne-nhau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So the living ones dodge. In one year, the satellites of the largest fleet moved aside more than three hundred fifty thousand times.",
+   "display": "So the living ones dodge. In one year, the satellites of the largest fleet moved aside more than 350,000 times.",
+   "vi": "Nên những chiếc còn sống phải né. Trong một năm, riêng đội vệ tinh đông nhất đã né hơn ba trăm năm mươi nghìn lần.",
+   "vi_display": "Nên những chiếc còn sống phải né. Trong một năm, riêng đội vệ tinh đông nhất đã né hơn 350.000 lần.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "dodge",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "khong-ne",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The dead ones never move aside. Everybody else has to do it for them.",
+   "display": "The dead ones never move aside. Everybody else has to do it for them.",
+   "vi": "Những chiếc đã chết thì không bao giờ tránh. Mọi người phải tránh thay chúng.",
+   "hold": 0.4
+  },
+  {
+   "id": "kessler",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In nineteen seventy-eight, two NASA scientists saw where this leads. A crash makes pieces. The pieces make more crashes. Today it is called the Kessler syndrome.",
+   "display": "In 1978, two NASA scientists saw where this leads. A crash makes pieces. The pieces make more crashes. Today it is called the Kessler syndrome.",
+   "vi": "Năm một chín bảy tám, hai nhà khoa học NASA thấy trước chuyện này đi về đâu. Đâm nhau sinh mảnh vỡ. Mảnh vỡ lại sinh thêm vụ đâm. Ngày nay nó có tên: hội chứng Kessler.",
+   "vi_display": "Năm 1978, hai nhà khoa học NASA thấy trước chuyện này đi về đâu. Đâm nhau sinh mảnh vỡ. Mảnh vỡ lại sinh thêm vụ đâm. Ngày nay nó có tên: hội chứng Kessler.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "pieces make",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ban-phim",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "In the movie version, it takes one afternoon. One hit, then ten, then a thousand, and by dinner the sky is closed.",
+   "display": "In the movie version, it takes one afternoon. One hit, then ten, then a thousand, and by dinner the sky is closed.",
+   "vi": "Trong phim, chuyện ấy gói gọn một buổi chiều. Một cú, rồi mười, rồi một nghìn, tới bữa tối thì bầu trời đóng cửa.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "One hit",
+     "volume": 0.3
+    },
+    {
+     "type": "bass-impact",
+     "at": "closed",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ban-that",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The real version is slow. It takes decades, maybe centuries. That does not make it harmless. It makes it easy to ignore.",
+   "display": "The real version is slow. It takes decades, maybe centuries. That does not make it harmless. It makes it easy to ignore.",
+   "vi": "Bản thật thì chậm. Nó mất hàng chục năm, có khi hàng thế kỷ. Chậm không có nghĩa là vô hại. Chậm nghĩa là dễ bị lờ đi.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "real version",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mo-hinh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In two thousand six, NASA scientists ran a model with no more launches, ever. For about fifty years, the junk stayed level. Then it began to grow on its own.",
+   "display": "In 2006, NASA scientists ran a model with no more launches, ever. For about 50 years, the junk stayed level. Then it began to grow on its own.",
+   "vi": "Năm hai nghìn lẻ sáu, các nhà khoa học NASA chạy một mô hình không còn ai phóng tên lửa. Khoảng năm mươi năm đầu, lượng rác giữ nguyên. Rồi nó tự tăng lên.",
+   "vi_display": "Năm 2006, các nhà khoa học NASA chạy một mô hình không còn ai phóng tên lửa. Khoảng 50 năm đầu, lượng rác giữ nguyên. Rồi nó tự tăng lên.",
+   "hold": 0.2
+  },
+  {
+   "id": "cai-cay",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In that model, a big crash came about once every twenty years. You could plant a tree after one, and sit in its shade before the next.",
+   "display": "In that model, a big crash came about once every 20 years. You could plant a tree after one, and sit in its shade before the next.",
+   "vi": "Trong mô hình ấy, khoảng hai mươi năm mới có một vụ đâm lớn. Bạn trồng một cái cây sau vụ này, thì kịp ngồi dưới bóng nó trước vụ sau.",
+   "vi_display": "Trong mô hình ấy, khoảng 20 năm mới có một vụ đâm lớn. Bạn trồng một cái cây sau vụ này, thì kịp ngồi dưới bóng nó trước vụ sau.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "plant a tree",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ta-van-phong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But we did not stop launching. In Europe's newest report, the runaway growth shows up much earlier than before.",
+   "display": "But we did not stop launching. In Europe's newest report, the runaway growth shows up much earlier than before.",
+   "vi": "Nhưng ta đâu có ngừng phóng. Trong báo cáo mới nhất của châu Âu, đà tăng mất kiểm soát hiện ra sớm hơn nhiều so với các bản trước.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "runaway",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "do-cao",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "How long junk stays depends on how high it is. Below six hundred kilometers, thin air pulls it down within years. At eight hundred, it often takes centuries.",
+   "display": "How long junk stays depends on how high it is. Below 600 km, thin air pulls it down within years. At 800, it often takes centuries.",
+   "vi": "Rác ở lại bao lâu là tùy độ cao. Dưới sáu trăm ki lô mét, lớp khí mỏng kéo nó xuống trong vài năm. Ở tám trăm, thường mất hàng thế kỷ.",
+   "vi_display": "Rác ở lại bao lâu là tùy độ cao. Dưới 600 km, lớp khí mỏng kéo nó xuống trong vài năm. Ở 800, thường mất hàng thế kỷ.",
+   "hold": 0.2
+  },
+  {
+   "id": "bay-phan-muoi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And here the inspector finds good news. Of all the pieces tracked from this crash, about seven in ten have already fallen and burned. About seven hundred remain.",
+   "display": "And here the inspector finds good news. Of all the pieces tracked from this crash, about 7 in 10 have already fallen and burned. About 700 remain.",
+   "vi": "Và ở đây thanh tra gặp tin tốt. Trong số các mảnh theo dõi được từ vụ này, khoảng bảy phần mười đã rơi và cháy hết. Còn lại khoảng bảy trăm.",
+   "vi_display": "Và ở đây thanh tra gặp tin tốt. Trong số các mảnh theo dõi được từ vụ này, khoảng 7 phần 10 đã rơi và cháy hết. Còn lại khoảng 700.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "good news",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nam-nam",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "So the first fix is a new habit. The old guideline gave a dead satellite twenty-five years. The American regulator and Europe's space agency now say five.",
+   "display": "So the first fix is a new habit. The old guideline gave a dead satellite 25 years. The American regulator and Europe's space agency now say 5.",
+   "vi": "Nên cách sửa đầu tiên là một thói quen mới. Hướng dẫn cũ cho vệ tinh chết nằm lại hai mươi lăm năm. Giờ cơ quan quản lý của Mỹ và Cơ quan Vũ trụ châu Âu nói: năm năm.",
+   "vi_display": "Nên cách sửa đầu tiên là một thói quen mới. Hướng dẫn cũ cho vệ tinh chết nằm lại 25 năm. Giờ cơ quan quản lý của Mỹ và Cơ quan Vũ trụ châu Âu nói: 5 năm.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "now say",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "chuyen-cuoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Keep a little fuel for the last trip. Go down, meet the air, and become a short bright line.",
+   "display": "Keep a little fuel for the last trip. Go down, meet the air, and become a short bright line.",
+   "vi": "Chừa lại chút nhiên liệu cho chuyến cuối. Đi xuống, gặp không khí, và thành một vệt sáng ngắn.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Go down",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "xe-cuu-ho",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But that needs a driver. For vehicles like Cosmos, you need a tow truck.",
+   "display": "But that needs a driver. For vehicles like Cosmos, you need a tow truck.",
+   "vi": "Nhưng cách đó cần có người lái. Với những xe như Cosmos, bạn cần xe cứu hộ.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "tow truck",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "luoi-lao",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "A British-led test satellite has caught a target with a net, and speared a metal panel with a harpoon. Both targets were its own, brought from home.",
+   "display": "A British-led test satellite has caught a target with a net, and speared a metal panel with a harpoon. Both targets were its own, brought from home.",
+   "vi": "Một vệ tinh thử nghiệm do Anh dẫn dắt đã quăng lưới bắt được mục tiêu, và phóng lao xuyên một tấm kim loại. Cả hai mục tiêu đều là đồ nó mang theo từ nhà.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "net",
+     "volume": 0.22
+    },
+    {
+     "type": "punch-heavy",
+     "at": "harpoon",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nhat-15m",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "A Japanese spacecraft flew up to real junk: a dead rocket stage, eleven meters long. It came within fifteen meters, took photographs, and backed away.",
+   "display": "A Japanese spacecraft flew up to real junk: a dead rocket stage, 11 meters long. It came within 15 meters, took photographs, and backed away.",
+   "vi": "Một tàu của Nhật bay tới rác thật: tầng tên lửa chết dài mười một mét. Nó lại gần tới mười lăm mét, chụp ảnh, rồi lùi ra.",
+   "vi_display": "Một tàu của Nhật bay tới rác thật: tầng tên lửa chết dài 11 m. Nó lại gần tới 15 m, chụp ảnh, rồi lùi ra.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "photographs",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "trung-quoc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "In two thousand twenty-two, much higher up, a Chinese spacecraft docked with a dead navigation satellite and towed it out of the busy lane.",
+   "display": "In 2022, much higher up, a Chinese spacecraft docked with a dead navigation satellite and towed it out of the busy lane.",
+   "vi": "Năm hai nghìn hai mươi hai, ở cao hơn nhiều, một tàu của Trung Quốc ghép vào vệ tinh dẫn đường đã chết rồi kéo nó ra khỏi làn đông xe.",
+   "vi_display": "Năm 2022, ở cao hơn nhiều, một tàu của Trung Quốc ghép vào vệ tinh dẫn đường đã chết rồi kéo nó ra khỏi làn đông xe.",
+   "hold": 0.2
+  },
+  {
+   "id": "chau-au",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A European tow truck was going to collect an old rocket part, until other junk hit that part. It has a new target now, and a launch planned for two thousand thirty.",
+   "display": "A European tow truck was going to collect an old rocket part, until other junk hit that part. It has a new target now, and a launch planned for 2030.",
+   "vi": "Xe cứu hộ của châu Âu đang chuẩn bị đón một bộ phận tên lửa cũ thì chính bộ phận ấy bị rác khác đâm trúng. Giờ họ có mục tiêu mới, dự kiến phóng năm hai nghìn ba mươi.",
+   "vi_display": "Xe cứu hộ của châu Âu đang chuẩn bị đón một bộ phận tên lửa cũ thì chính bộ phận ấy bị rác khác đâm trúng. Giờ họ có mục tiêu mới, dự kiến phóng năm 2030.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "gasp-surprise",
+     "at": "until other junk",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nam-muoi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It sounds hopeless, until you see the number. Europe's space agency once put it at five to ten big ones a year, if the new ones also go home on time.",
+   "display": "It sounds hopeless, until you see the number. Europe's space agency once put it at 5 to 10 big ones a year, if the new ones also go home on time.",
+   "vi": "Nghe thì vô vọng, cho tới khi bạn thấy con số. Cơ quan Vũ trụ châu Âu từng ước tính mỗi năm dọn năm đến mười chiếc lớn, miễn là những chiếc mới cũng về nhà đúng giờ.",
+   "vi_display": "Nghe thì vô vọng, cho tới khi bạn thấy con số. Cơ quan Vũ trụ châu Âu từng ước tính mỗi năm dọn 5 đến 10 chiếc lớn, miễn là những chiếc mới cũng về nhà đúng giờ.",
+   "hold": 0.3
+  },
+  {
+   "id": "viet-bien-ban",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The inspector finishes the report. Vehicles: two. Skid marks: none. Cause of accident: left on the road.",
+   "display": "The inspector finishes the report. Vehicles: two. Skid marks: none. Cause of accident: left on the road.",
+   "vi": "Thanh tra viết xong biên bản. Phương tiện: hai. Vết trượt: không. Nguyên nhân: bỏ lại trên đường.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "left on the road",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "vet-sang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Below, another bright line crosses the sky. More than three old satellites or rocket stages now come down on an average day. The reindeer do not look up.",
+   "display": "Below, another bright line crosses the sky. More than 3 old satellites or rocket stages now come down on an average day. The reindeer do not look up.",
+   "vi": "Bên dưới, lại một vệt sáng băng qua trời. Giờ đây mỗi ngày trung bình có hơn ba vệ tinh hoặc tầng tên lửa cũ rơi xuống. Mấy con tuần lộc chẳng buồn ngẩng lên.",
+   "vi_display": "Bên dưới, lại một vệt sáng băng qua trời. Giờ đây mỗi ngày trung bình có hơn 3 vệ tinh hoặc tầng tên lửa cũ rơi xuống. Mấy con tuần lộc chẳng buồn ngẩng lên.",
+   "hold": 0.5
+  },
+  {
+   "id": "oc-quay-lai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The small screw goes by again. It will be back in about a hundred minutes.",
+   "display": "The small screw goes by again. It will be back in about a hundred minutes.",
+   "vi": "Con ốc nhỏ lại bay ngang. Khoảng một trăm phút nữa nó sẽ quay lại.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "swipe-cinematic",
+     "at": "goes by",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "thong-duong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "One line on the form is still empty: road cleared at. The inspector sits down on a traffic cone, holds the pen ready, and waits.",
+   "display": "One line on the form is still empty: road cleared at. The inspector sits down on a traffic cone, holds the pen ready, and waits.",
+   "vi": "Trên tờ biên bản còn một dòng trống: giờ thông đường. Thanh tra ngồi xuống cọc tiêu, cầm sẵn cây bút, và đợi.",
+   "hold": 2,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "waits",
+     "volume": 0.14
+    }
+   ]
+  }
+ ]
+}

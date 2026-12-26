@@ -1,0 +1,19 @@
+{
+  "title": "Mai Tiếng Anh • Hai cảnh thử chuyển động",
+  "slug": "mai-kurz-motion",
+  "template": "bespoke", "aspect": "9:16", "fps": 30,
+  "safe_zone": "mai-tiktok",
+  "music": {"file": "none"}, "sfx": false, "images": {"provider": "none"},
+  "scenes": [
+    {
+      "id": "had", "kind": "rewind", "source": "mai-qkht-kurz-video4",
+      "start": 53.7, "target_duration": 9.5,
+      "narration": "Các em xem ví dụ sau. When I arrived, she had left. Nghĩa là khi tôi đến, cô ấy đã rời đi rồi. Như vậy, hành động cô ấy rời đi xảy ra trước, còn hành động tôi đến xảy ra sau."
+    },
+    {
+      "id": "will", "kind": "gate", "source": "mai-tld-kurz",
+      "start": 11.4, "target_duration": 5.9,
+      "narration": "Đầu tiên là cấu trúc. Thì tương lai đơn có công thức chung là chủ ngữ, cộng WILL, cộng động từ nguyên mẫu."
+    }
+  ]
+}

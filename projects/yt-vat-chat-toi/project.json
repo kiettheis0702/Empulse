@@ -1,0 +1,872 @@
+{
+ "title": "The Universe Is Six Times Heavier Than It Looks",
+ "slug": "yt-vat-chat-toi",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "Eb",
+  "bpm": 92,
+  "lead": "pluck",
+  "seed": 47
+ },
+ "scenes": [
+  {
+   "id": "dung-dau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Stop the stamp! It is the last night of the year, and the universe's accounts do not add up.",
+   "display": "Stop the stamp! It is the last night of the year, and the universe's accounts do not add up.",
+   "vi": "Khoan đóng dấu! Đêm cuối năm rồi, mà sổ sách của vũ trụ vẫn lệch.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Stop",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-cot",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "On the left page, everything we can see. On the right page, everything the universe weighs. The two should match.",
+   "display": "On the left page, everything we can see. On the right page, everything the universe weighs. The two should match.",
+   "vi": "Trang trái ghi mọi thứ ta nhìn thấy. Trang phải ghi vũ trụ nặng bao nhiêu. Hai bên phải bằng nhau.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "left page",
+     "volume": 0.3
+    },
+    {
+     "type": "click-mechanical",
+     "at": "weighs",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-phan-sau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "They miss by a lot. For every six kilos on the scale, the auditor finds a receipt for one.",
+   "display": "They miss by a lot. For every 6 kilos on the scale, the auditor finds a receipt for 1.",
+   "vi": "Lệch không phải ít. Cứ sáu ký trên cân, kiểm toán viên chỉ tìm ra hóa đơn cho một ký.",
+   "vi_display": "Lệch không phải ít. Cứ 6 ký trên cân, kiểm toán viên chỉ tìm ra hóa đơn cho 1 ký.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "six kilos",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "o-trong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So there is an empty box in the book. And the empty box is bigger than everything else on the page.",
+   "display": "So there is an empty box in the book. And the empty box is bigger than everything else on the page.",
+   "vi": "Thế là trong sổ có một ô trống. Mà cái ô trống ấy to hơn mọi thứ khác trên trang.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "bigger",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-dung-cu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The auditor has until midnight, two tools, and a small lamp that follows her around.",
+   "display": "The auditor has until midnight, two tools, and a small lamp that follows her around.",
+   "vi": "Kiểm toán viên có tới nửa đêm, hai món đồ nghề, và một cái đèn nhỏ cứ bay theo.",
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "midnight",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "dem-anh-sang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Tool one is light. Anything that shines can be counted: stars, hot gas, warm dust.",
+   "display": "Tool one is light. Anything that shines can be counted: stars, hot gas, warm dust.",
+   "vi": "Món thứ nhất là ánh sáng. Cái gì sáng thì đếm được: ngôi sao, khí nóng, bụi ấm."
+  },
+  {
+   "id": "can-bang-toc-do",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Tool two is gravity. You cannot always see a heavy thing, but you can see how fast others run around it.",
+   "display": "Tool two is gravity. You cannot always see a heavy thing, but you can see how fast others run around it.",
+   "vi": "Món thứ hai là trọng lực. Vật nặng có khi không thấy được, nhưng ta thấy được những thứ khác chạy quanh nó nhanh cỡ nào.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "how fast",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sao-thuy",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "First, an easy page. Mercury, close to the Sun, runs at forty-seven kilometres a second.",
+   "display": "First, an easy page. Mercury, close to the Sun, runs at 47 kilometres a second.",
+   "vi": "Trang dễ trước đã. Sao Thủy ở sát Mặt Trời, chạy bốn mươi bảy ki lô mét một giây.",
+   "vi_display": "Trang dễ trước đã. Sao Thủy ở sát Mặt Trời, chạy 47 ki lô mét một giây.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "runs",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "sao-hai-vuong",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Neptune, far out in the cold, walks at five. The farther you are, the weaker the pull, the slower you go.",
+   "display": "Neptune, far out in the cold, walks at 5. The farther you are, the weaker the pull, the slower you go.",
+   "vi": "Sao Hải Vương ở tít ngoài rìa lạnh lẽo, đi bộ năm ki lô mét. Càng xa, lực kéo càng yếu, chạy càng chậm.",
+   "vi_display": "Sao Hải Vương ở tít ngoài rìa lạnh lẽo, đi bộ 5 ki lô mét. Càng xa, lực kéo càng yếu, chạy càng chậm."
+  },
+  {
+   "id": "so-khop",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Every planet gives the same weight for the Sun. The left page and the right page agree. Stamp it.",
+   "display": "Every planet gives the same weight for the Sun. The left page and the right page agree. Stamp it.",
+   "vi": "Hỏi hành tinh nào cũng ra đúng một cân nặng của Mặt Trời. Trang trái khớp trang phải. Đóng dấu.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "Stamp it",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "dai-quan-sat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Next page: the Andromeda galaxy. In the late nineteen sixties, Vera Rubin and Kent Ford pointed a new instrument at it.",
+   "display": "Next page: the Andromeda galaxy. In the late 1960s, Vera Rubin and Kent Ford pointed a new instrument at it.",
+   "vi": "Trang kế: thiên hà Tiên Nữ. Cuối thập niên sáu mươi, Vera Rubin và Kent Ford chĩa một thiết bị mới về phía nó.",
+   "vi_display": "Trang kế: thiên hà Tiên Nữ. Cuối thập niên 1960, Vera Rubin và Kent Ford chĩa một thiết bị mới về phía nó.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "Andromeda",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sau-bay-dam-may",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Ford's tube made faint light brighter. One by one, Rubin caught sixty-seven glowing clouds and clocked how fast each one was moving.",
+   "display": "Ford's tube made faint light brighter. One by one, Rubin caught 67 glowing clouds and clocked how fast each one was moving.",
+   "vi": "Cái ống của Ford làm ánh sáng mờ thành sáng hơn. Từng đám một, Rubin bắt được sáu mươi bảy đám mây phát sáng và đo xem mỗi đám chạy nhanh cỡ nào.",
+   "vi_display": "Cái ống của Ford làm ánh sáng mờ thành sáng hơn. Từng đám một, Rubin bắt được 67 đám mây phát sáng và đo xem mỗi đám chạy nhanh cỡ nào.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "caught",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "du-doan",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Everyone knew what to expect. The stars crowd in the middle, so the outer clouds should walk, like Neptune.",
+   "display": "Everyone knew what to expect. The stars crowd in the middle, so the outer clouds should walk, like Neptune.",
+   "vi": "Ai cũng đoán được kết quả. Sao chen chúc ở giữa, vậy mây ở rìa phải đi bộ, như Sao Hải Vương."
+  },
+  {
+   "id": "khong-cham",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "They did not walk. Far from the centre, the speed dropped only a little.",
+   "display": "They did not walk. Far from the centre, the speed dropped only a little.",
+   "vi": "Chúng không đi bộ. Ra xa tâm rồi mà tốc độ chỉ giảm chút xíu.",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "did not",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "vong-ngua",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "It is like a merry-go-round spinning so fast that the horses should fly off into the trees. But they stay on.",
+   "display": "It is like a merry-go-round spinning so fast that the horses should fly off into the trees. But they stay on.",
+   "vi": "Giống cái đu quay ngựa gỗ quay nhanh tới mức ngựa phải văng hết lên ngọn cây. Vậy mà chúng vẫn ngồi yên.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "spinning",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "chuyen-gu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In nineteen seventy they printed the numbers, and refused to guess beyond the last one. That, they wrote, is clearly a matter of taste.",
+   "display": "In 1970 they printed the numbers, and refused to guess beyond the last one. That, they wrote, is \"clearly a matter of taste\".",
+   "vi": "Năm một chín bảy mươi, họ in các con số ra và không chịu đoán gì thêm sau con số cuối. Họ viết: đoán nữa thì rõ ràng là tùy khẩu vị.",
+   "vi_display": "Năm 1970, họ in các con số ra và không chịu đoán gì thêm sau con số cuối. Họ viết: đoán nữa thì rõ ràng là \"tùy khẩu vị\".",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "printed",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-muoi-mot",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Ten years later they had checked twenty-one galaxies. Not one of the lines came down. Twenty-one empty boxes.",
+   "display": "Ten years later they had checked 21 galaxies. Not one of the lines came down. 21 empty boxes.",
+   "vi": "Mười năm sau, họ đã kiểm hai mươi mốt thiên hà. Không đường nào chúi xuống. Hai mươi mốt ô trống.",
+   "vi_display": "10 năm sau, họ đã kiểm 21 thiên hà. Không đường nào chúi xuống. 21 ô trống.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "checked",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "quang-toi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "To hold on to its outer stars, each galaxy must sit inside a giant ball of weight that gives off no light.",
+   "display": "To hold on to its outer stars, each galaxy must sit inside a giant ball of weight that gives off no light.",
+   "vi": "Muốn giữ được những ngôi sao ngoài rìa, mỗi thiên hà phải nằm trong một khối nặng khổng lồ không phát ra chút ánh sáng nào.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "giant ball",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cai-ten",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "We call it dark matter. That is a name on an empty box. It is not an answer.",
+   "display": "We call it dark matter. That is a name on an empty box. It is not an answer.",
+   "vi": "Ta gọi nó là vật chất tối. Đó là cái tên dán lên một cái ô trống. Chưa phải câu trả lời.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "dark matter",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "kho-luu-tru",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Then, deep in the archive, she finds an old note. Somebody had already reported this, in nineteen thirty-three.",
+   "display": "Then, deep in the archive, she finds an old note. Somebody had already reported this, in 1933.",
+   "vi": "Rồi dưới đáy kho lưu trữ, bà tìm thấy một tờ giấy cũ. Đã có người báo chuyện này từ năm một chín ba ba.",
+   "vi_display": "Rồi dưới đáy kho lưu trữ, bà tìm thấy một tờ giấy cũ. Đã có người báo chuyện này từ năm 1933.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "old note",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dan-ong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Fritz Zwicky was watching the Coma cluster: hundreds of galaxies, moving like a swarm. So fast that the swarm should have burst long ago.",
+   "display": "Fritz Zwicky was watching the Coma cluster: hundreds of galaxies, moving like a swarm. So fast that the swarm should have burst long ago.",
+   "vi": "Fritz Zwicky theo dõi cụm Coma: hàng trăm thiên hà, bay như một bầy. Nhanh tới mức cả bầy đáng lẽ đã vỡ tung từ lâu."
+  },
+  {
+   "id": "bon-tram-lan",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "By his count, the cluster needed four hundred times more weight than its light could explain. He wrote it down. For decades, almost nobody answered.",
+   "display": "By his count, the cluster needed 400 times more weight than its light could explain. He wrote it down. For decades, almost nobody answered.",
+   "vi": "Theo ông tính, cụm này phải nặng gấp bốn trăm lần phần ánh sáng giải thích được. Ông ghi lại. Mấy chục năm gần như không ai trả lời.",
+   "vi_display": "Theo ông tính, cụm này phải nặng gấp 400 lần phần ánh sáng giải thích được. Ông ghi lại. Mấy chục năm gần như không ai trả lời.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "four hundred",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khi-nong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "His number was too big. X-ray telescopes later found a receipt he could not see: gas between the galaxies, at tens of millions of degrees.",
+   "display": "His number was too big. X-ray telescopes later found a receipt he could not see: gas between the galaxies, at tens of millions of degrees.",
+   "vi": "Con số của ông quá cao. Về sau, kính thiên văn tia X tìm ra một hóa đơn mà ông không thấy được: khí giữa các thiên hà, nóng hàng chục triệu độ.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "X-ray",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "van-chua-du",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "That gas outweighs all the stars in the cluster. The auditor adds it, full of hope. The box gets smaller, and it is still huge.",
+   "display": "That gas outweighs all the stars in the cluster. The auditor adds it, full of hope. The box gets smaller, and it is still huge.",
+   "vi": "Đám khí ấy nặng hơn mọi ngôi sao trong cụm cộng lại. Kiểm toán viên cộng nó vào, tràn trề hy vọng. Cái ô co lại, mà vẫn to đùng.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "adds it",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "be-cong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "There is a third scale too: weight bends light. A heavy cluster works like a curved piece of glass. It gives the same answer.",
+   "display": "There is a third scale too: weight bends light. A heavy cluster works like a curved piece of glass. It gives the same answer.",
+   "vi": "Còn cái cân thứ ba: sức nặng bẻ cong ánh sáng. Một cụm nặng hoạt động như miếng kính cong. Nó cho ra đúng câu trả lời ấy."
+  },
+  {
+   "id": "do-tat-den",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Fine. Maybe it is ordinary stuff with the lights off: dead stars, lonely planets, black holes.",
+   "display": "Fine. Maybe it is ordinary stuff with the lights off: dead stars, lonely planets, black holes.",
+   "vi": "Được thôi. Biết đâu chỉ là đồ bình thường tắt đèn: sao chết, hành tinh lạc, hố đen."
+  },
+  {
+   "id": "chop-sao",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "We can check. When a dark lump passes in front of a star, its gravity makes the star look brighter for a while.",
+   "display": "We can check. When a dark lump passes in front of a star, its gravity makes the star look brighter for a while.",
+   "vi": "Kiểm được. Khi một cục tối đi ngang trước ngôi sao, trọng lực của nó làm ngôi sao trông sáng lên một lúc."
+  },
+  {
+   "id": "mot-lan-chop",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "One team watched seven million stars for almost seven years. If dark lumps filled our galaxy, they expected about thirty-nine flashes. They got one.",
+   "display": "One team watched 7 million stars for almost 7 years. If dark lumps filled our galaxy, they expected about 39 flashes. They got 1.",
+   "vi": "Một nhóm canh bảy triệu ngôi sao suốt gần bảy năm. Nếu thiên hà ta đầy cục tối, họ chờ khoảng ba mươi chín lần chớp. Họ được một.",
+   "vi_display": "Một nhóm canh 7 triệu ngôi sao suốt gần 7 năm. Nếu thiên hà ta đầy cục tối, họ chờ khoảng 39 lần chớp. Họ được 1.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "They got",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hoa-don-song-vo-tuyen",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And she does find lost receipts. Roughly half of the ordinary matter had been hard to find, until radio flashes from far galaxies weighed it.",
+   "display": "And she does find lost receipts. Roughly half of the ordinary matter had been hard to find, until radio flashes from far galaxies weighed it.",
+   "vi": "Mà bà tìm ra hóa đơn thất lạc thật. Khoảng một nửa vật chất thường từng rất khó tìm, cho tới khi những chớp sóng vô tuyến từ thiên hà xa cân được nó.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "weighed it",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ba-phan-tu",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "About three quarters of all atoms float out there, between the galaxies. Found. Counted. Filed. And the big box did not move.",
+   "display": "About three quarters of all atoms float out there, between the galaxies. Found. Counted. Filed. And the big box did not move.",
+   "vi": "Khoảng ba phần tư số nguyên tử trôi ngoài kia, giữa các thiên hà. Tìm thấy. Đếm xong. Cất hồ sơ. Vậy mà cái ô to vẫn y nguyên.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Counted",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "trang-dau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It cannot move, because there is an older page: the oldest light we can catch, from when the universe was three hundred and eighty thousand years old.",
+   "display": "It cannot move, because there is an older page: the oldest light we can catch, from when the universe was 380,000 years old.",
+   "vi": "Nó không nhúc nhích được, vì còn một trang cũ hơn: ánh sáng già nhất ta bắt được, từ hồi vũ trụ mới ba trăm tám mươi nghìn tuổi.",
+   "vi_display": "Nó không nhúc nhích được, vì còn một trang cũ hơn: ánh sáng già nhất ta bắt được, từ hồi vũ trụ mới 380.000 tuổi.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "oldest light",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "noi-sup",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Back then, everything was one hot glowing fog. Gravity squeezed the ordinary matter in, and light pushed it back out, again and again.",
+   "display": "Back then, everything was one hot glowing fog. Gravity squeezed the ordinary matter in, and light pushed it back out, again and again.",
+   "vi": "Hồi ấy mọi thứ là một làn sương nóng rực. Trọng lực bóp vật chất thường vào, ánh sáng lại đẩy nó ra, hết lần này tới lần khác.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "squeezed",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-dau-van",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Dark matter ignores light, so it just kept falling in. The two left different marks, and a satellite called Planck read them across the whole sky.",
+   "display": "Dark matter ignores light, so it just kept falling in. The two left different marks, and a satellite called Planck read them across the whole sky.",
+   "vi": "Vật chất tối mặc kệ ánh sáng, nên cứ thế rơi vào. Hai loại để lại hai dấu vết khác nhau, và vệ tinh Planck đã đọc chúng trên khắp bầu trời."
+  },
+  {
+   "id": "tong-vat-chat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Of all the matter there is, the ordinary kind is less than one sixth. Not just the part we found. All that was ever made.",
+   "display": "Of all the matter there is, the ordinary kind is less than one sixth. Not just the part we found. All that was ever made.",
+   "vi": "Trong toàn bộ vật chất, loại thường chưa tới một phần sáu. Không chỉ phần ta tìm thấy. Mà là tất cả những gì từng được tạo ra.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "one sixth",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "can-hong",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Now the awkward question. What if nothing is missing, and the scale is wrong?",
+   "display": "Now the awkward question. What if nothing is missing, and the scale is wrong?",
+   "vi": "Giờ tới câu khó nói. Nhỡ chẳng thiếu gì cả, mà cái cân sai thì sao?",
+   "hold": 0.4
+  },
+  {
+   "id": "milgrom",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In nineteen eighty-three, Mordehai Milgrom proposed exactly that. Where gravity becomes extremely weak, maybe it fades more slowly than Newton said.",
+   "display": "In 1983, Mordehai Milgrom proposed exactly that. Where gravity becomes extremely weak, maybe it fades more slowly than Newton said.",
+   "vi": "Năm một chín tám ba, Mordehai Milgrom đề xuất đúng điều đó. Ở nơi trọng lực cực kỳ yếu, biết đâu nó giảm chậm hơn Newton nói.",
+   "vi_display": "Năm 1983, Mordehai Milgrom đề xuất đúng điều đó. Ở nơi trọng lực cực kỳ yếu, biết đâu nó giảm chậm hơn Newton nói."
+  },
+  {
+   "id": "mot-duong-cong",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "With galaxies, it works beautifully. A hundred and fifty-three very different galaxies landed on one curve. Experts still argue about why.",
+   "display": "With galaxies, it works beautifully. 153 very different galaxies landed on one curve. Experts still argue about why.",
+   "vi": "Với các thiên hà, nó đúng đẹp vô cùng. Một trăm năm mươi ba thiên hà rất khác nhau cùng rơi vào một đường cong. Giới chuyên gia vẫn còn cãi nhau vì sao.",
+   "vi_display": "Với các thiên hà, nó đúng đẹp vô cùng. 153 thiên hà rất khác nhau cùng rơi vào một đường cong. Giới chuyên gia vẫn còn cãi nhau vì sao."
+  },
+  {
+   "id": "cum-van-lech",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But take the repaired scale to a cluster, and the books miss again, by two times or more. Something unseen is still needed.",
+   "display": "But take the repaired scale to a cluster, and the books miss again, by two times or more. Something unseen is still needed.",
+   "vi": "Nhưng mang cái cân đã sửa tới một cụm thiên hà thì sổ lại lệch, gấp hai lần hoặc hơn. Vẫn cần một thứ không nhìn thấy.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "miss again",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hai-cum-lao",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then there is the Bullet Cluster. Two clusters of galaxies hit each other at thousands of kilometres per second.",
+   "display": "Then there is the Bullet Cluster. Two clusters of galaxies hit each other at thousands of kilometres per second.",
+   "vi": "Rồi tới cụm Viên Đạn. Hai cụm thiên hà đâm vào nhau với tốc độ hàng nghìn ki lô mét mỗi giây.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "hit each other",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khi-ket-lai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The galaxies slipped past each other, because there is so much room between them. The gas crashed, slowed down, and was left behind.",
+   "display": "The galaxies slipped past each other, because there is so much room between them. The gas crashed, slowed down, and was left behind.",
+   "vi": "Các thiên hà lách qua nhau, vì giữa chúng quá nhiều chỗ trống. Còn khí thì đâm sầm, chậm lại, và bị bỏ lại phía sau."
+  },
+  {
+   "id": "can-o-dau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Now, most of the ordinary matter is that gas. So if there is nothing else, the weight should sit in the middle.",
+   "display": "Now, most of the ordinary matter is that gas. So if there is nothing else, the weight should sit in the middle.",
+   "vi": "Mà phần lớn vật chất thường nằm trong đám khí đó. Vậy nếu không còn gì khác, sức nặng phải ở chính giữa."
+  },
+  {
+   "id": "hai-ben",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It does not. The bent light puts the weight out on the two sides, with the galaxies. Whatever carries it went straight through.",
+   "display": "It does not. The bent light puts the weight out on the two sides, with the galaxies. Whatever carries it went straight through.",
+   "vi": "Không phải. Ánh sáng bị bẻ cong cho thấy sức nặng nằm ở hai bên, cùng với các thiên hà. Thứ mang nó đã đi xuyên thẳng qua.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "two sides",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "phan-xu-chua-xong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "That page hurts the broken-scale idea badly. It does not kill it. In twenty twenty-one, a new version even matched the oldest light.",
+   "display": "That page hurts the broken-scale idea badly. It does not kill it. In 2021, a new version even matched the oldest light.",
+   "vi": "Trang ấy làm ý tưởng cân sai bị thương nặng. Nhưng chưa chết. Năm hai nghìn không trăm hai mốt, một phiên bản mới còn khớp được cả ánh sáng già nhất.",
+   "vi_display": "Trang ấy làm ý tưởng cân sai bị thương nặng. Nhưng chưa chết. Năm 2021, một phiên bản mới còn khớp được cả ánh sáng già nhất."
+  },
+  {
+   "id": "ky-ten",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Most scientists now sign for dark matter. But a signature is not a thing in a box. So let us go and get a piece.",
+   "display": "Most scientists now sign for dark matter. But a signature is not a thing in a box. So let us go and get a piece.",
+   "vi": "Phần đông nhà khoa học giờ đã ký tên bên dòng vật chất tối. Nhưng chữ ký đâu phải hiện vật. Vậy thì đi lấy một mẩu về."
+  },
+  {
+   "id": "goi-duong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It should be close. If dark matter is spread the way we think, the whole Earth holds about one kilo of it at any moment.",
+   "display": "It should be close. If dark matter is spread the way we think, the whole Earth holds about 1 kilo of it at any moment.",
+   "vi": "Nó phải ở rất gần. Nếu vật chất tối trải đều như ta nghĩ, cả Trái Đất lúc nào cũng chứa chừng một ký.",
+   "vi_display": "Nó phải ở rất gần. Nếu vật chất tối trải đều như ta nghĩ, cả Trái Đất lúc nào cũng chứa chừng 1 ký.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "one kilo",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "xuyen-qua-ban",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "One bag of sugar, spread through an entire planet, passing through the rock, the sea and you at hundreds of kilometres per second.",
+   "display": "One bag of sugar, spread through an entire planet, passing through the rock, the sea and you at hundreds of kilometres per second.",
+   "vi": "Một túi đường, rải khắp cả hành tinh, đang xuyên qua đá, qua biển và qua bạn, hàng trăm ki lô mét mỗi giây.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "passing through",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "xuong-ham",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "To notice it, you need silence. So physicists went down, under mountains in Italy and China, and into an old gold mine in the United States.",
+   "display": "To notice it, you need silence. So physicists went down, under mountains in Italy and China, and into an old gold mine in the United States.",
+   "vi": "Muốn nhận ra nó thì phải thật yên tĩnh. Nên các nhà vật lý chui xuống đất, dưới những ngọn núi ở Ý và Trung Quốc, và vào một mỏ vàng cũ ở Mỹ."
+  },
+  {
+   "id": "be-xenon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "At the bottom of that mine sits a tank with ten tonnes of liquid xenon. If one dark particle bumps one atom, the tank gives a tiny flash.",
+   "display": "At the bottom of that mine sits a tank with 10 tonnes of liquid xenon. If 1 dark particle bumps 1 atom, the tank gives a tiny flash.",
+   "vi": "Dưới đáy mỏ là một cái bể chứa mười tấn xenon lỏng. Nếu một hạt tối va vào một nguyên tử, cái bể sẽ lóe lên một chớp bé xíu.",
+   "vi_display": "Dưới đáy mỏ là một cái bể chứa 10 tấn xenon lỏng. Nếu 1 hạt tối va vào 1 nguyên tử, cái bể sẽ lóe lên một chớp bé xíu."
+  },
+  {
+   "id": "cho-doi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Then you wait. After two hundred and eighty days of data: nothing that stands out. In Italy, the same answer.",
+   "display": "Then you wait. After 280 days of data: nothing that stands out. In Italy, the same answer.",
+   "vi": "Rồi ngồi chờ. Sau hai trăm tám mươi ngày dữ liệu: chẳng có gì nổi bật. Ở Ý cũng câu trả lời ấy.",
+   "vi_display": "Rồi ngồi chờ. Sau 280 ngày dữ liệu: chẳng có gì nổi bật. Ở Ý cũng câu trả lời ấy.",
+   "hold": 0.8
+  },
+  {
+   "id": "mat-troi-go-cua",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In the end, somebody did knock. It was the Sun. The tank had become so sensitive that it caught neutrinos from the Sun's core.",
+   "display": "In the end, somebody did knock. It was the Sun. The tank had become so sensitive that it caught neutrinos from the Sun's core.",
+   "vi": "Cuối cùng cũng có người gõ cửa. Là Mặt Trời. Cái bể đã nhạy tới mức bắt được cả neutrino từ lõi Mặt Trời.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "knock",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "mot-cu-va",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And then, in September twenty twenty-six, the team behind that tank reported one strange bump. Much harder than usual. And only one.",
+   "display": "And then, in September 2026, the team behind that tank reported one strange bump. Much harder than usual. And only one.",
+   "vi": "Rồi tháng chín năm hai nghìn không trăm hai sáu, nhóm vận hành cái bể ấy báo có một cú va lạ. Mạnh hơn bình thường nhiều. Và chỉ có đúng một cú.",
+   "vi_display": "Rồi tháng 9 năm 2026, nhóm vận hành cái bể ấy báo có một cú va lạ. Mạnh hơn bình thường nhiều. Và chỉ có đúng một cú.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "strange bump",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "viet-but-chi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "They are not claiming a discovery. Known noise alone would cause a surprise like this about one time in two hundred. So it goes in the book in pencil.",
+   "display": "They are not claiming a discovery. Known noise alone would cause a surprise like this about 1 time in 200. So it goes in the book in pencil.",
+   "vi": "Họ không tuyên bố là phát hiện. Chỉ riêng nhiễu đã biết cũng gây ra bất ngờ cỡ này chừng một lần trong hai trăm lần. Nên chuyện này chỉ được ghi vào sổ bằng bút chì.",
+   "vi_display": "Họ không tuyên bố là phát hiện. Chỉ riêng nhiễu đã biết cũng gây ra bất ngờ cỡ này chừng 1 lần trong 200 lần. Nên chuyện này chỉ được ghi vào sổ bằng bút chì."
+  },
+  {
+   "id": "ung-vien",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "A heavy particle that almost never touches us? A very light one? Tiny black holes from the first second? Nobody knows.",
+   "display": "A heavy particle that almost never touches us? A very light one? Tiny black holes from the first second? Nobody knows.",
+   "vi": "Một loại hạt nặng gần như không chạm vào ta? Một loại rất nhẹ? Hố đen tí hon từ giây đầu tiên? Chưa ai biết."
+  },
+  {
+   "id": "trang-sau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The auditor turns one more page, and wishes she had not. All matter, seen and unseen, is only about a third of the total.",
+   "display": "The auditor turns one more page, and wishes she had not. All matter, seen and unseen, is only about a third of the total.",
+   "vi": "Kiểm toán viên lật thêm một trang, và ước gì mình đừng lật. Mọi vật chất, thấy và không thấy, chỉ chừng một phần ba tổng số.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "one more page",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nang-luong-toi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The rest is called dark energy: whatever makes space grow faster and faster. That audit is for another year.",
+   "display": "The rest is called dark energy: whatever makes space grow faster and faster. That audit is for another year.",
+   "vi": "Phần còn lại gọi là năng lượng tối: thứ gì đó khiến không gian nở ra ngày càng nhanh. Cuộc kiểm toán ấy để năm khác."
+  },
+  {
+   "id": "no-lam-gi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Back to our box. Everyone asks what it is. The auditor asks what it has been doing all this time.",
+   "display": "Back to our box. Everyone asks what it is. The auditor asks what it has been doing all this time.",
+   "vi": "Quay lại cái ô của ta. Ai cũng hỏi nó là gì. Kiểm toán viên hỏi bấy lâu nay nó làm gì."
+  },
+  {
+   "id": "qua-min",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In the beginning, ordinary matter was almost perfectly smooth, and light kept pushing it apart. In our best models, alone, it never builds galaxies in time.",
+   "display": "In the beginning, ordinary matter was almost perfectly smooth, and light kept pushing it apart. In our best models, alone, it never builds galaxies in time.",
+   "vi": "Thuở đầu, vật chất thường gần như phẳng lì, lại bị ánh sáng đẩy ra liên tục. Theo những mô hình tốt nhất, một mình nó không kịp dựng nên thiên hà."
+  },
+  {
+   "id": "dao-thung-lung",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Dark matter did not wait. It started gathering early, and it dug deep valleys in the dark. Then the ordinary gas fell in.",
+   "display": "Dark matter did not wait. It started gathering early, and it dug deep valleys in the dark. Then the ordinary gas fell in.",
+   "vi": "Vật chất tối thì không chờ. Nó tụ lại từ sớm, đào nên những thung lũng sâu trong bóng tối. Rồi khí thường đổ xuống.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "deep valleys",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "den-trong-nha",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "At the bottom, the gas lit up, and those lights are the galaxies. Every star you have ever seen is a small lamp in somebody else's house.",
+   "display": "At the bottom, the gas lit up, and those lights are the galaxies. Every star you have ever seen is a small lamp in somebody else's house.",
+   "vi": "Dưới đáy, khí bừng sáng, và những ánh đèn đó là các thiên hà. Mỗi ngôi sao bạn từng thấy là một ngọn đèn nhỏ trong nhà của kẻ khác.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "lit up",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ban-do-webb",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In twenty twenty-six, the Webb telescope mapped it, more than twice as sharply as before. The weight makes threads and knots. The lights sit on the knots.",
+   "display": "In 2026, the Webb telescope mapped it, more than twice as sharply as before. The weight makes threads and knots. The lights sit on the knots.",
+   "vi": "Năm hai nghìn không trăm hai sáu, kính Webb vẽ bản đồ của nó, nét hơn gấp đôi bản trước. Sức nặng dệt thành sợi và nút. Những ánh đèn nằm ngay trên các nút.",
+   "vi_display": "Năm 2026, kính Webb vẽ bản đồ của nó, nét hơn gấp đôi bản trước. Sức nặng dệt thành sợi và nút. Những ánh đèn nằm ngay trên các nút."
+  },
+  {
+   "id": "xoay-so",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "So the auditor turns the book around. The big number is not a mistake. The big number is the account.",
+   "display": "So the auditor turns the book around. The big number is not a mistake. The big number is the account.",
+   "vi": "Thế là kiểm toán viên xoay ngược cuốn sổ. Con số lớn không phải lỗi. Con số lớn mới chính là tài khoản.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "turns the book",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khoan-le",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The odd entry is us. Every star, every ocean, everyone you love: a few coins in the tray by the front door.",
+   "display": "The odd entry is us. Every star, every ocean, everyone you love: a few coins in the tray by the front door.",
+   "vi": "Khoản lẻ là chúng ta. Mọi ngôi sao, mọi đại dương, mọi người bạn thương: vài đồng xu trong cái khay cạnh cửa ra vào.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "few coins",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dem-xu",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "We counted those coins for thousands of years, and thought we were counting the bank.",
+   "display": "We counted those coins for thousands of years, and thought we were counting the bank.",
+   "vi": "Ta đếm mấy đồng xu ấy suốt hàng nghìn năm, và cứ tưởng mình đang đếm cả ngân hàng.",
+   "hold": 0.5
+  },
+  {
+   "id": "khong-dong-so",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Midnight. The stamp stays up. In the empty box she writes a weight, and she leaves the name blank.",
+   "display": "Midnight. The stamp stays up. In the empty box she writes a weight, and she leaves the name blank.",
+   "vi": "Nửa đêm. Con dấu không hạ xuống. Trong ô trống, bà ghi cân nặng, còn chỗ ghi tên thì để trắng.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "Midnight",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "dong-nho-nhat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then she adds one line for the coins. It is the smallest line in the book. It is also the only one that ever asked to see the total.",
+   "display": "Then she adds one line for the coins. It is the smallest line in the book. It is also the only one that ever asked to see the total.",
+   "vi": "Rồi bà thêm một dòng cho mấy đồng xu. Đó là dòng nhỏ nhất trong sổ. Cũng là dòng duy nhất từng hỏi xem tổng số là bao nhiêu.",
+   "hold": 1.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "only one",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

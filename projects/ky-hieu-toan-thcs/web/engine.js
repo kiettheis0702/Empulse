@@ -1,0 +1,45 @@
+// Lõi 3D kiểu "vẽ lại mỗi khung": gọi tube/ball/slab/sym trong lúc renderAt. 1 đơn vị = 100 px, mặt z=0 trùng toạ độ 1080x1920.
+import*as THREE from'./three.module.js';import{R,NP,resample}from'./glyphs.js';
+export const W=1080,H=1920,cv=document.getElementById('c'),g=cv.getContext('2d',{alpha:false});
+export const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lp=(a,b,u)=>a+(b-a)*u,ss=u=>{u=cl(u);return u*u*(3-2*u)},eo=u=>1-Math.pow(1-cl(u),3),io=u=>{u=cl(u);return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2},ex=u=>u>=1?1:u<=0?0:1-Math.pow(2,-10*u),bk=(u,c=1.7)=>{u=cl(u);return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
+export const rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const SSAA=+(new URLSearchParams(location.search).get('aa')||1.5);
+const rd=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});rd.setPixelRatio(SSAA);rd.setSize(W,H,false);rd.toneMapping=THREE.NoToneMapping;rd.shadowMap.enabled=true;rd.shadowMap.type=THREE.VSMShadowMap;
+const sc=new THREE.Scene(),FOV=22,CD=9.6/Math.tan(FOV/2*Math.PI/180);export const cam=new THREE.PerspectiveCamera(FOV,W/H,1,120);cam.position.set(0,0,CD);
+// phòng đèn softbox cho phản chiếu trên đất nặn bóng
+{const e=new THREE.Scene();e.background=new THREE.Color(.5,.5,.54);const q=(c,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c,c,c),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};q(7,-5,7,6,5,3);q(2.4,8,2,4,2,7);q(1.6,0,-8,3,10,3);q(1.2,-8,-1,3,2,6);sc.environment=new THREE.PMREMGenerator(rd).fromScene(e,.02).texture}
+const key=new THREE.DirectionalLight(0xffffff,1.55);key.position.set(-7,11,17);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-8,right:8,top:12,bottom:-12,near:2,far:45});key.shadow.radius=7;key.shadow.blurSamples=16;key.shadow.bias=-.0006;sc.add(key,key.target);
+sc.add(new THREE.AmbientLight(0xffffff,.32));
+// tường: hai màu, loang tròn
+const BG={value:null},U={A:{value:new THREE.Color},B:{value:new THREE.Color},r:{value:0},c:{value:new THREE.Vector2(540,960)}};
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(30,40),new THREE.ShaderMaterial({uniforms:U,vertexShader:'varying vec2 p;void main(){vec4 q=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=q;p=(q.xy/q.w*vec2(.5,-.5)+.5)*vec2(1080.,1920.);}',
+ fragmentShader:'varying vec2 p;uniform vec3 A,B;uniform float r;uniform vec2 c;float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}void main(){float d=distance(p,c);vec3 k=mix(A,B,smoothstep(1.5,-1.5,d-r));float l=1.13-.34*smoothstep(80.,1350.,distance(p,vec2(330.,520.)));k*=l;k+=(h(floor(p*1.5))-.5)*.014;gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}'}));wall.position.z=-.95;sc.add(wall);
+const shm=new THREE.ShadowMaterial({opacity:.34}),shw=new THREE.Mesh(new THREE.PlaneGeometry(30,40),shm);shw.position.z=-.92;shw.receiveShadow=true;sc.add(shw);
+export function bg(a,b=a,r=0,x=540,y=960){U.A.value.set(a);U.B.value.set(b);U.r.value=r;U.c.value.set(x,y);shm.color.set(r>900?b:a).multiplyScalar(.12)}
+// ---- bể vật thể ----
+const mats={};function mat(col,o={}){const k=col+(o.g||'')+(o.o||'');if(!mats[k])mats[k]=new THREE.MeshPhysicalMaterial({color:col,roughness:o.g==='m'?.62:.3,metalness:0,clearcoat:o.g==='m'?0:.85,clearcoatRoughness:.16,envMapIntensity:.62,transparent:!!o.o,opacity:o.o||1});return mats[k]}
+const RS=18,CAP=6,VR=NP+2*CAP;const tidx=[];for(let i=0;i<VR-1;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;tidx.push(a,a+1,b,b,a+1,b+1)}const TI=new THREE.BufferAttribute(new Uint16Array(tidx),1);
+function tubeGeo(){const q=new THREE.BufferGeometry;q.setIndex(TI);q.setAttribute('position',new THREE.BufferAttribute(new Float32Array(VR*(RS+1)*3),3));q.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(VR*(RS+1)*3),3));return q}
+const CO=[],SI=[];for(let j=0;j<=RS;j++){CO.push(Math.cos(j/RS*2*Math.PI));SI.push(Math.sin(j/RS*2*Math.PI))}
+function fill(q,p,r,z=0){const P=q.attributes.position.array,N=q.attributes.normal.array;let o=0,tx=1,ty=0;const T=[];for(let i=0;i<NP;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(NP-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);T.push(l>1e-5?[dx/l,dy/l]:null)}let f=T.find(t=>t)||[1,0];for(let i=0;i<NP;i++){if(T[i])f=T[i];else T[i]=f}
+ for(let i=0;i<VR;i++){let k,off=0,rr=r,ca=0;if(i<CAP){k=0;const u=(1-i/CAP)*Math.PI/2;off=-Math.sin(u)*r;rr=Math.cos(u)*r;ca=-Math.sin(u)}else if(i>=CAP+NP){k=NP-1;const u=(i-CAP-NP+1)/CAP*Math.PI/2;off=Math.sin(u)*r;rr=Math.cos(u)*r;ca=Math.sin(u)}else k=i-CAP;[tx,ty]=T[k];const cx=p[k][0]+tx*off,cy=p[k][1]+ty*off,cb=Math.sqrt(1-ca*ca);
+  for(let j=0;j<=RS;j++){const c=CO[j],s=SI[j];P[o]=cx-ty*c*rr;P[o+1]=cy+tx*c*rr;P[o+2]=z+s*rr;N[o]=-ty*c*cb+tx*ca;N[o+1]=tx*c*cb+ty*ca;N[o+2]=s*cb;o+=3}}
+ q.attributes.position.needsUpdate=q.attributes.normal.needsUpdate=true}
+class Pool{constructor(mk){this.mk=mk;this.a=[];this.n=0}get(){if(this.n>=this.a.length){const m=this.mk();m.castShadow=m.receiveShadow=true;m.frustumCulled=false;sc.add(m);this.a.push(m)}const m=this.a[this.n++];m.visible=true;return m}reset(){for(let i=0;i<this.a.length;i++)this.a[i].visible=false;this.n=0}}
+const tubes=new Pool(()=>new THREE.Mesh(tubeGeo(),mat('#fff'))),balls=new Pool(()=>new THREE.Mesh(BALL,mat('#fff'))),syms=new Pool(()=>new THREE.Group),slabs=new Pool(()=>new THREE.Mesh(undefined,mat('#fff'))),BALL=new THREE.SphereGeometry(1,40,28);
+const X=x=>(x-540)/100,Y=y=>(960-y)/100;
+// nét ống qua các điểm màn hình (px)
+export function tube(pts,r,col,{z=0,g:gg,u=1,raw}={}){if(u<=0||r<=0)return;let p=raw?pts:resample(pts);if(u<1){const n=(NP-1)*u,q=[];for(let i=0;i<NP;i++){const v=n*i/(NP-1),k=Math.min(NP-2,Math.floor(v)),f=v-k;q.push([lp(p[k][0],p[k+1][0],f),lp(p[k][1],p[k+1][1],f)])}p=q}const m=tubes.get();fill(m.geometry,p.map(v=>[X(v[0]),Y(v[1])]),r/100,z);m.material=mat(col,{g:gg});m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(1);return m}
+export function ball(x,y,r,col,{z=0,g:gg,o}={}){if(r<=0)return;const m=balls.get();m.position.set(X(x),Y(y),z);m.scale.setScalar(r/100);m.material=mat(col,{g:gg,o});m.castShadow=!o;return m}
+// khối bo góc: w,h,d theo px, tâm x,y
+const boxes={};export function slab(x,y,w,h,d,col,{z=0,rx=0,ry=0,rz=0,r=14,g:gg='m',o,s=1}={}){if(w<=1||h<=1||s<=0)return;const k=[w,h,d,r].map(v=>Math.round(v)).join();let q=boxes[k];if(!q){const a=Math.max(.5,w/200-r/100),b=0,R0=Math.min(r,w/2,h/2)/100,hw=w/200,hh=h/200,sh=new THREE.Shape;sh.moveTo(-hw+R0,-hh);sh.lineTo(hw-R0,-hh);sh.absarc(hw-R0,-hh+R0,R0,-Math.PI/2,0);sh.lineTo(hw,hh-R0);sh.absarc(hw-R0,hh-R0,R0,0,Math.PI/2);sh.lineTo(-hw+R0,hh);sh.absarc(-hw+R0,hh-R0,R0,Math.PI/2,Math.PI);sh.lineTo(-hw,-hh+R0);sh.absarc(-hw+R0,-hh+R0,R0,Math.PI,Math.PI*1.5);const bv=Math.min(.06,d/300);q=new THREE.ExtrudeGeometry(sh,{depth:d/100-2*bv,bevelThickness:bv,bevelSize:bv,bevelOffset:-bv,bevelSegments:4,curveSegments:10});q.translate(0,0,-d/200+bv);boxes[k]=q}
+ const m=slabs.get();m.geometry=q;m.position.set(X(x),Y(y),z);m.rotation.set(rx,ry,rz);m.scale.setScalar(s);m.material=mat(col,{g:gg,o});m.castShadow=!o;return m}
+// ký hiệu tĩnh (đã gộp), dùng cho đống ký hiệu và bảng tổng kết
+const SG={};function sgeo(n,rad){const k=n+rad;return SG[k]||(SG[k]=R[n].map(s=>{const q=tubeGeo();fill(q,s.p,rad*s.r);return{q,a:s.a}}))}
+export function sym(n,x,y,s,col,acc=col,{rx=0,ry=0,rz=0,z=0,rad=.17,g:gg}={}){if(s<=0)return;const G=syms.get(),P=sgeo(n,rad);while(G.children.length<P.length){const m=new THREE.Mesh();m.castShadow=m.receiveShadow=true;m.frustumCulled=false;G.add(m)}G.children.forEach((m,i)=>{m.visible=i<P.length;if(m.visible){m.geometry=P[i].q;m.material=mat(P[i].a?acc:col,{g:gg})}});G.position.set(X(x),Y(y),z);G.rotation.set(rx,ry,rz);G.scale.setScalar(s/100);return G}
+// vật chính: nét động
+const hero=new THREE.Group,HM=[];sc.add(hero);for(let i=0;i<7;i++){const m=new THREE.Mesh(tubeGeo(),new THREE.MeshPhysicalMaterial({roughness:.26,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.7}));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;hero.add(m);HM.push(m)}
+const c1=new THREE.Color,c2=new THREE.Color;export function drawHero(st,x,y,s,col,acc,{rx=0,ry=0,rz=0,z=.25,rad=.17}={}){hero.visible=s>1;if(!hero.visible)return;HM.forEach((m,i)=>{const q=st[i];m.visible=!!q&&q.r>.02;if(m.visible){fill(m.geometry,q.p,rad*q.r);c1.set(col);c2.set(acc);m.material.color.copy(c1.lerp(c2,q.a))}});hero.position.set(X(x),Y(y),z);hero.rotation.set(rx,ry,rz);hero.scale.setScalar(s/100)}
+export function begin(){tubes.reset();balls.reset();syms.reset();slabs.reset();hero.visible=false;cam.position.set(0,0,CD);cam.rotation.set(0,0,0)}
+export function flush(){rd.render(sc,cam);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.imageSmoothingQuality='high';g.drawImage(rd.domElement,0,0,W,H)}
+export const gpu=()=>{const c=rd.getContext(),e=c.getExtension('WEBGL_debug_renderer_info');return c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER)};
