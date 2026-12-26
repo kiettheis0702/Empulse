@@ -1,0 +1,8 @@
+# scripts/prep.py rebuilds the rest from raw/ and the project fonts.
+*.png
+*.jpg
+kt.js
+!hand.png
+!doan.png
+!bd[0-7].png
+!kh[0-3].png

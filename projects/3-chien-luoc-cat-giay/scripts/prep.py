@@ -1,7 +1,6 @@
-"""python scripts/prep.py [nhóm...] — sinh toàn bộ mảnh giấy vào web/tex (các nhóm chạy song song)"""
+"""python scripts/prep.py [nhóm...] — tạo các mảnh giấy trong web/tex."""
 import sys,os;sys.path.insert(0,'scripts')
 from giay import *
-from concurrent.futures import ProcessPoolExecutor
 BAI=' '.join(l['show'] for l in json.load(open('lines.json',encoding='utf8')))
 def nen():
     base()
@@ -50,12 +49,26 @@ def hinh_():
 G=dict(nen=nen,ap0=ap0,ap1=ap1,ap2=ap2,ap3=ap3,anh=anh,anh2=anh2,nguoi=nguoi,chuto=chuto,chuto2=chuto2,dai=dai_,bang=bang,hinh=hinh_)
 def run(k):G[k]();return k
 def kt():
-    import glob;open(T+'kt.js','w').write('window.KT='+json.dumps({os.path.basename(f)[:-4]:round((lambda z:z[0]/z[1])(Image.open(f).size),4) for f in glob.glob(T+'*.png')}))
+    sizes = {}
+    for filename in sorted(os.listdir(T), key=str.upper):
+        if filename.endswith('.png'):
+            with Image.open(T + filename) as im:
+                sizes[filename[:-4]] = round(im.width / im.height, 4)
+    with open(T + 'kt.js.tmp', 'w', encoding='utf8') as handle:
+        handle.write('window.KT=' + json.dumps(sizes))
+    os.replace(T + 'kt.js.tmp', T + 'kt.js')
+
 if __name__=='__main__':
-    L=sys.argv[1:] or list(G);os.makedirs(T,exist_ok=True)
-    with ProcessPoolExecutor(min(5,len(L))) as ex:
-        F={k:ex.submit(run,k) for k in L}
-        for k,f in F.items():
-            try:f.result();print(k,'xong',flush=True)
-            except Exception as e:print(k,'LỖI',repr(e),flush=True)
-    kt()
+    groups = sys.argv[1:] or list(G)
+    os.makedirs(T, exist_ok=True)
+    # A partial run on a fresh clone must not mark the whole texture set ready.
+    marker = T + 'kt.js'
+    ready = os.path.isfile(marker)
+    if ready:
+        os.unlink(marker)
+    cv2.setNumThreads(1)
+    for group in groups:
+        run(group)
+        print(group, 'xong', flush=True)
+    if ready or set(groups) == set(G):
+        kt()

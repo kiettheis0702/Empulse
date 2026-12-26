@@ -15,6 +15,23 @@ __pycache__/
 *.pem
 *.key
 *.pfx
+.claude/settings.local.json
+/.codex/config.toml
+
+# Snapshots made by earlier versions of the Windows transfer tool
+/setup/memory/
+/setup/CLAUDE.global.md
+/setup/voices/
+/setup/*.zip
+gen-video-goi-rieng*.zip
+gen-video-ho-so-rieng*.zip
+gen-video-*.zip.*.tmp
+
+# Internal briefs for individual recordings and account-specific research
+/docs/CODEX-TASK-CLONE-CO-MAI-*.md
+/docs/CODEX-TASK-CO-MAI-*.md
+/docs/CODEX-TASK-sheet-content-*.md
+/docs/CODEX-TASK-shorts-ui.md
 
 # Inputs, chat uploads, render cache, review and delivery files
 /input/
@@ -38,6 +55,10 @@ __pycache__/
 /projects/tia-nang-cuoi*/tide.wav
 
 # Research downloads and abandoned project copies stay local
+/research/**/local-test/
+/research/bac-ho-mau-2026-12-23/
+/research/anime-fight-2026-12-22/Skyrelay-Claude-Audit.zip
+/research/anime-fight-2026-12-22/skyrelay-h3-colab.zip
 /research/english9-*/
 /research/birthday-23-review/
 /research/international-*/
@@ -49,3 +70,6 @@ __pycache__/
 node_modules/
 /remotion/.cache/
 /remotion/dist/
+/web/playwright-report/
+/web/test-results/
+/web/coverage/

@@ -6,3 +6,12 @@
 web/index.html text eol=lf
 web/THIRD_PARTY.md text eol=lf
 web/dist/** text=auto eol=lf
+
+# Review source changes first. Generated copies and vendored libraries stay usable.
+web/dist/** linguist-generated=true
+.agents/skills/** linguist-generated=true
+.claude/skills/** linguist-generated=true
+.claude/commands/** linguist-generated=true
+.codex/skills/** linguist-generated=true
+**/three.module.js linguist-vendored=true
+**/three.min.js linguist-vendored=true

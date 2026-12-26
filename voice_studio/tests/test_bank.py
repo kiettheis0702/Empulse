@@ -90,6 +90,43 @@ def test_make_held_out_rejects_overlap_with_prompt(tmp_path, monkeypatch):
     assert bank.make_held_out("a", source, 11, 18).exists()
 
 
+def test_installer_catalog_only_fills_missing_presets(tmp_path, monkeypatch):
+    from voice_studio import bank_cli
+    import argparse
+    import numpy as np
+
+    parser = argparse.ArgumentParser()
+    bank_cli.register(parser.add_subparsers(dest="cmd"))
+    args = parser.parse_args(["bank", "import-presets", "--starter"])
+    catalog = [name for region in bank.STARTER_PRESETS.values() for name in region]
+    assert len(set(catalog)) == len(catalog) == 23
+    assert not {"Phạm Tuyên", "Ngọc Huyền"}.intersection(catalog)
+    assert "Trúc Ly" in bank.STARTER_PRESETS["Bắc"]
+    assert "Thùy Dung" in bank.STARTER_PRESETS["Nam"]
+    from voice_studio.enroll import slugify_voice_id
+    monkeypatch.setattr(bank, "VOICES_DIR", tmp_path)
+    monkeypatch.setattr(bank, "SOURCES_DIR", tmp_path / "sources")
+    for name in catalog:
+        if name != "Hải Đăng":
+            profile(tmp_path, "vieneu-" + slugify_voice_id(name), vieneu_preset=name)
+    calls = []
+
+    def audio(names, passage):
+        for name in names:
+            calls.append(name)
+            yield name, np.ones(13 * 48000), 48000, "male"
+
+    def enroll(path, **kw):
+        profile(tmp_path, kw["voice_id"], **kw["extra"])
+
+    monkeypatch.setattr(bank, "_native_audio", audio)
+    monkeypatch.setattr(bank, "_enroll", enroll)
+    assert bank_cli.run(args, tmp_path) == 0
+    assert bank_cli.run(args, tmp_path) == 0
+    assert calls == ["Hải Đăng", "Hải Đăng"]  # enrollment and held-out reference
+    assert load_card(tmp_path, "vieneu-hai-dang").status == "draft"
+
+
 def test_import_sets_native_engine_and_rights(tmp_path, monkeypatch):
     import numpy as np
     monkeypatch.setattr(bank, "VOICES_DIR", tmp_path)

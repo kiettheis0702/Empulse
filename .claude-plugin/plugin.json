@@ -1,7 +1,7 @@
 {
   "name": "gen-video",
   "version": "0.1.0",
-  "description": "Idea/script/article URL -> finished MP4 with Vietnamese AI voice, karaoke subtitles, HTML motion graphics and music. Rendered locally with Chrome + ffmpeg; no paid API.",
+  "description": "Turn scripts and articles into narrated Vietnamese videos with motion graphics, timed subtitles and music. Render locally with Chrome and FFmpeg. Paid providers are optional.",
   "author": { "name": "gen-video" },
   "keywords": ["video", "tts", "vietnamese", "tiktok", "shorts", "motion-graphics"]
 }

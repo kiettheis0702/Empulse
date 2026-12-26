@@ -46,7 +46,7 @@ Mở ViVoice, thấy ngay các giọng đang có, gõ tìm “hai dang”, nghe 
 - [Studio Hub](../studio_hub/server.py) có việc nền, phục vụ tệp và đọc dự án. [JobManager](../studio_hub/jobs.py) cũng có đường gọi CLI. Dùng lại nơi phù hợp, định tuyến thao tác tạo từ Hub và UI mới về cùng một mã việc. Không giữ hai hàng đợi độc lập cho cùng yêu cầu.
 - **Dữ liệu thật** tại thời điểm khảo sát có 55/55 hồ sơ với tệp mẫu và tham chiếu hợp lệ theo đường dẫn ghi trong hồ sơ. Chỉ 54 có `prompt_48k.wav` ngay trong thư mục riêng. `co-mai-lora-d` dùng đường dẫn mẫu của `co-mai`. Nút nghe phải tra hồ sơ theo mã, không suy tên tệp từ tên giọng. Không đồng nhất giọng chỉ vì chung mẫu.
 - Quét riêng `outputs/*/manifest.json` được **62 tệp**. 56 có thông tin giọng và kết quả kiểm, 4 có mốc lồng tiếng, 2 thuộc dạng khác. Thư mục lồng sâu cần quét riêng và tránh trùng. Hiển thị phần dữ liệu đọc được, nêu rõ tệp thiếu, không tự biến bản cũ thành bản đã duyệt. Không di chuyển tệp gốc hay ghi đè manifest cũ.
-- Nhánh [kho giọng](../../gen-video-kho-giong/voice_studio/bank.py) đã có thẻ, phán quyết nghe và công cụ đo. Đọc được hồ sơ đời cũ ngay ở đợt UI, tích hợp phần thẻ khi phù hợp. Không chờ gộp toàn bộ nhánh mới bắt đầu giao diện.
+- Nhánh [kho giọng](../voice_studio/bank.py) đã có thẻ, phán quyết nghe và công cụ đo. Đọc được hồ sơ đời cũ ngay ở đợt UI, tích hợp phần thẻ khi phù hợp. Không chờ gộp toàn bộ nhánh mới bắt đầu giao diện.
 
 ## 3. Thứ tự triển khai và điểm dừng có thể dùng được
 

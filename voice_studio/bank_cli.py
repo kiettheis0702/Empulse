@@ -57,7 +57,8 @@ def register(sub):
     cmds = sub.add_parser("bank", help="Quản lý kho giọng").add_subparsers(dest="action", required=True)
     cmds.add_parser("migrate").add_argument("--overwrite", action="store_true")
     cmds.add_parser("audit").add_argument("--json", action="store_true")
-    cmds.add_parser("import-presets")
+    cmds.add_parser("import-presets").add_argument(
+        "--starter", action="store_true", help="Tạo các giọng còn thiếu trong bộ cài máy mới")
     hold = cmds.add_parser("hold-out")
     hold.add_argument("voice")
     hold.add_argument("source", type=Path)
@@ -131,8 +132,14 @@ def run(args, root):
     elif args.action == "import-presets":
         from .bench_set import ASSETS
         passage = (ASSETS / "preset-passage.txt").read_text(encoding="utf-8").strip()
-        new = bank.import_vieneu_presets(bank.NEW_PRESETS, passage=passage, internal_only={"Ngọc Huyền", "Phạm Tuyên"})
-        result = dict(created=new, held_out=bank.render_preset_references(root))
+        if args.starter:
+            names = [name for group in bank.STARTER_PRESETS.values() for name in group]
+            new = bank.import_vieneu_presets(names, passage=passage, internal_only=set())
+            references = bank.render_preset_references(root, only=set(new))
+        else:
+            new = bank.import_vieneu_presets(bank.NEW_PRESETS, passage=passage, internal_only={"Ngọc Huyền", "Phạm Tuyên"})
+            references = bank.render_preset_references(root)
+        result = dict(created=new, held_out=references)
     elif args.action == "audit":
         result = bank.audit_bank(root)
         if not args.json:

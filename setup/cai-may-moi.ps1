@@ -7,6 +7,7 @@ powershell -ExecutionPolicy Bypass -File setup\cai-may-moi.ps1 -Pack "E:\gen-vid
 param(
     [string]$VoiceRoot,      # Nơi để model và giọng. Mặc định D:\AI\VoiceStudio, không có ổ D thì C:\AI\VoiceStudio
     [string]$Pack,           # Gói riêng tạo bằng transfer.py pack trên máy cũ
+    [switch]$RestoreAssistantSettings, # Chỉ lấy ghi nhớ và quy tắc khi chọn rõ
     [switch]$SkipVoice       # Chỉ cài phần dựng hình, bỏ ViVoice và model
 )
 $ErrorActionPreference = "Stop"
@@ -33,6 +34,7 @@ function Add-App($command, $id) {
     if (!(Get-Command $command -ErrorAction SilentlyContinue)) { throw "Đã cài $id nhưng chưa thấy lệnh $command. Mở PowerShell mới rồi chạy lại." }
 }
 
+if ($RestoreAssistantSettings -and !$Pack) { throw "-RestoreAssistantSettings cần có -Pack." }
 if ($Pack) { $Pack = (Resolve-Path -LiteralPath $Pack).Path }
 if (!$VoiceRoot) { $VoiceRoot = $env:VOICE_STUDIO_ROOT }
 if (!$VoiceRoot) { $VoiceRoot = if (Test-Path "D:\") { "D:\AI\VoiceStudio" } else { "C:\AI\VoiceStudio" } }
@@ -53,16 +55,18 @@ foreach ($dir in "output", "work", "input") { New-Item -ItemType Directory -Forc
 if (!(Test-Path "$repo\.venv\Scripts\python.exe")) { Run uv venv --python 3.13 --seed "$repo\.venv" }
 Run uv pip install --python "$repo\.venv\Scripts\python.exe" -r "$PSScriptRoot\requirements-repo-lock.txt"
 
-Step "3/6 Giọng, memory và quy tắc làm việc"
+Step "3/6 Thư mục giọng và dữ liệu chuyển máy"
 $env:VOICE_STUDIO_ROOT = $VoiceRoot
 $env:VOICE_STUDIO_PYTHON = $voicePython
 $env:WHISPER_MODEL_DIR = "$VoiceRoot\models\whisper-large-v3-turbo"
 foreach ($name in "VOICE_STUDIO_ROOT", "VOICE_STUDIO_PYTHON", "WHISPER_MODEL_DIR") {
     [Environment]::SetEnvironmentVariable($name, [Environment]::GetEnvironmentVariable($name), "User")
 }
-$restore = @("$PSScriptRoot\transfer.py", "restore")
-if ($Pack) { $restore += @("--pack", $Pack) }
-Run "$repo\.venv\Scripts\python.exe" @restore
+if ($Pack) {
+    $restore = @("$PSScriptRoot\transfer.py", "restore", "--pack", $Pack)
+    if ($RestoreAssistantSettings) { $restore += "--assistant-settings" }
+    Run "$repo\.venv\Scripts\python.exe" @restore
+}
 
 Step "4/6 Thư viện nhạc Lemo-Opuscar"
 Push-Location $repo
@@ -83,6 +87,8 @@ else {
     [IO.File]::WriteAllText($list, $lock)
     Run uv pip install --python $voicePython -r $list
     Run $voicePython "$PSScriptRoot\fetch_models.py"
+    # Keep the starter catalog without publishing any recordings.
+    Run powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\voice_studio\vs.ps1" bank import-presets --starter
 }
 
 Step "6/6 Kiểm tra"

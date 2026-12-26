@@ -182,6 +182,14 @@ def make_held_out(voice_id: str, source: Path, start: float, end: float, *, forc
 NEW_PRESETS = ["Xuân Vĩnh", "Thanh Bình", "Ngọc Linh", "Đoan Trang", "Thục Đoan",
                "Minh Triết", "Đức Trí", "Kim Thanh", "Adam", "Ngọc Huyền", "Phạm Tuyên"]
 
+# Installer catalog only. The local model supplies the audio on the target machine.
+STARTER_PRESETS = {
+    "Bắc": ("Hải Đăng", "Adam bựa", "Thiện Minh", "Thiền Tâm Đức", "Mai Anh", "Minh Đức",
+            "Trúc Ly", "Quỳnh Anh", "Quốc Tuấn", "Xuân Vĩnh", "Thanh Bình", "Ngọc Linh", "Đoan Trang"),
+    "Trung": ("Quang Sơn", "Ngọc Trân"),
+    "Nam": ("Thùy Dung", "Thái Sơn", "Mỹ Duyên", "Thục Đoan", "Minh Triết", "Đức Trí", "Kim Thanh", "Adam"),
+}
+
 
 def _native_audio(names, passage):
     import numpy as np
@@ -231,9 +239,12 @@ def import_vieneu_presets(names: list[str], *, passage: str, internal_only: set[
             raise ValueError(f"{name}: độ dài mẫu ngoài giới hạn")
         sf.write(dest, audio, sr, subtype="PCM_24")
         extra = dict(vieneu_preset=name, source_type="vieneu_v3_preset", license="Apache-2.0", repo_url=V3_URL)
+        accent = next((region for region, presets in STARTER_PRESETS.items() if name in presets), "Bắc")
         _enroll(dest, voice_id=vid, display_name=name, gender=gender or "auto", separate_vocals="never",
-                accent="Nam" if name in NEW_PRESETS[4:9] else "Bắc", transcript=passage, extra=extra)
+                accent=accent, transcript=passage, extra=extra)
         card = _seed(json.loads((VOICES_DIR / vid / "profile.json").read_text(encoding="utf-8")), vid)
+        # A new recording has not inherited listening approval from a legacy profile.
+        card.status = "draft"
         card.tuning.engine = "vieneu"
         if name in internal_only:
             card.rights.internal_only = True
@@ -243,10 +254,12 @@ def import_vieneu_presets(names: list[str], *, passage: str, internal_only: set[
     return created
 
 
-def render_preset_references(root: Path) -> list[str]:
+def render_preset_references(root: Path, *, only: set[str] | None = None) -> list[str]:
     import soundfile as sf
     names = {}
     for path in root.glob("*/profile.json"):
+        if only is not None and path.parent.name not in only:
+            continue
         p = json.loads(path.read_text(encoding="utf-8"))
         extra = p.get("extra", {})
         if extra.get("vieneu_preset") and not _held_out(path.parent, extra):

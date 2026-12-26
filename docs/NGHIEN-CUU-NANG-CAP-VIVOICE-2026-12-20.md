@@ -14,10 +14,10 @@
 
 ## 1. Đã có gì trên máy
 
-Đối chiếu mã nguồn của nhánh đang mở tại `a5ddf8c` kèm các sửa đổi trong thư mục làm việc và nhánh [kho giọng](../../gen-video-kho-giong/docs/KE-HOACH-KHO-GIONG-2027.md) tại `27593ad`. Ghi nhận trong lần khảo sát này, không bảo đảm cho lần cập nhật sau.
+Đối chiếu mã nguồn của nhánh đang mở tại `a5ddf8c` kèm các sửa đổi trong thư mục làm việc và nhánh [kho giọng](KE-HOACH-KHO-GIONG-2027.md) tại `27593ad`. Ghi nhận trong lần khảo sát này, không bảo đảm cho lần cập nhật sau.
 
 - ViVoice đã có [đạo diễn giọng và nhiều người nói](../voice_studio/chunker.py), [lưu bản đọc, chấm lại, nghe lựa chọn](../voice_studio/pipeline.py), [kiểm từng âm tiết](../voice_studio/qa.py), căn từ, trộn nhạc, [lồng tiếng theo mốc và sinh lại riêng câu](../voice_studio/dubbing.py). [Studio Hub](../vidgen/preprod.py) đã kiểm môi trường cục bộ. [Máy chủ](../voice_studio/server.py) đã có API tương thích OpenAI và khóa GPU trong tiến trình.
-- Nhánh kho giọng đã có [thẻ và quyết định nghe](../../gen-video-kho-giong/voice_studio/bank.py), [60 câu](../../gen-video-kho-giong/voice_studio/assets/bench/bench-vi-v1.json) gồm 54 câu Việt và 6 song ngữ, [đo WAV ngoài](../../gen-video-kho-giong/voice_studio/bench.py), [tối ưu và nghe mù](../../gen-video-kho-giong/voice_studio/certify.py), từ điển ba lớp, UTMOSv2 và mẫu đối chứng. Việc có công cụ chưa chứng minh đã duyệt bộ câu hay kiểm xong từng giọng. Đối chiếu 13 tệp đã sửa trong `voice_studio/` và `vidgen/tts.py` với mốc `a2921ab` cho thấy cả 13 trùng nội dung Git. Khi hợp nhất cần giữ các sửa đổi mới hơn ở các phần khác của gen-video.
+- Nhánh kho giọng đã có [thẻ và quyết định nghe](../voice_studio/bank.py), [60 câu](../voice_studio/assets/bench/bench-vi-v1.json) gồm 54 câu Việt và 6 song ngữ, [đo WAV ngoài](../voice_studio/bench.py), [tối ưu và nghe mù](../voice_studio/certify.py), từ điển ba lớp, UTMOSv2 và mẫu đối chứng. Việc có công cụ chưa chứng minh đã duyệt bộ câu hay kiểm xong từng giọng. Đối chiếu 13 tệp đã sửa trong `voice_studio/` và `vidgen/tts.py` với mốc `a2921ab` cho thấy cả 13 trùng nội dung Git. Khi hợp nhất cần giữ các sửa đổi mới hơn ở các phần khác của gen-video.
 - Kiểm kê trực tiếp **55 thẻ, 45 nháp, 4 đã thử, 6 ngừng dùng**. Chưa có thẻ ghi quyết định trong `human`. 24 thẻ có `commercial_ok`, chỉ một hồ sơ có `extra.rights_confirmed=true`. Hai cờ trả lời hai câu hỏi khác nhau. Giữ riêng giấy phép mô hình, nguồn mẫu giọng, quyền người nói và quyết định nghe. Còn thiếu một trong các điều kiện xuất bản của dự án thì chỉ cho xuất nháp nội bộ.
 - Trong [video 62 công thức](../projects/empire-62-hinh-hoc/BAO-CAO-TIEN-DO-VOICE.md), lần sửa gần nhất đổi 11/71 cảnh và giữ lại 60 cảnh. Đây là ca thử thực tế cho bản mới. Không cần bắt đầu lại toàn bộ dự án.
 
@@ -165,7 +165,7 @@ Các phép thử trong báo cáo không phát sinh phí API. Đo thời lượng
 
 ### Đợt 3 · Mở rộng khi có kết quả
 
-Dùng [hàm chấm WAV ngoài](../../gen-video-kho-giong/voice_studio/bench.py#L218) trước khi viết tích hợp model mới. Tách tiến trình nếu có xung đột thư viện. Trả WAV ở tần số gốc kèm cấu hình đã dùng, thời gian, bộ nhớ, quyền và cảnh báo. Có ích trên tiếng Việt rồi mới thêm vào trình chọn. Mở rộng lồng nhiều vai, giữ nhạc nền, nhập SRT và gói dự án khi cần bản dịch hoặc podcast.
+Dùng [hàm chấm WAV ngoài](../voice_studio/bench.py#L218) trước khi viết tích hợp model mới. Tách tiến trình nếu có xung đột thư viện. Trả WAV ở tần số gốc kèm cấu hình đã dùng, thời gian, bộ nhớ, quyền và cảnh báo. Có ích trên tiếng Việt rồi mới thêm vào trình chọn. Mở rộng lồng nhiều vai, giữ nhạc nền, nhập SRT và gói dự án khi cần bản dịch hoặc podcast.
 
 ### Tiêu chí kiểm thử đề xuất
 
