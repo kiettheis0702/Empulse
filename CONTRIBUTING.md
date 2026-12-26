@@ -34,7 +34,7 @@ Với Studio, dùng Node 24. Chạy `npm ci` trong `web/`, sau đó chạy từ 
 
 Hai bộ kiểm thử web dùng một worker. Khi thay đổi giao diện, chạy `npm run build` trong `web/` và gửi kèm `web/dist/` để người dùng có thể mở Studio mà không cài Node.
 
-[CI](.github/workflows/ci.yml) chạy kiểm tra hợp đồng Python, tệp theo dõi, kế hoạch mẫu và build cùng kiểm thử đơn vị web. Những ca cần GPU, trình duyệt hoặc dịch vụ ngoài cần bằng chứng riêng khi liên quan.
+[CI](.github/workflows/ci.yml) kiểm tra các gói Python và tệp theo dõi, dựng rồi giải mã phim mẫu có nhạc, biên dịch và kiểm thử đơn vị web. Giữ các khối lệnh trong [README tiếng Việt](README.md) và [tiếng Anh](README.en.md) giống nhau. Khi thay đổi tính năng có sử dụng GPU, dịch vụ ngoài hoặc giao diện, kiểm tra riêng những phần bị ảnh hưởng.
 
 ## Dữ liệu đưa lên Git
 

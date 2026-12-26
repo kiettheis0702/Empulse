@@ -2,7 +2,7 @@
 
 [Chạy một phim mẫu](../README.md#dựng-thử-tia-nắng-cuối-cùng) · [Chuyển từ máy cũ](#chuyển-từ-máy-cũ) · [Hướng dẫn giọng](../docs/VOICE-STUDIO-HUONG-DAN.md)
 
-Dùng bộ cài đầy đủ khi bạn cần Studio và ViVoice. Nếu chỉ muốn thử dựng phim với giọng Edge, làm theo [README](../README.md).
+Dùng bộ cài đầy đủ khi bạn cần Studio và ViVoice. Để thử dựng một phim có nhạc trên máy hoặc thêm giọng Edge, làm theo [README](../README.md).
 
 ## Cài trên máy mới
 

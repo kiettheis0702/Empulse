@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 56" fill="none">
+  <title>gen-video</title>
+  <g stroke-linecap="round" stroke-width="10">
+    <path stroke="#8364F6" d="M6 19v18"/>
+    <path stroke="#6366F1" d="M20 6v44"/>
+    <path stroke="#EB5485" d="M34 13v30"/>
+    <path stroke="#FA7954" d="M48 21v14"/>
+    <path stroke="#FFAD42" d="M59 28h.01" stroke-width="8"/>
+  </g>
+</svg>

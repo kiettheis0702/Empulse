@@ -27,6 +27,17 @@ jobs:
         run: python -m pytest -q tests
       - name: Plan the README example offline
         run: python -m vidgen plan projects/tia-nang-cuoi-v2/project.json
+      - name: Render and decode the README example without TTS
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          if ! command -v google-chrome >/dev/null; then
+            python -m playwright install --with-deps chromium
+          fi
+          python projects/tia-nang-cuoi-v2/demo.py
+          python tools/mp4_sheet.py output/tia-nang-cuoi-v2.music.preview.mp4 --every 10 --width 160
 
   web:
     runs-on: ubuntu-latest

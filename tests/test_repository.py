@@ -44,13 +44,30 @@ def test_skill_copies_match_sources(tracked):
 def test_main_docs_reference_published_files(tracked):
     dirs = {str(parent).replace("\\", "/") for f in tracked for parent in Path(f).parents}
     missing = []
-    for name in ("README.md", "HUONG-DAN-SU-DUNG.md", "CONTRIBUTING.md", "docs/README.md", "setup/README.md"):
+    for name in ("README.md", "README.en.md", "HUONG-DAN-SU-DUNG.md", "CONTRIBUTING.md",
+                 "docs/README.md", "setup/README.md", "projects/3-chien-luoc-cat-giay/README.md"):
         body = (ROOT / name).read_text(encoding="utf-8")
         for link in re.findall(r'(?:\]\(|(?:src|srcset|href)=")([^")\s]+)', body):
-            path = unquote(link.partition("#")[0])
-            if not path or path.startswith(("https://", "http://")):
+            path, _, fragment = unquote(link).partition("#")
+            if path.startswith(("https://", "http://")):
                 continue
-            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), path))
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), path)) if path else name
             if target not in tracked and target not in dirs:
                 missing.append((name, target))
+            elif fragment and target.endswith(".md"):
+                # Navigation in the public guides uses simple, unique Markdown headings.
+                source = (ROOT / target).read_text(encoding="utf-8")
+                headings = re.findall(r"^#{1,6} (.+)$", source, re.M)
+                if fragment not in {h.strip().lower().replace(" ", "-") for h in headings}:
+                    missing.append((name, link))
     assert not missing
+
+
+def test_readmes_share_executable_examples():
+    def examples(name):
+        source = (ROOT / name).read_text(encoding="utf-8")
+        return re.findall(r"```(?:powershell|js)\n(.*?)\n```", source, re.S)
+
+    vietnamese = examples("README.md")
+    assert any("projects/tia-nang-cuoi-v2/demo.py" in example for example in vietnamese)
+    assert vietnamese == examples("README.en.md")
