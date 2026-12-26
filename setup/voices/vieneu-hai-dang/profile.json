@@ -1,0 +1,35 @@
+{
+  "voice_id": "vieneu-hai-dang",
+  "display_name": "VieNeu · Hải Đăng / Minh Quân Pro (Nam Bắc · Sáng, Giảng bài)",
+  "gender": "male",
+  "accent": "Bắc",
+  "source_file": "D:\\AI\\VoiceStudio\\sources\\vieneu_v3_presets\\vieneu-hai-dang.wav",
+  "created_at": "2026-11-18T11:00:48",
+  "sample_rate": 48000,
+  "prompt_wav": "D:\\AI\\VoiceStudio\\voices\\vieneu-hai-dang\\prompt_48k.wav",
+  "prompt_duration_sec": 8.096,
+  "prompt_text": "Mỗi khám phá khoa học lớn đều bắt đầu từ một câu hỏi tưởng chừng rất nhỏ bé. Khi ta kiên nhẫn quan sát thế giới xung quanh, những quy luật kỳ diệu sẽ dần hiện ra thật rõ ràng.",
+  "raw_transcript": "Mỗi khám phá khoa học lớn đều bắt đầu từ một câu hỏi tưởng chừng rất nhỏ bé. Khi ta kiên nhẫn quan sát thế giới xung quanh, những quy luật kỳ diệu sẽ dần hiện ra thật rõ ràng.",
+  "reference_wav": "D:\\AI\\VoiceStudio\\voices\\vieneu-hai-dang\\reference_48k.wav",
+  "reference_duration_sec": 8.096,
+  "room_tone_wav": "D:\\AI\\VoiceStudio\\voices\\vieneu-hai-dang\\room_tone_48k.wav",
+  "vocal_separated": false,
+  "bgm_ratio": 0.0,
+  "snr_db": 34.3,
+  "lora_path": null,
+  "notes": "Preset gốc 'Hải Đăng' từ pnnbao-ump/VieNeu-TTS-v3-Turbo (48kHz). Giấy phép: CC BY-NC 4.0 (ghi nguồn pnnbao-ump).",
+  "extra": {
+    "vieneu_preset": "Hải Đăng",
+    "source_type": "vieneu_v3_preset",
+    "license": "CC BY-NC 4.0 (non-commercial; credit pnnbao-ump)",
+    "repo_url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo",
+    "bilingual_native": false,
+    "acoustics": {
+      "f0_median_hz": 161.8,
+      "f0_std_hz": 41.6,
+      "raw_clipped_frac": 0.0,
+      "clone_grade": "A+",
+      "sources_count": 1
+    }
+  }
+}

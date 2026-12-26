@@ -9,18 +9,20 @@ Ví dụ:
   .\voice_studio\vs.ps1 ui --gradio --port 7867
 #>
 $ErrorActionPreference = "Stop"
-$env:VOICE_STUDIO_ROOT = "D:\AI\VoiceStudio"
-$env:HF_HOME = "D:\AI\VoiceStudio\cache\huggingface"
-$env:HUGGINGFACE_HUB_CACHE = "D:\AI\VoiceStudio\cache\huggingface\hub"
+if (!$env:VOICE_STUDIO_ROOT) { $env:VOICE_STUDIO_ROOT = "D:\AI\VoiceStudio" }
+$voiceRoot = $env:VOICE_STUDIO_ROOT
+$env:HF_HOME = "$voiceRoot\cache\huggingface"
+$env:HUGGINGFACE_HUB_CACHE = "$voiceRoot\cache\huggingface\hub"
 $env:TORCH_HOME = "D:\AI\VoxCPM\cache\torch"
-$env:TEMP = "D:\AI\VoiceStudio\temp"
-$env:TMP = "D:\AI\VoiceStudio\temp"
+if (!(Test-Path $env:TORCH_HOME)) { $env:TORCH_HOME = "$voiceRoot\cache\torch" }
+$env:TEMP = "$voiceRoot\temp"
+$env:TMP = "$voiceRoot\temp"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Push-Location $repoRoot
 try {
     if (!$args.Count) { $args = @("ui") }
-    & "D:\AI\VoiceStudio\.venv\Scripts\python.exe" -m voice_studio @args
+    & "$voiceRoot\.venv\Scripts\python.exe" -m voice_studio @args
     exit $LASTEXITCODE
 } finally {
     Pop-Location
