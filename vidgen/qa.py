@@ -32,10 +32,7 @@ COLLISION_PROBE_JS = r"""(opts) => {
       if (s.display === 'none' || s.visibility === 'hidden') return 0;
       const cssOp = parseFloat(s.opacity);
       if (!Number.isNaN(cssOp)) op *= cssOp;
-      if (p.hasAttribute && p.hasAttribute('opacity')) {
-        const attrOp = parseFloat(p.getAttribute('opacity'));
-        if (!Number.isNaN(attrOp)) op *= attrOp;
-      }
+      // Computed opacity already includes the SVG presentation attribute.
     }
     return op;
   }
@@ -99,7 +96,10 @@ COLLISION_PROBE_JS = r"""(opts) => {
     if (tx.l < -4 || tx.r > W + 4 || tx.t < -4 || tx.b > H + 4) {
       issues.push({ type: 'out_of_frame', text: tx.text, box: [Math.round(tx.l), Math.round(tx.t), Math.round(tx.r), Math.round(tx.b)] });
     } else if (opts.checkSafeZone) {
-      const hitRight = tx.r > safe.right_x && tx.b > safe.right_from_y;
+      if (tx.l < safe.left) {
+        issues.push({ type: 'safe_zone_left', text: tx.text, x: Math.round(tx.l) });
+      }
+      const hitRight = tx.r > safe.right || (tx.r > safe.right_x && tx.b > safe.right_from_y);
       const hitBottom = tx.b > safe.bottom && !tx.node.closest('.ek-note');
       if (tx.t < safe.top && !tx.node.closest('.ek-badge,.topbar,.header,.hud-top,.bf-topbar')) {
         issues.push({ type: 'safe_zone_top', text: tx.text, y: Math.round(tx.t) });
@@ -125,6 +125,30 @@ COLLISION_PROBE_JS = r"""(opts) => {
 
   // 4. Text-vs-Container overflow & Text-vs-Illustration shape collision (stroke-aware + rotated-path sampling)
   if (!posterActive && opts.checkShapes) {
+    // Canvas films can expose a tight screen rectangle per moving part, using
+    // transparent DOM elements positioned by the same seek() as the drawing.
+    const actors = [];
+    for (const actor of document.querySelectorAll('[data-vg-actor]')) {
+      if (effOpacity(actor) < 0.25) continue;
+      const r = actor.getBoundingClientRect();
+      const box = { l:r.left, t:r.top, r:r.right, b:r.bottom };
+      const name = actor.dataset.vgActor;
+      const avoid = (actor.dataset.vgAvoid || '').split(/\s+/).filter(Boolean);
+      for (const other of actors) {
+        if (!avoid.includes(other.name) && !other.avoid.includes(name)) continue;
+        const area = interArea(other.box, box);
+        if (area > 0) issues.push({type:'actor_overlap', a:other.name, b:name, area:Math.ceil(area)});
+      }
+      actors.push({name, box, avoid});
+      for (const tx of texts) {
+        if (actor.contains(tx.node) || tx.node.contains(actor)) continue;
+        // Foreground label on an opaque travelling object, e.g. a word
+        // passing in front of a pillar. It still collides with all other text.
+        if (name && tx.node.dataset.vgCross?.split(/\s+/).includes(name)) continue;
+        const area = interArea(tx, box);
+        if (area > 0) issues.push({type:'text_hits_actor', text:tx.text, actor:name, area:Math.ceil(area)});
+      }
+    }
     const shapes = Array.from(document.querySelectorAll('svg path, svg circle, svg rect, svg ellipse, svg line, svg polygon, svg polyline'));
     for (const sh of shapes) {
       if (sh.closest('defs,clipPath,marker,.ek-wm,.ek-logo,.ek-progress,.vg-icon,.vg-map,.vg-chart')) continue;
@@ -345,6 +369,7 @@ class QAReport:
 
 
 def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 0.70, 0.94),
+           every_frame: bool = False,
            widths: list[int] | None = None, check_safe_zone: bool = True,
            check_shapes: bool = True, check_density: bool | None = None,
            max_stage_words: int = 24, max_block_words: int = 11,
@@ -353,6 +378,8 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
            work_root: Path = WORK_ROOT, log=print, capture_widths: bool = False) -> QAReport:
     """Run geometry, safe-zone, text-density, text-text & text-shape collision QA on composed scene HTMLs.
 
+    With `every_frame`, use the renderer's exact time grid for collisions at all sizes.
+    Screenshot sampling is independent so long scenes don't produce thousands of JPEGs.
     With `readtime`, every scene is also sampled every `read_step` s for texts that leave (or change)
     before a viewer can read them (chars / read_cps + read_pad, min read_min). Those are warnings,
     or failures with `strict_read`. Subtitles (#vg-subs) and elements marked `data-qa-pass` are skipped."""
@@ -367,6 +394,11 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
     safe = {"top": 120, "bottom": int(project.height * 0.90), "right_x": int(project.width * 0.89), "right_from_y": int(project.height * 0.45)}
     if project.template.startswith("empire/"):
         safe = {"top": 145, "bottom": 1560, "right_x": 945, "right_from_y": 860}
+    mai_zone = project.raw.get("safe_zone") == "mai-tiktok" and project.aspect == "9:16"
+    if mai_zone:
+        zone = json.loads((ROOT / "assets/overlays/mai-tiktok.json").read_text(encoding="utf-8"))
+        safe = {"left": zone["left"], "right": zone["right"], "top": zone["top"],
+                "bottom": zone["bottom"], "right_x": zone["col_x"], "right_from_y": zone["col_y"]}
 
     from playwright.sync_api import sync_playwright
     tiles: list[tuple[str, Path]] = []
@@ -392,7 +424,12 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
             page.goto(html.resolve().as_uri())
             page.wait_for_function("window.__vgReady === true", timeout=60_000)
             dur = float(page.evaluate("VG.duration"))
-            times = sorted({round(dur * f, 2) for f in fracs} | ({0.0} if idx == 0 else set()))
+            stills = {round(dur * f, 2) for f in fracs} | ({0.0} if idx == 0 else set())
+            if every_frame:
+                times = [i / project.fps for i in range(render.frame_count(dur, project.fps))]
+                stills = {times[min(len(times) - 1, max(0, round(t * project.fps)))] for t in stills}
+            else:
+                times = sorted(stills)
             sc_issues: list[dict[str, Any]] = []
 
             for t in times:
@@ -409,6 +446,8 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
                     sc_issues.append({"t": t, **iss})
                 if res["jsError"]:
                     sc_issues.append({"t": t, "type": "js_error", "detail": res["jsError"]})
+                if t not in stills:
+                    continue
                 jpg = frames_dir / f"{sc.id}-{t:05.2f}.jpg"
                 page.screenshot(path=str(jpg), type="jpeg", quality=82)
                 tiles.append((f"{sc.id} @ {t:.2f}s", jpg))
@@ -424,13 +463,24 @@ def run_qa(project_path: Path, *, fracs: tuple[float, ...] = (0.02, 0.18, 0.42, 
                         "document.documentElement.style.setProperty('--vg-scale', (Math.min(w, h) / 1080).toFixed(4)); }",
                         [vw, vh],
                     )
-                    page.evaluate("t => window.__seek(t)", mid_t)
-                    if capture_widths:
-                        page.screenshot(path=str(frames_dir / f"{sc.id}-w{vw}.jpg"), type="jpeg", quality=85)
-                    w_res = page.evaluate(COLLISION_PROBE_JS, {"safe": safe, "checkSafeZone": False, "checkShapes": check_shapes})
-                    total_checked += 1
-                    for iss in w_res["issues"]:
-                        sc_issues.append({"t": mid_t, "viewport": f"{vw}x{vh}", **iss})
+                    page.evaluate("() => document.fonts.ready.then(() => true)")
+                    scaled = {k: v * (vw / project.width if k in ("left", "right", "right_x") else vh / project.height)
+                              for k, v in safe.items()}
+                    viewport_times = times if every_frame else [mid_t]
+                    for t in viewport_times:
+                        page.evaluate("t => window.__seek(t)", t)
+                        if capture_widths and t == viewport_times[len(viewport_times) // 2]:
+                            page.screenshot(path=str(frames_dir / f"{sc.id}-w{vw}.jpg"), type="jpeg", quality=85)
+                        w_res = page.evaluate(COLLISION_PROBE_JS, {
+                            "safe": scaled, "checkSafeZone": (every_frame or mai_zone) and check_safe_zone and project.aspect == "9:16",
+                            "checkShapes": check_shapes,
+                        })
+                        total_checked += 1
+                        for iss in w_res["issues"]:
+                            sc_issues.append({"t": t, "viewport": f"{vw}x{vh}", **iss})
+                        if w_res["jsError"]:
+                            sc_issues.append({"t": t, "viewport": f"{vw}x{vh}", "type": "js_error",
+                                              "detail": w_res["jsError"]})
 
             sc_warnings: list[dict[str, Any]] = []
             if readtime and dur > 0:
