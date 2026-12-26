@@ -1,4 +1,4 @@
-"""ViVoice Studio — Studio-grade Vietnamese Voice Cloning & TTS Pipeline for gen-video.
+"""ViVoice Studio — Studio-grade Vietnamese Voice Cloning & TTS Pipeline for Vidempire.
 
 Automatically routes all caches, models, and temporary files to D:\\AI\\VoiceStudio
 to keep C: drive completely untouched and avoid conflicting with parallel video builds.

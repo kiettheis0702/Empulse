@@ -1,6 +1,6 @@
 # Production pass — 08/09/2026
 
-Bộ bàn giao gồm bốn video dọc 1080×1920, 30 fps: khoa học tàu thép (`whiteboard/hand`), SSD/HDD (`compare/duo-light`), Suez (`geo/map-fullscreen`) và cinematic sống chậm (`cinematic/video-bg`). Xem [gallery có tiếng](https://github.com/kiettheis0702/gen-video/blob/5572fbdaadc89c37100b4ce5a0b8a7dee7c70bf8/output/final/production-v2/index.html), [nguồn và tài sản](https://github.com/kiettheis0702/gen-video/blob/5572fbdaadc89c37100b4ce5a0b8a7dee7c70bf8/output/final/production-v2/SOURCES.md), [hướng dẫn tái tạo](https://github.com/kiettheis0702/gen-video/blob/5572fbdaadc89c37100b4ce5a0b8a7dee7c70bf8/output/final/production-v2/README.md).
+Bộ bàn giao gồm bốn video dọc 1080×1920, 30 fps: khoa học tàu thép (`whiteboard/hand`), SSD/HDD (`compare/duo-light`), Suez (`geo/map-fullscreen`) và cinematic sống chậm (`cinematic/video-bg`). Xem [gallery có tiếng](https://github.com/kiettheis0702/Vidempire/blob/5572fbdaadc89c37100b4ce5a0b8a7dee7c70bf8/output/final/production-v2/index.html), [nguồn và tài sản](https://github.com/kiettheis0702/Vidempire/blob/5572fbdaadc89c37100b4ce5a0b8a7dee7c70bf8/output/final/production-v2/SOURCES.md), [hướng dẫn tái tạo](https://github.com/kiettheis0702/Vidempire/blob/5572fbdaadc89c37100b4ce5a0b8a7dee7c70bf8/output/final/production-v2/README.md).
 
 ## Những thay đổi hoàn tất
 

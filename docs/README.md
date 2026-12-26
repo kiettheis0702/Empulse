@@ -1,4 +1,4 @@
-# Tài liệu gen-video
+# Tài liệu Vidempire
 
 [Bắt đầu với một phim mẫu](../README.md) · [Cẩm nang thao tác](../HUONG-DAN-SU-DUNG.md) · [Cài Studio](../setup/README.md)
 

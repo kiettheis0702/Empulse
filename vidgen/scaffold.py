@@ -1,4 +1,4 @@
-"""Scaffold a ready-to-build `gen-video` project (`vidgen scaffold`) for autonomous motion video creation."""
+"""Scaffold a ready-to-build `Vidempire` project (`vidgen scaffold`) for autonomous motion video creation."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-"""Local gen-video projects, dry-run planning and explicit writes."""
+"""Local Vidempire projects, dry-run planning and explicit writes."""
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException

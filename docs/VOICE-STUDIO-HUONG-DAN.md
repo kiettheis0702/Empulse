@@ -18,7 +18,7 @@ Nút ViVoice của Studio Hub, `run_studio_ui.bat` và `.\voice_studio\vs.ps1 ui
 
 Studio đọc lịch sử từ các tệp `manifest.json` trong `outputs` và cập nhật chỉ mục khi mở lịch sử. Gọi `POST /v1/library/reindex` để quét lại. Có thể dừng máy chủ rồi xóa riêng `<VOICE_STUDIO_ROOT>/state/library.sqlite3` để dựng lại chỉ mục. Thao tác này giữ nguyên bản thu và manifest gốc.
 
-## Bản Đồ Toàn Bộ Tài Liệu `.md` Trong Dự Án (`gen-video` + `ViVoice Studio`)
+## Bản Đồ Toàn Bộ Tài Liệu `.md` Trong Dự Án (`Vidempire` + `ViVoice Studio`)
 
 | Nhóm | File `.md` | Nội dung chính |
 |---|---|---|
@@ -29,7 +29,7 @@ Studio đọc lịch sử từ các tệp `manifest.json` trong `outputs` và c�
 | **Voice — Tóm tắt nhanh trong thư mục code** | `voice_studio/README.md` | Quick-start các lệnh chạy nhanh ngay trong thư mục `voice_studio/` |
 | **Voice — Kịch bản thu/xuất mẫu chuẩn LoRA** | `voice_studio/assets/golden_lora_script_120.txt` | Bộ câu cân bằng âm vị phủ kín 6 thanh điệu, Toán/Lý SGK & Song ngữ Anh–Việt để tạo dữ liệu train Speaker LoRA |
 | **Voice cũ (Adapter API của `vidgen`)** | `docs/VOICE-PIPELINE-HIEN-TAI.md` & `docs/VOICE-ALIGNMENT-AUDIT.md` | Tài liệu mô tả luồng TTS qua mạng cũ (`edge`, `gemini`, `openai`, `fpt`) và cơ chế căn từ trong `vidgen/tts.py` |
-| **Tổng quan & Dựng Video (`gen-video`)** | `README.md`, `AGENTS.md`, `skills/gen-video/SKILL.md` | Hướng dẫn tổng thể dự án tạo video MP4, quy tắc kiểm duyệt Empire, Bespoke AI Film Studio & Auto-Edit |
+| **Tổng quan & Dựng Video (`Vidempire`)** | `README.md`, `AGENTS.md`, `skills/gen-video/SKILL.md` | Hướng dẫn tổng thể dự án tạo video MP4, quy tắc kiểm duyệt Empire, Bespoke AI Film Studio & Auto-Edit |
 | **Video nâng cao & Remotion** | `docs/EDIT-VIDEO-ARCHITECTURE-2026.md`, `docs/NGHIEN-CUU-AI-VIDEO-2026.md`, `docs/VIDEO-SKILLS.md`, `docs/REMOTION.md` | Kiến trúc dựng phim AI, giải phẫu nhịp dựng TikTok, danh mục skills và renderer Remotion |
 
 ---
@@ -57,8 +57,8 @@ CLI, API, Gradio, hàng việc, vidgen và dub tra cùng thẻ `voices/<id>/card
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `c:\Users\ADMIN\Documents\ChatGPT\gen-video\voice_studio\` | Mã nguồn chính, giao diện Web UI, CLI, API Server và file chạy nhanh `run_studio_ui.bat` / `vs.ps1` |
-| `c:\Users\ADMIN\Documents\ChatGPT\gen-video\colab\VoxCPM2_VN_LoRA_Studio.ipynb` | Notebook Google Colab để train LoRA giọng riêng (10–30 phút audio) |
+| `voice_studio\` | Mã nguồn chính, giao diện Web UI, CLI, API Server và file chạy nhanh `run_studio_ui.bat` / `vs.ps1` |
+| `colab\VoxCPM2_VN_LoRA_Studio.ipynb` | Notebook Google Colab để train LoRA giọng riêng (10–30 phút audio) |
 | `D:\AI\VoiceStudio\.venv\` | Môi trường Python 3.12 + PyTorch CUDA 12.8 độc lập |
 | `D:\AI\VoiceStudio\voices\` | **Kho Giọng** — nơi lưu các hồ sơ giọng clone (`profile.json`, `prompt_48k.wav`, `reference_48k.wav`, `room_tone_48k.wav`) |
 | `D:\AI\VoiceStudio\outputs\` | Toàn bộ file kết quả sinh ra (`.wav`, `.mp3`, `.srt`, `review.html`, `manifest.json`) |
@@ -94,7 +94,7 @@ CLI, API, Gradio, hàng việc, vidgen và dub tra cùng thẻ `voices/<id>/card
    - Phụ đề căn sẵn: `D:\AI\VoiceStudio\outputs\project-visao-02-noi-com\subtitles.srt`
 
 3. **Bản Clone 1 chạm tự tách nhạc nền từ file TikTok thô:**
-   - File gốc có nhạc nền: `c:\Users\ADMIN\Documents\ChatGPT\gen-video\research\tiktok-2026-10-23\audio\7501238654557275154-7689428490503884033.mp3`
+   - File gốc có nhạc nền: `research\tiktok-2026-10-23\audio\7501238654557275154-7689428490503884033.mp3`
    - Giọng sạch máy tự tách ra: `D:\AI\VoiceStudio\voices\auto-7501238654557275154--a63a7889\prompt_48k.wav`
    - Kết quả đọc câu mới: `D:\AI\VoiceStudio\outputs\test-raw-bgm-clone\voice_48k.mp3`
 
@@ -149,7 +149,7 @@ Các nhóm chính gồm
 
 ## 3. Dùng giao diện Gradio
 
-1. Mở PowerShell tại thư mục `gen-video` và chạy `.\voice_studio\vs.ps1 ui --gradio`.
+1. Mở PowerShell tại thư mục `Vidempire` và chạy `.\voice_studio\vs.ps1 ui --gradio`.
 2. Trình duyệt sẽ tự động mở địa chỉ `http://127.0.0.1:7865` với **4 Tab**:
 
 ### Tab 1 — ⚡ Tạo Voice Ngay (Clone 1 Chạm)
@@ -162,7 +162,7 @@ Các nhóm chính gồm
 - Khi bạn có một giọng ưng ý muốn dùng đi dùng lại nhiều lần: thả file audio/video vào đây, đặt *Tên hiển thị* (ví dụ: `Thầy Sang Tiếng Anh`), chọn vùng miền và bấm **💾 Phân Tích & Lưu Vào Kho Giọng**.
 - Hệ thống sẽ tách nhạc nền (nếu có), cắt đoạn chuẩn nhất, hiện sẵn file `prompt_48k.wav` để bạn nghe kiểm tra và tự thêm giọng đó vào menu ở Tab 1 & Tab 3.
 
-### Tab 3 — 🎬 Tạo Voice Cho Project `gen-video`
+### Tab 3 — 🎬 Tạo Voice Cho Project `Vidempire`
 - Chọn một file `projects/<ten-project>/project.json` từ danh sách xổ xuống, chọn Giọng & Engine rồi bấm xuất $\rightarrow$ Hệ thống đọc toàn bộ `scenes[].narration`, xuất file ghép tổng, phụ đề `.srt` và cắt sẵn từng file `scenes/<scene_id>.wav` kèm mốc thời gian từng từ trong `manifest.json`.
 
 ### Tab 4 — 📦 Đóng Gói Train LoRA (Google Colab)
@@ -175,7 +175,7 @@ Các nhóm chính gồm
 
 ## 4. Cách 2: Dùng Dòng Lệnh (CLI) Qua `vs.ps1`
 
-Mở PowerShell tại thư mục gốc `c:\Users\ADMIN\Documents\ChatGPT\gen-video`:
+Mở PowerShell tại thư mục gốc `Vidempire`:
 
 ### 4.1. Kiểm tra máy & xem danh sách giọng
 ```powershell
@@ -247,7 +247,7 @@ Sau khi duyệt [60 câu](../voice_studio/assets/bench/bench-vi-v1.json), chạy
 - `--lora "D:\AI\VoiceStudio\loras\ten_lora"`: Gắn thêm bộ trọng số LoRA đã train từ Colab
 - `--no-master`: Giữ âm thanh mộc từ model, tắt bộ lọc EQ / Compressor / LUFS
 
-### 4.2b. Gọi trực tiếp từ `project.json` của `gen-video` (`vidgen build`)
+### 4.2b. Gọi trực tiếp từ `project.json` của `Vidempire` (`vidgen build`)
 Đã tích hợp thẳng adapter `studio` / `voxcpm2` / `vieneu` vào `vidgen/tts.py`! Trong bất kỳ file `projects/<slug>/project.json` nào, chỉ cần khai báo:
 ```json
 "voice": {
@@ -280,7 +280,7 @@ Khi chạy `.venv\Scripts\python -m vidgen build projects/<slug>/project.json`, 
 **Quy tắc transcript & Multi-Style Prompt Bank** (VoxCPM2 continuation cần `prompt_text` khớp từng chữ với câu mẫu):
 - `--transcript` chỉ được dùng khi cả file là câu mẫu: một file, dài ≤ 15,5 giây. File dài hơn hoặc nhiều file thì Whisper tự chép lời tối đa **6 đoạn ứng viên sạch nhất**, ưu tiên câu không chứa chữ số/ký hiệu (`46,2%`, `2022`…) rồi câu tiếng Việt thuần (không có từ tiếng Anh hay chữ cái lẻ kiểu "nhóm là UWJ", vì Whisper chép những chỗ này kém ổn định); số nguyên 0–20 đứng riêng được đọc thành chữ kiểu Bắc ("có 2 phương án" → "có hai phương án"). Khi có nhiều nguồn, nguồn mất dải trên 6 kHz (bài giảng mã hoá 32 kbps) không được chọn làm mẫu mồi nếu còn nguồn đủ dải; tên nguồn bị loại ghi ở `extra.acoustics.band_limited_sources`. Sau đó ghép `reference_48k.wav` cắt tại thung lũng lặng và **chặn cứng `<= 18,0 giây`** (`~112` patch ẩn `VoxCPM2`, nằm gọn trong vùng tối ưu chuỗi tham chiếu) rồi phân vào 4 ngăn `extra.prompt_bank` (`calm`, `energetic`, `question`, `bilingual`) dựa trên độ biến thiên cao độ Voiced Semitone MAD (`st_mad`), tốc độ âm tiết và dấu câu (`?` / `!`). Khi đọc kịch bản, từng câu sẽ tự lấy đúng câu mồi khớp sắc thái (`voxcpm2:continuation[energetic]`, `[question]`, `[calm]`, `[bilingual]`).
 
-### 4.4. Xuất toàn bộ Voice cho Project `gen-video` (`project`)
+### 4.4. Xuất toàn bộ Voice cho Project `Vidempire` (`project`)
 ```powershell
 .\voice_studio\vs.ps1 project "projects\empire-visao-02-noi-com\project.json" `
   --voice empire-nam `
@@ -453,7 +453,7 @@ Lời train lấy **đúng từ kịch bản**, Whisper chỉ dùng để kiểm
    Máy sẽ tự tách nhạc nền, cắt thành hàng trăm câu sạch 3–12s, chép lời bằng Whisper và xuất ra 1 file nén duy nhất tại:
    `D:\AI\VoiceStudio\loras\lora_dataset_thay-sang-v1.zip`
 2. **Bước 2 (Trên Google Colab):**
-   - Mở Google Colab, chọn `File -> Upload notebook` và tải lên file `c:\Users\ADMIN\Documents\ChatGPT\gen-video\colab\VoxCPM2_VN_LoRA_Studio.ipynb`.
+   - Mở Google Colab, chọn `File -> Upload notebook` và tải lên file `colab\VoxCPM2_VN_LoRA_Studio.ipynb`.
    - Chọn `Runtime -> Change runtime type -> L4 GPU` (hoặc `A100 GPU`).
    - Upload file `lora_dataset_thay-sang-v1.zip` lên `/content/lora_dataset.zip` trên Colab và bấm **Run All** (chạy hết 4 ô). Thời gian chưa đo lại với công thức mới: phần train ngắn hơn trước, nhưng phần chấm lâu hơn vì chấm mỗi epoch một checkpoint.
 3. **Bước 3 (Nghe thử, Khóa cổng QA Đa Seed & Đem về máy):**
@@ -472,7 +472,7 @@ Lời train lấy **đúng từ kịch bản**, Whisper chỉ dùng để kiểm
 
 ## 8. Chạy Thành Local API Server (`127.0.0.1:8010`)
 
-Khi muốn để `gen-video` hoặc script khác gọi tự động qua HTTP nội bộ:
+Khi muốn để `Vidempire` hoặc script khác gọi tự động qua HTTP nội bộ:
 
 ```powershell
 .\voice_studio\vs.ps1 serve --port 8010

@@ -8,6 +8,7 @@ import pytest
 tomllib = pytest.importorskip("tomllib", reason="reading pyproject.toml needs Python 3.11+")
 
 
+DISTRIBUTION = "vidempire"
 PACKAGE_GROUP = {
     "vidgen": "vidgen",
     "media_common": "media",
@@ -116,7 +117,7 @@ def project(root):
 
 def references(requirements):
     for requirement in requirements:
-        if dist_name(requirement) == "gen-video":
+        if dist_name(requirement) == DISTRIBUTION:
             extras = re.search(r"\[([^]]+)\]", requirement)
             assert extras, f"Missing group in {requirement}"
             yield from (dist_name(name) for name in extras[1].split(","))
@@ -125,7 +126,7 @@ def references(requirements):
 def resolve(group, groups, stack=()):
     assert group not in stack, f"Cyclic group reference: {stack} -> {group}"
     requirements = groups.get(group, [])
-    names = {dist_name(item) for item in requirements} - {"gen-video"}
+    names = {dist_name(item) for item in requirements} - {DISTRIBUTION}
     for other in references(requirements):
         names.update(resolve(other, groups, (*stack, group)))
     return names
@@ -153,7 +154,7 @@ def test_guarded_imports_are_declared(package, pytestconfig):
 
 def test_groups_follow_import_boundaries(pytestconfig):
     metadata = project(pytestconfig.rootpath)
-    assert metadata["name"] == "gen-video"
+    assert dist_name(metadata["name"]) == DISTRIBUTION
     assert metadata["dependencies"] == []
     groups = metadata["optional-dependencies"]
     assert {*PACKAGE_GROUP.values(), "dev"} <= groups.keys()

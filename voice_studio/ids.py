@@ -29,7 +29,7 @@ def history_id(manifest_path: Path | str, outputs_dir: Path | str) -> str:
 
 
 def asset_id(file_path: Path | str, root: Path | str, root_key: str = "data") -> str:
-    """ID of one servable file under an allow-listed root (`data` = VOICE_STUDIO_ROOT, `repo` = gen-video)."""
+    """ID of one servable file under an allow-listed root (`data` = VOICE_STUDIO_ROOT, `repo` = Vidempire)."""
     if root_key not in ROOT_KEYS:
         raise ValueError(f"Unknown asset root key: {root_key!r}")
     return "a_" + _digest(f"{root_key}:{rel_posix(file_path, root)}", 20)
