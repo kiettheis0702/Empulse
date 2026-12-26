@@ -1,0 +1,21 @@
+// ===== VẬT CHỦ ĐẠO, phần hai: hồ Toba, khe nứt Siberia, hàng miệng núi Laki, máy đo ngoài thực địa =====
+// hồ Toba nhìn chéo từ trên: vách dốc xanh, đảo giữa hồ, hai mắt khép như gợn nước. mo 0→1: mở mắt; can 0→1: nước rút lộ hố
+function hoToba(x,y,s,o={}){const {mo=0,can=0,look=[0,0],smile=.3,t=T,dem=0}=o,M=c=>mix(c,'#1b1450',dem);at(x,y,0,s);
+  const E=(a,b,c,dy=0)=>{smoothPts(Array.from({length:26},(_,i)=>{const q=i/26*TAU,k=1+.06*sin(q*3+1)+.05*sin(q*5+2)+.03*(rand(i)-.5);return[cos(q)*a*k,dy+sin(q)*b*k]}));fill(c)};
+  E(860,330,M('#2f9a5a'));E(830,306,M('#58c46a'),-8);for(let i=0;i<46;i++){const q=i/46*TAU,x1=cos(q)*790,y1=sin(q)*286;if(i%2)tree(x1,y1+18,.26,{c:M(i%3?'#1f8a58':'#2fae68'),seed:i})}
+  E(740,254,M('#8a5a3a'));E(724,240,M('#c98a4a'),6);for(let i=0;i<30;i++){const q=PI+i/30*PI;line(cos(q)*735,sin(q)*250,cos(q)*690,sin(q)*224+26,M(i%2?'#a86c3c':'#e0a860'),9)}
+  const nx=lerp(1,.72,can);if(can<1){E(690*nx,214*nx,M('#0f7fa8'),20+70*can);E(676*nx,204*nx,M('#22b8c8'),26+70*can);E(560*nx,150*nx,M('#4fd6d8'),34+70*can)}if(can>0){g.save();fade(can);E(690,214,'#3a1a3e',20);E(560,160,'#6a2440',40);E(400,104,'#c8402f',54);E(260,60,'#ff8a2e',62);g.restore()}
+  if(can<.5){for(let i=0;i<16;i++){const q=rand(i)*TAU,k=.35+.6*rand(i+4);box(cos(q)*600*k-40+14*sin(t+i),30+sin(q)*170*k,60+60*rand(i+2),6,'#ffffff88',3)}
+    // đảo giữa hồ, thành mũi khi hồ mở mắt
+    path('M-150 70C-130 10-70-30-10-34C60-34 130 14 156 66C90 100-90 104-150 70Z',M('#c98a4a'));path('M-138 58C-112 4-60-46-6-50C60-50 118 6 142 54C70 84-80 88-138 58Z',M('#3fae62'));path('M10-49C62-46 118 6 142 54C110 66 70 74 30 76C70 30 50-10 10-49Z',M('#2a8a50'));for(let i=0;i<7;i++)tree(-90+i*30,40+10*(i%2)-14*sin(i/6*PI),.24,{c:M('#1f8a58'),seed:i+5});nha(96,52,.32,{c:'#fff0d0',mai:'#e2574a'});
+    // mắt
+    for(const d of[-1,1]){const ex=d*360,ey=40;if(mo<.06){curve(ex-86,ey,ex,ey+40,ex+86,ey,M('#0f6f98'),12);for(let i=0;i<4;i++)line(ex-60+i*40,ey+20+8*sin(i/3*PI),ex-68+i*44,ey+42+8*sin(i/3*PI),M('#0f6f98'),8)}else{g.save();g.translate(ex,ey);g.scale(1,.62);eye(0,0,96,{look,shut:1-mo,iris:THAN});curve(-100,-40*mo,0,-150*mo,100,-40*mo,M('#0f6f98'),16);g.restore()}}
+    if(mo>0)mouth(0,142,130*mo,{smile,open:0,c:M('#0b4f78')})}
+  done()}
+// khe nứt phun lửa chạy ngang (Siberia, Laki): pts là các điểm trên mặt đất, k 0→1 độ mở
+function kheNut(pts,k,w=60,o={}){const {t=T,cao=160,seed=2}=o;if(k<=0)return;const n=pts.length,L=[],R=[];pts.forEach((p,i)=>{const q=clamp(k*n-i*.6)*w*(.6+.5*rand(seed+i))*(i===0||i===n-1?.15:1);L.push([p[0]-q*.2,p[1]-q]);R.unshift([p[0]+q*.2,p[1]+q])});const a=[...L,...R];poly(a.map(([x,y])=>[x,y+10]),'#2a0a26');poly(a,'#c81f3a');poly(a.map(([x,y],i)=>[x,lerp(y,pts[i<n?i:2*n-1-i][1],.3)]),'#ff5a26');poly(a.map(([x,y],i)=>[x,lerp(y,pts[i<n?i:2*n-1-i][1],.6)]),'#ffb030');
+  for(let i=1;i<n-1;i++){const p=pts[i],q=clamp(k*n-i*.6);if(q<=0)continue;glow(p[0],p[1],w*2.4*q,'#ff6a2a',.5);for(let j=0;j<4;j++){const u=frac(t*1.3+j/4+rand(i)),h=cao*(.6+.6*rand(seed+i*3))*q;dot(p[0]+(rand(i+j*3)-.5)*w*1.6*u,p[1]-sin(u*PI)*h,w*.22*(1-u*.5),j%2?'#ff8a2e':'#ffd35c')}}}
+// Laki: hàng miệng núi nhỏ, cùng thở khói lưu huỳnh
+function hangLaki(x0,x1,y0,y1,n,o={}){const {phun=1,khoi=1,shut=0,look=[0,0],t=T}=o;for(let i=0;i<n;i++){const u=i/(n-1),x=lerp(x0,x1,u),y=lerp(y0,y1,u),s=lerp(.34,1.15,u*u);if(khoi)smoke(x,y-110*s,{n:8,h:300*s,w:40*s,c:i%2?'#d8c94a':'#b8b85a',lean:90*s,t:t+i*.7});nui(x,y,s,{w:120,h:120,r:32,e:1.3,c:'#4a4f6a',lua:1,dn:.8*phun,seed:i+3,eyeR:13,eyeY:.42,shut:shut||undefined,look,smile:.1,bong:0});if(phun)daBay(x,y-120*s,t+i*.6,{n:5,v:260*s+160,xoe:.3,r:8*s+3,chu:1,g2:900,seed:i*3})}}
+// máy đo cắm ngoài sườn núi: hộp, cần, đèn nháy, kim nhỏ
+function mayDo(x,y,s,o={}){const {rung=.3,k=1,den=1}=o;at(x,y+(1-k)*70,0,s);softShadow(0,4,80,12,.35);line(0,0,0,-190,'#4a5a7a',10);poly([[0,-190],[54,-172],[0,-154]],DO);box(-64,-86,128,88,'#0c7f7c',12);box(-64,-92,128,82,NGOC,12);box(-50,-80,100,50,KEM,6);clip(()=>g.rect(-50,-80,100,50),()=>{g.beginPath();for(let i=0;i<=24;i++){const q=i/24;i?g.lineTo(-10+q*62,-55+clamp(amp1(T-q*.8,rung*20),-22,22)):g.moveTo(-10,-55+clamp(amp1(T,rung*20),-22,22))}pen('#e23350',4)});line(-54,-55,-10,-55+clamp(amp1(T,rung*20),-22,22),THAN,5);dot(44,-20,7,den&&frac(T*1.4)<.5?DO:'#5a2a3a');for(const d of[-1,1])line(d*44,-6,d*60,14,'#4a5a7a',10);done()}

@@ -1,0 +1,1412 @@
+{
+ "title": "Quantum Computers Don't Try Every Answer",
+ "slug": "yt-may-luong-tu",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F",
+  "bpm": 92,
+  "lead": "bell",
+  "seed": 209
+ },
+ "scenes": [
+  {
+   "id": "khoa",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Two in the morning, and a lock refuses to open. Four numbers. Mina has forgotten all of them.",
+   "display": "Two in the morning, and a lock refuses to open. Four numbers. Mina has forgotten all of them.",
+   "vi": "Hai giờ sáng, và một cái khóa nhất định không chịu mở. Bốn con số. Mina quên sạch cả bốn.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "lock",
+     "volume": 0.3
+    },
+    {
+     "type": "thud-dull",
+     "at": "open",
+     "volume": 0.3
+    },
+    {
+     "type": "error-buzzer-clean",
+     "at": "forgotten",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "muoi-nghin",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "That makes ten thousand possible codes. She has tried eleven. It is raining.",
+   "display": "That makes 10,000 possible codes. She has tried eleven. It is raining.",
+   "vi": "Vậy là có mười nghìn mã có thể đúng. Cô mới thử mười một mã. Trời thì đang mưa.",
+   "vi_display": "Vậy là có 10.000 mã có thể đúng. Cô mới thử mười một mã. Trời thì đang mưa.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "ten thousand",
+     "volume": 0.15
+    },
+    {
+     "type": "drop-bubble",
+     "at": "raining",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "theo",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Her friend Theo is in the café across the street, warm and dry. He has an idea. He often has ideas.",
+   "display": "Her friend Theo is in the café across the street, warm and dry. He has an idea. He often has ideas.",
+   "vi": "Theo, bạn cô, đang ngồi trong quán cà phê bên kia đường, ấm và khô ráo. Anh có một ý tưởng. Anh hay có ý tưởng lắm.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "warm",
+     "volume": 0.2
+    },
+    {
+     "type": "wood-hit-medium",
+     "at": "idea",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "y-theo",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "A quantum computer, he says, would open it in one go. It simply tries every answer at the same time.",
+   "display": "A quantum computer, he says, would open it in one go. It simply tries every answer at the same time.",
+   "vi": "Theo anh, máy tính lượng tử mở cái này một phát là xong. Nó cứ thử mọi đáp án cùng một lúc.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "quantum computer",
+     "volume": 0.18
+    },
+    {
+     "type": "pop-organic",
+     "at": "every answer",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cau-sai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Mina sits down and orders a coffee. That, she says, is the most popular mistake about quantum computers.",
+   "display": "Mina sits down and orders a coffee. That, she says, is the most popular mistake about quantum computers.",
+   "vi": "Mina ngồi xuống, gọi một ly cà phê. Rồi cô bảo, đó là hiểu lầm phổ biến nhất về máy tính lượng tử.",
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "mistake",
+     "volume": 0.2
+    },
+    {
+     "type": "switch-toggle",
+     "at": "quantum",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nguoi-ke",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "I work behind the counter. I heard the whole argument, until sunrise. So come with me, into their heads.",
+   "display": "I work behind the counter. I heard the whole argument, until sunrise. So come with me, into their heads.",
+   "vi": "Tôi đứng quầy ở đó. Tôi nghe trọn cuộc cãi nhau, tới tận lúc mặt trời mọc. Nào, theo tôi chui vào đầu họ xem sao.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "counter",
+     "volume": 0.22
+    },
+    {
+     "type": "suckback-vacuum",
+     "at": "into their heads",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "thanh-pho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Theo's version first. A whole city of Minas, ten thousand of them. Everyone has the same lock, and a different code.",
+   "display": "Theo's version first. A whole city of Minas, 10,000 of them. Everyone has the same lock, and a different code.",
+   "vi": "Phiên bản của Theo trước nhé. Cả một thành phố toàn Mina, mười nghìn cô. Ai cũng cầm cái khóa y hệt, nhưng mỗi người một mã.",
+   "vi_display": "Phiên bản của Theo trước nhé. Cả một thành phố toàn Mina, 10.000 cô. Ai cũng cầm cái khóa y hệt, nhưng mỗi người một mã.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "whole city",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "mot-tieng",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "They all turn their locks at once. And somewhere in that crowd, one lock goes click.",
+   "display": "They all turn their locks at once. And somewhere in that crowd, one lock goes click.",
+   "vi": "Tất cả cùng vặn khóa một lượt. Và đâu đó trong đám đông ấy, một cái khóa kêu tách.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "turn",
+     "volume": 0.25
+    },
+    {
+     "type": "confirm-bright",
+     "at": "click",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Lovely, says Mina. Now ask the city which one it was. You get exactly one question.",
+   "display": "Lovely, says Mina. Now ask the city which one it was. You get exactly one question.",
+   "vi": "Hay đấy, Mina nói. Giờ thử hỏi cả thành phố xem là cô nào đi. Bạn được hỏi đúng một câu.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "now ask",
+     "volume": 0.14
+    },
+    {
+     "type": "question-curious",
+     "at": "one question",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nhin",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But the moment you look, the city is gone. One Mina is left, picked at random. Her lock is still closed.",
+   "display": "But the moment you look, the city is gone. One Mina is left, picked at random. Her lock is still closed.",
+   "vi": "Nhưng bạn vừa nhìn vào thì cả thành phố biến mất. Chỉ còn một Mina, được chọn ngẫu nhiên. Khóa của cô vẫn đóng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "gone",
+     "volume": 0.3
+    },
+    {
+     "type": "pop-rubber",
+     "at": "picked",
+     "volume": 0.2
+    },
+    {
+     "type": "thud-dull",
+     "at": "closed",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "doan-mo",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So if trying everything were the whole trick, you would have a very expensive machine for guessing.",
+   "display": "So if trying everything were the whole trick, you would have a very expensive machine for guessing.",
+   "vi": "Vậy nếu chỉ có mỗi chiêu thử hết mọi thứ, bạn đang có một cỗ máy đoán mò rất đắt tiền.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "trying",
+     "volume": 0.2
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "expensive",
+     "volume": 0.15
+    },
+    {
+     "type": "page-turn-crisp",
+     "at": "guessing",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "the-lam-gi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Theo stirs his coffee for a while. Then what does it really do?",
+   "display": "Theo stirs his coffee for a while. Then what does it really do?",
+   "vi": "Theo khuấy cà phê một lúc. Thế rốt cuộc nó làm cái gì?",
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "stirs",
+     "volume": 0.2
+    },
+    {
+     "type": "question-curious",
+     "at": "really do",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cong-tac",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Start with your phone. Deep inside are billions of tiny switches. Each one is off or on. Zero or one.",
+   "display": "Start with your phone. Deep inside are billions of tiny switches. Each one is off or on. Zero or one.",
+   "vi": "Bắt đầu từ điện thoại của bạn. Sâu bên trong là hàng tỉ công tắc li ti. Mỗi cái chỉ có tắt hoặc bật. Không hoặc một.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "inside",
+     "volume": 0.22
+    },
+    {
+     "type": "switch-toggle",
+     "at": "off",
+     "volume": 0.25
+    },
+    {
+     "type": "switch-toggle",
+     "at": "Zero",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hop-am",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "A quantum bit, or qubit, can be a mix of both. Like two piano notes, played together, as one sound.",
+   "display": "A quantum bit, or qubit, can be a mix of both. Like two piano notes, played together, as one sound.",
+   "vi": "Bit lượng tử, gọi là qubit, có thể là hỗn hợp của cả hai. Giống hai nốt đàn piano bấm cùng lúc, nghe thành một âm.",
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "mix",
+     "volume": 0.25
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "together",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "nghe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "But you can never hear the mix itself. Check the qubit, and it plays only one note. Zero, or one.",
+   "display": "But you can never hear the mix itself. Check the qubit, and it plays only one note. Zero, or one.",
+   "vi": "Nhưng bạn không bao giờ nghe được chính hỗn hợp đó. Cứ kiểm tra qubit là nó chỉ phát một nốt. Không, hoặc một.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Check",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-rubber",
+     "at": "only one",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nhan-doi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Two qubits can hold a mix of four possibilities. Three can hold eight. Every new qubit doubles it.",
+   "display": "Two qubits can hold a mix of four possibilities. Three can hold eight. Every new qubit doubles it.",
+   "vi": "Hai qubit giữ được hỗn hợp của bốn khả năng. Ba qubit thì tám. Cứ thêm một qubit là gấp đôi.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "four",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-hand",
+     "at": "eight",
+     "volume": 0.2
+    },
+    {
+     "type": "riser-short-1s",
+     "at": "doubles",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ba-tram",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "With three hundred, that mix has more parts than there are atoms in the universe we can see.",
+   "display": "With 300, that mix has more parts than there are atoms in the universe we can see.",
+   "vi": "Với ba trăm qubit, hỗn hợp ấy có nhiều phần hơn cả số nguyên tử trong vũ trụ nhìn thấy được.",
+   "vi_display": "Với 300 qubit, hỗn hợp ấy có nhiều phần hơn cả số nguyên tử trong vũ trụ nhìn thấy được.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "three hundred",
+     "volume": 0.25
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "universe",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "doc-mot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You see, says Theo, every answer at once! Yes, says Mina. And you may read only one.",
+   "display": "You see, says Theo, every answer at once! Yes, says Mina. And you may read only one.",
+   "vi": "Thấy chưa, Theo nói, mọi đáp án cùng một lúc! Ừ, Mina đáp. Và bạn chỉ được đọc đúng một cái.",
+   "sfx_cues": [
+    {
+     "type": "gasp-surprise",
+     "at": "every answer",
+     "volume": 0.14
+    },
+    {
+     "type": "swipe-organic",
+     "at": "read",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-impact",
+     "at": "only one",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "luat-choi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So the real game happens before anyone looks. Make the right answer loud, and the wrong ones silent.",
+   "display": "So the real game happens before anyone looks. Make the right answer loud, and the wrong ones silent.",
+   "vi": "Vậy trò chơi thật sự diễn ra trước khi có ai nhìn. Làm cho đáp án đúng thật to, còn đáp án sai thì im bặt.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "real game",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-drop",
+     "at": "loud",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "muong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Mina taps her coffee with a spoon. One tap, one set of rings.",
+   "display": "Mina taps her coffee with a spoon. One tap, one set of rings.",
+   "vi": "Mina lấy muỗng chạm vào mặt cà phê. Chạm một cái, một loạt vòng tròn lan ra.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "taps",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-song",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Two taps, and something strange happens in the places where the rings meet.",
+   "display": "Two taps, and something strange happens in the places where the rings meet.",
+   "vi": "Chạm hai cái, và chỗ các vòng tròn gặp nhau có chuyện lạ.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "Two taps",
+     "volume": 0.3
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "meet",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "cung-len",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Where two high points arrive together, the water jumps twice as high.",
+   "display": "Where two high points arrive together, the water jumps twice as high.",
+   "vi": "Chỗ hai đỉnh sóng tới cùng lúc, nước vọt cao gấp đôi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "arrive",
+     "volume": 0.25
+    },
+    {
+     "type": "bass-impact",
+     "at": "twice",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "len-xuong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Where a high point meets a low point, the water stays flat. Two waves came, and nothing moved.",
+   "display": "Where a high point meets a low point, the water stays flat. Two waves came, and nothing moved.",
+   "vi": "Chỗ một đỉnh gặp một đáy, nước phẳng lặng. Hai con sóng tới, mà chẳng có gì nhúc nhích.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "flat",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tai-nghe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Some headphones do this to noise. They add the same sound, upside down, and the train goes quiet.",
+   "display": "Some headphones do this to noise. They add the same sound, upside down, and the train goes quiet.",
+   "vi": "Vài loại tai nghe làm đúng như vậy với tiếng ồn. Chúng thêm chính âm thanh đó, nhưng lật ngược, và đoàn tàu im bặt.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "noise",
+     "volume": 0.25
+    },
+    {
+     "type": "suckback-vacuum",
+     "at": "upside down",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "song-qubit",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The parts of a quantum mix behave like that. They have ups and downs. They can add up, or erase each other.",
+   "display": "The parts of a quantum mix behave like that. They have ups and downs. They can add up, or erase each other.",
+   "vi": "Các phần trong hỗn hợp lượng tử cũng như thế. Chúng có lúc lên, lúc xuống. Chúng có thể cộng vào nhau, hoặc xóa nhau.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "ups",
+     "volume": 0.18
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "add up",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "khong-xoa",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "An ordinary guess cannot do that. Try two wrong codes, and you just have two wrong codes.",
+   "display": "An ordinary guess cannot do that. Try two wrong codes, and you just have two wrong codes.",
+   "vi": "Phép đoán thường thì chịu. Thử hai mã sai, bạn chỉ có thêm hai mã sai.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "two wrong",
+     "volume": 0.2
+    },
+    {
+     "type": "tick-single",
+     "at": "just have",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "me-cung",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So forget the crowd. Picture a maze at night, with a hundred doors around it. Now pour in water.",
+   "display": "So forget the crowd. Picture a maze at night, with 100 doors around it. Now pour in water.",
+   "vi": "Vậy quên đám đông đi. Hãy hình dung một mê cung ban đêm, quanh nó có một trăm cánh cửa. Giờ đổ nước vào.",
+   "vi_display": "Vậy quên đám đông đi. Hãy hình dung một mê cung ban đêm, quanh nó có 100 cánh cửa. Giờ đổ nước vào.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "pour",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nuoc-chay",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The water takes every path. But each path has a different length, so each stream arrives with its own timing.",
+   "display": "The water takes every path. But each path has a different length, so each stream arrives with its own timing.",
+   "vi": "Nước chảy theo mọi lối. Nhưng mỗi lối dài ngắn khác nhau, nên mỗi dòng tới nơi vào một nhịp riêng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "every path",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cua-sai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "At a wrong door, the streams arrive out of step. Up meets down. The door does not even shake.",
+   "display": "At a wrong door, the streams arrive out of step. Up meets down. The door does not even shake.",
+   "vi": "Ở cánh cửa sai, các dòng nước tới lệch nhịp nhau. Lên gặp xuống. Cánh cửa chẳng thèm rung.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "out of step",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "cua-dung",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "At the right door, they all arrive in step. Up, and up, and up. And the door flies open.",
+   "display": "At the right door, they all arrive in step. Up, and up, and up. And the door flies open.",
+   "vi": "Ở cánh cửa đúng, tất cả tới cùng nhịp. Lên, lên, rồi lên nữa. Và cánh cửa bật tung.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "Up",
+     "volume": 0.18
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "flies open",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gio-nhin",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Now you look. And almost every time, you find the right door.",
+   "display": "Now you look. And almost every time, you find the right door.",
+   "vi": "Giờ bạn mới nhìn. Và gần như lần nào cũng gặp đúng cánh cửa cần tìm.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "look",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "im-lang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Theo says nothing for almost a minute. That is a record. So the wrong answers erase each other?",
+   "display": "Theo says nothing for almost a minute. That is a record. So the wrong answers erase each other?",
+   "vi": "Theo im lặng gần một phút. Kỷ lục đấy. Vậy là mấy đáp án sai tự xóa nhau à?",
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "almost",
+     "volume": 0.14
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "wrong answers",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nguoi-xay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Only if someone builds the right maze. It must cancel every wrong door, and the builder does not know which door is right.",
+   "display": "Only if someone builds the right maze. It must cancel every wrong door, and the builder does not know which door is right.",
+   "vi": "Với điều kiện có người xây đúng cái mê cung đó. Nó phải triệt mọi cửa sai, mà người xây lại không biết cửa nào đúng.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "builds",
+     "volume": 0.2
+    },
+    {
+     "type": "thud-dull",
+     "at": "cancel",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "it-bai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "People have found good mazes for a few kinds of problems. For most problems, nobody knows one.",
+   "display": "People have found good mazes for a few kinds of problems. For most problems, nobody knows one.",
+   "vi": "Người ta mới tìm được mê cung tốt cho vài loại bài toán. Còn đa số bài toán khác, chưa ai biết cách.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "few kinds",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "khoa-xe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A bicycle lock is one of the bad ones. It has no pattern inside, no hint, nothing to work with.",
+   "display": "A bicycle lock is one of the bad ones. It has no pattern inside, no hint, nothing to work with.",
+   "vi": "Khóa xe đạp thuộc loại tệ. Bên trong chẳng có quy luật nào, chẳng gợi ý gì, chẳng có gì để bám vào.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "bad ones",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tam-muoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Even a perfect quantum computer needs about eighty rounds, instead of thousands of tries. Better, but not magic. And no quantum trick can beat that by much.",
+   "display": "Even a perfect quantum computer needs about 80 rounds, instead of thousands of tries. Better, but not magic. And no quantum trick can beat that by much.",
+   "vi": "Ngay cả máy lượng tử hoàn hảo cũng cần khoảng tám mươi vòng, thay cho hàng nghìn lần thử. Khá hơn, nhưng không phải phép màu. Và không mẹo lượng tử nào nhanh hơn được bao nhiêu.",
+   "vi_display": "Ngay cả máy lượng tử hoàn hảo cũng cần khoảng 80 vòng, thay cho hàng nghìn lần thử. Khá hơn, nhưng không phải phép màu. Và không mẹo lượng tử nào nhanh hơn được bao nhiêu.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "eighty",
+     "volume": 0.2
+    },
+    {
+     "type": "thud-dull",
+     "at": "not magic",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nhip-an",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But some locks hide a rhythm inside. And one of those is used all over the internet.",
+   "display": "But some locks hide a rhythm inside. And one of those is used all over the internet.",
+   "vi": "Nhưng có những ổ khóa giấu một nhịp điệu bên trong. Và một loại như thế đang được dùng khắp internet.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "rhythm",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tron-mau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Take two giant prime numbers and multiply them. Easy. Now take only the result, and find those two numbers again.",
+   "display": "Take two giant prime numbers and multiply them. Easy. Now take only the result, and find those two numbers again.",
+   "vi": "Lấy hai số nguyên tố khổng lồ rồi nhân với nhau. Dễ. Giờ chỉ cầm kết quả, rồi tìm lại đúng hai số ấy.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "multiply",
+     "volume": 0.2
+    },
+    {
+     "type": "question-curious",
+     "at": "find",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ky-luc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The record for ordinary computers was reported this September. They broke a number with two hundred seventy digits.",
+   "display": "The record for ordinary computers was reported this September. They broke a number with 270 digits.",
+   "vi": "Kỷ lục của máy tính thường vừa được công bố tháng Chín này. Chúng phá được một số dài hai trăm bảy mươi chữ số.",
+   "vi_display": "Kỷ lục của máy tính thường vừa được công bố tháng Chín này. Chúng phá được một số dài 270 chữ số.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "broke",
+     "volume": 0.2
+    },
+    {
+     "type": "confirm-bright",
+     "at": "digits",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "sau-tram",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "A common lock on the internet has six hundred seventeen. And every step up is harder than the last.",
+   "display": "A common lock on the internet has 617. And every step up is harder than the last.",
+   "vi": "Một loại khóa phổ biến trên internet dài sáu trăm mười bảy chữ số. Và càng lên cao, mỗi bước càng khó hơn bước trước.",
+   "vi_display": "Một loại khóa phổ biến trên internet dài 617 chữ số. Và càng lên cao, mỗi bước càng khó hơn bước trước.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "every step",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "shor",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In nineteen ninety-four, the mathematician Peter Shor found a way around the wall. Hidden in that number is a pattern that repeats, like a beat.",
+   "display": "In 1994, the mathematician Peter Shor found a way around the wall. Hidden in that number is a pattern that repeats, like a beat.",
+   "vi": "Năm một chín chín tư, nhà toán học Peter Shor tìm ra lối đi vòng qua bức vách. Giấu trong con số ấy có một quy luật lặp lại, như nhịp trống.",
+   "vi_display": "Năm 1994, nhà toán học Peter Shor tìm ra lối đi vòng qua bức vách. Giấu trong con số ấy có một quy luật lặp lại, như nhịp trống.",
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "found",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-drop",
+     "at": "beat",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "san-nhay",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Play every possible rhythm together. The wrong ones fall out of step and cancel. The true one shakes the floor.",
+   "display": "Play every possible rhythm together. The wrong ones fall out of step and cancel. The true one shakes the floor.",
+   "vi": "Phát mọi nhịp có thể cùng một lúc. Nhịp sai lệch bước rồi triệt nhau. Nhịp đúng làm rung cả sàn.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "every possible",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-impact",
+     "at": "shakes",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "ra-khoa",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "From that one beat, an ordinary laptop can usually work out the two primes. The lock opens.",
+   "display": "From that one beat, an ordinary laptop can usually work out the two primes. The lock opens.",
+   "vi": "Từ đúng một nhịp đó, một chiếc laptop bình thường thường là tính ra được hai số nguyên tố. Ổ khóa mở.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "work out",
+     "volume": 0.2
+    },
+    {
+     "type": "click-mechanical",
+     "at": "opens",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "di-xem",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So the internet is finished, says Theo. Mina says, let us go and see the machine first.",
+   "display": "So the internet is finished, says Theo. Mina says, let us go and see the machine first.",
+   "vi": "Vậy là internet tiêu rồi, Theo nói. Mina bảo, đi xem cái máy trước đã.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "finished",
+     "volume": 0.12
+    },
+    {
+     "type": "whoosh-fast",
+     "at": "see the machine",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "muoi-lam",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So what is the largest number these machines have truly factored? Most experts accept fifteen. Twenty-one is still being argued about.",
+   "display": "So what is the largest number these machines have truly factored? Most experts accept 15. Twenty-one is still being argued about.",
+   "vi": "Vậy số lớn nhất mà những cỗ máy này đã thật sự phân tích được là bao nhiêu? Phần lớn chuyên gia chấp nhận số mười lăm. Số hai mươi mốt thì vẫn đang cãi nhau.",
+   "vi_display": "Vậy số lớn nhất mà những cỗ máy này đã thật sự phân tích được là bao nhiêu? Phần lớn chuyên gia chấp nhận số 15. Số 21 thì vẫn đang cãi nhau.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "largest",
+     "volume": 0.2
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "fifteen",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "tu-lanh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One problem is the cold. Many of these machines hang inside a fridge, about one hundred eighty times colder than deep space.",
+   "display": "One problem is the cold. Many of these machines hang inside a fridge, about 180 times colder than deep space.",
+   "vi": "Một rắc rối là cái lạnh. Nhiều máy loại này treo trong một chiếc tủ lạnh, lạnh hơn khoảng không vũ trụ chừng một trăm tám mươi lần.",
+   "vi_display": "Một rắc rối là cái lạnh. Nhiều máy loại này treo trong một chiếc tủ lạnh, lạnh hơn khoảng không vũ trụ chừng 180 lần.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "cold",
+     "volume": 0.22
+    },
+    {
+     "type": "snap-glass",
+     "at": "deep space",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "vu-tru-ret",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Next to that chip, deep space is a warm afternoon.",
+   "display": "Next to that chip, deep space is a warm afternoon.",
+   "vi": "Đứng cạnh con chip đó, khoảng không vũ trụ là một buổi chiều ấm áp.",
+   "hold": 0.9,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "warm",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nguyen-tu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Other machines use single atoms, each one held in place by light. One team held more than six thousand of them in a grid.",
+   "display": "Other machines use single atoms, each one held in place by light. One team held more than 6,000 of them in a grid.",
+   "vi": "Máy khác lại dùng từng nguyên tử một, mỗi hạt được ánh sáng giữ yên. Có nhóm giữ được hơn sáu nghìn hạt trong một tấm lưới.",
+   "vi_display": "Máy khác lại dùng từng nguyên tử một, mỗi hạt được ánh sáng giữ yên. Có nhóm giữ được hơn 6.000 hạt trong một tấm lưới.",
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "held",
+     "volume": 0.2
+    },
+    {
+     "type": "reveal-cinematic",
+     "at": "grid",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "chua-noi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "But holding atoms is not computing. In that grid, they had not been linked to each other yet.",
+   "display": "But holding atoms is not computing. In that grid, they had not been linked to each other yet.",
+   "vi": "Nhưng giữ được chưa phải là tính toán được. Trong tấm lưới ấy, chúng còn chưa được nối với nhau.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "linked",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mong-manh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Because the mix is so fragile. A little heat, a radio wave, even a particle from space, and the pattern is lost.",
+   "display": "Because the mix is so fragile. A little heat, a radio wave, even a particle from space, and the pattern is lost.",
+   "vi": "Vì hỗn hợp ấy quá mong manh. Một chút nhiệt, một gợn sóng radio, thậm chí một hạt từ vũ trụ bay tới, là hoa văn tan mất.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "particle",
+     "volume": 0.25
+    },
+    {
+     "type": "snap-glass",
+     "at": "lost",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bac-thang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "A good machine slips about once in a thousand steps. Breaking that internet lock would take billions of steps.",
+   "display": "A good machine slips about once in 1,000 steps. Breaking that internet lock would take billions of steps.",
+   "vi": "Một cỗ máy tốt cứ khoảng nghìn bước lại trượt chân một lần. Phá cái khóa internet kia cần tới hàng tỉ bước.",
+   "vi_display": "Một cỗ máy tốt cứ khoảng 1.000 bước lại trượt chân một lần. Phá cái khóa internet kia cần tới hàng tỉ bước.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "slips",
+     "volume": 0.22
+    },
+    {
+     "type": "riser-short-1s",
+     "at": "billions",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khong-chep",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "With normal data, you would keep a few copies. Quantum physics does not allow that. An unknown qubit cannot be copied.",
+   "display": "With normal data, you would keep a few copies. Quantum physics does not allow that. An unknown qubit cannot be copied.",
+   "vi": "Với dữ liệu thường, bạn chỉ cần giữ vài bản sao. Vật lý lượng tử không cho phép. Một qubit chưa biết thì không thể sao chép.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "not allow",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "hop-xuong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So engineers do something smarter. They spread one qubit across many, like one note held by a whole choir.",
+   "display": "So engineers do something smarter. They spread one qubit across many, like one note held by a whole choir.",
+   "vi": "Nên các kỹ sư làm một việc khôn hơn. Họ trải một qubit ra nhiều qubit khác, như một nốt nhạc được cả dàn hợp xướng cùng ngân.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "choir",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nguoi-kiem",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Helpers check them, without ever asking what the note is. That would break it. They only ask two neighbours, do you match?",
+   "display": "Helpers check them, without ever asking what the note is. That would break it. They only ask two neighbours, do you match?",
+   "vi": "Có người đi kiểm tra, nhưng không bao giờ hỏi nốt đó là nốt gì. Hỏi là hỏng. Họ chỉ hỏi hai người hàng xóm, hai bạn có khớp nhau không?",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "only ask",
+     "volume": 0.2
+    },
+    {
+     "type": "confirm-bright",
+     "at": "match",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "sua-loi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "When one singer slips, the neighbours stop matching. That shows where to fix it.",
+   "display": "When one singer slips, the neighbours stop matching. That shows where to fix it.",
+   "vi": "Khi một ca sĩ hát lệch, hàng xóm sẽ thấy không khớp nữa. Thế là biết phải sửa ở đâu.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "slips",
+     "volume": 0.15
+    },
+    {
+     "type": "confirm-bright",
+     "at": "fix",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cai-bay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "For years there was a cruel catch. A bigger choir has more singers, so it also makes more mistakes.",
+   "display": "For years there was a cruel catch. A bigger choir has more singers, so it also makes more mistakes.",
+   "vi": "Suốt nhiều năm có một cái bẫy oái oăm. Dàn hợp xướng càng đông thì càng nhiều người hát, nên cũng càng nhiều lỗi.",
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "mistakes",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "willow",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Then Google built bigger choirs that sang better. Each step up cut the errors in half. The largest used one hundred one qubits to protect just one.",
+   "display": "Then Google built bigger choirs that sang better. Each step up cut the errors in half. The largest used 101 qubits to protect just one.",
+   "vi": "Rồi Google dựng được dàn đông hơn mà hát hay hơn. Mỗi lần lên một cỡ, lỗi giảm còn một nửa. Dàn lớn nhất dùng một trăm lẻ một qubit để bảo vệ đúng một qubit.",
+   "vi_display": "Rồi Google dựng được dàn đông hơn mà hát hay hơn. Mỗi lần lên một cỡ, lỗi giảm còn một nửa. Dàn lớn nhất dùng 101 qubit để bảo vệ đúng một qubit.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "better",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-impact",
+     "at": "one hundred",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "quantinuum",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "This October, a company called Quantinuum reported a stronger step. Errors fell about twelve times. But that report is a draft, not yet checked by outside experts.",
+   "display": "This October, a company called Quantinuum reported a stronger step. Errors fell about 12 times. But that report is a draft, not yet checked by outside experts.",
+   "vi": "Tháng Mười vừa rồi, công ty Quantinuum công bố một bước mạnh hơn. Lỗi giảm khoảng mười hai lần. Nhưng đó mới là bản thảo, chưa được chuyên gia bên ngoài bình duyệt.",
+   "vi_display": "Tháng Mười vừa rồi, công ty Quantinuum công bố một bước mạnh hơn. Lỗi giảm khoảng 12 lần. Nhưng đó mới là bản thảo, chưa được chuyên gia bên ngoài bình duyệt.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "fell",
+     "volume": 0.25
+    },
+    {
+     "type": "page-turn-crisp",
+     "at": "draft",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hai-muoi-trieu",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So how big must the lock breaker be? In twenty nineteen, a leading estimate was twenty million qubits.",
+   "display": "So how big must the lock breaker be? In 2019, a leading estimate was 20 million qubits.",
+   "vi": "Vậy máy phá khóa phải to cỡ nào? Năm hai nghìn không trăm mười chín, một ước tính hàng đầu là hai mươi triệu qubit.",
+   "vi_display": "Vậy máy phá khóa phải to cỡ nào? Năm 2019, một ước tính hàng đầu là 20 triệu qubit.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "twenty million",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "co-lai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then the estimates began to shrink, and shrink again. This February, a draft said under one hundred thousand.",
+   "display": "Then the estimates began to shrink, and shrink again. This February, a draft said under 100,000.",
+   "vi": "Rồi các ước tính bắt đầu co lại, và co lại nữa. Tháng Hai năm nay, một bản thảo nói chưa tới một trăm nghìn.",
+   "vi_display": "Rồi các ước tính bắt đầu co lại, và co lại nữa. Tháng Hai năm nay, một bản thảo nói chưa tới 100.000.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "shrink",
+     "volume": 0.25
+    },
+    {
+     "type": "bass-impact",
+     "at": "February",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cay-tay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The machines had not grown that fast. The mathematics had become smaller.",
+   "display": "The machines had not grown that fast. The mathematics had become smaller.",
+   "vi": "Máy móc không lớn nhanh đến thế. Là toán học đã gọn lại.",
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "mathematics",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ban-thao",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The newest numbers are drafts, and they assume parts nobody has built. The machines in those two error tests have around one hundred qubits.",
+   "display": "The newest numbers are drafts, and they assume parts nobody has built. The machines in those two error tests have around 100 qubits.",
+   "vi": "Các con số mới nhất là bản thảo, và chúng giả định những bộ phận chưa ai làm ra. Hai cỗ máy trong hai thử nghiệm sửa lỗi kia chỉ có khoảng một trăm qubit.",
+   "vi_display": "Các con số mới nhất là bản thảo, và chúng giả định những bộ phận chưa ai làm ra. Hai cỗ máy trong hai thử nghiệm sửa lỗi kia chỉ có khoảng 100 qubit.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "drafts",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "luu-lai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But somebody could copy your locked messages today, and simply wait.",
+   "display": "But somebody could copy your locked messages today, and simply wait.",
+   "vi": "Nhưng ai đó có thể chép tin nhắn đã khóa của bạn ngay hôm nay, rồi cứ thế ngồi chờ.",
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "wait",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "doi-khoa",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "So the locks are already being changed. At one large network, almost three quarters of the connections people make use the new kind.",
+   "display": "So the locks are already being changed. At one large network, almost three quarters of the connections people make use the new kind.",
+   "vi": "Vì vậy khóa đang được thay rồi. Ở một mạng lớn, gần ba phần tư kết nối của người dùng đã xài loại mới.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "changed",
+     "volume": 0.25
+    },
+    {
+     "type": "confirm-bright",
+     "at": "new kind",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "phan-tu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then what is it for, besides locks? Look inside a molecule. Its electrons are also waves, that add up and cancel.",
+   "display": "Then what is it for, besides locks? Look inside a molecule. Its electrons are also waves, that add up and cancel.",
+   "vi": "Thế ngoài chuyện khóa, nó để làm gì? Nhìn vào trong một phân tử đi. Các electron trong đó cũng là sóng, cũng cộng vào nhau rồi triệt nhau.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "inside",
+     "volume": 0.2
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "waves",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dien-lai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "An ordinary computer must write every wave down. A quantum computer can act it out.",
+   "display": "An ordinary computer must write every wave down. A quantum computer can act it out.",
+   "vi": "Máy tính thường phải chép ra từng con sóng. Máy lượng tử thì diễn lại được luôn.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "write",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "duong-dua",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Even here, nobody has won yet. This year, a team said they solved a famous test molecule with ordinary computers. That is a draft too.",
+   "display": "Even here, nobody has won yet. This year, a team said they solved a famous test molecule with ordinary computers. That is a draft too.",
+   "vi": "Ngay cả ở đây cũng chưa ai thắng. Năm nay có một nhóm nói đã giải được một phân tử thử thách nổi tiếng bằng máy tính thường. Cũng mới là bản thảo.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "ordinary",
+     "volume": 0.2
+    },
+    {
+     "type": "record-scratch",
+     "at": "draft",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "con-thuyen",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "So it is not a faster car. It is a boat. Useless on most roads. And wonderful where there is water.",
+   "display": "So it is not a faster car. It is a boat. Useless on most roads. And wonderful where there is water.",
+   "vi": "Vậy nó không phải một chiếc xe nhanh hơn. Nó là một con thuyền. Vô dụng trên phần lớn con đường. Và tuyệt vời ở nơi nào có nước.",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "Useless",
+     "volume": 0.12
+    },
+    {
+     "type": "whoosh-swish-large",
+     "at": "water",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The rain stops. So it does not try every answer, says Theo slowly. It makes the wrong ones cancel.",
+   "display": "The rain stops. So it does not try every answer, says Theo slowly. It makes the wrong ones cancel.",
+   "vi": "Mưa tạnh. Vậy là nó không thử mọi đáp án, Theo nói chậm rãi. Nó làm cho đáp án sai triệt tiêu nhau.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "stops",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dat-xe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Mina smiles. Then Theo walks outside, takes the bicycle by the handlebars, and rolls it away.",
+   "display": "Mina smiles. Then Theo walks outside, takes the bicycle by the handlebars, and rolls it away.",
+   "vi": "Mina mỉm cười. Rồi Theo bước ra ngoài, nắm ghi đông chiếc xe đạp, và dắt đi.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "rolls",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cai-cot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The lock had been closed all night. Around the post. It had never touched the bicycle.",
+   "display": "The lock had been closed all night. Around the post. It had never touched the bicycle.",
+   "vi": "Ổ khóa đóng chặt suốt cả đêm. Quanh cái cột. Nó chưa hề chạm vào chiếc xe.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "post",
+     "volume": 0.16
+    },
+    {
+     "type": "gasp-surprise",
+     "at": "never",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "I had seen it around three. They were having such a good time. Ten thousand answers, and nobody had checked the question.",
+   "display": "I had seen it around three. They were having such a good time. 10,000 answers, and nobody had checked the question.",
+   "vi": "Tôi thấy từ lúc ba giờ rồi. Nhưng họ đang vui quá. Mười nghìn đáp án, mà chẳng ai kiểm lại câu hỏi.",
+   "vi_display": "Tôi thấy từ lúc ba giờ rồi. Nhưng họ đang vui quá. 10.000 đáp án, mà chẳng ai kiểm lại câu hỏi.",
+   "hold": 2.0,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "question",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "voice_id": "vieneu-xuan-vinh",
+  "status": "draft",
+  "aliases": [
+    "Xuân Vĩnh"
+  ],
+  "rights": {
+    "license": "Apache-2.0 (VieNeu v3 Turbo)",
+    "commercial_ok": true,
+    "internal_only": false,
+    "source_url": "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo",
+    "consent_file": null,
+    "note": "Giấy phép model. Kiểm tra đồng ý của người đọc trước khi đăng."
+  },
+  "tags": {
+    "source_type": "vieneu_v3_preset",
+    "gender": "male",
+    "accent": "Bắc",
+    "styles": [],
+    "held_out_kind": "native_render"
+  },
+  "tuning": {
+    "engine": "vieneu",
+    "steps": 24,
+    "cfg_scale": null,
+    "temperature": 0.78,
+    "top_k": 25,
+    "pause_scale_studio": null,
+    "candidates": 2,
+    "prompt_style": null,
+    "room_tone": false
+  },
+  "known_issues": [],
+  "bench": {},
+  "human": [],
+  "updated_at": "2026-12-19T23:12:09.888134+07:00"
+}

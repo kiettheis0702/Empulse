@@ -1,0 +1,1095 @@
+{
+ "title": "What If Your Future Already Happened?",
+ "slug": "yt-thoi-gian",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "C#",
+  "bpm": 90,
+  "lead": "bell",
+  "seed": 2507
+ },
+ "scenes": [
+  {
+   "id": "chon-la",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Pick a card. Do not tell me which one. I already wrote it down.",
+   "display": "Pick a card. Do not tell me which one. I already wrote it down.",
+   "vi": "Chọn một lá bài đi. Đừng nói cho tôi biết lá nào. Tôi viết sẵn ra rồi.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "Pick a card",
+     "volume": 0.32
+    },
+    {
+     "type": "question-curious",
+     "at": "already wrote",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "phong-bi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The answer is in this envelope. It was sealed before you sat down.",
+   "display": "The answer is in this envelope. It was sealed before you sat down.",
+   "vi": "Đáp án nằm trong phong bì này. Nó được dán kín từ trước khi bạn ngồi xuống.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "envelope",
+     "volume": 0.22
+    },
+    {
+     "type": "soft-hit-heavy",
+     "at": "sealed",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chua-chon",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But you have not chosen yet. So either I am lying, or your choice was waiting for you before you made it.",
+   "display": "But you have not chosen yet. So either I am lying, or your choice was waiting for you before you made it.",
+   "vi": "Nhưng bạn đã chọn đâu. Vậy hoặc là tôi nói dối, hoặc lựa chọn của bạn đã đứng đợi sẵn, trước cả khi bạn chọn.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "I am lying",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nghi-that",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Most people say I am lying. Some serious physicists are not so sure.",
+   "display": "Most people say I am lying. Some serious physicists are not so sure.",
+   "vi": "Đa số bảo tôi nói dối. Vài nhà vật lý nghiêm túc thì không chắc lắm.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "not so sure",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ba-man",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So, three tricks. First, I make this moment disappear. Then I cut the universe in half. And then we open the envelope.",
+   "display": "So, three tricks. First, I make this moment disappear. Then I cut the universe in half. And then we open the envelope.",
+   "vi": "Vậy thì, ba màn. Đầu tiên, tôi làm khoảnh khắc này biến mất. Rồi tôi cắt đôi vũ trụ. Rồi ta mở phong bì.",
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "First",
+     "volume": 0.25
+    },
+    {
+     "type": "whip-snap",
+     "at": "Then I cut",
+     "volume": 0.25
+    },
+    {
+     "type": "whip-snap",
+     "at": "And then we",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "pha-luat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "And after each trick, I will break the oldest rule of magic. I will show you how it works.",
+   "display": "And after each trick, I will break the oldest rule of magic. I will show you how it works.",
+   "vi": "Và sau mỗi màn, tôi sẽ phá luật lâu đời nhất của nghề này. Tôi sẽ chỉ cho bạn cách làm.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "how it works",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "dom-bay-gio",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "First trick. Here is right now. It is small and warm, and everyone in this room has one.",
+   "display": "First trick. Here is right now. It is small and warm, and everyone in this room has one.",
+   "vi": "Màn một. Đây là bây giờ. Nó nhỏ, nó ấm, và ai trong phòng này cũng có một cái.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "right now",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "up-chen",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "I put it under a cup. Watch the cup. Try not to blink.",
+   "display": "I put it under a cup. Watch the cup. Try not to blink.",
+   "vi": "Tôi úp cái chén lên. Nhìn cái chén nhé. Cố đừng chớp mắt.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "under a cup",
+     "volume": 0.25
+    },
+    {
+     "type": "tick-single",
+     "at": "blink",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bien-mat",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Gone.",
+   "display": "Gone.",
+   "vi": "Biến mất.",
+   "hold": 1.6,
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "Gone",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "anh-sang-cu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You think you know how I did it. Light needs time to reach you, so everything you see is already old.",
+   "display": "You think you know how I did it. Light needs time to reach you, so everything you see is already old.",
+   "vi": "Bạn nghĩ bạn biết mánh rồi. Ánh sáng cần thời gian để tới mắt bạn, nên thứ gì bạn thấy cũng cũ rồi.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "already old",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "trang-mat-troi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That is true. You see the Moon as it was a second ago, and the Sun as it was eight minutes ago.",
+   "display": "That is true. You see the Moon as it was 1 second ago, and the Sun as it was 8 minutes ago.",
+   "vi": "Đúng thế. Bạn thấy Mặt Trăng của một giây trước, và Mặt Trời của tám phút trước.",
+   "vi_display": "Đúng thế. Bạn thấy Mặt Trăng của 1 giây trước, và Mặt Trời của 8 phút trước.",
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "the Moon",
+     "volume": 0.2
+    },
+    {
+     "type": "whoosh-deep",
+     "at": "the Sun",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "nao-cham",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Even your brain is late. In one experiment, it seemed to collect the world for about eighty milliseconds before deciding what it saw.",
+   "display": "Even your brain is late. In one experiment, it seemed to collect the world for about 80 milliseconds before deciding what it saw.",
+   "vi": "Đến não bạn cũng trễ. Trong một thí nghiệm, nó có vẻ gom thế giới chừng tám mươi mi li giây rồi mới quyết là mình vừa thấy gì.",
+   "vi_display": "Đến não bạn cũng trễ. Trong một thí nghiệm, nó có vẻ gom thế giới chừng 80 mili giây rồi mới quyết là mình vừa thấy gì.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "deciding",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "danh-lac",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But that is not my trick. That is only the hand I wanted you to look at.",
+   "display": "But that is not my trick. That is only the hand I wanted you to look at.",
+   "vi": "Nhưng đó không phải mánh của tôi. Đó chỉ là bàn tay tôi muốn bạn nhìn vào.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "only the hand",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tau-treo",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The real trick happens on a train.",
+   "display": "The real trick happens on a train.",
+   "vi": "Mánh thật nằm trên một đoàn tàu.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "train",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dung-giua",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "I stand exactly in the middle of the carriage. You stand outside, on the platform, and watch me go by.",
+   "display": "I stand exactly in the middle of the carriage. You stand outside, on the platform, and watch me go by.",
+   "vi": "Tôi đứng đúng giữa toa. Bạn đứng ngoài, trên sân ga, nhìn tôi đi ngang.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "go by",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bat-den",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "I light a lamp. The flash runs both ways, to the front door and to the back door. When light touches a door, the door opens.",
+   "display": "I light a lamp. The flash runs both ways, to the front door and to the back door. When light touches a door, the door opens.",
+   "vi": "Tôi thắp đèn. Chớp sáng chạy về hai phía, tới cửa trước và cửa sau. Ánh sáng chạm cửa nào, cửa đó mở.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "light a lamp",
+     "volume": 0.3
+    },
+    {
+     "type": "confirm-bright",
+     "at": "door opens",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "trong-tau",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "For me, both doors are equally far away. The light reaches them together. Both doors open at the same moment.",
+   "display": "For me, both doors are equally far away. The light reaches them together. Both doors open at the same moment.",
+   "vi": "Với tôi, hai cửa xa bằng nhau. Ánh sáng tới hai nơi cùng lúc. Hai cửa mở đúng một khoảnh khắc.",
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "same moment",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ngoai-tau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Now watch from the platform. The light is still running. But the back door rushes to meet it, and the front door runs away.",
+   "display": "Now watch from the platform. The light is still running. But the back door rushes to meet it, and the front door runs away.",
+   "vi": "Giờ nhìn từ sân ga. Ánh sáng còn đang chạy. Nhưng cửa sau lao tới đón nó, còn cửa trước thì chạy trốn.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "rushes",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cua-sau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So for you, the back door opens first.",
+   "display": "So for you, the back door opens first.",
+   "vi": "Nên với bạn, cửa sau mở trước.",
+   "hold": 0.9,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "first",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "khong-day",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You might say the train gave the light a push. It did not. Light moves at the same speed for everyone, and we have checked that very, very carefully.",
+   "display": "You might say the train gave the light a push. It did not. Light moves at the same speed for everyone, and we have checked that very, very carefully.",
+   "vi": "Bạn có thể bảo tàu đẩy ánh sáng một cái. Không hề. Với ai ánh sáng cũng đi cùng một tốc độ, và người ta đã kiểm chuyện đó rất, rất kỹ.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "It did not",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khong-nham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And your eyes are not fooling you. Give yourself perfect clocks, and subtract every delay. The back door still opens first.",
+   "display": "And your eyes are not fooling you. Give yourself perfect clocks, and subtract every delay. The back door still opens first.",
+   "vi": "Mắt bạn cũng không lừa bạn. Cứ dùng đồng hồ hoàn hảo, trừ hết mọi độ trễ đi. Cửa sau vẫn mở trước.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "perfect clocks",
+     "volume": 0.22
+    },
+    {
+     "type": "tick-single",
+     "at": "subtract",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ai-dung",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So who is right? Both of us. There is no master clock in the sky that picks a winner.",
+   "display": "So who is right? Both of us. There is no master clock in the sky that picks a winner.",
+   "vi": "Vậy ai đúng? Cả hai. Trên trời không có cái đồng hồ gốc nào phân thắng thua.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "Both of us",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "so-bang-sang-che",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Einstein published this in nineteen oh five, while he worked in a patent office. Things that happen together for me do not have to happen together for you.",
+   "display": "Einstein published this in 1905, while he worked in a patent office. Things that happen together for me do not have to happen together for you.",
+   "vi": "Einstein công bố chuyện này năm một chín không năm, khi còn làm ở phòng sáng chế. Những việc xảy ra cùng lúc với tôi không nhất thiết cùng lúc với bạn.",
+   "vi_display": "Einstein công bố chuyện này năm 1905, khi còn làm ở phòng sáng chế. Những việc xảy ra cùng lúc với tôi không nhất thiết cùng lúc với bạn.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "published",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nho-xiu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "On a real train, the gap is less than a trillionth of a second. So you still cannot use it to explain why you were late.",
+   "display": "On a real train, the gap is less than 1 trillionth of a second. So you still cannot use it to explain why you were late.",
+   "vi": "Trên tàu thật, độ lệch chưa tới một phần nghìn tỉ giây. Nên bạn vẫn chưa thể lấy nó làm cớ đi trễ.",
+   "vi_display": "Trên tàu thật, độ lệch chưa tới 1 phần nghìn tỉ giây. Nên bạn vẫn chưa thể lấy nó làm cớ đi trễ.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "you were late",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "lo-manh-mot",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That is how the present disappears. I never hid it. There was never just one.",
+   "display": "That is how the present disappears. I never hid it. There was never just one.",
+   "vi": "Cái bây giờ biến mất như thế đấy. Tôi có giấu nó đâu. Vốn dĩ chưa bao giờ chỉ có một cái.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "never just one",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "man-hai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Second trick. I need a very long box, a very thin blade, and the whole universe. Please stay calm.",
+   "display": "Second trick. I need a very long box, a very thin blade, and the whole universe. Please stay calm.",
+   "vi": "Màn hai. Tôi cần một cái hộp thật dài, một lưỡi thép thật mỏng, và cả vũ trụ. Xin quý vị giữ bình tĩnh.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "whole universe",
+     "volume": 0.24
+    },
+    {
+     "type": "whip-snap",
+     "at": "stay calm",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "via-he",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "We begin on an ordinary street. You walk one way. A stranger walks the other way. For one second, you are side by side.",
+   "display": "We begin on an ordinary street. You walk one way. A stranger walks the other way. For one second, you are side by side.",
+   "vi": "Ta bắt đầu trên một con phố bình thường. Bạn đi một hướng. Một người lạ đi hướng ngược lại. Trong một giây, hai người ngang vai nhau.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "side by side",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cung-bay-gio",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Right here, you agree about everything. The rain. The dog. The time on the big clock.",
+   "display": "Right here, you agree about everything. The rain. The dog. The time on the big clock.",
+   "vi": "Ngay tại đây, hai người đồng ý mọi thứ. Cơn mưa. Con chó. Giờ trên cái đồng hồ lớn.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "agree",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "nghieng-kim",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But remember the train. When you move, your now tilts. Close by, you never notice. So let us look very, very far.",
+   "display": "But remember the train. When you move, your now tilts. Close by, you never notice. So let us look very, very far.",
+   "vi": "Nhưng nhớ đoàn tàu nhé. Bạn chuyển động thì cái bây giờ của bạn nghiêng đi. Ở gần, bạn chẳng bao giờ nhận ra. Vậy ta hãy nhìn thật, thật xa.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "tilts",
+     "volume": 0.2
+    },
+    {
+     "type": "whoosh-fast",
+     "at": "very far",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tien-nu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "This is the Andromeda Galaxy. It is two and a half million light-years away. On a dark night, you can see it with your own eyes.",
+   "display": "This is the Andromeda Galaxy. It is 2.5 million light-years away. On a dark night, you can see it with your own eyes.",
+   "vi": "Đây là thiên hà Tiên Nữ. Nó cách ta hai triệu rưỡi năm ánh sáng. Đêm thật tối, bạn thấy được nó bằng mắt thường.",
+   "vi_display": "Đây là thiên hà Tiên Nữ. Nó cách ta 2,5 triệu năm ánh sáng. Đêm thật tối, bạn thấy được nó bằng mắt thường.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "Andromeda",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "bon-ngay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "At walking speed, your now tilts by almost nothing. But carry almost nothing across that distance, and it grows into four days.",
+   "display": "At walking speed, your now tilts by almost nothing. But carry almost nothing across that distance, and it grows into 4 days.",
+   "vi": "Với tốc độ đi bộ, cái bây giờ của bạn nghiêng gần như bằng không. Nhưng kéo cái gần như bằng không ấy qua quãng xa kia, nó nở ra thành bốn ngày.",
+   "vi_display": "Với tốc độ đi bộ, cái bây giờ của bạn nghiêng gần như bằng không. Nhưng kéo cái gần như bằng không ấy qua quãng xa kia, nó nở ra thành 4 ngày.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "grows",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tam-ngay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "You walk toward it, so you lean four days ahead. The stranger walks away, and leans four days behind. Two people, one street, and their nows are more than a week apart.",
+   "display": "You walk toward it, so you lean 4 days ahead. The stranger walks away, and leans 4 days behind. Two people, one street, and their nows are more than a week apart.",
+   "vi": "Bạn đi về phía nó, nên nghiêng tới trước bốn ngày. Người lạ đi ra xa, nên nghiêng về sau bốn ngày. Hai người, một con phố, mà hai cái bây giờ cách nhau hơn một tuần.",
+   "vi_display": "Bạn đi về phía nó, nên nghiêng tới trước 4 ngày. Người lạ đi ra xa, nên nghiêng về sau 4 ngày. Hai người, một con phố, mà hai cái bây giờ cách nhau hơn một tuần."
+  },
+  {
+   "id": "chon-ben-kia",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Now suppose somebody lives there. And suppose that this week, somebody asks them to pick a card.",
+   "display": "Now suppose somebody lives there. And suppose that this week, somebody asks them to pick a card.",
+   "vi": "Giờ giả sử có ai đó sống ở đấy. Và giả sử đúng tuần này, có người mời họ chọn một lá bài.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "pick a card",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "nghi-hay-chon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In the stranger's now, they are still thinking about it. In your now, they chose days ago, and they regret it.",
+   "display": "In the stranger's now, they are still thinking about it. In your now, they chose days ago, and they regret it.",
+   "vi": "Trong cái bây giờ của người lạ, họ còn đang nghĩ. Trong cái bây giờ của bạn, họ chọn từ mấy hôm trước rồi, và đang hối hận.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "regret it",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "da-chua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So, has that choice happened yet, or not? You are standing on the same street, and you cannot both be told the same answer.",
+   "display": "So, has that choice happened yet, or not? You are standing on the same street, and you cannot both be told the same answer.",
+   "vi": "Vậy lựa chọn ấy đã xảy ra hay chưa? Hai người đứng cùng một con phố, mà không thể cùng nhận một câu trả lời."
+  },
+  {
+   "id": "penrose",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The physicist Roger Penrose tells a darker version. In his, the creatures are deciding whether to invade us.",
+   "display": "The physicist Roger Penrose tells a darker version. In his, the creatures are deciding whether to invade us.",
+   "vi": "Nhà vật lý Roger Penrose kể một bản u ám hơn. Trong bản của ông, đám sinh vật ấy đang bàn có nên xâm lược ta không.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "invade",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "dao-lai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Now turn it around. Someone over there goes for a walk, toward us. And in their now, you have already turned over your card.",
+   "display": "Now turn it around. Someone over there goes for a walk, toward us. And in their now, you have already turned over your card.",
+   "vi": "Giờ đảo ngược lại. Có ai đó bên ấy đi dạo, về phía chúng ta. Và trong cái bây giờ của họ, bạn đã lật lá bài của mình rồi.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "already turned",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "khoan-so",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Before you panic, they cannot see you. The light leaving you tonight will need two and a half million years to get there.",
+   "display": "Before you panic, they cannot see you. The light leaving you tonight will need 2.5 million years to get there.",
+   "vi": "Khoan hoảng đã, họ không thấy bạn đâu. Ánh sáng rời khỏi bạn tối nay phải mất hai triệu rưỡi năm mới tới đó.",
+   "vi_display": "Khoan hoảng đã, họ không thấy bạn đâu. Ánh sáng rời khỏi bạn tối nay phải mất 2,5 triệu năm mới tới đó."
+  },
+  {
+   "id": "khong-cua-so",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "A tilted now is not a window. It is a line you work out on paper. Nobody can look along it. Nobody can send you news from tomorrow.",
+   "display": "A tilted now is not a window. It is a line you work out on paper. Nobody can look along it. Nobody can send you news from tomorrow.",
+   "vi": "Cái bây giờ nghiêng không phải ô cửa sổ. Nó là một đường kẻ bạn tính ra trên giấy. Không ai nhìn dọc theo nó được. Không ai gửi tin từ ngày mai cho bạn được.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "Nobody can send",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "nhan-qua",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And cause still comes before effect. The lamp was lit before either door opened. For me, for you, for everyone.",
+   "display": "And cause still comes before effect. The lamp was lit before either door opened. For me, for you, for everyone.",
+   "vi": "Và nguyên nhân vẫn đi trước kết quả. Đèn sáng rồi hai cửa mới mở. Với tôi, với bạn, với tất cả mọi người."
+  },
+  {
+   "id": "in-la-bai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So here is the cut. Take every moment there is, and print each one on a card.",
+   "display": "So here is the cut. Take every moment there is, and print each one on a card.",
+   "vi": "Vậy nhát cắt đây. Lấy mọi khoảnh khắc từng có, rồi in mỗi cái lên một lá bài.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "print each",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chong-bai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Stack them in order. Yesterday goes below. Tomorrow goes on top. Height is time.",
+   "display": "Stack them in order. Yesterday goes below. Tomorrow goes on top. Height is time.",
+   "vi": "Xếp chồng theo thứ tự. Hôm qua ở dưới. Ngày mai ở trên. Chiều cao là thời gian.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "Stack",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "cat-nghieng",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Someone standing still cuts the deck flat. Someone walking cuts it at an angle. Same deck. Different slice.",
+   "display": "Someone standing still cuts the deck flat. Someone walking cuts it at an angle. Same deck. Different slice.",
+   "vi": "Người đứng yên cắt bộ bài theo mặt phẳng. Người đang đi cắt nó theo góc nghiêng. Vẫn bộ bài ấy. Lát cắt khác nhau.",
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "cuts the deck",
+     "volume": 0.28
+    },
+    {
+     "type": "whip-snap",
+     "at": "at an angle",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "ca-bo",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And if no slice is more true than the others, then maybe the whole deck is simply there.",
+   "display": "And if no slice is more true than the others, then maybe the whole deck is simply there.",
+   "vi": "Và nếu không lát nào đúng hơn lát nào, thì có lẽ cả bộ bài đơn giản là ở đó."
+  },
+  {
+   "id": "vu-tru-khoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It is called the block universe. The past is not gone. The future is not coming. They are just other places in the stack.",
+   "display": "It is called the block universe. The past is not gone. The future is not coming. They are just other places in the stack.",
+   "vi": "Người ta gọi nó là vũ trụ khối. Quá khứ chưa mất đi. Tương lai không phải đang tới. Chúng chỉ là những chỗ khác trong chồng bài.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "block universe",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "trong-chong",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Your first day of school is in there. So is the best meal you have not eaten yet. So is your last day.",
+   "display": "Your first day of school is in there. So is the best meal you have not eaten yet. So is your last day.",
+   "vi": "Ngày đầu bạn đi học ở trong đó. Cả bữa ăn ngon nhất mà bạn chưa ăn. Cả ngày cuối cùng của bạn.",
+   "hold": 0.8
+  },
+  {
+   "id": "thu-einstein",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "When an old friend died, Einstein wrote to the family. For people like us, he said, the line between past, present and future is only a stubborn illusion.",
+   "display": "When an old friend died, Einstein wrote to the family. For people like us, he said, the line between past, present and future is only a stubborn illusion.",
+   "vi": "Khi một người bạn cũ qua đời, Einstein viết thư cho gia đình. Với những người như chúng tôi, ông nói, ranh giới giữa quá khứ, hiện tại và tương lai chỉ là một ảo giác dai dẳng."
+  },
+  {
+   "id": "lo-manh-hai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That is how you cut a universe in half. You do not need a blade. You just go for a walk.",
+   "display": "That is how you cut a universe in half. You do not need a blade. You just go for a walk.",
+   "vi": "Cắt đôi vũ trụ là như thế đấy. Bạn chẳng cần lưỡi thép. Bạn chỉ cần đi dạo.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "need a blade",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "man-ba",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Third trick. If your card is already somewhere in the stack, then maybe someone could write it down early.",
+   "display": "Third trick. If your card is already somewhere in the stack, then maybe someone could write it down early.",
+   "vi": "Màn ba. Nếu lá bài của bạn đã nằm đâu đó trong chồng, thì biết đâu có người viết trước ra được.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Third trick",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "chon-di",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So choose. Any card you like. Tonight, the one in the orange hat will play you. Take your time.",
+   "display": "So choose. Any card you like. Tonight, the one in the orange hat will play you. Take your time.",
+   "vi": "Vậy chọn đi. Lá nào cũng được. Tối nay, người đội mũ cam sẽ đóng vai bạn. Cứ thong thả.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "Any card",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "con-dieu",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "You took the kite. And the envelope says: kite.",
+   "display": "You took the kite. And the envelope says: kite.",
+   "vi": "Bạn rút con diều. Còn phong bì ghi: con diều.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "the envelope",
+     "volume": 0.26
+    },
+    {
+     "type": "bass-impact",
+     "at": "says",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "lanh-gay",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "It feels cold, does it not? As if you were walking on steps that someone had already drawn.",
+   "display": "It feels cold, does it not? As if you were walking on steps that someone had already drawn.",
+   "vi": "Lành lạnh, phải không? Như thể bạn đang bước trên những bậc thang có người vẽ sẵn."
+  },
+  {
+   "id": "tu-do-gia",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Feeling free does not prove much. In one study, a magician flipped through a deck in half a second. Ninety-eight percent took the card he wanted. Nine in ten said the choice was theirs.",
+   "display": "Feeling free does not prove much. In one study, a magician flipped through a deck in half a second. 98% took the card he wanted. 9 in 10 said the choice was theirs.",
+   "vi": "Thấy mình tự do chưa chứng minh được gì nhiều. Trong một nghiên cứu, ảo thuật gia lật bộ bài trong nửa giây. Chín mươi tám phần trăm lấy đúng lá anh ta muốn. Cứ mười người thì chín người nói tự mình chọn.",
+   "vi_display": "Thấy mình tự do chưa chứng minh được gì nhiều. Trong một nghiên cứu, ảo thuật gia lật bộ bài trong nửa giây. 98% lấy đúng lá anh ta muốn. Cứ 10 người thì 9 người nói tự mình chọn."
+  },
+  {
+   "id": "lay-dien-thoai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Maybe you think this is only a game for people with too much free time. Then take out your phone.",
+   "display": "Maybe you think this is only a game for people with too much free time. Then take out your phone.",
+   "vi": "Có thể bạn nghĩ đây chỉ là trò cho người quá rảnh. Vậy bạn lấy điện thoại ra đi.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "your phone",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "dong-ho-bay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Your map works because of clocks in orbit. And those clocks do not agree with yours.",
+   "display": "Your map works because of clocks in orbit. And those clocks do not agree with yours.",
+   "vi": "Bản đồ chạy được là nhờ những chiếc đồng hồ trên quỹ đạo. Và chúng không khớp với đồng hồ của bạn."
+  },
+  {
+   "id": "nhanh-cham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "They move fast, and that makes them lose seven microseconds a day. But they fly high, where gravity is weaker, and that makes them gain forty-five.",
+   "display": "They move fast, and that makes them lose 7 microseconds a day. But they fly high, where gravity is weaker, and that makes them gain 45.",
+   "vi": "Chúng bay nhanh, nên mỗi ngày chậm mất bảy phần triệu giây. Nhưng chúng ở trên cao, trọng lực yếu hơn, nên lại nhanh thêm bốn mươi lăm.",
+   "vi_display": "Chúng bay nhanh, nên mỗi ngày chậm mất 7 phần triệu giây. Nhưng chúng ở trên cao, trọng lực yếu hơn, nên lại nhanh thêm 45."
+  },
+  {
+   "id": "muoi-cay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "If engineers ignored that, your map could drift by about ten kilometers a day. By tomorrow, your pizza is in a lake.",
+   "display": "If engineers ignored that, your map could drift by about 10 kilometers a day. By tomorrow, your pizza is in a lake.",
+   "vi": "Nếu kỹ sư lờ chuyện đó đi, bản đồ có thể trôi chừng mười ki lô mét mỗi ngày. Đến mai, bánh pizza của bạn nằm dưới hồ.",
+   "vi_display": "Nếu kỹ sư lờ chuyện đó đi, bản đồ có thể trôi chừng 10 km mỗi ngày. Đến mai, bánh pizza của bạn nằm dưới hồ.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "in a lake",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "chuyen-tay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "It gets stranger. Pass the exact time from clock to clock, east, all the way around the equator. When it comes home, it is wrong by two hundred and seven nanoseconds.",
+   "display": "It gets stranger. Pass the exact time from clock to clock, east, all the way around the equator. When it comes home, it is wrong by 207 nanoseconds.",
+   "vi": "Còn lạ hơn nữa. Chuyền giờ chính xác từ đồng hồ này sang đồng hồ kia, về hướng đông, đi hết một vòng xích đạo. Về tới nhà, nó sai hai trăm linh bảy phần tỉ giây.",
+   "vi_display": "Còn lạ hơn nữa. Chuyền giờ chính xác từ đồng hồ này sang đồng hồ kia, về hướng đông, đi hết một vòng xích đạo. Về tới nhà, nó sai 207 phần tỉ giây."
+  },
+  {
+   "id": "khong-khep",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nobody made a mistake. On a spinning planet, the nows simply do not join up into one.",
+   "display": "Nobody made a mistake. On a spinning planet, the nows simply do not join up into one.",
+   "vi": "Không ai làm sai cả. Trên một hành tinh đang quay, những cái bây giờ không chịu ghép thành một."
+  },
+  {
+   "id": "thoa-thuan",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So the engineers did something very human. They picked one now, and everybody agreed to use it.",
+   "display": "So the engineers did something very human. They picked one now, and everybody agreed to use it.",
+   "vi": "Thế là kỹ sư làm một việc rất con người. Họ chọn một cái bây giờ, rồi mọi người đồng ý dùng chung."
+  },
+  {
+   "id": "dau-gia-hon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Even your body does not share one clock. Stay standing for eighty years, and your head ends up about half a microsecond older than your feet.",
+   "display": "Even your body does not share one clock. Stay standing for 80 years, and your head ends up about half a microsecond older than your feet.",
+   "vi": "Ngay trong người bạn cũng không có đồng hồ chung. Cứ đứng suốt tám mươi năm, đầu bạn sẽ già hơn chân chừng nửa phần triệu giây.",
+   "vi_display": "Ngay trong người bạn cũng không có đồng hồ chung. Cứ đứng suốt 80 năm, đầu bạn sẽ già hơn chân chừng nửa phần triệu giây."
+  },
+  {
+   "id": "nhung-phong-bi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So time really is this strange. It runs in your pocket. But does that make the envelope right?",
+   "display": "So time really is this strange. It runs in your pocket. But does that make the envelope right?",
+   "vi": "Vậy thời gian lạ lùng như thế là thật. Nó đang chạy trong túi bạn. Nhưng thế thì phong bì có đúng không?"
+  },
+  {
+   "id": "ba-dong-nghiep",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Not everyone thinks so. Tonight, three other magicians want the stage. The first one says the deck is real, but it is still being printed.",
+   "display": "Not everyone thinks so. Tonight, three other magicians want the stage. The first one says the deck is real, but it is still being printed.",
+   "vi": "Không phải ai cũng nghĩ vậy. Tối nay, có ba ảo thuật gia khác xin sân khấu. Người thứ nhất nói bộ bài có thật, nhưng vẫn đang được in."
+  },
+  {
+   "id": "lon-dan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The past is a tower. The present is the top floor. And above it, there is nothing yet. Some physicists defend this today.",
+   "display": "The past is a tower. The present is the top floor. And above it, there is nothing yet. Some physicists defend this today.",
+   "vi": "Quá khứ là một tòa tháp. Hiện tại là tầng trên cùng. Còn phía trên thì chưa có gì. Ngày nay vẫn có nhà vật lý bảo vệ ý này."
+  },
+  {
+   "id": "mot-ngon-den",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The second one blows out every lamp but one. Only the present is real. Physics cannot show us which now is the true one, but that does not prove there is none.",
+   "display": "The second one blows out every lamp but one. Only the present is real. Physics cannot show us which now is the true one, but that does not prove there is none.",
+   "vi": "Người thứ hai thổi tắt mọi ngọn đèn, chừa lại một. Chỉ hiện tại là thật. Vật lý không chỉ ra được cái bây giờ nào là thật, nhưng thế chưa chứng minh là không có."
+  },
+  {
+   "id": "o-day",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The third one says, stop worrying about Andromeda. The only now you ever had is right here, where you are.",
+   "display": "The third one says, stop worrying about Andromeda. The only now you ever had is right here, where you are.",
+   "vi": "Người thứ ba bảo, đừng lo chuyện Tiên Nữ nữa. Cái bây giờ duy nhất bạn từng có là ở ngay đây, chỗ bạn đứng."
+  },
+  {
+   "id": "mot-nguyen-tu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And then there is this atom. It will break apart one day. Physics can tell you the odds. As far as anyone knows, nothing can tell you when.",
+   "display": "And then there is this atom. It will break apart one day. Physics can tell you the odds. As far as anyone knows, nothing can tell you when.",
+   "vi": "Rồi còn nguyên tử này. Một ngày nào đó nó sẽ vỡ. Vật lý cho bạn biết khả năng. Còn khi nào, theo những gì ta biết, không gì nói trước được."
+  },
+  {
+   "id": "chia-re",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Some say this keeps tomorrow open. Others say every version of tomorrow is already there. The experiments fit both.",
+   "display": "Some say this keeps tomorrow open. Others say every version of tomorrow is already there. The experiments fit both.",
+   "vi": "Có người nói nhờ thế mà ngày mai còn mở. Người khác nói mọi phiên bản của ngày mai đều đã ở đó. Thí nghiệm khớp với cả hai."
+  },
+  {
+   "id": "einstein-lo",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Even Einstein was not at peace with it. He once told a colleague that the Now worried him. It is special to us, and physics could not say why.",
+   "display": "Even Einstein was not at peace with it. He once told a colleague that the Now worried him. It is special to us, and physics could not say why.",
+   "vi": "Đến Einstein cũng không yên lòng. Có lần ông nói với một đồng nghiệp rằng cái Bây giờ làm ông bận tâm. Nó đặc biệt với chúng ta, mà vật lý không nói được vì sao."
+  },
+  {
+   "id": "ngon-cai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "One secret is left. Look at my thumb.",
+   "display": "One secret is left. Look at my thumb.",
+   "vi": "Còn một bí mật cuối. Nhìn ngón cái của tôi này.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "my thumb",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "but-chi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "There is a tiny pencil on it. It was there all night. The paper was blank. I wrote your card after you showed it to me.",
+   "display": "There is a tiny pencil on it. It was there all night. The paper was blank. I wrote your card after you showed it to me.",
+   "vi": "Trên đó có một mẩu bút chì. Nó ở đấy suốt tối nay. Tờ giấy vốn trắng trơn. Bạn cho tôi xem lá bài rồi tôi mới viết.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "all night",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "viet-qua-khu",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It looked as if I knew the future. I only wrote down the past, very quickly, where you were not looking.",
+   "display": "It looked as if I knew the future. I only wrote down the past, very quickly, where you were not looking.",
+   "vi": "Trông như tôi biết trước tương lai. Tôi chỉ chép lại quá khứ, thật nhanh, ở chỗ bạn không nhìn."
+  },
+  {
+   "id": "ho-cung-the",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And that walker in Andromeda is doing the same trick. They do not know your card. Millions of years from now, they can only work it out backward.",
+   "display": "And that walker in Andromeda is doing the same trick. They do not know your card. Millions of years from now, they can only work it out backward.",
+   "vi": "Còn người đi dạo ở Tiên Nữ cũng đang diễn đúng trò ấy. Họ không biết lá bài của bạn. Hàng triệu năm nữa, họ chỉ có thể tính ngược lại."
+  },
+  {
+   "id": "khong-ai-doc",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So maybe the future is there, and maybe it is not. Either way, nobody in this universe gets to read it early.",
+   "display": "So maybe the future is there, and maybe it is not. Either way, nobody in this universe gets to read it early.",
+   "vi": "Vậy có thể tương lai đã ở đó, có thể chưa. Đằng nào thì trong vũ trụ này cũng chẳng ai được đọc trước."
+  },
+  {
+   "id": "vi-ban-voi-tay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And if your card is in the stack, many philosophers say, it is a kite because you reached for the kite. The stack did not reach for you.",
+   "display": "And if your card is in the stack, many philosophers say, it is a kite because you reached for the kite. The stack did not reach for you.",
+   "vi": "Và nếu lá bài của bạn nằm trong chồng, nhiều triết gia nói, nó là con diều vì bạn đã với lấy con diều. Chồng bài đâu có với tay thay bạn."
+  },
+  {
+   "id": "nguoi-khac-hoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Others ask, if it could never have been the umbrella, was that a choice at all? Nobody has settled this. If I told you otherwise, I would be lying again.",
+   "display": "Others ask, if it could never have been the umbrella, was that a choice at all? Nobody has settled this. If I told you otherwise, I would be lying again.",
+   "vi": "Người khác hỏi, nếu nó chẳng bao giờ có thể là cái ô, thì đó có phải lựa chọn không? Chưa ai giải quyết xong chuyện này. Tôi mà nói khác đi là tôi lại nói dối."
+  },
+  {
+   "id": "lam-lai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So let us start again. No envelope. No pencil. Both hands where you can see them.",
+   "display": "So let us start again. No envelope. No pencil. Both hands where you can see them.",
+   "vi": "Vậy ta làm lại từ đầu nhé. Không phong bì. Không bút chì. Hai tay để chỗ bạn thấy được.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "No envelope",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "chon-lai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Pick a card. Do not tell me which one. I do not know. And I cannot tell you if the universe does.",
+   "display": "Pick a card. Do not tell me which one. I do not know. And I cannot tell you if the universe does.",
+   "vi": "Chọn một lá bài đi. Đừng nói cho tôi biết lá nào. Tôi không biết. Và tôi không thể nói với bạn là vũ trụ có biết hay không.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "Pick a card",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "thong-tha",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Take your time.",
+   "display": "Take your time.",
+   "vi": "Cứ thong thả.",
+   "hold": 4
+  }
+ ]
+}

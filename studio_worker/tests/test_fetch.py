@@ -41,3 +41,52 @@ main()
     assert progress == dict(stage="Đang tải video", step=42, total=100, progress=42)
     assert done == {"result": {"ref": "tep:abc"}}
     assert (folder / "video.mp4").read_bytes() == b"media"
+
+
+@pytest.mark.parametrize("public", [False, True])
+def test_curl_connections_use_the_same_guard(public):
+    """TikTok downloads use curl_cffi, whose native sockets raise no Python audit events."""
+    pytest.importorskip("curl_cffi")
+    code = """
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
+from curl_cffi import requests
+from media_common import public_url
+
+hits = []
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        hits.append(self.path)
+        self.send_response(302 if self.path == "/redirect" else 200)
+        if self.path == "/redirect":
+            self.send_header("Location", "/private")
+        self.send_header("Content-Length", "0" if self.path == "/redirect" else "4")
+        self.end_headers()
+        if self.path != "/redirect":
+            self.wfile.write(b"body")
+
+    def log_message(self, *args):
+        pass
+
+server = HTTPServer(("127.0.0.1", 0), Handler)
+Thread(target=server.serve_forever, daemon=True).start()
+if sys.argv[1] == "True":  # Prove that allowed sockets still work, including after a redirect.
+    public_url.public_ip = lambda value: value == "127.0.0.1"
+public_url.guard_curl()
+session = requests.Session(impersonate="chrome", trust_env=False)
+results = []
+for path, stream in (("/redirect", False), ("/private", True)):
+    try:
+        response = session.get(f"http://127.0.0.1:{server.server_port}{path}", stream=stream, timeout=5)
+        results.append(b"".join(response.iter_content()) if stream else response.content)
+    except requests.exceptions.ConnectionError:
+        results.append(None)
+print(results, hits)
+"""
+    p = subprocess.run([sys.executable, "-X", "utf8", "-c", code, str(public)],
+                       capture_output=True, timeout=30, text=True, encoding="utf8")
+    assert p.returncode == 0, p.stderr
+    expected = ([b"body", b"body"], ["/redirect", "/private", "/private"]) if public else ([None, None], [])
+    assert p.stdout.strip() == f"{expected[0]} {expected[1]}"

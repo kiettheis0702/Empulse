@@ -38,7 +38,7 @@ Lệnh `plan` đọc [dự án mẫu](projects/sample-tech-dark/project.json) v�
 
 Studio Chat dùng [môi trường riêng của ViVoice](docs/VOICE-STUDIO-HUONG-DAN.md). Bộ thư viện trong `requirements.txt` ở gốc phục vụ phần dựng, hậu kỳ và Studio Hub. Giao diện web đã được đóng gói sẵn trong [web/dist](web/dist).
 
-Nếu cài trên máy khác, xem [các nhóm thư viện](docs/KIEN-TRUC-GOI.md) trước. [Danh sách phiên bản ViVoice](voice_studio/requirements-lock.txt) có đường dẫn VoxCPM cục bộ và bản Torch dành cho cấu hình cụ thể. Hãy kiểm tra hai mục này trước khi cài trên máy mới.
+Để cài trọn bộ trên máy Windows khác, gồm cả ViVoice, model và giọng, làm theo [hướng dẫn chuyển máy](setup/README.md).
 
 Trên máy Windows dùng cấu hình mặc định của dự án, chạy từ thư mục gốc sau khi đã cài và đăng nhập ít nhất một trong các CLI Claude Code (`claude`), Codex (`codex`) hoặc Antigravity (`agy`).
 

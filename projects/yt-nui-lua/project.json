@@ -1,0 +1,1076 @@
+{
+ "title": "We Held a Championship for Volcanoes. The Biggest One Lost.",
+ "slug": "yt-nui-lua",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "D",
+  "bpm": 96,
+  "lead": "bell",
+  "seed": 252
+ },
+ "scenes": [
+  {
+   "id": "tran-coc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Someone put a measuring cup under a volcano. It holds one cubic kilometer. It is already full, and the volcano has not stopped.",
+   "display": "Someone put a measuring cup under a volcano. It holds one cubic kilometer. It is already full, and the volcano has not stopped.",
+   "vi": "Có người đặt một cái cốc đong dưới chân núi lửa. Cốc chứa được một ki lô mét khối. Cốc đầy rồi, mà núi vẫn chưa chịu thôi.",
+   "vi_display": "Có người đặt một cái cốc đong dưới chân núi lửa. Cốc chứa được 1 km³. Cốc đầy rồi, mà núi vẫn chưa chịu thôi.",
+   "hold": 0.28,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "volcano",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "san-dau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Welcome to the strangest championship on Earth. The players are mountains. Whoever throws out the most rock wins.",
+   "display": "Welcome to the strangest championship on Earth. The players are mountains. Whoever throws out the most rock wins.",
+   "vi": "Chào mừng đến giải đấu kỳ quặc nhất Trái Đất. Tuyển thủ toàn là núi. Ai ném ra nhiều đá nhất thì thắng.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Welcome",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "trong-tai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "This small, round, nervous thing is your referee. It has a whistle, a cup, and a thin needle that trembles for no clear reason.",
+   "display": "This small, round, nervous thing is your referee. It has a whistle, a cup, and a thin needle that trembles for no clear reason.",
+   "vi": "Trọng tài đây: nhỏ, tròn, hay hồi hộp. Nó có một cái còi, một cái cốc, và một cây kim mảnh cứ run run chẳng rõ vì sao.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "whistle",
+     "volume": 0.22
+    },
+    {
+     "type": "tick-single",
+     "at": "needle",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "loi-hua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Tonight the biggest player will win. Then somebody in the crowd will ask one question, and we will throw away the rulebook.",
+   "display": "Tonight the biggest player will win. Then somebody in the crowd will ask one question, and we will throw away the rulebook.",
+   "vi": "Tối nay kẻ to nhất sẽ thắng. Rồi trên khán đài sẽ có một câu hỏi, và ta phải vứt luôn cuốn luật.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "throw away",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "mot-coc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "First, the cup: one kilometer wide, deep, and tall. Share it out, and every person alive gets most of a bathtub of rock.",
+   "display": "First, the cup: one kilometer wide, deep, and tall. Share it out, and every person alive gets most of a bathtub of rock.",
+   "vi": "Trước hết là cái cốc: rộng, sâu, cao đều một cây số. Đem chia ra, mỗi người trên đời được gần đầy một bồn tắm đá.",
+   "vi_display": "Trước hết là cái cốc: rộng, sâu, cao đều 1 km. Đem chia ra, mỗi người trên đời được gần đầy một bồn tắm đá.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "bathtub",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bot-da",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Why would a mountain throw anything? Deep below, melted rock holds gas. As it rises, bubbles swell and tear it to pieces. What flies out is foam made of stone.",
+   "display": "Why would a mountain throw anything? Deep below, melted rock holds gas. As it rises, bubbles swell and tear it to pieces. What flies out is foam made of stone.",
+   "vi": "Sao núi lại đi ném đá? Vì sâu bên dưới, đá lỏng ngậm đầy khí. Càng lên cao, bọt càng phình, xé nó thành từng mảnh. Thứ bay ra là bọt, nhưng bằng đá.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "rises",
+     "volume": 0.2
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "flies out",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bac-thang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Scientists rank explosions on a ladder. Each big step up means about ten times more rock. Remember that. It gets silly fast.",
+   "display": "Scientists rank explosions on a ladder. Each big step up means about ten times more rock. Remember that. It gets silly fast.",
+   "vi": "Giới khoa học xếp các vụ nổ lên một cái thang. Mỗi bậc lớn là gấp chừng mười lần đá. Nhớ nhé. Lát nữa nó loạn nhanh lắm.",
+   "vi_display": "Giới khoa học xếp các vụ nổ lên một cái thang. Mỗi bậc lớn là gấp chừng 10 lần đá. Nhớ nhé. Lát nữa nó loạn nhanh lắm.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "pluck-soft",
+     "at": "step up",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "stromboli",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "First on the field: Stromboli, from Italy. It spits glowing rock all day and all night, and has done so for more than a thousand years.",
+   "display": "First on the field: Stromboli, from Italy. It spits glowing rock all day and all night, and has done so for more than a thousand years.",
+   "vi": "Ra sân đầu tiên: Xtrôm-bô-li, nước Ý. Nó khạc đá nóng cả ngày lẫn đêm, suốt hơn một nghìn năm nay.",
+   "vi_display": "Ra sân đầu tiên: Stromboli, nước Ý. Nó khạc đá nóng cả ngày lẫn đêm, suốt hơn 1.000 năm nay.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "spits",
+     "volume": 0.22
+    },
+    {
+     "type": "pop-hand",
+     "at": "all night",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "stromboli-diem",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The referee checks the cup. Nothing. Then it borrows a light, and looks again. Ah. There. Lovely effort.",
+   "display": "The referee checks the cup. Nothing. Then it borrows a light, and looks again. Ah. There. Lovely effort.",
+   "vi": "Trọng tài ngó vào cốc. Chẳng có gì. Mượn cái đèn, ngó lại lần nữa. À. Kia rồi. Có cố gắng.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "There",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "helens",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Next, Mount Saint Helens, nineteen eighty. For weeks, one side of it has been swelling, more than a meter every day.",
+   "display": "Next, Mount St Helens, 1980. For weeks, one side of it has been swelling, more than a meter every day.",
+   "vi": "Kế tiếp là Xanh He-lần, năm một chín tám mươi. Mấy tuần nay, một bên sườn cứ phồng thêm hơn một mét mỗi ngày.",
+   "vi_display": "Kế tiếp là St Helens, năm 1980. Mấy tuần nay, một bên sườn cứ phồng thêm hơn 1 m mỗi ngày.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "swelling",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "helens-no",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The needle jumps. An earthquake shakes the bulge loose, the whole side slides away, and the mountain fires sideways.",
+   "display": "The needle jumps. An earthquake shakes the bulge loose, the whole side slides away, and the mountain fires sideways.",
+   "vi": "Cây kim giật nảy. Động đất làm khối phồng bong ra, cả sườn núi trượt xuống, và ngọn núi bắn ngang.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "slides away",
+     "volume": 0.25
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "fires sideways",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "helens-diem",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The mountain is now four hundred meters shorter. The cup says: about one. The referee writes that down. Fifty-seven people also died. Nobody writes that down.",
+   "display": "The mountain is now 400 meters shorter. The cup says: about 1. The referee writes that down. Fifty-seven people also died. Nobody writes that down.",
+   "vi": "Ngọn núi thấp đi bốn trăm mét. Cốc báo: khoảng một. Trọng tài ghi lại. Cũng có năm mươi bảy người chết. Con số đó không ai ghi.",
+   "vi_display": "Ngọn núi thấp đi 400 m. Cốc báo: khoảng 1. Trọng tài ghi lại. Cũng có 57 người chết. Con số đó không ai ghi.",
+   "hold": 0.39,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "writes that down",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "krakatau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Indonesia sends in the loud one. Krakatau, eighteen eighty-three. A small island with a very big mouth.",
+   "display": "Indonesia sends in the loud one. Krakatau, 1883. A small island with a very big mouth.",
+   "vi": "In-đô-nê-xi-a cử ra một tay to mồm. Cra-ca-tau, năm một tám tám ba. Đảo thì bé, miệng thì to.",
+   "vi_display": "Indonesia cử ra một tay to mồm. Krakatau, năm 1883. Đảo thì bé, miệng thì to.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "mouth",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "krakatau-no",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The needle jumps again. The island takes a breath. And then it screams.",
+   "display": "The needle jumps again. The island takes a breath. And then it screams.",
+   "vi": "Cây kim lại nảy. Hòn đảo hít một hơi. Rồi nó thét lên.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "takes a breath",
+     "volume": 0.28
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "screams",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "nghe-thay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "People hear it on the island of Rodrigues, four thousand eight hundred kilometers away. They think it is heavy guns at sea.",
+   "display": "People hear it on the island of Rodrigues, 4,800 kilometers away. They think it is heavy guns at sea.",
+   "vi": "Trên đảo Rô-đrích, cách đó bốn nghìn tám trăm cây số, người ta vẫn nghe thấy. Họ tưởng tiếng đại bác ngoài khơi.",
+   "vi_display": "Trên đảo Rodrigues, cách đó 4.800 km, người ta vẫn nghe thấy. Họ tưởng tiếng đại bác ngoài khơi.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "heavy guns",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "vong-quanh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The push of air crosses the whole planet, until it meets itself on the far side, above Colombia. It goes around more than three times.",
+   "display": "The push of air crosses the whole planet, until it meets itself on the far side, above Colombia. It goes around more than three times.",
+   "vi": "Làn sóng không khí băng qua cả hành tinh, tới khi gặp chính mình ở phía bên kia, ngay trên đất Cô-lôm-bi-a. Nó chạy hơn ba vòng Trái Đất.",
+   "vi_display": "Làn sóng không khí băng qua cả hành tinh, tới khi gặp chính mình ở phía bên kia, ngay trên đất Colombia. Nó chạy hơn ba vòng Trái Đất.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "push of air",
+     "volume": 0.2
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "meets itself",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "krakatau-diem",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Score: about twenty cups. Two thirds of the island is gone. Our new leader bows with what is left. Nobody asks about the coast.",
+   "display": "Score: about 20 cups. Two thirds of the island is gone. Our new leader bows with what is left. Nobody asks about the coast.",
+   "vi": "Tỉ số: khoảng hai mươi cốc. Hai phần ba hòn đảo biến mất. Kẻ dẫn đầu mới cúi chào bằng phần còn sót lại. Chẳng ai hỏi tới người ven bờ.",
+   "vi_display": "Tỉ số: khoảng 20 cốc. Hai phần ba hòn đảo biến mất. Kẻ dẫn đầu mới cúi chào bằng phần còn sót lại. Chẳng ai hỏi tới người ven bờ.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "Score",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tambora",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The next player does not shout. Tambora, eighteen fifteen. One of the tallest peaks in Indonesia, silent for centuries.",
+   "display": "The next player does not shout. Tambora, 1815. One of the tallest peaks in Indonesia, silent for centuries.",
+   "vi": "Tuyển thủ kế tiếp không la hét. Tam-bô-ra, năm một tám một lăm. Một trong những đỉnh cao nhất In-đô-nê-xi-a, im lìm mấy trăm năm.",
+   "vi_display": "Tuyển thủ kế tiếp không la hét. Tambora, năm 1815. Một trong những đỉnh cao nhất Indonesia, im lìm mấy trăm năm.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "Tambora",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tambora-no",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The needle goes wild. On the tenth of April, three columns of fire rise from the summit, and join into one.",
+   "display": "The needle goes wild. On April 10, three columns of fire rise from the summit, and join into one.",
+   "vi": "Cây kim nhảy loạn. Ngày mười tháng tư, ba cột lửa vọt lên từ đỉnh núi, rồi nhập thành một.",
+   "vi_display": "Cây kim nhảy loạn. Ngày 10 tháng 4, ba cột lửa vọt lên từ đỉnh núi, rồi nhập thành một.",
+   "hold": 0.33,
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "needle",
+     "volume": 0.2
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "join",
+     "volume": 0.33
+    }
+   ]
+  },
+  {
+   "id": "tambora-toi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Then the ash takes the daylight. Even six hundred kilometers away, it stays completely dark for up to two days.",
+   "display": "Then the ash takes the daylight. Even 600 kilometers away, it stays completely dark for up to 2 days.",
+   "vi": "Rồi tro nuốt luôn ánh ngày. Cách đó sáu trăm cây số mà trời vẫn tối đen, có nơi tới hai ngày.",
+   "vi_display": "Rồi tro nuốt luôn ánh ngày. Cách đó 600 km mà trời vẫn tối đen, có nơi tới 2 ngày.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "takes the daylight",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tambora-diem",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Cup after cup after cup. The referee runs out of arms. More than one hundred cups, from one mountain, that is now a third shorter.",
+   "display": "Cup after cup after cup. The referee runs out of arms. More than 100 cups, from one mountain, that is now a third shorter.",
+   "vi": "Cốc này tới cốc khác. Trọng tài hết cả tay để bưng. Hơn một trăm cốc, từ một ngọn núi giờ đã lùn đi một phần ba.",
+   "vi_display": "Cốc này tới cốc khác. Trọng tài hết cả tay để bưng. Hơn 100 cốc, từ một ngọn núi giờ đã lùn đi một phần ba.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "Cup after cup",
+     "volume": 0.2
+    },
+    {
+     "type": "reveal-cinematic",
+     "at": "one hundred",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "toba",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Now, the heavyweight. Wait. This is a lake. A lovely lake, with boats and hotels, and an island in the middle.",
+   "display": "Now, the heavyweight. Wait. This is a lake. A lovely lake, with boats and hotels, and an island in the middle.",
+   "vi": "Giờ tới võ sĩ hạng nặng. Khoan. Đây là cái hồ mà. Một cái hồ rất đẹp, có thuyền, có khách sạn, giữa hồ còn có đảo.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "Wait",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "toba-lo",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So where is the volcano? You are looking at it. The lake is the hole it left behind.",
+   "display": "So where is the volcano? You are looking at it. The lake is the hole it left behind.",
+   "vi": "Thế núi lửa đâu? Bạn đang nhìn nó đấy. Cái hồ chính là cái hố nó để lại.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "hole",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "toba-no",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "About seventy-four thousand years ago, so much rock left so quickly that the land above simply fell in.",
+   "display": "About 74,000 years ago, so much rock left so quickly that the land above simply fell in.",
+   "vi": "Khoảng bảy mươi tư nghìn năm trước, đá phun đi nhiều và nhanh đến nỗi mặt đất bên trên sập luôn xuống.",
+   "vi_display": "Khoảng 74.000 năm trước, đá phun đi nhiều và nhanh đến nỗi mặt đất bên trên sập luôn xuống.",
+   "hold": 0.33,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "so much rock",
+     "volume": 0.3
+    },
+    {
+     "type": "sub-boom-cinema",
+     "at": "fell in",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "toba-diem",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Scientists still argue about the count. Around three thousand cups, by one estimate. More than five thousand, by another.",
+   "display": "Scientists still argue about the count. Around 3,000 cups, by one estimate. More than 5,000, by another.",
+   "vi": "Đếm được bao nhiêu thì tới giờ còn cãi nhau. Có ước tính khoảng ba nghìn cốc. Có ước tính hơn năm nghìn.",
+   "vi_display": "Đếm được bao nhiêu thì tới giờ còn cãi nhau. Có ước tính khoảng 3.000 cốc. Có ước tính hơn 5.000.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "three thousand",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "toba-bun",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "For years, many believed Toba almost ended us. But its ash also lies in the mud of a lake in Africa, and that mud shows no sudden winter.",
+   "display": "For years, many believed Toba almost ended us. But its ash also lies in the mud of a lake in Africa, and that mud shows no sudden winter.",
+   "vi": "Nhiều năm liền, không ít người tin rằng Tô-ba suýt xóa sổ loài người. Nhưng tro của nó cũng nằm trong bùn một cái hồ ở châu Phi, và lớp bùn ấy không có dấu một mùa đông đột ngột nào.",
+   "vi_display": "Nhiều năm liền, không ít người tin rằng Toba suýt xóa sổ loài người. Nhưng tro của nó cũng nằm trong bùn một cái hồ ở châu Phi, và lớp bùn ấy không có dấu một mùa đông đột ngột nào.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "ash",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "toba-song",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "On the coast of South Africa, people went on living, right through it. Other studies still find hard, cold years. The case is open.",
+   "display": "On the coast of South Africa, people went on living, right through it. Other studies still find hard, cold years. The case is open.",
+   "vi": "Ở bờ biển Nam Phi, người ta cứ sống tiếp, xuyên qua cả vụ đó. Nghiên cứu khác vẫn thấy có những năm rét dữ. Chuyện chưa ngã ngũ.",
+   "hold": 0.28
+  },
+  {
+   "id": "sib-nut",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The referee is reaching for the trophy, when the floor of the stadium begins to crack.",
+   "display": "The referee is reaching for the trophy, when the floor of the stadium begins to crack.",
+   "vi": "Trọng tài vừa với tay lấy cúp thì nền sân vận động bắt đầu nứt.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "crack",
+     "volume": 0.2
+    },
+    {
+     "type": "sub-boom-cinema",
+     "at": "floor",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "sib-ten",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "This player has no mountain. It is Siberia, two hundred fifty-two million years ago, coming up through the floor. Sometimes it explodes. Mostly, it pours.",
+   "display": "This player has no mountain. It is Siberia, 252 million years ago, coming up through the floor. Sometimes it explodes. Mostly, it pours.",
+   "vi": "Tuyển thủ này chẳng có núi nào cả. Đó là Xi-bê-ri, hai trăm năm mươi hai triệu năm trước, trồi lên từ dưới sàn. Đôi khi nó nổ. Phần lớn là nó chảy.",
+   "vi_display": "Tuyển thủ này chẳng có núi nào cả. Đó là Siberia, 252 triệu năm trước, trồi lên từ dưới sàn. Đôi khi nó nổ. Phần lớn là nó chảy.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "Siberia",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sib-diem",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "One thousand cups. One hundred thousand. Two million, at least, and perhaps five. It goes on for most of a million years.",
+   "display": "1,000 cups. 100,000. 2 million, at least, and perhaps 5. It goes on for most of a million years.",
+   "vi": "Một nghìn cốc. Một trăm nghìn cốc. Ít nhất hai triệu, có thể tới năm triệu. Và nó cứ chảy gần cả triệu năm.",
+   "vi_display": "1.000 cốc. 100.000 cốc. Ít nhất 2 triệu, có thể tới 5 triệu. Và nó cứ chảy gần cả triệu năm.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "One thousand",
+     "volume": 0.18
+    },
+    {
+     "type": "bass-drop",
+     "at": "Two million",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vo-dich",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The cup breaks. The scoreboard gives up. We have a champion!",
+   "display": "The cup breaks. The scoreboard gives up. We have a champion!",
+   "vi": "Cốc vỡ. Bảng điểm bó tay. Ta đã có nhà vô địch!",
+   "hold": 0.44,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "breaks",
+     "volume": 0.3
+    },
+    {
+     "type": "reveal-cinematic",
+     "at": "champion",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "gio-tay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "That should be the end. But in the last row, one small mountain has raised its hand.",
+   "display": "That should be the end. But in the last row, one small mountain has raised its hand.",
+   "vi": "Đáng lẽ tới đây là hết. Nhưng ở hàng ghế cuối, một ngọn núi nhỏ vừa giơ tay.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "end",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cau-hoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It has one question for the champion. How many people were living next to you?",
+   "display": "It has one question for the champion. How many people were living next to you?",
+   "vi": "Nó có một câu hỏi cho nhà vô địch. Ngày ấy có bao nhiêu người sống cạnh bạn?",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "How many",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "so-khong",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The answer is none. There were no people yet. The music stops, and the crowd turns around to see who asked.",
+   "display": "The answer is none. There were no people yet. The music stops, and the crowd turns around to see who asked.",
+   "vi": "Câu trả lời là không ai cả. Hồi đó chưa có con người. Nhạc tắt, và cả khán đài quay lại xem ai vừa hỏi.",
+   "hold": 0.33
+  },
+  {
+   "id": "ruiz",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The small mountain is Nevado del Ruiz, in Colombia. It wears a cap of ice. In the valley below stood a town called Armero.",
+   "display": "The small mountain is Nevado del Ruiz, in Colombia. It wears a cap of ice. In the valley below stood a town called Armero.",
+   "vi": "Ngọn núi nhỏ ấy là Nê-va-đô đen Ru-ít, ở Cô-lôm-bi-a. Nó đội một chiếc mũ băng. Dưới thung lũng từng có một thị trấn tên A-rơ-mê-rô.",
+   "vi_display": "Ngọn núi nhỏ ấy là Nevado del Ruiz, ở Colombia. Nó đội một chiếc mũ băng. Dưới thung lũng từng có một thị trấn tên Armero.",
+   "hold": 0.17
+  },
+  {
+   "id": "ruiz-coc",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Its eruption in nineteen eighty-five would fill about two hundredths of one cup. Under our rules, nobody would remember its name.",
+   "display": "Its eruption in 1985 would fill about 2 hundredths of one cup. Under our rules, nobody would remember its name.",
+   "vi": "Vụ phun năm một chín tám lăm của nó chỉ được khoảng hai phần trăm của một cốc. Theo luật của ta, chẳng ai buồn nhớ tên.",
+   "vi_display": "Vụ phun năm 1985 của nó chỉ được khoảng 2 phần trăm của một cốc. Theo luật của ta, chẳng ai buồn nhớ tên.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "two hundredths",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ruiz-bang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But hot ash melted some of the ice. The water ran down the valleys, picked up soil and rock, and turned into a river as thick as wet concrete.",
+   "display": "But hot ash melted some of the ice. The water ran down the valleys, picked up soil and rock, and turned into a river as thick as wet concrete.",
+   "vi": "Nhưng tro nóng làm chảy một phần băng. Nước đổ xuống các thung lũng, cuốn theo đất đá, rồi thành một dòng sông đặc quánh như bê tông ướt.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "ran down",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "ruiz-gio",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It needed more than two hours to reach the town. Two hours is a long time. And scientists had already drawn a map of the danger.",
+   "display": "It needed more than two hours to reach the town. Two hours is a long time. And scientists had already drawn a map of the danger.",
+   "vi": "Phải hơn hai tiếng nó mới tới thị trấn. Hai tiếng là dài lắm. Mà các nhà khoa học đã vẽ sẵn bản đồ vùng nguy hiểm.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "two hours",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ruiz-im",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The warning never became people walking uphill. More than twenty-three thousand of them died that night.",
+   "display": "The warning never became people walking uphill. More than 23,000 of them died that night.",
+   "vi": "Lời cảnh báo đã không biến thành những bước chân lên đồi. Đêm ấy, hơn hai mươi ba nghìn người ra đi.",
+   "vi_display": "Lời cảnh báo đã không biến thành những bước chân lên đồi. Đêm ấy, hơn 23.000 người ra đi.",
+   "hold": 1.4
+  },
+  {
+   "id": "bang-lat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Here is the same scoreboard, sorted by human lives. The champion drops to the bottom. The player with almost nothing in its cup is near the top.",
+   "display": "Here is the same scoreboard, sorted by human lives. The champion drops to the bottom. The player with almost nothing in its cup is near the top.",
+   "vi": "Vẫn bảng điểm đó, giờ xếp theo mạng người. Nhà vô địch rơi xuống đáy. Kẻ gần như chẳng có gì trong cốc lại nằm gần đầu bảng.",
+   "hold": 0.28,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "sorted",
+     "volume": 0.25
+    },
+    {
+     "type": "thud-dull",
+     "at": "bottom",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "xe-luat",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The referee looks at the rulebook. Then it tears it in half. How much rock was the wrong question. We need three better ones.",
+   "display": "The referee looks at the rulebook. Then it tears it in half. How much rock was the wrong question. We need three better ones.",
+   "vi": "Trọng tài nhìn cuốn luật. Rồi xé đôi. Bao nhiêu đá là câu hỏi sai. Ta cần ba câu hay hơn.",
+   "vi_display": "Trọng tài nhìn cuốn luật. Rồi xé đôi. Bao nhiêu đá là câu hỏi sai. Ta cần 3 câu hay hơn.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "tears",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "laki",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Question one: what did it put into the sky? Iceland, seventeen eighty-three. Laki is just a line of small craters, pouring lava for eight months.",
+   "display": "Question one: what did it put into the sky? Iceland, 1783. Laki is just a line of small craters, pouring lava for 8 months.",
+   "vi": "Câu một: nó đã thả gì lên trời? Ai-xơ-len, năm một bảy tám ba. La-ki chỉ là một hàng miệng nhỏ, chảy dung nham suốt tám tháng.",
+   "vi_display": "Câu một: nó đã thả gì lên trời? Iceland, năm 1783. Laki chỉ là một hàng miệng nhỏ, chảy dung nham suốt 8 tháng.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Question one",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "laki-khoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But it breathes out about one hundred twenty million tons of sulfur gas. A strange haze slides across Europe, and the sun turns the color of blood.",
+   "display": "But it breathes out about 120 million tons of sulfur gas. A strange haze slides across Europe, and the sun turns the color of blood.",
+   "vi": "Nhưng nó thở ra khoảng một trăm hai mươi triệu tấn khí lưu huỳnh. Một màn sương lạ trườn qua châu Âu, và mặt trời đỏ như máu.",
+   "vi_display": "Nhưng nó thở ra khoảng 120 triệu tấn khí lưu huỳnh. Một màn sương lạ trườn qua châu Âu, và mặt trời đỏ như máu.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "haze",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "laki-doi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "In Iceland the grass is poisoned. The animals die first. Then hunger and disease come, and almost one in five people is lost.",
+   "display": "In Iceland the grass is poisoned. The animals die first. Then hunger and disease come, and almost one in five people is lost.",
+   "vi": "Ở Ai-xơ-len, cỏ nhiễm độc. Gia súc chết trước. Rồi cái đói và bệnh tật tới, cứ năm người thì mất gần một.",
+   "vi_display": "Ở Iceland, cỏ nhiễm độc. Gia súc chết trước. Rồi cái đói và bệnh tật tới, cứ năm người thì mất gần một.",
+   "hold": 0.39
+  },
+  {
+   "id": "luu-huynh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Most ash soon falls down. But sulfur becomes tiny bright drops, floating above the rain for years, throwing sunlight back into space.",
+   "display": "Most ash soon falls down. But sulfur becomes tiny bright drops, floating above the rain for years, throwing sunlight back into space.",
+   "vi": "Tro thì phần lớn rơi xuống sớm. Còn lưu huỳnh hóa thành những giọt li ti sáng bóng, lơ lửng phía trên mây mưa cả mấy năm, hắt nắng ngược ra vũ trụ.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "bright drops",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "mua-he",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "So Tambora reached people who had never heard its name. The next June, snow fell in New York State, and harvests failed across Europe.",
+   "display": "So Tambora reached people who had never heard its name. The next June, snow fell in New York State, and harvests failed across Europe.",
+   "vi": "Thế là Tam-bô-ra chạm tới cả những người chưa từng nghe tên nó. Tháng sáu năm sau, tuyết rơi ở bang Niu Oóc, còn khắp châu Âu mùa màng thất bát.",
+   "vi_display": "Thế là Tambora chạm tới cả những người chưa từng nghe tên nó. Tháng 6 năm sau, tuyết rơi ở bang New York, còn khắp châu Âu mùa màng thất bát.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "snow",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "sib-bien",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "And our champion? It burned through buried coal and changed the air for thousands of years. Most kinds of life in the sea disappeared.",
+   "display": "And our champion? It burned through buried coal and changed the air for thousands of years. Most kinds of life in the sea disappeared.",
+   "vi": "Còn nhà vô địch? Nó đốt cả than dưới đất, làm khí trời biến đổi suốt hàng nghìn năm. Phần lớn các loài dưới biển biến mất.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "disappeared",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "hang-xom",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Question two: who lives next door? More than eight hundred million people live within one hundred kilometers of an active volcano.",
+   "display": "Question two: who lives next door? More than 800 million people live within 100 kilometers of an active volcano.",
+   "vi": "Câu hai: ai sống bên cạnh? Hơn tám trăm triệu người đang sống trong vòng một trăm cây số quanh một núi lửa còn hoạt động.",
+   "vi_display": "Câu hai: ai sống bên cạnh? Hơn 800 triệu người đang sống trong vòng 100 km quanh một núi lửa còn hoạt động.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Question two",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "song-bien",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "It is not always the fire that comes. Krakatau pushed the sea, in places higher than a ten-story building. The waves took most of its thirty-six thousand victims.",
+   "display": "It is not always the fire that comes. Krakatau pushed the sea, in places higher than a 10-story building. The waves took most of its 36,000 victims.",
+   "vi": "Thứ tìm tới không phải lúc nào cũng là lửa. Cra-ca-tau xô cả mặt biển, có nơi cao hơn tòa nhà mười tầng. Phần lớn trong ba mươi sáu nghìn nạn nhân mất vì sóng.",
+   "vi_display": "Thứ tìm tới không phải lúc nào cũng là lửa. Krakatau xô cả mặt biển, có nơi cao hơn tòa nhà 10 tầng. Phần lớn trong 36.000 nạn nhân mất vì sóng.",
+   "hold": 0.33,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "pushed the sea",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cau-ba",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Question three is the shortest one. Did anybody listen?",
+   "display": "Question three is the shortest one. Did anybody listen?",
+   "vi": "Câu ba thì ngắn nhất. Có ai chịu nghe không?",
+   "hold": 0.28,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Question three",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "pinatubo",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The Philippines, nineteen ninety-one. A green hill called Pinatubo, asleep for about five hundred years. Few people even know it is a volcano.",
+   "display": "The Philippines, 1991. A green hill called Pinatubo, asleep for about 500 years. Few people even know it is a volcano.",
+   "vi": "Phi-líp-pin, năm một chín chín mốt. Ngọn đồi xanh tên Pi-na-tu-bô đã ngủ khoảng năm trăm năm. Ít ai biết nó là núi lửa.",
+   "vi_display": "Philippines, năm 1991. Ngọn đồi xanh tên Pinatubo đã ngủ khoảng 500 năm. Ít ai biết nó là núi lửa.",
+   "hold": 0.11
+  },
+  {
+   "id": "cay-may",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In April it coughs up steam. Scientists hurry up its slopes and plant small instruments in the ground. And the needles begin to tremble.",
+   "display": "In April it coughs up steam. Scientists hurry up its slopes and plant small instruments in the ground. And the needles begin to tremble.",
+   "vi": "Tháng tư, nó ho ra hơi nước. Các nhà khoa học vội lên sườn núi, cắm những cái máy nhỏ xuống đất. Và những cây kim bắt đầu run.",
+   "hold": 0.11,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "tremble",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "kho-chon",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Now comes the hard part. Shout too early, and people stop believing you. Shout too late, and it no longer matters.",
+   "display": "Now comes the hard part. Shout too early, and people stop believing you. Shout too late, and it no longer matters.",
+   "vi": "Giờ mới tới phần khó. Hô sớm quá, người ta hết tin. Hô trễ quá, thì chẳng còn nghĩa gì.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "hard part",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "di-tan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "They shout. Villages empty out. Buses, trucks, carts, and one very offended buffalo. Tens of thousands of people leave the mountain behind.",
+   "display": "They shout. Villages empty out. Buses, trucks, carts, and one very offended buffalo. Tens of thousands of people leave the mountain behind.",
+   "vi": "Họ hô. Làng mạc vắng dần. Xe buýt, xe tải, xe kéo, và một con trâu rất bực mình. Hàng chục nghìn người bỏ ngọn núi lại sau lưng.",
+   "hold": 0.17,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "shout",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "pinatubo-no",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "On the fifteenth of June, Pinatubo explodes. Around ten cups. And on the very same day, a typhoon arrives.",
+   "display": "On June 15, Pinatubo explodes. Around 10 cups. And on the very same day, a typhoon arrives.",
+   "vi": "Ngày mười lăm tháng sáu, Pi-na-tu-bô nổ. Khoảng mười cốc. Và đúng ngày hôm đó, một cơn bão ập tới.",
+   "vi_display": "Ngày 15 tháng 6, Pinatubo nổ. Khoảng 10 cốc. Và đúng ngày hôm đó, một cơn bão ập tới.",
+   "hold": 0.33,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "fifteenth",
+     "volume": 0.2
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "explodes",
+     "volume": 0.33
+    }
+   ]
+  },
+  {
+   "id": "pinatubo-dem",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Hundreds still died, many of them under roofs heavy with wet ash. But at least five thousand people, and perhaps twenty thousand, went on living.",
+   "display": "Hundreds still died, many of them under roofs heavy with wet ash. But at least 5,000 people, and perhaps 20,000, went on living.",
+   "vi": "Vẫn có hàng trăm người chết, nhiều người vì mái nhà sập dưới lớp tro ướt nặng trĩu. Nhưng ít nhất năm nghìn người, có thể tới hai mươi nghìn, đã được sống tiếp.",
+   "vi_display": "Vẫn có hàng trăm người chết, nhiều người vì mái nhà sập dưới lớp tro ướt nặng trĩu. Nhưng ít nhất 5.000 người, có thể tới 20.000, đã được sống tiếp.",
+   "hold": 0.22
+  },
+  {
+   "id": "dat-canh",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Put the two cups side by side. Pinatubo threw hundreds of times more rock. The difference was not in the mountains. It was in the weeks before.",
+   "display": "Put the two cups side by side. Pinatubo threw hundreds of times more rock. The difference was not in the mountains. It was in the weeks before.",
+   "vi": "Đặt hai cái cốc cạnh nhau. Pi-na-tu-bô ném ra gấp hàng trăm lần. Khác biệt không nằm ở ngọn núi. Nó nằm ở những tuần trước đó.",
+   "vi_display": "Đặt hai cái cốc cạnh nhau. Pinatubo ném ra gấp hàng trăm lần. Khác biệt không nằm ở ngọn núi. Nó nằm ở những tuần trước đó.",
+   "hold": 0.33
+  },
+  {
+   "id": "cay-kim",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Think back to that nervous needle. Before Saint Helens, the ground shook for two months. Before Krakatau, it shook for years. Before Tambora, the mountain rumbled for three.",
+   "display": "Think back to that nervous needle. Before St Helens, the ground shook for two months. Before Krakatau, it shook for years. Before Tambora, the mountain rumbled for three.",
+   "vi": "Nhớ lại cây kim hay run ấy đi. Trước Xanh He-lần, đất rung suốt hai tháng. Trước Cra-ca-tau, đất rung mấy năm. Trước Tam-bô-ra, núi gầm gừ ba năm trời.",
+   "vi_display": "Nhớ lại cây kim hay run ấy đi. Trước St Helens, đất rung suốt hai tháng. Trước Krakatau, đất rung mấy năm. Trước Tambora, núi gầm gừ ba năm trời.",
+   "hold": 0.22,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "Before Saint Helens",
+     "volume": 0.25
+    },
+    {
+     "type": "tick-single",
+     "at": "Before Krakatau",
+     "volume": 0.25
+    },
+    {
+     "type": "tick-single",
+     "at": "Before Tambora",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "may-dia-chan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It was never nervous. It was never a referee. It is a seismograph, a machine that feels the ground. And we asked it to count rocks.",
+   "display": "It was never nervous. It was never a referee. It is a seismograph, a machine that feels the ground. And we asked it to count rocks.",
+   "vi": "Nó chưa từng hồi hộp. Nó cũng chưa từng là trọng tài. Nó là máy ghi địa chấn, cái máy biết cảm nhận mặt đất. Vậy mà ta bắt nó đếm đá.",
+   "hold": 0.33,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "seismograph",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "khong-phep",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It is not magic. Some volcanoes give only minutes. And of all that erupted in the last five centuries, only about one in three is watched around the clock.",
+   "display": "It is not magic. Some volcanoes give only minutes. And of all that erupted in the last five centuries, only about one in three is watched around the clock.",
+   "vi": "Đây không phải phép thuật. Có núi chỉ báo trước vài phút. Còn trong số núi từng phun suốt năm thế kỷ qua, chỉ khoảng một phần ba được canh ngày đêm.",
+   "hold": 0.17
+  },
+  {
+   "id": "up-coc",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So the final match has no score. The referee climbs the green hill, turns the cup upside down, and puts its ear against it.",
+   "display": "So the final match has no score. The referee climbs the green hill, turns the cup upside down, and puts its ear against it.",
+   "vi": "Nên trận chung kết không có tỉ số. Trọng tài leo lên ngọn đồi xanh, lật úp cái cốc, rồi áp tai vào.",
+   "hold": 0.33,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "upside down",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Somewhere below, the next champion is already moving. The needle trembles. And this time, someone is listening.",
+   "display": "Somewhere below, the next champion is already moving. The needle trembles. And this time, someone is listening.",
+   "vi": "Đâu đó bên dưới, nhà vô địch kế tiếp đã bắt đầu cựa mình. Cây kim run lên. Và lần này, có người đang nghe.",
+   "hold": 1.6,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "moving",
+     "volume": 0.2
+    },
+    {
+     "type": "tick-single",
+     "at": "trembles",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 r"""Contact sheet of frames cut from the real MP4, with the TikTok safe zone drawn on top.
 
-`vidgen qa` checks its own zone, not the one this series uses, so look at these sheets before delivering.
+For projects using safe_zone=mai-tiktok, pass --zone assets/overlays/mai-tiktok.json to match vidgen qa.
 Red = covered by TikTok UI (outside x 120-960 / y 160-1440, and the right column x > 780 from y 840 down).
 
 Usage:
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import subprocess
 from pathlib import Path
 
@@ -33,9 +34,9 @@ def frame(mp4: Path, t: float, width: int) -> Image.Image:
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-def overlay(im: Image.Image, t: float) -> Image.Image:
-    s = im.width / 1080
-    z = {k: v * s for k, v in ZONE.items()}
+def overlay(im: Image.Image, t: float, zone=ZONE) -> Image.Image:
+    z = {k: v * (im.width / 1080 if k in ("left", "right", "col_x") else im.height / 1920)
+         for k, v in zone.items()}
     shade = Image.new("RGBA", im.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(shade)
     red = (229, 40, 40, 95)
@@ -58,6 +59,7 @@ def overlay(im: Image.Image, t: float) -> Image.Image:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("mp4", type=Path)
+    ap.add_argument("--zone", type=Path, help="JSON bounds in the 1080 × 1920 design space")
     ap.add_argument("--every", type=float, default=6.0, help="seconds between frames (ignored with --times)")
     ap.add_argument("--times", default="", help="comma-separated seconds, e.g. 7.6,45.2")
     ap.add_argument("--width", type=int, default=300)
@@ -65,6 +67,7 @@ def main() -> None:
     ap.add_argument("--per-sheet", type=int, default=18)
     ap.add_argument("--out", type=Path, default=None, help="default: <mp4 stem>.safezone.jpg next to the MP4")
     a = ap.parse_args()
+    zone = json.loads(a.zone.read_text(encoding="utf-8")) if a.zone else ZONE
     dur = duration(a.mp4)
     if a.times:
         times = [float(x) for x in a.times.split(",") if x.strip()]
@@ -77,7 +80,7 @@ def main() -> None:
     chunks = [times[i:i + a.per_sheet] for i in range(0, len(times), a.per_sheet)]
     written = []
     for n, chunk in enumerate(chunks, 1):
-        tiles = [overlay(frame(a.mp4, t, a.width), t) for t in chunk]
+        tiles = [overlay(frame(a.mp4, t, a.width), t, zone) for t in chunk]
         w, h = tiles[0].size
         cols = min(a.cols, len(tiles)); rows = (len(tiles) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * w + (cols - 1) * 6, rows * h + (rows - 1) * 6), (20, 20, 20))

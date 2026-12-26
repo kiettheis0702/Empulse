@@ -1,0 +1,804 @@
+{
+ "title": "Ngôi sao lớn nhất vũ trụ gần như chẳng có gì bên trong",
+ "slug": "yt-sao-lon",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "A",
+  "bpm": 96,
+  "lead": "bell",
+  "seed": 41
+ },
+ "scenes": [
+  {
+   "id": "hon-bi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Ta thu nhỏ Mặt Trời lại, còn đúng một phân rưỡi. Vừa bằng hòn bi ve. Rồi thả nó xuống một con hẻm.",
+   "display": "Ta thu nhỏ Mặt Trời lại, còn đúng 1,5 cm. Vừa bằng hòn bi ve. Rồi thả nó xuống một con hẻm.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "thu nhỏ",
+     "volume": 0.25
+    },
+    {
+     "type": "snap-glass",
+     "at": "thả nó",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bay-tang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Vẫn tỉ lệ đó, một trong những ngôi sao lớn nhất từng đo được sẽ to bằng tòa nhà bảy tầng.",
+   "display": "Vẫn tỉ lệ đó, một trong những ngôi sao lớn nhất từng đo được sẽ to bằng tòa nhà bảy tầng.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "bảy tầng",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "go-cua",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đứng dưới nhìn lên thì oai thật. Nhưng nếu ai bay tới gõ cửa, họ sẽ gõ vào khoảng không. Tòa nhà này không có tường.",
+   "display": "Đứng dưới nhìn lên thì oai thật. Nhưng nếu ai bay tới gõ cửa, họ sẽ gõ vào khoảng không. Tòa nhà này không có tường.",
+   "hold": 0.5
+  },
+  {
+   "id": "cau-hoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vậy ngôi sao lớn nhất vũ trụ thật ra to cỡ nào? Và cái gì cấm nó to thêm nữa? Muốn biết, ta leo từng nấc, từ dưới lên.",
+   "display": "Vậy ngôi sao lớn nhất vũ trụ thật ra to cỡ nào? Và cái gì cấm nó to thêm nữa? Muốn biết, ta leo từng nấc, từ dưới lên.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "leo từng nấc",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hat-vung",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Nấc thấp nhất, sao lùn đỏ. Đây là Cận Tinh, hàng xóm gần Mặt Trời nhất. Đặt cạnh hòn bi, nó chỉ bằng hạt vừng.",
+   "display": "Nấc thấp nhất, sao lùn đỏ. Đây là Cận Tinh, hàng xóm gần Mặt Trời nhất. Đặt cạnh hòn bi, nó chỉ bằng hạt vừng.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "hạt vừng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tau-hoa",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Gần nhất mà vẫn xa lắc. Hòn bi ở Hà Nội thì hạt vừng phải đem vào quá Đồng Hới, hơn bốn trăm ki lô mét.",
+   "display": "Gần nhất mà vẫn xa lắc. Hòn bi ở Hà Nội thì hạt vừng phải đem vào quá Đồng Hới, hơn 400 km.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "Hà Nội",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "sao-tho",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nhỏ hơn nữa được không? Một trong những ngôi sao nhỏ nhất từng đo chỉ cỡ Sao Thổ. Nhẹ hơn chút nữa là lõi không đủ nóng để cháy, coi như nhóm bếp hụt.",
+   "display": "Nhỏ hơn nữa được không? Một trong những ngôi sao nhỏ nhất từng đo chỉ cỡ Sao Thổ. Nhẹ hơn chút nữa là lõi không đủ nóng để cháy, coi như nhóm bếp hụt."
+  },
+  {
+   "id": "chan-troi-do",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Bé thế thôi, chứ đứng gần thì oai lắm. Từ hành tinh bay sát nó, Cận Tinh rộng gấp hơn ba lần Mặt Trời nhìn từ nhà mình.",
+   "display": "Bé thế thôi, chứ đứng gần thì oai lắm. Từ hành tinh bay sát nó, Cận Tinh rộng gấp hơn ba lần Mặt Trời nhìn từ nhà mình.",
+   "hold": 0.3
+  },
+  {
+   "id": "bung-phat",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Mà nó cũng khó tính. Có lần nó bùng sáng gấp gần bảy chục lần, chỉ trong vài phút. Hàng xóm không kịp kéo rèm.",
+   "display": "Mà nó cũng khó tính. Có lần nó bùng sáng gấp gần 70 lần, chỉ trong vài phút. Hàng xóm không kịp kéo rèm.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "bùng sáng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "noi-che",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Được cái, hạt vừng rất tiết kiệm. Nó khuấy đều từ lõi ra vỏ như khuấy nồi chè, nên hiđrô ở đâu rồi cũng được đem vào đốt.",
+   "display": "Được cái, hạt vừng rất tiết kiệm. Nó khuấy đều từ lõi ra vỏ như khuấy nồi chè, nên hiđrô ở đâu rồi cũng được đem vào đốt.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "khuấy đều",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ngon-nen",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nhờ vậy nó sống tới hàng nghìn tỉ năm. Vũ trụ mới gần mười bốn tỉ tuổi. Nghĩa là trong cả vũ trụ, chưa hạt vừng nào kịp chết già.",
+   "display": "Nhờ vậy nó sống tới hàng nghìn tỉ năm. Vũ trụ mới gần 14 tỉ tuổi. Nghĩa là trong cả vũ trụ, chưa hạt vừng nào kịp chết già.",
+   "hold": 0.5
+  },
+  {
+   "id": "cat-tui",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Cất hạt vừng vào túi đã. Cuối phim ta sẽ cần tới nó.",
+   "display": "Cất hạt vừng vào túi đã. Cuối phim ta sẽ cần tới nó."
+  },
+  {
+   "id": "mat-troi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Nấc hai, hòn bi của chúng ta. Xếp Trái Đất thành hàng ngang qua mặt nó, phải đủ một trăm linh chín quả mới kín.",
+   "display": "Nấc 2, hòn bi của chúng ta. Xếp Trái Đất thành hàng ngang qua mặt nó, phải đủ 109 quả mới kín.",
+   "hold": 0.2
+  },
+  {
+   "id": "hat-muoi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Trong con hẻm, Trái Đất nhỏ hơn hạt muối, nằm cách hòn bi một mét sáu. Cả nhà bạn, cả Thái Bình Dương, đều ở trên hạt ấy.",
+   "display": "Trong con hẻm, Trái Đất nhỏ hơn hạt muối, nằm cách hòn bi 1,6 m. Cả nhà bạn, cả Thái Bình Dương, đều ở trên hạt ấy.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "hạt muối",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "vat-tay",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Bổ đôi Mặt Trời ra, bên trong là một cuộc vật tay chưa từng nghỉ. Trọng lực bóp vào. Sức nóng đẩy ra.",
+   "display": "Bổ đôi Mặt Trời ra, bên trong là một cuộc vật tay chưa từng nghỉ. Trọng lực bóp vào. Sức nóng đẩy ra.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "Bổ đôi",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "lo-dot",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Sức nóng ấy tới từ lõi. Mỗi giây, lõi Mặt Trời biến khoảng bốn triệu tấn vật chất thành năng lượng. Mỗi giây.",
+   "display": "Sức nóng ấy tới từ lõi. Mỗi giây, lõi Mặt Trời biến khoảng 4 triệu tấn vật chất thành năng lượng. Mỗi giây.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "bốn triệu tấn",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "the-hoa",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Hai bên ngang tay nhau suốt bốn tỉ rưỡi năm. Ngôi sao nào cũng sống nhờ thế hòa này. Hễ thế hòa lệch đi, ngôi sao đổi cỡ.",
+   "display": "Hai bên ngang tay nhau suốt 4,5 tỉ năm. Ngôi sao nào cũng sống nhờ thế hòa này. Hễ thế hòa lệch đi, ngôi sao đổi cỡ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "đổi cỡ",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "them-khi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Muốn to hơn thì làm gì? Cách ai cũng nghĩ ra đầu tiên: cho ăn thêm. Thử múc thêm khí đổ vào xem sao.",
+   "display": "Muốn to hơn thì làm gì? Cách ai cũng nghĩ ra đầu tiên: cho ăn thêm. Thử múc thêm khí đổ vào xem sao.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "múc thêm khí",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hoa-xanh",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Nặng hơn thì lõi bị ép mạnh hơn, cháy dữ hơn. Ngôi sao phình ra, rồi chuyển từ vàng sang xanh. Với sao, xanh mới là nóng.",
+   "display": "Nặng hơn thì lõi bị ép mạnh hơn, cháy dữ hơn. Ngôi sao phình ra, rồi chuyển từ vàng sang xanh. Với sao, xanh mới là nóng.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "sang xanh",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "tarantula",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Cứ thế tăng dần, ta tới tinh vân Ta-ran-tu-la, cách đây khoảng một trăm sáu mươi nghìn năm ánh sáng. Ngôi sao nặng nhất từng biết ở trong này.",
+   "display": "Cứ thế tăng dần, ta tới tinh vân Tarantula, cách đây khoảng 160.000 năm ánh sáng. Ngôi sao nặng nhất từng biết ở trong này.",
+   "hold": 0.2
+  },
+  {
+   "id": "dam-dong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Hồi thập niên tám mươi, có nhóm tưởng đốm sáng ở giữa là một ngôi sao duy nhất, nặng bằng hai nghìn rưỡi Mặt Trời. Rồi kính nhìn rõ hơn. Hóa ra là cả một đám đông.",
+   "display": "Hồi thập niên 80, có nhóm tưởng đốm sáng ở giữa là một ngôi sao duy nhất, nặng bằng 2.500 Mặt Trời. Rồi kính nhìn rõ hơn. Hóa ra là cả một đám đông.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "đám đông",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "trum",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Trùm đám đông ấy là R một ba sáu a một. Trong hẻm, nó bằng quả bóng tập yoga. Còn cân nặng thì mỗi nhóm tính một kiểu, từ một trăm rưỡi tới gần ba trăm Mặt Trời.",
+   "display": "Trùm đám đông ấy là R136a1. Trong hẻm, nó bằng quả bóng tập yoga. Còn cân nặng thì mỗi nhóm tính một kiểu, từ 150 tới gần 300 Mặt Trời.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "Trùm đám đông",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ba-thang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Một giây nó tỏa sáng, Mặt Trời phải làm gần ba tháng mới bằng.",
+   "display": "Một giây nó tỏa sáng, Mặt Trời phải làm gần ba tháng mới bằng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "ba tháng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "uong-xang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Bình xăng to, nhưng máy uống xăng kinh khủng. Mặt Trời chạy được khoảng mười tỉ năm. Loại sao này thì vài triệu năm là cạn.",
+   "display": "Bình xăng to, nhưng máy uống xăng kinh khủng. Mặt Trời chạy được khoảng 10 tỉ năm. Loại sao này thì vài triệu năm là cạn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "là cạn",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "bao-anh-sang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Rồi nó đụng bức tường thứ nhất. Ánh sáng của nó mạnh tới mức thổi bay luôn lớp vỏ của chính nó. Nó đã mất hơn năm chục Mặt Trời kiểu đó.",
+   "display": "Rồi nó đụng bức tường thứ nhất. Ánh sáng của nó mạnh tới mức thổi bay luôn lớp vỏ của chính nó. Nó đã mất hơn 50 Mặt Trời kiểu đó.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "thổi bay",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "thoi-van",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đổ thêm khí vào, nó càng sáng, càng thổi văng khí ra. Vậy là đường ăn cho to chỉ đi được tới đây.",
+   "display": "Đổ thêm khí vào, nó càng sáng, càng thổi văng khí ra. Vậy là đường ăn cho to chỉ đi được tới đây.",
+   "hold": 0.2
+  },
+  {
+   "id": "sap-chet",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nhưng các ngôi sao còn một mẹo khác để to lên. Khỏi phải ăn thêm. Chỉ cần sắp chết.",
+   "display": "Nhưng các ngôi sao còn một mẹo khác để to lên. Khỏi phải ăn thêm. Chỉ cần sắp chết.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "sắp chết",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "can-loi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Khoảng năm tỉ năm nữa, lõi Mặt Trời cạn hiđrô. Lõi co lại, nóng thêm, rồi châm cháy lớp khí bao quanh nó.",
+   "display": "Khoảng 5 tỉ năm nữa, lõi Mặt Trời cạn hiđrô. Lõi co lại, nóng thêm, rồi châm cháy lớp khí bao quanh nó."
+  },
+  {
+   "id": "phong-ra",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Cuộc vật tay lệch hẳn về phía đẩy ra. Lớp vỏ phồng lên, nguội đi, và đỏ dần.",
+   "display": "Cuộc vật tay lệch hẳn về phía đẩy ra. Lớp vỏ phồng lên, nguội đi, và đỏ dần.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "phồng lên",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "chen-hem",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Trong hẻm, hòn bi một phân rưỡi phồng thành quả cầu gần bốn mét, chèn kín từ tường bên này sang tường bên kia.",
+   "display": "Trong hẻm, hòn bi 1,5 cm phồng thành quả cầu gần 4 m, chèn kín từ tường bên này sang tường bên kia.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "chèn kín",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bien-can",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Đứng ở Trái Đất lúc đó thì hết thơ mộng. Biển đã cạn từ lâu, và mặt trời choán gần hết bầu trời.",
+   "display": "Đứng ở Trái Đất lúc đó thì hết thơ mộng. Biển đã cạn từ lâu, và mặt trời choán gần hết bầu trời.",
+   "hold": 0.3
+  },
+  {
+   "id": "nuot-dat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Sao Thủy bị nuốt trước, rồi tới Sao Kim. Theo một mô hình hay được dẫn, Trái Đất cũng không thoát.",
+   "display": "Sao Thủy bị nuốt trước, rồi tới Sao Kim. Theo một mô hình hay được dẫn, Trái Đất cũng không thoát.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "bị nuốt",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "to-ma-nhe",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Để ý chỗ này. Nó rộng ra gấp hơn hai trăm năm mươi lần, mà không nặng thêm tí nào, còn nhẹ đi một phần ba. Nó to lên bằng cách loãng ra.",
+   "display": "Để ý chỗ này. Nó rộng ra gấp hơn 250 lần, mà không nặng thêm tí nào, còn nhẹ đi 1/3. Nó to lên bằng cách loãng ra.",
+   "hold": 0.6
+  },
+  {
+   "id": "lap-ho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Giờ làm lại mẹo đó với một ngôi sao nặng gấp mười mấy lần Mặt Trời. Tìm chòm Lạp Hộ, đốm cam trên vai. Đó là Bê-ten-giu.",
+   "display": "Giờ làm lại mẹo đó với một ngôi sao nặng gấp mười mấy lần Mặt Trời. Tìm chòm Lạp Hộ, đốm cam trên vai. Đó là Betelgeuse.",
+   "hold": 0.2
+  },
+  {
+   "id": "bon-tang",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Trong hẻm, Bê-ten-giu to bằng nhà bốn tầng. Thả nó vào chỗ Mặt Trời, nó nuốt cả Sao Hỏa.",
+   "display": "Trong hẻm, Betelgeuse to bằng nhà bốn tầng. Thả nó vào chỗ Mặt Trời, nó nuốt cả Sao Hỏa.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "bốn tầng",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "noi-canh",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Bay sát lại thì chẳng thấy quả cầu tròn trịa nào. Mặt nó là một nồi canh đang sôi, có bọt khí rộng hơn cả triệu cây số.",
+   "display": "Bay sát lại thì chẳng thấy quả cầu tròn trịa nào. Mặt nó là một nồi canh đang sôi, có bọt khí rộng hơn cả triệu cây số.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "đang sôi",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "o-hoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cuối năm hai nghìn không trăm mười chín, nó tự dưng mờ hẳn. Nhiều người tưởng sắp nổ. Hóa ra nó chỉ ợ một hơi, rồi bị chính đám bụi ấy che mặt.",
+   "display": "Cuối năm 2019, nó tự dưng mờ hẳn. Nhiều người tưởng sắp nổ. Hóa ra nó chỉ ợ một hơi, rồi bị chính đám bụi ấy che mặt.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "ợ một hơi",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "san-dau",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Nấc cuối cùng: siêu khổng lồ đỏ, hạng to nhất từng biết. Ứng viên thì đông, còn cây thước thì bắt đầu nói dối.",
+   "display": "Nấc cuối cùng: siêu khổng lồ đỏ, hạng to nhất từng biết. Ứng viên thì đông, còn cây thước thì bắt đầu nói dối.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "nói dối",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "uy-scuti",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "U Y Xcu-ti, nhiều năm được gọi là ngôi sao lớn nhất, hơn tám tầng nhà. Rồi vệ tinh Gai-a đo lại: nó ở gần hơn nhiều. Thế là xẹp xuống còn khoảng năm tầng, mà vẫn chưa ai dám chắc.",
+   "display": "UY Scuti, nhiều năm được gọi là ngôi sao lớn nhất, hơn 8 tầng nhà. Rồi vệ tinh Gaia đo lại: nó ở gần hơn nhiều. Thế là xẹp xuống còn khoảng 5 tầng, mà vẫn chưa ai dám chắc.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "xẹp xuống",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "xa-gan",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Sao lại có chuyện đó? Vì ta chỉ thấy ngôi sao rộng bao nhiêu trên trời. Bong bóng ở gần và khinh khí cầu ở xa nhìn y như nhau. Đoán sai khoảng cách là sai luôn cỡ.",
+   "display": "Sao lại có chuyện đó? Vì ta chỉ thấy ngôi sao rộng bao nhiêu trên trời. Bong bóng ở gần và khinh khí cầu ở xa nhìn y như nhau. Đoán sai khoảng cách là sai luôn cỡ."
+  },
+  {
+   "id": "chin-tang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Xti-phen-sơn hai mười tám từng được ghi hơn mười tầng. Nghiên cứu mới cho ra khoảng chín tầng, mà riêng sai số đã bằng ba tầng nhà. Chính họ cũng ngờ nó không nằm ở chỗ ta tưởng.",
+   "display": "Stephenson 2-18 từng được ghi hơn 10 tầng. Nghiên cứu mới cho ra khoảng 9 tầng, mà riêng sai số đã bằng 3 tầng nhà. Chính họ cũng ngờ nó không nằm ở chỗ ta tưởng.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "sai số",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "lot-xac",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Một ứng viên ở thiên hà bên cạnh thì đang lột xác ngay trước mắt ta. Nhóm này bảo nó đã thành loại sao khác. Nhóm kia vừa nhìn lại: chưa đâu.",
+   "display": "Một ứng viên ở thiên hà bên cạnh thì đang lột xác ngay trước mắt ta. Nhóm này bảo nó đã thành loại sao khác. Nhóm kia vừa nhìn lại: chưa đâu.",
+   "hold": 0.2
+  },
+  {
+   "id": "bay-tang-that",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Còn đây, tòa nhà ở đầu phim: V Y Ca-nít Ma-do-rít. Nó được đo bằng nhiều kính ghép lại làm một. Bảy tầng, cộng trừ hơn nửa tầng, vượt cả quỹ đạo Sao Mộc.",
+   "display": "Còn đây, tòa nhà ở đầu phim: VY Canis Majoris. Nó được đo bằng nhiều kính ghép lại làm một. 7 tầng, cộng trừ hơn nửa tầng, vượt cả quỹ đạo Sao Mộc.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "đầu phim",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chiec-cup",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Vậy cúp trao cho ai? Nói thật là chưa ai dám trao. Cứ thí sinh nào bước lên cân lại, thí sinh ấy lại bé đi.",
+   "display": "Vậy cúp trao cho ai? Nói thật là chưa ai dám trao. Cứ thí sinh nào bước lên cân lại, thí sinh ấy lại bé đi.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "bé đi",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "bay-toi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Thôi, tới tận nơi xem. Đom bay thẳng vào tòa nhà bảy tầng, giơ tay gõ cửa.",
+   "display": "Thôi, tới tận nơi xem. Đom bay thẳng vào tòa nhà bảy tầng, giơ tay gõ cửa.",
+   "hold": 0.3
+  },
+  {
+   "id": "suong-mu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Không có gì. Chỉ có sương, mỗi lúc một dày thêm chút xíu. Hóa ra Đom đã ở trong ngôi sao từ lúc nào.",
+   "display": "Không có gì. Chỉ có sương, mỗi lúc một dày thêm chút xíu. Hóa ra Đom đã ở trong ngôi sao từ lúc nào.",
+   "hold": 1.2,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "Không có gì",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hoi-pho",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Hỏi mép ngôi sao ở đâu cũng như hỏi mép làn hơi trên bát phở ở đâu. Người ta đành quy ước: mép là chỗ ánh sáng bắt đầu thoát ra được. Đổi loại ánh sáng, mép đổi chỗ.",
+   "display": "Hỏi mép ngôi sao ở đâu cũng như hỏi mép làn hơi trên bát phở ở đâu. Người ta đành quy ước: mép là chỗ ánh sáng bắt đầu thoát ra được. Đổi loại ánh sáng, mép đổi chỗ.",
+   "hold": 0.2
+  },
+  {
+   "id": "loang-hon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Tính trung bình, ruột nó loãng hơn không khí bạn đang thở cả trăm nghìn lần. Ở dưới đất, chỗ loãng như thế được gọi là chân không.",
+   "display": "Tính trung bình, ruột nó loãng hơn không khí bạn đang thở cả trăm nghìn lần. Ở dưới đất, chỗ loãng như thế được gọi là chân không.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "loãng hơn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "muoi-bay-bi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Gom hết tòa nhà bảy tầng ấy lại, ta được bao nhiêu? Khoảng mười bảy hòn bi. Có đo lệch thì cũng tầm hai mươi lăm. Cả ngôi sao chỉ có chừng đó.",
+   "display": "Gom hết tòa nhà 7 tầng ấy lại, ta được bao nhiêu? Khoảng 17 hòn bi. Có đo lệch thì cũng tầm 25. Cả ngôi sao chỉ có chừng đó.",
+   "hold": 1.5,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "Gom hết",
+     "volume": 0.3
+    },
+    {
+     "type": "coins-drop",
+     "at": "mười bảy",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tuong-hai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đã loãng thế, sao không loãng thêm nữa, phồng to mãi? Vì phía trước là bức tường thứ hai.",
+   "display": "Đã loãng thế, sao không loãng thêm nữa, phồng to mãi? Vì phía trước là bức tường thứ hai.",
+   "hold": 0.2
+  },
+  {
+   "id": "trong-suot",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Vỏ sao phồng ra thì nguội. Nguội tới chừng hơn ba nghìn độ, khí bỗng gần như trong suốt. Nhiệt lọt thẳng ra ngoài, lớp vỏ hết thứ để dựa.",
+   "display": "Vỏ sao phồng ra thì nguội. Nguội tới chừng hơn 3.000 độ, khí bỗng gần như trong suốt. Nhiệt lọt thẳng ra ngoài, lớp vỏ hết thứ để dựa.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "trong suốt",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cung-tran",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Tính ra, trần của một ngôi sao vào khoảng một nghìn năm trăm lần Mặt Trời. Trong hẻm là bảy tầng rưỡi. Các ứng viên của ta đều đang cụng đầu vào đó.",
+   "display": "Tính ra, trần của một ngôi sao vào khoảng 1.500 lần Mặt Trời. Trong hẻm là 7 tầng rưỡi. Các ứng viên của ta đều đang cụng đầu vào đó.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "cụng đầu",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "nang-khong-to",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Thế lấy ngôi sao nặng nhất ra phồng thử? Nó sáng quá, vỏ bay sạch trước khi kịp thành khổng lồ đỏ.",
+   "display": "Thế lấy ngôi sao nặng nhất ra phồng thử? Nó sáng quá, vỏ bay sạch trước khi kịp thành khổng lồ đỏ.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "vỏ bay sạch",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-cup",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cho nên vũ trụ cần tới hai chiếc cúp. Nặng nhất một chiếc, to nhất một chiếc. Chưa ngôi sao nào ôm được cả hai.",
+   "display": "Cho nên vũ trụ cần tới hai chiếc cúp. Nặng nhất một chiếc, to nhất một chiếc. Chưa ngôi sao nào ôm được cả hai.",
+   "hold": 0.4
+  },
+  {
+   "id": "het-gio",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Mà to nhất cũng có nghĩa là sắp hết giờ. Lõi của nó đốt dần tới sắt thì dừng. Sắt không cho thêm năng lượng nữa.",
+   "display": "Mà to nhất cũng có nghĩa là sắp hết giờ. Lõi của nó đốt dần tới sắt thì dừng. Sắt không cho thêm năng lượng nữa.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "sắt thì dừng",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "sap-loi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Cuộc vật tay kết thúc. Chỉ trong vòng vài giây, cả cái lõi sập xuống.",
+   "display": "Cuộc vật tay kết thúc. Chỉ trong vòng vài giây, cả cái lõi sập xuống.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "sập xuống",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "vi-khuan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Thường thì còn lại một sao nơ-tron, rộng chừng hai mươi ki lô mét. Trong con hẻm, nó bé hơn cả một con vi khuẩn. Vậy mà nặng hơn hòn bi.",
+   "display": "Thường thì còn lại một sao neutron, rộng chừng 20 km. Trong con hẻm, nó bé hơn cả một con vi khuẩn. Vậy mà nặng hơn hòn bi.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "nặng hơn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "no-tung",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Còn lớp vỏ mênh mông kia nổ tung ra khắp nơi, thành khí cho những ngôi sao đời sau.",
+   "display": "Còn lớp vỏ mênh mông kia nổ tung ra khắp nơi, thành khí cho những ngôi sao đời sau.",
+   "hold": 1.0,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "nổ tung",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "hem-sang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Con hẻm lại yên. Tòa nhà bảy tầng không còn. Quả bóng yoga đi từ lâu rồi.",
+   "display": "Con hẻm lại yên. Tòa nhà bảy tầng không còn. Quả bóng yoga đi từ lâu rồi.",
+   "hold": 0.4
+  },
+  {
+   "id": "con-sang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Chỉ hạt vừng là vẫn sáng. Khi hòn bi của chúng ta đã phồng lên rồi tắt, nó vẫn sẽ sáng như hôm nay.",
+   "display": "Chỉ hạt vừng là vẫn sáng. Khi hòn bi của chúng ta đã phồng lên rồi tắt, nó vẫn sẽ sáng như hôm nay.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "vẫn sáng",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "long-ban-tay",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Hóa ra muốn to nhất vũ trụ thì phải loãng ra, và phải vội. Mặt Trời rồi cũng tới lượt. Còn hôm nay, nó vẫn tròn, vẫn chắc, và nằm gọn trong lòng bàn tay.",
+   "display": "Hóa ra muốn to nhất vũ trụ thì phải loãng ra, và phải vội. Mặt Trời rồi cũng tới lượt. Còn hôm nay, nó vẫn tròn, vẫn chắc, và nằm gọn trong lòng bàn tay.",
+   "hold": 2.0
+  }
+ ]
+}

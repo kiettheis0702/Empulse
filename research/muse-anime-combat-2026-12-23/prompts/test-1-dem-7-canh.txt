@@ -1,0 +1,32 @@
+Make a 10-second hand-drawn 2D anime fight in 16:9, seven shots joined by hard cuts, with sound. It is a drawing from the first frame to the last.
+
+REFERENCES
+@Image1 is the character sheet of TEP. Use it only for her face, hair, clothes and proportions.
+@Image2 is the character sheet of BE. Use it only for his face, beard, clothes and proportions.
+The film shows only the finished scene, full screen, never the sheets or their grey background.
+
+FIGHTERS
+TEP from @Image1: a small, wiry adult woman with freckles, a high black ponytail tied with rope, an oversized mustard-yellow raincoat, grey leggings and white rubber boots. Light and very fast. She always fights from the LEFT side of the frame.
+BE from @Image2: a huge, broad adult man, bald, with a long grey braided beard, a rust-red sleeveless vest, pale cloth wraps on both forearms, a rope belt, dark green trousers and bare feet. Twice her size and heavy. He always fights from the RIGHT side of the frame.
+Exactly these two people. Both are bare-handed.
+
+PLACE
+A wet wooden fishing pier at night. Deep blue-black sky and sea, one amber lantern on a post behind BE, thin rain. Her yellow coat and the amber light are the brightest things in the picture.
+
+DRAWING STYLE
+Japanese TV action animation: thin, slightly uneven pencil outlines, two flat tones per colour, matte painted background. Fast limbs stretch into a smear for one or two drawings, then snap back to a clean pose.
+
+PACE
+Real-time speed or faster in every shot. Each shot starts in the middle of a movement and cuts at its peak. Both fighters act in every shot.
+
+SHOTS
+0.0-1.2 s, Shot 1, low angle, camera close to the planks: TEP is already sprinting from the left, her right fist flying toward the lens. BE swings his left forearm across and knocks the fist aside.
+1.2-2.8 s, Shot 2, side view, both seen head to foot, camera tracking right: TEP drives two quick punches into his ribs. His vest dents and he grunts, then his right arm sweeps over at her head. She drops under it, one palm on the planks.
+2.8-3.5 s, Shot 3, extreme close-up: her white boot plants on the wet wood and water bursts out from under the sole.
+3.5-5.0 s, Shot 4, low three-quarter view: TEP springs up in a flying side kick. The sole of her white boot slams into his raised, wrapped forearm. His elbow folds, his bare feet are already sliding back, and rain blasts outward in a ring from the point of contact.
+5.0-6.5 s, Shot 5, very wide shot of the whole pier, both fighters tiny: they are thrown apart, TEP skidding left in a crouch, BE sliding right on his heels, two long trails of spray behind them.
+6.5-7.6 s, Shot 6, close-up on BE: rain runs down his face, he grins under the beard and closes his right fist.
+7.6-10.0 s, Shot 7, side view: both charge. His huge right fist meets her small left fist in the centre of the frame. The planks under them split and the lantern swings. They hold fist against fist while coat, beard, rain and splinters keep moving.
+
+SOUND
+Rain, boots slapping wet wood, a sharp whoosh before each strike, dry body hits, one very deep impact in Shot 4 and a bigger one in Shot 7 with half a second of near silence before it. No music and no speech.

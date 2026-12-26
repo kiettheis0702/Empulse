@@ -1,0 +1,1016 @@
+{
+  "title": "What If You Tried to Cook the Sun?",
+  "slug": "yt-nhiet-hach",
+  "lang": "en",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "continuous": true
+  },
+  "music": {
+    "file": "none",
+    "volume": 0.5
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "score": {
+    "key": "D",
+    "bpm": 104,
+    "lead": "pluck",
+    "seed": 71
+  },
+  "scenes": [
+    {
+      "id": "noi-thung",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "The pot has melted. Again. The soup falls through the table, and then through the floor.",
+      "display": "The pot has melted. Again. The soup falls through the table, and then through the floor.",
+      "vi": "Cái nồi chảy mất rồi. Lại nữa. Súp rơi thủng mặt bàn, rồi thủng luôn sàn nhà.",
+      "hold": 0.7,
+      "sfx_cues": [
+        {
+          "type": "suckback-vacuum",
+          "at": "melted",
+          "volume": 0.25
+        },
+        {
+          "type": "bass-impact",
+          "at": "floor",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "san-khau",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "And the crowd loves it. You have a front-row seat at the longest cooking contest on Earth. One chef, one dish, almost seventy years.",
+      "display": "And the crowd loves it. You have a front-row seat at the longest cooking contest on Earth. One chef, one dish, almost seventy years.",
+      "vi": "Khán giả thì khoái chí. Bạn đang ngồi hàng đầu ở cuộc thi nấu ăn dài nhất Trái Đất. Một đầu bếp, một món, gần bảy mươi năm.",
+      "sfx_cues": [
+        {
+          "type": "reveal-cinematic",
+          "at": "front-row",
+          "volume": 0.25
+        },
+        {
+          "type": "tick-single",
+          "at": "almost seventy",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mon-an",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The dish is called the Sun. Not all of it. Just one small bowl, enough to power a city.",
+      "display": "The dish is called the Sun. Not all of it. Just one small bowl, enough to power a city.",
+      "vi": "Món đó tên là Mặt Trời. Không phải cả quả. Chỉ một bát nhỏ, đủ thắp sáng một thành phố.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "at": "small bowl",
+          "volume": 0.25
+        },
+        {
+          "type": "sci-fi-powerup",
+          "at": "power a city",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "giam-khao",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "The judge is a light bulb. She does not care how pretty the food looks. She eats electricity.",
+      "display": "The judge is a light bulb. She does not care how pretty the food looks. She eats electricity.",
+      "vi": "Giám khảo là một cái bóng đèn. Bà chẳng quan tâm món ăn trình bày đẹp hay xấu. Bà ăn điện.",
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "at": "light bulb",
+          "volume": 0.2
+        },
+        {
+          "type": "swipe-organic",
+          "at": "pretty",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "luat",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "She has one rule. The dish must give back more energy than the whole kitchen used to cook it. Only the extra can light her up.",
+      "display": "She has one rule. The dish must give back more energy than the whole kitchen used to cook it. Only the extra can light her up.",
+      "vi": "Bà có đúng một luật. Món ăn phải trả lại nhiều năng lượng hơn cả gian bếp đã tốn để nấu. Chỉ phần dư mới làm bà sáng lên.",
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "light her up",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "chua-sang",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "She has tasted every version. She has never lit up. Not once.",
+      "display": "She has tasted every version. She has never lit up. Not once.",
+      "vi": "Phiên bản nào bà cũng nếm rồi. Bà chưa từng sáng. Chưa một lần.",
+      "hold": 0.7,
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "every version",
+          "volume": 0.25
+        },
+        {
+          "type": "thud-dull",
+          "at": "Not once",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cau-hoi",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "So what is so hard about this dish? And why does nobody ever leave the kitchen?",
+      "display": "So what is so hard about this dish? And why does nobody ever leave the kitchen?",
+      "vi": "Vậy món này khó ở chỗ nào? Và sao chẳng ai chịu rời bếp?",
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "at": "so hard",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "bay-toi",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "First, the chef flies out to taste the original. One hundred and fifty million kilometres, then straight down to the middle.",
+      "display": "First, the chef flies out to taste the original. 150 million kilometres, then straight down to the middle.",
+      "vi": "Trước tiên, đầu bếp bay đi nếm món gốc. Một trăm năm mươi triệu ki lô mét, rồi lao thẳng xuống chính giữa.",
+      "vi_display": "Trước tiên, đầu bếp bay đi nếm món gốc. 150 triệu km, rồi lao thẳng xuống chính giữa.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "flies out",
+          "volume": 0.3
+        },
+        {
+          "type": "whoosh-fast",
+          "at": "straight down",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "loi",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Down here it is fifteen million degrees. Every second, about six hundred million tonnes of hydrogen turn into helium.",
+      "display": "Down here it is 15 million degrees. Every second, about 600 million tonnes of hydrogen turn into helium.",
+      "vi": "Dưới này nóng mười lăm triệu độ. Mỗi giây, khoảng sáu trăm triệu tấn hydro biến thành heli.",
+      "vi_display": "Dưới này nóng 15 triệu độ. Mỗi giây, khoảng 600 triệu tấn hydro biến thành heli.",
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "fifteen million",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "ghet-nhau",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "But the ingredients hate each other. Every hydrogen core has the same electric charge, so they push each other away.",
+      "display": "But the ingredients hate each other. Every hydrogen core has the same electric charge, so they push each other away.",
+      "vi": "Nhưng nguyên liệu lại ghét nhau. Hạt nhân hydro nào cũng mang cùng một điện tích, nên chúng đẩy nhau ra.",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "push",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "dinh",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "They only stick when they crash really hard. Then they join, a little mass disappears, and a lot of energy comes out. That is fusion.",
+      "display": "They only stick when they crash really hard. Then they join, a little mass disappears, and a lot of energy comes out. That is fusion.",
+      "vi": "Chỉ khi đâm nhau thật mạnh chúng mới dính. Lúc ấy chúng nhập làm một, một chút khối lượng biến mất, rất nhiều năng lượng bật ra. Đó là phản ứng nhiệt hạch.",
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "at": "crash",
+          "volume": 0.3
+        },
+        {
+          "type": "explosion-cinematic",
+          "at": "energy comes out",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mot-gam",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "One gram of the right fuel can release as much energy as eight tonnes of oil.",
+      "display": "1 gram of the right fuel can release as much energy as 8 tonnes of oil.",
+      "vi": "Một gam đúng loại nhiên liệu có thể cho năng lượng bằng tám tấn dầu.",
+      "vi_display": "1 gam đúng loại nhiên liệu có thể cho năng lượng bằng 8 tấn dầu.",
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "eight tonnes",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "bi-mat",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "But the Sun has an embarrassing secret. It is a terribly slow cook.",
+      "display": "But the Sun has an embarrassing secret. It is a terribly slow cook.",
+      "vi": "Nhưng Mặt Trời có một bí mật đáng xấu hổ. Nó nấu chậm kinh khủng.",
+      "sfx_cues": [
+        {
+          "type": "cloth-swoosh",
+          "at": "secret",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "mot-lit",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Take one litre from its very centre. It makes less heat than one litre of you.",
+      "display": "Take one litre from its very centre. It makes less heat than one litre of you.",
+      "vi": "Lấy một lít ở ngay chính giữa nó. Lít ấy tỏa nhiệt còn ít hơn một lít cơ thể bạn.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "drop-bubble",
+          "at": "one litre from",
+          "volume": 0.25
+        },
+        {
+          "type": "record-scratch",
+          "at": "one litre of you",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "khong-lo",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The Sun shines because it is enormous, not because it is fast. And its own gravity is the pot, squeezing the soup from every side.",
+      "display": "The Sun shines because it is enormous, not because it is fast. And its own gravity is the pot, squeezing the soup from every side.",
+      "vi": "Mặt Trời sáng vì nó khổng lồ, chứ không phải vì nó nấu nhanh. Và cái nồi chính là trọng lực của nó, ép súp lại từ mọi phía.",
+      "sfx_cues": [
+        {
+          "type": "riser-short-1s",
+          "at": "enormous",
+          "volume": 0.2
+        },
+        {
+          "type": "bass-drop",
+          "at": "gravity",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "khong-mua",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "No shop on Earth sells a pot like that. So the chef cannot copy the recipe. The chef has to cheat.",
+      "display": "No shop on Earth sells a pot like that. So the chef cannot copy the recipe. The chef has to cheat.",
+      "vi": "Chẳng tiệm nào trên Trái Đất bán cái nồi như thế. Vậy là đầu bếp không chép công thức được. Đầu bếp phải ăn gian.",
+      "sfx_cues": [
+        {
+          "type": "error-buzzer-clean",
+          "at": "No shop",
+          "volume": 0.18
+        },
+        {
+          "type": "pop-hand",
+          "at": "cheat",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "nguyen-lieu",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Cheat number one: better ingredients. Two heavy kinds of hydrogen, called deuterium and tritium.",
+      "display": "Cheat number one: better ingredients. Two heavy kinds of hydrogen, called deuterium and tritium.",
+      "vi": "Mánh thứ nhất: nguyên liệu xịn hơn. Hai loại hydro nặng, tên là đơteri và triti.",
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "at": "deuterium",
+          "volume": 0.3
+        },
+        {
+          "type": "pop-rubber",
+          "at": "tritium",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "de-dinh",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "They stick together far more easily. When they do, they turn into helium, and one neutron flies off with most of the energy.",
+      "display": "They stick together far more easily. When they do, they turn into helium, and one neutron flies off with most of the energy.",
+      "vi": "Hai đứa này dễ dính nhau hơn nhiều. Khi dính, chúng thành heli, còn một hạt nơtron bay đi, ôm theo phần lớn năng lượng.",
+      "sfx_cues": [
+        {
+          "type": "confirm-bright",
+          "at": "helium",
+          "volume": 0.25
+        },
+        {
+          "type": "whoosh-swish-large",
+          "at": "flies off",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "lua",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Cheat number two: a bigger fire. Without the Sun's squeeze, the soup needs one hundred and fifty million degrees.",
+      "display": "Cheat number two: a bigger fire. Without the Sun's squeeze, the soup needs 150 million degrees.",
+      "vi": "Mánh thứ hai: lửa to hơn. Không có sức ép của Mặt Trời, nồi súp cần khoảng một trăm năm mươi triệu độ.",
+      "vi_display": "Mánh thứ hai: lửa to hơn. Không có sức ép của Mặt Trời, nồi súp cần khoảng 150 triệu độ.",
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "number two",
+          "volume": 0.3
+        },
+        {
+          "type": "riser-short-1s",
+          "at": "one hundred",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "nhiet-ke",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "That is ten times hotter than the heart of the Sun. Steel melts at about one thousand five hundred.",
+      "display": "That is 10 times hotter than the heart of the Sun. Steel melts at about 1,500.",
+      "vi": "Tức là nóng gấp mười lần tâm Mặt Trời. Thép chỉ chừng một nghìn năm trăm độ đã chảy.",
+      "vi_display": "Tức là nóng gấp 10 lần tâm Mặt Trời. Thép chỉ chừng 1.500 độ đã chảy.",
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "ten times",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "plasma",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "At that heat, atoms fall apart. The soup becomes plasma, a wild cloud of electric pieces, all in a hurry to leave.",
+      "display": "At that heat, atoms fall apart. The soup becomes plasma, a wild cloud of electric pieces, all in a hurry to leave.",
+      "vi": "Nóng cỡ đó thì nguyên tử rã ra. Súp thành plasma, một đám mảnh vụn mang điện, mảnh nào cũng vội bỏ chạy.",
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "fall apart",
+          "volume": 0.25
+        },
+        {
+          "type": "glitch-digital",
+          "at": "wild cloud",
+          "volume": 0.18
+        }
+      ]
+    },
+    {
+      "id": "tuong",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "You would expect the plasma to burn through any pot. But the pot is not the one in danger.",
+      "display": "You would expect the plasma to burn through any pot. But the pot is not the one in danger.",
+      "vi": "Bạn hẳn nghĩ plasma sẽ đốt thủng mọi cái nồi. Nhưng kẻ gặp nguy không phải cái nồi.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "burn through",
+          "volume": 0.25
+        },
+        {
+          "type": "record-scratch",
+          "at": "not the one",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "nguoi",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "This soup is hundreds of thousands of times thinner than air. One touch of the wall and it goes cold. The wall gets a scar, and dinner is over.",
+      "display": "This soup is hundreds of thousands of times thinner than air. One touch of the wall and it goes cold. The wall gets a scar, and dinner is over.",
+      "vi": "Thứ súp này loãng hơn không khí mấy trăm nghìn lần. Chạm thành nồi một cái là nguội ngắt. Thành nồi thêm vết sẹo, còn bữa tối thì xong.",
+      "sfx_cues": [
+        {
+          "type": "tick-single",
+          "at": "One touch",
+          "volume": 0.3
+        },
+        {
+          "type": "suckback-vacuum",
+          "at": "goes cold",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cau-do",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "So here is the riddle. How do you hold a soup that nothing is allowed to touch?",
+      "display": "So here is the riddle. How do you hold a soup that nothing is allowed to touch?",
+      "vi": "Câu đố là đây. Làm sao giữ một thứ súp mà không gì được phép chạm vào?",
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "at": "riddle",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "noi-vo-hinh",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Plasma is electric, so magnets can push it. The chef builds a pot out of nothing but magnetic force.",
+      "display": "Plasma is electric, so magnets can push it. The chef builds a pot out of nothing but magnetic force.",
+      "vi": "Plasma mang điện, nên nam châm đẩy được nó. Đầu bếp dựng một cái nồi chỉ toàn lực từ.",
+      "sfx_cues": [
+        {
+          "type": "sci-fi-powerup",
+          "at": "magnetic force",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "hai-dau",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "The first ones were tubes, and the soup ran out at both ends. So the chef bent the tube into a ring. No ends.",
+      "display": "The first ones were tubes, and the soup ran out at both ends. So the chef bent the tube into a ring. No ends.",
+      "vi": "Mấy cái đầu tiên hình ống, súp chạy tuột ra hai đầu. Đầu bếp bèn uốn ống thành vòng. Hết đầu.",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "bent",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "zeta-mung",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "In nineteen fifty-eight, a British machine called Zeta seemed to win. The newspapers went wild. A little Sun, made at home!",
+      "display": "In 1958, a British machine called ZETA seemed to win. The newspapers went wild. A little Sun, made at home!",
+      "vi": "Năm một nghìn chín trăm năm mươi tám, cỗ máy Zeta của Anh tưởng như thắng. Báo chí phát cuồng. Một Mặt Trời nhỏ, nhà làm!",
+      "vi_display": "Năm 1958, cỗ máy ZETA của Anh tưởng như thắng. Báo chí phát cuồng. Một Mặt Trời nhỏ, nhà làm!",
+      "sfx_cues": [
+        {
+          "type": "camera-shutter",
+          "at": "newspapers",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "zeta-rut",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "A few months later, the chef took the prize back, very quietly. The soup was far too cold. The signal had come from something else.",
+      "display": "A few months later, the chef took the prize back, very quietly. The soup was far too cold. The signal had come from something else.",
+      "vi": "Vài tháng sau, đầu bếp lẳng lặng mang giải đi trả. Súp nguội quá xa. Tín hiệu kia hóa ra từ chuyện khác.",
+      "sfx_cues": [
+        {
+          "type": "thud-dull",
+          "at": "too cold",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lien-xo",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Ten years later, a Soviet team said their ring was hotter than anyone thought possible. So nobody believed them.",
+      "display": "Ten years later, a Soviet team said their ring was hotter than anyone thought possible. So nobody believed them.",
+      "vi": "Mười năm sau, một nhóm Liên Xô nói cái vòng của họ nóng tới mức chẳng ai nghĩ nổi. Nên chẳng ai tin."
+    },
+    {
+      "id": "nhiet-ke-laser",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "So five British scientists flew to Moscow, in the middle of the Cold War, with their own thermometer, made of laser light. The claim was true.",
+      "display": "So five British scientists flew to Moscow, in the middle of the Cold War, with their own thermometer, made of laser light. The claim was true.",
+      "vi": "Thế là năm nhà khoa học Anh bay tới Mát-xcơ-va, giữa thời Chiến tranh Lạnh, mang theo nhiệt kế riêng làm bằng tia laser. Lời kia là thật.",
+      "sfx_cues": [
+        {
+          "type": "confirm-bright",
+          "at": "The claim",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tokamak",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "The ring was called a tokamak. Soon, kitchens all over the world were building one.",
+      "display": "The ring was called a tokamak. Soon, kitchens all over the world were building one.",
+      "vi": "Cái vòng ấy tên là tokamak. Chẳng bao lâu, bếp khắp thế giới đều dựng một cái.",
+      "sfx_cues": [
+        {
+          "type": "pop-message",
+          "at": "all over",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ben-trong",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Step inside one. Giant coils grip the plasma from outside, while a current runs through the soup itself and twists the field like a rope.",
+      "display": "Step inside one. Giant coils grip the plasma from outside, while a current runs through the soup itself and twists the field like a rope.",
+      "vi": "Bước vào trong xem. Những cuộn dây khổng lồ ghì plasma từ ngoài, còn một dòng điện chạy ngay trong súp, xoắn từ trường lại như dây thừng.",
+      "sfx_cues": [
+        {
+          "type": "reveal-cinematic",
+          "at": "Step inside",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "luoi",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "And still it wriggles. It bulges, it twists. Holding plasma with magnets is like carrying soup in a net.",
+      "display": "And still it wriggles. It bulges, it twists. Holding plasma with magnets is like carrying soup in a net.",
+      "vi": "Vậy mà nó vẫn ngọ nguậy. Phình chỗ này, vặn chỗ kia. Giữ plasma bằng nam châm chẳng khác gì bưng súp bằng cái lưới.",
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "bulges",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lanh",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The best magnets only work when they are almost as cold as deep space. So one of the coldest things on Earth stands a few steps from one of the hottest.",
+      "display": "The best magnets only work when they are almost as cold as deep space. So one of the coldest things on Earth stands a few steps from one of the hottest.",
+      "vi": "Nam châm tốt nhất chỉ chạy khi lạnh gần bằng khoảng không vũ trụ. Thế là một trong những thứ lạnh nhất Trái Đất đứng cách một trong những thứ nóng nhất vài bước chân.",
+      "sfx_cues": [
+        {
+          "type": "reveal-glass",
+          "at": "cold",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "jet-97",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "In nineteen ninety-seven, a tokamak in England served sixteen megawatts of fusion power. Heating the soup took twenty-four. Close, but still hungry.",
+      "display": "In 1997, a tokamak in England served 16 megawatts of fusion power. Heating the soup took 24. Close, but still hungry.",
+      "vi": "Năm một nghìn chín trăm chín mươi bảy, một tokamak ở Anh dọn ra mười sáu mê ga oát nhiệt hạch. Riêng đun súp đã tốn hai mươi bốn. Suýt soát, mà vẫn đói.",
+      "vi_display": "Năm 1997, một tokamak ở Anh dọn ra 16 MW nhiệt hạch. Riêng đun súp đã tốn 24. Suýt soát, mà vẫn đói."
+    },
+    {
+      "id": "jet-23",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "In twenty twenty-three, it cooked its last great meal. From a fifth of a milligram of fuel came the heat of two kilograms of coal.",
+      "display": "In 2023, it cooked its last great meal. From 0.2 milligrams of fuel came the heat of 2 kilograms of coal.",
+      "vi": "Năm hai nghìn không trăm hai mươi ba, nó nấu bữa lớn cuối cùng. Từ một phần năm mi li gam nhiên liệu, nhiệt tỏa ra bằng hai ký than.",
+      "vi_display": "Năm 2023, nó nấu bữa lớn cuối cùng. Từ 0,2 mg nhiên liệu, nhiệt tỏa ra bằng 2 kg than."
+    },
+    {
+      "id": "west",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Other kitchens practise patience. In December twenty twenty-six, a French tokamak held its plasma for almost thirty-nine minutes. But that was practice soup, without tritium.",
+      "display": "Other kitchens practise patience. In December 2026, a French tokamak held its plasma for almost 39 minutes. But that was practice soup, without tritium.",
+      "vi": "Bếp khác thì luyện kiên nhẫn. Tháng mười hai năm hai nghìn không trăm hai mươi sáu, một tokamak Pháp giữ plasma gần ba mươi chín phút. Nhưng đó là súp tập, không có triti.",
+      "vi_display": "Bếp khác thì luyện kiên nhẫn. Tháng 12/2026, một tokamak Pháp giữ plasma gần 39 phút. Nhưng đó là súp tập, không có triti."
+    },
+    {
+      "id": "toi-den",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "The judge tastes it all. The judge stays dark.",
+      "display": "The judge tastes it all. The judge stays dark.",
+      "vi": "Giám khảo nếm hết. Giám khảo vẫn tối om.",
+      "hold": 0.5
+    },
+    {
+      "id": "bo-noi",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Round three, and a wild idea. Forget the pot. Cook so fast that the soup has no time to run away.",
+      "display": "Round three, and a wild idea. Forget the pot. Cook so fast that the soup has no time to run away.",
+      "vi": "Vòng ba, một ý điên rồ. Bỏ luôn cái nồi. Nấu nhanh tới mức súp không kịp chạy.",
+      "sfx_cues": [
+        {
+          "type": "whip-snap",
+          "at": "Forget",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "hat-tieu",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The meal is a ball of frozen fuel, smaller than a peppercorn.",
+      "display": "The meal is a ball of frozen fuel, smaller than a peppercorn.",
+      "vi": "Bữa ăn là một viên nhiên liệu đông lạnh, nhỏ hơn hạt tiêu."
+    },
+    {
+      "id": "bep-lo",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "The stove is as big as a stadium. One hundred and ninety-two laser beams, all aimed at one little gold can.",
+      "display": "The stove is as big as a stadium. 192 laser beams, all aimed at one little gold can.",
+      "vi": "Cái bếp to bằng sân vận động. Một trăm chín mươi hai tia laser, cùng nhắm vào một cái hộp vàng bé xíu.",
+      "vi_display": "Cái bếp to bằng sân vận động. 192 tia laser, cùng nhắm vào một cái hộp vàng bé xíu.",
+      "sfx_cues": [
+        {
+          "type": "riser-short-1s",
+          "at": "laser beams",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "nghien",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "For a few billionths of a second, the can fills with X-rays. The skin of the ball blows outward, and the fuel is crushed inward.",
+      "display": "For a few billionths of a second, the can fills with X-rays. The skin of the ball blows outward, and the fuel is crushed inward.",
+      "vi": "Trong vài phần tỉ giây, cái hộp ngập tia X. Vỏ viên cầu nổ bung ra ngoài, nhiên liệu bị nghiền dồn vào trong.",
+      "sfx_cues": [
+        {
+          "type": "explosion-cinematic",
+          "at": "blows outward",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tit",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "For years, it fizzled. The chef had hoped to serve dinner in twenty twelve. Twenty twelve came and went.",
+      "display": "For years, it fizzled. The chef had hoped to serve dinner in 2012. 2012 came and went.",
+      "vi": "Nhiều năm liền, nó cứ xịt. Đầu bếp từng mong dọn bữa vào năm hai nghìn không trăm mười hai. Năm đó tới rồi đi.",
+      "vi_display": "Nhiều năm liền, nó cứ xịt. Đầu bếp từng mong dọn bữa vào năm 2012. Năm đó tới rồi đi."
+    },
+    {
+      "id": "dem-2022",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "Then, on the fifth of December, twenty twenty-two, about two megajoules of light went in. And about three came out.",
+      "display": "Then, on 5 December 2022, 2.05 megajoules of light went in. And 3.15 came out.",
+      "vi": "Rồi ngày năm tháng mười hai năm hai nghìn không trăm hai mươi hai, khoảng hai mê ga jun ánh sáng đi vào. Và khoảng ba đi ra.",
+      "vi_display": "Rồi ngày 5/12/2022, 2,05 MJ ánh sáng đi vào. Và 3,15 MJ đi ra.",
+      "sfx_cues": [
+        {
+          "type": "reveal-cinematic",
+          "at": "came out",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "no-tung",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "No fusion experiment had ever done that before. In twenty twenty-five, the same laser reached more than eight, four times the light that went in.",
+      "display": "No fusion experiment had ever done that before. In 2025, the same laser reached 8.6, four times the light that went in.",
+      "vi": "Chưa thí nghiệm nhiệt hạch nào làm được vậy. Năm hai nghìn không trăm hai mươi lăm, cũng tia laser ấy đạt hơn tám, gấp bốn lần ánh sáng đi vào.",
+      "vi_display": "Chưa thí nghiệm nhiệt hạch nào làm được vậy. Năm 2025, cũng tia laser ấy đạt 8,6 MJ, gấp bốn lần ánh sáng đi vào.",
+      "sfx_cues": [
+        {
+          "type": "confirm-bright",
+          "at": "four times",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "muoi-hai",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "That is enough heat to boil about twenty-five litres of water. And by October twenty twenty-six, the trick had worked twelve times.",
+      "display": "That is enough heat to boil about 25 litres of water. And by October 2026, the trick had worked 12 times.",
+      "vi": "Chừng ấy nhiệt đủ đun sôi khoảng hai mươi lăm lít nước. Và tới tháng mười năm hai nghìn không trăm hai mươi sáu, mánh này đã thành công mười hai lần.",
+      "vi_display": "Chừng ấy nhiệt đủ đun sôi khoảng 25 lít nước. Và tới tháng 10/2026, mánh này đã thành công 12 lần."
+    },
+    {
+      "id": "quay-lai",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "The crowd is on its feet. The chef turns to the judge with a huge smile.",
+      "display": "The crowd is on its feet. The chef turns to the judge with a huge smile.",
+      "vi": "Cả khán đài đứng dậy. Đầu bếp quay sang giám khảo, cười toe toét."
+    },
+    {
+      "id": "van-toi",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "The judge is dark.",
+      "display": "The judge is dark.",
+      "vi": "Giám khảo vẫn tối.",
+      "hold": 1.4,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "dark",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "gam-ban",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "She bends down and looks under the table. And there it is. A cable. A very, very thick cable.",
+      "display": "She bends down and looks under the table. And there it is. A cable. A very, very thick cable.",
+      "vi": "Bà cúi xuống nhìn gầm bàn. Và nó đây rồi. Một sợi cáp. Một sợi cáp to thật là to.",
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "very thick",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "ba-tram",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "The laser put two megajoules of light on the plate. But to make that light, the building pulled about three hundred from the wall.",
+      "display": "The laser put about 2 megajoules of light on the plate. But to make that light, the building pulled about 300 from the wall.",
+      "vi": "Tia laser đặt lên đĩa hai mê ga jun ánh sáng. Nhưng để làm ra chỗ sáng đó, cả tòa nhà đã hút khoảng ba trăm từ ổ điện.",
+      "vi_display": "Tia laser đặt lên đĩa khoảng 2 MJ ánh sáng. Nhưng để làm ra chỗ sáng đó, cả tòa nhà đã hút khoảng 300 từ ổ điện."
+    },
+    {
+      "id": "can",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Three hundred in. Not even nine out.",
+      "display": "300 in. Not even 9 out.",
+      "vi": "Vào ba trăm. Ra chưa tới chín.",
+      "vi_display": "Vào 300. Ra chưa tới 9.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "bass-impact",
+          "at": "Not even",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "hai-cach-dem",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "So who is lying? Nobody. The headlines counted the plate. The judge counts the whole kitchen.",
+      "display": "So who is lying? Nobody. The headlines counted the plate. The judge counts the whole kitchen.",
+      "vi": "Vậy ai nói dối? Chẳng ai cả. Báo chí đếm trên cái đĩa. Giám khảo đếm cả gian bếp.",
+      "sfx_cues": [
+        {
+          "type": "camera-shutter",
+          "at": "the plate",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "nghien-cuu",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "And this laser was built for research, with old, hungry lamps. It fires about three times a day. A power plant would need about ten shots every second.",
+      "display": "And this laser was built for research, with old, hungry lamps. It fires about 3 times a day. A power plant would need about 10 shots every second.",
+      "vi": "Vả lại tia laser này sinh ra để nghiên cứu, dùng dàn đèn cũ, ngốn điện. Mỗi ngày nó bắn chừng ba phát. Nhà máy điện thì cần khoảng mười phát mỗi giây.",
+      "vi_display": "Vả lại tia laser này sinh ra để nghiên cứu, dùng dàn đèn cũ, ngốn điện. Mỗi ngày nó bắn chừng 3 phát. Nhà máy điện thì cần khoảng 10 phát mỗi giây."
+    },
+    {
+      "id": "iter",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Keep that cable in mind, and come to the south of France. More than thirty countries are building the biggest tokamak ever. Its name is Eeter.",
+      "display": "Keep that cable in mind, and come to the south of France. More than 30 countries are building the biggest tokamak ever. Its name is ITER.",
+      "vi": "Giờ hãy nhớ sợi cáp ấy, và tới miền nam nước Pháp. Hơn ba mươi nước đang dựng tokamak lớn nhất từ trước tới nay. Tên nó là I-tơ.",
+      "vi_display": "Giờ hãy nhớ sợi cáp ấy, và tới miền nam nước Pháp. Hơn 30 nước đang dựng tokamak lớn nhất từ trước tới nay. Tên nó là ITER."
+    },
+    {
+      "id": "iter-10",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "The plan: fifty megawatts of heat into the soup, five hundred out. Ten times more! The chef is already printing the menu.",
+      "display": "The plan: 50 megawatts of heat into the soup, 500 out. 10 times more! The chef is already printing the menu.",
+      "vi": "Kế hoạch: năm mươi mê ga oát nhiệt vào súp, năm trăm mê ga oát ra. Gấp mười! Đầu bếp đã đem thực đơn đi in.",
+      "vi_display": "Kế hoạch: 50 MW nhiệt vào súp, 500 MW ra. Gấp 10! Đầu bếp đã đem thực đơn đi in."
+    },
+    {
+      "id": "iter-that",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "But that is the plate again. At peak times, the whole site may pull more than six hundred megawatts. And those five hundred are heat, not electricity.",
+      "display": "But that is the plate again. At peak times, the whole site may pull more than 600 megawatts. And those 500 are heat, not electricity.",
+      "vi": "Nhưng đó lại là cái đĩa. Lúc cao điểm, cả khu có thể hút hơn sáu trăm mê ga oát điện. Mà năm trăm kia là nhiệt, chưa phải điện.",
+      "vi_display": "Nhưng đó lại là cái đĩa. Lúc cao điểm, cả khu có thể hút hơn 600 MW điện. Mà 500 kia là nhiệt, chưa phải điện."
+    },
+    {
+      "id": "iter-bep-thu",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "It will not make electricity. It is a test kitchen. Its job is to show that the soup can mostly keep itself hot.",
+      "display": "It will not make electricity. It is a test kitchen. Its job is to show that the soup can mostly keep itself hot.",
+      "vi": "Nó sẽ không phát ra chút điện nào. Đây là bếp thử. Việc của nó là chứng minh súp có thể gần như tự giữ nóng."
+    },
+    {
+      "id": "iter-lich",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "The last big piece arrived in October twenty twenty-six. As planned, research starts in twenty thirty-four. The real fuel, in twenty thirty-nine.",
+      "display": "The last big piece arrived in October 2026. As planned, research starts in 2034. The real fuel, in 2039.",
+      "vi": "Mảnh lớn cuối cùng tới nơi tháng mười năm hai không hai sáu. Theo kế hoạch, năm hai không ba tư bắt đầu nghiên cứu. Nhiên liệu thật, năm hai không ba chín.",
+      "vi_display": "Mảnh lớn cuối cùng tới nơi tháng 10/2026. Theo kế hoạch, năm 2034 bắt đầu nghiên cứu. Nhiên liệu thật, năm 2039."
+    },
+    {
+      "id": "tu-do",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "While we wait, let us open the pantry. Deuterium? The sea is full of it.",
+      "display": "While we wait, let us open the pantry. Deuterium? The sea is full of it.",
+      "vi": "Trong lúc chờ, mở tủ đồ khô xem. Đơteri ư? Biển đầy ra đấy."
+    },
+    {
+      "id": "triti",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Tritium? One lonely jar. The world has perhaps twenty to thirty kilograms, and half of it is gone every twelve years.",
+      "display": "Tritium? One lonely jar. The world has perhaps 20 to 30 kilograms, and half of it is gone every 12 years.",
+      "vi": "Triti ư? Một hũ chỏng chơ. Cả thế giới có chừng hai mươi tới ba mươi ký, và cứ mười hai năm lại mất một nửa.",
+      "vi_display": "Triti ư? Một hũ chỏng chơ. Cả thế giới có chừng 20 tới 30 kg, và cứ 12 năm lại mất một nửa."
+    },
+    {
+      "id": "an-het",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "One large power plant would eat more than a hundred kilograms every year.",
+      "display": "One large power plant would eat more than 100 kilograms every year.",
+      "vi": "Một nhà máy điện lớn mỗi năm sẽ ăn hơn một trăm ký.",
+      "vi_display": "Một nhà máy điện lớn mỗi năm sẽ ăn hơn 100 kg."
+    },
+    {
+      "id": "tu-nau",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "So the kitchen must make its own. Wrap the pot in lithium, and the flying neutrons can turn it into fresh tritium.",
+      "display": "So the kitchen must make its own. Wrap the pot in lithium, and the flying neutrons can turn it into fresh tritium.",
+      "vi": "Vậy bếp phải tự làm lấy. Bọc liti quanh nồi, những hạt nơtron bay ra sẽ biến liti thành triti mới."
+    },
+    {
+      "id": "vong",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Every meal must cook the ingredients for the next meal, with a little left over. Nobody has ever done that in a full-size machine.",
+      "display": "Every meal must cook the ingredients for the next meal, with a little left over. Nobody has ever done that in a full-size machine.",
+      "vi": "Bữa này phải nấu ra nguyên liệu cho bữa sau, lại còn dư một chút. Chưa ai làm được điều đó trên một cỗ máy cỡ thật."
+    },
+    {
+      "id": "mat-trai",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "And neutrons are rough guests. They batter the walls and make them radioactive, though mostly for a much shorter time than old nuclear waste.",
+      "display": "And neutrons are rough guests. They batter the walls and make them radioactive, though mostly for a much shorter time than old nuclear waste.",
+      "vi": "Mà nơtron là khách thô lỗ. Chúng nện vào vách, làm vách nhiễm phóng xạ, dù phần lớn hết nhanh hơn rác hạt nhân kiểu cũ nhiều."
+    },
+    {
+      "id": "an-toan",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "That part needs real care. But the fire itself cannot run away. There is only about a gram of fuel in the pot, and when the pot fails, the soup goes cold.",
+      "display": "That part needs real care. But the fire itself cannot run away. There is only about 1 gram of fuel in the pot, and when the pot fails, the soup goes cold.",
+      "vi": "Chỗ đó phải lo cẩn thận thật. Nhưng ngọn lửa thì không thể tự bùng lên. Trong nồi chỉ có chừng một gam nhiên liệu, nồi hỏng thì súp nguội.",
+      "vi_display": "Chỗ đó phải lo cẩn thận thật. Nhưng ngọn lửa thì không thể tự bùng lên. Trong nồi chỉ có chừng 1 gam nhiên liệu, nồi hỏng thì súp nguội."
+    },
+    {
+      "id": "dong-bep",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "And still, the contest gets louder. In twenty twenty-six, one hundred and seventy-four fusion machines are running, being built, or planned.",
+      "display": "And still, the contest gets louder. In 2026, 174 fusion machines are running, being built, or planned.",
+      "vi": "Vậy mà cuộc thi ngày càng đông. Năm hai nghìn không trăm hai mươi sáu, có một trăm bảy mươi tư cỗ máy đang chạy, đang xây hoặc đang vẽ.",
+      "vi_display": "Vậy mà cuộc thi ngày càng đông. Năm 2026, có 174 cỗ máy đang chạy, đang xây hoặc đang vẽ."
+    },
+    {
+      "id": "hua",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "If all goes as planned, one American company starts a small, very strong tokamak in twenty twenty-seven. Others promise electricity in the early twenty thirties.",
+      "display": "If all goes as planned, one American company starts a small, very strong tokamak in 2027. Others promise electricity in the early 2030s.",
+      "vi": "Nếu đúng kế hoạch, một công ty Mỹ sẽ bật một tokamak nhỏ mà rất khỏe vào năm hai nghìn không trăm hai mươi bảy. Nơi khác hứa có điện vào đầu những năm hai nghìn không trăm ba mươi.",
+      "vi_display": "Nếu đúng kế hoạch, một công ty Mỹ sẽ bật một tokamak nhỏ mà rất khỏe vào năm 2027. Nơi khác hứa có điện vào đầu những năm 2030."
+    },
+    {
+      "id": "nghi-ngo",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Maybe. The chef has said soon before.",
+      "display": "Maybe. The chef has said soon before.",
+      "vi": "Có thể lắm. Câu ấy nghe quen rồi."
+    },
+    {
+      "id": "cau-hoi-moi",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "But now you know the judge's question. When somebody says more energy out than in, ask them: counted at the plate, or counted at the wall?",
+      "display": "But now you know the judge's question. When somebody says more energy out than in, ask them: counted at the plate, or counted at the wall?",
+      "vi": "Nhưng giờ bạn đã biết câu hỏi của giám khảo. Ai nói năng lượng ra nhiều hơn vào, hãy hỏi: đếm ở cái đĩa, hay đếm ở ổ điện?"
+    },
+    {
+      "id": "nhin-lai",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Seventy years ago, the plate was almost empty. Today, for a blink, it gives back four times the light that hits it.",
+      "display": "Seventy years ago, the plate was almost empty. Today, for a blink, it gives back four times the light that hits it.",
+      "vi": "Bảy mươi năm trước, cái đĩa gần như trống không. Hôm nay, trong một chớp mắt, nó trả lại gấp bốn lần ánh sáng rọi vào."
+    },
+    {
+      "id": "ket",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "The chef puts a new pot on the table. The judge is still dark. But she has not gone home. And tonight, for the first time, she has picked up a fork.",
+      "display": "The chef puts a new pot on the table. The judge is still dark. But she has not gone home. And tonight, for the first time, she has picked up a fork.",
+      "vi": "Đầu bếp đặt một cái nồi mới lên bàn. Giám khảo vẫn tối. Nhưng bà chưa về. Và tối nay, lần đầu tiên, bà cầm nĩa lên.",
+      "hold": 1.2,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "new pot",
+          "volume": 0.25
+        },
+        {
+          "type": "reveal-zen",
+          "at": "fork",
+          "volume": 0.3
+        }
+      ]
+    }
+  ]
+}

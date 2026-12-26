@@ -1,0 +1,54 @@
+{
+  "source_archive_sha256": "d14f96b5a39e0c9156f90af61a37566be0ab0209f181c2414fa89efb82334ba9",
+  "checked_contents": {
+    "README.md": {
+      "bytes": 13908,
+      "sha256": "499bc1ba81eea5041d91333441ff328816d514191b299f82048d6a882ed812b9"
+    },
+    "skyrelay-h3.comfy.json": {
+      "bytes": 26765,
+      "sha256": "49e58acedf404c5dcc622762812f0393e632f5e4e9e80d8d30f765e2b8cee3c5"
+    },
+    "skyrelay-h3.ipynb": {
+      "bytes": 11470,
+      "sha256": "0582108352271c99b517c86a46b8ddc09b2d79015eb60e285c794d138f4e4ab6"
+    },
+    "pilot-input.zip": {
+      "bytes": 4563605,
+      "sha256": "c3a365144a0959d5911deceeec54f7456523c0ee71d36a9540e5a2e5d7916150"
+    },
+    "input/skyrelay-mint.png": {
+      "bytes": 2216158,
+      "sha256": "616f0a781f0400815e46d82413f70da56aba4ad3c9c17f2ea03a9d8486caa2b1"
+    },
+    "input/skyrelay-red.png": {
+      "bytes": 2180210,
+      "sha256": "49239c319f8f02636e1ef0b7bf08130e061c1d92c6ea23ecba789072a8351601"
+    },
+    "weights.json": {
+      "bytes": 2472,
+      "sha256": "2fb0ab1242b2ca8926ffa954069eb6569d81aad9a33596d1e0748bd0e902f6fa"
+    },
+    "skyrelay-h3.api.json": {
+      "bytes": 4608,
+      "sha256": "e47c6d0b3e5cc28fe27bfc94e002f538770ababf3b03adeb4dc9587a95ecfd2f"
+    }
+  },
+  "code_cell_line_counts": {
+    "start": 48,
+    "worker": 51,
+    "render": 41,
+    "shutdown": 2
+  },
+  "notebook_default_approved": false,
+  "notebook_syntax": "pass",
+  "worker_syntax": "pass",
+  "api_nodes": 17,
+  "ui_nodes_including_notes_and_prompt": 20,
+  "ui_links": 22,
+  "ui_vs_api_wiring_and_parameters": "pass",
+  "manifest_total_bytes": 73335239904,
+  "lora_shape_matches": 208,
+  "frame_samples": 20,
+  "generated_video": false
+}

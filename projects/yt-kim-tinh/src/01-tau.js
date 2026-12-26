@@ -1,0 +1,31 @@
+// ===== Họ tàu Venera, Magellan, và các vật phụ =====
+// Venera đời sau: đứng trên vành đế răng cưa. gốc = tâm quả cầu; chân đất ở y = 196
+function venera(x,y,s,o={}){const {rot=0,look=[0,0],nap=0,nong=0,nham=0,mat=1,bay=0,sau=0,c='#cfd8d3',ho=0}=o;at(x,y,rot,s);const C=mix(c,'#ff7a3a',nong*.6),D=dark(C,.3),L=lite(C,.45);if(!bay)softShadow(0,204,250,34,.5);if(nong>0)glow(0,0,330,'#ff5a1f',.5*nong);
+  // vành đế và răng
+  if(!bay)for(let i=0;i<13;i++){const u=-168+i*28;poly([[u-13,176],[u+13,176],[u,210]],i%2?dark(D,.25):D)}
+  oval(0,158,196,40,dark(D,.35));oval(0,146,196,40,D);oval(0,140,184,33,C);oval(0,140,150,24,dark(D,.45));
+  for(const d of[-1,1]){line(d*150,140,d*82,44,dark(D,.2),17);line(d*150,140,d*82,44,C,8);line(d*62,152,d*46,70,D,14)}
+  // ống đỡ và đĩa hãm
+  dot(0,16,118,D);dot(-5,10,113,C);clip(()=>g.arc(-5,10,113,0,TAU),()=>{box(-130,-14,260,12,D);box(-130,50,260,8,D);dot(70,70,110,alpha(dark(D,.3),.45));for(let i=0;i<8;i++)dot(-96+i*27,-8,4,dark(D,.4))});shine(-10,0,100,.55);
+  path('M-50-88L-62-132H62L50-88Z',D);oval(0,-134,176,30,dark(D,.25));box(-176,-160,352,26,C);path('M60-160H176V-134H60Z',D);oval(0,-160,176,30,L);oval(0,-160,140,21,C);
+  box(-62,-262,124,102,C);box(20,-262,42,102,D);oval(0,-160,62,12,D);oval(0,-262,62,12,L);for(let i=0;i<5;i++)curve(-62,-244+i*20,0,-230+i*20,62,-244+i*20,K.dong,7);line(0,-262,0,-330,D,7);dot(0,-334,9,K.do);
+  path('M-150 124L-118 96L-92 128L-124 154Z',K.dong);
+  if(mat){// mắt máy ảnh
+    dot(6,14,58,dark(D,.45));dot(2,10,52,K.dong);dot(2,10,42,'#12242c');if(ho>0){g.save();fade(ho);glow(2,10,70,'#ff8a3a',.8);g.restore()}eye(2,10,39,{look,iris:'#123a4a',lid:nong*.7+nham,lidc:dark(C,.3),shut:sau?0:undefined,c:'#f4fff8'});
+    if(nap>0){at(2,10,0,1);dot(5,6,55,'#5d3a1e');dot(0,0,54,'#b9713a');dot(0,0,42,'#d9904f');ring(0,0,30,'#a05f2c',5);line(-14,0,14,0,'#7a4420',8);oval(-20,-24,14,7,'#f6c088',-.6);done()}}
+  done()}
+function napRoi(x,y,s,rot=0,lat=0){at(x,y,rot,s,s*(1-lat*.62));dot(6,10,56,'#4a2a18');dot(0,0,54,'#b9713a');dot(0,0,42,'#d9904f');ring(0,0,30,'#a05f2c',5);line(-14,0,14,0,'#7a4420',8);oval(-20,-24,14,7,'#f6c088',-.6);done()}
+// Venera đời đầu: quả trứng. bep 0..1 = bị bóp
+function trung(x,y,s,o={}){const {rot=0,bep=0,look=[0,.3],du=0,mood=.6,shut,nong=0}=o;at(x,y,rot,s);
+  if(du>0){const w=1+.05*sin(T*3+x);for(const d of[-1,-.4,.4,1])curve(d*30,-86,d*70,-230,d*190*w,-372,'#f6ead0',5);path(`M${-210*w}-360Q${-190*w}-540 0-548Q${190*w}-540 ${210*w}-360Q${150*w}-396 ${100*w}-360Q${50*w}-396 0-360Q${-50*w}-396 ${-100*w}-360Q${-150*w}-396 ${-210*w}-360Z`,'#f4f0e0');path(`M0-548Q${60*w}-470 ${100*w}-360Q${50*w}-396 0-360Q${-50*w}-396 ${-100*w}-360Q${-60*w}-470 0-548Z`,K.do);path(`M0-548Q${190*w}-540 ${210*w}-360Q${150*w}-396 ${100*w}-360Q${60*w}-470 0-548Z`,'#d6d0c0')}
+  const b=bep,P2=[[0,-100],[62-26*b,-78+18*b],[92-58*b,-20],[84-20*b,34],[60-34*b,70],[0,92-20*b],[-60+22*b,72],[-86+48*b,30],[-90+20*b,-22],[-62+40*b,-80+10*b]],c=mix('#d6ded8','#ff8a4a',nong*.5);smoothPts(P2.map(([u,v])=>[u+5,v+7]));fill(dark(c,.4));smoothPts(P2);fill(c);clip(()=>smoothPts(P2),()=>{box(-120,30,240,90,K.dong);box(-120,24,240,10,dark(K.dong,.35));path('M20-120H130V120H30Q60 0 20-120Z','#12062e33');if(b>.1){g.save();fade(b);line(-60,-60,-10,-10,'#5d7472',7);line(-10,-10,-40,40,'#5d7472',7);line(70,-50,20,0,'#5d7472',7);line(20,0,56,60,'#5d7472',7);line(-10,-10,20,0,'#5d7472',7);g.restore()}});
+  line(0,-98+18*b,18*b,-140+34*b,'#7d9492',7);dot(18*b,-144+34*b,9,K.do);eyes(0,-22,15*(1-.25*b),{gap:3,look,mood,bc:'#24434c',seed:x*.01,shut:shut??(b>.7?1:undefined)});if(b<.7)mouth(0,10,20,{smile:-.2,open:.3+.3*abs(sin(T*8+x))*(1-b),c:'#24434c'});done()}
+function songRa(x,y,p,o={}){const {c='#fff0b8',n=3,r=260,a0=-.7,a1=.7,w=8}=o;for(let i=0;i<n;i++){const k=frac(p+i/n);g.save();fade(sin(k*PI));ring(x,y,30+r*k,c,w*(1-k*.5),a0,a1);g.restore()}}
+function magellan(x,y,s,rot=0){at(x,y,rot,s);
+  for(const d of[-1,1]){line(d*70,30,d*170,30,K.thepD,14);at(d*286,30,d*.04);box(-120,-110,240,220,'#0a3345',8);box(-112,-102,224,204,'#15639a',6);for(let i=1;i<5;i++)line(-112+i*45,-102,-112+i*45,102,'#0a3345',5);for(let i=1;i<4;i++)line(-112,-102+i*51,112,-102+i*51,'#0a3345',5);poly([[-112,-102],[-20,-102],[-80,102],[-112,102]],'#ffffff22');done()}
+  box(-84,-20,168,160,'#23343c',10);box(-84,-20,60,160,'#3d525a',10);for(let i=0;i<3;i++)box(-70,0+i*44,34,30,'#c9a04a',4);path('M-60 140L-80 210H80L60 140Z','#c9a04a');path('M10 140L20 210H80L60 140Z','#8f6a24');
+  oval(6,-56,176,74,'#6f8886');oval(0,-66,176,74,K.trang);oval(0,-62,150,58,'#d3dfdb');oval(-14,-70,120,44,'#eef5f1');for(const d of[-1,0,1])line(d*110,-62,0,-150,'#8fa8a8',6);dot(0,-152,17,K.do);dot(-5,-157,5,'#ffb1a8');done()}
+// Phân tử: O=C=O và phosphine
+function co2(x,y,r,rot=0,o={}){at(x,y,rot);line(-r*1.7,0,r*1.7,0,'#5a2a18',r*.5);for(const d of[-1,1]){dot(d*r*1.75+3,4,r*.86,'#a82a24');dot(d*r*1.75,0,r*.84,'#f0563c');dot(d*r*1.75-r*.25,-r*.28,r*.2,'#ffc0a8')}dot(3,4,r,'#2a1a24');dot(0,0,r*.97,'#5b4050');if(o.mat!==0){eyes(0,-r*.1,r*.27,{gap:2.7,look:o.look||[0,0],mood:-.5,bc:'#1b0b14',seed:x*.003+r});mouth(0,r*.42,r*.5,{smile:.5,c:'#1b0b14'})}done()}
+function phosphine(x,y,r,rot=0,o={}){at(x,y,rot);for(const a of[2.55,1.57,.59])line(0,0,cos(a)*r*1.62,sin(a)*r*1.62,'#5b3a8a',r*.34);for(const a of[2.55,1.57,.59]){const u=cos(a)*r*1.68,v=sin(a)*r*1.68;dot(u+4,v+5,r*.52,'#a9c0be');dot(u,v,r*.5,'#ffffff');dot(u-r*.15,v-r*.17,r*.1,'#d5e6e2')}dot(5,7,r,'#4a2a86');dot(0,0,r,'#8f6bea');dot(-r*.2,-r*.24,r*.66,'#a78af2');shine(0,0,r,.6);if(o.mat!==0){eyes(0,-r*.05,r*.24,{gap:2.8,look:o.look||[.2,.1],mood:.3,bc:'#2c1a5a',seed:.4});mouth(0,r*.38,r*.38,{smile:.8,c:'#2c1a5a'})}done()}
+function tauNgam(x,y,s,dir=1){at(x,y,0,s*dir,s);glow(230,0,240,'#fff0a0',.5);path('M-190 0C-190-70-120-84-20-84H70C160-84 200-40 200 0C200 44 160 80 70 80H-20C-120 80-190 66-190 0Z','#ffb52e');path('M-190 0C-190 66-120 80-20 80H70C160 80 200 44 200 0C150 40-110 44-190 0Z','#d97f1e');box(-50,-140,100,64,'#ffb52e',18);box(10,-140,40,64,'#d97f1e',14);dot(120,-6,48,'#a85a12');dot(120,-6,38,'#8fe6f0');dot(106,-20,10,'#fff');for(let i=0;i<3;i++){dot(-110+i*70,-10,20,'#a85a12');dot(-110+i*70,-10,14,'#8fe6f0')}for(let i=0;i<3;i++){const a=T*9+i*2.1;oval(-206,34*sin(a),9,24,'#c9d6d2')}done()}

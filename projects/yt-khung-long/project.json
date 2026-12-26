@@ -1,0 +1,775 @@
+{
+ "title": "Khủng long chết lúc mấy giờ?",
+ "slug": "yt-khung-long",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F",
+  "bpm": 98,
+  "lead": "bell",
+  "seed": 66
+ },
+ "scenes": [
+  {
+   "id": "sang-ay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Sáu mươi sáu triệu năm trước, một buổi sáng đẹp trời. Chưa đầy nửa tiếng nữa, con sông này sẽ chảy ngược. Vậy khủng long chết lúc mấy giờ?",
+   "display": "66 triệu năm trước, một buổi sáng đẹp trời. Chưa đầy nửa tiếng nữa, con sông này sẽ chảy ngược. Vậy khủng long chết lúc mấy giờ?",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "chảy ngược",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chi-dai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đây là Chị Đại. Khủng long bạo chúa, dài mười hai mét, nặng chừng tám tấn. Chị đi tới đâu, đường vắng tới đó.",
+   "display": "Đây là Chị Đại. Khủng long bạo chúa, dài 12 mét, nặng chừng 8 tấn. Chị đi tới đâu, đường vắng tới đó.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "Chị Đại",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khoai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Còn đây là Khoai. Nặng ba chục gam, chưa bằng một quả chanh. Nhát gan, và có đúng một tài lẻ là đào hang.",
+   "display": "Còn đây là Khoai. Nặng 30 gam, chưa bằng một quả chanh. Nhát gan, và có đúng một tài lẻ là đào hang.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "Khoai",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "may-gio",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Khủng long chết lúc mấy giờ? Chị Đại không thích câu này. Nhưng cái đồng hồ trả lời được nó thì rất đáng xem.",
+   "display": "Khủng long chết lúc mấy giờ? Chị Đại không thích câu này. Nhưng cái đồng hồ trả lời được nó thì rất đáng xem.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "mấy giờ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dong-ho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nó là vỏ một con cúc đá, họ hàng của mực. Bảy ngăn, ngăn sau dài hơn ngăn trước. Ngăn đầu đếm bằng giây, ngăn cuối đếm bằng triệu năm.",
+   "display": "Nó là vỏ một con cúc đá, họ hàng của mực. 7 ngăn, ngăn sau dài hơn ngăn trước. Ngăn đầu đếm bằng giây, ngăn cuối đếm bằng triệu năm.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Bảy ngăn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "doan-thu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đoán thử đi, Chị Đại gục ở ngăn nào? Ai cũng muốn chọn ngăn đầu tiên, vì nó nổ to nhất. Cứ giữ lấy câu trả lời đó nhé.",
+   "display": "Đoán thử đi, Chị Đại gục ở ngăn nào? Ai cũng muốn chọn ngăn đầu tiên, vì nó nổ to nhất. Cứ giữ lấy câu trả lời đó nhé.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "ngăn đầu tiên",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tang-da",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Kim ở số không. Ngoài kia, một tảng đá rộng chừng mười ki lô mét đang lao tới. Mỗi giây, nó đi được khoảng hai mươi ki lô mét.",
+   "display": "Kim ở số 0. Ngoài kia, một tảng đá rộng chừng 10 km đang lao tới. Mỗi giây, nó đi được khoảng 20 km.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "lao tới",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ha-noi-sai-gon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nhanh cỡ nào? Bay từ Hà Nội vào Sài Gòn, nó mất chưa tới một phút. Bạn còn đang loay hoay cài dây an toàn.",
+   "display": "Nhanh cỡ nào? Bay từ Hà Nội vào Sài Gòn, nó mất chưa tới một phút. Bạn còn đang loay hoay cài dây an toàn.",
+   "hold": 0.3
+  },
+  {
+   "id": "khi-quyen",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Trăm cây số khí quyển, nó xuyên qua trong chừng sáu giây. Không khí phía trước chạy không kịp, bị ép nóng đến phát sáng.",
+   "display": "100 cây số khí quyển, nó xuyên qua trong chừng 6 giây. Không khí phía trước chạy không kịp, bị ép nóng đến phát sáng.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "phát sáng",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cham-bien",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nó chạm vùng biển nông, nơi nay là Mê hi cô. Lúc đáy đã đụng nước, đỉnh của nó vẫn cao hơn đỉnh Ê vơ rét.",
+   "display": "Nó chạm vùng biển nông, nơi nay là Mexico. Lúc đáy đã đụng nước, đỉnh của nó vẫn cao hơn đỉnh Everest.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "đỉnh của nó",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tich",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Tích. Kim nhích đúng một nấc.",
+   "display": "Tích. Kim nhích đúng một nấc.",
+   "hold": 2.2,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "Tích",
+     "volume": 0.35
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "một nấc",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "ho-sau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Phút đầu tiên. Vỏ Trái Đất bị khoét một cái hố sâu chừng ba mươi ki lô mét. Đá rắn mà văng như nước vũng khi xe tải chạy qua.",
+   "display": "Phút đầu tiên. Vỏ Trái Đất bị khoét một cái hố sâu chừng 30 km. Đá rắn mà văng như nước vũng khi xe tải chạy qua.",
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "khoét",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nui-long",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Rồi đáy hố bật ngược lên. Đá cứng dâng thành núi, chưa đứng vững đã đổ, tràn ra thành một vành tròn. Tất cả chỉ trong vài phút.",
+   "display": "Rồi đáy hố bật ngược lên. Đá cứng dâng thành núi, chưa đứng vững đã đổ, tràn ra thành một vành tròn. Tất cả chỉ trong vài phút.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "bật ngược",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tuong-nuoc",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Biển thì bị hất tung. Phút thứ hai rưỡi, mô hình cho ra một bức tường nước cao bốn cây rưỡi. Tòa nhà cao nhất thế giới đứng cạnh chỉ tới ống chân nó.",
+   "display": "Biển thì bị hất tung. Phút thứ 2,5, mô hình cho ra một bức tường nước cao 4,5 km. Tòa nhà cao nhất thế giới đứng cạnh chỉ tới ống chân nó.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "bức tường nước",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "chua-biet",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cách đó ba nghìn cây số, Chị Đại đang cố gãi cằm, và thất bại như mọi ngày. Trái Đất cong, nên chị chưa thấy gì hết.",
+   "display": "Cách đó 3.000 cây số, Chị Đại đang cố gãi cằm, và thất bại như mọi ngày. Trái Đất cong, nên chị chưa thấy gì hết.",
+   "hold": 0.3
+  },
+  {
+   "id": "phut-sau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Phút thứ sáu, tin mới tới, và nó tới từ dưới đất. Sóng địa chấn đi xuyên lòng hành tinh. Khoai nghe thấy đầu tiên, vì nhà Khoai ở trong đất.",
+   "display": "Phút thứ sáu, tin mới tới, và nó tới từ dưới đất. Sóng địa chấn đi xuyên lòng hành tinh. Khoai nghe thấy đầu tiên, vì nhà Khoai ở trong đất.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "dưới đất",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "rung-chuyen",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Phút thứ mười, đất rung thật sự. Có ước tính nó mạnh độ mười tới mười một. Trận mạnh nhất con người từng đo được, ở Chi Lê, là chín phẩy năm.",
+   "display": "Phút thứ 10, đất rung thật sự. Có ước tính nó mạnh độ 10 tới 11. Trận mạnh nhất con người từng đo được, ở Chile, là 9,5.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "đất rung",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "song-nguoc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Nước sông sánh qua sánh lại như chậu nước bị xô. Rồi nó dựng lên chừng mười mét, và con sông chảy ngược thật.",
+   "display": "Nước sông sánh qua sánh lại như chậu nước bị xô. Rồi nó dựng lên chừng 10 mét, và con sông chảy ngược thật.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "dựng lên",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "mua-thuy-tinh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Từ khoảng phút mười lăm, đá nóng chảy văng khỏi khí quyển bắt đầu rơi trở lại. Nó đã nguội thành hạt thủy tinh, nhiều hạt nhỏ hơn hạt vừng. Trời đổ mưa bi.",
+   "display": "Từ khoảng phút 15, đá nóng chảy văng khỏi khí quyển bắt đầu rơi trở lại. Nó đã nguội thành hạt thủy tinh, nhiều hạt nhỏ hơn hạt vừng. Trời đổ mưa bi.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "thủy tinh",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ca-tam",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Cá tầm há miệng bơi, hớp luôn mưa. Hạt thủy tinh kẹt trong mang. Sáu mươi sáu triệu năm sau, chúng vẫn kẹt ở đó.",
+   "display": "Cá tầm há miệng bơi, hớp luôn mưa. Hạt thủy tinh kẹt trong mang. 66 triệu năm sau, chúng vẫn kẹt ở đó.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "hớp luôn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tanis",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Chỗ này có thật, tên là Tanis, ở Bắc Đa cô ta. Vài chuyện quanh nó vẫn đang cãi nhau to. Còn hạt thủy tinh trong mang cá thì chụp phim thấy rõ.",
+   "display": "Chỗ này có thật, tên là Tanis, ở Bắc Dakota. Vài chuyện quanh nó vẫn đang cãi nhau to. Còn hạt thủy tinh trong mang cá thì chụp phim thấy rõ.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "chụp phim",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "vong-xuong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Xương cá còn kể thêm một chuyện. Nó lớn theo mùa, thành từng vòng như gỗ cây. Có nhóm soi vòng cuối cùng, và thấy nó dừng ở mùa xuân.",
+   "display": "Xương cá còn kể thêm một chuyện. Nó lớn theo mùa, thành từng vòng như gỗ cây. Có nhóm soi vòng cuối cùng, và thấy nó dừng ở mùa xuân.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "mùa xuân",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "troi-lo-nuong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Sang ngăn giờ. Vô số hạt đá cùng lao trở lại, cọ vào không khí nóng rực. Cả bầu trời đỏ lên như mặt trong của lò nướng bánh mì.",
+   "display": "Sang ngăn giờ. Vô số hạt đá cùng lao trở lại, cọ vào không khí nóng rực. Cả bầu trời đỏ lên như mặt trong của lò nướng bánh mì.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "lao trở lại",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "cai-nhau-lo",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nóng tới đâu thì còn cãi nhau. Có nhóm tính rằng mưa hạt tự che bớt nhiệt của chính nó. Nhóm khác, mới năm hai nghìn không trăm hai mươi sáu, nói bụi mịn úp lại như cái vung.",
+   "display": "Nóng tới đâu thì còn cãi nhau. Có nhóm tính rằng mưa hạt tự che bớt nhiệt của chính nó. Nhóm khác, mới năm 2026, nói bụi mịn úp lại như cái vung.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "Nhóm khác",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khoai-chui",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Cả hai chỉ đồng ý một điều, đứng ngoài trời là dở. Khoai chui xuống. Có nghiên cứu cho rằng, mười phân đất trên đầu là đủ chắn một cơn nóng ngắn.",
+   "display": "Cả hai chỉ đồng ý một điều, đứng ngoài trời là dở. Khoai chui xuống. Có nghiên cứu cho rằng, 10 cm đất trên đầu là đủ chắn một cơn nóng ngắn.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "chui xuống",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chi-dai-tron",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Chị Đại cũng muốn trốn lắm. Nhưng cả vùng này không có cái hang nào cho người dài mười hai mét.",
+   "display": "Chị Đại cũng muốn trốn lắm. Nhưng cả vùng này không có cái hang nào cho người dài 12 mét.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "muốn trốn",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tieng-no-muon",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Gần ba tiếng sau, tiếng nổ mới tới. Âm thanh đi chậm hơn địa chấn nhiều lắm. Cả khu rừng nghe một tiếng ầm về chuyện đã xong từ lâu.",
+   "display": "Gần 3 tiếng sau, tiếng nổ mới tới. Âm thanh đi chậm hơn địa chấn nhiều lắm. Cả khu rừng nghe một tiếng ầm về chuyện đã xong từ lâu.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "tiếng ầm",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "song-vong-quanh",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Sóng thần thì đi bộ quanh địa cầu. Bốn giờ, nó sang Thái Bình Dương. Hai ngày, nó gõ cửa gần hết các bờ biển thế giới.",
+   "display": "Sóng thần thì đi vòng quanh địa cầu. 4 giờ, nó sang Thái Bình Dương. 2 ngày, nó gõ cửa gần hết các bờ biển thế giới.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "Bốn giờ",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ho-day",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Ở ngay miệng hố, chưa hết ngày đầu, đá vụn đã chồng dày một trăm ba mươi mét. Bằng tòa nhà bốn chục tầng, xây trong một ngày.",
+   "display": "Ở ngay miệng hố, chưa hết ngày đầu, đá vụn đã chồng dày 130 mét. Bằng tòa nhà 40 tầng, xây trong một ngày."
+  },
+  {
+   "id": "con-dung",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Ngăn ngày. Không ai biết bao nhiêu khủng long qua được đêm đầu. Cứ cho là Chị Đại qua được đi. Bỏng lưng, cáu kỉnh, và vẫn đứng.",
+   "display": "Ngăn ngày. Không ai biết bao nhiêu khủng long qua được đêm đầu. Cứ cho là Chị Đại qua được đi. Bỏng lưng, cáu kỉnh, và vẫn đứng.",
+   "hold": 0.5
+  },
+  {
+   "id": "mat-troi-nho",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Vậy cái gì giết chị? Nhìn lên đi. Mặt Trời hôm nay mờ hơn hôm qua. Ngày mai còn mờ hơn nữa.",
+   "display": "Vậy cái gì giết chị? Nhìn lên đi. Mặt Trời hôm nay mờ hơn hôm qua. Ngày mai còn mờ hơn nữa.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "mờ hơn nữa",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bui-min",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Cú va đã xay đá thành bụi, nhỏ hơn bề ngang sợi tóc cả chục lần. Kèm lưu huỳnh và bồ hóng. Thứ nặng rơi xuống, thứ nhẹ ở lại trên cao.",
+   "display": "Cú va đã xay đá thành bụi, nhỏ hơn bề ngang sợi tóc cả chục lần. Kèm lưu huỳnh và bồ hóng. Thứ nặng rơi xuống, thứ nhẹ ở lại trên cao."
+  },
+  {
+   "id": "ai-che",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Trong ba thứ đó, thứ nào che trời nhiều nhất? Chưa ngã ngũ. Năm hai nghìn không trăm hai mươi lăm, có nhóm vừa tính lại, lưu huỳnh ít hơn ước tính cũ cỡ năm lần.",
+   "display": "Trong 3 thứ đó, thứ nào che trời nhiều nhất? Chưa ngã ngũ. Năm 2025, có nhóm vừa tính lại, lưu huỳnh ít hơn ước tính cũ cỡ 5 lần."
+  },
+  {
+   "id": "lui-kim",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Khoan, lùi kim lại một chút. Trái Đất vẫn quay. Ở vĩ độ ấy, cứ mỗi phút, mặt đất trượt đi hai mươi sáu cây số.",
+   "display": "Khoan, lùi kim lại một chút. Trái Đất vẫn quay. Ở vĩ độ ấy, cứ mỗi phút, mặt đất trượt đi 26 cây số.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "lùi kim",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cho-khac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đá tới muộn một tiếng là rơi trúng chỗ khác hẳn. Có mô hình tính rằng chỉ khoảng mười ba phần trăm bề mặt Trái Đất chứa đủ dầu trong đá để làm trời tối đến mức ấy.",
+   "display": "Đá tới muộn một tiếng là rơi trúng chỗ khác hẳn. Có mô hình tính rằng chỉ khoảng 13% bề mặt Trái Đất chứa đủ dầu trong đá để làm trời tối đến mức ấy."
+  },
+  {
+   "id": "xui",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Đó là một mô hình, chưa phải phán quyết. Nhưng nghĩ mà xem. Cùng tảng đá đó, chỉ lệch giờ, Chị Đại có khi vẫn đang đi dạo.",
+   "display": "Đó là một mô hình, chưa phải phán quyết. Nhưng nghĩ mà xem. Cùng tảng đá đó, chỉ lệch giờ, Chị Đại có khi vẫn đang đi dạo.",
+   "hold": 0.6
+  },
+  {
+   "id": "giua-trua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Ngăn tháng. Có mô hình nói, giữa trưa mà chỉ sáng cỡ một đêm trăng. Chị Đại căng mắt mãi không thấy tay mình đâu. Mà xưa nay vẫn thế.",
+   "display": "Ngăn tháng. Có mô hình nói, giữa trưa mà chỉ sáng cỡ một đêm trăng. Chị Đại căng mắt mãi không thấy tay mình đâu. Mà xưa nay vẫn thế.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Ngăn tháng",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tat-bep",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Không có nắng, lá cây ngừng nấu ăn. Theo một mô hình, quang hợp trên cả hành tinh gần như tắt suốt gần hai năm. Bếp chung của muôn loài đóng cửa.",
+   "display": "Không có nắng, lá cây ngừng nấu ăn. Theo một mô hình, quang hợp trên cả hành tinh gần như tắt suốt gần hai năm. Bếp chung của muôn loài đóng cửa.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "đóng cửa",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "lanh",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Rồi lạnh. Mô hình nhẹ tay thì nhiệt độ tụt mười lăm độ, mô hình nặng tay thì hai mươi tám. Xứ của cây cọ và cá sấu đóng băng.",
+   "display": "Rồi lạnh. Mô hình nhẹ tay thì nhiệt độ tụt 15 °C, mô hình nặng tay thì 28 °C. Xứ của cây cọ và cá sấu đóng băng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "đóng băng",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ba-sung",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Cái đói đi theo thứ tự. Cây chết trước. Rồi tới Ba Sừng, vốn phải ăn lá suốt ngày mới no.",
+   "display": "Cái đói đi theo thứ tự. Cây chết trước. Rồi tới Ba Sừng, vốn phải ăn lá suốt ngày mới no.",
+   "hold": 0.8
+  },
+  {
+   "id": "tiec-het",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Kẻ ăn thịt lúc đầu chắc còn mừng, vì đồ ăn nằm đầy đất, khỏi phải rượt. Rồi tiệc hết, và chẳng ai dọn món mới.",
+   "display": "Kẻ ăn thịt lúc đầu chắc còn mừng, vì đồ ăn nằm đầy đất, khỏi phải rượt. Rồi tiệc hết, và chẳng ai dọn món mới.",
+   "hold": 0.4
+  },
+  {
+   "id": "to-xac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "To xác bỗng thành điểm yếu. Trên cạn, thú bốn chân nặng hơn hai mươi lăm ký gần như không loài nào qua nổi. Trừ vài anh máu lạnh như cá sấu.",
+   "display": "To xác bỗng thành điểm yếu. Trên cạn, thú bốn chân nặng hơn 25 kg gần như không loài nào qua nổi. Trừ vài anh máu lạnh như cá sấu."
+  },
+  {
+   "id": "khoai-an",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Còn Khoai ăn gì? Giun, ốc, sâu bọ, toàn đứa sống nhờ lá mục. Mà lá mục thì giờ đầy ra. Quán duy nhất còn mở cửa, nằm ngay trong hang.",
+   "display": "Còn Khoai ăn gì? Giun, ốc, sâu bọ, toàn đứa sống nhờ lá mục. Mà lá mục thì giờ đầy ra. Quán duy nhất còn mở cửa, nằm ngay trong hang.",
+   "hold": 0.3
+  },
+  {
+   "id": "nua-nam",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Có nhóm chạy mô hình cho chính kiểu rừng này, rồi mang ra hội nghị. Tối dưới năm tháng, nó còn gượng dậy được. Quá sáu, bảy tháng, nó bắt đầu sụp.",
+   "display": "Có nhóm chạy mô hình cho chính kiểu rừng này, rồi mang ra hội nghị. Tối dưới năm tháng, nó còn gượng dậy được. Quá sáu, bảy tháng, nó bắt đầu sụp.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "bắt đầu sụp",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chi-dai-nam",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Một hôm nào đó, chẳng rõ sáng hay chiều, Chị Đại nằm xuống. Không lửa, không tiếng nổ. Chỉ là hết đồ ăn.",
+   "display": "Một hôm nào đó, chẳng rõ sáng hay chiều, Chị Đại nằm xuống. Không lửa, không tiếng nổ. Chỉ là hết đồ ăn.",
+   "hold": 2,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "nằm xuống",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tra-loi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Vậy câu trả lời không nằm ở giây đầu tiên. Vụ nổ chỉ bóp cò. Thứ giết khủng long là một bầu trời tắt đèn, tháng này qua tháng khác.",
+   "display": "Vậy câu trả lời không nằm ở giây đầu tiên. Vụ nổ chỉ bóp cò. Thứ giết khủng long là một bầu trời tắt đèn, tháng này qua tháng khác.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "giây đầu tiên",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chau-khoai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Ngăn năm. Khoai ngủ, ăn giun, lại ngủ, rồi đẻ con. Đời Khoai ngắn lắm. Nên từ đây là cháu Khoai, tên cũng là Khoai.",
+   "display": "Ngăn năm. Khoai ngủ, ăn giun, lại ngủ, rồi đẻ con. Đời Khoai ngắn lắm. Nên từ đây là cháu Khoai, tên cũng là Khoai.",
+   "hold": 0.3
+  },
+  {
+   "id": "vet-nang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Bụi rơi dần. Những hạt mịn nhất, theo mô hình, lơ lửng tới mười lăm năm. Rồi một sáng nọ, có một vệt nắng.",
+   "display": "Bụi rơi dần. Những hạt mịn nhất, theo mô hình, lơ lửng tới 15 năm. Rồi một sáng nọ, có một vệt nắng.",
+   "hold": 1,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "vệt nắng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "duong-xi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Kẻ quay lại đầu tiên là dương xỉ. Nó không cần hạt, không cần ong. Có vùng suốt hàng trăm năm gần như chỉ toàn dương xỉ.",
+   "display": "Kẻ quay lại đầu tiên là dương xỉ. Nó không cần hạt, không cần ong. Có vùng suốt hàng trăm năm gần như chỉ toàn dương xỉ.",
+   "hold": 0.3
+  },
+  {
+   "id": "diem-danh",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Giờ điểm danh. Khoảng ba phần tư số loài vắng mặt. Vắng cả cúc đá, chủ cũ của cái đồng hồ này.",
+   "display": "Giờ điểm danh. Khoảng ba phần tư số loài vắng mặt. Vắng cả cúc đá, chủ cũ của cái đồng hồ này.",
+   "hold": 0.7
+  },
+  {
+   "id": "bon-loai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đừng tưởng họ nhà Khoai thắng dễ. Trong năm mươi chín loài thú ở Bắc Mỹ được đem ra thống kê, chỉ bốn loài qua được bên kia.",
+   "display": "Đừng tưởng họ nhà Khoai thắng dễ. Trong 59 loài thú ở Bắc Mỹ được đem ra thống kê, chỉ 4 loài qua được bên kia."
+  },
+  {
+   "id": "mieng-ho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Còn ngay tại miệng hố? Chỉ ít năm sau, đã có con gì đó đào hang dưới đáy biển. Sự sống không chờ ai mặc niệm xong.",
+   "display": "Còn ngay tại miệng hố? Chỉ ít năm sau, đã có con gì đó đào hang dưới đáy biển. Sự sống không chờ ai mặc niệm xong.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "đào hang",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "kim-quay-tit",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Ngăn cuối, kim quay tít. Một trăm nghìn năm, thú có vú đã to gần bằng trước thảm họa. Ba trăm nghìn năm, to gấp ba.",
+   "display": "Ngăn cuối, kim quay tít. 100.000 năm, thú có vú đã to gần bằng trước thảm họa. 300.000 năm, to gấp ba."
+  },
+  {
+   "id": "chau-chat",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Cháu chắt của bọn thú nhỏ leo lên cây, lặn xuống biển. Có một nhánh còn biết ngồi xem phim về khủng long.",
+   "display": "Cháu chắt của bọn thú nhỏ leo lên cây, lặn xuống biển. Có một nhánh còn biết ngồi xem phim về khủng long.",
+   "hold": 0.4
+  },
+  {
+   "id": "lop-set",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Cả câu chuyện nãy giờ, trong vách đá chỉ là một lớp sét mỏng. Phía dưới nó có khủng long. Phía trên thì không.",
+   "display": "Cả câu chuyện nãy giờ, trong vách đá chỉ là một lớp sét mỏng. Phía dưới nó có khủng long. Phía trên thì không.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "lớp sét",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khoan-da",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Mà khoan. Không có thật à? Từ đầu phim tới giờ, tôi có bỏ qua một nhân vật. Bạn có thấy không?",
+   "display": "Mà khoan. Không có thật à? Từ đầu phim tới giờ, tôi có bỏ qua một nhân vật. Bạn có thấy không?",
+   "hold": 0.6
+  },
+  {
+   "id": "chim-dat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nó nhỏ, có lông vũ, kiếm ăn dưới đất. Rừng cháy trụi, bọn ở trên cây mất nhà. Nó thì có lẽ không, vì nó đâu ở trên đó.",
+   "display": "Nó nhỏ, có lông vũ, kiếm ăn dưới đất. Rừng cháy trụi, bọn ở trên cây mất nhà. Nó thì có lẽ không, vì nó đâu ở trên đó."
+  },
+  {
+   "id": "mo-hat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nó lại có cái mỏ, có lẽ mổ được hạt nằm sẵn trong đất. Lúc cả hành tinh tắt bếp, mỗi hạt là một gói mì để dành.",
+   "display": "Nó lại có cái mỏ, có lẽ mổ được hạt nằm sẵn trong đất. Lúc cả hành tinh tắt bếp, mỗi hạt là một gói mì để dành.",
+   "hold": 0.3
+  },
+  {
+   "id": "la-khung-long",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Nó là chim. Mà chim thì không phải họ hàng của khủng long. Chim chính là khủng long, nhánh duy nhất còn lại.",
+   "display": "Nó là chim. Mà chim thì không phải họ hàng của khủng long. Chim chính là khủng long, nhánh duy nhất còn lại.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "chính là khủng long",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "day-dien",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Bây giờ chúng có hơn mười nghìn loài. Sáng nào cũng có một con khủng long đậu trên dây điện trước nhà bạn, chê bạn dậy muộn.",
+   "display": "Bây giờ chúng có hơn 10.000 loài. Sáng nào cũng có một con khủng long đậu trên dây điện trước nhà bạn, chê bạn dậy muộn.",
+   "hold": 0.4
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Vậy khủng long chết lúc mấy giờ? Đồng hồ này không trả lời được. Nó vẫn đang chạy, và có một con khủng long vừa làm tổ trong đó.",
+   "display": "Vậy khủng long chết lúc mấy giờ? Đồng hồ này không trả lời được. Nó vẫn đang chạy, và có một con khủng long vừa làm tổ trong đó.",
+   "hold": 3,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "vẫn đang chạy",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

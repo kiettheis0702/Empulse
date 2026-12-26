@@ -1,0 +1,914 @@
+{
+  "title": "If You Can Digest Milk, You're the Mutant",
+  "slug": "yt-sua",
+  "lang": "en",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "continuous": true
+  },
+  "music": {
+    "file": "none",
+    "volume": 0.5
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "score": {
+    "key": "G",
+    "bpm": 96,
+    "lead": "pluck",
+    "seed": 41
+  },
+  "scenes": [
+    {
+      "id": "chay-bui",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "One night, a whole village ran for the bushes. Every single one of them, holding their belly.",
+      "display": "One night, a whole village ran for the bushes. Every single one of them, holding their belly.",
+      "vi": "Một đêm nọ, cả làng ôm bụng chạy ra bụi cây. Không sót một ai.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "at": "ran for",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "mot-nguoi",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Well, everyone except one. The odd one stayed on the wall, finished the cup, and asked for another.",
+      "display": "Well, everyone except one. The odd one stayed on the wall, finished the cup, and asked for another.",
+      "vi": "À, sót một người. Kẻ khác người ấy vẫn ngồi trên bờ tường, uống cạn cốc, rồi xin thêm cốc nữa.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "pop-hand",
+          "at": "asked for another",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "chuyen-that",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The night itself is a tale. But there were villages like this one, and cups like this one, and somewhere among them, a first odd one.",
+      "display": "The night itself is a tale. But there were villages like this one, and cups like this one, and somewhere among them, a first odd one.",
+      "vi": "Đêm ấy là chuyện kể. Nhưng những ngôi làng như thế là có thật, những cái cốc như thế là có thật. Và đâu đó trong ấy, có một kẻ khác người đầu tiên.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "reveal-zen",
+          "at": "villages like this one",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "coc-truyen",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Keep an eye on the cup. It is about to pass through more than two hundred generations of hands, and the last pair is yours.",
+      "display": "Keep an eye on the cup. It is about to pass through more than 200 generations of hands, and the last pair is yours.",
+      "vi": "Để mắt tới cái cốc nhé. Nó sắp đi qua hơn hai trăm đời người, và đôi tay cuối cùng là tay bạn.",
+      "vi_display": "Để mắt tới cái cốc nhé. Nó sắp đi qua hơn 200 đời người, và đôi tay cuối cùng là tay bạn.",
+      "hold": 0.5
+    },
+    {
+      "id": "loi-don",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "By morning, the village has theories. The odd one is hiding a second stomach. The odd one is a cow in disguise. The odd one is cheating.",
+      "display": "By morning, the village has theories. The odd one is hiding a second stomach. The odd one is a cow in disguise. The odd one is cheating.",
+      "vi": "Sáng ra, cả làng đã kịp nghĩ đủ thứ. Nó giấu một cái dạ dày thứ hai. Nó là con bò đội lốt. Nó ăn gian.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "pop-message",
+          "at": "second stomach",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "cau-hoi",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "All wrong. But they are asking the right question. What is going on inside that belly?",
+      "display": "All wrong. But they are asking the right question. What is going on inside that belly?",
+      "vi": "Sai hết. Nhưng họ hỏi đúng câu. Chuyện gì đang diễn ra trong cái bụng kia?",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "riser-short-1s",
+          "at": "What is going on",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "vao-ruot",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "So in we go, riding on the milk. Down the throat, through the stomach, and into the long, winding small intestine.",
+      "display": "So in we go, riding on the milk. Down the throat, through the stomach, and into the long, winding small intestine.",
+      "vi": "Vậy thì chui vào thôi, cưỡi luôn trên dòng sữa. Xuống cổ họng, qua dạ dày, vào ruột non dài ngoằn ngoèo.",
+      "hold": 0.3
+    },
+    {
+      "id": "duong-doi",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Milk carries its own sugar, called lactose. And lactose is really two smaller sugars, holding hands.",
+      "display": "Milk carries its own sugar, called lactose. And lactose is really two smaller sugars, holding hands.",
+      "vi": "Sữa có thứ đường riêng, gọi là lactose. Thật ra lactose là hai loại đường nhỏ hơn, đang nắm tay nhau.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "holding hands",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "cua-hep",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "That is a problem. The wall of the gut has tiny doors, and they only let sugars in one at a time.",
+      "display": "That is a problem. The wall of the gut has tiny doors, and they only let sugars in one at a time.",
+      "vi": "Rắc rối là ở chỗ đó. Vách ruột toàn những cửa bé tí, mỗi lần chỉ cho một viên đường đi qua.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "thud-dull",
+          "at": "tiny doors",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tho-cat",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "So the wall keeps a worker. Its name is lactase, and it knows how to do exactly one thing. Snip.",
+      "display": "So the wall keeps a worker. Its name is lactase, and it knows how to do exactly one thing. Snip.",
+      "vi": "Thế nên vách ruột nuôi một anh thợ. Tên anh là lactase, và anh chỉ biết làm đúng một việc. Xoẹt.",
+      "hold": 0.9,
+      "sfx_cues": [
+        {
+          "type": "pop-organic",
+          "at": "a worker",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "day-chuyen",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Snip, snip, snip. The two sugars walk through the doors, into the blood, and become fuel.",
+      "display": "Snip, snip, snip. The two sugars walk through the doors, into the blood, and become fuel.",
+      "vi": "Xoẹt, xoẹt, xoẹt. Hai viên đường bước qua cửa, vào máu, thành nhiên liệu.",
+      "hold": 0.2
+    },
+    {
+      "id": "em-be",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Nearly every baby is born with this workshop running day and night. It has to. Milk is the whole menu.",
+      "display": "Nearly every baby is born with this workshop running day and night. It has to. Milk is the whole menu.",
+      "vi": "Hầu như em bé nào sinh ra cũng có xưởng này, chạy suốt ngày đêm. Phải thế thôi. Cả thực đơn chỉ có sữa.",
+      "hold": 0.3
+    },
+    {
+      "id": "tat-den",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Then the child grows up, and moves on to porridge. And one by one, over the years, the lights in the workshop go out.",
+      "display": "Then the child grows up, and moves on to porridge. And one by one, over the years, the lights in the workshop go out.",
+      "vi": "Rồi đứa trẻ lớn lên, chuyển sang ăn cháo. Và qua từng năm, đèn trong xưởng lần lượt tắt.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "one by one",
+          "volume": 0.28
+        },
+        {
+          "type": "switch-toggle",
+          "at": "go out",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "hop-ly-tat",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "It makes sense. Why keep paying workers for a drink you will never see again?",
+      "display": "It makes sense. Why keep paying workers for a drink you will never see again?",
+      "vi": "Cũng hợp lý. Trả lương cho thợ làm gì, khi món ấy chẳng bao giờ trở lại?",
+      "hold": 0.2
+    },
+    {
+      "id": "thu-vat",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Cats do it. Mice do it. Even cows do it. In every other mammal scientists have checked, the workshop closes after childhood.",
+      "display": "Cats do it. Mice do it. Even cows do it. In every other mammal scientists have checked, the workshop closes after childhood.",
+      "vi": "Mèo cũng thế. Chuột cũng thế. Đến bò cũng thế. Mọi loài thú khác mà giới khoa học từng kiểm tra đều đóng xưởng sau tuổi bú.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "Cats do it",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "rot-sua-dong",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Now go back to that night, and pour fresh milk into a closed workshop. Nobody snips. The sugar floats right past, still in pairs.",
+      "display": "Now go back to that night, and pour fresh milk into a closed workshop. Nobody snips. The sugar floats right past, still in pairs.",
+      "vi": "Giờ quay lại đêm ấy, và đổ sữa tươi vào một cái xưởng đã đóng cửa. Chẳng ai cắt. Đường cứ thế trôi qua, vẫn nguyên từng cặp.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "pour fresh milk",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "vi-khuan",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Next stop, the large intestine. Trillions of bacteria live here, and somebody has just delivered dessert.",
+      "display": "Next stop, the large intestine. Trillions of bacteria live here, and somebody has just delivered dessert.",
+      "vi": "Trạm kế tiếp là ruột già. Hàng nghìn tỉ vi khuẩn sống ở đây, và ai đó vừa giao món tráng miệng tới.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "gasp-surprise",
+          "at": "dessert",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "tiec",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "They throw a party. And at this party, everybody makes gas.",
+      "display": "They throw a party. And at this party, everybody makes gas.",
+      "vi": "Chúng mở tiệc. Và ở bữa tiệc này, đứa nào cũng xì hơi.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "pop-rubber",
+          "at": "party",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "nuoc-keo",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "The leftover sugar also pulls in water. So now there is gas, and water, and only one way out.",
+      "display": "The leftover sugar also pulls in water. So now there is gas, and water, and only one way out.",
+      "vi": "Chỗ đường thừa còn kéo theo nước. Thế là có khí, có nước, và chỉ có một lối ra.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "riser-short-1s",
+          "at": "only one way out",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "ke-om",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "So the village was sick, and the odd one was healthy. That is how you would tell it, right?",
+      "display": "So the village was sick, and the odd one was healthy. That is how you would tell it, right?",
+      "vi": "Vậy là cả làng bị bệnh, còn kẻ khác người thì khỏe mạnh. Bạn sẽ kể như thế, đúng không?",
+      "hold": 0.3
+    },
+    {
+      "id": "lat-binh",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Now turn it around. The village was working perfectly. Every workshop had closed, right on time.",
+      "display": "Now turn it around. The village was working perfectly. Every workshop had closed, right on time.",
+      "vi": "Giờ xoay ngược lại. Cả làng đều hoạt động hoàn hảo. Xưởng nào cũng đóng cửa đúng giờ.",
+      "hold": 0.9,
+      "sfx_cues": [
+        {
+          "type": "suckback-vacuum",
+          "at": "turn it around",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "ke-dot-bien",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "The strange one was sitting on the wall. A mutant, with a light that would not go out.",
+      "display": "The strange one was sitting on the wall. A mutant, with a light that would not go out.",
+      "vi": "Kẻ lạ là người ngồi trên tường kia. Một người đột biến, với ngọn đèn không chịu tắt.",
+      "hold": 0.7,
+      "sfx_cues": [
+        {
+          "type": "bass-drop",
+          "at": "A mutant",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "mot-chu",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "What went wrong? Almost nothing. Near the gene for lactase there is a stretch of DNA that works like a switch. One letter of it had changed.",
+      "display": "What went wrong? Almost nothing. Near the gene for lactase there is a stretch of DNA that works like a switch. One letter of it had changed.",
+      "vi": "Trục trặc ở đâu? Gần như chẳng ở đâu cả. Gần gene lactase có một đoạn DNA làm việc như công tắc. Trong đó, đúng một chữ cái đã đổi.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "a switch",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "cong-tac",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "So the message to close never arrived. The odd one is fifty years old, and downstairs, the workers are still snipping.",
+      "display": "So the message to close never arrived. The odd one is fifty years old, and downstairs, the workers are still snipping.",
+      "vi": "Thế là lệnh đóng cửa chẳng bao giờ tới. Kẻ khác người đã năm mươi tuổi, mà dưới nhà thợ vẫn cắt đều.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "still snipping",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "hai-phan-ba",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "And that village never went away. Take everyone on Earth past childhood. For about two out of three, the workshop is mostly closed.",
+      "display": "And that village never went away. Take everyone on Earth past childhood. For about two out of three, the workshop is mostly closed.",
+      "vi": "Và ngôi làng ấy chưa hề biến mất. Lấy tất cả người đã qua tuổi thơ trên Trái Đất. Cứ ba người thì khoảng hai người, xưởng gần như đã đóng.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "mostly closed",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "ban-la-ai",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "If big glasses of milk have never bothered you, chances are you are not the normal one. You are the mutant.",
+      "display": "If big glasses of milk have never bothered you, chances are you are not the normal one. You are the mutant.",
+      "vi": "Nếu những cốc sữa to chưa bao giờ làm khó bạn, thì nhiều khả năng bạn không phải người bình thường. Bạn là người đột biến.",
+      "hold": 0.7,
+      "sfx_cues": [
+        {
+          "type": "gasp-surprise",
+          "at": "the mutant",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ban-goc",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "And if milk does bother you, nothing in you is broken. You are running the original plan.",
+      "display": "And if milk does bother you, nothing in you is broken. You are running the original plan.",
+      "vi": "Còn nếu sữa làm bạn khó chịu, thì trong bạn chẳng có gì hỏng cả. Bạn đang chạy theo bản thiết kế gốc.",
+      "hold": 0.4
+    },
+    {
+      "id": "mot-thanh-ty",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Which leaves a mystery. How did one odd belly turn into well over a billion?",
+      "display": "Which leaves a mystery. How did one odd belly turn into well over a billion?",
+      "vi": "Còn lại một bí ẩn. Từ một cái bụng khác người, làm sao thành hơn một tỉ cái?",
+      "hold": 0.3
+    },
+    {
+      "id": "ket-cu",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "For a long time, the tale had a simple ending. Milk is rich food. The odd one drank more of it, grew strong, and had more children.",
+      "display": "For a long time, the tale had a simple ending. Milk is rich food. The odd one drank more of it, grew strong, and had more children.",
+      "vi": "Suốt một thời gian dài, câu chuyện có cái kết đơn giản. Sữa bổ. Kẻ khác người uống nhiều hơn, khỏe ra, rồi đông con hơn.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "sci-fi-powerup",
+          "at": "grew strong",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "kiem-ket",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "A lovely ending. It fits on one small pot. So scientists went to check it, by looking at the pots.",
+      "display": "A lovely ending. It fits on one small pot. So scientists went to check it, by looking at the pots.",
+      "vi": "Kết đẹp quá. Vẽ vừa một cái bình nhỏ. Thế là các nhà khoa học đi kiểm tra, bằng cách soi chính những cái bình.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "the pots",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "gom-uong",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Clay drinks too, you see. Cook milk in it, and a little fat soaks into the wall. It can stay there for thousands of years.",
+      "display": "Clay drinks too, you see. Cook milk in it, and a little fat soaks into the wall. It can stay there for thousands of years.",
+      "vi": "Đất nung cũng biết uống mà. Nấu sữa trong nồi, một chút mỡ ngấm vào thành gốm. Nó nằm đó được hàng nghìn năm.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "drop-bubble",
+          "at": "soaks into",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "bay-nghin",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "One team collected fat from nearly seven thousand pieces of pottery, from more than five hundred and fifty places.",
+      "display": "One team collected fat from nearly 7,000 pieces of pottery, from more than 550 places.",
+      "vi": "Một nhóm nghiên cứu đã gom vết mỡ từ gần bảy nghìn mảnh gốm, ở hơn năm trăm năm mươi địa điểm.",
+      "vi_display": "Một nhóm nghiên cứu đã gom vết mỡ từ gần 7.000 mảnh gốm, ở hơn 550 địa điểm.",
+      "hold": 0.3
+    },
+    {
+      "id": "sua-khap-noi",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "And there it was. Milk, across most of farming Europe, for almost nine thousand years. Not a rare treat. A habit.",
+      "display": "And there it was. Milk, across most of farming Europe, for almost 9,000 years. Not a rare treat. A habit.",
+      "vi": "Và nó đây rồi. Sữa, ở hầu khắp vùng làm nông của châu Âu, suốt gần chín nghìn năm. Không phải món hiếm. Là thói quen.",
+      "vi_display": "Và nó đây rồi. Sữa, ở hầu khắp vùng làm nông của châu Âu, suốt gần 9.000 năm. Không phải món hiếm. Là thói quen.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "reveal-cinematic",
+          "at": "across most",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "hoi-xuong",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Then they asked the bones. In DNA from more than seventeen hundred ancient people, they searched for that one changed letter.",
+      "display": "Then they asked the bones. In DNA from more than 1,700 ancient people, they searched for that one changed letter.",
+      "vi": "Rồi họ hỏi tới xương. Trong DNA của hơn một nghìn bảy trăm người xưa, họ tìm đúng một chữ cái đã đổi.",
+      "vi_display": "Rồi họ hỏi tới xương. Trong DNA của hơn 1.700 người xưa, họ tìm đúng một chữ cái đã đổi.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "the bones",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ke-dau-tien",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The first milk farmers? Almost all closed. The earliest odd one found so far lived over six and a half thousand years ago. And for ages, nearly nobody followed.",
+      "display": "The first milk farmers? Almost all closed. The earliest odd one found so far lived over 6,500 years ago. And for ages, nearly nobody followed.",
+      "vi": "Những nông dân uống sữa đầu tiên ư? Gần như đóng cửa hết. Kẻ khác người sớm nhất tìm được sống cách nay hơn sáu nghìn rưỡi năm. Rồi rất lâu sau, gần như chẳng ai nối bước.",
+      "vi_display": "Những nông dân uống sữa đầu tiên ư? Gần như đóng cửa hết. Kẻ khác người sớm nhất tìm được sống cách nay hơn 6.500 năm. Rồi rất lâu sau, gần như chẳng ai nối bước.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "earliest odd one",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "van-uong",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "So for thousands of years, whole villages milked, and poured, and drank, with their workshops closed. How?",
+      "display": "So for thousands of years, whole villages milked, and poured, and drank, with their workshops closed. How?",
+      "vi": "Vậy là suốt hàng nghìn năm, cả làng cứ vắt, cứ rót, cứ uống, trong khi xưởng đã đóng. Bằng cách nào?",
+      "hold": 0.5
+    },
+    {
+      "id": "sua-chua",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Partly, they were clever. Leave milk in a warm pot, and bacteria eat much of the sugar before you do. That is yogurt.",
+      "display": "Partly, they were clever. Leave milk in a warm pot, and bacteria eat much of the sugar before you do. That is yogurt.",
+      "vi": "Một phần vì họ khôn. Để sữa trong nồi ấm, vi khuẩn sẽ ăn bớt đường trước bạn. Đó là sữa chua.",
+      "hold": 0.3
+    },
+    {
+      "id": "pho-mai",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Or strain it, and most of the sugar runs off with the water. That is cheese. In Poland, clay strainers seven thousand years old still hold traces of milk.",
+      "display": "Or strain it, and most of the sugar runs off with the water. That is cheese. In Poland, clay strainers 7,000 years old still hold traces of milk.",
+      "vi": "Hoặc lọc nó, phần lớn đường sẽ chảy đi theo nước. Đó là phô mai. Ở Ba Lan, những cái rây đất nung bảy nghìn tuổi vẫn còn vết sữa.",
+      "vi_display": "Hoặc lọc nó, phần lớn đường sẽ chảy đi theo nước. Đó là phô mai. Ở Ba Lan, những cái rây đất nung 7.000 tuổi vẫn còn vết sữa.",
+      "hold": 0.3
+    },
+    {
+      "id": "va-ho-uong",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "And partly, they just drank it. In modern tests, most people with closed workshops handle about one cup without much trouble.",
+      "display": "And partly, they just drank it. In modern tests, most people with closed workshops handle about one cup without much trouble.",
+      "vi": "Một phần nữa là họ cứ uống thôi. Trong các thử nghiệm ngày nay, phần lớn người đã đóng xưởng vẫn ổn với chừng một cốc.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "clock-countdown-3s",
+          "at": "handle about",
+          "volume": 0.14
+        }
+      ]
+    },
+    {
+      "id": "ket-cu-vo",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Now the old ending was in trouble. If milk made odd ones win, more milk should mean faster winning. The team checked, place by place. Knowing where the milk was did not help at all.",
+      "display": "Now the old ending was in trouble. If milk made odd ones win, more milk should mean faster winning. The team checked, place by place. Knowing where the milk was did not help at all.",
+      "vi": "Giờ cái kết cũ gặp nguy. Nếu sữa giúp kẻ khác người thắng, thì nhiều sữa hơn phải thắng nhanh hơn. Nhóm nghiên cứu soi từng nơi một. Biết chỗ nào nhiều sữa chẳng giúp được gì.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "did not help",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "nua-trieu",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Even today, the gift is hard to see. Among about half a million volunteers in Britain, people with the change did not live clearly longer, or have more children.",
+      "display": "Even today, the gift is hard to see. Among about half a million volunteers in Britain, people with the change did not live clearly longer, or have more children.",
+      "vi": "Đến giờ, món quà ấy vẫn khó thấy. Trong khoảng nửa triệu tình nguyện viên ở Anh, người mang đột biến không sống lâu hơn thấy rõ, cũng chẳng đông con hơn.",
+      "hold": 0.4
+    },
+    {
+      "id": "ai-day",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "And yet something pushed this letter across Europe, harder than almost anything else in our recent history. So who was pushing?",
+      "display": "And yet something pushed this letter across Europe, harder than almost anything else in our recent history. So who was pushing?",
+      "vi": "Vậy mà có thứ gì đó đã đẩy chữ cái này lan khắp châu Âu, mạnh hơn gần như mọi thứ khác trong lịch sử gần đây của ta. Ai đẩy?",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "riser-cinema-2s",
+          "at": "something pushed",
+          "volume": 0.28
+        },
+        {
+          "type": "bass-impact",
+          "at": "who was pushing",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "nam-kho",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Go back to the village once more. This time, it is a bad year. The rain never came, and the grain is gone.",
+      "display": "Go back to the village once more. This time, it is a bad year. The rain never came, and the grain is gone.",
+      "vi": "Quay lại ngôi làng lần nữa. Lần này là năm mất mùa. Mưa không tới, và thóc đã hết.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "whoosh-deep",
+          "at": "bad year",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "chi-con-sua",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "The cheese is gone too. What is left is one thin cow, and her milk. Fresh, warm, full of sugar. Nobody can afford to wait.",
+      "display": "The cheese is gone too. What is left is one thin cow, and her milk. Fresh, warm, full of sugar. Nobody can afford to wait.",
+      "vi": "Phô mai cũng hết. Còn lại một con bò gầy và sữa của nó. Tươi, ấm, đầy đường. Chẳng ai chờ nổi nữa.",
+      "hold": 0.4
+    },
+    {
+      "id": "cung-coc",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "So the same cup goes around. The same sugar. The same bad night. But these bellies are empty.",
+      "display": "So the same cup goes around. The same sugar. The same bad night. But these bellies are empty.",
+      "vi": "Thế là vẫn cái cốc ấy chuyền tay. Vẫn thứ đường ấy. Vẫn một đêm khốn khổ ấy. Nhưng lần này, những cái bụng đều rỗng.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "sub-boom-cinema",
+          "at": "empty",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "mat-nuoc",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "For a healthy body, a night in the bushes is a bad joke. For a starving one, losing that much water can be the end.",
+      "display": "For a healthy body, a night in the bushes is a bad joke. For a starving one, losing that much water can be the end.",
+      "vi": "Với một cơ thể khỏe, đêm ngoài bụi cây chỉ là trò đùa tệ. Với một cơ thể đang đói lả, mất chừng ấy nước có thể là hết.",
+      "hold": 0.8
+    },
+    {
+      "id": "dich-benh",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Then add disease. More people, more animals, closer together, one dirty well. Bellies are already losing water, and milk makes them lose more.",
+      "display": "Then add disease. More people, more animals, closer together, one dirty well. Bellies are already losing water, and milk makes them lose more.",
+      "vi": "Rồi thêm dịch bệnh. Đông người, đông vật nuôi, ở sát nhau, chung một cái giếng bẩn. Bụng dạ vốn đã mất nước, sữa lại làm mất thêm.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "warning-alert",
+          "at": "disease",
+          "volume": 0.2
+        }
+      ]
+    },
+    {
+      "id": "khong-gi-ca",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "And on those nights, the odd one drinks from the same cup, and nothing happens. Nothing at all. That is the whole gift.",
+      "display": "And on those nights, the odd one drinks from the same cup, and nothing happens. Nothing at all. That is the whole gift.",
+      "vi": "Và trong những đêm ấy, kẻ khác người uống cùng cái cốc đó, và chẳng có gì xảy ra. Chẳng có gì hết. Toàn bộ món quà chỉ có thế.",
+      "hold": 1.0,
+      "sfx_cues": [
+        {
+          "type": "bell-hit-heavy",
+          "at": "nothing happens",
+          "volume": 0.15
+        }
+      ]
+    },
+    {
+      "id": "so-khop",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "The team put this idea to the old DNA. Signs of famine fit the pattern hundreds of times better than a steady push. So did signs of crowding.",
+      "display": "The team put this idea to the old DNA. Signs of famine fit the pattern hundreds of times better than a steady push. So did signs of crowding.",
+      "vi": "Nhóm nghiên cứu đem ý này so với DNA cổ. Dấu vết nạn đói khớp với đường đi ấy hơn hàng trăm lần so với một lực đẩy đều đều. Dấu vết chen chúc cũng vậy.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "hundreds of times",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "lat-lan-hai",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "So milk did not reward the odd ones in the good years. Hunger and sickness spared them, in the worst ones.",
+      "display": "So milk did not reward the odd ones in the good years. Hunger and sickness spared them, in the worst ones.",
+      "vi": "Vậy sữa không thưởng cho kẻ khác người vào những năm được mùa. Chính đói và bệnh đã chừa họ ra, vào những năm tệ nhất.",
+      "hold": 1.0,
+      "sfx_cues": [
+        {
+          "type": "suckback-vacuum",
+          "at": "in the worst ones",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "sang-ra",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "It is a darker ending. The odd one did not win a race. The odd one was still there in the morning.",
+      "display": "It is a darker ending. The odd one did not win a race. The odd one was still there in the morning.",
+      "vi": "Đó là một cái kết tối hơn. Kẻ khác người chẳng thắng cuộc đua nào. Họ chỉ còn ở đó khi trời sáng.",
+      "hold": 0.9
+    },
+    {
+      "id": "chua-chac",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "This is a model, not a diary. Other ideas are still standing, like sunlight and vitamin D. Real history probably used more than one.",
+      "display": "This is a model, not a diary. Other ideas are still standing, like sunlight and vitamin D. Real history probably used more than one.",
+      "vi": "Đây là mô hình, không phải nhật ký. Những ý khác vẫn còn đứng đó, như chuyện nắng và vitamin D. Lịch sử thật có lẽ dùng nhiều hơn một.",
+      "hold": 0.3
+    },
+    {
+      "id": "chien-binh",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Whatever pushed, it pushed fast. On a German battlefield from around twelve hundred BC, about one warrior in eight carried the change. In that same region today, it is about nine in ten.",
+      "display": "Whatever pushed, it pushed fast. On a German battlefield from around 1200 BC, about 1 warrior in 8 carried the change. In that same region today, it is about 9 in 10.",
+      "vi": "Dù cái gì đẩy, nó đẩy rất nhanh. Trên một bãi chiến trường ở Đức khoảng năm một nghìn hai trăm trước Công nguyên, chừng tám chiến binh thì một người mang đột biến. Ở vùng đó ngày nay, chừng mười người thì chín.",
+      "vi_display": "Dù cái gì đẩy, nó đẩy rất nhanh. Trên một bãi chiến trường ở Đức khoảng năm 1200 trước Công nguyên, chừng 8 chiến binh thì 1 người mang đột biến. Ở vùng đó ngày nay, chừng 10 người thì 9.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "punch-heavy",
+          "at": "pushed fast",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "dong-phi",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Meanwhile, far away, the same tale was being told again. In East Africa, herders were drinking milk too, and there too, an odd one was born.",
+      "display": "Meanwhile, far away, the same tale was being told again. In East Africa, herders were drinking milk too, and there too, an odd one was born.",
+      "vi": "Trong khi đó, ở rất xa, câu chuyện ấy lại được kể thêm lần nữa. Ở Đông Phi, người chăn bò cũng uống sữa, và ở đó cũng có một kẻ khác người ra đời.",
+      "hold": 0.3
+    },
+    {
+      "id": "khac-chu",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "But this was no cousin. It was a different letter, on the same switch. Around the world, this accident happened at least three separate times.",
+      "display": "But this was no cousin. It was a different letter, on the same switch. Around the world, this accident happened at least three separate times.",
+      "vi": "Nhưng đây không phải họ hàng. Đó là một chữ cái khác, trên cùng cái công tắc. Khắp thế giới, tai nạn này đã xảy ra ít nhất ba lần riêng rẽ.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "different letter",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "mong-co",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "And on the grasslands of Mongolia, the tale goes another way. People there have lived with milk for about five thousand years, and the odd ones are still rare.",
+      "display": "And on the grasslands of Mongolia, the tale goes another way. People there have lived with milk for about 5,000 years, and the odd ones are still rare.",
+      "vi": "Còn trên thảo nguyên Mông Cổ, câu chuyện rẽ hướng khác. Người ở đó đã sống cùng sữa khoảng năm nghìn năm, mà kẻ khác người vẫn hiếm.",
+      "vi_display": "Còn trên thảo nguyên Mông Cổ, câu chuyện rẽ hướng khác. Người ở đó đã sống cùng sữa khoảng 5.000 năm, mà kẻ khác người vẫn hiếm.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "whoosh-swish-large",
+          "at": "grasslands",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "tui-da",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Their answer is a bag. In go milk and bacteria. Out comes something sour, with much of the sugar already eaten.",
+      "display": "Their answer is a bag. In go milk and bacteria. Out comes something sour, with much of the sugar already eaten.",
+      "vi": "Câu trả lời của họ là một cái túi. Cho sữa và vi khuẩn vào. Lấy ra một thứ chua chua, đường đã bị ăn bớt nhiều.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "drop-bubble",
+          "at": "In go milk",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "hai-cach",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "So there are two ways to live with milk. Change the body, or change the milk. One takes a mutation and a lot of bad luck. The other takes a bag.",
+      "display": "So there are two ways to live with milk. Change the body, or change the milk. One takes a mutation and a lot of bad luck. The other takes a bag.",
+      "vi": "Vậy có hai cách để sống cùng sữa. Đổi cơ thể, hoặc đổi sữa. Một cách cần đột biến và rất nhiều vận rủi. Cách kia cần một cái túi.",
+      "hold": 0.4
+    },
+    {
+      "id": "coc-toi",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Which brings the cup to you. From clay to bronze, from wood to glass, hand to hand, all the way to your table.",
+      "display": "Which brings the cup to you. From clay to bronze, from wood to glass, hand to hand, all the way to your table.",
+      "vi": "Và thế là cốc tới tay bạn. Từ đất nung sang đồng, từ gỗ sang thủy tinh, tay này qua tay khác, tới tận bàn của bạn.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "at": "hand to hand",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "ban-an-nay",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Look around that table. Two workshops closed, one still open. From the outside, you cannot tell which is which.",
+      "display": "Look around that table. Two workshops closed, one still open. From the outside, you cannot tell which is which.",
+      "vi": "Nhìn quanh bàn mà xem. Hai xưởng đã đóng, một xưởng còn mở. Nhìn bên ngoài, chẳng biết được ai với ai.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "one still open",
+          "volume": 0.22
+        }
+      ]
+    },
+    {
+      "id": "tho-hop",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "There is even a new trick. Factories can put the worker right inside the carton, so the snipping is done before you pour.",
+      "display": "There is even a new trick. Factories can put the worker right inside the carton, so the snipping is done before you pour.",
+      "vi": "Giờ còn có mẹo mới. Nhà máy có thể thả anh thợ vào thẳng trong hộp sữa, cắt xong xuôi trước khi bạn rót.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "snipping",
+          "volume": 0.28
+        }
+      ]
+    },
+    {
+      "id": "khong-ai-hong",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Nobody at the table is broken. For two of you, the lights went out on time. For the third, somebody long ago survived a very bad night.",
+      "display": "Nobody at the table is broken. For two of you, the lights went out on time. For the third, somebody long ago survived a very bad night.",
+      "vi": "Chẳng ai ở bàn này bị hỏng cả. Với hai người, đèn đã tắt đúng giờ. Với người thứ ba, có ai đó thuở xưa đã sống sót qua một đêm rất tệ.",
+      "hold": 0.8
+    },
+    {
+      "id": "ket",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Back in the village, it is still that first night. Someone comes out of the bushes, climbs up on the wall, and sits down next to the odd one. They look at each other. They look at the cup.",
+      "display": "Back in the village, it is still that first night. Someone comes out of the bushes, climbs up on the wall, and sits down next to the odd one. They look at each other. They look at the cup.",
+      "vi": "Ở ngôi làng xưa, vẫn đang là đêm đầu tiên ấy. Có người từ bụi cây bước ra, trèo lên bờ tường, ngồi xuống cạnh kẻ khác người. Hai bên nhìn nhau. Rồi cùng nhìn cái cốc.",
+      "hold": 3.2,
+      "sfx_cues": [
+        {
+          "type": "reveal-zen",
+          "at": "next to the odd one",
+          "volume": 0.2
+        }
+      ]
+    }
+  ]
+}

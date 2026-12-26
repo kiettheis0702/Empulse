@@ -1,0 +1,922 @@
+{
+ "title": "Venus Has a Fever of 460 Degrees. We Tried to Plan the Surgery.",
+ "slug": "yt-kim-tinh",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F#",
+  "bpm": 88,
+  "lead": "bell",
+  "seed": 460
+ },
+ "scenes": [
+  {
+   "id": "nhiet-ke-vo",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The thermometer goes in through the clouds. Forty degrees. Two hundred. Four hundred and sixty. And then something crushes it.",
+   "display": "The thermometer goes in through the clouds. 40 degrees. 200. 460. And then something crushes it.",
+   "vi": "Nhiệt kế cắm xuyên qua lớp mây. Bốn mươi độ. Hai trăm. Bốn trăm sáu mươi. Rồi có thứ gì đó bóp nát nó.",
+   "vi_display": "Nhiệt kế cắm xuyên qua lớp mây. 40 độ. 200. 460. Rồi có thứ gì đó bóp nát nó.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "The thermometer",
+     "volume": 0.28
+    },
+    {
+     "type": "snap-glass",
+     "at": "crushes it",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "sot-cao",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The patient is a planet. Its name is Venus. It has been running this fever for at least hundreds of millions of years.",
+   "display": "The patient is a planet. Its name is Venus. It has been running this fever for at least hundreds of millions of years.",
+   "vi": "Bệnh nhân là một hành tinh. Tên là Sao Kim. Cơn sốt này kéo dài ít nhất cũng mấy trăm triệu năm.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "a planet",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ba-bac-si",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Three doctors have flown in to argue about surgery. A surgeon, a rock doctor, and a cloud doctor. You hold the chart.",
+   "display": "Three doctors have flown in to argue about surgery. A surgeon, a rock doctor, and a cloud doctor. You hold the chart.",
+   "vi": "Ba bác sĩ bay tới để cãi nhau chuyện mổ. Bác sĩ phẫu thuật, bác sĩ đá, bác sĩ mây. Còn bạn cầm bệnh án.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "the chart",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vach-xanh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "First, look at the glass. Near the bottom, someone has painted a small blue mark. Everybody sees it. Nobody explains it.",
+   "display": "First, look at the glass. Near the bottom, someone has painted a small blue mark. Everybody sees it. Nobody explains it.",
+   "vi": "Trước hết, nhìn ống kính đã. Gần đáy có ai sơn một vạch xanh nhỏ. Ai cũng thấy. Không ai giải thích.",
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "blue mark",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "can-do",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Height, ninety five percent of Earth. Weight, eighty one percent. Address, one planet closer to the Sun. On paper, it could be family.",
+   "display": "Height, 95% of Earth. Weight, 81%. Address, one planet closer to the Sun. On paper, it could be family.",
+   "vi": "Cao, chín mươi lăm phần trăm Trái Đất. Nặng, tám mươi mốt phần trăm. Địa chỉ, sát vách, gần Mặt Trời hơn. Trên giấy thì như người nhà.",
+   "vi_display": "Cao, 95% Trái Đất. Nặng, 81%. Địa chỉ, sát vách, gần Mặt Trời hơn. Trên giấy thì như người nhà."
+  },
+  {
+   "id": "da-vang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The skin is pale yellow. That is cloud, wrapped around the whole planet without a gap, and made of sulfuric acid.",
+   "display": "The skin is pale yellow. That is cloud, wrapped around the whole planet without a gap, and made of sulfuric acid.",
+   "vi": "Da vàng nhợt. Đó là mây, bọc kín cả hành tinh không hở chỗ nào, và làm từ axit sunfuric."
+  },
+  {
+   "id": "mua-khong-toi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Acid rains out of it, but never lands. Thirty kilometers up, the air is so hot that the drops simply vanish.",
+   "display": "Acid rains out of it, but never lands. 30 kilometers up, the air is so hot that the drops simply vanish.",
+   "vi": "Mưa axit rơi ra từ đó, mà không bao giờ chạm đất. Còn cách ba mươi ki lô mét, trời đã nóng tới mức giọt mưa biến mất.",
+   "vi_display": "Mưa axit rơi ra từ đó, mà không bao giờ chạm đất. Còn cách 30 km, trời đã nóng tới mức giọt mưa biến mất."
+  },
+  {
+   "id": "mach-dap",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The pulse makes no sense. The ground takes two hundred and forty three days to turn once. The clouds race around it in about four.",
+   "display": "The pulse makes no sense. The ground takes 243 days to turn once. The clouds race around it in about 4.",
+   "vi": "Mạch đập thì vô lý. Mặt đất mất hai trăm bốn mươi ba ngày mới quay một vòng. Mây chạy vòng quanh chỉ cỡ bốn ngày.",
+   "vi_display": "Mạch đập thì vô lý. Mặt đất mất 243 ngày mới quay một vòng. Mây chạy vòng quanh chỉ cỡ 4 ngày.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "pulse",
+     "volume": 0.25
+    },
+    {
+     "type": "whoosh-fast",
+     "at": "race",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "de-nang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Go lower, and the air leans on you. At the bottom it presses ninety two times harder than at home, like nine hundred meters of sea.",
+   "display": "Go lower, and the air leans on you. At the bottom it presses 92 times harder than at home, like 900 meters of sea.",
+   "vi": "Xuống sâu nữa, không khí đè lên bạn. Tới đáy nó nén gấp chín mươi hai lần ở nhà, như chín trăm mét nước biển.",
+   "vi_display": "Xuống sâu nữa, không khí đè lên bạn. Tới đáy nó nén gấp 92 lần ở nhà, như 900 mét nước biển.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "leans",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chi-chay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Set down a lead weight, and it melts into a puddle. And this is the middle of the night. Midnight here is no cooler than noon.",
+   "display": "Set down a lead weight, and it melts into a puddle. And this is the middle of the night. Midnight here is no cooler than noon.",
+   "vi": "Đặt cục chì xuống, nó chảy thành vũng. Mà bây giờ đang là nửa đêm. Nửa đêm ở đây chẳng mát hơn giữa trưa.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "puddle",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "que-tham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "To look down a throat like this, you need a swab that is hard to kill. The Soviet Union built a whole family of them, called Venera.",
+   "display": "To look down a throat like this, you need a swab that is hard to kill. The Soviet Union built a whole family of them, called Venera.",
+   "vi": "Muốn soi cái họng như vậy, que thăm phải rất lì đòn. Liên Xô chế ra cả một họ que như thế, tên là Venera."
+  },
+  {
+   "id": "ba-que-dau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The first ones never touched the bottom. They sank under parachutes, calling out numbers, until the air crushed them like paper cups.",
+   "display": "The first ones never touched the bottom. They sank under parachutes, calling out numbers, until the air crushed them like paper cups.",
+   "vi": "Mấy que đầu chưa hề chạm đáy. Chúng treo dù chìm xuống, vừa rơi vừa đọc số, tới khi không khí bóp dẹp chúng như ly giấy.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "crushed them",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "thi-tham",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In nineteen seventy, one hit the ground hard, and went silent. Weeks later, someone checked the tapes again. It had been whispering for twenty three minutes.",
+   "display": "In 1970, one hit the ground hard, and went silent. Weeks later, someone checked the tapes again. It had been whispering for 23 minutes.",
+   "vi": "Năm một chín bảy mươi, một chiếc đập mạnh xuống đất rồi im bặt. Mấy tuần sau có người nghe lại băng. Hóa ra nó đã thì thầm suốt hai mươi ba phút.",
+   "vi_display": "Năm 1970, một chiếc đập mạnh xuống đất rồi im bặt. Mấy tuần sau có người nghe lại băng. Hóa ra nó đã thì thầm suốt 23 phút.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "hit the ground",
+     "volume": 0.26
+    },
+    {
+     "type": "reveal-zen",
+     "at": "whispering",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "buc-anh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nineteen seventy five brought the first picture from the surface of another planet. Flat, broken stones, under a sky like a heavy lid.",
+   "display": "1975 brought the first picture from the surface of another planet. Flat, broken stones, under a sky like a heavy lid.",
+   "vi": "Năm một chín bảy lăm có bức ảnh đầu tiên từ mặt đất của một hành tinh khác. Đá dẹt vỡ vụn, dưới bầu trời như cái nắp nặng.",
+   "vi_display": "Năm 1975 có bức ảnh đầu tiên từ mặt đất của một hành tinh khác. Đá dẹt vỡ vụn, dưới bầu trời như cái nắp nặng.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "first picture",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nap-che",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "On four landers in a row, lens caps refused to come off. Two of them crossed space to study the inside of a lid.",
+   "display": "On four landers in a row, lens caps refused to come off. Two of them crossed space to study the inside of a lid.",
+   "vi": "Bốn tàu liền, nắp ống kính không chịu bung hết. Hai chiếc vượt vũ trụ chỉ để ngắm mặt trong cái nắp.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "lens caps",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "an-nham",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "On a later one, the cap popped off as planned. The lander reached out an arm, to test how hard Venus is. It came down, reportedly, on the cap.",
+   "display": "On a later one, the cap popped off as planned. The lander reached out an arm, to test how hard Venus is. It came down, reportedly, on the cap.",
+   "vi": "Một tàu sau, nắp bung ra đúng kế hoạch. Tàu vươn tay ra, thử xem Sao Kim cứng cỡ nào. Nghe kể lại, tay hạ trúng cái nắp.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "popped off",
+     "volume": 0.25
+    },
+    {
+     "type": "wood-hit-medium",
+     "at": "on the cap",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ky-luc",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The record is Venera Thirteen. Built to last half an hour, it worked for at least one hundred and twenty seven minutes, before the heat won.",
+   "display": "The record is Venera 13. Built to last half an hour, it worked for at least 127 minutes, before the heat won.",
+   "vi": "Kỷ lục là Venera mười ba. Làm ra để sống nửa tiếng, nó chạy ít nhất một trăm hai mươi bảy phút, rồi mới thua cái nóng.",
+   "vi_display": "Kỷ lục là Venera 13. Làm ra để sống nửa tiếng, nó chạy ít nhất 127 phút, rồi mới thua cái nóng.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "heat won",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "chup-ra-da",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So the doctors stopped touching, and took a kind of X-ray. The Magellan probe used radar to look through the clouds, and mapped ninety eight percent of the body.",
+   "display": "So the doctors stopped touching, and took a kind of X-ray. The Magellan probe used radar to look through the clouds, and mapped 98% of the body.",
+   "vi": "Vậy là bác sĩ thôi sờ, chuyển sang chụp kiểu X quang. Tàu Magellan dùng ra đa nhìn xuyên mây, vẽ được chín mươi tám phần trăm cơ thể.",
+   "vi_display": "Vậy là bác sĩ thôi sờ, chuyển sang chụp kiểu X quang. Tàu Magellan dùng ra đa nhìn xuyên mây, vẽ được 98% cơ thể.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "radar",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "mieng-nui",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One clue in those pictures waited thirty years. Then two scientists compared them by eye, and found a volcano's mouth that had doubled in eight months.",
+   "display": "One clue in those pictures waited 30 years. Then two scientists compared them by eye, and found a volcano's mouth that had doubled in 8 months.",
+   "vi": "Một manh mối trong đống ảnh ấy nằm chờ ba mươi năm. Rồi hai nhà khoa học dò bằng mắt, thấy một miệng núi lửa to gấp đôi sau tám tháng.",
+   "vi_display": "Một manh mối trong đống ảnh ấy nằm chờ 30 năm. Rồi hai nhà khoa học dò bằng mắt, thấy một miệng núi lửa to gấp đôi sau 8 tháng.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "doubled",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "dung-nham-moi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "In two other places, fresh rock seems to have poured out while the probe was watching. The patient is very likely still active inside.",
+   "display": "In two other places, fresh rock seems to have poured out while the probe was watching. The patient is very likely still active inside.",
+   "vi": "Ở hai chỗ khác, có vẻ đá mới đã trào ra lúc tàu đang ngó. Nhiều khả năng bên trong bệnh nhân vẫn còn hoạt động."
+  },
+  {
+   "id": "mui-la",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Then, the smell. In twenty twenty, one team reported phosphine in the clouds. On Earth, that gas comes from factories, and from certain microbes.",
+   "display": "Then, the smell. In 2020, one team reported phosphine in the clouds. On Earth, that gas comes from factories, and from certain microbes.",
+   "vi": "Rồi tới cái mùi. Năm hai không hai mươi, một nhóm báo có phốt phin trong mây. Trên Trái Đất, khí này đến từ nhà máy và vài loài vi khuẩn.",
+   "vi_display": "Rồi tới cái mùi. Năm 2020, một nhóm báo có phosphine trong mây. Trên Trái Đất, khí này đến từ nhà máy và vài loài vi khuẩn."
+  },
+  {
+   "id": "dau-hoi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Other teams checked the same data, and found nothing. The first team stands by its result. The chart gets a question mark.",
+   "display": "Other teams checked the same data, and found nothing. The first team stands by its result. The chart gets a question mark.",
+   "vi": "Các nhóm khác soi lại đúng dữ liệu đó, chẳng thấy gì. Nhóm đầu vẫn giữ kết quả. Bệnh án thêm một dấu hỏi."
+  },
+  {
+   "id": "nghi-mat-troi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Now, the diagnosis. The obvious suspect is the Sun. Venus sits closer, and gets almost twice as much light as we do.",
+   "display": "Now, the diagnosis. The obvious suspect is the Sun. Venus sits closer, and gets almost twice as much light as we do.",
+   "vi": "Giờ tới chẩn đoán. Nghi can dễ thấy nhất là Mặt Trời. Sao Kim ngồi gần hơn, nhận ánh sáng gần gấp đôi chúng ta."
+  },
+  {
+   "id": "ao-guong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But those bright clouds throw three quarters of it straight back. Venus actually soaks up less sunlight than Earth. The suspect goes home.",
+   "display": "But those bright clouds throw three quarters of it straight back. Venus actually soaks up less sunlight than Earth. The suspect goes home.",
+   "vi": "Nhưng lớp mây sáng kia hắt ngược ba phần tư nắng ra ngoài. Thật ra Sao Kim thấm ít nắng hơn Trái Đất. Nghi can được về nhà.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "straight back",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cai-chan",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So it isn't the fire. It's the blanket. The air is ninety six percent carbon dioxide, and heat can hardly find a way out.",
+   "display": "So it isn't the fire. It's the blanket. The air is 96% carbon dioxide, and heat can hardly find a way out.",
+   "vi": "Vậy không phải tại lửa. Tại cái chăn. Không khí có chín mươi sáu phần trăm là khí các bô níc, hơi nóng gần như không tìm được lối ra.",
+   "vi_display": "Vậy không phải tại lửa. Tại cái chăn. Không khí có 96% là CO₂, hơi nóng gần như không tìm được lối ra."
+  },
+  {
+   "id": "sau-tram-xe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Above every square meter of ground sit a thousand tons of gas. Picture six hundred cars, parked on one coffee table.",
+   "display": "Above every square meter of ground sit 1,000 tons of gas. Picture 600 cars, parked on one coffee table.",
+   "vi": "Trên mỗi mét vuông đất là một nghìn tấn khí. Cứ hình dung sáu trăm chiếc ô tô đậu trên một cái bàn trà.",
+   "vi_display": "Trên mỗi mét vuông đất là 1.000 tấn khí. Cứ hình dung 600 chiếc ô tô đậu trên một cái bàn trà.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "coffee table",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "chi-em",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Here is the strange part. This patient has a sister. Almost the same size, probably the same stuff, right next door. And she is perfectly fine.",
+   "display": "Here is the strange part. This patient has a sister. Almost the same size, probably the same stuff, right next door. And she is perfectly fine.",
+   "vi": "Chỗ này mới lạ. Bệnh nhân có một cô em. Cỡ gần bằng nhau, chắc cùng vật liệu, ở ngay sát vách. Mà cô em khỏe re.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "sister",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "vien-tao",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Treatment one is a pill. In nineteen sixty one, Carl Sagan suggested seeding the clouds with algae. They'd eat the carbon dioxide, and breathe out oxygen.",
+   "display": "Treatment one is a pill. In 1961, Carl Sagan suggested seeding the clouds with algae. They'd eat the carbon dioxide, and breathe out oxygen.",
+   "vi": "Cách một là uống thuốc. Năm một chín sáu mốt, Các Xây gần đề nghị gieo tảo li ti vào mây. Tảo ăn khí các bô níc, nhả ra ô xy.",
+   "vi_display": "Cách một là uống thuốc. Năm 1961, Carl Sagan đề nghị gieo tảo li ti vào mây. Tảo ăn CO₂, nhả ra oxy.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "pill",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tao-chay",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Later, he crossed it out himself. The air is far too thick. The carbon would pile up in all that oxygen, and burn straight back into carbon dioxide.",
+   "display": "Later, he crossed it out himself. The air is far too thick. The carbon would pile up in all that oxygen, and burn straight back into carbon dioxide.",
+   "vi": "Về sau, chính ông gạch bỏ nó. Không khí dày quá. Các bon sẽ chất đống giữa trời đầy ô xy, rồi cháy ngược lại thành khí các bô níc.",
+   "vi_display": "Về sau, chính ông gạch bỏ nó. Không khí dày quá. Carbon sẽ chất đống giữa trời đầy oxy, rồi cháy ngược lại thành CO₂."
+  },
+  {
+   "id": "cu-dam",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Treatment two is a punch. But even an asteroid seven hundred kilometers wide knocks away less than a thousandth of the air. That isn't medicine. That's a beating.",
+   "display": "Treatment two is a punch. But even an asteroid 700 kilometers wide knocks away less than a thousandth of the air. That isn't medicine. That's a beating.",
+   "vi": "Cách hai là đấm. Nhưng một tiểu hành tinh rộng bảy trăm ki lô mét cũng chỉ hất đi chưa tới một phần nghìn không khí. Đó không phải chữa bệnh. Đó là đánh người.",
+   "vi_display": "Cách hai là đấm. Nhưng một tiểu hành tinh rộng 700 km cũng chỉ hất đi chưa tới 1/1.000 không khí. Đó không phải chữa bệnh. Đó là đánh người.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "a punch",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "cay-vo",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The rock doctor wants to lock the gas into stone. Good chemistry. But you'd have to peel the whole planet, over a kilometer deep, and crush it.",
+   "display": "The rock doctor wants to lock the gas into stone. Good chemistry. But you'd have to peel the whole planet, over a kilometer deep, and crush it.",
+   "vi": "Bác sĩ đá muốn khóa khí vào đá. Hóa học thì đúng. Nhưng phải gọt vỏ cả hành tinh, sâu hơn một ki lô mét, rồi nghiền nát.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "peel",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "dung-mo",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The cloud doctor doesn't want to cut at all. Go up a little over fifty kilometers. The pressure is close to home, and people could stand the heat.",
+   "display": "The cloud doctor doesn't want to cut at all. Go up a little over 50 kilometers. The pressure is close to home, and people could stand the heat.",
+   "vi": "Bác sĩ mây thì không muốn mổ xẻ gì. Cứ lên cao hơn năm mươi ki lô mét một chút. Áp suất gần như ở nhà, nóng cũng vừa sức người.",
+   "vi_display": "Bác sĩ mây thì không muốn mổ xẻ gì. Cứ lên cao hơn 50 km một chút. Áp suất gần như ở nhà, nóng cũng vừa sức người."
+  },
+  {
+   "id": "bong-bay",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It has been tried, in a small way. In nineteen eighty five, two balloons drifted there for almost two days, a third of the way around the planet.",
+   "display": "It has been tried, in a small way. In 1985, two balloons drifted there for almost 2 days, a third of the way around the planet.",
+   "vi": "Đã có thử rồi, ở cỡ nhỏ. Năm một chín tám lăm, hai quả bóng trôi trên đó gần hai ngày, đi một phần ba vòng hành tinh.",
+   "vi_display": "Đã có thử rồi, ở cỡ nhỏ. Năm 1985, hai quả bóng trôi trên đó gần 2 ngày, đi 1/3 vòng hành tinh."
+  },
+  {
+   "id": "phong-khach",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The air of Venus is so heavy that ordinary breathing air floats in it. You wouldn't hang under the balloon. You'd live inside it.",
+   "display": "The air of Venus is so heavy that ordinary breathing air floats in it. You wouldn't hang under the balloon. You'd live inside it.",
+   "vi": "Không khí Sao Kim nặng tới mức khí thở bình thường cũng nổi trong đó. Bạn khỏi treo dưới quả bóng. Bạn ở luôn bên trong."
+  },
+  {
+   "id": "ban-cong",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You could step onto the balcony in an oxygen mask and an acid proof coat. No pressure suit. Just hold on to your phone.",
+   "display": "You could step onto the balcony in an oxygen mask and an acid proof coat. No pressure suit. Just hold on to your phone.",
+   "vi": "Bạn ra ban công với mặt nạ ô xy và áo chống axit là được. Khỏi cần đồ du hành. Chỉ nhớ giữ chặt điện thoại.",
+   "vi_display": "Bạn ra ban công với mặt nạ oxy và áo chống axit là được. Khỏi cần đồ du hành. Chỉ nhớ giữ chặt điện thoại.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "phone",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khong-chua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It may be the best idea anyone has. But the fever stays. So the surgeon stands up, and asks for a very large umbrella.",
+   "display": "It may be the best idea anyone has. But the fever stays. So the surgeon stands up, and asks for a very large umbrella.",
+   "vi": "Có lẽ đây là ý hay nhất từng có. Nhưng cơn sốt còn nguyên. Thế là bác sĩ phẫu thuật đứng dậy, xin một cái ô thật to."
+  },
+  {
+   "id": "canh-bao",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "From here on, everything is a plan on paper. The physics is allowed. The tools don't exist, and neither does the money.",
+   "display": "From here on, everything is a plan on paper. The physics is allowed. The tools don't exist, and neither does the money.",
+   "vi": "Từ đây trở đi, mọi thứ chỉ là kế hoạch trên giấy. Vật lý thì cho phép. Dụng cụ chưa có, tiền cũng chưa."
+  },
+  {
+   "id": "cai-o",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Step one, take away the Sun. A shade opens a million kilometers from Venus, as wide as two Earths side by side.",
+   "display": "Step one, take away the Sun. A shade opens a million kilometers from Venus, as wide as two Earths side by side.",
+   "vi": "Bước một, cất Mặt Trời đi. Một tấm che bung ra cách Sao Kim một triệu ki lô mét, rộng bằng hai Trái Đất đặt cạnh nhau.",
+   "vi_display": "Bước 1, cất Mặt Trời đi. Một tấm che bung ra cách Sao Kim 1 triệu km, rộng bằng 2 Trái Đất đặt cạnh nhau.",
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "opens",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "toi-dan",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Down on the ground, the orange sky goes out. Heat keeps leaking into space, and nothing replaces it. The red line finally moves down.",
+   "display": "Down on the ground, the orange sky goes out. Heat keeps leaking into space, and nothing replaces it. The red line finally moves down.",
+   "vi": "Dưới mặt đất, bầu trời cam tắt đi. Nhiệt vẫn rỉ ra không gian, mà không có gì bù vào. Vạch đỏ cuối cùng cũng đi xuống.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "goes out",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hai-tram-nam",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "But slowly. On paper, cooling a blanket this thick takes about two hundred years. The surgeon grows old. Someone else picks up the chart.",
+   "display": "But slowly. On paper, cooling a blanket this thick takes about 200 years. The surgeon grows old. Someone else picks up the chart.",
+   "vi": "Nhưng chậm lắm. Trên giấy, làm nguội cái chăn dày cỡ này mất chừng hai trăm năm. Bác sĩ già đi. Người khác cầm tiếp bệnh án.",
+   "vi_display": "Nhưng chậm lắm. Trên giấy, làm nguội cái chăn dày cỡ này mất chừng 200 năm. Bác sĩ già đi. Người khác cầm tiếp bệnh án.",
+   "hold": 0.9
+  },
+  {
+   "id": "giot-dau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then, below thirty one degrees, a drop lands on your helmet. It is raining on Venus, all the way down. It isn't water. It's the air.",
+   "display": "Then, below 31 degrees, a drop lands on your helmet. It is raining on Venus, all the way down. It isn't water. It's the air.",
+   "vi": "Rồi dưới ba mươi mốt độ, một giọt rơi lên mũ bạn. Trên Sao Kim đang mưa, mưa tới tận đất. Không phải nước. Đó là không khí.",
+   "vi_display": "Rồi dưới 31 độ, một giọt rơi lên mũ bạn. Trên Sao Kim đang mưa, mưa tới tận đất. Không phải nước. Đó là không khí.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "a drop",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bien-khi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It rains for decades. Craters become lakes, and lakes become one sea, about eight hundred meters deep. You are sailing on the sky.",
+   "display": "It rains for decades. Craters become lakes, and lakes become one sea, about 800 meters deep. You are sailing on the sky.",
+   "vi": "Mưa suốt mấy chục năm. Hố thành hồ, hồ thành một biển, sâu chừng tám trăm mét. Bạn đang chèo thuyền trên bầu trời.",
+   "vi_display": "Mưa suốt mấy chục năm. Hố thành hồ, hồ thành một biển, sâu chừng 800 mét. Bạn đang chèo thuyền trên bầu trời.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "sailing",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "dong-cung",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "At fifty seven below zero, the sea turns hard. The crushing air is now dry ice, six hundred and fifty meters thick. The fever is gone.",
+   "display": "At 57 below zero, the sea turns hard. The crushing air is now dry ice, 650 meters thick. The fever is gone.",
+   "vi": "Tới âm năm mươi bảy độ, biển hóa cứng. Bầu khí đè người ấy giờ là băng khô, dày sáu trăm năm mươi mét. Hết sốt.",
+   "vi_display": "Tới âm 57 độ, biển hóa cứng. Bầu khí đè người ấy giờ là băng khô, dày 650 mét. Hết sốt.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "turns hard",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "khong-ai-mung",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nobody claps. The disease isn't cured. It's lying on the floor. Open the shade, and sooner or later all of it climbs back.",
+   "display": "Nobody claps. The disease isn't cured. It's lying on the floor. Open the shade, and sooner or later all of it climbs back.",
+   "vi": "Không ai vỗ tay. Bệnh đã khỏi đâu. Nó nằm dưới sàn thôi. Mở tấm che ra, sớm muộn gì tất cả lại bò lên.",
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "on the floor",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "chon-bang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Cover it up, says the rock doctor, and go home. The cloud doctor just holds up the X-ray. There are volcanoes under there.",
+   "display": "Cover it up, says the rock doctor, and go home. The cloud doctor just holds up the X-ray. There are volcanoes under there.",
+   "vi": "Đậy lại rồi về, bác sĩ đá nói. Bác sĩ mây chỉ giơ tấm phim lên. Dưới đó có núi lửa.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "volcanoes",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "qua-cau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So the ice has to leave. Rolled into one ball, it would be eight hundred and thirty kilometers wide. That's a small world.",
+   "display": "So the ice has to leave. Rolled into one ball, it would be 830 kilometers wide. That's a small world.",
+   "vi": "Vậy băng phải đi. Vo hết lại thành một quả thì rộng tám trăm ba mươi ki lô mét. Đó là cả một thế giới nhỏ.",
+   "vi_display": "Vậy băng phải đi. Vo hết lại thành một quả thì rộng 830 km. Đó là cả một thế giới nhỏ.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Rolled",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "kim-tu-thap",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Say your machine throws one Great Pyramid of ice into space every second, day and night. You'd be done in about two thousand five hundred years.",
+   "display": "Say your machine throws one Great Pyramid of ice into space every second, day and night. You'd be done in about 2,500 years.",
+   "vi": "Giả sử máy của bạn mỗi giây ném một kim tự tháp Khê ốp bằng băng lên trời, suốt ngày đêm. Khoảng hai nghìn năm trăm năm thì xong.",
+   "vi_display": "Giả sử máy của bạn mỗi giây ném một kim tự tháp Kheops bằng băng lên trời, suốt ngày đêm. Khoảng 2.500 năm thì xong.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "throws",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hoa-don",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Here is the bill. Each throw costs all the sunlight that falls on the whole planet in that second. That's why this takes thousands of years.",
+   "display": "Here is the bill. Each throw costs all the sunlight that falls on the whole planet in that second. That's why this takes thousands of years.",
+   "vi": "Đây là hóa đơn. Mỗi cú ném tốn hết toàn bộ nắng rọi xuống cả hành tinh trong giây đó. Vì vậy ca này mất hàng nghìn năm."
+  },
+  {
+   "id": "ni-to",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "What's left is nitrogen, about twice as much as over your head. And thirst. All the water in the old air would make a puddle three centimeters deep.",
+   "display": "What's left is nitrogen, about twice as much as over your head. And thirst. All the water in the old air would make a puddle 3 centimeters deep.",
+   "vi": "Còn lại ni tơ, chừng gấp đôi trên đầu bạn. Và cơn khát. Hết thảy nước trong bầu khí cũ chỉ đủ một vũng sâu ba xăng ti mét.",
+   "vi_display": "Còn lại nitơ, chừng gấp đôi trên đầu bạn. Và cơn khát. Hết thảy nước trong bầu khí cũ chỉ đủ một vũng sâu 3 cm.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "puddle",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "nguoi-hien",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The surgeon suggests a donor, Enceladus, an icy moon of Saturn. But there is an ocean inside, and nobody has checked if it's empty.",
+   "display": "The surgeon suggests a donor, Enceladus, an icy moon of Saturn. But there is an ocean inside, and nobody has checked if it's empty.",
+   "vi": "Bác sĩ phẫu thuật tìm người hiến, En xê la đút, mặt trăng băng của Sao Thổ. Nhưng bên trong có biển, chưa ai kiểm xem có ai ở không.",
+   "vi_display": "Bác sĩ phẫu thuật tìm người hiến, Enceladus, mặt trăng băng của Sao Thổ. Nhưng bên trong có biển, chưa ai kiểm xem có ai ở không."
+  },
+  {
+   "id": "trieu-sao-choi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Comets, then. A tenth of Earth's oceans takes about a million of them, each ten kilometers wide. One delivery a day, for almost three thousand years.",
+   "display": "Comets, then. A tenth of Earth's oceans takes about 1 million of them, each 10 kilometers wide. One delivery a day, for almost 3,000 years.",
+   "vi": "Vậy thì sao chổi. Một phần mười biển Trái Đất cần chừng một triệu ngôi, mỗi ngôi rộng mười ki lô mét. Mỗi ngày giao một chuyến, gần ba nghìn năm.",
+   "vi_display": "Vậy thì sao chổi. 1/10 biển Trái Đất cần chừng 1 triệu ngôi, mỗi ngôi rộng 10 km. Mỗi ngày giao một chuyến, gần 3.000 năm.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "Comets",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "mach-cham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "That leaves the slow pulse. Spinning the planet up to our speed would cost six times more energy than throwing away all that ice.",
+   "display": "That leaves the slow pulse. Spinning the planet up to our speed would cost 6 times more energy than throwing away all that ice.",
+   "vi": "Còn lại cái mạch chậm. Quay hành tinh nhanh bằng ta tốn năng lượng gấp sáu lần ném hết chỗ băng kia.",
+   "vi_display": "Còn lại cái mạch chậm. Quay hành tinh nhanh bằng ta tốn năng lượng gấp 6 lần ném hết chỗ băng kia."
+  },
+  {
+   "id": "guong-sang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Don't touch the heart, says the surgeon. Hang mirrors, and make a morning and an evening. Treat the day, and leave the planet alone.",
+   "display": "Don't touch the heart, says the surgeon. Hang mirrors, and make a morning and an evening. Treat the day, and leave the planet alone.",
+   "vi": "Đừng đụng vào tim, bác sĩ phẫu thuật nói. Treo gương lên, làm ra buổi sáng và buổi chiều. Chữa cái ngày thôi, để hành tinh yên.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "morning",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cong-so",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Add it up. More than five thousand years, if nothing goes wrong. Start on the day humans invented writing, and you'd still not be finished.",
+   "display": "Add it up. More than 5,000 years, if nothing goes wrong. Start on the day humans invented writing, and you'd still not be finished.",
+   "vi": "Cộng lại. Hơn năm nghìn năm, nếu không trục trặc gì. Bắt đầu đúng hôm loài người nghĩ ra chữ viết, thì tới giờ vẫn chưa xong.",
+   "vi_display": "Cộng lại. Hơn 5.000 năm, nếu không trục trặc gì. Bắt đầu đúng hôm loài người nghĩ ra chữ viết, thì tới giờ vẫn chưa xong."
+  },
+  {
+   "id": "sang-mai",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And then, one mild morning, waves on a beach. You still need a mask, because nobody has made the oxygen yet. But you can take off your shoes.",
+   "display": "And then, one mild morning, waves on a beach. You still need a mask, because nobody has made the oxygen yet. But you can take off your shoes.",
+   "vi": "Rồi một sáng êm trời, sóng vỗ bờ. Bạn vẫn phải đeo mặt nạ, vì chưa ai làm ra ô xy. Nhưng bạn cởi giày được rồi.",
+   "vi_display": "Rồi một sáng êm trời, sóng vỗ bờ. Bạn vẫn phải đeo mặt nạ, vì chưa ai làm ra oxy. Nhưng bạn cởi giày được rồi.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "waves",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "ai-tra",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "It's a beautiful operation, and nobody will pay for it just to get a second beach. So why do scientists keep coming back to this bed?",
+   "display": "It's a beautiful operation, and nobody will pay for it just to get a second beach. So why do scientists keep coming back to this bed?",
+   "vi": "Một ca mổ đẹp, mà chẳng ai trả tiền chỉ để có thêm một bãi biển. Vậy sao các nhà khoa học cứ quay lại giường bệnh này?"
+  },
+  {
+   "id": "vach-xanh-lai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Look at the thermometer again. The blue mark sits at fifteen degrees. You may have guessed that was Venus, before it got sick.",
+   "display": "Look at the thermometer again. The blue mark sits at 15 degrees. You may have guessed that was Venus, before it got sick.",
+   "vi": "Nhìn lại nhiệt kế đi. Vạch xanh nằm ở mười lăm độ. Chắc bạn đoán đó là Sao Kim, hồi chưa đổ bệnh.",
+   "vi_display": "Nhìn lại nhiệt kế đi. Vạch xanh nằm ở 15 độ. Chắc bạn đoán đó là Sao Kim, hồi chưa đổ bệnh.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "blue mark",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "tuoi-tho",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Maybe. Some climate models give young Venus a shallow sea, thick white clouds, and mild weather, for almost three billion years.",
+   "display": "Maybe. Some climate models give young Venus a shallow sea, thick white clouds, and mild weather, for almost 3 billion years.",
+   "vi": "Có thể. Vài mô hình khí hậu cho Sao Kim thuở trẻ một biển nông, mây trắng dày, thời tiết dịu, gần ba tỉ năm.",
+   "vi_display": "Có thể. Vài mô hình khí hậu cho Sao Kim thuở trẻ một biển nông, mây trắng dày, thời tiết dịu, gần 3 tỉ năm."
+  },
+  {
+   "id": "chua-tung",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Other models disagree. The steam never became rain, and Venus was hot from birth. A recent study of its gases agrees. Nobody knows yet.",
+   "display": "Other models disagree. The steam never became rain, and Venus was hot from birth. A recent study of its gases agrees. Nobody knows yet.",
+   "vi": "Mô hình khác không chịu. Hơi nước chưa từng thành mưa, Sao Kim nóng từ lúc lọt lòng. Một nghiên cứu mới về khí của nó cũng nghiêng về phía ấy. Chưa ai biết chắc."
+  },
+  {
+   "id": "cua-ai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "But the mark was never about Venus. The doctors brought this thermometer from home. Fifteen degrees is Earth.",
+   "display": "But the mark was never about Venus. The doctors brought this thermometer from home. 15 degrees is Earth.",
+   "vi": "Nhưng vạch ấy chưa bao giờ nói về Sao Kim. Các bác sĩ mang nhiệt kế này từ nhà đi. Mười lăm độ là Trái Đất.",
+   "vi_display": "Nhưng vạch ấy chưa bao giờ nói về Sao Kim. Các bác sĩ mang nhiệt kế này từ nhà đi. 15 độ là Trái Đất.",
+   "hold": 1.3,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "is Earth",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "cung-cai-chan",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And Earth owns almost the same blanket. By one classic estimate, nearly as much carbon dioxide as Venus. Ours is just put away, in limestone and seashells.",
+   "display": "And Earth owns almost the same blanket. By one classic estimate, nearly as much carbon dioxide as Venus. Ours is just put away, in limestone and seashells.",
+   "vi": "Mà Trái Đất cũng có cái chăn gần y hệt. Theo một ước tính kinh điển, gần bằng số khí các bô níc của Sao Kim. Của ta chỉ được cất trong đá vôi, vỏ sò.",
+   "vi_display": "Mà Trái Đất cũng có cái chăn gần y hệt. Theo một ước tính kinh điển, gần bằng số CO₂ của Sao Kim. Của ta chỉ được cất trong đá vôi, vỏ sò."
+  },
+  {
+   "id": "thuoc-moi-ngay",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Rain pulls it out of the air. Rivers carry it down. The sea lays it on the floor, as stone. Earth takes this medicine every day.",
+   "display": "Rain pulls it out of the air. Rivers carry it down. The sea lays it on the floor, as stone. Earth takes this medicine every day.",
+   "vi": "Mưa kéo nó ra khỏi không khí. Sông chở nó xuống. Biển trải nó dưới đáy, thành đá. Ngày nào Trái Đất cũng uống liều thuốc ấy."
+  },
+  {
+   "id": "nang-gia",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But the Sun is slowly getting brighter. In a billion years, maybe more, models say the seas will start to leave. Then the medicine runs out.",
+   "display": "But the Sun is slowly getting brighter. In 1 billion years, maybe more, models say the seas will start to leave. Then the medicine runs out.",
+   "vi": "Nhưng Mặt Trời đang sáng dần lên. Một tỉ năm nữa, có khi lâu hơn, mô hình nói biển sẽ bắt đầu bỏ đi. Lúc đó hết thuốc.",
+   "vi_display": "Nhưng Mặt Trời đang sáng dần lên. 1 tỉ năm nữa, có khi lâu hơn, mô hình nói biển sẽ bắt đầu bỏ đi. Lúc đó hết thuốc.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "brighter",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "con-lau",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "That's longer than there have been animals. The warming of today is a different thing. We are the ones causing it, and it can't wait a billion years.",
+   "display": "That's longer than there have been animals. The warming of today is a different thing. We are the ones causing it, and it can't wait a billion years.",
+   "vi": "Khoảng đó còn dài hơn cả lịch sử loài vật. Chuyện nóng lên hôm nay thì khác. Chính chúng ta đang gây ra nó, và nó không chờ được một tỉ năm."
+  },
+  {
+   "id": "cai-o-nho",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Still, look at the surgeon's tray. A shade, for a planet with too much Sun. Earth wouldn't need to go dark. Just hold back one ray in ten.",
+   "display": "Still, look at the surgeon's tray. A shade, for a planet with too much Sun. Earth wouldn't need to go dark. Just hold back one ray in ten.",
+   "vi": "Dù vậy, nhìn xem trên khay mổ có gì. Một tấm che, cho hành tinh thừa nắng. Trái Đất đâu cần tối hẳn. Chỉ giữ lại một tia trong mười.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "A shade",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "lich-kham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So the checkups go on. Three new probes are planned for the early twenty thirties. One should fall right through the clouds, tasting the air.",
+   "display": "So the checkups go on. Three new probes are planned for the early 2030s. One should fall right through the clouds, tasting the air.",
+   "vi": "Nên việc khám vẫn tiếp tục. Ba tàu mới được lên kế hoạch cho đầu thập niên hai không ba mươi. Một chiếc sẽ rơi xuyên mây, vừa rơi vừa nếm không khí.",
+   "vi_display": "Nên việc khám vẫn tiếp tục. Ba tàu mới được lên kế hoạch cho đầu thập niên 2030. Một chiếc sẽ rơi xuyên mây, vừa rơi vừa nếm không khí."
+  },
+  {
+   "id": "hoc-nghe",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nobody will operate on Venus in your lifetime. But this is how doctors learn. You sit with the patient you can't help yet, to be ready for the one you can.",
+   "display": "Nobody will operate on Venus in your lifetime. But this is how doctors learn. You sit with the patient you can't help yet, to be ready for the one you can.",
+   "vi": "Trong đời bạn, sẽ không ai mổ cho Sao Kim. Nhưng bác sĩ học nghề như vậy đó. Ngồi bên người bệnh mình chưa giúp được, để sẵn sàng cho người mình giúp được."
+  },
+  {
+   "id": "muoi-lam",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The thermometer goes in through the clouds. Minus five. Ten. Fifteen. Right on the blue mark, and nothing breaks. See you again in a hundred million years.",
+   "display": "The thermometer goes in through the clouds. −5. 10. 15. Right on the blue mark, and nothing breaks. See you again in 100 million years.",
+   "vi": "Nhiệt kế cắm xuyên qua lớp mây. Âm năm. Mười. Mười lăm. Đúng vạch xanh, và không có gì vỡ. Hẹn gặp lại sau một trăm triệu năm.",
+   "vi_display": "Nhiệt kế cắm xuyên qua lớp mây. −5. 10. 15. Đúng vạch xanh, và không có gì vỡ. Hẹn gặp lại sau 100 triệu năm.",
+   "hold": 1.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "The thermometer",
+     "volume": 0.22
+    },
+    {
+     "type": "confirm-bright",
+     "at": "blue mark",
+     "volume": 0.26
+    }
+   ]
+  }
+ ]
+}

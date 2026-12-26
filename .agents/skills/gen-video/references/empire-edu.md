@@ -88,6 +88,6 @@ Không đổi chủ đề bằng cách thay lời đọc rồi giữ hình, số
 - Với HTML, tua lùi rồi tới cùng mốc phải ra cùng khung; kiểm đường vẽ không bị đứt khi camera scale. `vector-effect: non-scaling-stroke` có thể làm dash không khớp độ dài path đã đo.
 - Mở lại MP4 đã mã hóa, giải mã toàn file, xem chuỗi khung hình có timestamp; kiểm âm thanh, lời và mốc phụ đề. Không lấy số test hoặc độ đổi pixel thay cho đánh giá diễn biến hình.
 - Giọng dùng lại cache chỉ khi kịch bản trùng; không ép kịch bản mới vào audio cũ. Ghi giọng thực từ build metadata. Nếu mốc từ ước lượng, không nhận là đã căn chuẩn từng từ.
-- Render/test lần lượt theo quy tắc RAM của máy. Không tự mở nhiều worker để nhanh hơn.
-- Thư mục giao video hiện tại: `H:/My Drive/VIDEO GEN EMPIRE`. Đặt tên có chủ đề/phiên bản, không ghi đè bản đã duyệt; đọc lại và so hash bản chép. Không nhận là Drive đã đồng bộ lên cloud chỉ từ việc chép ổ H: thành công.
+- Render/test theo quy tắc RAM của máy; được chạy song song khi còn đủ RAM. Không tự mở nhiều worker để nhanh hơn.
+- Giao video tại `output/` trên máy. Chỉ chép lên `H:/My Drive/VIDEO GEN EMPIRE` khi người dùng yêu cầu cho video đó. Khi chép: đặt tên có chủ đề/phiên bản, không ghi đè bản đã duyệt; đọc lại và so hash bản chép. Không nhận là Drive đã đồng bộ lên cloud chỉ từ việc chép ổ H: thành công.
 - Mẫu mới là bản thử cho tới khi người dùng duyệt. Mức chất lượng là mục tiêu phải kiểm từng video; không hứa một template bảo đảm mọi chủ đề tự động tốt như nhau.

@@ -1,0 +1,1059 @@
+{
+ "title": "What If We Launched Nuclear Waste Into the Sun?",
+ "slug": "yt-rac-hat-nhan",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "D",
+  "bpm": 94,
+  "lead": "bell",
+  "seed": 2004
+ },
+ "lang": "en",
+ "scenes": [
+  {
+   "id": "dong-cua",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nobody will sign for this parcel. And your shift does not end until somebody does.",
+   "display": "Nobody will sign for this parcel. And your shift does not end until somebody does.",
+   "vi": "Không ai chịu ký nhận gói hàng này. Mà chưa có người ký thì ca làm của bạn chưa hết.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "Nobody",
+     "volume": 0.3
+    },
+    {
+     "type": "wood-hit-medium",
+     "at": "this parcel",
+     "volume": 0.28
+    },
+    {
+     "type": "thud-dull",
+     "at": "somebody does",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "lo-nhin",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You knock on every door in town. People look at you, then at the yellow label, and suddenly nobody is home.",
+   "display": "You knock on every door in town. People look at you, then at the yellow label, and suddenly nobody is home.",
+   "vi": "Bạn gõ hết cửa này tới cửa khác. Người ta nhìn bạn, nhìn cái nhãn vàng, rồi tự dưng chẳng ai có nhà.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "knock on",
+     "volume": 0.28
+    },
+    {
+     "type": "click-mechanical",
+     "at": "suddenly",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vet-nhoe",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The label is not much help. The sender is a power station. But where the address should be, there is only an orange smudge.",
+   "display": "The label is not much help. The sender is a power station. But where the address should be, there is only an orange smudge.",
+   "vi": "Cái nhãn cũng chẳng giúp được gì. Người gửi là một nhà máy điện. Còn chỗ ghi địa chỉ thì chỉ có một vết lem màu cam.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "there is only",
+     "volume": 0.22
+    },
+    {
+     "type": "question-curious",
+     "at": "orange smudge",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ben-trong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Inside are metal rods, full of small black pellets. For a few years, they boiled water to make electricity. Now they are far more dangerous than when they were new.",
+   "display": "Inside are metal rods, full of small black pellets. For a few years, they boiled water to make electricity. Now they are far more dangerous than when they were new.",
+   "vi": "Bên trong là những thanh kim loại nhồi đầy viên nhỏ màu đen. Chúng đã đun nước vài năm để làm ra điện. Giờ chúng nguy hiểm hơn hẳn lúc còn mới.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "Inside",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ba-phut",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Without the walls of this box, standing right beside it could kill you in about three minutes. So please do not open the parcel.",
+   "display": "Without the walls of this box, standing right beside it could kill you in about 3 minutes. So please do not open the parcel.",
+   "vi": "Không có lớp vỏ này, chỉ cần đứng sát bên khoảng ba phút là đủ mất mạng. Nên làm ơn đừng mở gói hàng.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "do not open",
+     "volume": 0.28
+    },
+    {
+     "type": "warning-alert",
+     "at": "three minutes",
+     "volume": 0.2
+    }
+   ],
+   "vi_display": "Không có lớp vỏ này, chỉ cần đứng sát bên khoảng 3 phút là đủ mất mạng. Nên làm ơn đừng mở gói hàng."
+  },
+  {
+   "id": "vo-day",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "With the walls on, it is almost boring. Thick steel and concrete stop nearly everything. Workers walk past these every day.",
+   "display": "With the walls on, it is almost boring. Thick steel and concrete stop nearly everything. Workers walk past these every day.",
+   "vi": "Còn nguyên vỏ thì nó gần như chán ngắt. Thép và bê tông dày chặn hầu hết mọi thứ. Công nhân đi ngang nó mỗi ngày.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "Thick steel",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gang-tay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Most nuclear waste is not like this. About ninety-five percent of it is weak stuff. Gloves. Filters. Broken concrete.",
+   "display": "Most nuclear waste is not like this. About 95% of it is weak stuff. Gloves. Filters. Broken concrete.",
+   "vi": "Phần lớn rác hạt nhân đâu có như thế này. Khoảng chín mươi lăm phần trăm là loại yếu. Găng tay. Tấm lọc. Bê tông vụn.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "Gloves",
+     "volume": 0.22
+    },
+    {
+     "type": "pop-organic",
+     "at": "Filters",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-organic",
+     "at": "Broken",
+     "volume": 0.2
+    }
+   ],
+   "vi_display": "Phần lớn rác hạt nhân đâu có như thế này. Khoảng 95% là loại yếu. Găng tay. Tấm lọc. Bê tông vụn."
+  },
+  {
+   "id": "goc-nho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Your parcel is from the last one percent. It is tiny, and it holds most of the radioactivity.",
+   "display": "Your parcel is from the last 1%. It is tiny, and it holds most of the radioactivity.",
+   "vi": "Gói của bạn thuộc một phần trăm cuối cùng. Nó bé tí, mà giữ phần lớn phóng xạ.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "last one percent",
+     "volume": 0.2
+    }
+   ],
+   "vi_display": "Gói của bạn thuộc 1% cuối cùng. Nó bé tí, mà giữ phần lớn phóng xạ."
+  },
+  {
+   "id": "khoi-lon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The world has made about four hundred and fifty thousand tonnes of this fuel. Pressed into one solid block, it would only be as tall as a twelve-floor building.",
+   "display": "The world has made about 450,000 tonnes of this fuel. Pressed into one solid block, it would only be as tall as a 12-floor building.",
+   "vi": "Cả thế giới đã thải ra khoảng bốn trăm năm mươi nghìn tấn nhiên liệu này. Ép thành một khối đặc, nó chỉ cao bằng tòa nhà mười hai tầng.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "solid block",
+     "volume": 0.3
+    }
+   ],
+   "vi_display": "Cả thế giới đã thải ra khoảng 450.000 tấn nhiên liệu này. Ép thành một khối đặc, nó chỉ cao bằng tòa nhà 12 tầng."
+  },
+  {
+   "id": "dong-ho-da",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The real problem is time. The wildest part fades in a few hundred years. The rest needs a hundred thousand years, or more, to be as calm as natural ore.",
+   "display": "The real problem is time. The wildest part fades in a few hundred years. The rest needs 100,000 years, or more, to be as calm as natural ore.",
+   "vi": "Rắc rối thật sự là thời gian. Phần dữ dội nhất tắt dần trong vài trăm năm. Phần còn lại cần một trăm nghìn năm, hoặc hơn, mới dịu bằng quặng tự nhiên.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "is time",
+     "volume": 0.25
+    },
+    {
+     "type": "whoosh-deep",
+     "at": "hundred thousand",
+     "volume": 0.25
+    }
+   ],
+   "vi_display": "Rắc rối thật sự là thời gian. Phần dữ dội nhất tắt dần trong vài trăm năm. Phần còn lại cần 100.000 năm, hoặc hơn, mới dịu bằng quặng tự nhiên."
+  },
+  {
+   "id": "nhin-len",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So you have a box that must wait longer than any country has ever lasted. You look left. You look right. And then, you look up.",
+   "display": "So you have a box that must wait longer than any country has ever lasted. You look left. You look right. And then, you look up.",
+   "vi": "Vậy là bạn có một cái hộp phải chờ lâu hơn tuổi thọ của mọi quốc gia. Bạn nhìn trái. Bạn nhìn phải. Rồi bạn nhìn lên trời.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "look left",
+     "volume": 0.18
+    },
+    {
+     "type": "whoosh-swish-large",
+     "at": "look right",
+     "volume": 0.18
+    },
+    {
+     "type": "reveal-zen",
+     "at": "you look up",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "nut-bam",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It is a beautiful idea. Put it on a rocket. Press one button. A loud noise, a small cloud, and it is nobody's problem.",
+   "display": "It is a beautiful idea. Put it on a rocket. Press one button. A loud noise, a small cloud, and it is nobody's problem.",
+   "vi": "Ý tưởng đẹp quá. Đặt nó lên tên lửa. Bấm một nút. Một tiếng nổ lớn, một cụm khói nhỏ, và chẳng còn là chuyện của ai.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "one button",
+     "volume": 0.3
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "loud noise",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "cuoc-phi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "First, the postage. One kilogram to a low orbit costs around three thousand dollars. That is cheap. It used to be far worse.",
+   "display": "First, the postage. One kilogram to a low orbit costs around $3,000. That is cheap. It used to be far worse.",
+   "vi": "Trước hết là cước phí. Một ki lô gam lên quỹ đạo thấp tốn khoảng ba nghìn đô la. Thế là rẻ rồi. Hồi trước còn đắt hơn nhiều.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "three thousand",
+     "volume": 0.3
+    }
+   ],
+   "vi_display": "Trước hết là cước phí. Một ki lô gam lên quỹ đạo thấp tốn khoảng 3.000 đô la. Thế là rẻ rồi. Hồi trước còn đắt hơn nhiều."
+  },
+  {
+   "id": "nghin-ti",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "But three hundred and twenty-two thousand tonnes of fuel are waiting in storage. The postage is almost one trillion dollars. And that is without a box.",
+   "display": "But 322,000 tonnes of fuel are waiting in storage. The postage is almost $1 trillion. And that is without a box.",
+   "vi": "Nhưng có tới ba trăm hai mươi hai nghìn tấn nhiên liệu đang nằm kho. Tiền cước gần một nghìn tỉ đô la. Ấy là còn chưa tính cái hộp.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "one trillion",
+     "volume": 0.32
+    },
+    {
+     "type": "record-scratch",
+     "at": "without a box",
+     "volume": 0.18
+    }
+   ],
+   "vi_display": "Nhưng có tới 322.000 tấn nhiên liệu đang nằm kho. Tiền cước gần 1.000 tỉ đô la. Ấy là còn chưa tính cái hộp."
+  },
+  {
+   "id": "cai-hop",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "It needs a box. And a good box can weigh ten times more than the fuel inside. You would mostly pay to launch walls.",
+   "display": "It needs a box. And a good box can weigh ten times more than the fuel inside. You would mostly pay to launch walls.",
+   "vi": "Nó phải có hộp. Mà hộp tử tế có thể nặng gấp mười lần nhiên liệu bên trong. Hóa ra bạn trả tiền chủ yếu để phóng mấy bức tường.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "good box",
+     "volume": 0.3
+    },
+    {
+     "type": "bass-impact",
+     "at": "launch walls",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nam-nghin",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Fine. Forget the money, and forget the box. Rent one of the most powerful rockets there is. You need about five thousand flights.",
+   "display": "Fine. Forget the money, and forget the box. Rent one of the most powerful rockets there is. You need about 5,000 flights.",
+   "vi": "Thôi được. Quên chuyện tiền, quên luôn cái hộp. Thuê một trong những tên lửa khỏe nhất đi. Bạn cần khoảng năm nghìn chuyến.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "five thousand",
+     "volume": 0.3
+    }
+   ],
+   "vi_display": "Thôi được. Quên chuyện tiền, quên luôn cái hộp. Thuê một trong những tên lửa khỏe nhất đi. Bạn cần khoảng 5.000 chuyến."
+  },
+  {
+   "id": "muoi-lam-nam",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In twenty twenty-five, the world launched about three hundred and thirty rockets. That makes fifteen years of every rocket on Earth, carrying only this.",
+   "display": "In 2025, the world launched about 330 rockets. That makes 15 years of every rocket on Earth, carrying only this.",
+   "vi": "Năm hai nghìn không trăm hai mươi lăm, cả thế giới phóng khoảng ba trăm ba mươi tên lửa. Vậy là mười lăm năm, mọi tên lửa chỉ chở mỗi thứ này.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "every rocket",
+     "volume": 0.25
+    }
+   ],
+   "vi_display": "Năm 2025, cả thế giới phóng khoảng 330 tên lửa. Vậy là 15 năm, mọi tên lửa chỉ chở mỗi thứ này."
+  },
+  {
+   "id": "mot-phan-hai-lam",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Rockets sometimes break. That year, about one in twenty-five did. In five thousand flights, that is two hundred lost parcels. With the most reliable rocket today, more than a dozen.",
+   "display": "Rockets sometimes break. That year, about 1 in 25 did. In 5,000 flights, that is 200 lost parcels. With the most reliable rocket today, more than a dozen.",
+   "vi": "Mà tên lửa thỉnh thoảng cũng hỏng. Năm đó, cứ hai mươi lăm chuyến thì hỏng một. Năm nghìn chuyến là mất hai trăm gói. Dùng loại đáng tin nhất hiện nay thì vẫn mất hơn chục.",
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "sometimes break",
+     "volume": 0.2
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "That year",
+     "volume": 0.22
+    }
+   ],
+   "vi_display": "Mà tên lửa thỉnh thoảng cũng hỏng. Năm đó, cứ 25 chuyến thì hỏng một. 5.000 chuyến là mất 200 gói. Dùng loại đáng tin nhất hiện nay thì vẫn mất hơn chục."
+  },
+  {
+   "id": "nam-64",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "This has happened. In nineteen sixty-four, a satellite with a nuclear battery fell back. It burned up, and left about one kilogram of plutonium in the air.",
+   "display": "This has happened. In 1964, a satellite with a nuclear battery fell back. It burned up, and left about one kilogram of plutonium in the air.",
+   "vi": "Chuyện này từng xảy ra. Năm một chín sáu tư, một vệ tinh mang pin hạt nhân rơi trở lại. Nó cháy rụi, để lại khoảng một ki lô gam plutoni trong không khí.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "burned up",
+     "volume": 0.3
+    }
+   ],
+   "vi_display": "Chuyện này từng xảy ra. Năm 1964, một vệ tinh mang pin hạt nhân rơi trở lại. Nó cháy rụi, để lại khoảng 1 kg plutoni trong không khí."
+  },
+  {
+   "id": "nam-78",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "In nineteen seventy-eight, a satellite with a reactor fell across northern Canada. Teams searched the snow for months, and found about a thousandth of its fuel.",
+   "display": "In 1978, a satellite with a reactor fell across northern Canada. Teams searched the snow for months, and found about 0.1% of its fuel.",
+   "vi": "Năm một chín bảy tám, một vệ tinh mang lò phản ứng rơi xuống miền bắc Canada. Các đội lùng trên tuyết nhiều tháng, và tìm lại được khoảng một phần nghìn nhiên liệu.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "fell across",
+     "volume": 0.28
+    }
+   ],
+   "vi_display": "Năm 1978, một vệ tinh mang lò phản ứng rơi xuống miền bắc Canada. Các đội lùng trên tuyết nhiều tháng, và tìm lại được khoảng 0,1% nhiên liệu."
+  },
+  {
+   "id": "muoi-bon",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But say your box gets up there. Where is it going? Around nineteen eighty, NASA asked exactly that, and studied fourteen addresses in space.",
+   "display": "But say your box gets up there. Where is it going? Around 1980, NASA asked exactly that, and studied 14 addresses in space.",
+   "vi": "Nhưng cứ cho là cái hộp lên tới nơi an toàn. Thế nó đi đâu? Khoảng năm một chín tám mươi, NASA hỏi đúng câu ấy, và xét mười bốn địa chỉ ngoài vũ trụ.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "fourteen",
+     "volume": 0.22
+    }
+   ],
+   "vi_display": "Nhưng cứ cho là cái hộp lên tới nơi an toàn. Thế nó đi đâu? Khoảng năm 1980, NASA hỏi đúng câu ấy, và xét 14 địa chỉ ngoài vũ trụ."
+  },
+  {
+   "id": "quy-dao-thap",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Low orbit is the cheapest stop. But a tiny bit of air is still up there, slowing things down. Leave a parcel there, and one day it comes back.",
+   "display": "Low orbit is the cheapest stop. But a tiny bit of air is still up there, slowing things down. Leave a parcel there, and one day it comes back.",
+   "vi": "Quỹ đạo thấp là bến rẻ nhất. Nhưng trên đó vẫn còn chút xíu không khí, hãm mọi thứ lại. Để gói hàng ở đấy, rồi có ngày nó quay về.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "comes back",
+     "volume": 0.28
+    },
+    {
+     "type": "suckback-vacuum",
+     "at": "slowing things",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mat-trang",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The Moon is close, and quiet. But it has no air, so a parachute does nothing. Without rockets to brake, your parcel lands at over two kilometers per second.",
+   "display": "The Moon is close, and quiet. But it has no air, so a parachute does nothing. Without rockets to brake, your parcel lands at over 2 kilometers per second.",
+   "vi": "Mặt Trăng thì gần, lại yên. Nhưng nó không có không khí, nên dù chẳng ích gì. Không có tên lửa để hãm, gói hàng đáp xuống với tốc độ hơn hai ki lô mét một giây.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "parachute",
+     "volume": 0.25
+    },
+    {
+     "type": "bass-impact",
+     "at": "two kilometers",
+     "volume": 0.35
+    }
+   ],
+   "vi_display": "Mặt Trăng thì gần, lại yên. Nhưng nó không có không khí, nên dù chẳng ích gì. Không có tên lửa để hãm, gói hàng đáp xuống với tốc độ hơn 2 km một giây."
+  },
+  {
+   "id": "vuon-trang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Also, people hope to live there one day. This would be a strange thing to leave in their garden.",
+   "display": "Also, people hope to live there one day. This would be a strange thing to leave in their garden.",
+   "vi": "Vả lại, người ta mong một ngày sẽ lên đó ở. Để lại thứ này trong vườn nhà họ thì hơi kỳ.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "strange thing",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "mat-troi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Which leaves everybody's favorite. The Sun. It is huge, and it pulls on everything. Surely you just let go.",
+   "display": "Which leaves everybody's favorite. The Sun. It is huge, and it pulls on everything. Surely you just let go.",
+   "vi": "Vậy còn lại lựa chọn ai cũng thích. Mặt Trời. Nó to, nó hút mọi thứ. Chắc chỉ cần buông tay là xong.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "The Sun",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "buong-tay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So you let go. And nothing happens. The parcel stays right beside you, going around, like the planet you came from.",
+   "display": "So you let go. And nothing happens. The parcel stays right beside you, going around, like the planet you came from.",
+   "vi": "Bạn buông tay. Và chẳng có gì xảy ra. Gói hàng vẫn ở ngay cạnh bạn, quay vòng, y như hành tinh bạn vừa rời đi.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "let go",
+     "volume": 0.22
+    },
+    {
+     "type": "question-curious",
+     "at": "nothing happens",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "ba-muoi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Because the Earth is not standing still. Every second, it moves thirty kilometers around the Sun. And everything that leaves it keeps that speed.",
+   "display": "Because the Earth is not standing still. Every second, it moves 30 kilometers around the Sun. And everything that leaves it keeps that speed.",
+   "vi": "Vì Trái Đất đâu có đứng yên. Mỗi giây, nó lao đi ba mươi ki lô mét quanh Mặt Trời. Và thứ gì rời nó cũng mang theo tốc độ ấy.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "thirty kilometers",
+     "volume": 0.3
+    }
+   ],
+   "vi_display": "Vì Trái Đất đâu có đứng yên. Mỗi giây, nó lao đi 30 km quanh Mặt Trời. Và thứ gì rời nó cũng mang theo tốc độ ấy."
+  },
+  {
+   "id": "tau-nhanh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "It is like dropping a letter into a mailbox from a very fast train. Aim as well as you like. The letter still has the speed of the train.",
+   "display": "It is like dropping a letter into a mailbox from a very fast train. Aim as well as you like. The letter still has the speed of the train.",
+   "vi": "Giống như ngồi tàu cao tốc mà thả thư vào hòm thư bên đường. Nhắm kỹ mấy cũng vậy. Lá thư vẫn mang tốc độ của con tàu.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "fast train",
+     "volume": 0.3
+    },
+    {
+     "type": "page-turn-crisp",
+     "at": "The letter",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "pha-phanh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "To fall into the Sun, you must cancel almost all of that speed. NASA's study said it politely. Normal rocket engines are not up to it.",
+   "display": "To fall into the Sun, you must cancel almost all of that speed. NASA's study said it politely. Normal rocket engines are not up to it.",
+   "vi": "Muốn rơi vào Mặt Trời, bạn phải hãm gần hết tốc độ đó. Báo cáo của NASA nói rất lịch sự. Động cơ tên lửa thường không kham nổi.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "cancel almost",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "de-hon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Here is the strange part. To leave the Solar System forever, you only need to add about twelve. It is easier to escape the Sun than to hit it.",
+   "display": "Here is the strange part. To leave the Solar System forever, you only need to add about 12. It is easier to escape the Sun than to hit it.",
+   "vi": "Và đây mới là chỗ lạ. Muốn rời Hệ Mặt Trời mãi mãi, bạn chỉ cần thêm khoảng mười hai. Thoát khỏi Mặt Trời còn dễ hơn đâm trúng nó.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "strange part",
+     "volume": 0.22
+    },
+    {
+     "type": "whoosh-fast",
+     "at": "escape the Sun",
+     "volume": 0.28
+    }
+   ],
+   "vi_display": "Và đây mới là chỗ lạ. Muốn rời Hệ Mặt Trời mãi mãi, bạn chỉ cần thêm khoảng 12. Thoát khỏi Mặt Trời còn dễ hơn đâm trúng nó."
+  },
+  {
+   "id": "mai-nha",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "NASA's favorite was a quiet path between Earth and Venus. In theory, it works. But every parcel must fly over somebody's roof. Nobody ever sent one.",
+   "display": "NASA's favorite was a quiet path between Earth and Venus. In theory, it works. But every parcel must fly over somebody's roof. Nobody ever sent one.",
+   "vi": "Chỗ NASA ưng nhất là một đường vắng giữa Trái Đất và Sao Kim. Lý thuyết thì được. Nhưng gói nào cũng phải bay qua mái nhà ai đó trước đã. Chưa ai từng gửi gói nào.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "fly over",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "day-bien",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So you try the sea. It is deep, it is dark, and it never says no. For almost fifty years, over a dozen countries dropped barrels of weaker waste here.",
+   "display": "So you try the sea. It is deep, it is dark, and it never says no. For almost 50 years, over a dozen countries dropped barrels of weaker waste here.",
+   "vi": "Vậy thì bạn thử hỏi biển. Biển sâu, biển tối, chẳng bao giờ từ chối. Gần năm mươi năm, hơn chục nước đã thả xuống đây những thùng rác phóng xạ nhẹ hơn.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "try the sea",
+     "volume": 0.28
+    }
+   ],
+   "vi_display": "Vậy thì bạn thử hỏi biển. Biển sâu, biển tối, chẳng bao giờ từ chối. Gần 50 năm, hơn chục nước đã thả xuống đây những thùng rác phóng xạ nhẹ hơn."
+  },
+  {
+   "id": "bien-chung",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Some barrels leak. The measured harm is small. But they are hard to reach, and this water belongs to everyone. In nineteen ninety-three, the world said stop.",
+   "display": "Some barrels leak. The measured harm is small. But they are hard to reach, and this water belongs to everyone. In 1993, the world said stop.",
+   "vi": "Vài thùng đã rò. Tác hại đo được thì nhỏ. Nhưng khó mà với tới, và nước này là của chung. Năm một chín chín ba, thế giới bảo dừng.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "leak",
+     "volume": 0.25
+    },
+    {
+     "type": "soft-hit-heavy",
+     "at": "said stop",
+     "volume": 0.22
+    }
+   ],
+   "vi_display": "Vài thùng đã rò. Tác hại đo được thì nhỏ. Nhưng khó mà với tới, và nước này là của chung. Năm 1993, thế giới bảo dừng."
+  },
+  {
+   "id": "dong-song-bang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The ice, then. But ice is not a floor. It is a very slow river. And in Antarctica, a treaty has banned this since nineteen fifty-nine.",
+   "display": "The ice, then. But ice is not a floor. It is a very slow river. And in Antarctica, a treaty has banned this since 1959.",
+   "vi": "Thế thì băng. Nhưng băng đâu phải cái sàn. Nó là dòng sông rất chậm. Và ở Nam Cực, hiệp ước đã cấm việc này từ năm một chín năm chín.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "slow river",
+     "volume": 0.25
+    }
+   ],
+   "vi_display": "Thế thì băng. Nhưng băng đâu phải cái sàn. Nó là dòng sông rất chậm. Và ở Nam Cực, hiệp ước đã cấm việc này từ năm 1959."
+  },
+  {
+   "id": "bac-them",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So your parcel waits where most of them are today. On the doorstep. In deep pools, or big concrete boxes. Some countries reuse part of the fuel, but something hot is always left.",
+   "display": "So your parcel waits where most of them are today. On the doorstep. In deep pools, or big concrete boxes. Some countries reuse part of the fuel, but something hot is always left.",
+   "vi": "Vậy là gói của bạn nằm chờ ở chỗ phần lớn chúng đang nằm. Ngay bậc thềm. Trong bể nước sâu, hoặc hộp bê tông lớn. Có nước dùng lại một phần, nhưng luôn còn lại thứ gì đó rất nóng.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "doorstep",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "ca-dem",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "And that works. It has for decades. It just needs a guard, a fence, and somebody to pay for both. For a hundred thousand years.",
+   "display": "And that works. It has for decades. It just needs a guard, a fence, and somebody to pay for both. For 100,000 years.",
+   "vi": "Và cách ấy ổn. Mấy chục năm nay vẫn ổn. Chỉ cần một người gác, một hàng rào, và ai đó trả tiền cho cả hai. Suốt một trăm nghìn năm.",
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "For a hundred",
+     "volume": 0.15
+    }
+   ],
+   "vi_display": "Và cách ấy ổn. Mấy chục năm nay vẫn ổn. Chỉ cần một người gác, một hàng rào, và ai đó trả tiền cho cả hai. Suốt 100.000 năm."
+  },
+  {
+   "id": "nhin-xuong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "You have asked the sky, the sea, and the ice. You put the parcel down. And for the first time today, you look at the ground.",
+   "display": "You have asked the sky, the sea, and the ice. You put the parcel down. And for the first time today, you look at the ground.",
+   "vi": "Bạn đã hỏi trời, hỏi biển, hỏi băng. Bạn đặt gói hàng xuống. Và lần đầu tiên trong ngày, bạn nhìn mặt đất.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "put the parcel",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "rung-phan-lan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "This forest is in Finland. The rock under it is almost two billion years old. Ice ages came and went above it. It did not even wake up.",
+   "display": "This forest is in Finland. The rock under it is almost 2 billion years old. Ice ages came and went above it. It did not even wake up.",
+   "vi": "Khu rừng này ở Phần Lan. Lớp đá bên dưới gần hai tỉ năm tuổi. Bao kỷ băng hà đến rồi đi trên đầu nó. Nó còn chẳng buồn thức dậy.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "came and went",
+     "volume": 0.2
+    }
+   ],
+   "vi_display": "Khu rừng này ở Phần Lan. Lớp đá bên dưới gần 2 tỉ năm tuổi. Bao kỷ băng hà đến rồi đi trên đầu nó. Nó còn chẳng buồn thức dậy."
+  },
+  {
+   "id": "duong-xoan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Since two thousand and four, people have been digging a road down into it. It turns and turns, down past four hundred meters. They call it Onkalo.",
+   "display": "Since 2004, people have been digging a road down into it. It turns and turns, down past 400 meters. They call it Onkalo.",
+   "vi": "Từ năm hai nghìn lẻ bốn, người ta đào một con đường xuống lòng đá. Nó cứ vòng, cứ vòng, xuống quá bốn trăm mét. Họ gọi nơi ấy là On-ca-lô.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "turns and turns",
+     "volume": 0.25
+    }
+   ],
+   "vi_display": "Từ năm 2004, người ta đào một con đường xuống lòng đá. Nó cứ vòng, cứ vòng, xuống quá 400 mét. Họ gọi nơi ấy là Onkalo."
+  },
+  {
+   "id": "ao-moi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "For this trip, the parcel gets new clothes. A shell of iron. A coat of copper. And a thick blanket of clay, which swells when wet and closes every gap.",
+   "display": "For this trip, the parcel gets new clothes. A shell of iron. A coat of copper. And a thick blanket of clay, which swells when wet and closes every gap.",
+   "vi": "Cho chuyến này, gói hàng mặc đồ mới. Một lớp sắt. Một áo đồng. Và một chăn đất sét dày, gặp nước thì nở, bít kín mọi khe.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "shell of iron",
+     "volume": 0.25
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "coat of copper",
+     "volume": 0.16
+    },
+    {
+     "type": "cloth-swoosh",
+     "at": "blanket of clay",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gabon",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nature tried this once. In Africa, buried uranium became a natural reactor. Two billion years later, most of its waste has hardly moved.",
+   "display": "Nature tried this once. In Africa, buried uranium became a natural reactor. Two billion years later, most of its waste has hardly moved.",
+   "vi": "Tự nhiên từng thử việc này rồi. Ở châu Phi, quặng uran dưới đất tự thành lò phản ứng. Hai tỉ năm sau, phần lớn rác của nó gần như chưa nhúc nhích.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "natural reactor",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cai-nhau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Not everyone is convinced. Some scientists say the copper may corrode faster than planned. The safety authority checked, and still said yes.",
+   "display": "Not everyone is convinced. Some scientists say the copper may corrode faster than planned. The safety authority checked, and still said yes.",
+   "vi": "Không phải ai cũng tin. Có nhà khoa học nói lớp đồng có thể bị ăn mòn nhanh hơn dự tính. Cơ quan an toàn đã xét, và vẫn gật đầu.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "corrode",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "giay-phep",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "In October twenty twenty-six, this place got the world's first license to bury used nuclear fuel for good. The final tests are still running. But after all those closed doors, one is opening.",
+   "display": "In October 2026, this place got the world's first license to bury used nuclear fuel for good. The final tests are still running. But after all those closed doors, one is opening.",
+   "vi": "Tháng mười năm hai nghìn không trăm hai mươi sáu, nơi này được cấp giấy phép đầu tiên trên thế giới để chôn hẳn nhiên liệu đã dùng. Bước kiểm tra cuối vẫn đang chạy. Nhưng sau ngần ấy cánh cửa đóng, đã có một cánh cửa mở.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "first license",
+     "volume": 0.28
+    },
+    {
+     "type": "riser-cinema-2s",
+     "at": "closed doors",
+     "volume": 0.18
+    }
+   ],
+   "vi_display": "Tháng mười năm 2026, nơi này được cấp giấy phép đầu tiên trên thế giới để chôn hẳn nhiên liệu đã dùng. Bước kiểm tra cuối vẫn đang chạy. Nhưng sau ngần ấy cánh cửa đóng, đã có một cánh cửa mở."
+  },
+  {
+   "id": "da-khong-ky",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You hold out your pen. The rock does not take it. It is a very good place to leave a parcel. But it is not who the parcel is for.",
+   "display": "You hold out your pen. The rock does not take it. It is a very good place to leave a parcel. But it is not who the parcel is for.",
+   "vi": "Bạn chìa cây bút ra. Tảng đá không cầm. Đá là chỗ rất tốt để gửi hàng. Nhưng nó không phải người nhận.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "does not take",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nguoi-nhan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One day, somebody may find it. Somebody looking for water, a hundred thousand years from now, who has never heard of us.",
+   "display": "One day, somebody may find it. Somebody looking for water, 100,000 years from now, who has never heard of us.",
+   "vi": "Có thể một ngày, sẽ có người tìm thấy nó. Ai đó đi tìm nước, một trăm nghìn năm sau, chưa từng nghe nói tới chúng ta.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "hundred thousand",
+     "volume": 0.2
+    },
+    {
+     "type": "whoosh-deep",
+     "at": "find it",
+     "volume": 0.2
+    }
+   ],
+   "vi_display": "Có thể một ngày, sẽ có người tìm thấy nó. Ai đó đi tìm nước, 100.000 năm sau, chưa từng nghe nói tới chúng ta."
+  },
+  {
+   "id": "dia-chi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That is the address nobody could read. It was never a place. It is a person. And you have to leave them a note.",
+   "display": "That is the address nobody could read. It was never a place. It is a person. And you have to leave them a note.",
+   "vi": "Đó mới là địa chỉ mà không ai đọc nổi. Nó chưa bao giờ là một nơi. Nó là một con người. Và bạn phải để lại cho họ mấy chữ.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "a person",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "chu-viet",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In which language? The oldest writing we have is only about five thousand years old. And some of it is a note about beer.",
+   "display": "In which language? The oldest writing we have is only about 5,000 years old. And some of it is a note about beer.",
+   "vi": "Viết bằng tiếng gì? Chữ viết cổ nhất ta có mới chừng năm nghìn tuổi. Mà một phần trong đó là giấy ghi chép về bia.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "beer",
+     "volume": 0.22
+    }
+   ],
+   "vi_display": "Viết bằng tiếng gì? Chữ viết cổ nhất ta có mới chừng 5.000 tuổi. Mà một phần trong đó là giấy ghi chép về bia."
+  },
+  {
+   "id": "ba-canh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "With a symbol? This one means radiation. But hardly anyone knows that until they are taught. It could be a fan. Or a flower.",
+   "display": "With a symbol? This one means radiation. But hardly anyone knows that until they are taught. It could be a fan. Or a flower.",
+   "vi": "Hay dùng ký hiệu? Cái này nghĩa là phóng xạ. Nhưng chưa được dạy thì chẳng mấy ai biết. Trông cũng giống cái quạt. Hoặc bông hoa.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "a fan",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-organic",
+     "at": "a flower",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "rung-gai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In the nineteen nineties, American experts imagined a field of giant thorns, with a message. This place is not a place of honor. Nothing valued is here.",
+   "display": "In the 1990s, American experts imagined a field of giant thorns, with a message. This place is not a place of honor. Nothing valued is here.",
+   "vi": "Thập niên một chín chín mươi, nhóm chuyên gia Mỹ tưởng tượng ra cánh đồng gai khổng lồ, kèm lời nhắn. Nơi này không phải chốn vinh danh. Ở đây không có gì quý giá.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "giant thorns",
+     "volume": 0.25
+    }
+   ],
+   "vi_display": "Thập niên 1990, nhóm chuyên gia Mỹ tưởng tượng ra cánh đồng gai khổng lồ, kèm lời nhắn. Nơi này không phải chốn vinh danh. Ở đây không có gì quý giá."
+  },
+  {
+   "id": "cai-xeng",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "It is a chilling message. It is also exactly what you would write if you were hiding gold.",
+   "display": "It is a chilling message. It is also exactly what you would write if you were hiding gold.",
+   "vi": "Lời nhắn nghe lạnh gáy thật. Nhưng nó cũng y hệt câu bạn sẽ viết nếu đang giấu vàng.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "hiding gold",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "meo-doi-mau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Two thinkers suggested cats. Breed cats that change color near radiation, and spread stories about them. Cat changes, you run. Even they doubted it would work.",
+   "display": "Two thinkers suggested cats. Breed cats that change color near radiation, and spread stories about them. Cat changes, you run. Even they doubted it would work.",
+   "vi": "Hai nhà tư tưởng đề xuất mèo. Lai ra giống mèo đổi màu khi gần phóng xạ, rồi kể chuyện về chúng khắp nơi. Mèo đổi màu thì chạy. Chính họ cũng ngờ là khó thành.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "suggested cats",
+     "volume": 0.24
+    },
+    {
+     "type": "glitch-digital",
+     "at": "cat changes",
+     "volume": 0.18
+    },
+    {
+     "type": "whoosh-fast",
+     "at": "run",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "quen-di",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Others say, leave no sign at all. Close the tunnels, let the forest grow, and forget. The rock must do its job even if nobody remembers.",
+   "display": "Others say, leave no sign at all. Close the tunnels, let the forest grow, and forget. The rock must do its job even if nobody remembers.",
+   "vi": "Người khác lại bảo, đừng để dấu vết nào. Lấp hầm lại, để rừng mọc lên, và quên đi. Lớp đá phải làm tròn việc, kể cả khi chẳng ai còn nhớ.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "forest grow",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ban-tay-da",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Has any message ever lasted that long? The closest one is in a cave in Indonesia. It is a hand, at least sixty-seven thousand eight hundred years old.",
+   "display": "Has any message ever lasted that long? The closest one is in a cave in Indonesia. It is a hand, at least 67,800 years old.",
+   "vi": "Đã có lời nhắn nào sống lâu đến thế chưa? Gần nhất là trong một hang đá ở Indonesia. Đó là một bàn tay, ít nhất sáu mươi bảy nghìn tám trăm tuổi.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "It is a hand",
+     "volume": 0.24
+    }
+   ],
+   "vi_display": "Đã có lời nhắn nào sống lâu đến thế chưa? Gần nhất là trong một hang đá ở Indonesia. Đó là một bàn tay, ít nhất 67.800 tuổi."
+  },
+  {
+   "id": "ai-do-o-day",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "We do not know what it means. But you understand it at once, without a single word. Somebody was here. They had a hand like yours.",
+   "display": "We do not know what it means. But you understand it at once, without a single word. Somebody was here. They had a hand like yours.",
+   "vi": "Ta không biết nó nghĩa là gì. Nhưng bạn hiểu ngay, chẳng cần chữ nào. Từng có người ở đây. Họ có bàn tay giống như tay bạn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Somebody was",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "dong-ham",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So you take the parcel to the end of the tunnel. You pack the clay. You close the way behind you. And you walk back up, with empty hands.",
+   "display": "So you take the parcel to the end of the tunnel. You pack the clay. You close the way behind you. And you walk back up, with empty hands.",
+   "vi": "Thế là bạn đưa gói hàng tới cuối đường hầm. Bạn nén đất sét. Bạn bít lối đi sau lưng. Rồi bạn đi ngược lên, hai tay trống không.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "close the way",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-ai-hay",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "If you did your job well, nobody will ever notice. There will be a forest, and rain, and a big stone, warm in the sun.",
+   "display": "If you did your job well, nobody will ever notice. There will be a forest, and rain, and a big stone, warm in the sun.",
+   "vi": "Nếu bạn làm tốt việc của mình, sẽ chẳng ai hay biết. Sẽ có một khu rừng, có mưa, và một tảng đá lớn ấm nắng."
+  },
+  {
+   "id": "tay-lam-bun",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And one day, very far from now, a child with muddy hands will climb that stone, just to see a little further.",
+   "display": "And one day, very far from now, a child with muddy hands will climb that stone, just to see a little further.",
+   "vi": "Rồi một ngày, rất xa về sau, một đứa trẻ tay lấm bùn sẽ trèo lên tảng đá ấy, chỉ để nhìn xa thêm một chút.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "climb that",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "da-ky",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Signed for.",
+   "display": "Signed for.",
+   "vi": "Đã ký nhận.",
+   "hold": 2.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "Signed",
+     "volume": 0.28
+    }
+   ]
+  }
+ ]
+}

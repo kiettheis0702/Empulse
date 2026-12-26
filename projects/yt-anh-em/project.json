@@ -1,0 +1,1193 @@
+{
+ "title": "Someone Cut the Faces Out of Your Family Album",
+ "slug": "yt-anh-em",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "D",
+  "bpm": 88,
+  "lead": "bell",
+  "seed": 311
+ },
+ "scenes": [
+  {
+   "id": "mat-bi-cat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Somebody cut the faces out of your family album. The photos are still here. But where some heads should be, there are holes.",
+   "display": "Somebody cut the faces out of your family album. The photos are still here. But where some heads should be, there are holes.",
+   "vi": "Có ai đó đã cắt mất mấy khuôn mặt trong album nhà bạn. Ảnh thì vẫn còn. Nhưng ở chỗ vài cái đầu, chỉ còn lỗ thủng.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "holes",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "anh-cua-ban",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The first photo is yours. Good smile. Slightly crooked haircut. And a bit thick, for a single sheet of paper.",
+   "display": "The first photo is yours. Good smile. Slightly crooked haircut. And a bit thick, for a single sheet of paper.",
+   "vi": "Tấm đầu tiên là của bạn. Cười tươi. Tóc cắt hơi lệch. Và hơi dày, so với một tờ giấy ảnh.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "thick",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "lat-nguoc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Turn the pages, and you go back in time. Grandparents. Their grandparents. One page for each generation, and every forty pages or so, a thousand years.",
+   "display": "Turn the pages, and you go back in time. Grandparents. Their grandparents. One page for each generation, and every forty pages or so, a thousand years.",
+   "vi": "Lật từng trang là đi ngược thời gian. Ông bà. Rồi ông bà của ông bà. Mỗi trang một đời người, cứ khoảng bốn mươi trang là một nghìn năm.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Turn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "xoa-dan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Keep going, and the cities disappear. Then the farms. Then the roads. Until there is only grass, ice, and a few people sitting very close to a fire.",
+   "display": "Keep going, and the cities disappear. Then the farms. Then the roads. Until there is only grass, ice, and a few people sitting very close to a fire.",
+   "vi": "Lật tiếp thì thành phố biến mất. Rồi tới ruộng đồng. Rồi tới đường sá. Cho đến khi chỉ còn cỏ, băng, và vài người ngồi sát bên đống lửa.",
+   "sfx_cues": [
+    {
+     "type": "swipe-cinematic",
+     "at": "disappear",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "co-ban",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And here the crowd gets strange. For most of our time on Earth, we were not the only humans. We had company.",
+   "display": "And here the crowd gets strange. For most of our time on Earth, we were not the only humans. We had company.",
+   "vi": "Đến đây thì đám đông bắt đầu lạ. Phần lớn thời gian ta có mặt trên Trái Đất, ta không phải loài người duy nhất. Ta có bạn đồng hành.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "company",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "sau-dom-lua",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "A little over a hundred thousand years ago, as many as six kinds of humans were alive at the same time. Six different fires, on one planet.",
+   "display": "A little over a hundred thousand years ago, as many as six kinds of humans were alive at the same time. Six different fires, on one planet.",
+   "vi": "Hơn một trăm nghìn năm trước, có tới sáu loài người cùng sống một lúc. Sáu đống lửa khác nhau, trên cùng một hành tinh.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "six kinds",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "con-mot",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Today there is one. Which leaves a rather uncomfortable question about the scissors.",
+   "display": "Today there is one. Which leaves a rather uncomfortable question about the scissors.",
+   "vi": "Ngày nay chỉ còn một. Thế là có một câu hỏi hơi khó chịu về cái kéo.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "one",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nghi-pham",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "There is an obvious suspect. The one person who is still in every picture.",
+   "display": "There is an obvious suspect. The one person who is still in every picture.",
+   "vi": "Có một nghi phạm rất rõ. Người duy nhất vẫn còn mặt trong mọi tấm ảnh.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "every picture",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "mo-da",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Before you confess, look closer. The first clue came from Germany, in eighteen fifty-six. Workers clearing out a cave threw some old bones into the mud.",
+   "display": "Before you confess, look closer. The first clue came from Germany, in 1856. Workers clearing out a cave threw some old bones into the mud.",
+   "vi": "Khoan hãy nhận tội, xem kỹ đã. Manh mối đầu tiên đến từ nước Đức, năm một nghìn tám trăm năm mươi sáu. Thợ mỏ dọn một cái hang, và quăng mấy khúc xương cũ xuống bùn.",
+   "vi_display": "Khoan hãy nhận tội, xem kỹ đã. Manh mối đầu tiên đến từ nước Đức, năm 1856. Thợ mỏ dọn một cái hang, và quăng mấy khúc xương cũ xuống bùn.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "threw",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-phai-gau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The owner thought they came from a bear. A local teacher looked closer. It was a person, but not quite like us.",
+   "display": "The owner thought they came from a bear. A local teacher looked closer. It was a person, but not quite like us.",
+   "vi": "Ông chủ tưởng là xương gấu. Một thầy giáo trong vùng nhìn kỹ hơn. Đó là người, nhưng không hẳn giống ta.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "bear",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dung-mat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "We call them Neanderthals. And this hole, we can fill. A heavy brow, a big nose, a wide chest. And a brain about as large as yours.",
+   "display": "We call them Neanderthals. And this hole, we can fill. A heavy brow, a big nose, a wide chest. And a brain about as large as yours.",
+   "vi": "Ta gọi họ là người Nê-an-đéc-tan. Và lỗ thủng này thì lấp được. Gờ mày dày, mũi to, ngực rộng. Và bộ não cỡ não của bạn.",
+   "vi_display": "Ta gọi họ là người Neanderthal. Và lỗ thủng này thì lấp được. Gờ mày dày, mũi to, ngực rộng. Và bộ não cỡ não của bạn.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "fill",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "danh-lua",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "In what is now England, someone seems to have made fire, four hundred thousand years ago. Probably an early Neanderthal, with two stones and a lot of patience.",
+   "display": "In what is now England, someone seems to have made fire, four hundred thousand years ago. Probably an early Neanderthal, with two stones and a lot of patience.",
+   "vi": "Ở nơi nay là nước Anh, bốn trăm nghìn năm trước, có vẻ đã có người tự tạo ra lửa. Có lẽ là một người Nê-an-đéc-tan đời đầu, với hai hòn đá và rất nhiều kiên nhẫn.",
+   "vi_display": "Ở nơi nay là nước Anh, bốn trăm nghìn năm trước, có vẻ đã có người tự tạo ra lửa. Có lẽ là một người Neanderthal đời đầu, với hai hòn đá và rất nhiều kiên nhẫn.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "two stones",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "vong-da",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In a French cave, they walked more than three hundred metres into the dark, and built rings out of broken stalagmites. Nobody knows why.",
+   "display": "In a French cave, they walked more than three hundred metres into the dark, and built rings out of broken stalagmites. Nobody knows why.",
+   "vi": "Trong một hang đá ở Pháp, họ đi sâu hơn ba trăm mét vào bóng tối, rồi xếp những vòng tròn bằng măng đá gãy. Chẳng ai biết để làm gì.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "rings",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ong-cu",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "One old man in Iraq had lost an arm, most of his hearing, and probably the sight in one eye. He lived like that for years. Somebody, it seems, was bringing him dinner.",
+   "display": "One old man in Iraq had lost an arm, most of his hearing, and probably the sight in one eye. He lived like that for years. Somebody, it seems, was bringing him dinner.",
+   "vi": "Ở I-rắc có một ông cụ mất một cánh tay, gần như điếc, và có lẽ hỏng một mắt. Ông vẫn sống như thế nhiều năm. Hẳn phải có ai đó mang cơm cho ông.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "bringing",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "dua-tre",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In Spain, a child with signs of Down syndrome lived to at least six. In the Ice Age, a child does not get that far alone. Many people carried this one.",
+   "display": "In Spain, a child with signs of Down syndrome lived to at least six. In the Ice Age, a child does not get that far alone. Many people carried this one.",
+   "vi": "Ở Tây Ban Nha, một đứa trẻ có dấu hiệu hội chứng Đao sống được tới ít nhất sáu tuổi. Giữa thời băng hà, một mình thì không đi xa được đến thế. Em đã được nhiều người bế.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "carried",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "hai-cha-con",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And in a cave in Siberia, DNA found something no camera could. Two sets of bones, a father and his daughter.",
+   "display": "And in a cave in Siberia, DNA found something no camera could. Two sets of bones, a father and his daughter.",
+   "vi": "Và trong một cái hang ở Siberia, đê en a tìm ra thứ mà không máy ảnh nào chụp được. Hai bộ xương, là hai cha con.",
+   "vi_display": "Và trong một cái hang ở Siberia, DNA tìm ra thứ mà không máy ảnh nào chụp được. Hai bộ xương, là hai cha con.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "father",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bua-toi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So. Fire, dinner, family. Somebody old, telling the same story again. All right, we are guessing that last part.",
+   "display": "So. Fire, dinner, family. Somebody old, telling the same story again. All right, we are guessing that last part.",
+   "vi": "Vậy đấy. Lửa, bữa tối, gia đình. Một người lớn tuổi kể lại đúng câu chuyện cũ. Thôi được, khúc cuối là ta đoán.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "same story",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "thua-nguoi",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "But look how empty the land is. Their groups were small. The next fire might be weeks away, or it might not be there anymore.",
+   "display": "But look how empty the land is. Their groups were small. The next fire might be weeks away, or it might not be there anymore.",
+   "vi": "Nhưng hãy nhìn đất trống đến mức nào. Nhóm của họ rất nhỏ. Đống lửa gần nhất có khi cách mấy tuần đi bộ, hoặc cũng có khi không còn nữa.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "empty",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "trang-ngon-ut",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Next page. Here, the scissors were thorough. No face. No body. Just the tip of one little finger.",
+   "display": "Next page. Here, the scissors were thorough. No face. No body. Just the tip of one little finger.",
+   "vi": "Trang tiếp theo. Ở đây cái kéo làm rất kỹ. Không mặt. Không thân. Chỉ còn đầu một ngón tay út.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Next page",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hang-denisova",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In two thousand eight, diggers in a Siberian cave picked up a tiny piece of a girl's finger bone. It did not look like much.",
+   "display": "In 2008, diggers in a Siberian cave picked up a tiny piece of a girl's finger bone. It did not look like much.",
+   "vi": "Năm hai nghìn không trăm linh tám, người ta đào trong một cái hang ở Siberia và nhặt được một mẩu xương ngón tay bé xíu của một cô bé. Nhìn chẳng có gì đáng nói.",
+   "vi_display": "Năm 2008, người ta đào trong một cái hang ở Siberia và nhặt được một mẩu xương ngón tay bé xíu của một cô bé. Nhìn chẳng có gì đáng nói.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "tiny piece",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "doc-dna",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "But there was DNA inside. It was not ours. It was not Neanderthal. It belonged to a people nobody had ever heard of.",
+   "display": "But there was DNA inside. It was not ours. It was not Neanderthal. It belonged to a people nobody had ever heard of.",
+   "vi": "Nhưng bên trong có đê en a. Không phải của ta. Không phải của người Nê-an-đéc-tan. Nó thuộc về một giống người chưa ai từng nghe tới.",
+   "vi_display": "Nhưng bên trong có DNA. Không phải của ta. Không phải của người Neanderthal. Nó thuộc về một giống người chưa ai từng nghe tới.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "nobody",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "hop-com",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "They were named after the cave: Denisovans. A whole people, spread across Asia. And for years, everything we had of them would fit in a lunchbox.",
+   "display": "They were named after the cave: Denisovans. A whole people, spread across Asia. And for years, everything we had of them would fit in a lunchbox.",
+   "vi": "Họ được đặt tên theo cái hang: người Đê-ni-sô-van. Cả một giống người, trải khắp châu Á. Vậy mà nhiều năm liền, tất cả những gì ta có về họ xếp vừa một hộp cơm.",
+   "vi_display": "Họ được đặt tên theo cái hang: người Denisovan. Cả một giống người, trải khắp châu Á. Vậy mà nhiều năm liền, tất cả những gì ta có về họ xếp vừa một hộp cơm.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "lunchbox",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "ghep-mat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "We knew their genes. We knew their great-grandchildren. We just had no idea what they looked like.",
+   "display": "We knew their genes. We knew their great-grandchildren. We just had no idea what they looked like.",
+   "vi": "Ta biết gene của họ. Ta biết con cháu của họ. Chỉ là chẳng biết mặt mũi họ ra sao.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "no idea",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "duoi-gieng",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And all that time, one of their faces was sitting at the bottom of a well.",
+   "display": "And all that time, one of their faces was sitting at the bottom of a well.",
+   "vi": "Và suốt thời gian ấy, một khuôn mặt của họ nằm dưới đáy giếng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "bottom",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cay-cau",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The story goes like this. In nineteen thirty-three, a worker building a bridge in Harbin, in northern China, found a huge skull by the river.",
+   "display": "The story goes like this. In 1933, a worker building a bridge in Harbin, in northern China, found a huge skull by the river.",
+   "vi": "Chuyện kể rằng thế này. Năm một nghìn chín trăm ba mươi ba, một người thợ xây cầu ở Cáp Nhĩ Tân, miền bắc Trung Quốc, tìm thấy một hộp sọ khổng lồ bên bờ sông.",
+   "vi_display": "Chuyện kể rằng thế này. Năm 1933, một người thợ xây cầu ở Cáp Nhĩ Tân, miền bắc Trung Quốc, tìm thấy một hộp sọ khổng lồ bên bờ sông.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "huge skull",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "giau-gieng",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "He understood that it mattered. So he hid it from the authorities, in an abandoned well, and he kept quiet about it.",
+   "display": "He understood that it mattered. So he hid it from the authorities, in an abandoned well, and he kept quiet about it.",
+   "vi": "Ông hiểu nó quan trọng. Nên ông giấu chính quyền, thả nó xuống một cái giếng bỏ hoang, rồi im lặng.",
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "kept quiet",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tam-lam-nam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Up there, eighty-five years went by. Down here, nothing did.",
+   "display": "Up there, eighty-five years went by. Down here, nothing did.",
+   "vi": "Trên kia, tám mươi lăm năm trôi qua. Dưới này, chẳng có gì trôi cả.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "eighty-five",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "khong-co-dna",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In twenty eighteen, the family gave the skull to science. Researchers tried the bone. No DNA. They tried its only tooth. No DNA.",
+   "display": "In 2018, the family gave the skull to science. Researchers tried the bone. No DNA. They tried its only tooth. No DNA.",
+   "vi": "Năm hai nghìn không trăm mười tám, gia đình trao hộp sọ cho giới khoa học. Người ta thử xương. Không có đê en a. Thử cái răng duy nhất. Cũng không.",
+   "vi_display": "Năm 2018, gia đình trao hộp sọ cho giới khoa học. Người ta thử xương. Không có DNA. Thử cái răng duy nhất. Cũng không.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "No DNA",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "cao-rang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Then they tried the dirt on the tooth. Plaque. Hard as stone, and at least a hundred and forty-six thousand years without a toothbrush.",
+   "display": "Then they tried the dirt on the tooth. Plaque. Hard as stone, and at least a hundred and forty-six thousand years without a toothbrush.",
+   "vi": "Rồi họ thử lớp bẩn bám trên răng. Cao răng. Cứng như đá, và ít nhất một trăm bốn mươi sáu nghìn năm chưa gặp bàn chải.",
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "toothbrush",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "dung-manh",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Inside was a trace of old DNA. Denisovan. The proteins in the bone gave the same answer.",
+   "display": "Inside was a trace of old DNA. Denisovan. The proteins in the bone gave the same answer.",
+   "vi": "Bên trong có một chút đê en a cổ. Của người Đê-ni-sô-van. Protein trong xương cũng trả lời y như vậy.",
+   "vi_display": "Bên trong có một chút DNA cổ. Của người Denisovan. Protein trong xương cũng trả lời y như vậy.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "Denisovan",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "khuon-mat-ve",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And after fifteen years, a face went back into the photo. Wide, flat, with an enormous brow. And room for a brain as big as yours.",
+   "display": "And after fifteen years, a face went back into the photo. Wide, flat, with an enormous brow. And room for a brain as big as yours.",
+   "vi": "Và sau mười lăm năm, một khuôn mặt trở về với tấm ảnh. Rộng, phẳng, gờ mày rất lớn. Và đủ chỗ cho bộ não to bằng não bạn.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "face went back",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "them-hai-manh",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Some experts were cautious. Then, in October twenty twenty-six, two more fossils from northern China turned out to be Denisovan. And their shapes fit the same face.",
+   "display": "Some experts were cautious. Then, in October 2026, two more fossils from northern China turned out to be Denisovan. And their shapes fit the same face.",
+   "vi": "Có chuyên gia vẫn dè dặt. Rồi tháng Mười năm hai nghìn không trăm hai mươi sáu, thêm hai hóa thạch ở miền bắc Trung Quốc được xác định là của người Đê-ni-sô-van. Và hình dáng khớp với đúng khuôn mặt ấy.",
+   "vi_display": "Có chuyên gia vẫn dè dặt. Rồi tháng Mười năm 2026, thêm hai hóa thạch ở miền bắc Trung Quốc được xác định là của người Denisovan. Và hình dáng khớp với đúng khuôn mặt ấy.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "two more",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "denny",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And sometimes, two pages were stuck together. One girl, about thirteen, had a Neanderthal mother and a Denisovan father.",
+   "display": "And sometimes, two pages were stuck together. One girl, about thirteen, had a Neanderthal mother and a Denisovan father.",
+   "vi": "Và đôi khi, hai trang dính vào nhau. Có một cô bé chừng mười ba tuổi, mẹ là người Nê-an-đéc-tan, cha là người Đê-ni-sô-van.",
+   "vi_display": "Và đôi khi, hai trang dính vào nhau. Có một cô bé chừng mười ba tuổi, mẹ là người Neanderthal, cha là người Denisovan.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "thirteen",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dung-xa",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Some photos look wrong for another reason. It seems the photographer was standing much too far away.",
+   "display": "Some photos look wrong for another reason. It seems the photographer was standing much too far away.",
+   "vi": "Có những tấm trông sai vì lý do khác. Có vẻ người chụp đứng quá xa.",
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "too far",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "khong-xa",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nobody was far away. On the island of Flores, in Indonesia, a grown adult stood about one metre tall.",
+   "display": "Nobody was far away. On the island of Flores, in Indonesia, a grown adult stood about one metre tall.",
+   "vi": "Chẳng ai đứng xa cả. Trên đảo Phlo-rét ở Indonesia, một người trưởng thành chỉ cao chừng một mét.",
+   "vi_display": "Chẳng ai đứng xa cả. Trên đảo Flores ở Indonesia, một người trưởng thành chỉ cao chừng một mét.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "one metre",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dao-nguoc",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "It was that kind of island. The elephants were small. The storks were not.",
+   "display": "It was that kind of island. The elephants were small. The storks were not.",
+   "vi": "Hòn đảo nó thế. Voi thì nhỏ. Còn cò thì không.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "storks",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "song-duoc",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "They had brains a third the size of yours. They also made stone tools, next door to Komodo dragons, for more than a hundred thousand years.",
+   "display": "They had brains a third the size of yours. They also made stone tools, next door to Komodo dragons, for more than a hundred thousand years.",
+   "vi": "Não họ chỉ bằng một phần ba não bạn. Nhưng họ vẫn chế đồ đá, sống cạnh rồng Komodo, suốt hơn một trăm nghìn năm.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "stone tools",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "kho-han",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Then, around sixty thousand years ago, the rain grew thin. The rivers shrank. The little elephants vanished. And after them, so did the people.",
+   "display": "Then, around sixty thousand years ago, the rain grew thin. The rivers shrank. The little elephants vanished. And after them, so did the people.",
+   "vi": "Rồi khoảng sáu mươi nghìn năm trước, mưa thưa dần. Sông cạn lại. Voi nhỏ biến mất. Và sau chúng, đến lượt con người.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "shrank",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "co-mat-khong-thu",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So here, we have the face, and it is the letters inside that are missing. Heat destroys DNA. So far, nobody has read theirs.",
+   "display": "So here, we have the face, and it is the letters inside that are missing. Heat destroys DNA. So far, nobody has read theirs.",
+   "vi": "Vậy ở đây ta có khuôn mặt, còn những con chữ bên trong thì mất. Nóng thì đê en a hỏng. Đến nay chưa ai đọc được của họ.",
+   "vi_display": "Vậy ở đây ta có khuôn mặt, còn những con chữ bên trong thì mất. Nóng thì DNA hỏng. Đến nay chưa ai đọc được của họ.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "missing",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "luzon",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "On Luzon, in the Philippines, the scissors left even less. Seven teeth, a few bones from fingers and toes, one piece of a thigh.",
+   "display": "On Luzon, in the Philippines, the scissors left even less. Seven teeth, a few bones from fingers and toes, one piece of a thigh.",
+   "vi": "Trên đảo Lu-dông ở Philippines, cái kéo chừa lại còn ít hơn nữa. Bảy cái răng, vài khúc xương ngón tay ngón chân, một mẩu xương đùi.",
+   "vi_display": "Trên đảo Luzon ở Philippines, cái kéo chừa lại còn ít hơn nữa. Bảy cái răng, vài khúc xương ngón tay ngón chân, một mẩu xương đùi.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "Seven teeth",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "qua-bien",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The finger bones are curved, as if made for climbing. And to reach that island at all, somebody had to cross the open sea. We have no idea how.",
+   "display": "The finger bones are curved, as if made for climbing. And to reach that island at all, somebody had to cross the open sea. We have no idea how.",
+   "vi": "Xương ngón tay cong, như để leo trèo. Và muốn tới được hòn đảo ấy, ai đó phải vượt biển. Ta chẳng biết bằng cách nào.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "open sea",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khe-hep",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "In South Africa, two cavers squeezed down a crack in the rock, and found a room full of bones. At least fifteen people, of a kind nobody knew: Homo naledi.",
+   "display": "In South Africa, two cavers squeezed down a crack in the rock, and found a room full of bones. At least fifteen people, of a kind nobody knew: Homo naledi.",
+   "vi": "Ở Nam Phi, hai người thám hiểm lách xuống một khe đá, và gặp một căn phòng đầy xương. Ít nhất mười lăm người, thuộc một loài chưa ai biết: Homo na-lê-đi.",
+   "vi_display": "Ở Nam Phi, hai người thám hiểm lách xuống một khe đá, và gặp một căn phòng đầy xương. Ít nhất mười lăm người, thuộc một loài chưa ai biết: Homo naledi.",
+   "sfx_cues": [
+    {
+     "type": "gasp-surprise",
+     "at": "room full",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "nao-nho",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Their brains were less than half the size of yours. And they lived around the same time our own kind was just getting started.",
+   "display": "Their brains were less than half the size of yours. And they lived around the same time our own kind was just getting started.",
+   "vi": "Não họ chưa bằng nửa não bạn. Và họ sống vào khoảng lúc loài của chính ta mới bắt đầu.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "same time",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "ho-chon",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So how did they get in there? The team that found them has an answer. They were carried in, and buried.",
+   "display": "So how did they get in there? The team that found them has an answer. They were carried in, and buried.",
+   "vi": "Vậy họ vào đó bằng cách nào? Nhóm tìm ra họ có câu trả lời. Họ được đưa vào, và được chôn.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "carried",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "hay-khong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Other experts are not convinced. Mud moves. Caves shift. They say the evidence is not strong enough yet. This page stays open.",
+   "display": "Other experts are not convinced. Mud moves. Caves shift. They say the evidence is not strong enough yet. This page stays open.",
+   "vi": "Các chuyên gia khác chưa tin. Bùn thì trôi. Hang thì chuyển. Họ nói bằng chứng chưa đủ mạnh. Trang này vẫn để ngỏ.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Mud moves",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "cac-lo-thung",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So the holes are not all the same. Some lost their face. Some lost their letters. And one lost almost everything.",
+   "display": "So the holes are not all the same. Some lost their face. Some lost their letters. And one lost almost everything.",
+   "vi": "Vậy là các lỗ thủng không giống nhau. Có loài mất mặt. Có loài mất chữ. Và có loài mất gần hết.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "face",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "chen-vao-anh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Which brings us back to the suspect. You. Our kind walked out of Africa, and straight into everybody else's photos.",
+   "display": "Which brings us back to the suspect. You. Our kind walked out of Africa, and straight into everybody else's photos.",
+   "vi": "Thế là ta quay lại với nghi phạm. Bạn. Loài của ta bước ra khỏi châu Phi, và bước thẳng vào ảnh của người khác.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "photos",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nhin-xau",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It does look bad. We show up in Europe. A few thousand years later, the last Neanderthals are gone.",
+   "display": "It does look bad. We show up in Europe. A few thousand years later, the last Neanderthals are gone.",
+   "vi": "Trông đúng là đáng ngờ. Ta có mặt ở châu Âu. Vài nghìn năm sau, những người Nê-an-đéc-tan cuối cùng không còn nữa.",
+   "vi_display": "Trông đúng là đáng ngờ. Ta có mặt ở châu Âu. Vài nghìn năm sau, những người Neanderthal cuối cùng không còn nữa.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "gone",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "cung-mot-con-nai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Maybe we fought them. Maybe we only ate the same deer, and there were more of us at the table.",
+   "display": "Maybe we fought them. Maybe we only ate the same deer, and there were more of us at the table.",
+   "vi": "Có thể ta đã đánh nhau với họ. Cũng có thể ta chỉ ăn chung một đàn nai, mà bên ta đông miệng hơn.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "same deer",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "khi-hau",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Maybe the climate kept changing its mind. Warm, cold, warm, cold. And for twenty people, one bad winter is enough.",
+   "display": "Maybe the climate kept changing its mind. Warm, cold, warm, cold. And for twenty people, one bad winter is enough.",
+   "vi": "Có thể khí hậu cứ đổi ý liên tục. Ấm, lạnh, ấm, lạnh. Mà với hai mươi người, một mùa đông tệ là đủ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "Warm",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "may-tinh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In one set of computer models, Neanderthals could die out with no enemy at all. No war, no bad weather. Being so few was enough.",
+   "display": "In one set of computer models, Neanderthals could die out with no enemy at all. No war, no bad weather. Being so few was enough.",
+   "vi": "Trong một bộ mô hình máy tính, người Nê-an-đéc-tan có thể biến mất mà chẳng cần kẻ thù nào. Không chiến tranh, không thời tiết xấu. Quá ít người là đủ.",
+   "vi_display": "Trong một bộ mô hình máy tính, người Neanderthal có thể biến mất mà chẳng cần kẻ thù nào. Không chiến tranh, không thời tiết xấu. Quá ít người là đủ.",
+   "sfx_cues": [
+    {
+     "type": "glitch-digital",
+     "at": "die out",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "khong-phan-quyet",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Researchers still argue. It was probably several of these at once, in different valleys, at different times.",
+   "display": "Researchers still argue. It was probably several of these at once, in different valleys, at different times.",
+   "vi": "Giới nghiên cứu vẫn còn tranh luận. Có lẽ là vài lý do cùng lúc, ở những thung lũng khác nhau, vào những thời điểm khác nhau.",
+   "sfx_cues": [
+    {
+     "type": "swipe-cinematic",
+     "at": "valleys",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "net-cat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But look at the edges of the holes. They are very neat. Nobody cuts out a face this carefully in order to throw it away.",
+   "display": "But look at the edges of the holes. They are very neat. Nobody cuts out a face this carefully in order to throw it away.",
+   "vi": "Nhưng hãy nhìn mép các lỗ thủng. Rất gọn. Chẳng ai cắt một khuôn mặt cẩn thận đến thế để rồi vứt đi.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "neat",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "tam-day",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You cut like that when you want to keep it. So, go back to the first page. The photo that felt too thick.",
+   "display": "You cut like that when you want to keep it. So, go back to the first page. The photo that felt too thick.",
+   "vi": "Người ta cắt như vậy khi muốn giữ lại. Vậy hãy quay về trang đầu. Tấm ảnh dày bất thường ấy.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "go back",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "mat-sau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Turn it over.",
+   "display": "Turn it over.",
+   "vi": "Lật nó lại.",
+   "hold": 3.9,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "over",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "mang-theo",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The missing pieces were never thrown away. You have been carrying them your whole life.",
+   "display": "The missing pieces were never thrown away. You have been carrying them your whole life.",
+   "vi": "Những mẩu bị mất chưa bao giờ bị vứt đi. Bạn đã mang chúng theo suốt đời mình.",
+   "hold": 0.1,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "carrying",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "hai-dong-lua",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Around fifty thousand years ago, outside Africa, our people and the Neanderthals met. For thousands of years, on and off. And they had children.",
+   "display": "Around fifty thousand years ago, outside Africa, our people and the Neanderthals met. For thousands of years, on and off. And they had children.",
+   "vi": "Khoảng năm mươi nghìn năm trước, bên ngoài châu Phi, người của ta và người Nê-an-đéc-tan gặp nhau. Suốt mấy nghìn năm, lúc gần lúc xa. Và họ có con với nhau.",
+   "vi_display": "Khoảng năm mươi nghìn năm trước, bên ngoài châu Phi, người của ta và người Neanderthal gặp nhau. Suốt mấy nghìn năm, lúc gần lúc xa. Và họ có con với nhau.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "children",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hai-phan-tram",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "If your family comes from outside Africa, about two percent of your DNA came from them. That is two letters in every hundred.",
+   "display": "If your family comes from outside Africa, about two percent of your DNA came from them. That is two letters in every hundred.",
+   "vi": "Nếu gia đình bạn có gốc ngoài châu Phi, khoảng hai phần trăm đê en a của bạn đến từ họ. Cứ một trăm chữ thì có hai.",
+   "vi_display": "Nếu gia đình bạn có gốc ngoài châu Phi, khoảng hai phần trăm DNA của bạn đến từ họ. Cứ một trăm chữ thì có hai.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "two letters",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "ai-cung-co",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "If your family is African, it is usually less, but not zero. Every population that has been checked carries some of these pieces.",
+   "display": "If your family is African, it is usually less, but not zero. Every population that has been checked carries some of these pieces.",
+   "vi": "Nếu gia đình bạn là người châu Phi thì thường ít hơn, nhưng không phải bằng không. Nhóm dân nào từng được kiểm cũng mang vài mẩu.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "Every population",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "ayta",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Many people in Asia and the Pacific also carry Denisovan pieces. The largest known share belongs to the Ayta, in the Philippines.",
+   "display": "Many people in Asia and the Pacific also carry Denisovan pieces. The largest known share belongs to the Ayta, in the Philippines.",
+   "vi": "Nhiều người ở châu Á và Thái Bình Dương còn mang mẩu của người Đê-ni-sô-van. Phần lớn nhất từng biết thuộc về người Ây-ta ở Philippines.",
+   "vi_display": "Nhiều người ở châu Á và Thái Bình Dương còn mang mẩu của người Denisovan. Phần lớn nhất từng biết thuộc về người Ayta ở Philippines.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "Pacific",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "tay-tang",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "One Denisovan piece is still at work in Tibet. It helps the body cope with thin mountain air. A gift from people we could not even draw.",
+   "display": "One Denisovan piece is still at work in Tibet. It helps the body cope with thin mountain air. A gift from people we could not even draw.",
+   "vi": "Một mẩu của người Đê-ni-sô-van vẫn đang làm việc ở Tây Tạng. Nó giúp cơ thể chịu được không khí loãng trên núi. Món quà từ những người mà ta còn chẳng vẽ nổi mặt.",
+   "vi_display": "Một mẩu của người Denisovan vẫn đang làm việc ở Tây Tạng. Nó giúp cơ thể chịu được không khí loãng trên núi. Món quà từ những người mà ta còn chẳng vẽ nổi mặt.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "thin mountain air",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "khong-phai-diem",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It is not a score. A bigger piece does not make anyone more human, or less. Most of them do nothing we can measure.",
+   "display": "It is not a score. A bigger piece does not make anyone more human, or less. Most of them do nothing we can measure.",
+   "vi": "Đó không phải điểm số. Mẩu to hơn không làm ai người hơn, hay kém người hơn. Phần lớn chẳng gây ra điều gì ta đo được.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "not a score",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "hai-chieu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "And it went both ways. Open a Neanderthal's album, and there are scraps of us in the back.",
+   "display": "And it went both ways. Open a Neanderthal's album, and there are scraps of us in the back.",
+   "vi": "Mà chuyện này có hai chiều. Mở album của một người Nê-an-đéc-tan ra, phía sau cũng có mấy mẩu của ta.",
+   "vi_display": "Mà chuyện này có hai chiều. Mở album của một người Neanderthal ra, phía sau cũng có mấy mẩu của ta.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Open",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "manh-trong-manh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Look closer at one Denisovan piece. There is a smaller piece glued to it, from someone much older. Possibly Homo erectus.",
+   "display": "Look closer at one Denisovan piece. There is a smaller piece glued to it, from someone much older. Possibly Homo erectus.",
+   "vi": "Nhìn kỹ hơn một mẩu Đê-ni-sô-van. Có một mẩu nhỏ hơn dán lên nó, của ai đó xưa hơn nhiều. Có thể là người đứng thẳng, Homo ê-réc-tớt.",
+   "vi_display": "Nhìn kỹ hơn một mẩu Denisovan. Có một mẩu nhỏ hơn dán lên nó, của ai đó xưa hơn nhiều. Có thể là người đứng thẳng, Homo erectus.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "smaller piece",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "khong-ten",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Some people in West Africa may carry pieces of someone with no bones, no name, and no photo at all. Scientists still argue about that one.",
+   "display": "Some people in West Africa may carry pieces of someone with no bones, no name, and no photo at all. Scientists still argue about that one.",
+   "vi": "Vài nhóm người ở Tây Phi có thể mang mẩu của ai đó không xương, không tên, và không một tấm ảnh. Chuyện này giới khoa học vẫn còn cãi.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "no name",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "moi-nguoi-mot-khac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And here is the strange part. Your two percent is not the same two percent as your neighbour's.",
+   "display": "And here is the strange part. Your two percent is not the same two percent as your neighbour's.",
+   "vi": "Và đây mới là chỗ lạ. Hai phần trăm của bạn không giống hai phần trăm của người hàng xóm.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "neighbour",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "iceland",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So researchers lined up the pieces from twenty-seven thousand people in Iceland. Together, they covered more than a third of a whole genome. Most of it, Neanderthal.",
+   "display": "So researchers lined up the pieces from twenty-seven thousand people in Iceland. Together, they covered more than a third of a whole genome. Most of it, Neanderthal.",
+   "vi": "Thế là các nhà nghiên cứu xếp cạnh nhau những mẩu của hai mươi bảy nghìn người Iceland. Gộp lại, chúng phủ hơn một phần ba một bộ gene. Phần lớn là của người Nê-an-đéc-tan.",
+   "vi_display": "Thế là các nhà nghiên cứu xếp cạnh nhau những mẩu của hai mươi bảy nghìn người Iceland. Gộp lại, chúng phủ hơn một phần ba một bộ gene. Phần lớn là của người Neanderthal.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "lined up",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "dang-di-lai",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "A large part of them is still walking around. Buying bread. Missing the bus. Just never all in one person.",
+   "display": "A large part of them is still walking around. Buying bread. Missing the bus. Just never all in one person.",
+   "vi": "Một phần lớn của họ vẫn đang đi lại ngoài kia. Mua bánh mì. Lỡ chuyến xe buýt. Chỉ là chẳng bao giờ gom đủ trong một người.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "Buying bread",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "lo-van-trong",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "The people of Flores, of Luzon, of that cave in South Africa: so far, no piece of them has been found in anyone. Those holes are still holes.",
+   "display": "The people of Flores, of Luzon, of that cave in South Africa: so far, no piece of them has been found in anyone. Those holes are still holes.",
+   "vi": "Người ở Phlo-rét, ở Lu-dông, ở cái hang Nam Phi ấy: đến nay, chưa thấy mẩu nào của họ trong bất cứ ai. Những lỗ ấy vẫn là lỗ.",
+   "vi_display": "Người ở Flores, ở Luzon, ở cái hang Nam Phi ấy: đến nay, chưa thấy mẩu nào của họ trong bất cứ ai. Những lỗ ấy vẫn là lỗ.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "still holes",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "ai-cat",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So who cut the photos? Time did most of it. Bad luck did some. We may have done some too.",
+   "display": "So who cut the photos? Time did most of it. Bad luck did some. We may have done some too.",
+   "vi": "Vậy ai đã cắt ảnh? Phần nhiều là thời gian. Một ít là vận rủi. Và một ít, có thể là ta.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "Time",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "nguoi-giu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "But whatever was kept, was kept the way families keep things. Without a plan. In the back of something. For a very long time.",
+   "display": "But whatever was kept, was kept the way families keep things. Without a plan. In the back of something. For a very long time.",
+   "vi": "Nhưng cái gì còn giữ được thì được giữ theo kiểu gia đình vẫn giữ. Chẳng tính trước. Kẹp phía sau một thứ gì đó. Rất lâu.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "families keep",
+     "volume": 0.16
+    }
+   ]
+  },
+  {
+   "id": "trang-trong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "There is one empty page left in the album. It would be a shame to waste it.",
+   "display": "There is one empty page left in the album. It would be a shame to waste it.",
+   "vi": "Album còn đúng một trang trống. Bỏ phí thì tiếc.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "empty page",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "xep-hang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So everybody get in. Tall ones at the back. Children in front. Somebody please hold the dog.",
+   "display": "So everybody get in. Tall ones at the back. Children in front. Somebody please hold the dog.",
+   "vi": "Nào, vào hết đi. Ai cao đứng sau. Trẻ con đứng trước. Ai đó giữ hộ con chó.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "dog",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "dung-yen",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Hold still.",
+   "display": "Hold still.",
+   "vi": "Đứng yên nào.",
+   "hold": 1.3,
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "still",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "nhieu-nguoi-hon",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "There are more people in this picture than you can see.",
+   "display": "There are more people in this picture than you can see.",
+   "vi": "Trong tấm ảnh này có nhiều người hơn bạn thấy.",
+   "hold": 2.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "more people",
+     "volume": 0.24
+    }
+   ]
+  }
+ ]
+}

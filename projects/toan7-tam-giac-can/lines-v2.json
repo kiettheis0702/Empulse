@@ -1,0 +1,19 @@
+[
+{"id": "L01", "say": "Đây là bài hình kinh điển mà học sinh lớp bảy nào cũng phải biết."},
+{"id": "L02", "say": "Xem hết cùng thầy Văn A lan xi a để nắm chắc tam giác cân nhé!"},
+{"id": "L03", "say": "Đề bài như sau: Cho tam giác a bê xê cân tại a, gọi em là trung điểm của cạnh bê xê."},
+{"id": "L04", "say": "Yêu cầu: chứng minh hai tam giác a bê em và a xê em bằng nhau, a em vuông góc với bê xê, và a em là tia phân giác của góc bê a xê."},
+{"id": "L05", "say": "Bây giờ, chúng ta cùng giải nhé! Trước tiên, xét hai tam giác a bê em và a xê em."},
+{"id": "L06", "say": "Ta có a bê bằng a xê, vì tam giác a bê xê cân tại a."},
+{"id": "L07", "say": "Em bê bằng em xê, vì em là trung điểm của bê xê."},
+{"id": "L08", "say": "Và a em là cạnh chung."},
+{"id": "L09", "say": "Suy ra hai tam giác a bê em và a xê em bằng nhau theo trường hợp cạnh, cạnh, cạnh."},
+{"id": "L10", "say": "Từ đó, ta có góc a em bê bằng góc a em xê."},
+{"id": "L11", "say": "Mà hai góc này kề bù, nên mỗi góc đều bằng chín mươi độ."},
+{"id": "L12", "say": "Vậy a em vuông góc với bê xê."},
+{"id": "L13", "say": "Tiếp theo, từ hai tam giác bằng nhau, ta suy ra góc bê a em bằng góc em a xê."},
+{"id": "L14", "say": "Vậy a em là tia phân giác của góc bê a xê."},
+{"id": "L15", "say": "Như vậy, thầy và các em đã hoàn thành bài toán!"},
+{"id": "L16", "say": "Các em hãy ghi nhớ nhé: Trong tam giác cân, đường trung tuyến ứng với cạnh đáy đồng thời là đường cao và đường phân giác."},
+{"id": "L18", "say": "Đừng quên lưu video và theo dõi thầy Văn A lan xi a để chinh phục thêm nhiều dạng toán hay nhé!"}
+]

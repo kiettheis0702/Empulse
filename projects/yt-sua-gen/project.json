@@ -1,0 +1,1054 @@
+{
+  "title": "What Happens When You Edit a Human Gene?",
+  "slug": "yt-sua-gen",
+  "lang": "en",
+  "template": "bespoke",
+  "aspect": "16:9",
+  "fps": 30,
+  "voice": {
+    "provider": "edge",
+    "continuous": true
+  },
+  "music": {
+    "file": "none",
+    "volume": 0.5
+  },
+  "sfx": false,
+  "images": {
+    "provider": "none"
+  },
+  "score": {
+    "key": "D",
+    "bpm": 94,
+    "lead": "pluck",
+    "seed": 41
+  },
+  "scenes": [
+    {
+      "id": "wrong-letter",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Somewhere in this book, one letter is wrong. And tonight, it is hurting somebody.",
+      "display": "Somewhere in this book, one letter is wrong. And tonight, it is hurting somebody.",
+      "vi": "Đâu đó trong cuốn sách này có một chữ sai. Và đêm nay, nó đang làm một người đau.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "bass-drop",
+          "at": "hurting",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "jam",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Red blood cells should be soft and round. Hers bend into hooks, jam in the narrow vessels, and the pain is terrible.",
+      "display": "Red blood cells should be soft and round. Hers bend into hooks, jam in the narrow vessels, and the pain is terrible.",
+      "vi": "Hồng cầu đáng lẽ phải mềm và tròn. Của cô ấy lại cong như móc câu, kẹt cứng trong mạch máu hẹp, đau khủng khiếp.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "thud-dull",
+          "at": "jam",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "your-desk",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "You are the new night editor. On your desk: one lamp, one cold coffee, and one red pen.",
+      "display": "You are the new night editor. On your desk: one lamp, one cold coffee, and one red pen.",
+      "vi": "Bạn là biên tập viên mới của ca đêm. Trên bàn có một cái đèn, một ly cà phê nguội, và một cây bút đỏ.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "one lamp",
+          "volume": 0.3
+        },
+        {
+          "type": "pop-organic",
+          "at": "one red pen",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "three-billion",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "And then there is the manuscript. It is three billion letters long.",
+      "display": "And then there is the manuscript. It is 3 billion letters long.",
+      "vi": "Rồi còn bản thảo nữa. Nó dài ba tỉ chữ.",
+      "vi_display": "Rồi còn bản thảo nữa. Nó dài 3 tỉ chữ.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "bass-impact",
+          "at": "three billion",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "tower",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Print it as a normal book, and you get a tower fifty metres tall. Read one letter every second, and you finish in about ninety-seven years.",
+      "display": "Print it as a normal book, and you get a tower 50 metres tall. Read one letter every second, and you finish in about 97 years.",
+      "vi": "In ra như sách thường, chồng giấy cao năm mươi mét. Mỗi giây đọc một chữ, khoảng chín mươi bảy năm sau bạn mới xong.",
+      "vi_display": "In ra như sách thường, chồng giấy cao 50 mét. Mỗi giây đọc một chữ, khoảng 97 năm sau bạn mới xong.",
+      "hold": 0.3
+    },
+    {
+      "id": "four-keys",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "The whole book uses only four letters: A, C, G and T. No spaces. No commas. No chapter titles.",
+      "display": "The whole book uses only four letters: A, C, G and T. No spaces. No commas. No chapter titles.",
+      "vi": "Cả cuốn sách chỉ dùng bốn chữ: A, C, G và T. Không dấu cách, không dấu phẩy, không tên chương.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "A C G and T",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "alive",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "One more problem. You cannot stop the printing. The book is alive, and she is using it right now.",
+      "display": "One more problem. You cannot stop the printing. The book is alive, and she is using it right now.",
+      "vi": "Thêm một rắc rối. Bạn không được dừng máy in. Cuốn sách này đang sống, và cô ấy đang dùng nó ngay lúc này.",
+      "hold": 0.5,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "The book is alive",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "into-cell",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "There is no archive to visit. A full copy is packed inside nearly every cell of her body.",
+      "display": "There is no archive to visit. A full copy is packed inside nearly every cell of her body.",
+      "vi": "Không có kho lưu trữ nào để ghé. Gần như mỗi tế bào trong người cô đều cất một bản đầy đủ.",
+      "hold": 0.2
+    },
+    {
+      "id": "two-metres",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Two metres of thread, folded into a ball too small to see. Welcome to your office.",
+      "display": "Two metres of thread, folded into a ball too small to see. Welcome to your office.",
+      "vi": "Hai mét sợi, gấp gọn trong một quả cầu mắt thường không thấy. Mời bạn vào văn phòng.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "suckback-vacuum",
+          "at": "folded",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "volumes",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "The text comes in forty-six volumes. Twenty-three from her mother, twenty-three from her father. The same story, with small differences in spelling.",
+      "display": "The text comes in 46 volumes. 23 from her mother, 23 from her father. The same story, with small differences in spelling.",
+      "vi": "Bản thảo chia bốn mươi sáu tập. Hai mươi ba tập của mẹ, hai mươi ba tập của cha. Cùng một câu chuyện, chỉ khác vài chỗ chính tả.",
+      "vi_display": "Bản thảo chia 46 tập. 23 tập của mẹ, 23 tập của cha. Cùng một câu chuyện, chỉ khác vài chỗ chính tả.",
+      "hold": 0.2
+    },
+    {
+      "id": "readers",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "All day long, little machines copy short passages and carry them out to the workshop. There, words become parts.",
+      "display": "All day long, little machines copy short passages and carry them out to the workshop. There, words become parts.",
+      "vi": "Suốt ngày, những cỗ máy tí hon chép từng đoạn ngắn rồi mang ra xưởng. Ở đó, chữ biến thành linh kiện.",
+      "hold": 0.2
+    },
+    {
+      "id": "a-to-t",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "In one of her genes, an A became a T. One letter, and the workshop builds a part that is slightly sticky.",
+      "display": "In one of her genes, an A became a T. One letter, and the workshop builds a part that is slightly sticky.",
+      "vi": "Trong một gene của cô, chữ A bị thành chữ T. Chỉ một chữ thôi, xưởng đã làm ra một linh kiện hơi dính.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "glitch-digital",
+          "at": "an A became a T",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "eight-million",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Nearly eight million people live with sickle cell disease. For most of history, doctors could treat the pain, but never touch the page.",
+      "display": "Nearly 8 million people live with sickle cell disease. For most of history, doctors could treat the pain, but never touch the page.",
+      "vi": "Gần tám triệu người đang sống với bệnh hồng cầu hình liềm. Suốt phần lớn lịch sử, bác sĩ chỉ giảm được cơn đau, chưa bao giờ chạm được vào trang sách.",
+      "vi_display": "Gần 8 triệu người đang sống với bệnh hồng cầu hình liềm. Suốt phần lớn lịch sử, bác sĩ chỉ giảm được cơn đau, chưa bao giờ chạm được vào trang sách.",
+      "hold": 0.4
+    },
+    {
+      "id": "strange-past",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Then came a red pen with a strange past. It used to work for bacteria.",
+      "display": "Then came a red pen with a strange past. It used to work for bacteria.",
+      "vi": "Rồi xuất hiện một cây bút đỏ có quá khứ lạ đời. Nó từng làm việc cho vi khuẩn.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "bacteria",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "notebook",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "Bacteria keep scraps of the viruses that attacked them. When one comes back, the pen reads the scrap, finds the match, and cuts the virus to pieces.",
+      "display": "Bacteria keep scraps of the viruses that attacked them. When one comes back, the pen reads the scrap, finds the match, and cuts the virus to pieces.",
+      "vi": "Vi khuẩn giữ lại mẩu giấy từ những con virus từng tấn công nó. Con nào quay lại, cây bút đọc mẩu giấy, tìm đúng chỗ, rồi cắt con virus ra từng mảnh.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "whip-snap",
+          "at": "cuts",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "new-note",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "In twenty twelve, scientists showed they could rewrite the note it carries. Give the pen a new note, and it will hunt for any sentence you choose.",
+      "display": "In 2012, scientists showed they could rewrite the note it carries. Give the pen a new note, and it will hunt for any sentence you choose.",
+      "vi": "Năm hai nghìn không trăm mười hai, các nhà khoa học cho thấy họ viết lại được mẩu giấy nó mang theo. Đưa mẩu giấy mới, nó sẽ đi săn bất cứ câu nào bạn chọn.",
+      "vi_display": "Năm 2012, các nhà khoa học cho thấy họ viết lại được mẩu giấy nó mang theo. Đưa mẩu giấy mới, nó sẽ đi săn bất cứ câu nào bạn chọn.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "sci-fi-powerup",
+          "at": "hunt",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "twenty-letters",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "The note is about twenty letters long. That is its entire job description.",
+      "display": "The note is about 20 letters long. That is its entire job description.",
+      "vi": "Mẩu giấy dài chừng hai mươi chữ. Bản mô tả công việc của nó chỉ có vậy.",
+      "vi_display": "Mẩu giấy dài chừng 20 chữ. Bản mô tả công việc của nó chỉ có vậy.",
+      "hold": 0.3
+    },
+    {
+      "id": "no-search",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Now it must find those twenty letters among three billion. There is no index, and no search box.",
+      "display": "Now it must find those 20 letters among 3 billion. There is no index, and no search box.",
+      "vi": "Giờ nó phải tìm hai mươi chữ ấy giữa ba tỉ chữ. Không có mục lục, cũng chẳng có ô tìm kiếm.",
+      "vi_display": "Giờ nó phải tìm 20 chữ ấy giữa 3 tỉ chữ. Không có mục lục, cũng chẳng có ô tìm kiếm.",
+      "hold": 0.2
+    },
+    {
+      "id": "password",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "So it bumps into the text at random, looking for a tiny password: two G's, side by side. No password, no reading.",
+      "display": "So it bumps into the text at random, looking for a tiny password: two Gs, side by side. No password, no reading.",
+      "vi": "Thế là nó va bừa vào chữ, tìm một mật khẩu bé tí: hai chữ G đứng cạnh nhau. Không có mật khẩu thì khỏi đọc.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "bumps",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "six-hours",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Password found? It opens the page and compares. Each wrong page takes less than thirty milliseconds. Even so, when scientists timed it inside bacteria, a single pen needed about six hours to find its line.",
+      "display": "Password found? It opens the page and compares. Each wrong page takes less than 30 milliseconds. Even so, when scientists timed it inside bacteria, a single pen needed about 6 hours to find its line.",
+      "vi": "Đúng mật khẩu thì nó mở trang ra so. Mỗi trang sai tốn chưa tới ba mươi phần nghìn giây. Vậy mà khi các nhà khoa học bấm giờ trong vi khuẩn, một cây bút vẫn mất chừng sáu tiếng mới tìm ra dòng của mình.",
+      "vi_display": "Đúng mật khẩu thì nó mở trang ra so. Mỗi trang sai tốn chưa tới 30 phần nghìn giây. Vậy mà khi các nhà khoa học bấm giờ trong vi khuẩn, một cây bút vẫn mất chừng 6 tiếng mới tìm ra dòng của mình.",
+      "hold": 0.2
+    },
+    {
+      "id": "crowd",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "So nobody sends one pen. You send a crowd.",
+      "display": "So nobody sends one pen. You send a crowd.",
+      "vi": "Nên chẳng ai cử một cây. Người ta cử cả đám đông.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "whoosh-fast",
+          "at": "a crowd",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Then one of them stops. The first letter fits. So does the next. All twenty click into place.",
+      "display": "Then one of them stops. The first letter fits. So does the next. All 20 click into place.",
+      "vi": "Rồi một cây khựng lại. Chữ đầu khớp. Chữ kế cũng khớp. Cả hai mươi chữ vào đúng chỗ.",
+      "vi_display": "Rồi một cây khựng lại. Chữ đầu khớp. Chữ kế cũng khớp. Cả 20 chữ vào đúng chỗ.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "confirm-bright",
+          "at": "into place",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "cut",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "And the red pen does the one thing it was born to do. It cuts.",
+      "display": "And the red pen does the one thing it was born to do. It cuts.",
+      "vi": "Và cây bút đỏ làm điều duy nhất nó sinh ra để làm. Nó cắt.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "It cuts",
+          "volume": 0.4
+        }
+      ]
+    },
+    {
+      "id": "cannot-write",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Here is the joke. The most famous pen in biology cannot write a single letter.",
+      "display": "Here is the joke. The most famous pen in biology cannot write a single letter.",
+      "vi": "Chuyện buồn cười là thế này. Cây bút nổi tiếng nhất ngành sinh học không viết nổi một chữ.",
+      "hold": 0.4
+    },
+    {
+      "id": "alarm",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "But a broken page is an emergency. The cell sounds the alarm, and the repair crew comes running.",
+      "display": "But a broken page is an emergency. The cell sounds the alarm, and the repair crew comes running.",
+      "vi": "Nhưng trang bị đứt là chuyện khẩn cấp. Tế bào kéo còi, và đội vá chạy tới.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "warning-alert",
+          "at": "emergency",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "fifty-breaks",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "They have plenty of practice. By one estimate, a human cell breaks its own DNA about fifty times each time it divides.",
+      "display": "They have plenty of practice. By one estimate, a human cell breaks its own DNA about 50 times each time it divides.",
+      "vi": "Đội này quen tay lắm. Theo một ước tính, cứ mỗi vòng phân chia, tế bào người tự làm đứt sợi của mình chừng năm mươi lần.",
+      "vi_display": "Đội này quen tay lắm. Theo một ước tính, cứ mỗi vòng phân chia, tế bào người tự làm đứt sợi của mình chừng 50 lần.",
+      "hold": 0.2
+    },
+    {
+      "id": "tape",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Their first rule is speed. Grab both ends, tape them together, go home. Often, a few letters get lost.",
+      "display": "Their first rule is speed. Grab both ends, tape them together, go home. Often, a few letters get lost.",
+      "vi": "Luật số một của họ là nhanh. Túm hai đầu, dán lại, về nhà. Thường thì rơi mất vài chữ.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "pluck-soft",
+          "at": "get lost",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "That sounds bad. But if you want a sentence to go silent, a messy repair is perfect.",
+      "display": "That sounds bad. But if you want a sentence to go silent, a messy repair is perfect.",
+      "vi": "Nghe thì tệ. Nhưng nếu bạn muốn một câu im bặt, vá ẩu lại là vừa khéo.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "go silent",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "careful-crew",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "There is a second crew, slower and more careful. Hand them a clean sample, and sometimes they copy your version into the gap.",
+      "display": "There is a second crew, slower and more careful. Hand them a clean sample, and sometimes they copy your version into the gap.",
+      "vi": "Còn một đội thứ hai, chậm và kỹ hơn. Đưa họ một bản mẫu sạch, đôi khi họ chép bản của bạn vào chỗ trống.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "into the gap",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "division",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "That is gene editing. The pen finds the line and cuts it. The writing is done by the cell itself.",
+      "display": "That is gene editing. The pen finds the line and cuts it. The writing is done by the cell itself.",
+      "vi": "Sửa gene là vậy. Cây bút tìm dòng rồi cắt. Còn viết là việc của chính tế bào.",
+      "hold": 0.4
+    },
+    {
+      "id": "lean-in",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Back to our patient. You find the wrong letter. The pen is ready. You lean in.",
+      "display": "Back to our patient. You find the wrong letter. The pen is ready. You lean in.",
+      "vi": "Quay lại với bệnh nhân của chúng ta. Bạn tìm ra chữ sai. Bút đã sẵn sàng. Bạn cúi sát xuống.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "You lean in",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "walks-past",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "And the first approved treatment walks straight past it.",
+      "display": "And the first approved treatment walks straight past it.",
+      "vi": "Thế mà liệu pháp đầu tiên được duyệt lại đi thẳng qua luôn.",
+      "hold": 0.6,
+      "sfx_cues": [
+        {
+          "type": "record-scratch",
+          "at": "walks straight past",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "baby-recipe",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "It uses an older trick. Before you were born, your blood ran on a different recipe, made for life in the womb.",
+      "display": "It uses an older trick. Before you were born, your blood ran on a different recipe, made for life in the womb.",
+      "vi": "Nó dùng một mẹo cũ hơn. Trước khi bạn chào đời, máu của bạn chạy theo công thức khác, viết riêng cho lúc còn trong bụng mẹ.",
+      "hold": 0.2
+    },
+    {
+      "id": "the-switch",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "After birth, a switch closes that chapter. But her wrong letter is not in there. The baby recipe is clean.",
+      "display": "After birth, a switch closes that chapter. But her wrong letter is not in there. The baby recipe is clean.",
+      "vi": "Sinh ra rồi, một công tắc đóng chương đó lại. Nhưng chữ sai của cô không nằm trong ấy. Công thức thời trong bụng mẹ vẫn sạch.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "a switch",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "flip-it",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "So the pen breaks the switch. The old chapter opens again, and most of her cells stay round.",
+      "display": "So the pen breaks the switch. The old chapter opens again, and most of her cells stay round.",
+      "vi": "Thế là cây bút cắt hỏng công tắc. Chương cũ mở ra lần nữa, và phần lớn hồng cầu của cô giữ được dáng tròn.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "breaks the switch",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "approved",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "In late twenty twenty-three, Britain said yes, and then the United States. It was the first approved medicine made with CRISPR.",
+      "display": "In late 2023, Britain said yes, and then the United States. It was the first approved medicine made with CRISPR.",
+      "vi": "Cuối năm hai nghìn không trăm hai mươi ba, nước Anh gật đầu, rồi tới Mỹ. Đó là thuốc đầu tiên dùng công cụ này được cấp phép.",
+      "vi_display": "Cuối năm 2023, nước Anh gật đầu, rồi tới Mỹ. Đó là thuốc đầu tiên dùng công cụ này được cấp phép.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "thud-dull",
+          "at": "Britain said yes",
+          "volume": 0.35
+        },
+        {
+          "type": "thud-dull",
+          "at": "the United States",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "not-gentle",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "It is not gentle. Doctors take out blood stem cells and edit them in a lab. Then strong chemotherapy clears a place for them. Then come weeks in hospital.",
+      "display": "It is not gentle. Doctors take out blood stem cells and edit them in a lab. Then strong chemotherapy clears a place for them. Then come weeks in hospital.",
+      "vi": "Nó không nhẹ nhàng gì. Bác sĩ lấy tế bào gốc tạo máu ra, sửa trong phòng thí nghiệm. Rồi hóa trị mạnh để dọn chỗ. Rồi nhiều tuần nằm viện.",
+      "hold": 0.2
+    },
+    {
+      "id": "forty-five",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "The final trial results came out in December twenty twenty-six. Forty-five patients had been followed long enough to judge. All of them went at least a year without a severe pain crisis.",
+      "display": "The final trial results came out in December 2026. 45 patients had been followed long enough to judge. All of them went at least a year without a severe pain crisis.",
+      "vi": "Kết quả cuối của thử nghiệm được công bố tháng mười hai năm hai nghìn không trăm hai mươi sáu. Bốn mươi lăm bệnh nhân đủ thời gian để đánh giá. Tất cả đều có ít nhất một năm không gặp cơn đau nặng.",
+      "vi_display": "Kết quả cuối của thử nghiệm được công bố tháng 12 năm 2026. 45 bệnh nhân đủ thời gian để đánh giá. Tất cả đều có ít nhất một năm không gặp cơn đau nặng.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "All of them",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "price",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "For eight of them, a crisis came back later. In the United States, the price is about two million dollars. Most babies with this disease are born in Africa, where almost nobody can get it.",
+      "display": "For 8 of them, a crisis came back later. In the United States, the price is about 2 million dollars. Most babies with this disease are born in Africa, where almost nobody can get it.",
+      "vi": "Với tám người, về sau cơn đau có quay lại. Ở Mỹ, giá thuốc khoảng hai triệu đô la. Phần lớn em bé mang bệnh này lại sinh ra ở châu Phi, nơi gần như không ai với tới được.",
+      "vi_display": "Với 8 người, về sau cơn đau có quay lại. Ở Mỹ, giá thuốc khoảng 2 triệu đô la. Phần lớn em bé mang bệnh này lại sinh ra ở châu Phi, nơi gần như không ai với tới được.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "coins-drop",
+          "at": "two million dollars",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "axe",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "And cutting is still rough work. It is like using an axe to remove a comma.",
+      "display": "And cutting is still rough work. It is like using an axe to remove a comma.",
+      "vi": "Với lại, cắt vẫn là việc thô. Chẳng khác gì lấy rìu để xóa một dấu phẩy.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "punch-heavy",
+          "at": "an axe",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "no-cut-pen",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "So chemists taught the pen not to cut. It finds the line and holds it open, while a tiny partner turns one letter into another.",
+      "display": "So chemists taught the pen not to cut. It finds the line and holds it open, while a tiny partner turns one letter into another.",
+      "vi": "Thế là các nhà hóa học dạy cây bút đừng cắt. Nó tìm đúng dòng, giữ trang mở, còn một cộng sự tí hon biến chữ này thành chữ khác.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "into another",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "writes-now",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "A newer version finally writes. It carries its own sample and copies it straight onto the page. The first attempt inside a person's body began in October twenty twenty-six. The results are still to come.",
+      "display": "A newer version finally writes. It carries its own sample and copies it straight onto the page. The first attempt inside a person's body began in October 2026. The results are still to come.",
+      "vi": "Một bản mới hơn cuối cùng cũng biết viết. Nó mang sẵn bản mẫu và chép thẳng lên trang. Lần thử đầu tiên ngay trong cơ thể người bắt đầu tháng mười năm hai nghìn không trăm hai mươi sáu. Kết quả thì còn phải chờ.",
+      "vi_display": "Một bản mới hơn cuối cùng cũng biết viết. Nó mang sẵn bản mẫu và chép thẳng lên trang. Lần thử đầu tiên ngay trong cơ thể người bắt đầu tháng 10 năm 2026. Kết quả thì còn phải chờ.",
+      "hold": 0.2
+    },
+    {
+      "id": "the-boy",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "In twenty twenty-four, a boy was born who could not safely handle protein, not even from milk. Ammonia, a poison, built up in his blood. One gene, wrong letters.",
+      "display": "In 2024, a boy was born who could not safely handle protein, not even from milk. Ammonia, a poison, built up in his blood. One gene, wrong letters.",
+      "vi": "Năm hai nghìn không trăm hai mươi tư, một bé trai chào đời mà cơ thể không xử lý an toàn được chất đạm, kể cả trong sữa. Amoniac, một chất độc, cứ dồn lên trong máu. Một gene, sai chữ.",
+      "vi_display": "Năm 2024, một bé trai chào đời mà cơ thể không xử lý an toàn được chất đạm, kể cả trong sữa. Amoniac, một chất độc, cứ dồn lên trong máu. Một gene, sai chữ.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "a poison",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "six-months",
+      "kind": "shot",
+      "mood": "action",
+      "narration": "No company makes a drug for one child. So a team built one in about six months. A pen made for a single reader.",
+      "display": "No company makes a drug for one child. So a team built one in about 6 months. A pen made for a single reader.",
+      "vi": "Chẳng hãng nào làm thuốc cho đúng một đứa trẻ. Nên một nhóm tự làm, trong khoảng sáu tháng. Cây bút dành cho duy nhất một độc giả.",
+      "vi_display": "Chẳng hãng nào làm thuốc cho đúng một đứa trẻ. Nên một nhóm tự làm, trong khoảng 6 tháng. Cây bút dành cho duy nhất một độc giả.",
+      "hold": 0.2
+    },
+    {
+      "id": "fat-drops",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "They packed it into tiny drops of fat, and let his blood carry it to the liver.",
+      "display": "They packed it into tiny drops of fat, and let his blood carry it to the liver.",
+      "vi": "Họ gói nó vào những giọt mỡ tí hon, rồi để máu bé chở nó tới gan.",
+      "hold": 0.2
+    },
+    {
+      "id": "first-steps",
+      "kind": "shot",
+      "mood": "triumph",
+      "narration": "It was not a complete cure. But in early twenty twenty-six, he was walking.",
+      "display": "It was not a complete cure. But in early 2026, he was walking.",
+      "vi": "Đó chưa phải khỏi hẳn. Nhưng đầu năm hai nghìn không trăm hai mươi sáu, cậu bé đã biết đi.",
+      "vi_display": "Đó chưa phải khỏi hẳn. Nhưng đầu năm 2026, cậu bé đã biết đi.",
+      "hold": 0.8,
+      "sfx_cues": [
+        {
+          "type": "shimmer-aha",
+          "at": "he was walking",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "other-books",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "People are not the only books on the shelf. Everything alive is written in the same four letters.",
+      "display": "People are not the only books on the shelf. Everything alive is written in the same four letters.",
+      "vi": "Con người đâu phải cuốn sách duy nhất trên kệ. Mọi thứ đang sống đều viết bằng bốn chữ ấy.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "Everything alive",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "tomato",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "Japan has sold an edited tomato since twenty twenty-one, with four to five times more GABA, a substance sold as calming. Whether it calms anybody is not settled.",
+      "display": "Japan has sold an edited tomato since 2021, with 4 to 5 times more GABA, a substance sold as calming. Whether it calms anybody is not settled.",
+      "vi": "Nhật Bản bán một giống cà chua sửa gene từ năm hai nghìn không trăm hai mươi mốt, giàu gấp bốn, năm lần chất ga-ba, thứ được quảng cáo là giúp thư giãn. Ăn vào có thư giãn thật không thì chưa ngã ngũ.",
+      "vi_display": "Nhật Bản bán một giống cà chua sửa gene từ năm 2021, giàu gấp 4, 5 lần chất GABA, thứ được quảng cáo là giúp thư giãn. Ăn vào có thư giãn thật không thì chưa ngã ngũ.",
+      "hold": 0.2
+    },
+    {
+      "id": "pig-lock",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "In the United States, regulators approved pigs with one tiny keyhole removed. A nasty pig virus still has the key. It just cannot find the door.",
+      "display": "In the United States, regulators approved pigs with one tiny keyhole removed. A nasty pig virus still has the key. It just cannot find the door.",
+      "vi": "Ở Mỹ, cơ quan quản lý đã duyệt giống heo bị gỡ mất một lỗ khóa bé tí. Con virus hiểm của loài heo vẫn cầm chìa khóa. Chỉ là nó không tìm ra cửa.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "click-mechanical",
+          "at": "keyhole",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lucky-typo",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Farmers have always waited for lucky typos, sometimes for generations. Now they can ask for one.",
+      "display": "Farmers have always waited for lucky typos, sometimes for generations. Now they can ask for one.",
+      "vi": "Nhà nông xưa nay vẫn chờ những lỗi chính tả may mắn, có khi mất mấy đời người. Giờ họ đặt hàng được.",
+      "hold": 0.3
+    },
+    {
+      "id": "look-alikes",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Now the bad news. Three billion letters contain many sentences that look almost the same.",
+      "display": "Now the bad news. 3 billion letters contain many sentences that look almost the same.",
+      "vi": "Giờ tới tin xấu. Trong ba tỉ chữ có vô số câu nhìn gần như y hệt nhau.",
+      "vi_display": "Giờ tới tin xấu. Trong 3 tỉ chữ có vô số câu nhìn gần như y hệt nhau.",
+      "hold": 0.2
+    },
+    {
+      "id": "wrong-cut",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "The pen can be fooled. In early lab tests, it sometimes cut lines where five of the twenty letters did not match.",
+      "display": "The pen can be fooled. In early lab tests, it sometimes cut lines where 5 of the 20 letters did not match.",
+      "vi": "Cây bút có thể bị lừa. Trong các thử nghiệm đời đầu, có lúc nó cắt cả những dòng lệch tới năm trên hai mươi chữ.",
+      "vi_display": "Cây bút có thể bị lừa. Trong các thử nghiệm đời đầu, có lúc nó cắt cả những dòng lệch tới 5 trên 20 chữ.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "snap-glass",
+          "at": "cut lines",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "lost-pages",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Even in the right place, things go wrong. In lab-grown cells, some cuts lost whole pages, or shuffled a whole chapter.",
+      "display": "Even in the right place, things go wrong. In lab-grown cells, some cuts lost whole pages, or shuffled a whole chapter.",
+      "vi": "Cắt đúng chỗ rồi vẫn có thể hỏng. Trên tế bào nuôi trong phòng thí nghiệm, có vết cắt làm mất cả trang, có vết xáo tung cả một chương.",
+      "hold": 0.2
+    },
+    {
+      "id": "fifteen-years",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "So every edit is checked and checked again. Patients from the first trials will be followed for fifteen years.",
+      "display": "So every edit is checked and checked again. Patients from the first trials will be followed for 15 years.",
+      "vi": "Nên mỗi lần sửa đều phải dò đi dò lại. Bệnh nhân của những thử nghiệm đầu tiên sẽ được theo dõi mười lăm năm.",
+      "vi_display": "Nên mỗi lần sửa đều phải dò đi dò lại. Bệnh nhân của những thử nghiệm đầu tiên sẽ được theo dõi 15 năm.",
+      "hold": 0.2
+    },
+    {
+      "id": "a-quiet-page",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "In twenty twenty-two, a twenty-seven-year-old man died eight days after a custom CRISPR treatment. His doctors found that his body had reacted to the huge dose of virus used to deliver it. Then they published what they learned.",
+      "display": "In 2022, a 27-year-old man died eight days after a custom CRISPR treatment. His doctors found that his body had reacted to the huge dose of virus used to deliver it. Then they published what they learned.",
+      "vi": "Năm hai nghìn không trăm hai mươi hai, một người đàn ông hai mươi bảy tuổi qua đời tám ngày sau ca điều trị làm riêng cho anh. Các bác sĩ thấy cơ thể anh đã phản ứng với liều virus rất lớn dùng để chở thuốc. Rồi họ công bố những gì mình học được.",
+      "vi_display": "Năm 2022, một người đàn ông 27 tuổi qua đời tám ngày sau ca điều trị làm riêng cho anh. Các bác sĩ thấy cơ thể anh đã phản ứng với liều virus rất lớn dùng để chở thuốc. Rồi họ công bố những gì mình học được.",
+      "hold": 0.8
+    },
+    {
+      "id": "no-hiding",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "An editor can survive a mistake. The trust of the readers cannot survive a hidden one.",
+      "display": "An editor can survive a mistake. The trust of the readers cannot survive a hidden one.",
+      "vi": "Biên tập viên mắc lỗi thì còn sửa được. Lỗi bị giấu đi thì mất lòng tin của người đọc.",
+      "hold": 0.4
+    },
+    {
+      "id": "one-person",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "All of these edits stop with one person. If you change her blood, her children still inherit the old text.",
+      "display": "All of these edits stop with one person. If you change her blood, her children still inherit the old text.",
+      "vi": "Mọi lần sửa kể trên đều dừng ở một người. Sửa máu của cô, con cô vẫn thừa hưởng bản chữ cũ.",
+      "hold": 0.2
+    },
+    {
+      "id": "embryo",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "But edit an embryo, at the very start, and the change can pass to everyone who comes after.",
+      "display": "But edit an embryo, at the very start, and the change can pass to everyone who comes after.",
+      "vi": "Nhưng sửa phôi, ngay từ điểm khởi đầu, thì thay đổi có thể truyền cho tất cả những người đến sau.",
+      "hold": 0.4
+    },
+    {
+      "id": "twenty-eighteen",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "In twenty eighteen, a scientist in China announced that he had done it. Twin girls had been born. Later came a third child.",
+      "display": "In 2018, a scientist in China announced that he had done it. Twin girls had been born. Later came a third child.",
+      "vi": "Năm hai nghìn không trăm mười tám, một nhà khoa học Trung Quốc tuyên bố đã làm việc đó. Hai bé gái sinh đôi ra đời. Sau này có thêm đứa thứ ba.",
+      "vi_display": "Năm 2018, một nhà khoa học Trung Quốc tuyên bố đã làm việc đó. Hai bé gái sinh đôi ra đời. Sau này có thêm đứa thứ ba.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "camera-shutter",
+          "at": "announced",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "untested",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "He wanted to copy a natural change that blocks HIV. His own data showed something else: new changes, never tested, and different from cell to cell.",
+      "display": "He wanted to copy a natural change that blocks HIV. His own data showed something else: new changes, never tested, and different from cell to cell.",
+      "vi": "Ông ta muốn chép một biến đổi tự nhiên giúp chặn virus HIV. Dữ liệu của chính ông lại cho thấy chuyện khác: những thay đổi mới toanh, chưa ai thử, và mỗi tế bào một kiểu.",
+      "vi_display": "Ông ta muốn chép một biến đổi tự nhiên giúp chặn virus HIV. Dữ liệu của chính ông lại cho thấy chuyện khác: những thay đổi mới toanh, chưa ai thử, và mỗi tế bào một kiểu.",
+      "hold": 0.2
+    },
+    {
+      "id": "never-asked",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "He was sentenced to three years in prison. The children were never asked. Nobody can ask a person who does not exist yet.",
+      "display": "He was sentenced to three years in prison. The children were never asked. Nobody can ask a person who does not exist yet.",
+      "vi": "Ông ta bị tuyên ba năm tù. Còn bọn trẻ thì chưa từng được hỏi. Chẳng ai hỏi được một người chưa tồn tại.",
+      "hold": 0.5
+    },
+    {
+      "id": "red-line",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "In twenty twenty-five, three professional groups called for a ten-year stop. New companies are already standing at the line.",
+      "display": "In 2025, three professional groups called for a 10-year stop. New companies are already standing at the line.",
+      "vi": "Năm hai nghìn không trăm hai mươi lăm, ba hiệp hội chuyên ngành kêu gọi dừng mười năm. Còn các công ty mới thì đã đứng sẵn ở vạch.",
+      "vi_display": "Năm 2025, ba hiệp hội chuyên ngành kêu gọi dừng 10 năm. Còn các công ty mới thì đã đứng sẵn ở vạch.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "swipe-cinematic",
+          "at": "at the line",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "order-form",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Suppose they cross it. Taller? Smarter? Calmer? Tell me, night editor. Which letter would you change?",
+      "display": "Suppose they cross it. Taller? Smarter? Calmer? Tell me, night editor. Which letter would you change?",
+      "vi": "Giả sử họ bước qua. Cao hơn? Thông minh hơn? Điềm tĩnh hơn? Nói tôi nghe, biên tập viên ca đêm. Bạn sẽ sửa chữ nào?",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "question-curious",
+          "at": "Which letter",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "height",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Take height. Scientists compared more than five million people, and found about twelve thousand places in the book that nudge it.",
+      "display": "Take height. Scientists compared more than 5 million people, and found about 12,000 places in the book that nudge it.",
+      "vi": "Lấy chiều cao làm ví dụ. Các nhà khoa học so hơn năm triệu người, và tìm ra khoảng mười hai nghìn chỗ trong sách cùng nhích nó một tí.",
+      "vi_display": "Lấy chiều cao làm ví dụ. Các nhà khoa học so hơn 5 triệu người, và tìm ra khoảng 12.000 chỗ trong sách cùng nhích nó một tí.",
+      "hold": 0.2
+    },
+    {
+      "id": "not-one-switch",
+      "kind": "shot",
+      "mood": "funny",
+      "narration": "There is no letter for tall. There are thousands of whispers, and even together they do not explain everything.",
+      "display": "There is no letter for tall. There are thousands of whispers, and even together they do not explain everything.",
+      "vi": "Không có chữ nào mang nghĩa cao cả. Chỉ có hàng nghìn tiếng thì thầm, mà gộp hết lại vẫn chưa giải thích được tất cả.",
+      "hold": 0.2
+    },
+    {
+      "id": "lights-on",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Turn on the light. Only about one percent of this book is recipes for proteins.",
+      "display": "Turn on the light. Only about 1 percent of this book is recipes for proteins.",
+      "vi": "Bật đèn lên nào. Chỉ khoảng một phần trăm cuốn sách này là công thức làm protein.",
+      "vi_display": "Bật đèn lên nào. Chỉ khoảng 1 phần trăm cuốn sách này là công thức làm protein.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "switch-toggle",
+          "at": "Turn on the light",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "dark-pages",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "The rest is not empty. Parts of it say when, where, and how much. And large parts, nobody can read yet.",
+      "display": "The rest is not empty. Parts of it say when, where, and how much. And large parts, nobody can read yet.",
+      "vi": "Phần còn lại đâu có trống. Có đoạn ghi khi nào, ở đâu, bao nhiêu. Và có những mảng lớn chưa ai đọc nổi.",
+      "hold": 0.2
+    },
+    {
+      "id": "one-in-thousand",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Swap one building block in our proteins, and there are seventy-one million possible typos. Experts have settled what happens for about one in a thousand.",
+      "display": "Swap one building block in our proteins, and there are 71 million possible typos. Experts have settled what happens for about 1 in 1,000.",
+      "vi": "Chỉ tính chuyện đổi một viên gạch trong protein của ta đã có bảy mươi mốt triệu lỗi có thể xảy ra. Giới chuyên gia mới chốt được hậu quả của chừng một phần nghìn.",
+      "vi_display": "Chỉ tính chuyện đổi một viên gạch trong protein của ta đã có 71 triệu lỗi có thể xảy ra. Giới chuyên gia mới chốt được hậu quả của chừng 1 phần 1.000.",
+      "hold": 0.2,
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "typos",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "machines-guess",
+      "kind": "shot",
+      "mood": "curious",
+      "narration": "Machines now make clever guesses, even about the dark pages. But a good guess about a book is not the same as understanding it.",
+      "display": "Machines now make clever guesses, even about the dark pages. But a good guess about a book is not the same as understanding it.",
+      "vi": "Giờ máy tính đoán rất giỏi, kể cả những trang tối. Nhưng đoán khéo về một cuốn sách đâu có nghĩa là hiểu nó.",
+      "hold": 0.2
+    },
+    {
+      "id": "look-again",
+      "kind": "shot",
+      "mood": "tension",
+      "narration": "Now look again at our wrong letter. The one that hurts her.",
+      "display": "Now look again at our wrong letter. The one that hurts her.",
+      "vi": "Giờ nhìn lại chữ sai của chúng ta đi. Chữ đang làm cô ấy đau.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "heartbeat-suspense",
+          "at": "hurts her",
+          "volume": 0.3
+        }
+      ]
+    },
+    {
+      "id": "shield",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "Carry just one copy of it, and you usually feel nothing. But your odds of severe malaria drop by about ninety percent.",
+      "display": "Carry just one copy of it, and you usually feel nothing. But your odds of severe malaria drop by about 90 percent.",
+      "vi": "Ai chỉ mang một bản của chữ này thường chẳng thấy gì. Nhưng nguy cơ sốt rét nặng giảm chừng chín mươi phần trăm.",
+      "vi_display": "Ai chỉ mang một bản của chữ này thường chẳng thấy gì. Nhưng nguy cơ sốt rét nặng giảm chừng 90 phần trăm.",
+      "hold": 0.4,
+      "sfx_cues": [
+        {
+          "type": "reveal-cinematic",
+          "at": "severe malaria",
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "id": "both",
+      "kind": "shot",
+      "mood": "sad",
+      "narration": "Where malaria is common, this one letter harms some children, and protects many others.",
+      "display": "Where malaria is common, this one letter harms some children, and protects many others.",
+      "vi": "Ở những nơi nhiều sốt rét, cùng một chữ ấy làm hại vài đứa trẻ, và che chở cho nhiều đứa khác.",
+      "hold": 0.5
+    },
+    {
+      "id": "was-it-wrong",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "So was it a mistake? The pen cannot tell you. We learned how to correct the book before we learned how to read it.",
+      "display": "So was it a mistake? The pen cannot tell you. We learned how to correct the book before we learned how to read it.",
+      "vi": "Vậy nó có phải lỗi không? Cây bút không trả lời được. Ta đã học cách sửa cuốn sách trước khi học cách đọc nó.",
+      "hold": 0.8
+    },
+    {
+      "id": "morning",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Morning comes. Upstairs, our patient is awake, and today nothing hurts.",
+      "display": "Morning comes. Upstairs, our patient is awake, and today nothing hurts.",
+      "vi": "Trời sáng. Trên lầu, bệnh nhân của chúng ta đã thức, và hôm nay không còn đau.",
+      "hold": 0.3
+    },
+    {
+      "id": "some-letters",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "Some letters we understand well enough to fix. For those, uncap the pen.",
+      "display": "Some letters we understand well enough to fix. For those, uncap the pen.",
+      "vi": "Có những chữ ta hiểu đủ rõ để sửa. Với những chữ ấy, cứ mở nắp bút.",
+      "hold": 0.2
+    },
+    {
+      "id": "page-one",
+      "kind": "shot",
+      "mood": "wonder",
+      "narration": "For all the others, there is a slower job. Pull the lamp closer. Turn back to page one.",
+      "display": "For all the others, there is a slower job. Pull the lamp closer. Turn back to page one.",
+      "vi": "Với tất cả chữ còn lại, có một việc chậm hơn. Kéo đèn lại gần. Lật về trang một.",
+      "hold": 0.3,
+      "sfx_cues": [
+        {
+          "type": "page-turn-crisp",
+          "at": "Turn back",
+          "volume": 0.35
+        }
+      ]
+    },
+    {
+      "id": "bookmark",
+      "kind": "shot",
+      "mood": "calm",
+      "narration": "And leave the red pen between the pages. Tonight, it makes an excellent bookmark.",
+      "display": "And leave the red pen between the pages. Tonight, it makes an excellent bookmark.",
+      "vi": "Còn cây bút đỏ thì cứ kẹp giữa hai trang. Đêm nay, nó làm cái đánh dấu trang rất tốt.",
+      "hold": 2.0,
+      "sfx_cues": [
+        {
+          "type": "wood-hit-medium",
+          "at": "between the pages",
+          "volume": 0.25
+        }
+      ]
+    }
+  ]
+}

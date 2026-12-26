@@ -1,0 +1,15 @@
+// ===== VẬT DÙNG CHUNG CHO NỬA SAU =====
+// người giao hàng đội mũ phi hành: nền kính phía sau đầu, viền và vệt sáng phía trước
+function giaoVT(x,y,s,o={}){giao(x,y,s,{bong:0,...o,dau(){ring(0,-62,92,G.kem,13);dot(0,-62,86,'#bfe8ff22');path('M-58-104Q-34-138 6-140','#ffffffcc',9);box(-62,14,124,20,G.kem,10);box(-62,24,124,8,G.cam,4)}})}
+function qd(x,y,a,b,c,w=4,dash){g.save();if(dash)g.setLineDash(dash);g.beginPath();g.ellipse(x,y,a,b,0,0,TAU);pen(c,w);g.restore()}
+// bóng người: không mặt. tay = [[x,y],[x,y]] tính từ vai
+function bongNg(x,y,s,c,o={}){const {tay,lean=0,non=0,ngoi=0,pha,vay=0,ku=1}=o;at(x,y,0,s);if(!ngoi)for(const d of[-1,1]){const q=pha===undefined?0:26*sin(pha+(d>0?PI:0));line(d*9,-74,d*13+q,-3,c,17);line(d*13+q,-3,d*13+q+9,-3,c,11)}at(0,ngoi?-20:-70,lean);path(vay?'M-32 34C-26-20-24-74 0-78C24-74 26-20 32 34Q0 44-32 34Z':'M-25 6C-29-40-24-78 0-80C24-78 29-40 25 6Q0 14-25 6Z',c);const T2=tay||[[-27,12],[27,12]];T2.forEach(([u,v],i)=>limb(i?18:-18,-64,u,v,40,40,(i?-1:1)*ku,c,13));dot(0,-104,24,c);if(non===1)path('M-38-112H38L14-138H-14Z',c);if(non===2)path('M-28-96C-34-146 34-146 28-96Q0-116-28-96Z',c);if(non===3)dot(-20,-122,13,c);done();done()}
+function choi(x,y,r,c,a=1){glow(x,y,r,c,a);glow(x,y,r*.5,lite(c,.3),a*.6)}
+// thùng thép gỉ dưới biển
+function phuy(x,y,s,r=0,o={}){const {c='#b8863a',gi=0,ro=0}=o;at(x,y,r,s);box(-60,-150,120,150,mix(c,'#7a4030',gi),12);box(18,-150,42,150,dark(c,.35),12);oval(0,-150,60,17,lite(mix(c,'#7a4030',gi),.2));oval(0,-150,44,11,dark(c,.25));for(const v of[-108,-54])box(-64,v,128,11,dark(c,.25),5);if(gi)for(let i=0;i<9;i++)oval(-46+rand(i+2)*92,-140+rand(i+8)*126,8+11*rand(i),6+9*rand(i+4),i%2?'#5a2c28':'#8a4a2c');if(ro){path('M-20-96L4-80L-8-60L14-40','#2a1420',7)}done()}
+// ống đồng: áo đi đường cuối cùng của gói. nằm đứng, gốc giữa đáy, cao 420, rộng 190
+function ongDong(x,y,s,r=0,o={}){const {nhanA=1,ro=0,sang=.5}=o;at(x,y,r,s);softShadow(0,2,130,20,.4);path('M-95-20V-400Q-95-418-76-420H76Q95-418 95-400V-20Q95 0 0 0Q-95 0-95-20Z','#d9783c');path('M30-420H76Q95-418 95-400V-20Q95-4 30 0Z','#a8522c');box(-74,-404,20,384,lite('#d9783c',.35+.25*sang),10);oval(0,-416,82,13,'#f2a266');for(const v of[-366,-60])box(-95,v,190,10,'#8a4024');if(nhanA){at(-6,-214,0,.25);nhan(0,0,1,0,{gon:1,ro,bong:0});done()}done()}
+// vách đá hầm nhìn dọc trục: sáng dần về cuối
+function hamDoc(k,o={}){const {c='#4a5270',den=1,n=9,x=960,y=560,chay=0,cuoi='#0c0f1e'}=o;bg(dark(c,.5));for(let i=0;i<n;i++){const z=pow((i+frac(chay))/n,1.7),r=1500*(1-z)+120,cc=mix(c,cuoi,clamp(i/n*1.05));g.beginPath();g.moveTo(x-r,y+r*.62);g.lineTo(x-r,y-r*.1);g.bezierCurveTo(x-r,y-r*.95,x+r,y-r*.95,x+r,y-r*.1);g.lineTo(x+r,y+r*.62);g.closePath();fill(cc);if(den&&i>0){const q=r*.028;for(const d of[-1,1]){glow(x+d*r*.62,y-r*.52,q*9,'#ffdf9a',.5*k);oval(x+d*r*.62,y-r*.52,q*1.3,q,'#fff3c8')}}}}
+function matDat(y,c,c2,o={}){box(-600,y,3200,900,c);if(c2)box(-600,y,3200,14,c2)}
+function khuyu(x,y,s,c){at(x,y,0,s);for(let i=0;i<5;i++)path(`M0 0Q${-60+i*30} ${-60-10*(i%2)} ${-90+i*45} ${-110+12*abs(i-2)}`,c,13);done()}

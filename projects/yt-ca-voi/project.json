@@ -1,0 +1,822 @@
+{
+ "title": "Vì sao cá voi xanh không chết sớm vì ung thư? Vụ án không có hung thủ",
+ "slug": "yt-ca-voi",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": true,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "G",
+  "bpm": 98,
+  "lead": "pluck",
+  "seed": 41
+ },
+ "scenes": [
+  {
+   "id": "hien-truong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Giữa đại dương có một vụ án kỳ lạ. Không ai bị hại, không ai kêu cứu, hiện trường sạch bong. Và chính chỗ đó mới đáng ngờ.",
+   "display": "Giữa đại dương có một vụ án kỳ lạ. Không ai bị hại, không ai kêu cứu, hiện trường sạch bong. Và chính chỗ đó mới đáng ngờ.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "đáng ngờ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ca-voi-xanh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Đây là cá voi xanh, loài vật lớn nhất từng sống trên Trái Đất. Con to nặng tới một trăm năm mươi tấn, bằng khoảng hai nghìn người lớn đứng chen nhau.",
+   "display": "Đây là cá voi xanh, loài vật lớn nhất từng sống trên Trái Đất. Con to nặng tới 150 tấn, bằng khoảng 2.000 người lớn đứng chen nhau.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "hai nghìn",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-te-bao",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Từng ấy thịt da là số tế bào gấp ta cả nghìn lần. Mà về lý thuyết, tế bào nào cũng có thể nổi loạn thành ung thư.",
+   "display": "Từng ấy thịt da là số tế bào gấp ta cả nghìn lần. Mà về lý thuyết, tế bào nào cũng có thể nổi loạn thành ung thư.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "nổi loạn",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "phep-tinh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Có người thử tính: nếu tế bào cá voi cũng dễ hỏng như tế bào người, thì đến năm mươi tuổi, quá nửa đàn đã mắc ung thư ruột. Đến tám mươi tuổi, không sót con nào.",
+   "display": "Có người thử tính: nếu tế bào cá voi cũng dễ hỏng như tế bào người, thì đến năm mươi tuổi, quá nửa đàn đã mắc ung thư ruột. Đến tám mươi tuổi, không sót con nào.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "không sót",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "van-boi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Thế mà ngoài kia, cá voi xanh vẫn sống tới tám, chín chục năm. Vẫn hát, vẫn đớp tôm, như thể chẳng ai đưa cho nó xem phép tính.",
+   "display": "Thế mà ngoài kia, cá voi xanh vẫn sống tới 80, 90 năm. Vẫn hát, vẫn đớp tôm, như thể chẳng ai đưa cho nó xem phép tính.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "đớp tôm",
+     "volume": 0.3
+    },
+    {
+     "type": "pop-rubber",
+     "at": "phép tính",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "van-phong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vậy ai đã chặn vụ án này, trước cả khi nó kịp xảy ra? Thám tử Đom nhận hồ sơ.",
+   "display": "Vậy ai đã chặn vụ án này, trước cả khi nó kịp xảy ra? Thám tử Đom nhận hồ sơ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "nhận hồ sơ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nghich-ly-peto",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Trên bìa ghi: nghịch lý Pi-tô. Tên của nhà khoa học Anh Ri-chợt Pi-tô, người chỉ ra chuyện này từ năm một nghìn chín trăm bảy mươi bảy.",
+   "display": "Trên bìa ghi: nghịch lý Peto. Tên của nhà khoa học Anh Richard Peto, người chỉ ra chuyện này từ năm 1977.",
+   "hold": 1,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "Trên bìa",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ton-trong",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Một lời trước khi mở hồ sơ. Có thể nhà bạn đang có người mang căn bệnh này. Ở đây, kẻ bị điều tra là tế bào, không bao giờ là người bệnh.",
+   "display": "Một lời trước khi mở hồ sơ. Có thể nhà bạn đang có người mang căn bệnh này. Ở đây, kẻ bị điều tra là tế bào, không bao giờ là người bệnh.",
+   "hold": 0.8
+  },
+  {
+   "id": "vao-te-bao",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Muốn hiểu vụ này, phải chui vào trong một tế bào. Nó đông đúc như một thành phố, và giữa thành phố có một thư viện: nhân tế bào.",
+   "display": "Muốn hiểu vụ này, phải chui vào trong một tế bào. Nó đông đúc như một thành phố, và giữa thành phố có một thư viện: nhân tế bào.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "chui vào",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cuon-sach",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Trong đó cất DNA, cuốn sách dạy tế bào làm mọi việc. Mỗi lần tế bào chia đôi, cả cuốn phải chép lại từ đầu.",
+   "display": "Trong đó cất DNA, cuốn sách dạy tế bào làm mọi việc. Mỗi lần tế bào chia đôi, cả cuốn phải chép lại từ đầu.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "chép lại",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "chep-sai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Chép nhiều thì có lúc sai. Phần lớn lỗi chẳng hại ai, như quán phở in nhầm một chữ trong thực đơn, khách vẫn ăn ngon lành.",
+   "display": "Chép nhiều thì có lúc sai. Phần lớn lỗi chẳng hại ai, như quán phở in nhầm một chữ trong thực đơn, khách vẫn ăn ngon lành.",
+   "hold": 0.3
+  },
+  {
+   "id": "hong-nut",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Nhưng vài lỗi rơi đúng chỗ hiểm: cái phanh, cái ga, nút tự hủy. Hỏng đủ nhiều nút, tế bào quên mất nó đang sống chung.",
+   "display": "Nhưng vài lỗi rơi đúng chỗ hiểm: cái phanh, cái ga, nút tự hủy. Hỏng đủ nhiều nút, tế bào quên mất nó đang sống chung.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "cái phanh",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "noi-loan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Nó chia mãi không dừng, lấn chỗ hàng xóm, còn gọi cả mạch máu tới nuôi mình. Ung thư không phải kẻ lạ đột nhập. Nó là người nhà làm phản.",
+   "display": "Nó chia mãi không dừng, lấn chỗ hàng xóm, còn gọi cả mạch máu tới nuôi mình. Ung thư không phải kẻ lạ đột nhập. Nó là người nhà làm phản.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "chia mãi",
+     "volume": 0.3
+    },
+    {
+     "type": "bass-drop",
+     "at": "làm phản",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ve-so-xui",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Giờ coi mỗi tế bào là một tờ vé số xui. Bạn cầm một xấp. Cá voi cầm cả đoàn xe tải.",
+   "display": "Giờ coi mỗi tế bào là một tờ vé số xui. Bạn cầm một xấp. Cá voi cầm cả đoàn xe tải.",
+   "hold": 0.2
+  },
+  {
+   "id": "nguoi-cao",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Trong cùng một loài, phép tính này chạy đúng. Theo dõi hơn một triệu phụ nữ Anh, người ta thấy cứ cao thêm mười xen ti mét, nguy cơ ung thư tăng chừng mười sáu phần trăm. Mức tăng nhỏ thôi, không phải bản án.",
+   "display": "Trong cùng một loài, phép tính này chạy đúng. Theo dõi hơn 1 triệu phụ nữ Anh, người ta thấy cứ cao thêm 10 cm, nguy cơ ung thư tăng chừng 16%. Mức tăng nhỏ thôi, không phải bản án.",
+   "hold": 0.3
+  },
+  {
+   "id": "chuot-va-nguoi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nhưng đem so hai loài thì hỏng bét. Người có số tế bào gấp cả nghìn lần chuột, lại sống lâu gấp ba mươi lần.",
+   "display": "Nhưng đem so 2 loài thì hỏng bét. Người có số tế bào gấp cả nghìn lần chuột, lại sống lâu gấp 30 lần.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "gấp cả nghìn",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-hon-may",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Đáng lẽ ta phải mắc ung thư nhiều hơn chuột gấp bội. Vậy mà hai bên chẳng chênh nhau mấy. Chuột cũng ngơ ngác.",
+   "display": "Đáng lẽ ta phải mắc ung thư nhiều hơn chuột gấp bội. Vậy mà hai bên chẳng chênh nhau mấy. Chuột cũng ngơ ngác.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "chẳng chênh",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "kho-ho-so",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Năm hai nghìn không trăm hai mươi hai, một nhóm mở hồ sơ của hơn một trăm mười nghìn con thú trong vườn thú. Tỉ lệ chết vì ung thư gần như chẳng dính gì tới cân nặng.",
+   "display": "Năm 2022, một nhóm mở hồ sơ của hơn 110.000 con thú trong vườn thú. Tỉ lệ chết vì ung thư gần như chẳng dính gì tới cân nặng.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "mở hồ sơ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ba-nghi-pham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Vậy phải có lý do. Đom căng sợi chỉ đỏ, dán lên bảng ba lời giải nghe rất xuôi tai.",
+   "display": "Vậy phải có lý do. Đom căng sợi chỉ đỏ, dán lên bảng ba lời giải nghe rất xuôi tai.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "dán lên",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "loi-giai-mot",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Lời giải thứ nhất: tế bào cá voi to đùng, nên đếm ra chẳng được mấy tế bào.",
+   "display": "Lời giải thứ nhất: tế bào cá voi to đùng, nên đếm ra chẳng được mấy tế bào.",
+   "hold": 0.2
+  },
+  {
+   "id": "loai-mot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Soi kính hiển vi: tế bào gan, tế bào da, hồng cầu của voi và của chuột to xêm xêm nhau. Voi là nhiều gạch hơn, không phải gạch to hơn. Loại.",
+   "display": "Soi kính hiển vi: tế bào gan, tế bào da, hồng cầu của voi và của chuột to xêm xêm nhau. Voi là nhiều gạch hơn, không phải gạch to hơn. Loại.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "Loại",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "loi-giai-hai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Lời giải thứ hai: con to sống chậm. Tế bào chuột rồ ga như xe máy giờ cao điểm. Tế bào cá voi nhẩn nha như thuyền trôi sông.",
+   "display": "Lời giải thứ hai: con to sống chậm. Tế bào chuột rồ ga như xe máy giờ cao điểm. Tế bào cá voi nhẩn nha như thuyền trôi sông.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "rồ ga",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "loai-hai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Nghe hay, nhưng chưa đủ. Hươu cao cổ nặng gấp hai mươi ba nghìn lần chuột dũi trụi lông, mà tế bào ruột hai con tích lỗi nhanh gần như nhau. Chúng chỉ giống nhau một điều: tuổi thọ.",
+   "display": "Nghe hay, nhưng chưa đủ. Hươu cao cổ nặng gấp 23.000 lần chuột dũi trụi lông, mà tế bào ruột 2 con tích lỗi nhanh gần như nhau. Chúng chỉ giống nhau một điều: tuổi thọ.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "tuổi thọ",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "loi-giai-ba",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Lời giải thứ ba: biết đâu cá voi vẫn mắc, chỉ là chẳng ai lặn xuống khám. Nghi ngờ này rất đáng giá. Quả thật, chưa ai đếm được cá voi xanh mắc ung thư nhiều đến đâu.",
+   "display": "Lời giải thứ ba: biết đâu cá voi vẫn mắc, chỉ là chẳng ai lặn xuống khám. Nghi ngờ này rất đáng giá. Quả thật, chưa ai đếm được cá voi xanh mắc ung thư nhiều đến đâu.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "chẳng ai",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "treo-goc-bang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Lời giải này không loại được. Đom treo nó ở góc bảng, rồi đi tìm nhân chứng dễ gặp hơn.",
+   "display": "Lời giải này không loại được. Đom treo nó ở góc bảng, rồi đi tìm nhân chứng dễ gặp hơn.",
+   "hold": 0.4
+  },
+  {
+   "id": "gap-voi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nhân chứng số một: voi. Giới khoa học có hồ sơ của sáu trăm bốn mươi bốn con, đủ để hỏi cho ra lẽ.",
+   "display": "Nhân chứng số 1: voi. Giới khoa học có hồ sơ của 644 con, đủ để hỏi cho ra lẽ.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "voi",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nam-phan-tram",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Ước tính khoảng năm phần trăm voi chết vì ung thư. Ở người, con số đó là từ mười một đến hai mươi lăm phần trăm.",
+   "display": "Ước tính khoảng 5% voi chết vì ung thư. Ở người, con số đó là từ 11 đến 25%.",
+   "hold": 0.3
+  },
+  {
+   "id": "nguoi-gac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Voi khai: nhà tôi thuê nhiều người gác. Trong nhân tế bào có gen tê pê năm mươi ba. Thấy DNA hỏng, nó bắt tế bào dừng lại sửa. Sửa không nổi thì cho tự hủy.",
+   "display": "Voi khai: nhà tôi thuê nhiều người gác. Trong nhân tế bào có gen TP53. Thấy DNA hỏng, nó bắt tế bào dừng lại sửa. Sửa không nổi thì cho tự hủy.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "tự hủy",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-muoi-bo",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Người có một bộ gen gác cổng này, nửa từ cha, nửa từ mẹ. Voi châu Phi có ít nhất hai mươi bộ.",
+   "display": "Người có 1 bộ gen gác cổng này, nửa từ cha, nửa từ mẹ. Voi châu Phi có ít nhất 20 bộ.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "hai mươi bộ",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "chieu-xa",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Đem tế bào máu ra chiếu xạ cho DNA gãy, tế bào voi tự hủy nhiều gấp đôi tế bào người.",
+   "display": "Đem tế bào máu ra chiếu xạ cho DNA gãy, tế bào voi tự hủy nhiều gấp đôi tế bào người.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "tự hủy",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tha-mat",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Chiến thuật của voi: thà mất một tế bào, còn hơn nuôi một kẻ phản. Người đông mà, thiếu gì ca thay.",
+   "display": "Chiến thuật của voi: thà mất một tế bào, còn hơn nuôi một kẻ phản. Người đông mà, thiếu gì ca thay.",
+   "hold": 0.3
+  },
+  {
+   "id": "gen-song-lai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Voi còn một chiêu lạ: một gen hỏng từ lâu bỗng hoạt động lại. Khi người gác ra lệnh, nó tìm tới nhà máy năng lượng của tế bào hỏng và kéo sập.",
+   "display": "Voi còn một chiêu lạ: một gen hỏng từ lâu bỗng hoạt động lại. Khi người gác ra lệnh, nó tìm tới nhà máy năng lượng của tế bào hỏng và kéo sập.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "kéo sập",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "to-giay-roi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Đom định khép hồ sơ thì một tờ giấy rơi ra. Khám nghiệm tám mươi voi cái châu Á nuôi nhốt, sáu mươi bốn con có khối u đường sinh sản. Phần lớn lành tính, nhưng không phải tất cả.",
+   "display": "Đom định khép hồ sơ thì một tờ giấy rơi ra. Khám nghiệm 80 voi cái châu Á nuôi nhốt, 64 con có khối u đường sinh sản. Phần lớn lành tính, nhưng không phải tất cả.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "rơi ra",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-mien-nhiem",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Vậy voi không miễn nhiễm. Nó vẫn có khối u, chỉ là ít hơn hẳn mức mà cỡ người nó gợi ý.",
+   "display": "Vậy voi không miễn nhiễm. Nó vẫn có khối u, chỉ là ít hơn hẳn mức mà cỡ người nó gợi ý.",
+   "hold": 0.3
+  },
+  {
+   "id": "chuot-voi-vang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nhân chứng số hai: chuột nhắt. Tế bào ruột nó tích lỗi nhanh gấp mười bảy lần tế bào người. Sống vội, đẻ sớm, đồ đạc xài tạm.",
+   "display": "Nhân chứng số 2: chuột nhắt. Tế bào ruột nó tích lỗi nhanh gấp 17 lần tế bào người. Sống vội, đẻ sớm, đồ đạc xài tạm.",
+   "hold": 0.2
+  },
+  {
+   "id": "chuot-dui",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Nhưng nó có người bà con cùng cỡ mà ngược hẳn: chuột dũi trụi lông. Không đẹp trai, không thấy mặt trời, mà thọ tới hơn ba mươi năm.",
+   "display": "Nhưng nó có người bà con cùng cỡ mà ngược hẳn: chuột dũi trụi lông. Không đẹp trai, không thấy mặt trời, mà thọ tới hơn 30 năm.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "ngược hẳn",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "chat-nhay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Mô của nó đầy một chất nhờn có phân tử dài gấp năm lần của ta. Tế bào vừa chạm vai nhau là thôi, không chia nữa.",
+   "display": "Mô của nó đầy một chất nhờn có phân tử dài gấp 5 lần của ta. Tế bào vừa chạm vai nhau là thôi, không chia nữa.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "chạm vai",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "go-chat-nhay",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Có thí nghiệm rút chất nhờn ấy đi, tế bào của nó mới hóa thành khối u. Nhóm khác thử lại, tế bào vẫn hóa u như thường. Vậy đây là manh mối, chưa phải lời giải.",
+   "display": "Có thí nghiệm rút chất nhờn ấy đi, tế bào của nó mới hóa thành khối u. Nhóm khác thử lại, tế bào vẫn hóa u như thường. Vậy đây là manh mối, chưa phải lời giải.",
+   "hold": 0.2
+  },
+  {
+   "id": "hai-ca-dau",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Suốt nhiều năm không ai thấy con nào mắc ung thư. Đến hai nghìn không trăm mười sáu thì có hai ca đầu tiên. Hiếm, nhưng không phải không có.",
+   "display": "Suốt nhiều năm không ai thấy con nào mắc ung thư. Đến 2016 thì có 2 ca đầu tiên. Hiếm, nhưng không phải không có.",
+   "hold": 0.4
+  },
+  {
+   "id": "khong-phai-can-nang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Một con vật bé bằng ngón tay mà phòng thủ kỹ đến thế. Vậy manh mối không chỉ nằm ở cân nặng. Con nào sống lâu, con đó phải giữ gìn đồ đạc.",
+   "display": "Một con vật bé bằng ngón tay mà phòng thủ kỹ đến thế. Vậy manh mối không chỉ nằm ở cân nặng. Con nào sống lâu, con đó phải giữ gìn đồ đạc.",
+   "hold": 0.5
+  },
+  {
+   "id": "bac-cuc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Sợi chỉ dẫn lên Bắc Cực, tới nhân chứng già nhất: cá voi đầu cong. Nặng hơn tám mươi tấn, có thể sống hơn hai trăm năm.",
+   "display": "Sợi chỉ dẫn lên Bắc Cực, tới nhân chứng già nhất: cá voi đầu cong. Nặng hơn 80 tấn, có thể sống hơn 200 năm.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "cá voi đầu cong",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mui-lao",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Có con mang trong mình mũi lao từ cỡ một trăm năm trước. Một con khác được ước tính hai trăm mười một tuổi, sai số vài chục năm. Nếu đúng, nó ra đời trước cả triều vua Gia Long.",
+   "display": "Có con mang trong mình mũi lao từ cỡ 100 năm trước. Một con khác được ước tính 211 tuổi, sai số vài chục năm. Nếu đúng, nó ra đời trước cả triều vua Gia Long.",
+   "hold": 0.4
+  },
+  {
+   "id": "doan-sai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Đom đoán chắc nó cũng thuê hai mươi người gác như voi. Sai. Trong phòng thí nghiệm, tế bào của nó còn dễ hóa ung thư hơn tế bào người, cần ít cú hỏng hơn.",
+   "display": "Đom đoán chắc nó cũng thuê 20 người gác như voi. Sai. Trong phòng thí nghiệm, tế bào của nó còn dễ hóa ung thư hơn tế bào người, cần ít cú hỏng hơn.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "Sai",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tho-han",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Bí mật nằm ở khâu sửa chữa. DNA đứt đôi, tế bào cá voi nối lại giỏi hơn, ít sai hơn, nên cú hỏng ít khi kịp xảy ra.",
+   "display": "Bí mật nằm ở khâu sửa chữa. DNA đứt đôi, tế bào cá voi nối lại giỏi hơn, ít sai hơn, nên cú hỏng ít khi kịp xảy ra.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "đứt đôi",
+     "volume": 0.3
+    },
+    {
+     "type": "confirm-bright",
+     "at": "nối lại",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cirbp",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Thợ chính là một loại đạm tên xê i e-rờ bê pê. Cá voi đầu cong có nhiều gấp cả trăm lần loài thú khác. Gặp lạnh, tế bào lại gọi thêm thợ.",
+   "display": "Thợ chính là một loại đạm tên CIRBP. Cá voi đầu cong có nhiều gấp cả trăm lần loài thú khác. Gặp lạnh, tế bào lại gọi thêm thợ.",
+   "hold": 0.3
+  },
+  {
+   "id": "hai-cach",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Voi bỏ tế bào hỏng. Cá voi đầu cong sửa tế bào hỏng. Hai loài, hai cách, cùng dập một vụ án.",
+   "display": "Voi bỏ tế bào hỏng. Cá voi đầu cong sửa tế bào hỏng. 2 loài, 2 cách, cùng dập một vụ án.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "swipe-cinematic",
+     "at": "Hai loài",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "dien-thoai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Đom giơ con dấu, chuẩn bị kết án. Điện thoại reo. Năm hai nghìn không trăm hai mươi lăm, một nhóm nghiên cứu tuyên bố: chẳng thấy bằng chứng nào cho nghịch lý này.",
+   "display": "Đom giơ con dấu, chuẩn bị kết án. Điện thoại reo. Năm 2025, một nhóm nghiên cứu tuyên bố: chẳng thấy bằng chứng nào cho nghịch lý này.",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "Điện thoại reo",
+     "volume": 0.3
+    },
+    {
+     "type": "record-scratch",
+     "at": "chẳng thấy",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-tram-loai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Họ so hai trăm sáu mươi ba loài, từ ếch nhái, chim, rắn tới voi. Loài to đúng là có nhiều khối u hơn.",
+   "display": "Họ so 263 loài, từ ếch nhái, chim, rắn tới voi. Loài to đúng là có nhiều khối u hơn.",
+   "hold": 0.3
+  },
+  {
+   "id": "thu-qua-lai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Nhóm khác viết thư phản đối ngay trên cùng tạp chí: tăng thì có tăng, nhưng tăng nhẹ, vẫn kém xa phép tính nghìn lần. Bên kia viết thư cãi lại. Vụ này các nhà khoa học còn đang tranh cãi.",
+   "display": "Nhóm khác viết thư phản đối ngay trên cùng tạp chí: tăng thì có tăng, nhưng tăng nhẹ, vẫn kém xa phép tính nghìn lần. Bên kia viết thư cãi lại. Vụ này các nhà khoa học còn đang tranh cãi.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "cãi lại",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nhich-chut",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Vậy tăng bao nhiêu? Một nghiên cứu trên gần ba trăm loài ước tính: nặng gấp mười, thì trong một trăm con có thêm chừng hai con mang khối u.",
+   "display": "Vậy tăng bao nhiêu? Một nghiên cứu trên gần 300 loài ước tính: nặng gấp 10, thì trong 100 con có thêm chừng 2 con mang khối u.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "có thêm",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hoi-lai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Đom gỡ câu hỏi cũ xuống. Không phải: vì sao con to không mắc ung thư. Mà là: vì sao chỉ mắc nhiều hơn có chút xíu.",
+   "display": "Đom gỡ câu hỏi cũ xuống. Không phải: vì sao con to không mắc ung thư. Mà là: vì sao chỉ mắc nhiều hơn có chút xíu.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "gỡ câu hỏi",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-can-gioi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Muốn bù cho số tế bào gấp nghìn lần, có cần phòng thủ giỏi gấp nghìn lần không? Hóa ra không.",
+   "display": "Muốn bù cho số tế bào gấp nghìn lần, có cần phòng thủ giỏi gấp nghìn lần không? Hóa ra không.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "Hóa ra không",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "sau-o-khoa",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Trong một mô hình toán, tế bào phải hỏng đủ sáu chốt mới thành ung thư. Giống két sắt có sáu ổ khóa.",
+   "display": "Trong một mô hình toán, tế bào phải hỏng đủ 6 chốt mới thành ung thư. Giống két sắt có 6 ổ khóa.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "sáu chốt",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nhan-len",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Chỉ cần mỗi chốt khó hỏng hơn ba lần một chút. Ba nhân ba, nhân ba, nhân nữa, nhân nữa, nhân nữa. Sáu lần nhân, ra khoảng một nghìn.",
+   "display": "Chỉ cần mỗi chốt khó hỏng hơn 3 lần một chút. 3 nhân 3, nhân 3, nhân nữa, nhân nữa, nhân nữa. 6 lần nhân, ra khoảng 1.000.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "một nghìn",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-phep-mau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Không có phép màu. Chỉ có những sửa chữa nho nhỏ, nhân với nhau, qua hàng triệu năm lớn dần lên.",
+   "display": "Không có phép màu. Chỉ có những sửa chữa nho nhỏ, nhân với nhau, qua hàng triệu năm lớn dần lên.",
+   "hold": 0.4
+  },
+  {
+   "id": "chon-loc",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Cũng chẳng ai ra lệnh cho voi thuê thêm người gác. Con nào tình cờ giữ gìn tế bào khéo hơn thì sống lâu hơn, đẻ nhiều hơn, rồi truyền cái khéo ấy cho con.",
+   "display": "Cũng chẳng ai ra lệnh cho voi thuê thêm người gác. Con nào tình cờ giữ gìn tế bào khéo hơn thì sống lâu hơn, đẻ nhiều hơn, rồi truyền cái khéo ấy cho con.",
+   "hold": 0.3
+  },
+  {
+   "id": "moi-loai-mot-o",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Voi gia cố một chốt, cá voi gia cố chốt khác, chuột dũi chốt khác nữa. Chắc còn nhiều cách ta chưa tìm ra.",
+   "display": "Voi gia cố một chốt, cá voi gia cố chốt khác, chuột dũi chốt khác nữa. Chắc còn nhiều cách ta chưa tìm ra.",
+   "hold": 0.3
+  },
+  {
+   "id": "chua-phai-thuoc",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Từ đây tới thuốc cho người còn xa lắm. Mới có tế bào trong đĩa và mấy con ruồi giấm. Nhưng người ta đã biết phải hỏi ai.",
+   "display": "Từ đây tới thuốc cho người còn xa lắm. Mới có tế bào trong đĩa và mấy con ruồi giấm. Nhưng người ta đã biết phải hỏi ai.",
+   "hold": 0.3
+  },
+  {
+   "id": "ca-dem",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Còn trong người bạn, ngay lúc này, người gác vẫn đứng cổng, thợ sửa vẫn làm ca đêm. Tế bào hỏng thường bị dọn trước khi kịp thành chuyện. Không phải lúc nào cũng kịp, nhưng họ chưa bỏ ca nào.",
+   "display": "Còn trong người bạn, ngay lúc này, người gác vẫn đứng cổng, thợ sửa vẫn làm ca đêm. Tế bào hỏng thường bị dọn trước khi kịp thành chuyện. Không phải lúc nào cũng kịp, nhưng họ chưa bỏ ca nào.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "ngay lúc này",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "soi-chi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Đom nhìn lại sợi chỉ đỏ mình lần theo từ đầu. Nó không nối các nhân chứng. Nó nằm trong từng nhân chứng.",
+   "display": "Đom nhìn lại sợi chỉ đỏ mình lần theo từ đầu. Nó không nối các nhân chứng. Nó nằm trong từng nhân chứng.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "từng nhân chứng",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vu-an-hay-nhat",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Hung thủ không bị bắt, vì chưa kịp ra tay. Hồ sơ Pi-tô vẫn để ngỏ. Và ngoài khơi, một vụ án lớn vừa thêm một ngày không xảy ra.",
+   "display": "Hung thủ không bị bắt, vì chưa kịp ra tay. Hồ sơ Peto vẫn để ngỏ. Và ngoài khơi, một vụ án lớn vừa thêm một ngày không xảy ra.",
+   "hold": 2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "ngoài khơi",
+     "volume": 0.3
+    }
+   ]
+  }
+ ]
+}

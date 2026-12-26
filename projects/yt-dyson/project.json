@@ -1,0 +1,1138 @@
+{
+ "title": "What Would It Cost to Catch the Whole Sun?",
+ "slug": "yt-dyson",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "D",
+  "bpm": 94,
+  "lead": "pluck",
+  "seed": 1960
+ },
+ "scenes": [
+  {
+   "id": "thuoc-chay",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Don't let go! The end of the tape is on fire. It's fine. That happens when you measure the Sun.",
+   "display": "Don't let go! The end of the tape is on fire. It's fine. That happens when you measure the Sun.",
+   "vi": "Đừng buông tay! Đầu thước đang cháy đấy. Không sao đâu. Đo Mặt Trời thì hay bị thế.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Don",
+     "volume": 0.28
+    },
+    {
+     "type": "riser-short-1s",
+     "at": "on fire",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mot-vong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Once around: four point four million kilometers. Write that down. You're new here, so you do the adding. I do the worrying.",
+   "display": "Once around: 4.4 million kilometers. Write that down. You're new here, so you do the adding. I do the worrying.",
+   "vi": "Một vòng: bốn phẩy bốn triệu ki lô mét. Ghi lại đi. Bạn mới vào nghề nên bạn lo phần cộng. Còn phần lo thì để tôi.",
+   "vi_display": "Một vòng: 4,4 triệu ki lô mét. Ghi lại đi. Bạn mới vào nghề nên bạn lo phần cộng. Còn phần lo thì để tôi.",
+   "sfx_cues": [
+    {
+     "type": "swipe-cinematic",
+     "at": "Once",
+     "volume": 0.22
+    },
+    {
+     "type": "click-mechanical",
+     "at": "Write",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "to-don",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "This came in this morning. One order form. No name, no address. Just a drawing of the Sun, with a circle around all of it.",
+   "display": "This came in this morning. One order form. No name, no address. Just a drawing of the Sun, with a circle around all of it.",
+   "vi": "Sáng nay có cái này gửi tới. Một tờ đơn đặt hàng. Không tên, không địa chỉ. Chỉ có hình vẽ Mặt Trời, và một vòng khoanh quanh cả ông Mặt Trời.",
+   "sfx_cues": [
+    {
+     "type": "swipe-organic",
+     "at": "came in",
+     "volume": 0.2
+    },
+    {
+     "type": "card-slide-1",
+     "at": "order form",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nhu-cu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Under the drawing, one line. Same again, but bigger. Same as what? I chewed the corner while I thought about it. Good paper.",
+   "display": "Under the drawing, one line. Same again, but bigger. Same as what? I chewed the corner while I thought about it. Good paper.",
+   "vi": "Dưới hình vẽ có đúng một dòng. Như cũ, nhưng to hơn. Như cũ là như cái gì? Tôi vừa nghĩ vừa gặm góc giấy. Giấy ngon.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "Same as what",
+     "volume": 0.2
+    },
+    {
+     "type": "snap-glass",
+     "at": "chewed",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "cuc-than",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And the deposit was already paid. With a lump of coal. Strange money. But a deposit is a deposit, so I wrote a receipt.",
+   "display": "And the deposit was already paid. With a lump of coal. Strange money. But a deposit is a deposit, so I wrote a receipt.",
+   "vi": "Tiền cọc thì đã trả rồi. Trả bằng một cục than. Tiền gì mà lạ. Nhưng cọc vẫn là cọc, nên tôi viết biên nhận.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "lump of coal",
+     "volume": 0.3
+    },
+    {
+     "type": "switch-toggle",
+     "at": "receipt",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cham-ma-dung",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "I'm slow. Everybody says so. But I have never sent out a wrong number. So let's price this job properly.",
+   "display": "I'm slow. Everybody says so. But I have never sent out a wrong number. So let's price this job properly.",
+   "vi": "Tôi chậm. Ai cũng bảo thế. Nhưng tôi chưa bao giờ gửi đi một con số sai. Vậy ta tính giá cho đàng hoàng.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "I have never",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "khong-ai-hinh-dung",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "First line: what are they buying? The Sun gives off three hundred and eighty trillion trillion watts. Nobody can feel a number like that.",
+   "display": "First line: what are they buying? The Sun gives off 380 trillion trillion watts. Nobody can feel a number like that.",
+   "vi": "Dòng một: khách mua cái gì? Mặt Trời tỏa ra ba trăm tám mươi triệu tỉ tỉ oát. Chẳng ai hình dung nổi con số như thế.",
+   "vi_display": "Dòng một: khách mua cái gì? Mặt Trời tỏa ra 380 triệu tỉ tỉ oát. Chẳng ai hình dung nổi con số như thế.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "three hundred",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "hung-mot-giay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So try this. Catch everything the Sun gives off in one second. Then use it to run the whole human world. Every car, every stove, every phone.",
+   "display": "So try this. Catch everything the Sun gives off in one second. Then use it to run the whole human world. Every car, every stove, every phone.",
+   "vi": "Vậy thử thế này. Hứng hết những gì Mặt Trời tỏa ra trong một giây. Rồi lấy nó nuôi cả thế giới loài người. Mọi chiếc xe, mọi cái bếp, mọi chiếc điện thoại.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "Catch everything",
+     "volume": 0.25
+    },
+    {
+     "type": "switch-toggle",
+     "at": "Every car",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sau-tram-nghin-nam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It would last us more than six hundred thousand years. One second of Sun.",
+   "display": "It would last us more than 600,000 years. One second of Sun.",
+   "vi": "Đủ dùng hơn sáu trăm nghìn năm. Chỉ một giây nắng.",
+   "vi_display": "Đủ dùng hơn 600.000 năm. Chỉ một giây nắng.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "One second",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vut-qua",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "And we let almost all of it go. Earth catches about one part in two billion. The rest flies past us, into the dark.",
+   "display": "And we let almost all of it go. Earth catches about 1 part in 2 billion. The rest flies past us, into the dark.",
+   "vi": "Vậy mà ta để gần hết trôi mất. Trái Đất hứng được chừng một phần hai tỉ. Phần còn lại bay vèo qua, vào chỗ tối.",
+   "vi_display": "Vậy mà ta để gần hết trôi mất. Trái Đất hứng được chừng 1 phần 2 tỉ. Phần còn lại bay vèo qua, vào chỗ tối.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "flies past",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-gio-nang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Even our crumb is huge. In about one hour, the sunlight reaching Earth carries as much energy as all of humanity uses in a year.",
+   "display": "Even our crumb is huge. In about one hour, the sunlight reaching Earth carries as much energy as all of humanity uses in a year.",
+   "vi": "Mẩu vụn của ta thôi đã khổng lồ. Trong khoảng một giờ, nắng chiếu tới Trái Đất mang năng lượng bằng cả loài người dùng trong một năm.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "one hour",
+     "volume": 0.3
+    },
+    {
+     "type": "page-turn-crisp",
+     "at": "a year",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ai-chang-muon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So I understand why somebody would want the whole thing. The question is what you build around it.",
+   "display": "So I understand why somebody would want the whole thing. The question is what you build around it.",
+   "vi": "Nên tôi hiểu vì sao có người muốn mua cả ông Mặt Trời. Vấn đề là xây cái gì quanh nó.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "The question",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "toi-song-trong-vo",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Most people ask for a shell. One solid ball, with the Sun inside. Well, I live in a shell. Let me tell you about shells.",
+   "display": "Most people ask for a shell. One solid ball, with the Sun inside. Well, I live in a shell. Let me tell you about shells.",
+   "vi": "Đa số đòi một cái vỏ. Một quả cầu đặc kín, Mặt Trời nằm bên trong. Mà tôi thì sống trong vỏ. Để tôi kể cho nghe về vỏ.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "One solid ball",
+     "volume": 0.25
+    },
+    {
+     "type": "pop-rubber",
+     "at": "I live in",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nang-vao-trong",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "A solid shell can't orbit as one piece. It just sits there, while the Sun pulls every part of it inward at the same time.",
+   "display": "A solid shell can't orbit as one piece. It just sits there, while the Sun pulls every part of it inward at the same time.",
+   "vi": "Vỏ cứng không thể cả khối bay theo quỹ đạo. Nó cứ đứng yên đó, còn Mặt Trời thì kéo mọi chỗ của nó vào trong cùng một lúc.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "pulls",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nghin-lan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Build it at Earth's distance, and the squeeze is more than a thousand times what very strong steel can take.",
+   "display": "Build it at Earth's distance, and the squeeze is more than a thousand times what very strong steel can take.",
+   "vi": "Xây ở khoảng cách Trái Đất, lực ép gấp hơn một nghìn lần sức chịu của loại thép rất khỏe.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "more than",
+     "volume": 0.3
+    },
+    {
+     "type": "warning-alert",
+     "at": "very strong",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "day-hon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Make it thicker, then? Thicker is also heavier. It crumples exactly the same. I have explained this to a lot of customers.",
+   "display": "Make it thicker, then? Thicker is also heavier. It crumples exactly the same. I have explained this to a lot of customers.",
+   "vi": "Vậy làm dày thêm? Dày thêm thì cũng nặng thêm. Nó vẫn bẹp y như cũ. Tôi đã giải thích chuyện này cho không biết bao nhiêu khách.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "crumples",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "troi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Say you find a magic metal. Now problem two. Inside a hollow ball, the pulls cancel out. Nothing keeps the Sun in the middle.",
+   "display": "Say you find a magic metal. Now problem two. Inside a hollow ball, the pulls cancel out. Nothing keeps the Sun in the middle.",
+   "vi": "Cứ cho là tìm được thứ kim loại thần kỳ. Lại tới vấn đề số hai. Trong lòng quả cầu rỗng, các lực kéo triệt tiêu nhau. Chẳng có gì giữ Mặt Trời ở giữa.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "cancel",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-cu-huych",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So one comet bumps it, and it starts to drift. Slowly, calmly, until a wall meets the Sun.",
+   "display": "So one comet bumps it, and it starts to drift. Slowly, calmly, until a wall meets the Sun.",
+   "vi": "Thế là một ngôi sao chổi húc nhẹ, và cái vỏ bắt đầu trôi. Chậm rãi, êm ru, cho tới khi vách chạm vào Mặt Trời.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "bumps",
+     "volume": 0.25
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "meets the Sun",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "la-thu-1960",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Freeman Dyson, the physicist who made this idea famous, wrote the same thing in nineteen sixty. A solid shell would be mechanically impossible.",
+   "display": "Freeman Dyson, the physicist who made this idea famous, wrote the same thing in 1960. A solid shell would be “mechanically impossible.”",
+   "vi": "Freeman Dyson, nhà vật lý làm ý tưởng này nổi tiếng, cũng viết đúng như vậy từ năm một nghìn chín trăm sáu mươi. Vỏ cứng là bất khả thi về mặt cơ học.",
+   "vi_display": "Freeman Dyson, nhà vật lý làm ý tưởng này nổi tiếng, cũng viết đúng như vậy từ năm 1960. Vỏ cứng là “bất khả thi về mặt cơ học”.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "wrote",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bay",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "What he had in mind was a swarm. A huge crowd of separate collectors, each on its own path around the Sun.",
+   "display": "What he had in mind was a swarm. A huge crowd of separate collectors, each on its own path around the Sun.",
+   "vi": "Cái ông nghĩ tới là một bầy. Vô số tấm hứng nắng tách rời, tấm nào đi đường tấm nấy quanh Mặt Trời.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "swarm",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "roi-ma-truot",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "No beams, no bolts. Each piece keeps falling toward the Sun, and keeps missing. Falling is free. I like free.",
+   "display": "No beams, no bolts. Each piece keeps falling toward the Sun, and keeps missing. Falling is free. I like free.",
+   "vi": "Không dầm, không bu lông. Tấm nào cũng cứ rơi về phía Mặt Trời, và cứ trượt hoài. Rơi thì miễn phí. Tôi thích miễn phí.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "falling toward",
+     "volume": 0.22
+    },
+    {
+     "type": "coins-drop",
+     "at": "free",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tam-muoi-trieu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "How many? To catch all the light from as close in as Mercury, you need the surface of eighty million Earths.",
+   "display": "How many? To catch all the light from as close in as Mercury, you need the surface of 80 million Earths.",
+   "vi": "Giờ tới số lượng. Muốn hứng hết nắng từ khoảng cách gần như Sao Thủy, cần diện tích bằng bề mặt tám mươi triệu Trái Đất.",
+   "vi_display": "Giờ tới số lượng. Muốn hứng hết nắng từ khoảng cách gần như Sao Thủy, cần diện tích bằng bề mặt 80 triệu Trái Đất.",
+   "sfx_cues": [
+    {
+     "type": "card-slide-1",
+     "at": "how many",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "khong-cho-noi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Shipping that up from Earth by rocket? No. When a job is this big, you buy from a supplier next to the site.",
+   "display": "Shipping that up from Earth by rocket? No. When a job is this big, you buy from a supplier next to the site.",
+   "vi": "Chở chừng đó từ Trái Đất lên bằng tên lửa? Thôi. Việc to cỡ này thì phải mua của nhà cung cấp ngay cạnh công trường.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "No",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "nha-cung-cap",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Meet the supplier. Mercury. The closest planet to the Sun, and most of it is one giant ball of metal with a thin coat of rock.",
+   "display": "Meet the supplier. Mercury. The closest planet to the Sun, and most of it is one giant ball of metal with a thin coat of rock.",
+   "vi": "Xin giới thiệu nhà cung cấp. Sao Thủy. Hành tinh gần Mặt Trời nhất, mà phần lớn là một khối kim loại khổng lồ khoác lớp áo đá mỏng.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "Mercury",
+     "volume": 0.25
+    },
+    {
+     "type": "cloth-swoosh",
+     "at": "one giant ball",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khao-sat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "We drove out to look. Four hundred and thirty degrees by day. Minus one hundred and eighty at night. I only have the one foot, so I felt all of it.",
+   "display": "We drove out to look. 430 degrees by day. Minus 180 at night. I only have the one foot, so I felt all of it.",
+   "vi": "Hai thầy trò lái xe ra xem. Ban ngày bốn trăm ba mươi độ. Ban đêm âm một trăm tám mươi. Tôi có mỗi một cái chân, nên tôi cảm nhận trọn vẹn.",
+   "vi_display": "Hai thầy trò lái xe ra xem. Ban ngày 430 độ. Ban đêm âm 180. Tôi có mỗi một cái chân, nên tôi cảm nhận trọn vẹn.",
+   "hold": 0.2,
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "by day",
+     "volume": 0.12
+    },
+    {
+     "type": "snap-glass",
+     "at": "at night",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "duong-ray",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "There's no air to speak of, and that's useful. Nothing slows you down. So you don't need rockets. You build a long track, and you throw.",
+   "display": "There's no air to speak of, and that's useful. Nothing slows you down. So you don't need rockets. You build a long track, and you throw.",
+   "vi": "Ở đây gần như không có không khí, thế lại hay. Chẳng có gì cản lại. Nên khỏi cần tên lửa. Cứ đặt một đường ray thật dài, rồi ném.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "long track",
+     "volume": 0.2
+    },
+    {
+     "type": "whoosh-fast",
+     "at": "throw",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "mot-ky",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Throwing one kilogram off Mercury for good takes about the energy you need to bring twenty-seven liters of water to a boil. That's cheap.",
+   "display": "Throwing 1 kilogram off Mercury for good takes about the energy you need to bring 27 liters of water to a boil. That's cheap.",
+   "vi": "Ném hẳn một ki lô gam ra khỏi Sao Thủy tốn chừng bằng đun sôi hai mươi bảy lít nước. Rẻ.",
+   "vi_display": "Ném hẳn 1 ki lô gam ra khỏi Sao Thủy tốn chừng bằng đun sôi 27 lít nước. Rẻ.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "That's cheap",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ca-hanh-tinh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But the order says all of the light. So I priced the whole planet. Every rock, down to the last one, lifted off and carried away.",
+   "display": "But the order says all of the light. So I priced the whole planet. Every rock, down to the last one, lifted off and carried away.",
+   "vi": "Nhưng đơn ghi là lấy hết nắng. Nên tôi tính giá cả hành tinh. Từng tảng đá, tới tảng cuối cùng, nhấc lên và chở đi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "whole planet",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ba-ti-nam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "With all the power humans use today, taking Mercury apart would need three billion years.",
+   "display": "With all the power humans use today, taking Mercury apart would need 3 billion years.",
+   "vi": "Dùng toàn bộ công suất loài người có hôm nay, tháo xong Sao Thủy mất ba tỉ năm.",
+   "vi_display": "Dùng toàn bộ công suất loài người có hôm nay, tháo xong Sao Thủy mất 3 tỉ năm.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "clock-countdown-3s",
+     "at": "three billion",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "bay-muoi-tam-phut",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "With all the power of the Sun, it would need seventy-eight minutes.",
+   "display": "With all the power of the Sun, it would need 78 minutes.",
+   "vi": "Dùng toàn bộ công suất Mặt Trời thì mất bảy mươi tám phút.",
+   "vi_display": "Dùng toàn bộ công suất Mặt Trời thì mất 78 phút.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "all the power",
+     "volume": 0.25
+    },
+    {
+     "type": "confirm-bright",
+     "at": "minutes",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "can-bay-de-xay-bay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "You see the trouble. To build the swarm quickly, you need the swarm.",
+   "display": "You see the trouble. To build the swarm quickly, you need the swarm.",
+   "vi": "Bạn thấy chỗ rối chưa. Muốn xây cái bầy cho nhanh thì phải có sẵn cái bầy.",
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "you need",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mot-tam",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So you start small. One square kilometer of collectors, sitting on Mercury. Its power digs the metal for a second one.",
+   "display": "So you start small. One square kilometer of collectors, sitting on Mercury. Its power digs the metal for a second one.",
+   "vi": "Nên phải bắt đầu nhỏ. Một ki lô mét vuông tấm hứng nắng, đặt trên Sao Thủy. Điện của nó đào kim loại cho tấm thứ hai.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "start small",
+     "volume": 0.2
+    },
+    {
+     "type": "pop-hand",
+     "at": "second one",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hai-bon-tam",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Two make four. Four make eight. Every new piece goes straight to work, making more pieces.",
+   "display": "Two make four. Four make eight. Every new piece goes straight to work, making more pieces.",
+   "vi": "Hai thành bốn. Bốn thành tám. Tấm nào mới ra lò cũng vào việc luôn, làm ra những tấm khác.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "Two make",
+     "volume": 0.22
+    },
+    {
+     "type": "pop-hand",
+     "at": "Four make",
+     "volume": 0.25
+    },
+    {
+     "type": "pop-hand",
+     "at": "Every new",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "nam-muoi-lam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "From one square kilometer to all the light of the Sun, you only need about fifty-five doublings.",
+   "display": "From 1 square kilometer to all the light of the Sun, you only need about 55 doublings.",
+   "vi": "Từ một ki lô mét vuông tới toàn bộ nắng Mặt Trời, chỉ cần khoảng năm mươi lăm lần nhân đôi.",
+   "vi_display": "Từ 1 ki lô mét vuông tới toàn bộ nắng Mặt Trời, chỉ cần khoảng 55 lần nhân đôi.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "all the light",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "chan-lam",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "For most of the job, it looks like nothing is happening. After forty-five doublings, you've covered less than a thousandth of the Sun.",
+   "display": "For most of the job, it looks like nothing is happening. After 45 doublings, you've covered less than a thousandth of the Sun.",
+   "vi": "Phần lớn thời gian trông như chẳng có gì xảy ra. Sau bốn mươi lăm lần nhân đôi, bạn mới che được chưa tới một phần nghìn Mặt Trời.",
+   "vi_display": "Phần lớn thời gian trông như chẳng có gì xảy ra. Sau 45 lần nhân đôi, bạn mới che được chưa tới một phần nghìn Mặt Trời.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "nothing",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "lan-cuoi",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then it goes wild. The very last doubling builds half the swarm.",
+   "display": "Then it goes wild. The very last doubling builds half the swarm.",
+   "vi": "Rồi nó bùng lên. Chỉ riêng lần nhân đôi cuối cùng đã dựng nên nửa cái bầy.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "goes wild",
+     "volume": 0.28
+    },
+    {
+     "type": "bass-impact",
+     "at": "last doubling",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ba-mot-nam",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "How long? Two researchers at Oxford worked it out: thirty-one years. With robots nobody has, and no mistakes. I have never seen a job with no mistakes.",
+   "display": "How long? Two researchers at Oxford worked it out: 31 years. With robots nobody has, and no mistakes. I have never seen a job with no mistakes.",
+   "vi": "Mất bao lâu? Hai nhà nghiên cứu ở Oxford tính thử: ba mươi mốt năm. Với loại robot chưa ai có, và không một sai sót. Tôi chưa từng thấy công trình nào không sai sót.",
+   "vi_display": "Mất bao lâu? Hai nhà nghiên cứu ở Oxford tính thử: 31 năm. Với loại robot chưa ai có, và không một sai sót. Tôi chưa từng thấy công trình nào không sai sót.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "no mistakes",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "mong-nhu-xu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And here's the part that bothers me. Roll all of Mercury flat, spread it around the Sun, and it's one and a half millimeters thick. A whole planet. About like a coin.",
+   "display": "And here's the part that bothers me. Roll all of Mercury flat, spread it around the Sun, and it's 1.5 millimeters thick. A whole planet. About like a coin.",
+   "vi": "Còn đây là chỗ làm tôi bứt rứt. Cán phẳng cả Sao Thủy, trải quanh Mặt Trời, thì dày có một phẩy năm mi li mét. Cả một hành tinh. Mỏng cỡ đồng xu.",
+   "vi_display": "Còn đây là chỗ làm tôi bứt rứt. Cán phẳng cả Sao Thủy, trải quanh Mặt Trời, thì dày có 1,5 mi li mét. Cả một hành tinh. Mỏng cỡ đồng xu.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "Roll all",
+     "volume": 0.2
+    },
+    {
+     "type": "coins-drop",
+     "at": "coin",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "di-hoi-tham",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Before I send a price, I check who's done the job before. Same again, the order said. So maybe somebody out there already has one.",
+   "display": "Before I send a price, I check who's done the job before. Same again, the order said. So maybe somebody out there already has one.",
+   "vi": "Trước khi gửi báo giá, tôi hỏi xem ai từng làm việc này rồi. Đơn ghi là như cũ. Vậy biết đâu ngoài kia có người đã có sẵn một cái.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "out there",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "khong-giau-duoc",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "You can't hide a swarm. It soaks up starlight, it warms up, and then it has to glow. Not in light you can see. In infrared.",
+   "display": "You can't hide a swarm. It soaks up starlight, it warms up, and then it has to glow. Not in light you can see. In infrared.",
+   "vi": "Bầy thì không giấu được. Nó uống ánh sao, nóng lên, rồi buộc phải phát sáng. Không phải thứ ánh sáng mắt thấy được. Mà là hồng ngoại.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "In infrared",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nam-trieu-sao",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "A team in Sweden searched five million stars for that kind of glow. Seven looked strange in just the right way. Later, the list grew to ten.",
+   "display": "A team in Sweden searched 5 million stars for that kind of glow. 7 looked strange in just the right way. Later, the list grew to 10.",
+   "vi": "Một nhóm ở Thụy Điển lục năm triệu ngôi sao để tìm thứ ánh sáng ấy. Bảy ngôi trông lạ đúng kiểu cần tìm. Sau đó danh sách lên mười.",
+   "vi_display": "Một nhóm ở Thụy Điển lục 5 triệu ngôi sao để tìm thứ ánh sáng ấy. 7 ngôi trông lạ đúng kiểu cần tìm. Sau đó danh sách lên 10.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "searched",
+     "volume": 0.22
+    },
+    {
+     "type": "pop-organic",
+     "at": "Seven",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nguoi-nap-sau",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In twenty twenty-six, the Webb telescope took a closer look at two of them. Behind each star, almost touching it in the picture, was a dusty galaxy.",
+   "display": "In 2026, the Webb telescope took a closer look at two of them. Behind each star, almost touching it in the picture, was a dusty galaxy.",
+   "vi": "Năm hai nghìn không trăm hai mươi sáu, kính Webb soi kỹ hai ngôi trong số đó. Sau lưng mỗi ngôi sao, gần như dính vào nó trên ảnh, là một thiên hà đầy bụi.",
+   "vi_display": "Năm 2026, kính Webb soi kỹ hai ngôi trong số đó. Sau lưng mỗi ngôi sao, gần như dính vào nó trên ảnh, là một thiên hà đầy bụi.",
+   "sfx_cues": [
+    {
+     "type": "camera-shutter",
+     "at": "closer look",
+     "volume": 0.3
+    },
+    {
+     "type": "gasp-surprise",
+     "at": "galaxy",
+     "volume": 0.12
+    }
+   ]
+  },
+  {
+   "id": "con-hai",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "For most of them, a background galaxy is now the likely answer. A few are still open. Open means we haven't checked enough. It doesn't mean aliens.",
+   "display": "For most of them, a background galaxy is now the likely answer. A few are still open. Open means we haven't checked enough. It doesn't mean aliens.",
+   "vi": "Với phần lớn trong số đó, thiên hà nền giờ là lời giải khả dĩ nhất. Còn vài ngôi để ngỏ. Để ngỏ nghĩa là chưa kiểm đủ. Không có nghĩa là người ngoài hành tinh.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "background galaxy",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sao-tabby",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Then there's Tabby's star. Something kept blocking up to a fifth of its light, at odd times. For a while, even scientists talked about a megastructure.",
+   "display": "Then there's Tabby's star. Something kept blocking up to a fifth of its light, at odd times. For a while, even scientists talked about a megastructure.",
+   "vi": "Rồi còn ngôi sao Tabby. Có thứ gì cứ che mất tới một phần năm ánh sáng của nó, lúc nào không biết trước. Có thời gian, cả giới khoa học cũng nhắc tới siêu công trình.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Something",
+     "volume": 0.2
+    },
+    {
+     "type": "glitch-digital",
+     "at": "odd times",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "phep-thu-mau",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Here's how you test it. A solid panel blocks every color the same. This star's dips block more blue than red. Fine dust does that.",
+   "display": "Here's how you test it. A solid panel blocks every color the same. This star's dips block more blue than red. Fine dust does that.",
+   "vi": "Cách thử như thế này. Một tấm đặc chặn màu nào cũng như nhau. Còn những lần tối đi của ngôi sao này chặn màu lam nhiều hơn đỏ. Bụi mịn mới làm thế.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "solid panel",
+     "volume": 0.2
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "Fine dust",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "chua-ai-lam",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Where that dust comes from is still argued about. But it isn't a building site. So far, nobody out there has shown us a finished job.",
+   "display": "Where that dust comes from is still argued about. But it isn't a building site. So far, nobody out there has shown us a finished job.",
+   "vi": "Bụi ấy từ đâu ra thì vẫn còn cãi nhau. Nhưng đó không phải công trường. Tới giờ, chưa ai ngoài kia cho ta xem một công trình đã xong.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "So far",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "dong-khong-thich",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "So I sat down to write the bill. Metal, power, time. Those are just numbers. Then I got to the line I don't like.",
+   "display": "So I sat down to write the bill. Metal, power, time. Those are just numbers. Then I got to the line I don't like.",
+   "vi": "Vậy là tôi ngồi viết hóa đơn. Kim loại, năng lượng, thời gian. Mấy thứ ấy chỉ là con số. Rồi tới cái dòng tôi không thích.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "bill",
+     "volume": 0.25
+    },
+    {
+     "type": "heartbeat-suspense",
+     "at": "the line",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mot-hanh-tinh",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "One planet. Used up. Can't be returned.",
+   "display": "One planet. Used up. Can't be returned.",
+   "vi": "Một hành tinh. Dùng hết. Không trả lại được.",
+   "hold": 1,
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "Used up",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "mieng-ho-nghe-si",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Its craters are named after artists. Painters, poets, musicians. And some of that ground has been lying there for about four billion years, waiting to be read.",
+   "display": "Its craters are named after artists. Painters, poets, musicians. And some of that ground has been lying there for about four billion years, waiting to be read.",
+   "vi": "Miệng hố của nó mang tên nghệ sĩ. Họa sĩ, nhà thơ, nhạc sĩ. Và có vùng đất đã nằm đó khoảng bốn tỉ năm, đợi người tới đọc.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "artists",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "vua-toi-noi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And we've only just arrived. In November twenty twenty-six, a pair of spacecraft from Europe and Japan went into orbit there. Their main work begins in April twenty twenty-seven.",
+   "display": "And we've only just arrived. In November 2026, a pair of spacecraft from Europe and Japan went into orbit there. Their main work begins in April 2027.",
+   "vi": "Mà ta thì vừa mới tới. Tháng mười một năm hai nghìn không trăm hai mươi sáu, hai con tàu của châu Âu và Nhật vào quỹ đạo quanh đó. Tháng tư năm hai nghìn không trăm hai mươi bảy mới vào việc chính.",
+   "vi_display": "Mà ta thì vừa mới tới. Tháng 11 năm 2026, hai con tàu của châu Âu và Nhật vào quỹ đạo quanh đó. Tháng 4 năm 2027 mới vào việc chính.",
+   "sfx_cues": [
+    {
+     "type": "pop-message",
+     "at": "spacecraft",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nha-minh-nong-len",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Then there's your own house. A swarm gives sunlight back as heat. One study found that even a version making use of four percent of the Sun would warm Earth by up to three degrees.",
+   "display": "Then there's your own house. A swarm gives sunlight back as heat. One study found that even a version making use of 4% of the Sun would warm Earth by up to 3 degrees.",
+   "vi": "Rồi còn chính ngôi nhà của bạn. Bầy hứng nắng rồi trả lại hơi nóng. Một nghiên cứu tính rằng chỉ dùng được bốn phần trăm Mặt Trời cũng đủ làm Trái Đất ấm thêm tới gần ba độ.",
+   "vi_display": "Rồi còn chính ngôi nhà của bạn. Bầy hứng nắng rồi trả lại hơi nóng. Một nghiên cứu tính rằng chỉ dùng được 4% Mặt Trời cũng đủ làm Trái Đất ấm thêm tới gần 3 độ.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "warm Earth",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "lat-to-don",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So I decided to say no. I picked up the order form, to write my answer on the back. And I turned it over.",
+   "display": "So I decided to say no. I picked up the order form, to write my answer on the back. And I turned it over.",
+   "vi": "Nên tôi định từ chối. Tôi cầm tờ đơn lên, định viết câu trả lời vào mặt sau. Rồi tôi lật nó lại.",
+   "hold": 0.9,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "turned it over",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "gan-la",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It has veins. It's a leaf. And I have been eating the customer.",
+   "display": "It has veins. It's a leaf. And I have been eating the customer.",
+   "vi": "Nó có gân. Là một chiếc lá. Và tôi đã gặm mất khách hàng.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "leaf",
+     "volume": 0.3
+    },
+    {
+     "type": "record-scratch",
+     "at": "eating",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "doc-lai-don",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Read the job again. A huge crowd of separate collectors. Each one catches sunlight, and uses it to build more collectors.",
+   "display": "Read the job again. A huge crowd of separate collectors. Each one catches sunlight, and uses it to build more collectors.",
+   "vi": "Đọc lại đơn xem. Vô số tấm hứng nắng tách rời. Tấm nào cũng bắt nắng, rồi dùng nắng làm ra những tấm khác.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "catches sunlight",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "nhu-cu-la-the",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Same again, it said. Same as this. Living things have been running this job for at least one and three-quarter billion years. The first ones were too small to see.",
+   "display": "Same again, it said. Same as this. Living things have been running this job for at least 1.75 billion years. The first ones were too small to see.",
+   "vi": "Đơn ghi là như cũ. Như cái này đây. Sự sống đã làm công trình này ít nhất một phẩy bảy lăm tỉ năm. Những thợ đầu tiên bé tới mức mắt không thấy.",
+   "vi_display": "Đơn ghi là như cũ. Như cái này đây. Sự sống đã làm công trình này ít nhất 1,75 tỉ năm. Những thợ đầu tiên bé tới mức mắt không thấy.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "too small",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "la-cung-bay",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And yes, it's in orbit. Every leaf on Earth is traveling around the Sun right now. Together, green things catch several times more power than all our machines use.",
+   "display": "And yes, it's in orbit. Every leaf on Earth is traveling around the Sun right now. Together, green things catch several times more power than all our machines use.",
+   "vi": "Và đúng, nó cũng nằm trên quỹ đạo. Chiếc lá nào trên Trái Đất cũng đang đi vòng quanh Mặt Trời, ngay lúc này. Cộng lại, cây cỏ và tảo bắt được công suất gấp mấy lần mọi máy móc của ta dùng.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "traveling around",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tien-coc-la-nang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And the deposit? Coal is old plants. Sunlight, caught hundreds of millions of years ago, and put away. We've been spending it ever since we found it.",
+   "display": "And the deposit? Coal is old plants. Sunlight, caught hundreds of millions of years ago, and put away. We've been spending it ever since we found it.",
+   "vi": "Còn tiền cọc? Than là cây cỏ đời xưa. Là nắng, bắt được từ hàng trăm triệu năm trước, rồi cất đi. Từ lúc tìm ra, ta tiêu nó tới giờ.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "old plants",
+     "volume": 0.2
+    },
+    {
+     "type": "reveal-cinematic",
+     "at": "Sunlight",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "bua-sang-cua-ban",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You, too. Whatever you ate this morning started as light on something green. This customer has been feeding you your whole life.",
+   "display": "You, too. Whatever you ate this morning started as light on something green. This customer has been feeding you your whole life.",
+   "vi": "Bạn cũng vậy. Sáng nay bạn ăn gì thì món đó cũng bắt đầu từ ánh nắng rơi lên một thứ màu xanh. Khách hàng này nuôi bạn cả đời.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "ate this morning",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tam-tren-mai",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Lately, we've been adding panels of our own. A solar panel earns back the energy that made it in about a year. Then it can help make the next one.",
+   "display": "Lately, we've been adding panels of our own. A solar panel earns back the energy that made it in about a year. Then it can help make the next one.",
+   "vi": "Gần đây ta cũng góp thêm tấm của mình. Một tấm pin mặt trời thu lại đủ năng lượng làm ra nó trong khoảng một năm. Rồi nó góp sức làm ra tấm kế tiếp.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "panels of our own",
+     "volume": 0.22
+    },
+    {
+     "type": "coins-drop",
+     "at": "next one",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "khong-can-sao-thuy",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "All of humanity uses about a nine-thousandth of the sunlight that already reaches Earth. Nobody has to touch Mercury for that.",
+   "display": "All of humanity uses about 1/9,000 of the sunlight that already reaches Earth. Nobody has to touch Mercury for that.",
+   "vi": "Cả loài người dùng chừng một phần chín nghìn lượng nắng vốn đã tới Trái Đất. Chẳng ai phải đụng vào Sao Thủy.",
+   "vi_display": "Cả loài người dùng chừng 1/9.000 lượng nắng vốn đã tới Trái Đất. Chẳng ai phải đụng vào Sao Thủy.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "Nobody",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bao-gia",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So here is my quote. The whole Sun? Not with this planet, and not today. A little bigger than before? You've already started.",
+   "display": "So here is my quote. The whole Sun? Not with this planet, and not today. A little bigger than before? You've already started.",
+   "vi": "Báo giá của tôi đây. Cả ông Mặt Trời ư? Không phải bằng hành tinh này, và không phải hôm nay. To hơn trước một chút? Quý khách bắt đầu rồi còn gì.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "my quote",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ca-doi-quay-mat",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Leave the tape. The Sun's coming up. Look at them. Nobody said a word, and the whole crew is already turning to face it.",
+   "display": "Leave the tape. The Sun's coming up. Look at them. Nobody said a word, and the whole crew is already turning to face it.",
+   "vi": "Để thước đấy. Mặt Trời lên kìa. Nhìn họ xem. Chẳng ai bảo ai, mà cả đội đã quay mặt về phía nắng.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "Leave",
+     "volume": 0.2
+    },
+    {
+     "type": "reveal-zen",
+     "at": "coming up",
+     "volume": 0.3
+    }
+   ]
+  }
+ ]
+}

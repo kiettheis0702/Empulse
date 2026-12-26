@@ -4,13 +4,14 @@ import sys
 from tempfile import TemporaryDirectory
 from time import monotonic
 
-from media_common.public_url import check_url, guard_connection
+from media_common.public_url import check_url, guard_connection, guard_curl
 
 
 def fetch(repo: Path, report, *, url, ref):
     from edit_studio.fetcher import fetch_video
 
     check_url(url)
+    guard_curl()
     sys.addaudithook(guard_connection)  # One isolated process for this download.
     folder = repo / "input" / "studio" / ref.removeprefix("tep:")
     if folder.resolve(strict=True) != folder or folder.parent != repo / "input" / "studio":

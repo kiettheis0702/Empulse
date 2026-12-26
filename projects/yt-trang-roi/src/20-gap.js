@@ -1,0 +1,62 @@
+// ===== A. HAI NGƯỜI GẶP NHAU =====
+KZ.enter({'ngay-dau':{type:'wipe',dir:'right',len:.7},'cung-da':{type:'zoom',x:1330,y:400,len:.8},'xa-dan':{type:'fade',len:.4,c:'#5a0f2e'}});
+// vành đá lỏng quanh Trái Đất trẻ. gom 0..1: đá tụ về điểm M. Dùng lại đúng bố cục này ở cảnh dem-dau-tien.
+const DIA={x:850,y:570,R:265,a:-.2,ex:760,ey:235};
+function diaDa(s,gom,nua,o={}){const {nguoi=0,n=230}=o,D=DIA,th=.9-s.t*.05,M=[D.x+cos(D.a)*D.ex*.78*cos(-.75)-sin(D.a)*D.ey*.78*sin(-.75),D.y+sin(D.a)*D.ex*.78*cos(-.75)+cos(D.a)*D.ey*.78*sin(-.75)];
+  for(let i=0;i<n;i++){const k=.56+.62*rand(i+4),w=.55/pow(k,1.5),u=rand(i)*TAU+s.t*w,trc=sin(u)>0;if(trc!==!!nua)continue;let x=cos(u)*D.ex*k,y=sin(u)*D.ey*k;const X=D.x+cos(D.a)*x-sin(D.a)*y,Y=D.y+sin(D.a)*x+cos(D.a)*y,g1=k>.72?smooth(gom*1.5-rand(i+7)*.5):gom*.0,r=(4+15*rand(i+9)*rand(i+2))*(trc?1.15:.85)*(1-.55*g1),c=mix(i%4===0?'#ffe08a':i%4===1?'#ff9a3d':i%4===2?'#ff5e3a':'#a8324a','#cfcbe8',nguoi);
+    dot(lerp(X,M[0]+(rand(i)-.5)*70*(1-gom),g1),lerp(Y,M[1]+(rand(i+5)-.5)*70*(1-gom),g1),r,c)}
+  for(const[kk,a,w]of[[.62,.5,16],[.74,.34,26],[.95,.26,20],[1.1,.2,12]]){g.save();fade(a*(1-.5*gom));g.beginPath();g.ellipse(D.x,D.y,D.ex*kk,D.ey*kk,D.a,nua?0:PI,nua?PI:TAU);pen(mix('#ff8a3d','#d9d6ee',nguoi),w);g.restore()}return M}
+KZ.film({
+'ngay-dau'(s){const m=s.on('half melted',.6,.2),v=s.on('something the size',.9,.25,inOut),c=s.on('coming your way',1.2,.2,inCubic);const B=BANG.lua;khong(['#2a0a2e','#5a1240','#b5323a','#ffb05a'],{fx:1450,fy:260,seed:21,chom:0,dx:s.t*20});
+  camera(lerp(860,1010,v),lerp(610,530,v),lerp(1.22,1,v),lerp(.05,0,v));
+  for(let i=0;i<16;i++){const k=frac(rand(i)+s.t*(.05+.06*rand(i+3)));rock(lerp(2050,-150,k),lerp(-80,760,k*.7+.3*rand(i+6)),10+26*rand(i+8),{c:i%2?'#8a3a5e':'#b5523f',seed:i,rot:s.t+i})}
+  const TX=lerp(1660,1470,c),TY=lerp(190,300,c),TR=lerp(70,96,v)+110*c;for(let i=0;i<10;i++){g.save();fade((1-i/10)*.22);dot(TX+i*TR*.34,TY-i*TR*.24,TR*(1-i*.07),'#c08bff');g.restore()}
+  if(v>0||s.t<4)theia(TX,TY,TR,{rot:-.15,mat:{look:[-.9,.4],brow:-.8,smile:-.1,open:0},ang:2.8});
+  // Trái Đất trẻ con: má phính, mắt to, đang phun lửa bằng miệng cho vui
+  const X=560,Y=780,R=500;datTre(X,Y,R,{rot:s.t*.05,ang:-.5,nong:.4+.6*m,mx:.2,my:-.2,mat:{look:[lerp(.1,.9,v),lerp(.2,-.75,v)],smile:lerp(.8,.05,c),open:c>.3?.45*c:m>.2?.3*bump(s.hit('half melted'),0,.3,1.2,1.6):0,browy:.5+c,brow:.5*c,mw:28,gap:38,r:21}});
+  for(let i=0;i<7;i++){const a=-1.9+i*.28,h=s.t*1.3+rand(i)*3,k=frac(h);const px=X+cos(a)*R,py=Y+sin(a)*R;for(let j=0;j<4;j++){const q=frac(k+j*.09);g.save();fade(1-q);dot(px+cos(a)*150*sin(q*PI)*(.6+rand(i))+(rand(j+i)-.5)*70*q,py+sin(a)*170*sin(q*PI*.8)*(.6+rand(i)),17*(1-q)+4,j%2?'#ffd35e':'#ff7a2e');g.restore()}}done();vignette(.3)},
+'manh-vo'(s){const gm=s.on('pulled itself',2.2,.1,inOut),mo=s.on('became the Moon',.6,.1),gi=s.on('only hours',.6,.3),D=DIA;khong(['#23082c','#54123f','#a62f45','#ffb868'],{fx:850,fy:520,seed:33,chom:0,dx:s.t*12});
+  camera(lerp(900,1130,gm),lerp(560,440,gm),lerp(.98,1.32,gm)+.03*sin(s.t*.5),lerp(.07,-.03,s.p));diaDa(s,gm,0);datTre(D.x,D.y,D.R,{rot:.3+s.t*.06,nong:.9,ang:-.5,mx:.16,my:-.06,mat:{look:[.9,-.5],smile:lerp(-.2,.5,mo),brow:lerp(.9,.3,mo),browy:lerp(0,1,gm),lid:lerp(.35,0,gm),open:.25*mo,gap:37,r:20}});const M=diaDa(s,gm,1);
+  // đuôi xoáy của quả cầu đang gom
+  if(gm>0){for(let i=0;i<3;i++){g.save();fade(gm*.5*(1-mo*.5));g.beginPath();for(let j=0;j<=24;j++){const q=j/24,a=q*4.4+i*TAU/3-s.t*3,r=lerp(74,210,q)*lerp(1.3,.9,gm);j?g.lineTo(M[0]+cos(a)*r,M[1]+sin(a)*r*.7):g.moveTo(M[0]+cos(a)*r,M[1]+sin(a)*r*.7)}pen(['#ffd35e','#ff9a3d','#fff0c0'][i],9);g.restore()}
+    trang(M[0],M[1],lerp(8,82,outBack(gm)),{nong:lerp(1,.55,mo),qc:'#ffc27a',quang:.9,toi:.45,ro:.7,ang:2.6,mat:mo>0?{ngu:1-mo,lid:0,look:[-.9,.5],smile:.7,browy:.6,r:22,gap:36}:null})}
+  if(mo>0)for(let i=0;i<7;i++){const a=i/7*TAU+s.t*.3;cham4(M[0]+cos(a)*140,M[1]+sin(a)*130,17*mo,'#fff3c0')}
+  done();if(gi>0){at(300,250,-.06,outBack(gi));dot(8,12,128,'#1b083a66');dot(0,0,126,'#fff2dc');ring(0,0,120,'#c9385a',14);for(let i=0;i<12;i++){const a=i/12*TAU;line(cos(a)*88,sin(a)*88,cos(a)*102,sin(a)*102,'#5a2348',6)}const a=s.t*5;line(0,0,cos(a)*78,sin(a)*78,'#5a2348',8);line(0,0,cos(a/12-1)*54,sin(a/12-1)*54,'#c9385a',12);dot(0,0,12,'#5a2348');done()}vignette(.3)},
+'cung-da'(s){const nh=s.on('astronauts brought',.7,.3,inOut),l=s.on('they turned out',.8,.3,inOut),k=s.on('almost the same',.55,.15,inOut),kh=s.hit('almost the same')-.3;const w=clamp(s.t/(s.at('astronauts brought')-.25)),hx=-270*(1-w),hy=-80*abs(sin(w*3*PI)),hd=smooth((w-.75)/.25);const P=['#0e1030','#1f2352','#4a4f8c','#c6cdf5'];
+  khong(P,{fx:420,fy:250,seed:44,lua:0});camera(lerp(lerp(700,800,w),1130,l),lerp(620,470,l),lerp(lerp(1.24,1.12,w),1.42,l));dat(420,230,96,{mat:null,toc:0,lon:.4+s.t*.05,quang:.6});
+  hills(640,'#4a4f86',{amp:70,seed:5,n:6});hills(740,'#6a6fa6',{amp:46,seed:9,n:8});g.beginPath();g.moveTo(-300,1500);g.lineTo(-300,850);g.bezierCurveTo(300,800,900,880,2300,820);g.lineTo(2300,1500);g.closePath();fill('#a3a6cf');for(let i=0;i<13;i++){const x=rand(i+3)*2100-100,y=880+rand(i+7)*190,r=26+60*rand(i+1);oval(x,y,r,r*.3,'#8386b6');oval(x+3,y+5,r*.84,r*.22,'#6d70a3');g.save();fade(.8);g.beginPath();g.ellipse(x,y,r,r*.3,0,.2,2.9);pen('#d5d8f4',4);g.restore()}
+  // tàu đổ bộ
+  at(230,790,0,.9);for(const d of[-1,1]){line(d*50,-60,d*120,40,'#d8a24a',10);oval(d*122,44,28,8,'#e8c06a');line(d*20,-40,d*120,40,'#b8842f',6)}box(-70,-120,140,72,'#ffcf5e',8);box(20,-120,50,72,'#d99a34',8);poly([[-54,-120],[-66,-190],[-26,-226],[40,-226],[70,-186],[52,-120]],'#e6e8fa');poly([[20,-120],[24,-226],[40,-226],[70,-186],[52,-120]],'#b9bde2');dot(-14,-172,17,'#2a2f6b');line(30,-226,44,-280,'#e6e8fa',5);oval(46,-284,24,8,'#ffffff',-.3);done();
+  // phi hành gia cúi nhặt đá
+  const gx=lerp(690,760,nh),gy=lerp(900,690,nh);at(610+hx,890+hy,.05*sin(w*6*PI),1.18);path('M-66-10L-60-150H46L52-10H8L-4-92L-18-10Z','#d9dcf5');path('M-4-92L8-10H52L46-150H10Z','#aeb3dc');box(-78,-14,70,26,'#5a5f9c',10);box(2,-14,64,26,'#4b508c',10);path('M-72-140C-84-290-40-330 0-330C52-330 74-280 58-140Z','#f3f4ff');path('M10-330C56-326 74-280 58-140H22C40-220 34-290 10-330Z','#bfc4e8');box(-100,-300,46,140,'#8b90c4',12);box(-34,-236,60,40,'#ff6a8a',6);dot(-20,-216,7,'#ffd35e');dot(4,-216,7,'#7fe0c2');dot(4,-386,82,'#f3f4ff');dot(4,-386,82,rgrad(-20,-410,10,90,'#ffffff00','#ffffff00','#aab0dc88'));at(18,-384);g.beginPath();g.ellipse(0,0,58,48,0,0,TAU);fill('#2a2468');clip(()=>g.ellipse(0,0,58,48,0,0,TAU),()=>{dot(-24,-30,60,'#ff9a5a55');dot(20,8,22,'#4fb0ff');poly([[-60,20],[-20,-50],[0,-50],[-40,30]],'#ffffff44')});ring(0,0,56,'#ffcf5e',5,-1,2);done();done();
+  const ax=gx+hx,ay=gy+hy-150*(1-hd);limb(650+hx,560+hy,ax,ay-22,120,120,-1,'#c9cdf0',52);dot(ax,ay-22,34,'#ff6a8a');for(let i=0;i<3;i++)line(ax-18+i*18,ay-12,ax-14+i*16,ay+22,'#ff6a8a',17);
+  const vien=(x,y,r,c,m)=>{at(x,y,r);const A=[[-104,30],[-92,-52],[-40,-92],[4,-88],[-8,-40],[12,-6],[-6,34],[6,82],[-52,88]];poly(m?A.map(([a,b])=>[-a+4,b]):A,c);poly((m?A.map(([a,b])=>[-a+4,b]):A).slice(0,6).map(([a,b])=>[a*.82,b*.82-10]),lite(c,.16));for(let i=0;i<6;i++)dot((m?1:-1)*(28+rand(i)*46),-50+rand(i+3)*110,6+5*rand(i),i%2?'#ffd35e':'#7fe6ff');done()};
+  // hai viên đá: xám từ Mặt Trăng, nâu từ Trái Đất
+  const jx=1190,jy=470,gp=lerp(90,0,k);vien(lerp(gx+6,jx-gp,l),lerp(gy+20,jy,l),lerp(.1,0,k),'#9a9dc4',0);if(l>0){g.save();fade(l*2);vien(jx+gp+lerp(500,0,l),jy,lerp(-.2,0,k),'#a8705a',1);g.restore();if(k>0){g.save();fade(k*.9);g.beginPath();[[4,-88],[-8,-40],[12,-6],[-6,34],[6,82]].forEach(([a,b],i)=>i?g.lineTo(jx+a,jy+b):g.moveTo(jx+a,jy+b));pen('#fff3b0',9*(1-.3*sin(s.t*5)));g.restore();shock(jx,jy,kh,{r:260,c:'#fff3b0',w:26})}
+    // kính lúp của Đom
+    ring(jx,jy,182,'#ffcf5e',22);ring(jx,jy,182,'#b8842f',6,.3,2.2);g.save();fade(.16);clip(()=>g.arc(jx,jy,170,0,TAU),()=>poly([[jx-200,jy+60],[jx+60,jy-200],[jx+130,jy-200],[jx-200,jy+140]],'#ffffff'));g.restore();line(jx+134,jy+134,jx+196,jy+196,'#b8842f',34);const dx=1512,dy=560;line(jx+150,jy+150,jx+214,jy+214,'#5a2a6e',30);dom(dx,dy,1.12,{dir:-1,look:[.8,.1],smile:.8,open:k*.5,glow:.4+.6*k,rh:[(dx-(jx+206))/1.12,(jy+206-dy)/1.12]})}
+  done();vignette(.3)},
+'o-chung'(s){const f=s.on('filled the sky',1.2,.5,inOut),d=s.on('your days were',.5,.1),dh=max(0,s.hit('your days were'));bg('#2a0a2e');box(-300,-300,2600,1250,vgrad(0,900,'#3a0f3e','#8a1f3e','#f0603a','#ffc25a'));
+  camera(960,lerp(560,520,f),lerp(1.1,1,f));stars({n:60,seed:4,a:.6});
+  // mặt trời con con chạy qua: hai "ngày" vụt qua
+  const q=frac(s.t*.19+dh*.34);const X=lerp(-200,2100,q),Y=560-430*sin(q*PI);sun(X,Y,46,{halo:3});
+  const mx=lerp(1050,980,s.p)+40*sin(s.t*.4),my=lerp(450,400,f),R=lerp(360,690,f);trang(mx,my,R,{nong:.62,qc:'#ff9a5a',quang:.6,toi:.5,ang:2.4,rot:.0,mat:{look:[.1,.9],smile:.8,lid:0,r:21,gap:37,browy:.4+.5*sin(s.t*2)*0,open:.35*bump(s.hit('filled the sky'),0,.4,1.4,1.9),blush:.5}});
+  for(let i=0;i<9;i++){const a=rand(i+4)*TAU,k=R*(.5+.4*rand(i));g.save();fade(.8);curve(mx+cos(a)*k,my+sin(a)*k,mx+cos(a+.12)*k*1.05,my+sin(a+.12)*k*.96,mx+cos(a+.26)*k*.92,my+sin(a+.26)*k,'#ffd35e',7);g.restore()}
+  hills(740,'#7a1f3e',{amp:70,seed:15,n:7});for(const[a,b,k]of[[260,800,1.1],[1560,790,1.4],[640,776,.72]]){at(a,b,0,k);for(let i=0;i<9;i++){const u=frac(i/9+s.t*.5),r=(i%2?1:-1)*rand(i);dot(r*150*u,-190-250*u+330*u*u,15*(1-u)+4,i%2?'#ffd35e':'#ff7a2e')}path('M-190 60C-90 30-60-120-36-190H36C60-120 90 30 190 60Z','#4a1238');path('M36-190C60-120 90 30 190 60H40C60-60 40-140 10-190Z','#350c2c');path('M-36-190H36L20-150Q10-110 24-70Q0-96-6-140Z','#ff8a2e');oval(0,-190,37,10,'#ffd35e');done()}
+  // đồng dung nham
+  g.beginPath();g.moveTo(-300,1500);g.lineTo(-300,860);g.bezierCurveTo(400,800,1200,900,2300,830);g.lineTo(2300,1500);g.closePath();fill('#e8432f');for(let i=0;i<26;i++){const x=frac(rand(i)+s.t*.004*(1+i%3))*2300-190,y=880+rand(i+5)*200;box(x,y,90+160*rand(i+2),9,i%2?'#ffb03d':'#ffd35e',5)}
+  for(let i=0;i<9;i++){const x=-120+i*265+40*sin(i*5),y=930+70*rand(i+3)+6*sin(s.t*1.4+i),w=130+60*rand(i);oval(x,y+16,w,36,'#b02a2a');oval(x,y,w,34,'#5a1838');oval(x-10,y-8,w*.8,22,'#742348')}
+  rock(80,1080,190,{c:'#3a0f34',seed:4});rock(1880,1090,230,{c:'#3a0f34',seed:7,rot:1});done();
+  // bóng tối lướt qua theo mặt trời lặn: ngày ngắn
+  if(d>0)dim(.38*d*pow(max(0,cos(q*TAU)),2),'#1a0636');vignette(.25)},
+'xa-dan'(s){const t0=.2,k=inOut((s.t-.2)/(s.d-1.2)),ng=smooth(s.t/(s.d*.62)),nf=s.on('No fight',.4,.1),y=s.on('every single year',1,.4);khong([mix('#2a0a2e','#101040',ng),mix('#5a1240','#2a2872',ng),mix('#b5323a','#7a4aa8',ng),mix('#ffb05a','#ffb0d0',ng)],{fx:1500,fy:330,seed:26,dx:k*500});
+  const z=lerp(1.5,1,k),ex=lerp(620,300,k),ey=lerp(640,690,k),R=lerp(330,235,k),mx=lerp(1060,1640,k),my=lerp(400,250,k)+8*sin(s.t),r=lerp(150,72,k);
+  // sợi chỉ sáng nối hai người
+  const ax=ex+R*1.18,ay=ey-R*.35,bx=mx-r*1.25,by=my+r*.42;const sg=lerp(20,150,k)+10*sin(s.t*1.6);g.save();g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo((ax+bx)/2,(ay+by)/2+sg,bx,by);pen('#ff9ac844',20);pen('#ffe3f0',5);g.restore();for(let i=0;i<4;i++){const p=quad([ax,ay],[(ax+bx)/2,(ay+by)/2+sg],[bx,by],frac(i/4+s.t*.12));cham4(p[0],p[1],15,'#ffffff')}
+  const M={look:[lerp(-.6,-.95,k),.55],smile:lerp(.45,-.25,k),brow:.5,browy:.2,lid:lerp(.1,.35,k),mw:24};trang(mx,my,r,{nong:.5*(1-ng),qc:mix('#ffc27a','#e9e4ff',ng),quang:.7,mat:M,rot:.05*sin(s.t)});tayBac(mx-r*.8,my+r*.3,bx,by,r*.15,{bend:1});
+  const mt={look:[.95,-.55+.1*sin(s.t)],smile:lerp(.4,-.3,k),brow:.9*k,browy:.2,lid:.12*k,mw:24};if(ng<1)datTre(ex,ey,R,{rot:s.t*.05,nong:1-ng,ang:-.6,mx:.16,my:-.05,mat:{...mt,shut:0}});if(ng>0){const X1=lerp(ex-R*1.7,ex+R*1.7,ng);g.save();g.beginPath();poly2([[ex-R*2,ey-R*2],[X1+R*.3,ey-R*2],[X1-R*.3,ey+R*2],[ex-R*2,ey+R*2]]);g.clip();dat(ex,ey,R,{ang:-.6,mx:.16,my:-.05,lon:-.5,mat:{...mt,da:'#2f8fe8'},nuoc:[-.35,.08],quang:.4*ng});g.restore();if(ng<1){g.save();clip(()=>g.arc(ex,ey,R*1.02,0,TAU),()=>{line(X1+R*.3,ey-R*2,X1-R*.3,ey+R*2,'#ffffffcc',26);line(X1+R*.3+30,ey-R*2,X1-R*.3+30,ey+R*2,'#ffe7a088',34)});g.restore()}}
+  tayNuoc(ex+R*.8,ey+R*.1,ex+R*1.25,ey+R*.12,ax,ay,R*.13,R*.075,{nam:1,c:mix('#ff7a2e','#3aa5f5',ng),hi:mix('#ffe08a','#a9ecff',ng),giot:.5});
+  // những vòng năm mờ dần phía sau Mặt Trăng
+  for(let i=0;i<5;i++){const q=i/5;g.save();fade(.2*k*(1-q));ring(ex,ey,lerp(520,1340*k+300,q+.1),'#ffd0ea',3,-1.0,-.05);g.restore()}
+  mayBong(1050,mix('#7a1f3e','#4a2a86',ng),{seed:17,r:130,sp:-10,hi:mix('#c9384a','#7a4ab8',ng)});vignette(.3)}
+});

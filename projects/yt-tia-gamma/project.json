@@ -1,0 +1,868 @@
+{
+ "title": "A Spy Satellite Saw a Flash. It Did Not Come From Earth.",
+ "slug": "yt-tia-gamma",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F#",
+  "bpm": 96,
+  "lead": "pluck",
+  "seed": 1967
+ },
+ "scenes": [
+  {
+   "id": "chop-dau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "A spy satellite has just seen a flash. Gamma rays, the kind that burst out of a nuclear bomb. Far below, a machine starts to type.",
+   "display": "A spy satellite has just seen a flash. Gamma rays, the kind that burst out of a nuclear bomb. Far below, a machine starts to type.",
+   "vi": "Một vệ tinh do thám vừa thấy một tia chớp. Tia gamma, thứ vọt ra khi bom hạt nhân nổ. Dưới mặt đất, một cái máy bắt đầu gõ.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "flash",
+     "volume": 0.3
+    },
+    {
+     "type": "click-mechanical",
+     "at": "starts to type",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "dien-mat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The message has the time, July second, nineteen sixty-seven. It has the strength. But one line stays black. Nobody knows who fired.",
+   "display": "The message has the time, July 2, 1967. It has the strength. But one line stays black. Nobody knows who fired.",
+   "vi": "Bức điện ghi đủ giờ giấc, ngày hai tháng bảy năm một chín sáu bảy. Ghi cả độ mạnh. Nhưng một dòng vẫn đen kịt. Không ai biết kẻ nào đã bắn.",
+   "vi_display": "Bức điện ghi đủ giờ giấc, ngày 2 tháng 7 năm 1967. Ghi cả độ mạnh. Nhưng một dòng vẫn đen kịt. Không ai biết kẻ nào đã bắn.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "stays black",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-ben",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "At this moment, two great powers hold thousands of nuclear weapons, each one watching the other. A flash like this should mean only one thing. Somebody broke the promise.",
+   "display": "At this moment, two great powers hold thousands of nuclear weapons, each one watching the other. A flash like this should mean only one thing. Somebody broke the promise.",
+   "vi": "Lúc ấy, hai cường quốc nắm trong tay hàng nghìn vũ khí hạt nhân, bên này canh chừng bên kia. Một tia chớp như thế chỉ có thể có một nghĩa. Có kẻ đã thất hứa.",
+   "sfx_cues": [
+    {
+     "type": "warning-alert",
+     "at": "Somebody broke",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "loi-hua",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "The promise was four years old. No more nuclear tests in the air, in the sea, or in space.",
+   "display": "The promise was four years old. No more nuclear tests in the air, in the sea, or in space.",
+   "vi": "Lời hứa ấy mới được bốn năm. Không thử bom hạt nhân trên trời, dưới biển, hay ngoài vũ trụ nữa."
+  },
+  {
+   "id": "giau-bom",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "But a promise needs a witness. What if someone tests a bomb in deep space? Or behind the Moon, where no one can look?",
+   "display": "But a promise needs a witness. What if someone tests a bomb in deep space? Or behind the Moon, where no one can look?",
+   "vi": "Nhưng lời hứa thì cần người làm chứng. Lỡ có ai thử bom tít ngoài vũ trụ thì sao? Hay sau lưng Mặt Trăng, nơi chẳng ai nhìn tới?",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "behind the Moon",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "cap-vela",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "So the watchers went up. Their name is Vela. They fly in pairs, on opposite sides of the Earth, a third of the way to the Moon.",
+   "display": "So the watchers went up. Their name is Vela. They fly in pairs, on opposite sides of the Earth, a third of the way to the Moon.",
+   "vi": "Thế là những người canh gác được đưa lên. Tên họ là Vela. Họ bay từng cặp, ở hai phía đối diện của Trái Đất, cách ta một phần ba đường tới Mặt Trăng.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Vela",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mat-gamma",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "They hunt for gamma rays. One grain of that light can carry hundreds of thousands of times more energy than the light you see.",
+   "display": "They hunt for gamma rays. One grain of that light can carry hundreds of thousands of times more energy than the light you see.",
+   "vi": "Họ săn tia gamma. Chỉ một hạt của thứ ánh sáng ấy cũng có thể mang năng lượng gấp hàng trăm nghìn lần ánh sáng mắt ta thấy."
+  },
+  {
+   "id": "sau-trang",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Even behind the Moon, a bomb could not hide. Its glowing cloud would swell out past the edge, and the watchers would catch it.",
+   "display": "Even behind the Moon, a bomb could not hide. Its glowing cloud would swell out past the edge, and the watchers would catch it.",
+   "vi": "Có nấp sau Mặt Trăng, quả bom cũng không giấu được. Đám mây nóng rực của nó sẽ phình ra khỏi mép, và người canh sẽ bắt gặp ngay.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "bomb",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "bon-cai",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "And this flash hit four of them at once. So it is not a broken machine. Something real just swept past the Earth.",
+   "display": "And this flash hit four of them at once. So it is not a broken machine. Something real just swept past the Earth.",
+   "vi": "Mà tia chớp này trúng liền bốn cái một lượt. Vậy không phải máy hỏng. Có thứ gì đó thật sự vừa quét qua Trái Đất.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "four of them",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ngan-keo",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Then, silence. The record waits in the files for almost two years. Until two scientists go back through the old data, and stop.",
+   "display": "Then, silence. The record waits in the files for almost two years. Until two scientists go back through the old data, and stop.",
+   "vi": "Rồi im lặng. Bản ghi nằm chờ trong kho hồ sơ gần hai năm. Cho tới khi hai nhà khoa học lật lại dữ liệu cũ, và khựng lại.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "go back",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hinh-bom",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "First, they check the shape. A bomb gives one spike of gamma rays, shorter than a millionth of a second. After that, a slow and steady fade.",
+   "display": "First, they check the shape. A bomb gives one spike of gamma rays, shorter than a millionth of a second. After that, a slow and steady fade.",
+   "vi": "Trước hết, họ soi hình dáng. Bom thì phóng ra một đỉnh tia gamma, ngắn hơn một phần triệu giây. Sau đó là cú tắt dần, chậm và đều.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "spike",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-dinh",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "This one rises, falls, and rises again. Two peaks. No known weapon does that.",
+   "display": "This one rises, falls, and rises again. Two peaks. No known weapon does that.",
+   "vi": "Cái này thì lên, xuống, rồi lại lên. Hai đỉnh. Không loại vũ khí nào từng biết làm được thế.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "Two peaks",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "mat-troi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Next suspect, the Sun. When it flares, it can throw out gamma rays too. But that day, the Sun was quiet.",
+   "display": "Next suspect, the Sun. When it flares, it can throw out gamma rays too. But that day, the Sun was quiet.",
+   "vi": "Nghi phạm kế tiếp, Mặt Trời. Lúc bùng lên, nó cũng có thể ném ra tia gamma. Nhưng hôm đó, Mặt Trời yên ắng.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "flares",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "sao-no",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "An exploding star, somewhere close? People all over the world would have seen it. Nobody had reported one.",
+   "display": "An exploding star, somewhere close? People all over the world would have seen it. Nobody had reported one.",
+   "vi": "Hay một ngôi sao nổ ở đâu gần đây? Nếu thế thì khắp thế giới đã trông thấy. Mà chẳng ai báo gì cả.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "Nobody",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "gach-ten",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So, not a bomb. Not the Sun. Not any star that people had noticed. The list of suspects is now empty.",
+   "display": "So, not a bomb. Not the Sun. Not any star that people had noticed. The list of suspects is now empty.",
+   "vi": "Vậy là không phải bom. Không phải Mặt Trời. Không phải ngôi sao nào người ta từng để ý. Danh sách nghi phạm giờ trống trơn.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "not a bomb",
+     "volume": 0.25
+    },
+    {
+     "type": "soft-hit-heavy",
+     "at": "Not the Sun",
+     "volume": 0.25
+    },
+    {
+     "type": "soft-hit-heavy",
+     "at": "Not any star",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cho-doi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Old detectors give false alarms all the time, and one strange flash proves nothing. So they file it away, and wait for sharper eyes.",
+   "display": "Old detectors give false alarms all the time, and one strange flash proves nothing. So they file it away, and wait for sharper eyes.",
+   "vi": "Máy cũ báo động nhầm suốt ngày, mà một tia chớp lạ thì chưa chứng minh được gì. Nên họ cất hồ sơ đi, chờ những con mắt tinh hơn.",
+   "sfx_cues": [
+    {
+     "type": "error-buzzer-clean",
+     "at": "false alarms",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "mat-moi",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Sharper eyes go up in nineteen sixty-nine and nineteen seventy, with a faster clock. It cuts every second into fifteen slices.",
+   "display": "Sharper eyes go up in 1969 and 1970, with a faster clock. It cuts every second into 15 slices.",
+   "vi": "Những con mắt tinh hơn bay lên năm một chín sáu chín và một chín bảy mươi, mang theo đồng hồ nhanh hơn. Nó cắt mỗi giây ra mười lăm lát.",
+   "vi_display": "Những con mắt tinh hơn bay lên năm 1969 và 1970, mang theo đồng hồ nhanh hơn. Nó cắt mỗi giây ra 15 lát.",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "go up",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "muoi-sau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "And the flashes keep coming. One. Two. Five. Twelve. By the summer of nineteen seventy-two, there are sixteen.",
+   "display": "And the flashes keep coming. 1. 2. 5. 12. By the summer of 1972, there are 16.",
+   "vi": "Và những tia chớp cứ tới. Một. Hai. Năm. Mười hai. Tới mùa hè năm một chín bảy hai, đã có mười sáu.",
+   "vi_display": "Và những tia chớp cứ tới. 1. 2. 5. 12. Tới mùa hè năm 1972, đã có 16.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "bell-hit-heavy",
+     "at": "One",
+     "volume": 0.15
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "Two",
+     "volume": 0.18
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "Five",
+     "volume": 0.2
+    },
+    {
+     "type": "bell-hit-heavy",
+     "at": "Twelve",
+     "volume": 0.22
+    },
+    {
+     "type": "bass-impact",
+     "at": "sixteen",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "cau-hoi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Sixteen shots, and not one crater. Not one threat. So the question is no longer who. It is where.",
+   "display": "16 shots, and not one crater. Not one threat. So the question is no longer who. It is where.",
+   "vi": "Mười sáu phát bắn, mà không một hố bom. Không một lời đe dọa. Nên câu hỏi không còn là ai nữa. Mà là ở đâu.",
+   "vi_display": "16 phát bắn, mà không một hố bom. Không một lời đe dọa. Nên câu hỏi không còn là ai nữa. Mà là ở đâu.",
+   "sfx_cues": [
+    {
+     "type": "question-curious",
+     "at": "where",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "dua-toc-do",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Here is the trick. Light is fast, but it is not instant. To cross from one watcher to its partner, it needs almost a whole second.",
+   "display": "Here is the trick. Light is fast, but it is not instant. To cross from one watcher to its partner, it needs almost a whole second.",
+   "vi": "Mẹo nằm ở đây. Ánh sáng nhanh, nhưng không tới ngay tức khắc. Đi từ người canh này sang người canh kia, nó mất gần tròn một giây.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "Light is fast",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "con-song",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Think of two boats and one wave. The boat that rocks first tells you where the wave came from.",
+   "display": "Think of two boats and one wave. The boat that rocks first tells you where the wave came from.",
+   "vi": "Cứ nghĩ tới hai con thuyền, một con sóng. Thuyền nào lắc trước thì mách ta sóng từ đâu tới."
+  },
+  {
+   "id": "giao-nhau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One pair of watchers draws a ring on the sky. The flash came from somewhere on it. Another pair draws another ring. Where they cross, there is your sender.",
+   "display": "One pair of watchers draws a ring on the sky. The flash came from somewhere on it. Another pair draws another ring. Where they cross, there is your sender.",
+   "vi": "Một cặp người canh vẽ được một vòng tròn trên trời. Tia chớp tới từ đâu đó trên vòng ấy. Cặp khác vẽ thêm một vòng. Hai vòng cắt nhau ở đâu, kẻ gửi ở đó.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "cross",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "nhin-nham",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "They draw ring after ring. Not one sender is on the Earth, or on the Sun. They are all out there, in the dark. The watchers had been facing the wrong way.",
+   "display": "They draw ring after ring. Not one sender is on the Earth, or on the Sun. They are all out there, in the dark. The watchers had been facing the wrong way.",
+   "vi": "Họ vẽ hết vòng này tới vòng khác. Không kẻ gửi nào ở Trái Đất, hay ở Mặt Trời. Tất cả đều ở ngoài kia, trong bóng tối. Bấy lâu nay, người canh nhìn nhầm hướng.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "out there",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "khong-mat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "In June nineteen seventy-three, the scientists publish. And the strangest thing about this secret file? It was never secret, says the man who found it. It just took years to be sure.",
+   "display": "In June 1973, the scientists publish. And the strangest thing about this secret file? It was never secret, says the man who found it. It just took years to be sure.",
+   "vi": "Tháng sáu năm một chín bảy ba, các nhà khoa học công bố. Còn chỗ lạ nhất của tập hồ sơ mật này? Người tìm ra nó bảo nó chưa từng là đồ mật. Chỉ là phải mất nhiều năm mới dám chắc.",
+   "vi_display": "Tháng 6 năm 1973, các nhà khoa học công bố. Còn chỗ lạ nhất của tập hồ sơ mật này? Người tìm ra nó bảo nó chưa từng là đồ mật. Chỉ là phải mất nhiều năm mới dám chắc.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "record-scratch",
+     "at": "never secret",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "ben-kia",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Soon, a Soviet satellite reports the same kind of flash. And for once, both sides share the same mystery. It was not you. It was not us.",
+   "display": "Soon, a Soviet satellite reports the same kind of flash. And for once, both sides share the same mystery. It was not you. It was not us.",
+   "vi": "Chẳng bao lâu, một vệ tinh Liên Xô cũng báo thấy kiểu chớp ấy. Lần hiếm hoi, hai bên có chung một điều bí ẩn. Không phải các anh. Cũng không phải chúng tôi."
+  },
+  {
+   "id": "nha-bao",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "One reporter asks if it could be a nuclear war between alien worlds. The scientist says it does not look like one. But he cannot rule it out.",
+   "display": "One reporter asks if it could be a nuclear war between alien worlds. The scientist says it does not look like one. But he cannot rule it out.",
+   "vi": "Một phóng viên hỏi có phải chiến tranh hạt nhân giữa các thế giới ngoài hành tinh không. Nhà khoa học nói trông không giống. Nhưng ông không dám loại trừ.",
+   "sfx_cues": [
+    {
+     "type": "gasp-surprise",
+     "at": "alien worlds",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "tram-ke",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Now everybody has a theory. Comets crashing into dead stars. Stars that shake and crack. Even white holes. By nineteen ninety-four, more than a hundred.",
+   "display": "Now everybody has a theory. Comets crashing into dead stars. Stars that shake and crack. Even white holes. By 1994, more than 100.",
+   "vi": "Giờ thì ai cũng có một giả thuyết. Sao chổi đâm vào sao chết. Sao rung lên rồi nứt. Có cả lỗ trắng. Tới năm một chín chín tư, hơn một trăm.",
+   "vi_display": "Giờ thì ai cũng có một giả thuyết. Sao chổi đâm vào sao chết. Sao rung lên rồi nứt. Có cả lỗ trắng. Tới năm 1994, hơn 100."
+  },
+  {
+   "id": "gan-xa",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "They all get stuck on one thing. Distance. A match in your hand and a great fire on a far mountain can look just as bright.",
+   "display": "They all get stuck on one thing. Distance. A match in your hand and a great fire on a far mountain can look just as bright.",
+   "vi": "Tất cả đều kẹt ở một chỗ. Khoảng cách. Que diêm trên tay và đám lửa lớn trên ngọn núi xa trông có thể sáng y như nhau.",
+   "sfx_cues": [
+    {
+     "type": "whip-snap",
+     "at": "match",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "cai-dia",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "There is a way to test it. Our galaxy is flat like a plate, and we sit inside. So anything that belongs to it should draw a stripe across our sky.",
+   "display": "There is a way to test it. Our galaxy is flat like a plate, and we sit inside. So anything that belongs to it should draw a stripe across our sky.",
+   "vi": "Có một cách để thử. Thiên hà của ta dẹt như cái đĩa, và ta ngồi ngay trong đó. Nên thứ gì thuộc về nó sẽ vẽ một dải ngang bầu trời."
+  },
+  {
+   "id": "batse",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In nineteen ninety-one, a space telescope starts to count, with a detector on each of its eight corners. Almost one flash a day. One dot for each.",
+   "display": "In 1991, a space telescope starts to count, with a detector on each of its 8 corners. Almost one flash a day. One dot for each.",
+   "vi": "Năm một chín chín mốt, một kính thiên văn không gian bắt đầu đếm, tám góc tàu tám cái mắt. Gần như mỗi ngày một tia chớp. Mỗi tia một chấm.",
+   "vi_display": "Năm 1991, một kính thiên văn không gian bắt đầu đếm, 8 góc tàu 8 cái mắt. Gần như mỗi ngày một tia chớp. Mỗi tia một chấm."
+  },
+  {
+   "id": "khong-vach",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "A hundred dots. A thousand. Two thousand seven hundred and four. And no stripe at all. They come from everywhere, equally.",
+   "display": "100 dots. 1,000. 2,704. And no stripe at all. They come from everywhere, equally.",
+   "vi": "Một trăm chấm. Một nghìn chấm. Hai nghìn bảy trăm linh bốn chấm. Và chẳng có dải nào cả. Chúng tới từ khắp mọi phía, đều như nhau.",
+   "vi_display": "100 chấm. 1.000 chấm. 2.704 chấm. Và chẳng có dải nào cả. Chúng tới từ khắp mọi phía, đều như nhau.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "no stripe",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tranh-luan",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Dots alone do not prove it. To know the distance, you need a good, long look. And each flash is gone before a telescope can turn around.",
+   "display": "Dots alone do not prove it. To know the distance, you need a good, long look. And each flash is gone before a telescope can turn around.",
+   "vi": "Chỉ mấy cái chấm thì chưa chứng minh được. Muốn biết khoảng cách, phải nhìn cho kỹ, cho lâu. Mà kính chưa kịp quay sang thì chớp đã tắt."
+  },
+  {
+   "id": "beppo",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "What they need is a footprint. In February nineteen ninety-seven, an Italian and Dutch satellite catches a flash. Then it turns around to look again.",
+   "display": "What they need is a footprint. In February 1997, an Italian and Dutch satellite catches a flash. Then it turns around to look again.",
+   "vi": "Thứ họ cần là một dấu chân. Tháng hai năm một chín chín bảy, một vệ tinh của Ý và Hà Lan bắt được tia chớp. Rồi nó quay lại nhìn thêm lần nữa.",
+   "vi_display": "Thứ họ cần là một dấu chân. Tháng 2 năm 1997, một vệ tinh của Ý và Hà Lan bắt được tia chớp. Rồi nó quay lại nhìn thêm lần nữa.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "turns around",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "vet-nong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Eight hours later, the spot still glows in X-rays, fading by the hour. A warm footprint in the dark.",
+   "display": "8 hours later, the spot still glows in X-rays, fading by the hour. A warm footprint in the dark.",
+   "vi": "Tám tiếng sau, chỗ đó vẫn sáng trong tia X, mờ đi từng giờ. Một dấu chân còn ấm trong bóng tối.",
+   "vi_display": "8 tiếng sau, chỗ đó vẫn sáng trong tia X, mờ đi từng giờ. Một dấu chân còn ấm trong bóng tối."
+  },
+  {
+   "id": "la-palma",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The address goes out. On an island in the Atlantic, a telescope opens its eye. And there it is. A new point of light. Eight days later, it has faded away.",
+   "display": "The address goes out. On an island in the Atlantic, a telescope opens its eye. And there it is. A new point of light. 8 days later, it has faded away.",
+   "vi": "Địa chỉ được gửi đi. Trên một hòn đảo ở Đại Tây Dương, một kính thiên văn mở mắt. Và nó kia rồi. Một đốm sáng mới. Tám ngày sau, nó đã tắt.",
+   "vi_display": "Địa chỉ được gửi đi. Trên một hòn đảo ở Đại Tây Dương, một kính thiên văn mở mắt. Và nó kia rồi. Một đốm sáng mới. 8 ngày sau, nó đã tắt.",
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "there it is",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "hawaii",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In May, there is another one. A giant telescope in Hawaii splits its glow into colors. A few are missing, swallowed by gas along the way.",
+   "display": "In May, there is another one. A giant telescope in Hawaii splits its glow into colors. A few are missing, swallowed by gas along the way.",
+   "vi": "Tháng năm, lại một tia nữa. Một kính khổng lồ ở Ha-oai tách vệt sáng của nó ra thành các màu. Vài màu bị thiếu, vì khí dọc đường đã nuốt mất.",
+   "vi_display": "Tháng 5, lại một tia nữa. Một kính khổng lồ ở Hawaii tách vệt sáng của nó ra thành các màu. Vài màu bị thiếu, vì khí dọc đường đã nuốt mất.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "splits its glow",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "con-dau",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Those gaps work like stamps on a letter. They show how far it has traveled. And this light has been traveling for about seven billion years.",
+   "display": "Those gaps work like stamps on a letter. They show how far it has traveled. And this light has been traveling for about 7 billion years.",
+   "vi": "Mấy chỗ khuyết ấy giống con dấu trên phong bì. Chúng cho biết lá thư đã đi bao xa. Và ánh sáng này đã đi khoảng bảy tỉ năm.",
+   "vi_display": "Mấy chỗ khuyết ấy giống con dấu trên phong bì. Chúng cho biết lá thư đã đi bao xa. Và ánh sáng này đã đi khoảng 7 tỉ năm.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "stamps",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "truoc-trai-dat",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The Earth is four and a half billion years old. This shot was fired before there was an Earth to aim at.",
+   "display": "The Earth is 4.5 billion years old. This shot was fired before there was an Earth to aim at.",
+   "vi": "Trái Đất mới bốn tỉ rưỡi năm tuổi. Phát bắn này được bắn đi từ khi còn chưa có Trái Đất để mà ngắm.",
+   "vi_display": "Trái Đất mới 4,5 tỉ năm tuổi. Phát bắn này được bắn đi từ khi còn chưa có Trái Đất để mà ngắm.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "before there was",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-ai-ban",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "For thirty years, people asked who was shooting at us. The answer is nobody. We were not even here yet.",
+   "display": "For thirty years, people asked who was shooting at us. The answer is nobody. We were not even here yet.",
+   "vi": "Suốt ba mươi năm, người ta hỏi kẻ nào đang bắn vào mình. Câu trả lời là chẳng ai cả. Khi ấy chúng ta còn chưa có mặt.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "nobody",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sao-2003",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So who is the sender? In two thousand three, one flash slowly fades. And in the same spot, the light of an exploding star rises.",
+   "display": "So who is the sender? In 2003, one flash slowly fades. And in the same spot, the light of an exploding star rises.",
+   "vi": "Vậy kẻ gửi là ai? Năm hai nghìn không trăm lẻ ba, một tia chớp mờ dần. Và đúng chỗ ấy, ánh sáng của một ngôi sao nổ hiện lên.",
+   "vi_display": "Vậy kẻ gửi là ai? Năm 2003, một tia chớp mờ dần. Và đúng chỗ ấy, ánh sáng của một ngôi sao nổ hiện lên."
+  },
+  {
+   "id": "sap-loi",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "It begins with a giant star, running out of fuel. Its heart falls in on itself, and a black hole is born.",
+   "display": "It begins with a giant star, running out of fuel. Its heart falls in on itself, and a black hole is born.",
+   "vi": "Mọi chuyện bắt đầu từ một ngôi sao khổng lồ cạn nhiên liệu. Trái tim nó sụp vào chính nó, và một hố đen ra đời.",
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "black hole",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hai-tia",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Two jets shoot out at almost the speed of light. They drill through the star from the inside, and burst out of both ends.",
+   "display": "Two jets shoot out at almost the speed of light. They drill through the star from the inside, and burst out of both ends.",
+   "vi": "Hai luồng vật chất vọt ra, gần bằng tốc độ ánh sáng. Chúng khoan xuyên ngôi sao từ bên trong, rồi phá tung ra ở hai đầu.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "burst out",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ca-doi",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In seconds, those jets can release about as much energy as our Sun will give off in its whole life.",
+   "display": "In seconds, those jets can release about as much energy as our Sun will give off in its whole life.",
+   "vi": "Chỉ trong vài giây, hai luồng ấy có thể nhả ra năng lượng cỡ bằng cả đời Mặt Trời của ta cộng lại."
+  },
+  {
+   "id": "den-pin",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And they shine like a flashlight, not like a lamp. For every flash we see, hundreds more are pointing somewhere else.",
+   "display": "And they shine like a flashlight, not like a lamp. For every flash we see, hundreds more are pointing somewhere else.",
+   "vi": "Và chúng chiếu như đèn pin, chứ không như bóng đèn. Cứ một tia chớp ta thấy, lại có hàng trăm tia khác chĩa đi chỗ khác."
+  },
+  {
+   "id": "cao-pho",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "So the message was never a threat. It was a goodbye. The last light of a giant star, sent to no one.",
+   "display": "So the message was never a threat. It was a goodbye. The last light of a giant star, sent to no one.",
+   "vi": "Vậy bức điện chưa bao giờ là lời đe dọa. Nó là lời từ biệt. Ánh sáng cuối cùng của một ngôi sao khổng lồ, chẳng gửi cho ai.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "shimmer-aha",
+     "at": "goodbye",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "choi-mat",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "October ninth, twenty twenty-two. A flash arrives, so bright that most of the gamma-ray detectors in space go blind.",
+   "display": "October 9, 2022. A flash arrives, so bright that most of the gamma-ray detectors in space go blind.",
+   "vi": "Ngày chín tháng mười năm hai nghìn không trăm hai hai. Một tia chớp ập tới, sáng tới mức phần lớn máy dò tia gamma ngoài không gian bị lóa.",
+   "vi_display": "Ngày 9 tháng 10 năm 2022. Một tia chớp ập tới, sáng tới mức phần lớn máy dò tia gamma ngoài không gian bị lóa.",
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "arrives",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "muoi-nghin",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It is seventy times brighter than any before it. One like this should reach us about once in ten thousand years.",
+   "display": "It is 70 times brighter than any before it. One like this should reach us about once in 10,000 years.",
+   "vi": "Nó sáng gấp bảy mươi lần mọi tia từng thấy. Cỡ này, khoảng mười nghìn năm mới tới ta một lần.",
+   "vi_display": "Nó sáng gấp 70 lần mọi tia từng thấy. Cỡ này, khoảng 10.000 năm mới tới ta một lần."
+  },
+  {
+   "id": "cham-khi-quyen",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It had crossed space for almost two billion years. And when it got here, it touched us. Up at the edge of the air, eighty kilometers high, the sky changed.",
+   "display": "It had crossed space for almost 2 billion years. And when it got here, it touched us. Up at the edge of the air, 80 kilometers high, the sky changed.",
+   "vi": "Nó đã băng qua vũ trụ gần hai tỉ năm. Và khi tới đây, nó chạm vào ta. Tít trên rìa khí quyển, cao tám mươi cây số, bầu trời đã đổi khác.",
+   "vi_display": "Nó đã băng qua vũ trụ gần 2 tỉ năm. Và khi tới đây, nó chạm vào ta. Tít trên rìa khí quyển, cao 80 cây số, bầu trời đã đổi khác.",
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "touched us",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tau-ngam",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In Germany, a radio station sends orders to submarines. Its signal bounces off that edge of the sky. That afternoon, in Ireland, the signal jumped, and took almost half an hour to settle.",
+   "display": "In Germany, a radio station sends orders to submarines. Its signal bounces off that edge of the sky. That afternoon, in Ireland, the signal jumped, and took almost half an hour to settle.",
+   "vi": "Ở Đức, có một đài phát lệnh cho tàu ngầm. Tín hiệu của nó nảy vào mép trời ấy. Chiều hôm đó, ở Ai-len, tín hiệu nhảy vọt, gần nửa tiếng sau mới trở lại như cũ.",
+   "vi_display": "Ở Đức, có một đài phát lệnh cho tàu ngầm. Tín hiệu của nó nảy vào mép trời ấy. Chiều hôm đó, ở Ireland, tín hiệu nhảy vọt, gần nửa tiếng sau mới trở lại như cũ.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "signal jumped",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "hat-gao",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Was it dangerous? No. On each square meter, it brought about as much energy as one grain of rice falling from your hand.",
+   "display": "Was it dangerous? No. On each square meter, it brought about as much energy as one grain of rice falling from your hand.",
+   "vi": "Có nguy hiểm không? Không. Trên mỗi mét vuông, nó mang tới chừng năng lượng của một hạt gạo rơi từ tay bạn xuống.",
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "grain of rice",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "neu-gan",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But what if one went off nearby, with its beam pointing straight at us?",
+   "display": "But what if one went off nearby, with its beam pointing straight at us?",
+   "vi": "Nhưng lỡ có một tia nổ ngay gần đây, mà lại chĩa thẳng vào ta thì sao?",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "nearby",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "o-zon",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The air would stop the gamma rays. But high up, the broken pieces of gas would eat the ozone. In one computer model, a third of it is gone, for years.",
+   "display": "The air would stop the gamma rays. But high up, the broken pieces of gas would eat the ozone. In one computer model, a third of it is gone, for years.",
+   "vi": "Không khí sẽ chặn được tia gamma. Nhưng trên cao, những mảnh khí vỡ sẽ ăn dần tầng ozone. Trong một mô hình máy tính, một phần ba tầng ấy biến mất suốt nhiều năm."
+  },
+  {
+   "id": "bien-co",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Some people connect this to an old case. About four hundred and forty-five million years ago, most species in the sea disappeared.",
+   "display": "Some people connect this to an old case. About 445 million years ago, most species in the sea disappeared.",
+   "vi": "Có người nối chuyện này với một vụ án cũ. Khoảng bốn trăm bốn mươi lăm triệu năm trước, phần lớn các loài dưới biển biến mất.",
+   "vi_display": "Có người nối chuyện này với một vụ án cũ. Khoảng 445 triệu năm trước, phần lớn các loài dưới biển biến mất.",
+   "hold": 0.6
+  },
+  {
+   "id": "gia-thuyet",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In two thousand four, a team suggested a gamma-ray burst. It is still not proven. There is no clear trace, and many scientists blame a sudden ice age, and seas that lost their oxygen.",
+   "display": "In 2004, a team suggested a gamma-ray burst. It is still not proven. There is no clear trace, and many scientists blame a sudden ice age, and seas that lost their oxygen.",
+   "vi": "Năm hai nghìn không trăm lẻ tư, một nhóm nêu giả thuyết chớp tia gamma. Tới giờ vẫn chưa ai chứng minh được. Chưa có dấu vết rõ ràng, và nhiều nhà khoa học nghiêng về một kỷ băng hà đột ngột, cùng những vùng biển cạn ôxy.",
+   "vi_display": "Năm 2004, một nhóm nêu giả thuyết chớp tia gamma. Tới giờ vẫn chưa ai chứng minh được. Chưa có dấu vết rõ ràng, và nhiều nhà khoa học nghiêng về một kỷ băng hà đột ngột, cùng những vùng biển cạn ôxy."
+  },
+  {
+   "id": "xac-suat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Could one hit us? One study gives a fifty percent chance that it happened in the last five hundred million years. Another says our galaxy is the wrong kind, and the risk is far smaller.",
+   "display": "Could one hit us? One study gives a 50% chance that it happened in the last 500 million years. Another says our galaxy is the wrong kind, and the risk is far smaller.",
+   "vi": "Liệu ta có thể dính không? Một nghiên cứu cho rằng có năm mươi phần trăm khả năng chuyện đó đã xảy ra trong năm trăm triệu năm qua. Nghiên cứu khác nói thiên hà của ta không hợp, nên nguy cơ nhỏ hơn nhiều.",
+   "vi_display": "Liệu ta có thể dính không? Một nghiên cứu cho rằng có 50% khả năng chuyện đó đã xảy ra trong 500 triệu năm qua. Nghiên cứu khác nói thiên hà của ta không hợp, nên nguy cơ nhỏ hơn nhiều."
+  },
+  {
+   "id": "ngu-ngon",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Either way, this clock ticks in hundreds of millions of years. You can sleep tonight.",
+   "display": "Either way, this clock ticks in hundreds of millions of years. You can sleep tonight.",
+   "vi": "Đằng nào thì chiếc đồng hồ này cũng tích tắc theo hàng trăm triệu năm. Tối nay bạn cứ ngủ ngon."
+  },
+  {
+   "id": "chung-tau",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "And the two sides that once watched each other? Since nineteen ninety-four, a Russian detector has been riding on an American spacecraft, hunting these flashes.",
+   "display": "And the two sides that once watched each other? Since 1994, a Russian detector has been riding on an American spacecraft, hunting these flashes.",
+   "vi": "Còn hai bên từng canh chừng nhau thì sao? Từ năm một chín chín tư, một máy dò của Nga đã đi nhờ trên con tàu của Mỹ để săn những tia chớp này.",
+   "vi_display": "Còn hai bên từng canh chừng nhau thì sao? Từ năm 1994, một máy dò của Nga đã đi nhờ trên con tàu của Mỹ để săn những tia chớp này.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "riding",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "chung-ten",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "One report on the great flash of twenty twenty-two is signed from both Saint Petersburg and Los Alamos, the lab that helped build Vela's eyes.",
+   "display": "One report on the great flash of 2022 is signed from both Saint Petersburg and Los Alamos, the lab that helped build Vela's eyes.",
+   "vi": "Một bản báo cáo về tia chớp lớn năm hai nghìn không trăm hai hai có chữ ký từ cả Xanh Pê-téc-bua lẫn Lốt A-la-mốt, nơi từng góp tay làm ra đôi mắt của Vela.",
+   "vi_display": "Một bản báo cáo về tia chớp lớn năm 2022 có chữ ký từ cả Saint Petersburg lẫn Los Alamos, nơi từng góp tay làm ra đôi mắt của Vela."
+  },
+  {
+   "id": "moi-ngay",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "About once a day, a new message comes in. Somewhere, a giant star has died, or two neutron stars have crashed together.",
+   "display": "About once a day, a new message comes in. Somewhere, a giant star has died, or two neutron stars have crashed together.",
+   "vi": "Mỗi ngày chừng một lần, lại có một bức điện mới. Đâu đó, một ngôi sao khổng lồ vừa chết, hoặc hai ngôi sao neutron vừa đâm vào nhau."
+  },
+  {
+   "id": "dong-den",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "And the very first one, from July nineteen sixty-seven? The clocks were too slow. We never learned where it came from. That line is still black.",
+   "display": "And the very first one, from July 1967? The clocks were too slow. We never learned where it came from. That line is still black.",
+   "vi": "Còn bức đầu tiên, tháng bảy năm một chín sáu bảy? Hôm đó đồng hồ chạy chậm quá. Ta chưa bao giờ biết nó tới từ đâu. Dòng ấy vẫn còn đen.",
+   "vi_display": "Còn bức đầu tiên, tháng 7 năm 1967? Hôm đó đồng hồ chạy chậm quá. Ta chưa bao giờ biết nó tới từ đâu. Dòng ấy vẫn còn đen.",
+   "hold": 0.5
+  },
+  {
+   "id": "ket",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Most likely, a giant star had died, very far away. And down here, we were looking at each other.",
+   "display": "Most likely, a giant star had died, very far away. And down here, we were looking at each other.",
+   "vi": "Nhiều khả năng, một ngôi sao khổng lồ đã chết, ở rất xa. Còn dưới này, chúng ta đang mải nhìn nhau.",
+   "hold": 1.6,
+   "sfx_cues": [
+    {
+     "type": "reverse-shimmer-swell",
+     "at": "died",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

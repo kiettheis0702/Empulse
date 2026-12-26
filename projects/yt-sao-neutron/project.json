@@ -1,0 +1,870 @@
+{
+ "title": "What If You Took a Vacation on a Neutron Star?",
+ "slug": "yt-sao-neutron",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "B",
+  "bpm": 104,
+  "lead": "pluck",
+  "seed": 1717
+ },
+ "scenes": [
+  {
+   "id": "roi-va-li",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "You drop your suitcase. It falls one meter. It hits the ground at more than a thousand kilometers per second, and goes off like a small nuclear bomb.",
+   "display": "You drop your suitcase. It falls one meter. It hits the ground at more than 1,000 kilometers per second, and goes off like a small nuclear bomb.",
+   "vi": "Bạn tuột tay làm rơi va li. Nó rơi đúng một mét. Nó chạm đất ở tốc độ hơn một nghìn cây số mỗi giây, rồi nổ như một quả bom hạt nhân nhỏ.",
+   "vi_display": "Bạn tuột tay làm rơi va li. Nó rơi đúng một mét. Nó chạm đất ở tốc độ hơn 1.000 km mỗi giây, rồi nổ như một quả bom hạt nhân nhỏ.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "falls",
+     "volume": 0.2
+    },
+    {
+     "type": "bass-impact",
+     "at": "hits the ground",
+     "volume": 0.3
+    },
+    {
+     "type": "explosion-cinematic",
+     "at": "goes off",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "xuong-ga",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "You have arrived on a neutron star. The travel guide gives this place zero out of five. But you already have a ticket.",
+   "display": "You have arrived on a neutron star. The travel guide gives this place zero out of five. But you already have a ticket.",
+   "vi": "Bạn vừa tới một ngôi sao neutron. Sách du lịch chấm chỗ này không trên năm. Nhưng bạn lỡ mua vé rồi.",
+   "vi_display": "Bạn vừa tới một ngôi sao neutron. Sách du lịch chấm chỗ này 0 trên 5. Nhưng bạn lỡ mua vé rồi.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "travel guide",
+     "volume": 0.25
+    },
+    {
+     "type": "error-buzzer-clean",
+     "at": "zero",
+     "volume": 0.14
+    }
+   ]
+  },
+  {
+   "id": "ve-nam-o",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The ticket has five boxes. The air. The ground. The kitchen. The basement. The fifth box is blank, and nobody can tell you why.",
+   "display": "The ticket has five boxes. The air. The ground. The kitchen. The basement. The fifth box is blank, and nobody can tell you why.",
+   "vi": "Tấm vé có năm ô. Không khí. Mặt đất. Nhà bếp. Tầng hầm. Ô thứ năm để trống, và chẳng ai nói được vì sao.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "The air",
+     "volume": 0.2
+    },
+    {
+     "type": "question-curious",
+     "at": "blank",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "phep-la",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Without it, you would be crushed, cooked and pulled apart at once. So the ticket breaks the rules of physics, for one visitor. Your suitcase is not covered.",
+   "display": "Without it, you would be crushed, cooked and pulled apart at once. So the ticket breaks the rules of physics, for one visitor. Your suitcase is not covered.",
+   "vi": "Không có vé, bạn sẽ bị nghiền, bị nướng, bị xé ra ngay lập tức. Nên tấm vé được phép phá luật vật lý, cho đúng một vị khách. Va li thì không được tính.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "crushed",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "sao-khong-lo",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It began as a giant star, many times heavier than the Sun, with a ball of iron growing in its heart.",
+   "display": "It began as a giant star, many times heavier than the Sun, with a ball of iron growing in its heart.",
+   "vi": "Ban đầu, nơi này là một ngôi sao khổng lồ, nặng gấp nhiều lần Mặt Trời, trong tim có một quả cầu sắt cứ lớn dần."
+  },
+  {
+   "id": "sup-do",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Iron is where the fire ends. With nothing left to hold it up, a core thousands of kilometers wide falls in on itself. It takes less than a second.",
+   "display": "Iron is where the fire ends. With nothing left to hold it up, a core thousands of kilometers wide falls in on itself. It takes less than a second.",
+   "vi": "Tới sắt là lửa tắt. Không còn gì chống đỡ, cái lõi rộng hàng nghìn cây số sập vào chính nó. Chưa đầy một giây.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "falls in",
+     "volume": 0.3
+    },
+    {
+     "type": "sub-boom-cinema",
+     "at": "less than a second",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ep-neutron",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Atoms are mostly empty space. Not anymore. Electrons get pushed into protons, and each pair becomes a neutron. They stand shoulder to shoulder.",
+   "display": "Atoms are mostly empty space. Not anymore. Electrons get pushed into protons, and each pair becomes a neutron. They stand shoulder to shoulder.",
+   "vi": "Nguyên tử phần lớn là chỗ trống. Giờ thì hết rồi. Electron bị ấn vào proton, mỗi cặp thành một neutron. Chúng đứng vai kề vai.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "each pair",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "con-lai",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The rest of the star flies off into space. What stays behind is heavier than the Sun, and about as wide as a city.",
+   "display": "The rest of the star flies off into space. What stays behind is heavier than the Sun, and about as wide as a city.",
+   "vi": "Phần còn lại của ngôi sao bay vào không gian. Thứ ở lại nặng hơn Mặt Trời, mà chỉ rộng cỡ một thành phố.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "flies off",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "hat-cat",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "How heavy is that? Take a crumb the size of a grain of sand. It weighs as much as a fully loaded supertanker. Please do not put it in your pocket.",
+   "display": "How heavy is that? Take a crumb the size of a grain of sand. It weighs as much as a fully loaded supertanker. Please do not put it in your pocket.",
+   "vi": "Nặng tới cỡ nào? Lấy một mẩu to bằng hạt cát. Nó nặng ngang một siêu tàu dầu chở đầy. Xin đừng bỏ vào túi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "supertanker",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "duong-xa",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The closest one we know is about four hundred light-years away. So bring a book. Bring several.",
+   "display": "The closest one we know is about 400 light-years away. So bring a book. Bring several.",
+   "vi": "Ngôi gần nhất mà ta biết cách đây chừng bốn trăm năm ánh sáng. Nên hãy mang theo một cuốn sách. Mang nhiều vào.",
+   "vi_display": "Ngôi gần nhất mà ta biết cách đây chừng 400 năm ánh sáng. Nên hãy mang theo một cuốn sách. Mang nhiều vào.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "a book",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tu-truong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "On the way in, your keys start to float toward the window. This star's magnetic field is trillions of times stronger than Earth's.",
+   "display": "On the way in, your keys start to float toward the window. This star's magnetic field is trillions of times stronger than Earth's.",
+   "vi": "Gần tới nơi, chùm chìa khóa bỗng bay về phía cửa sổ. Từ trường của ngôi sao này mạnh gấp hàng nghìn tỉ lần từ trường Trái Đất.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "float",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "nhin-vong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Then the view goes strange. Gravity here bends light. You are facing the front of the star, and you can already see part of the back.",
+   "display": "Then the view goes strange. Gravity here bends light. You are facing the front of the star, and you can already see part of the back.",
+   "vi": "Rồi khung cảnh trở nên kỳ quặc. Trọng lực ở đây bẻ cong ánh sáng. Bạn đứng trước mặt ngôi sao mà đã thấy được một phần lưng của nó."
+  },
+  {
+   "id": "ngay-mot-giay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Set your watch. On many of these stars, one day lasts a second or less. The fastest one we know makes seven hundred and sixteen turns in that time. Breakfast is always late.",
+   "display": "Set your watch. On many of these stars, one day lasts a second or less. The fastest one we know makes 716 turns in that time. Breakfast is always late.",
+   "vi": "Chỉnh lại đồng hồ đi. Trên nhiều ngôi sao loại này, một ngày chỉ dài một giây, hoặc ngắn hơn. Ngôi nhanh nhất ta biết quay bảy trăm mười sáu vòng trong ngần ấy. Bữa sáng lúc nào cũng trễ.",
+   "vi_display": "Chỉnh lại đồng hồ đi. Trên nhiều ngôi sao loại này, một ngày chỉ dài một giây, hoặc ngắn hơn. Ngôi nhanh nhất ta biết quay 716 vòng trong ngần ấy. Bữa sáng lúc nào cũng trễ.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "fastest",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "tich-tac",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "The star is also its own alarm clock. Radio beams shoot from its magnetic poles and sweep past as it turns. As sound, you would hear this.",
+   "display": "The star is also its own alarm clock. Radio beams shoot from its magnetic poles and sweep past as it turns. As sound, you would hear this.",
+   "vi": "Ngôi sao còn là cái đồng hồ báo thức của chính nó. Sóng vô tuyến bắn ra từ hai cực từ, quét theo mỗi vòng quay. Đổi thành âm thanh, bạn sẽ nghe thế này.",
+   "hold": 1.7,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "hear this",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "tin-hieu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "In nineteen sixty-seven, near Cambridge in England, a student named Jocelyn Bell noticed a small mark on a long roll of paper. It came back every one point three seconds.",
+   "display": "In 1967, near Cambridge in England, a student named Jocelyn Bell noticed a small mark on a long roll of paper. It came back every 1.3 seconds.",
+   "vi": "Năm một nghìn chín trăm sáu mươi bảy, gần Cambridge nước Anh, một sinh viên tên Jocelyn Bell để ý một vết nhỏ trên cuộn giấy dài. Cứ một phẩy ba giây, nó lại hiện ra.",
+   "vi_display": "Năm 1967, gần Cambridge nước Anh, một sinh viên tên Jocelyn Bell để ý một vết nhỏ trên cuộn giấy dài. Cứ 1,3 giây, nó lại hiện ra.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "roll of paper",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "nguoi-xanh",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "It was so regular that, as a joke, the team named it after little green men. It was not aliens. It was a place like this one, ticking.",
+   "display": "It was so regular that, as a joke, the team named it after little green men. It was not aliens. It was a place like this one, ticking.",
+   "vi": "Nó đều đến mức cả nhóm đùa, đặt tên nó theo mấy người tí hon màu xanh. Không phải người ngoài hành tinh. Chỉ là một nơi như ở đây, đang tích tắc.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "green men",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "cham-hon",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "There is one real benefit. Strong gravity slows down time. Spend one hour here, and about an hour and a quarter goes by at home. Guests come back looking young.",
+   "display": "There is one real benefit. Strong gravity slows down time. Spend one hour here, and about an hour and a quarter goes by at home. Guests come back looking young.",
+   "vi": "Cũng có một cái lợi thật. Trọng lực mạnh làm thời gian trôi chậm lại. Ở đây một tiếng thì ở nhà trôi chừng một tiếng mười lăm phút. Khách về nhà ai cũng khen trẻ.",
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "looking young",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "o-khi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "First box. The air. Don't look up. Look at your shoes. On one young neutron star, the entire atmosphere is only a few centimeters deep, maybe about ten.",
+   "display": "First box. The air. Don't look up. Look at your shoes. On one young neutron star, the entire atmosphere is only a few centimeters deep, maybe about 10.",
+   "vi": "Ô thứ nhất. Không khí. Đừng nhìn lên. Nhìn xuống giày ấy. Trên một ngôi sao neutron còn trẻ, cả bầu khí quyển chỉ dày vài xăng ti mét, có khi chừng mười.",
+   "vi_display": "Ô thứ nhất. Không khí. Đừng nhìn lên. Nhìn xuống giày ấy. Trên một ngôi sao neutron còn trẻ, cả bầu khí quyển chỉ dày vài xăng ti mét, có khi chừng 10.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "First box",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "rung-kim",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Shrink down and step inside. The magnetic field is so strong that atoms can't stay round. They turn into thin needles, all pointing the same way. A forest, at a million degrees.",
+   "display": "Shrink down and step inside. The magnetic field is so strong that atoms can't stay round. They turn into thin needles, all pointing the same way. A forest, at a million degrees.",
+   "vi": "Thu nhỏ lại rồi bước vào. Từ trường mạnh tới mức nguyên tử không giữ nổi dáng tròn. Chúng bị ép thành những cây kim mảnh, tất cả chỉ về một hướng. Một khu rừng, nóng cả triệu độ.",
+   "sfx_cues": [
+    {
+     "type": "suckback-vacuum",
+     "at": "Shrink",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "tia-sang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Guests do leave reviews. This one is from a ray of light. “Climbing out was so exhausting, my color changed.”",
+   "display": "Guests do leave reviews. This one is from a ray of light. “Climbing out was so exhausting, my color changed.”",
+   "vi": "Khách ghé qua có để lại đánh giá. Đây là của một tia sáng. “Leo ra khỏi đó mệt đến mức tôi đổi cả màu.”",
+   "sfx_cues": [
+    {
+     "type": "riser-short-1s",
+     "at": "Climbing",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "mua-sao",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "And the weather? Some neutron stars steal gas from a neighbor. It rains down and piles up on the ground. Then the whole layer goes off at once.",
+   "display": "And the weather? Some neutron stars steal gas from a neighbor. It rains down and piles up on the ground. Then the whole layer goes off at once.",
+   "vi": "Còn thời tiết? Có những ngôi sao neutron hút trộm khí của hàng xóm. Khí trút xuống như mưa, chất đống trên mặt đất. Rồi cả lớp nổ tung cùng một lúc.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "goes off",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "o-dat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Second box. The ground. It is iron, almost perfectly flat. The highest mountain on the whole star may be less than a millimeter tall.",
+   "display": "Second box. The ground. It is iron, almost perfectly flat. The highest mountain on the whole star may be less than a millimeter tall.",
+   "vi": "Ô thứ hai. Mặt đất. Nó là sắt, phẳng gần như tuyệt đối. Ngọn núi cao nhất cả ngôi sao có khi chưa tới một mi li mét.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Second box",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "leo-nui",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "It is still the hardest climb anywhere. Going up one millimeter here takes more energy than leaving Earth forever.",
+   "display": "It is still the hardest climb anywhere. Going up one millimeter here takes more energy than leaving Earth forever.",
+   "vi": "Vậy mà vẫn là cuộc leo khó nhất trên đời. Nhích lên một mi li mét ở đây tốn sức hơn cả rời Trái Đất mãi mãi."
+  },
+  {
+   "id": "tinh-the",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Go below, and you are inside a crystal. In computer tests, this crust came out about ten billion times stronger than steel.",
+   "display": "Go below, and you are inside a crystal. In computer tests, this crust came out about ten billion times stronger than steel.",
+   "vi": "Xuống dưới, bạn ở trong một khối tinh thể. Thử trên máy tính, lớp vỏ này bền hơn thép chừng mười tỉ lần.",
+   "sfx_cues": [
+    {
+     "type": "reveal-glass",
+     "at": "inside a crystal",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "dong-sao",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But the star's magnetic field keeps pulling on it. Scientists think that sometimes, the crust snaps. They call it a starquake.",
+   "display": "But the star's magnetic field keeps pulling on it. Scientists think that sometimes, the crust snaps. They call it a starquake.",
+   "vi": "Nhưng từ trường của ngôi sao cứ kéo nó mãi. Các nhà khoa học cho rằng có lúc lớp vỏ gãy rắc. Họ gọi đó là động đất trên sao.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "snaps",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "phao-sang",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "On December twenty-seventh, two thousand four, a flash from one such star reached us. From across the galaxy, it still shook the top of Earth's air.",
+   "display": "On December 27, 2004, a flash from one such star reached us. From across the galaxy, it still shook the top of Earth's air.",
+   "vi": "Ngày hai mươi bảy tháng mười hai năm hai nghìn không trăm linh tư, một ngôi sao như thế lóe lên. Từ tít bên kia thiên hà, nó vẫn làm rung tầng khí quyển trên cùng của ta.",
+   "vi_display": "Ngày 27 tháng 12 năm 2004, một ngôi sao như thế lóe lên. Từ tít bên kia thiên hà, nó vẫn làm rung tầng khí quyển trên cùng của ta.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "shook",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "trai-dat-cham",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Earth left a review too. “I was not even visiting.” Zero out of five.",
+   "display": "Earth left a review too. “I was not even visiting.” Zero out of five.",
+   "vi": "Trái Đất cũng để lại đánh giá. “Tôi có đi du lịch đâu.” Không trên năm.",
+   "vi_display": "Trái Đất cũng để lại đánh giá. “Tôi có đi du lịch đâu.” 0 trên 5."
+  },
+  {
+   "id": "nho-giot",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Keep going down. Each atom is forced to hold more and more neutrons, until they begin to leak out, drop by drop.",
+   "display": "Keep going down. Each atom is forced to hold more and more neutrons, until they begin to leak out, drop by drop.",
+   "vi": "Đi sâu tiếp. Mỗi nguyên tử bị bắt ôm ngày càng nhiều neutron, tới lúc chúng rỉ ra, từng giọt một.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "drop by drop",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "bien-tron",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Soon you are floating in a sea of loose neutrons. In theory, it flows with no friction at all. Stir it once, and it could keep turning long after you leave.",
+   "display": "Soon you are floating in a sea of loose neutrons. In theory, it flows with no friction at all. Stir it once, and it could keep turning long after you leave.",
+   "vi": "Chẳng mấy chốc bạn nổi giữa một biển neutron tự do. Theo lý thuyết, nó chảy mà không hề có ma sát. Khuấy một vòng, nó có thể xoay mãi cả khi bạn đã về."
+  },
+  {
+   "id": "o-bep",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Third box. The kitchen. About a kilometer down, the hearts of the atoms start to touch. And then they turn into dinner.",
+   "display": "Third box. The kitchen. About a kilometer down, the hearts of the atoms start to touch. And then they turn into dinner.",
+   "vi": "Ô thứ ba. Nhà bếp. Sâu chừng một cây số, tim của các nguyên tử bắt đầu chạm nhau. Rồi chúng biến thành bữa tối.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Third box",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "gnocchi",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Physicists really do call this nuclear pasta. At the top, round lumps pressed close together. Gnocchi.",
+   "display": "Physicists really do call this nuclear pasta. At the top, round lumps pressed close together. Gnocchi.",
+   "vi": "Các nhà vật lý gọi nó là mì ống hạt nhân, gọi thật đấy. Trên cùng là những viên tròn chen chúc nhau. Gnocchi."
+  },
+  {
+   "id": "spaghetti",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "A little deeper, the lumps join into long strings. Spaghetti.",
+   "display": "A little deeper, the lumps join into long strings. Spaghetti.",
+   "vi": "Sâu hơn chút nữa, các viên dính lại thành sợi dài. Spaghetti.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-swish-large",
+     "at": "long strings",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "lasagna",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Deeper still, the strings merge into wide, flat sheets. Lasagna. Nobody has found the sauce.",
+   "display": "Deeper still, the strings merge into wide, flat sheets. Lasagna. Nobody has found the sauce.",
+   "vi": "Sâu nữa, các sợi nhập lại thành những tấm rộng và phẳng. Lasagna. Chưa ai tìm ra nước xốt."
+  },
+  {
+   "id": "that-long",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "To be honest, nobody has ever seen this. It is a model. Teach a computer how protons and neutrons behave, squeeze, and this comes out.",
+   "display": "To be honest, nobody has ever seen this. It is a model. Teach a computer how protons and neutrons behave, squeeze, and this comes out.",
+   "vi": "Nói thật, chưa ai từng thấy thứ này. Nó là một mô hình. Dạy cho máy tính biết proton và neutron cư xử ra sao, rồi ép lại, thì ra thế này."
+  },
+  {
+   "id": "keo-dut",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So researchers cooked some inside a supercomputer, and pulled it until it broke. It may be the strongest material in the universe.",
+   "display": "So researchers cooked some inside a supercomputer, and pulled it until it broke. It may be the strongest material in the universe.",
+   "vi": "Thế là các nhà nghiên cứu nấu một mẻ trong siêu máy tính, rồi kéo tới khi nó đứt. Có thể đây là vật liệu bền nhất vũ trụ.",
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "broke",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "cai-nia",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A fork tried it too. The fork did not leave a review.",
+   "display": "A fork tried it too. The fork did not leave a review.",
+   "vi": "Một cái nĩa cũng thử. Cái nĩa không để lại đánh giá.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "tried it",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "o-ham",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Fourth box. The basement. The pasta melts into one smooth liquid. And here, your travel guide stops talking.",
+   "display": "Fourth box. The basement. The pasta melts into one smooth liquid. And here, your travel guide stops talking.",
+   "vi": "Ô thứ tư. Tầng hầm. Mì tan thành một chất lỏng mịn màng. Và tới đây, cuốn sách du lịch im bặt.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Fourth box",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "trang-trong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The pages are blank. This core holds almost all of the star, and nobody knows for sure what is in it.",
+   "display": "The pages are blank. This core holds almost all of the star, and nobody knows for sure what is in it.",
+   "vi": "Các trang để trắng. Cái lõi này chứa gần hết ngôi sao, và chưa ai biết chắc bên trong là gì."
+  },
+  {
+   "id": "ba-kha-nang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Maybe it is neutrons all the way to the center. Maybe strange, heavier particles appear. Or maybe the neutrons themselves break open.",
+   "display": "Maybe it is neutrons all the way to the center. Maybe strange, heavier particles appear. Or maybe the neutrons themselves break open.",
+   "vi": "Có thể là neutron tới tận tâm. Có thể xuất hiện những hạt lạ, nặng hơn. Hoặc có thể chính neutron cũng vỡ ra."
+  },
+  {
+   "id": "quark",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Inside every neutron, three quarks are locked together. Nobody has ever caught one alone. Down here, they might finally walk free.",
+   "display": "Inside every neutron, three quarks are locked together. Nobody has ever caught one alone. Down here, they might finally walk free.",
+   "vi": "Trong mỗi neutron có ba hạt quark bị khóa vào nhau. Chưa ai bắt được một hạt đi lẻ. Dưới này, biết đâu chúng được tự do đi lại.",
+   "sfx_cues": [
+    {
+     "type": "pop-organic",
+     "at": "walk free",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "do-co",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "We can't drill a hole. But different fillings make stars of different sizes. So a telescope on the Space Station measured one. It came out about twenty-five kilometers wide.",
+   "display": "We can't drill a hole. But different fillings make stars of different sizes. So a telescope on the Space Station measured one. It came out about 25 kilometers wide.",
+   "vi": "Ta không khoan được. Nhưng nhân khác nhau thì cỡ sao cũng khác nhau. Nên một kính viễn vọng trên trạm vũ trụ đã đo thử một ngôi. Nó rộng chừng hai mươi lăm cây số.",
+   "vi_display": "Ta không khoan được. Nhưng nhân khác nhau thì cỡ sao cũng khác nhau. Nên một kính viễn vọng trên trạm vũ trụ đã đo thử một ngôi. Nó rộng chừng 25 km."
+  },
+  {
+   "id": "but-chi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "In two thousand twenty, one team concluded that the heaviest of these stars probably do have a quark center. Others want more proof. So this page stays in pencil.",
+   "display": "In 2020, one team concluded that the heaviest of these stars probably do have a quark center. Others want more proof. So this page stays in pencil.",
+   "vi": "Năm hai nghìn không trăm hai mươi, một nhóm kết luận những ngôi nặng nhất có lẽ có lõi quark thật. Người khác đòi thêm bằng chứng. Nên trang này vẫn viết bằng bút chì.",
+   "vi_display": "Năm 2020, một nhóm kết luận những ngôi nặng nhất có lẽ có lõi quark thật. Người khác đòi thêm bằng chứng. Nên trang này vẫn viết bằng bút chì."
+  },
+  {
+   "id": "muon-quay-lai",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Physicists left the kindest review in the whole guide. “Terrible place. We understood nothing. When can we come back?”",
+   "display": "Physicists left the kindest review in the whole guide. “Terrible place. We understood nothing. When can we come back?”",
+   "vi": "Các nhà vật lý để lại lời đánh giá tử tế nhất trong cả cuốn sách. “Chỗ gì mà kinh khủng. Chúng tôi chẳng hiểu gì cả. Bao giờ được quay lại?”"
+  },
+  {
+   "id": "cua-hang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "On the way out, you look for the gift shop. It is closed. It has always been closed.",
+   "display": "On the way out, you look for the gift shop. It is closed. It has always been closed.",
+   "vi": "Trên đường ra, bạn tìm quầy lưu niệm. Nó đóng cửa. Nó đóng cửa từ xưa tới giờ.",
+   "sfx_cues": [
+    {
+     "type": "thud-dull",
+     "at": "It is closed",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "khong-ra",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "To leave this star, you must move at more than half the speed of light. Nothing on the ground can do that. Not a postcard. Not a crumb.",
+   "display": "To leave this star, you must move at more than half the speed of light. Nothing on the ground can do that. Not a postcard. Not a crumb.",
+   "vi": "Muốn rời ngôi sao này, phải đi nhanh hơn nửa tốc độ ánh sáng. Chẳng thứ gì dưới đất làm nổi. Một tấm bưu thiếp cũng không. Một mẩu vụn cũng không."
+  },
+  {
+   "id": "het-sach",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "So that explains the fifth box. No souvenirs. Nothing from here ever gets out. End of the guide.",
+   "display": "So that explains the fifth box. No souvenirs. Nothing from here ever gets out. End of the guide.",
+   "vi": "Vậy là hiểu ô thứ năm rồi. Không có quà lưu niệm. Chẳng thứ gì ở đây ra ngoài được. Hết sách."
+  },
+  {
+   "id": "cu-lat",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Except that on August seventeenth, two thousand seventeen, we watched the shop open.",
+   "display": "Except that on August 17, 2017, we watched the shop open.",
+   "vi": "Có điều, ngày mười bảy tháng tám năm hai nghìn không trăm mười bảy, ta đã thấy quầy ấy mở cửa.",
+   "vi_display": "Có điều, ngày 17 tháng 8 năm 2017, ta đã thấy quầy ấy mở cửa.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "the shop open",
+     "volume": 0.26
+    }
+   ]
+  },
+  {
+   "id": "hai-sao",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Far away, two neutron stars had been circling each other for ages. Every turn brought them a little closer, and shook space itself.",
+   "display": "Far away, two neutron stars had been circling each other for ages. Every turn brought them a little closer, and shook space itself.",
+   "vi": "Ở rất xa, hai ngôi sao neutron đã quay quanh nhau từ lâu lắm rồi. Mỗi vòng lại gần thêm một chút, và làm rung cả không gian.",
+   "sfx_cues": [
+    {
+     "type": "riser-cinema-2s",
+     "at": "Every turn",
+     "volume": 0.15
+    }
+   ]
+  },
+  {
+   "id": "tram-giay",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "On Earth, detectors four kilometers long felt it. A hum, climbing higher and higher, for a hundred seconds.",
+   "display": "On Earth, detectors four kilometers long felt it. A hum, climbing higher and higher, for a hundred seconds.",
+   "vi": "Trên Trái Đất, những máy dò dài bốn cây số cảm được nó. Một tiếng ngân, cao dần, cao dần, suốt một trăm giây."
+  },
+  {
+   "id": "cham-nhau",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then, they touched.",
+   "display": "Then, they touched.",
+   "vi": "Rồi chúng chạm nhau.",
+   "hold": 2.4,
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "touched",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "loi-ra",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "There is one sure way out of a neutron star. Hit it with another one. A small part was thrown into space, at about a fifth of the speed of light.",
+   "display": "There is one sure way out of a neutron star. Hit it with another one. A small part was thrown into space, at about a fifth of the speed of light.",
+   "vi": "Có một lối chắc chắn ra khỏi sao neutron. Lấy một ngôi khác đâm vào nó. Một phần nhỏ của cả hai bị hất vào không gian, nhanh chừng một phần năm ánh sáng.",
+   "sfx_cues": [
+    {
+     "type": "punch-heavy",
+     "at": "Hit it",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "ren",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Suddenly free, that crushed material swells up. Loose neutrons slam into small atoms, and heavy atoms are born within seconds.",
+   "display": "Suddenly free, that crushed material swells up. Loose neutrons slam into small atoms, and heavy atoms are born within seconds.",
+   "vi": "Bỗng được tự do, đống vật chất bị nén phồng lên. Neutron lao vào những nguyên tử nhỏ, và nguyên tử nặng ra đời chỉ trong vài giây.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "Loose neutrons",
+     "volume": 0.18
+    }
+   ]
+  },
+  {
+   "id": "xanh-do",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Telescopes all over the world turned to look. The cloud glowed blue. Within days it turned deep red, a sign of freshly made heavy elements.",
+   "display": "Telescopes all over the world turned to look. The cloud glowed blue. Within days it turned deep red, a sign of freshly made heavy elements.",
+   "vi": "Kính viễn vọng khắp thế giới quay lại nhìn. Đám mây sáng màu xanh. Chỉ vài ngày sau nó ngả đỏ thẫm, dấu hiệu của những nguyên tố nặng vừa ra lò."
+  },
+  {
+   "id": "stronti",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Later, astronomers found the fingerprint of one element in that light. Strontium. The metal that makes red fireworks red.",
+   "display": "Later, astronomers found the fingerprint of one element in that light. Strontium. The metal that makes red fireworks red.",
+   "vi": "Về sau, trong ánh sáng ấy các nhà thiên văn tìm ra dấu vân tay của một nguyên tố. Stronti. Thứ kim loại làm pháo hoa đỏ có màu đỏ."
+  },
+  {
+   "id": "ca-kho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "That one crash made thousands of Earths' worth of heavy elements. It is a very large gift shop.",
+   "display": "That one crash made thousands of Earths' worth of heavy elements. It is a very large gift shop.",
+   "vi": "Tính ra, riêng cú va đó đã tạo lượng nguyên tố nặng bằng hàng nghìn Trái Đất. Quầy lưu niệm này lớn thật."
+  },
+  {
+   "id": "truoc-mat-troi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And it was not the first. Long before our Sun was born, older events like this had scattered their dust. It became part of the cloud that made our world.",
+   "display": "And it was not the first. Long before our Sun was born, older events like this had scattered their dust. It became part of the cloud that made our world.",
+   "vi": "Và đó không phải lần đầu. Rất lâu trước khi Mặt Trời ra đời, những biến cố xưa hơn đã rắc bụi khắp nơi. Bụi ấy thành một phần đám mây sinh ra thế giới của ta."
+  },
+  {
+   "id": "tranh-cai",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Scientists still argue about who made how much. Some may come from rare exploding stars. And a new study says that flash from two thousand four threw out heavy atoms too.",
+   "display": "Scientists still argue about who made how much. Some may come from rare exploding stars. And a new study says that flash from 2004 threw out heavy atoms too.",
+   "vi": "Giới khoa học vẫn đang tranh cãi ai làm ra bao nhiêu. Một phần có thể đến từ những vụ nổ sao hiếm gặp. Một nghiên cứu mới nói cú lóe năm hai nghìn không trăm linh tư cũng ném ra nguyên tử nặng.",
+   "vi_display": "Giới khoa học vẫn đang tranh cãi ai làm ra bao nhiêu. Một phần có thể đến từ những vụ nổ sao hiếm gặp. Một nghiên cứu mới nói cú lóe năm 2004 cũng ném ra nguyên tử nặng."
+  },
+  {
+   "id": "trong-tui",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Now, reach into your pocket. Inside your phone, tiny contacts are coated with a little gold. Much of that gold was probably born in a crash like this one.",
+   "display": "Now, reach into your pocket. Inside your phone, tiny contacts are coated with a little gold. Much of that gold was probably born in a crash like this one.",
+   "vi": "Giờ thò tay vào túi đi. Trong điện thoại, những điểm tiếp xúc tí xíu được phủ một chút vàng. Phần lớn chỗ vàng đó có lẽ ra đời trong một cú va như thế này."
+  },
+  {
+   "id": "co-hong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "No phone? Put a hand on your throat. A small gland in there runs on iodine, and most iodine is made in the same kind of storm.",
+   "display": "No phone? Put a hand on your throat. A small gland in there runs on iodine, and most iodine is made in the same kind of storm.",
+   "vi": "Không có điện thoại? Đặt tay lên cổ đi. Trong đó có một tuyến nhỏ chạy bằng i-ốt, mà phần lớn i-ốt ngoài tự nhiên cũng ra đời trong kiểu bão ấy."
+  },
+  {
+   "id": "giao-hang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "So the guide was wrong. The gift shop does open. It just delivers slowly. Your order left before the Sun was born.",
+   "display": "So the guide was wrong. The gift shop does open. It just delivers slowly. Your order left before the Sun was born.",
+   "vi": "Vậy là sách nói sai. Quầy lưu niệm có mở cửa. Chỉ là giao hàng hơi chậm. Đơn của bạn gửi đi từ trước khi có Mặt Trời.",
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "was born",
+     "volume": 0.2
+    }
+   ]
+  },
+  {
+   "id": "o-nam",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Fifth box. Souvenirs.",
+   "display": "Fifth box. Souvenirs.",
+   "vi": "Ô thứ năm. Quà lưu niệm.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Souvenirs",
+     "volume": 0.32
+    },
+    {
+     "type": "shimmer-aha",
+     "at": "Souvenirs",
+     "volume": 0.24
+    }
+   ]
+  },
+  {
+   "id": "di-nghi",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Some of the atoms in you came from the worst place in the universe. Now they are on vacation here, with rain, and dogs, and breakfast on time.",
+   "display": "Some of the atoms in you came from the worst place in the universe. Now they are on vacation here, with rain, and dogs, and breakfast on time.",
+   "vi": "Một số nguyên tử trong bạn đến từ nơi tệ nhất vũ trụ. Giờ chúng đang đi nghỉ ở đây, có mưa, có chó, có bữa sáng đúng giờ."
+  },
+  {
+   "id": "roi-nhe",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "You drop your suitcase. It falls one meter. It lands in the grass.",
+   "display": "You drop your suitcase. It falls one meter. It lands in the grass.",
+   "vi": "Bạn tuột tay làm rơi va li. Nó rơi đúng một mét. Nó nằm trên cỏ.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "soft-hit-heavy",
+     "at": "lands",
+     "volume": 0.22
+    }
+   ]
+  },
+  {
+   "id": "danh-gia",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The atoms leave a review. Five out of five.",
+   "display": "The atoms leave a review. Five out of five.",
+   "vi": "Mấy nguyên tử để lại một đánh giá. Năm trên năm.",
+   "vi_display": "Mấy nguyên tử để lại một đánh giá. 5 trên 5.",
+   "hold": 1.6,
+   "sfx_cues": [
+    {
+     "type": "reveal-zen",
+     "at": "Five out",
+     "volume": 0.26
+    }
+   ]
+  }
+ ]
+}

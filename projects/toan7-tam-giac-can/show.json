@@ -1,0 +1,65 @@
+{
+"L01": [
+"Đây là bài hình kinh điển",
+"mà học sinh lớp 7 nào cũng phải biết."
+],
+"L02": [
+"Xem hết cùng thầy Văn Allancia",
+"để nắm chắc tam giác cân nhé!"
+],
+"L03": [
+"Đề bài như sau: Cho tam giác ABC cân tại A,",
+"gọi M là trung điểm của cạnh BC."
+],
+"L04": [
+"Yêu cầu: chứng minh hai tam giác ABM và ACM bằng nhau,",
+"AM vuông góc với BC,",
+"và AM là tia phân giác của góc BAC."
+],
+"L05": [
+"Bây giờ, chúng ta cùng giải nhé!",
+"Trước tiên, xét hai tam giác ABM và ACM."
+],
+"L06": [
+"Ta có AB = AC, vì tam giác ABC cân tại A."
+],
+"L07": [
+"MB = MC, vì M là trung điểm của BC."
+],
+"L08": [
+"Và AM là cạnh chung."
+],
+"L09": [
+"Suy ra hai tam giác ABM và ACM bằng nhau",
+"theo trường hợp cạnh, cạnh, cạnh."
+],
+"L10": [
+"Từ đó, ta có góc AMB = góc AMC."
+],
+"L11": [
+"Mà hai góc này kề bù,",
+"nên mỗi góc đều bằng 90°."
+],
+"L12": [
+"Vậy AM vuông góc với BC."
+],
+"L13": [
+"Tiếp theo, từ hai tam giác bằng nhau,",
+"ta suy ra góc BAM = góc MAC."
+],
+"L14": [
+"Vậy AM là tia phân giác của góc BAC."
+],
+"L15": [
+"Như vậy, thầy và các em đã hoàn thành bài toán!"
+],
+"L16": [
+"Các em hãy ghi nhớ nhé: Trong tam giác cân,",
+"đường trung tuyến ứng với cạnh đáy",
+"đồng thời là đường cao và đường phân giác."
+],
+"L18": [
+"Đừng quên lưu video và theo dõi thầy Văn Allancia",
+"để chinh phục thêm nhiều dạng toán hay nhé!"
+]
+}

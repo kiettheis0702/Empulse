@@ -1,0 +1,93 @@
+[
+ {
+  "file": "coi.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:ASEAN_Flags.jpg",
+  "giay_phep": "CC BY-SA 3.0",
+  "tac_gia": "Gunawan Kartapranata",
+  "chinh_sua": "thu nhỏ, chỉnh màu nhẹ"
+ },
+ {
+  "file": "bali.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:1st_ASEAN_Summit2.jpg",
+  "giay_phep": "Public domain",
+  "tac_gia": "Department of Foreign Affairs, Philippines",
+  "chinh_sua": "cắt mép, nhuộm xanh"
+ },
+ {
+  "file": "phim/*.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:Asean_Declaration_On_8_August_1967.webm",
+  "giay_phep": "Public domain",
+  "tac_gia": "Thai Film Archive (Public Organization)",
+  "chinh_sua": "trích khung hình, làm sáng"
+ },
+ {
+  "file": "ky_id.png",
+  "trang": "https://commons.wikimedia.org/wiki/File:Bangkok_Signature_Indonesia.svg",
+  "giay_phep": "Public domain",
+  "tac_gia": "Kaliper1",
+  "chinh_sua": "đổi màu mực"
+ },
+ {
+  "file": "ky_my.png",
+  "trang": "https://commons.wikimedia.org/wiki/File:Bangkok_Signature_Malaysia.svg",
+  "giay_phep": "Public domain",
+  "tac_gia": "Kaliper1",
+  "chinh_sua": "đổi màu mực"
+ },
+ {
+  "file": "ky_ph.png",
+  "trang": "https://commons.wikimedia.org/wiki/File:Bangkok_Signature_Philippines.svg",
+  "giay_phep": "Public domain",
+  "tac_gia": "Kaliper1",
+  "chinh_sua": "đổi màu mực"
+ },
+ {
+  "file": "ky_sg.png",
+  "trang": "https://commons.wikimedia.org/wiki/File:Bangkok_Signature_Singapore.svg",
+  "giay_phep": "Public domain",
+  "tac_gia": "Kaliper1",
+  "chinh_sua": "đổi màu mực"
+ },
+ {
+  "file": "ky_th.png",
+  "trang": "https://commons.wikimedia.org/wiki/File:Bangkok_Signature_Thailand.svg",
+  "giay_phep": "Public domain",
+  "tac_gia": "Kaliper1",
+  "chinh_sua": "đổi màu mực"
+ },
+ {
+  "file": "angkor.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_Aerial_View_Siem_Reap_Cambodia_2011.jpg",
+  "giay_phep": "CC BY-SA 2.0",
+  "tac_gia": "Mark Fischer",
+  "chinh_sua": "cắt, giảm màu"
+ },
+ {
+  "file": "tru.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:ASEAN_HQ_1.jpg",
+  "giay_phep": "CC BY-SA 3.0",
+  "tac_gia": "Gunawan Kartapranata",
+  "chinh_sua": "cắt, giảm màu"
+ },
+ {
+  "file": "kl.jpg",
+  "trang": "https://commons.wikimedia.org/wiki/File:Signing_ceremony_of_2015_Kuala_Lumpur_Declaration_on_Establishment_of_ASEAN_Community,_in_Kuala_Lumpur,_Malaysia_on_November_22,_2015.jpg",
+  "giay_phep": "GODL-India",
+  "tac_gia": "Prime Minister's Office",
+  "chinh_sua": "làm sáng"
+ },
+ {
+  "file": "co_*.svg",
+  "trang": "https://github.com/lipis/flag-icons",
+  "giay_phep": "MIT",
+  "tac_gia": "lipis",
+  "chinh_sua": "thêm kích thước"
+ },
+ {
+  "file": "land.js, asean.js",
+  "trang": "https://www.naturalearthdata.com",
+  "giay_phep": "Public domain",
+  "tac_gia": "Natural Earth",
+  "chinh_sua": "rút gọn điểm; Hoàng Sa, Trường Sa ghi nhãn trong core.js"
+ }
+]

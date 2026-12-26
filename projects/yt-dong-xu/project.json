@@ -1,0 +1,1024 @@
+{
+ "title": "You Spend Your Own Body Weight Every Single Day",
+ "slug": "yt-dong-xu",
+ "lang": "en",
+ "template": "bespoke",
+ "aspect": "16:9",
+ "fps": 30,
+ "voice": {
+  "provider": "edge",
+  "continuous": true
+ },
+ "music": {
+  "file": "none",
+  "volume": 0.5
+ },
+ "sfx": false,
+ "images": {
+  "provider": "none"
+ },
+ "score": {
+  "key": "F",
+  "bpm": 100,
+  "lead": "pluck",
+  "seed": 507
+ },
+ "scenes": [
+  {
+   "id": "chop-mat",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Somebody just spent me. Again. And all I bought you was a small piece of one blink.",
+   "display": "Somebody just spent me. Again. And all I bought you was a small piece of one blink.",
+   "vi": "Có ai đó vừa tiêu tôi. Lại nữa. Mà tôi chỉ mua được cho bạn một mẩu nhỏ của một cái chớp mắt.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "spent me",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ngon-tay",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "I am a coin. You have never seen me, but you cannot lift a finger without me.",
+   "display": "I am a coin. You have never seen me, but you cannot lift a finger without me.",
+   "vi": "Tôi là một đồng xu. Bạn chưa thấy tôi bao giờ, nhưng thiếu tôi thì bạn không nhấc nổi một ngón tay."
+  },
+  {
+   "id": "bang-ten",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "My full name is adenosine triphosphate. The sign never fits. So people call me A T P.",
+   "display": "My full name is adenosine triphosphate. The sign never fits. So people call me ATP.",
+   "vi": "Tên đầy đủ của tôi là a-đê-nô-xin tri-phốt-phát. Biển hiệu nào cũng không đủ chỗ. Nên người ta gọi tôi là A T P.",
+   "vi_display": "Tên đầy đủ của tôi là adenosine triphosphate. Biển hiệu nào cũng không đủ chỗ. Nên người ta gọi tôi là ATP.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "never fits",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ba-hat",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "See the three beads on my head? Three beads, I am fresh. Take one away, something in you moves, and I am finished.",
+   "display": "See the three beads on my head? Three beads, I am fresh. Take one away, something in you moves, and I am finished.",
+   "vi": "Thấy ba hạt trên đầu tôi không? Đủ ba hạt là tôi còn mới. Lấy đi một hạt, có gì đó trong bạn nhúc nhích, và tôi hết giá trị.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "Take one away",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nghin-lan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "On a normal day, that happens to me hundreds of times. Maybe more than a thousand.",
+   "display": "On a normal day, that happens to me hundreds of times. Maybe more than 1,000.",
+   "vi": "Một ngày bình thường, chuyện đó xảy ra với tôi hàng trăm lần. Có khi hơn một nghìn.",
+   "vi_display": "Một ngày bình thường, chuyện đó xảy ra với tôi hàng trăm lần. Có khi hơn 1.000."
+  },
+  {
+   "id": "len-can",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Now put every one of us on a scale. All your coins together weigh somewhere between an egg and a big apple.",
+   "display": "Now put every one of us on a scale. All your coins together weigh somewhere between an egg and a big apple.",
+   "vi": "Giờ đặt hết bọn tôi lên cân. Toàn bộ số xu trong người bạn chỉ nặng cỡ giữa một quả trứng và một quả táo to.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "every one of us",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "bap-benh",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And yet, every day, you spend about your own body weight in coins.",
+   "display": "And yet, every day, you spend about your own body weight in coins.",
+   "vi": "Vậy mà mỗi ngày, bạn tiêu một lượng xu nặng gần bằng chính cơ thể bạn.",
+   "hold": 0.5,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "you spend",
+     "volume": 0.35
+    }
+   ]
+  },
+  {
+   "id": "ket-rong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So who keeps making the money? And why does your body keep almost no savings?",
+   "display": "So who keeps making the money? And why does your body keep almost no savings?",
+   "vi": "Vậy ai cứ đúc tiền mãi thế? Và vì sao cơ thể bạn gần như chẳng để dành đồng nào?",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "making the money",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mot-phut",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Come with me, and hurry. In many cells, a coin gets spent and remade every minute or two. My next minute starts now.",
+   "display": "Come with me, and hurry. In many cells, a coin gets spent and remade every minute or two. My next minute starts now.",
+   "vi": "Đi với tôi, nhanh lên. Trong nhiều tế bào, cứ một hai phút là một đồng xu bị tiêu rồi đúc lại. Phút tiếp theo của tôi bắt đầu rồi.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "starts now",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khu-cho",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Welcome to the market inside one of your cells. About a billion of us are in here right now.",
+   "display": "Welcome to the market inside one of your cells. About a billion of us are in here right now.",
+   "vi": "Chào mừng tới khu chợ trong một tế bào của bạn. Lúc này có chừng một tỉ đồng xu đang ở đây.",
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "Welcome",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "quay-hang",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "At this stall, they build proteins. At that one, they copy messages. Everything has a price, and almost everyone takes the same coin.",
+   "display": "At this stall, they build proteins. At that one, they copy messages. Everything has a price, and almost everyone takes the same coin.",
+   "vi": "Quầy này ráp prô-tê-in. Quầy kia chép tin nhắn. Món nào cũng có giá, và gần như ai cũng nhận cùng một loại xu.",
+   "vi_display": "Quầy này ráp protein. Quầy kia chép tin nhắn. Món nào cũng có giá, và gần như ai cũng nhận cùng một loại xu.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "copy messages",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "phu-khuan-vac",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "See the porter with the giant bag? He walks along a thin rope, and every single step costs one coin.",
+   "display": "See the porter with the giant bag? He walks along a thin rope, and every single step costs one coin.",
+   "vi": "Thấy anh khuân vác với cái bao khổng lồ không? Anh ấy đi trên một sợi dây mảnh, và mỗi bước chân tốn đúng một đồng."
+  },
+  {
+   "id": "tam-na-no",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "One step is eight millionths of a millimeter. He does not complain. He just takes the next one.",
+   "display": "One step is 8 millionths of a millimeter. He does not complain. He just takes the next one.",
+   "vi": "Một bước dài tám phần triệu mi-li-mét. Anh ấy chẳng kêu ca. Cứ thế bước tiếp.",
+   "vi_display": "Một bước dài 8 phần triệu milimét. Anh ấy chẳng kêu ca. Cứ thế bước tiếp."
+  },
+  {
+   "id": "cong-bom",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "At the city wall works the pump. Three sodium out, two potassium in. That will be one coin, please.",
+   "display": "At the city wall works the pump. Three sodium out, two potassium in. That will be one coin, please.",
+   "vi": "Ở tường thành có cái bơm. Ba na-tri ra, hai ka-li vào. Một đồng, xin cảm ơn.",
+   "vi_display": "Ở tường thành có cái bơm. Ba natri ra, hai kali vào. Một đồng, xin cảm ơn."
+  },
+  {
+   "id": "nam-khong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Even when you do nothing at all, these gates swallow roughly a quarter of us.",
+   "display": "Even when you do nothing at all, these gates swallow roughly a quarter of us.",
+   "vi": "Kể cả khi bạn chẳng làm gì, mấy cái cổng này vẫn nuốt khoảng một phần tư số xu.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "swallow",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "den-luot",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And now it is my turn. He takes one bead. The gate changes shape, and the salt flies out.",
+   "display": "And now it is my turn. He takes one bead. The gate changes shape, and the salt flies out.",
+   "vi": "Và giờ tới lượt tôi. Bác ấy lấy một hạt. Cánh cổng đổi hình, và muối bắn ra ngoài.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "one bead",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "thanh-rac",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Two beads. No shine. One minute in business, and I am already garbage.",
+   "display": "Two beads. No shine. One minute in business, and I am already garbage.",
+   "vi": "Còn hai hạt. Hết bóng. Mới ra nghề một phút mà tôi đã thành rác.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "garbage",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "lo-xo",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "People say there is energy packed inside that bead, like a spring in a box. Lovely story. Not quite true.",
+   "display": "People say there is energy packed inside that bead, like a spring in a box. Lovely story. Not quite true.",
+   "vi": "Người ta bảo năng lượng nằm sẵn trong hạt đó, như lò xo nén trong hộp. Chuyện hay đấy. Nhưng chưa đúng hẳn.",
+   "sfx_cues": [
+    {
+     "type": "pop-hand",
+     "at": "spring in a box",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "nuoc-om",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Pulling the bead off even costs a little. The payoff comes after, when water moves in and the pieces settle down.",
+   "display": "Pulling the bead off even costs a little. The payoff comes after, when water moves in and the pieces settle down.",
+   "vi": "Gỡ hạt ra còn phải tốn chút sức. Cái lợi đến sau đó, khi nước tràn tới và các mảnh nằm yên vào chỗ thoải mái hơn.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "water moves in",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cho-im",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "But here is the real secret. Left alone, almost all of us would end up spent. No fresh coins, no deals. The market goes silent.",
+   "display": "But here is the real secret. Left alone, almost all of us would end up spent. No fresh coins, no deals. The market goes silent.",
+   "vi": "Nhưng đây mới là bí mật thật. Cứ để mặc, gần như cả bọn tôi sẽ hết giá trị. Không còn xu mới, không còn mua bán. Chợ lặng ngắt.",
+   "hold": 0.7,
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "goes silent",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "day-lech",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "So your cells push the other way, nonstop. They keep that balance wrong by about ten billion times.",
+   "display": "So your cells push the other way, nonstop. They keep that balance wrong by about 10 billion times.",
+   "vi": "Nên tế bào của bạn đẩy ngược lại, không nghỉ. Chúng giữ cho cán cân lệch đi chừng mười tỉ lần.",
+   "vi_display": "Nên tế bào của bạn đẩy ngược lại, không nghỉ. Chúng giữ cho cán cân lệch đi chừng 10 tỉ lần.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "ten billion",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "can-thu",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "That push is my value. Not the metal. Remember this. We will need it later.",
+   "display": "That push is my value. Not the metal. Remember this. We will need it later.",
+   "vi": "Lực đẩy đó là giá trị của tôi. Không phải miếng kim loại. Nhớ nhé. Lát nữa sẽ cần."
+  },
+  {
+   "id": "xep-hang",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "So where does a spent coin go? To the mint. And there is always a line.",
+   "display": "So where does a spent coin go? To the mint. And there is always a line.",
+   "vi": "Thế xu đã tiêu thì đi đâu? Tới xưởng đúc. Và lúc nào cũng phải xếp hàng."
+  },
+  {
+   "id": "xuc-xich",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "From the outside, it looks like a sausage that swallowed a curtain.",
+   "display": "From the outside, it looks like a sausage that swallowed a curtain.",
+   "vi": "Nhìn từ ngoài, nó giống một khúc xúc xích nuốt phải tấm rèm.",
+   "sfx_cues": [
+    {
+     "type": "cloth-swoosh",
+     "at": "a curtain",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vi-khuan",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It was not always a building. More than a billion years ago, it was a free bacterium, minding its own business.",
+   "display": "It was not always a building. More than a billion years ago, it was a free bacterium, minding its own business.",
+   "vi": "Nó vốn không phải nhà xưởng. Hơn một tỉ năm trước, nó là một con vi khuẩn tự do, chẳng phiền tới ai.",
+   "vi_display": "Nó vốn không phải nhà xưởng. Hơn một tỉ năm trước, nó là một con vi khuẩn tự do, chẳng phiền tới ai."
+  },
+  {
+   "id": "don-vao",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Then it ended up inside a bigger cell. Nobody knows exactly how. It never moved out.",
+   "display": "Then it ended up inside a bigger cell. Nobody knows exactly how. It never moved out.",
+   "vi": "Rồi nó lọt vào trong một tế bào lớn hơn. Chẳng ai biết chính xác bằng cách nào. Nó không bao giờ dọn đi nữa.",
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "inside a bigger cell",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "cuon-so",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "It still keeps a small book of its own. Thirty-seven genes, written in its own DNA.",
+   "display": "It still keeps a small book of its own. 37 genes, written in its own DNA.",
+   "vi": "Nó vẫn giữ một cuốn sổ nhỏ của riêng mình. Ba mươi bảy gen, viết bằng DNA của chính nó.",
+   "vi_display": "Nó vẫn giữ một cuốn sổ nhỏ của riêng mình. 37 gen, viết bằng DNA của chính nó.",
+   "sfx_cues": [
+    {
+     "type": "page-turn-crisp",
+     "at": "small book",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cua-xoay",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "The door is strict. One spent coin goes in, one fresh coin comes out. Always a swap.",
+   "display": "The door is strict. One spent coin goes in, one fresh coin comes out. Always a swap.",
+   "vi": "Cửa ở đây khó tính lắm. Một xu cũ đi vào thì một xu mới đi ra. Lúc nào cũng là đổi ngang."
+  },
+  {
+   "id": "nep-gap",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Inside, the walls are folded, and folded, and folded again. More wall means more machines.",
+   "display": "Inside, the walls are folded, and folded, and folded again. More wall means more machines.",
+   "vi": "Bên trong, tường gấp nếp, rồi gấp nữa, rồi lại gấp nữa. Càng nhiều tường thì càng đặt được nhiều máy."
+  },
+  {
+   "id": "bua-sang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Your breakfast ends up here. Not the toast. Just tiny carriers, loaded with electrons from the sugar and fat you ate.",
+   "display": "Your breakfast ends up here. Not the toast. Just tiny carriers, loaded with electrons from the sugar and fat you ate.",
+   "vi": "Bữa sáng của bạn kết thúc ở đây. Không phải lát bánh mì. Chỉ là những xe chở tí hon, chất đầy ê-lếch-trôn lấy từ đường và chất béo bạn ăn.",
+   "vi_display": "Bữa sáng của bạn kết thúc ở đây. Không phải lát bánh mì. Chỉ là những xe chở tí hon, chất đầy electron lấy từ đường và chất béo bạn ăn."
+  },
+  {
+   "id": "cau-thang",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "The electrons tumble down a staircase of machines. And as they fall, the machines throw protons over a wall.",
+   "display": "The electrons tumble down a staircase of machines. And as they fall, the machines throw protons over a wall.",
+   "vi": "Ê-lếch-trôn lăn xuống một cầu thang làm bằng máy. Chúng cứ rơi, và máy cứ ném prô-tông qua một bức tường.",
+   "vi_display": "Electron lăn xuống một cầu thang làm bằng máy. Chúng cứ rơi, và máy cứ ném proton qua một bức tường."
+  },
+  {
+   "id": "o-xy",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "At the bottom, oxygen is waiting. It catches the tired electrons and becomes water. That is why you breathe.",
+   "display": "At the bottom, oxygen is waiting. It catches the tired electrons and becomes water. That is why you breathe.",
+   "vi": "Dưới chân thang, ô-xy đang đợi. Nó đỡ lấy những ê-lếch-trôn mệt lử rồi hóa thành nước. Đó là lý do bạn thở.",
+   "vi_display": "Dưới chân thang, oxy đang đợi. Nó đỡ lấy những electron mệt lử rồi hóa thành nước. Đó là lý do bạn thở.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "drop-bubble",
+     "at": "becomes water",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "con-dap",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Meanwhile, behind the wall, the protons keep piling up. Every one of them wants to come back. You have built a dam.",
+   "display": "Meanwhile, behind the wall, the protons keep piling up. Every one of them wants to come back. You have built a dam.",
+   "vi": "Trong khi đó, sau bức tường, prô-tông cứ dồn lại. Hạt nào cũng muốn quay về. Bạn đã xây một con đập.",
+   "vi_display": "Trong khi đó, sau bức tường, proton cứ dồn lại. Hạt nào cũng muốn quay về. Bạn đã xây một con đập.",
+   "sfx_cues": [
+    {
+     "type": "bass-drop",
+     "at": "a dam",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "tia-set",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "The wall is five millionths of a millimeter thin. The electric field across it is as strong as in a bolt of lightning.",
+   "display": "The wall is 5 millionths of a millimeter thin. The electric field across it is as strong as in a bolt of lightning.",
+   "vi": "Bức tường chỉ dày năm phần triệu mi-li-mét. Điện trường xuyên qua nó mạnh ngang trong một tia sét.",
+   "vi_display": "Bức tường chỉ dày 5 phần triệu milimét. Điện trường xuyên qua nó mạnh ngang trong một tia sét.",
+   "sfx_cues": [
+    {
+     "type": "explosion-cinematic",
+     "at": "bolt of lightning",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "loi-ra",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "But there is a way through. And it leads to my favorite machine in the world.",
+   "display": "But there is a way through. And it leads to my favorite machine in the world.",
+   "vi": "Nhưng có một lối đi qua. Và nó dẫn tới cỗ máy tôi thích nhất trên đời.",
+   "hold": 0.6,
+   "sfx_cues": [
+    {
+     "type": "sub-boom-cinema",
+     "at": "favorite machine",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tua-bin",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "It is a turbine. A real one, made of protein. Protons rush through, and the wheel turns about one hundred times every second.",
+   "display": "It is a turbine. A real one, made of protein. Protons rush through, and the wheel turns about 100 times every second.",
+   "vi": "Đó là một tua bin. Tua bin thật, làm bằng prô-tê-in. Prô-tông ào qua, và bánh xe quay chừng một trăm vòng mỗi giây.",
+   "vi_display": "Đó là một tua bin. Tua bin thật, làm bằng protein. Proton ào qua, và bánh xe quay chừng 100 vòng mỗi giây.",
+   "sfx_cues": [
+    {
+     "type": "sci-fi-powerup",
+     "at": "the wheel turns",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tam-ba",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In animals like you, eight protons make one full turn. And every full turn makes three fresh coins.",
+   "display": "In animals like you, eight protons make one full turn. And every full turn makes three fresh coins.",
+   "vi": "Ở động vật như bạn, tám prô-tông cho một vòng quay. Và mỗi vòng quay ra ba đồng xu mới.",
+   "vi_display": "Ở động vật như bạn, tám proton cho một vòng quay. Và mỗi vòng quay ra ba đồng xu mới.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "three fresh coins",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "ba-buong",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Below the wheel, a crooked axle turns inside three chambers. One lets go. One grabs. One squeezes.",
+   "display": "Below the wheel, a crooked axle turns inside three chambers. One lets go. One grabs. One squeezes.",
+   "vi": "Dưới bánh xe, một cái trục cong quay giữa ba buồng. Buồng này nhả. Buồng kia chộp. Buồng nọ ép.",
+   "sfx_cues": [
+    {
+     "type": "click-mechanical",
+     "at": "squeezes",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "duc-lai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "I climb in, with my two sad beads. The walls close. The axle comes around. And...",
+   "display": "I climb in, with my two sad beads. The walls close. The axle comes around. And...",
+   "vi": "Tôi trèo vào, đội hai hạt buồn thiu. Vách khép lại. Cái trục quay tới. Và...",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "The walls close",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "moi-tinh",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "Click! Three beads. Brand new. It took about a hundredth of a second.",
+   "display": "Click! Three beads. Brand new. It took about 1/100 of a second.",
+   "vi": "Tách! Ba hạt. Mới tinh. Mất chừng một phần trăm giây.",
+   "vi_display": "Tách! Ba hạt. Mới tinh. Mất chừng 1/100 giây.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "confirm-bright",
+     "at": "Click",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "que-sang",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Sounds made up? In Japan, scientists glued a tiny glowing thread to this axle and fed it coins. They watched it spin under a microscope.",
+   "display": "Sounds made up? In Japan, scientists glued a tiny glowing thread to this axle and fed it coins. They watched it spin under a microscope.",
+   "vi": "Nghe như bịa? Ở Nhật, các nhà khoa học dán một sợi phát sáng tí hon vào cái trục này rồi cho nó ăn xu. Họ nhìn thấy nó quay dưới kính hiển vi."
+  },
+  {
+   "id": "lo-xe",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "I am barely out the door when the whole market starts shouting. You are late, and your bus is leaving.",
+   "display": "I am barely out the door when the whole market starts shouting. You are late, and your bus is leaving.",
+   "vi": "Tôi vừa ra khỏi cửa thì cả chợ đã la lên. Bạn trễ giờ rồi, xe buýt đang chạy mất.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-fast",
+     "at": "bus is leaving",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "bap-chan",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "I land in your leg. Millions of tiny arms, all pulling on ropes.",
+   "display": "I land in your leg. Millions of tiny arms, all pulling on ropes.",
+   "vi": "Tôi rơi vào chân bạn. Hàng triệu cánh tay tí hon, cùng kéo những sợi dây."
+  },
+  {
+   "id": "mot-keo",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "One arm, one coin, one pull. Far too small to feel. So they never pull alone.",
+   "display": "One arm, one coin, one pull. Far too small to feel. So they never pull alone.",
+   "vi": "Một tay, một xu, một cú kéo. Nhỏ tới mức bạn chẳng cảm thấy. Nên chúng không bao giờ kéo một mình."
+  },
+  {
+   "id": "buong-tay",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "And here is the odd part. The arm does not need me to hold on. It needs me to let go.",
+   "display": "And here is the odd part. The arm does not need me to hold on. It needs me to let go.",
+   "vi": "Điều lạ là thế này. Cánh tay không cần tôi để bám. Nó cần tôi để buông.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "let go",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "mot-giay",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "Now you sprint. The coins lying around in your muscle would last about one second.",
+   "display": "Now you sprint. The coins lying around in your muscle would last about 1 second.",
+   "vi": "Giờ bạn chạy hết sức. Số xu có sẵn trong bắp cơ chỉ đủ cho chừng một giây.",
+   "vi_display": "Giờ bạn chạy hết sức. Số xu có sẵn trong bắp cơ chỉ đủ cho chừng 1 giây.",
+   "hold": 0.3
+  },
+  {
+   "id": "hat-du-phong",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Then a helper runs in with spare beads. That is good for around ten seconds more.",
+   "display": "Then a helper runs in with spare beads. That is good for around 10 seconds more.",
+   "vi": "Rồi một anh phụ việc ôm hạt dự phòng chạy tới. Đủ dùng thêm chừng mười giây nữa.",
+   "vi_display": "Rồi một anh phụ việc ôm hạt dự phòng chạy tới. Đủ dùng thêm chừng 10 giây nữa."
+  },
+  {
+   "id": "lo-nhanh",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "Next, a quick workshop opens right in the street. It splits sugar, needs no oxygen, and makes only a few coins at a time.",
+   "display": "Next, a quick workshop opens right in the street. It splits sugar, needs no oxygen, and makes only a few coins at a time.",
+   "vi": "Tiếp theo, một lò làm nhanh mở ngay giữa phố. Nó chẻ đường, không cần ô-xy, và mỗi lần chỉ ra được vài đồng.",
+   "vi_display": "Tiếp theo, một lò làm nhanh mở ngay giữa phố. Nó chẻ đường, không cần oxy, và mỗi lần chỉ ra được vài đồng.",
+   "sfx_cues": [
+    {
+     "type": "wood-hit-medium",
+     "at": "splits sugar",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "tho-doc",
+   "kind": "shot",
+   "mood": "action",
+   "narration": "For anything longer, you need the mints. So you breathe harder, your heart races, and every wheel spins.",
+   "display": "For anything longer, you need the mints. So you breathe harder, your heart races, and every wheel spins.",
+   "vi": "Muốn lâu hơn nữa thì phải nhờ xưởng đúc. Nên bạn thở gấp, tim đập dồn, và mọi bánh xe cùng quay.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "heart races",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ma-ra-tong",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "You only need to reach a bus. One marathon record holder was estimated to remake sixty kilograms of us in just over two hours. That is a whole person made of coins.",
+   "display": "You only need to reach a bus. One marathon record holder was estimated to remake 60 kilograms of us in just over two hours. That is a whole person made of coins.",
+   "vi": "Bạn chỉ cần đuổi kịp xe buýt thôi. Có một kỷ lục gia ma-ra-tông được ước tính đã đúc lại sáu mươi ki lô gam xu trong hơn hai giờ. Bằng cả một con người làm bằng xu.",
+   "vi_display": "Bạn chỉ cần đuổi kịp xe buýt thôi. Có một kỷ lục gia marathon được ước tính đã đúc lại 60 kg xu trong hơn hai giờ. Bằng cả một con người làm bằng xu.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "sixty kilograms",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "trai-tim",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "You make it, and fall into a seat. Your heart gets no seat. Every day it goes through about six kilograms of us, at least twenty times its own weight.",
+   "display": "You make it, and fall into a seat. Your heart gets no seat. Every day it goes through about 6 kilograms of us, at least 20 times its own weight.",
+   "vi": "Kịp rồi, bạn ngồi phịch xuống ghế. Tim bạn thì không có ghế. Mỗi ngày nó dùng chừng sáu ki lô gam xu, ít nhất gấp hai mươi lần cân nặng của nó.",
+   "vi_display": "Kịp rồi, bạn ngồi phịch xuống ghế. Tim bạn thì không có ghế. Mỗi ngày nó dùng chừng 6 kg xu, ít nhất gấp 20 lần cân nặng của nó.",
+   "sfx_cues": [
+    {
+     "type": "heartbeat-suspense",
+     "at": "Your heart",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "vai-giay",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And how much does it keep in reserve? A few seconds. That is all. So the mints in there never, ever close.",
+   "display": "And how much does it keep in reserve? A few seconds. That is all. So the mints in there never, ever close.",
+   "vi": "Thế nó để dành bao nhiêu? Đủ vài giây. Chỉ vậy thôi. Nên xưởng đúc trong đó không bao giờ đóng cửa.",
+   "hold": 0.4,
+   "sfx_cues": [
+    {
+     "type": "tick-single",
+     "at": "A few seconds",
+     "volume": 0.28
+    }
+   ]
+  },
+  {
+   "id": "te-bao-nao",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The bus turns left. Wait, is this the right bus? One single nerve cell in your brain spends almost five billion coins. Every second.",
+   "display": "The bus turns left. Wait, is this the right bus? One single nerve cell in your brain spends almost 5 billion coins. Every second.",
+   "vi": "Xe rẽ trái. Khoan, có đúng xe không vậy? Một tế bào thần kinh trong não bạn tiêu gần năm tỉ xu. Mỗi giây.",
+   "vi_display": "Xe rẽ trái. Khoan, có đúng xe không vậy? Một tế bào thần kinh trong não bạn tiêu gần 5 tỉ xu. Mỗi giây.",
+   "hold": 0.3,
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "five billion",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "don-dep",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "A lot of that pays for cleaning up. Every signal lets salt in, and the pumps have to throw it out again.",
+   "display": "A lot of that pays for cleaning up. Every signal lets salt in, and the pumps have to throw it out again.",
+   "vi": "Phần nhiều là tiền dọn dẹp. Mỗi tín hiệu lại để muối tràn vào, và mấy cái bơm phải tống ra lần nữa."
+  },
+  {
+   "id": "dom-dom",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "It gets dark. Something blinks outside your window. A firefly, and a coin has just helped it switch on the light.",
+   "display": "It gets dark. Something blinks outside your window. A firefly, and a coin has just helped it switch on the light.",
+   "vi": "Trời tối dần. Có gì đó nhấp nháy ngoài cửa sổ. Một con đom đóm, và một đồng xu vừa giúp nó bật đèn.",
+   "sfx_cues": [
+    {
+     "type": "switch-toggle",
+     "at": "switch on",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "mo-toang",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Then the door opens, and cold air rushes in. So somewhere on this bus, a dam is opened on purpose. The protons rush home, no coins are made, and all you get is heat.",
+   "display": "Then the door opens, and cold air rushes in. So somewhere on this bus, a dam is opened on purpose. The protons rush home, no coins are made, and all you get is heat.",
+   "vi": "Rồi cửa xe mở, khí lạnh ùa vào. Thế là đâu đó trên xe, một con đập được mở toang có chủ đích. Prô-tông ùa về, chẳng đồng xu nào ra đời, và thứ duy nhất bạn nhận được là hơi ấm.",
+   "vi_display": "Rồi cửa xe mở, khí lạnh ùa vào. Thế là đâu đó trên xe, một con đập được mở toang có chủ đích. Proton ùa về, chẳng đồng xu nào ra đời, và thứ duy nhất bạn nhận được là hơi ấm.",
+   "sfx_cues": [
+    {
+     "type": "whoosh-deep",
+     "at": "rush home",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "em-be",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It sounds like waste. But this is brown fat, and it helps keep the newborn in the next seat warm.",
+   "display": "It sounds like waste. But this is brown fat, and it helps keep the newborn in the next seat warm.",
+   "vi": "Nghe thì phí. Nhưng đó là mỡ nâu, và nó giúp em bé sơ sinh ở ghế bên cạnh giữ ấm.",
+   "hold": 0.5
+  },
+  {
+   "id": "dem-xuong",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Home at last. You lie down and switch off. The market does not.",
+   "display": "Home at last. You lie down and switch off. The market does not.",
+   "vi": "Về tới nhà rồi. Bạn nằm xuống và tắt máy. Khu chợ thì không."
+  },
+  {
+   "id": "tran-trui",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Now and then, a coin loses all of its beads. Only the bare metal is left. Then we are called adenosine.",
+   "display": "Now and then, a coin loses all of its beads. Only the bare metal is left. Then we are called adenosine.",
+   "vi": "Thỉnh thoảng, có đồng xu rụng hết hạt. Chỉ còn trơ miếng kim loại. Lúc đó bọn tôi được gọi là a-đê-nô-xin.",
+   "vi_display": "Thỉnh thoảng, có đồng xu rụng hết hạt. Chỉ còn trơ miếng kim loại. Lúc đó bọn tôi được gọi là adenosine."
+  },
+  {
+   "id": "dong-dan",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In cats, scientists saw it slowly gather in one part of the brain. The longer the cat stayed awake, the more there was.",
+   "display": "In cats, scientists saw it slowly gather in one part of the brain. The longer the cat stayed awake, the more there was.",
+   "vi": "Ở mèo, các nhà khoa học thấy nó tích dần trong một vùng của não. Mèo thức càng lâu thì càng nhiều."
+  },
+  {
+   "id": "thi-tham",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "It sits down on your nerve cells and whispers: enough for today. Many scientists think that is one reason you get sleepy.",
+   "display": "It sits down on your nerve cells and whispers: enough for today. Many scientists think that is one reason you get sleepy.",
+   "vi": "Nó ngồi xuống tế bào thần kinh của bạn và thì thầm: hôm nay đủ rồi. Nhiều nhà khoa học cho rằng đó là một lý do khiến bạn buồn ngủ."
+  },
+  {
+   "id": "ca-phe",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Coffee does not hand you more coins. Caffeine just takes the same chairs first, so nobody can deliver the message.",
+   "display": "Coffee does not hand you more coins. Caffeine just takes the same chairs first, so nobody can deliver the message.",
+   "vi": "Cà phê không phát thêm cho bạn đồng xu nào. Ca-phê-in chỉ chiếm mấy cái ghế đó trước, nên chẳng ai báo tin được.",
+   "vi_display": "Cà phê không phát thêm cho bạn đồng xu nào. Caffeine chỉ chiếm mấy cái ghế đó trước, nên chẳng ai báo tin được.",
+   "sfx_cues": [
+    {
+     "type": "pop-rubber",
+     "at": "same chairs",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "ngu-day",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And when sleep finally comes, the shelves fill up. In rats, some brain areas gained fresh coins in the first hours of sleep.",
+   "display": "And when sleep finally comes, the shelves fill up. In rats, some brain areas gained fresh coins in the first hours of sleep.",
+   "vi": "Rồi khi giấc ngủ tới, kệ hàng đầy trở lại. Ở chuột, vài vùng não có thêm xu mới trong những giờ ngủ đầu tiên."
+  },
+  {
+   "id": "de-danh",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "So here is a fair question. Why live like this, one minute at a time? Why not save up a big chest of coins?",
+   "display": "So here is a fair question. Why live like this, one minute at a time? Why not save up a big chest of coins?",
+   "vi": "Vậy hỏi thế này cũng phải. Sao lại sống kiểu này, từng phút một? Sao không để dành một rương xu thật to?"
+  },
+  {
+   "id": "mot-tuan",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Try it. Coins for one day weigh about as much as you. Coins for one week, and you will need a truck.",
+   "display": "Try it. Coins for one day weigh about as much as you. Coins for one week, and you will need a truck.",
+   "vi": "Thử xem. Xu cho một ngày đã nặng gần bằng bạn. Xu cho một tuần thì bạn cần một chiếc xe tải.",
+   "sfx_cues": [
+    {
+     "type": "bass-impact",
+     "at": "a truck",
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "cui-kho",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Your body does save, of course. It saves fat and sugar. But that is firewood, not money. It still has to pass through the mint.",
+   "display": "Your body does save, of course. It saves fat and sugar. But that is firewood, not money. It still has to pass through the mint.",
+   "vi": "Tất nhiên cơ thể có để dành. Nó để dành mỡ và đường. Nhưng đó là củi, không phải tiền. Vẫn phải đi qua xưởng đúc."
+  },
+  {
+   "id": "khong-phai-kim-loai",
+   "kind": "shot",
+   "mood": "tension",
+   "narration": "And a chest would never work anyway. Remember? My value was never in the metal. It was in the push.",
+   "display": "And a chest would never work anyway. Remember? My value was never in the metal. It was in the push.",
+   "vi": "Mà có rương cũng vô ích. Nhớ không? Giá trị của tôi đâu nằm ở kim loại. Nó nằm ở lực đẩy."
+  },
+  {
+   "id": "ngung-day",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "Stop the mints, and the market slides back into balance. The metal is all still there. It just cannot buy anything.",
+   "display": "Stop the mints, and the market slides back into balance. The metal is all still there. It just cannot buy anything.",
+   "vi": "Dừng xưởng đúc lại, và khu chợ trượt về thế cân bằng. Kim loại vẫn còn nguyên đó. Chỉ là không mua được gì nữa.",
+   "hold": 0.8
+  },
+  {
+   "id": "khong-binh-yen",
+   "kind": "shot",
+   "mood": "sad",
+   "narration": "For a living cell, perfect balance is not peace. It is the end.",
+   "display": "For a living cell, perfect balance is not peace. It is the end.",
+   "vi": "Với một tế bào sống, cân bằng tuyệt đối không phải bình yên. Nó là hết.",
+   "hold": 1.0
+  },
+  {
+   "id": "dong-song",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "So you are not a treasure chest. Nobody in there is sitting on a pile of energy. You are a river.",
+   "display": "So you are not a treasure chest. Nobody in there is sitting on a pile of energy. You are a river.",
+   "vi": "Vậy nên bạn không phải một cái rương báu. Chẳng ai trong đó ngồi trên đống năng lượng nào. Bạn là một dòng sông.",
+   "hold": 0.8,
+   "sfx_cues": [
+    {
+     "type": "reveal-cinematic",
+     "at": "You are a river",
+     "volume": 0.32
+    }
+   ]
+  },
+  {
+   "id": "hinh-giu",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "The shape stays. The coins rush through. And the moment you hold still, you are already spending again.",
+   "display": "The shape stays. The coins rush through. And the moment you hold still, you are already spending again.",
+   "vi": "Hình thì còn đó. Xu thì cứ ào qua. Và cả lúc bạn đứng yên, bạn cũng đang tiêu tiếp rồi."
+  },
+  {
+   "id": "ngoai-cua-so",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "And it is not only you. Look out of the window. That tree? Same coin.",
+   "display": "And it is not only you. Look out of the window. That tree? Same coin.",
+   "vi": "Mà không chỉ mình bạn. Nhìn ra cửa sổ đi. Cái cây kia? Cùng loại xu."
+  },
+  {
+   "id": "ai-cung-vay",
+   "kind": "shot",
+   "mood": "triumph",
+   "narration": "The mushroom. The mosquito. The whale. The mold on your old bread. All of them pay with me.",
+   "display": "The mushroom. The mosquito. The whale. The mold on your old bread. All of them pay with me.",
+   "vi": "Cây nấm. Con muỗi. Con cá voi. Đám mốc trên ổ bánh mì cũ. Tất cả đều trả bằng tôi."
+  },
+  {
+   "id": "chiec-la",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "In a green leaf, sunlight fills the dam. But at the bottom, you will find the same kind of wheel, turning.",
+   "display": "In a green leaf, sunlight fills the dam. But at the bottom, you will find the same kind of wheel, turning.",
+   "vi": "Trong chiếc lá xanh, ánh nắng làm đầy con đập. Nhưng dưới đáy, bạn sẽ gặp đúng loại bánh xe ấy, đang quay."
+  },
+  {
+   "id": "bon-ti-nam",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Countries change their money all the time. Life seems to have kept one design for about four billion years.",
+   "display": "Countries change their money all the time. Life seems to have kept one design for about four billion years.",
+   "vi": "Các nước đổi tiền suốt. Còn sự sống dường như giữ nguyên một mẫu suốt chừng bốn tỉ năm.",
+   "vi_display": "Các nước đổi tiền suốt. Còn sự sống dường như giữ nguyên một mẫu suốt chừng bốn tỉ năm.",
+   "hold": 0.4
+  },
+  {
+   "id": "vi-sao-toi",
+   "kind": "shot",
+   "mood": "curious",
+   "narration": "Why me, and not some other coin? Nobody is sure. In one lab, a simple chemical and a little iron could add my third bead, but not my cousins'.",
+   "display": "Why me, and not some other coin? Nobody is sure. In one lab, a simple chemical and a little iron could add my third bead, but not my cousins'.",
+   "vi": "Vì sao là tôi mà không phải đồng khác? Chưa ai chắc. Trong một phòng thí nghiệm, một chất đơn giản cùng chút sắt gắn được hạt thứ ba cho tôi, mà không gắn được cho mấy anh em họ."
+  },
+  {
+   "id": "chu-a",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Some of us even retire. We drop two beads, and become a letter A in a message your cell is writing.",
+   "display": "Some of us even retire. We drop two beads, and become a letter A in a message your cell is writing.",
+   "vi": "Vài đồng trong bọn tôi còn được nghỉ hưu. Bỏ lại hai hạt, rồi thành một chữ A trong lá thư tế bào bạn đang viết."
+  },
+  {
+   "id": "nua-ky",
+   "kind": "shot",
+   "mood": "wonder",
+   "narration": "Since you pressed play, your body has remade about four hundred grams of us. That is every coin you own, more than once.",
+   "display": "Since you pressed play, your body has remade about 400 grams of us. That is every coin you own, more than once.",
+   "vi": "Từ lúc bạn bấm xem, cơ thể bạn đã đúc lại chừng bốn trăm gam xu. Tức là mọi đồng bạn có, hơn một lần.",
+   "vi_display": "Từ lúc bạn bấm xem, cơ thể bạn đã đúc lại chừng 400 gam xu. Tức là mọi đồng bạn có, hơn một lần.",
+   "sfx_cues": [
+    {
+     "type": "coins-drop",
+     "at": "four hundred grams",
+     "volume": 0.3
+    }
+   ]
+  },
+  {
+   "id": "khong-hay",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "And you did not feel a thing.",
+   "display": "And you did not feel a thing.",
+   "vi": "Mà bạn chẳng hay biết gì.",
+   "hold": 0.6
+  },
+  {
+   "id": "lai-den-luot",
+   "kind": "shot",
+   "mood": "funny",
+   "narration": "Well. My minute is up. Three beads, nice shine, and somebody is already reaching for me.",
+   "display": "Well. My minute is up. Three beads, nice shine, and somebody is already reaching for me.",
+   "vi": "Thôi. Hết phút của tôi rồi. Ba hạt, bóng đẹp, và đã có bàn tay đang với tới."
+  },
+  {
+   "id": "tra-tien",
+   "kind": "shot",
+   "mood": "calm",
+   "narration": "Go on. Blink again. I will pay.",
+   "display": "Go on. Blink again. I will pay.",
+   "vi": "Nào. Chớp mắt đi. Tôi trả.",
+   "hold": 1.4,
+   "sfx_cues": [
+    {
+     "type": "snap-glass",
+     "at": "I will pay",
+     "volume": 0.25
+    }
+   ]
+  }
+ ]
+}

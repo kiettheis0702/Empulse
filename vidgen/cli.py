@@ -162,7 +162,7 @@ def cmd_qa(args: argparse.Namespace) -> int:
     try:
         rep = run_qa(Path(args.project), fracs=fracs, widths=widths, check_shapes=not args.no_shapes, check_density=check_density,
                      readtime=not args.no_readtime, read_cps=args.read_cps, read_pad=args.read_pad,
-                     read_min=args.read_min, strict_read=args.strict_read)
+                     read_min=args.read_min, strict_read=args.strict_read, every_frame=args.every_frame)
     except (_errors(), FileNotFoundError) as exc:
         print(f"LỖI: {exc}", file=sys.stderr)
         return 2
@@ -530,6 +530,8 @@ def main(argv: list[str] | None = None) -> int:
     qa.add_argument("project")
     qa.add_argument("--at", default="0.02,0.18,0.42,0.70,0.94", help="tỷ lệ thời gian kiểm trong mỗi cảnh")
     qa.add_argument("--widths", help="kiểm thêm các chiều rộng responsive (ví dụ: 320,360,736)")
+    qa.add_argument("--every-frame", action="store_true",
+                    help="kiểm va chạm từng khung ở FPS dự án trên mọi chiều rộng, chỉ chụp ảnh tại --at")
     qa.add_argument("--no-shapes", action="store_true", help="chỉ kiểm chữ-chữ và khung, bỏ qua chữ-hình")
     qa.add_argument("--allow-dense-text", action="store_true", help="bỏ qua giới hạn số từ tối đa trên sân khấu (mặc định bật cho bespoke)")
     qa.add_argument("--no-readtime", action="store_true", help="bỏ kiểm thời gian đọc chữ (chữ biến mất trước khi kịp đọc)")
