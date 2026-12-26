@@ -15,7 +15,9 @@ $env:PYTHONUTF8 = "1"
 
 function Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 function Run {
-    $exe, $rest = $args
+    $exe = $args[0]
+    # Giữ kiểu mảng: một tham số lẻ mà splat dạng chuỗi sẽ bị tách từng ký tự.
+    $rest = @($args | Select-Object -Skip 1)
     & $exe @rest
     if ($LASTEXITCODE) { throw "Lệnh lỗi ($LASTEXITCODE): $exe $rest" }
 }
