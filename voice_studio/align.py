@@ -1,4 +1,4 @@
-"""Stage 5: Neural MMS-FA CTC Forced Alignment (±20 ms) & Multi-Speaker SRT / EMPULSE Exporter.
+"""Stage 5: Neural MMS-FA CTC Forced Alignment (±20 ms) & Multi-Speaker SRT / Empulse Exporter.
 
 Primary word-boundary engine:
 - Meta `MMS_FA` CTC Viterbi Forced Aligner (`torchaudio.pipelines.MMS_FA`, 20 ms frame resolution)

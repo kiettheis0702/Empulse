@@ -121,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     p_sp.add_argument("--project", help="Mã dự án để áp dụng từ điển riêng")
 
     # project
-    p_pr = sub.add_parser("project", help="Xuất trọn bộ voice + cắt cảnh + word timestamps cho project.json của EMPULSE")
+    p_pr = sub.add_parser("project", help="Xuất trọn bộ voice + cắt cảnh + word timestamps cho project.json của Empulse")
     bank_cli.add_readings(p_pr)
     p_pr.add_argument("project_json", type=Path, help="Đường dẫn tới projects/<slug>/project.json")
     p_pr.add_argument("--voice", help="ID giọng hoặc đường dẫn file mẫu")
@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     studio.add_argument("--no-browser", action="store_true", help="Không tự mở trình duyệt")
 
     # serve
-    p_sv = sub.add_parser("serve", help="Chạy HTTP API Server (tương thích OpenAI TTS + EMPULSE)")
+    p_sv = sub.add_parser("serve", help="Chạy HTTP API Server (tương thích OpenAI TTS + Empulse)")
     p_sv.add_argument("--host", default="127.0.0.1")
     p_sv.add_argument("--port", type=int, default=8010)
 

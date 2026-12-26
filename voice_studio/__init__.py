@@ -1,4 +1,4 @@
-"""ViVoice Studio — Studio-grade Vietnamese Voice Cloning & TTS Pipeline for EMPULSE.
+"""ViVoice Studio — Studio-grade Vietnamese Voice Cloning & TTS Pipeline for Empulse.
 
 Automatically routes all caches, models, and temporary files to D:\\AI\\VoiceStudio
 to keep C: drive completely untouched and avoid conflicting with parallel video builds.

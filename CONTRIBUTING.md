@@ -1,4 +1,4 @@
-# Đóng góp cho EMPULSE
+# Đóng góp cho Empulse
 
 Bắt đầu từ [một phim mẫu](README.md) hoặc [bản đồ tài liệu](docs/README.md). Khi làm việc trên nhiều gói, dùng bản đầy đủ của repo. Nếu đã tải bản gọn, chạy `git sparse-checkout disable`.
 

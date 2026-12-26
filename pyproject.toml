@@ -1,13 +1,13 @@
 [project]
-name = "EMPULSE"
+name = "Empulse"
 version = "0.3.0"
 description = "Idea/script/raw-video -> Vietnamese voice-over & auto-edited TikTok video (HTML motion graphics, FFmpeg editor, Higgsfield/AI video)"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/kiettheis0702/EMPULSE"
-Documentation = "https://github.com/kiettheis0702/EMPULSE/tree/master/docs"
+Repository = "https://github.com/kiettheis0702/Empulse"
+Documentation = "https://github.com/kiettheis0702/Empulse/tree/master/docs"
 
 [project.optional-dependencies]
 # media_common in both venvs needs only the standard library at import time.

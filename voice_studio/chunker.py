@@ -657,7 +657,7 @@ class ProsodicChunker:
         auto_en: bool = True,
         scene_pause: float = 0.65,
     ) -> list[SpeechChunk]:
-        """Chunk a list of (scene_id, narration[, voice_id]) tuples from EMPULSE project.json."""
+        """Chunk a list of (scene_id, narration[, voice_id]) tuples from Empulse project.json."""
         self.last_warnings = []
         all_chunks: list[SpeechChunk] = []
         shared_aliases: dict[str, tuple[str, str]] = {}

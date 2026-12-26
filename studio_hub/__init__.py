@@ -1,4 +1,4 @@
-"""Unified Web Control Center & Capability Showcase for EMPULSE (`vidgen` + `voice_studio` + `edit_studio`)."""
+"""Unified Web Control Center & Capability Showcase for Empulse (`vidgen` + `voice_studio` + `edit_studio`)."""
 from __future__ import annotations
 
 __all__ = ["__version__"]

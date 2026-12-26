@@ -1,4 +1,4 @@
-# Tài liệu EMPULSE
+# Tài liệu Empulse
 
 [Bắt đầu với một phim mẫu](../README.md) · [Cẩm nang thao tác](../HUONG-DAN-SU-DUNG.md) · [Cài Studio](../setup/README.md)
 

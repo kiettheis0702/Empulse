@@ -6,13 +6,13 @@ Chạy `.\voice_studio\vs.ps1 bank audit` để xem kho hoặc `.\voice_studio\v
 
 > 📖 **Tài liệu hướng dẫn toàn tập (đầy đủ đường dẫn nghe thử, nguồn giọng, Web UI, CLI, mẹo viết kịch bản & Colab LoRA):** Xem tại [`../docs/VOICE-STUDIO-HUONG-DAN.md`](../docs/VOICE-STUDIO-HUONG-DAN.md).
 
-Hệ thống tổng hợp giọng đọc tiếng Việt chuẩn phòng thu **48 kHz / 24-bit** được thiết kế chuyên biệt cho dự án `EMPULSE`, kết hợp:
+Hệ thống tổng hợp giọng đọc tiếng Việt chuẩn phòng thu **48 kHz / 24-bit** được thiết kế chuyên biệt cho dự án `Empulse`, kết hợp:
 1. **Tầng Tiền xử lý Ngôn ngữ Tiếng Việt & Học thuật (Vbee-inspired + Rust `sea-g2p`)**: Tự động bung số liệu, ngày tháng, đơn vị Vật lý/Hóa học (`km/h`, `m/s²`, `°C`, `m²`), công thức Toán học (`<math>b² - 4ac</math>`, `√`, `Δ`, `π`), từ viết tắt (`THPT`, `SGK`, `TP.HCM`), chia mệnh đề hơi thở tự nhiên và nhận diện cụm Tiếng Anh (`<en>...</en>`).
 2. **Song kiếm hợp bích 2 Engine 48 kHz mạnh nhất**:
    - **`voxcpm2` (`openbmb/VoxCPM2` 2B Enhanced)**: Kiến trúc *tokenizer-free* giữ trọn độ dày màu giọng và hơi thở; tích hợp **Auto-Bilingual Mode Switch** (câu Tiếng Việt chạy *Continuation* giữ chuẩn 6 thanh điệu, cụm Tiếng Anh tự chuyển sang *Controllable Reference* đọc chuẩn Anh–Mỹ với cùng âm sắc người nói rồi nối pha mượt mà) + hỗ trợ nạp **Speaker LoRA**.
    - **`vieneu` (`pnnbao-ump/VieNeu-TTS-v3-Turbo`)**: Train từ gốc trên 10.000 giờ dữ liệu Việt–Anh, hỗ trợ thẻ cảm xúc `[cười]`, `[thở dài]`, tốc độ sinh cực nhanh.
 3. **Chốt chặn Chống Ngọng Tự Động (Best-of-N Reranker)**: Sinh nhiều ứng viên mỗi câu, đối chiếu từng âm tiết bằng `whisper-large-v3-turbo` local (sai một dấu cũng trừ đủ một âm tiết) và đo độ giống người nói bằng ECAPA-TDNN (`voice_studio/speaker.py`). Câu nào còn lỗi hoặc lệch giọng được tự sinh lại tới 4 bản. Chi tiết ngưỡng và cảnh báo quyền dùng giọng: mục 4.6 của [hướng dẫn](../docs/VOICE-STUDIO-HUONG-DAN.md).
-4. **Forced Alignment cấp độ từ & Mastering -16 LUFS**: Xuất sẵn `.wav` (48kHz/24-bit), `.mp3` (192kbps), `.srt`, các file cắt cảnh và mảng `words: [{text, t0, t1}]` tương thích `EMPULSE`.
+4. **Forced Alignment cấp độ từ & Mastering -16 LUFS**: Xuất sẵn `.wav` (48kHz/24-bit), `.mp3` (192kbps), `.srt`, các file cắt cảnh và mảng `words: [{text, t0, t1}]` tương thích `Empulse`.
 
 > **Lưu trữ an toàn:** Toàn bộ môi trường `.venv`, model cache, hồ sơ giọng và file xuất đều nằm tại **`D:\AI\VoiceStudio`**, giữ trống ổ `C:` và tách biệt hoàn toàn với luồng render video.
 
@@ -27,7 +27,7 @@ Mở [run_studio.bat](../run_studio.bat) từ gốc repo hoặc chạy `.\voice_
 
 - **Tab 1 (Clone 1 Chạm):** Kéo-thả bất kỳ file `.wav`, `.mp3`, `.m4a`, `.mp4` (kể cả video có nhạc nền — hệ thống tự tách nhạc bằng `HDemucs` GPU!) hoặc chọn giọng đã lưu $\rightarrow$ Dán kịch bản $\rightarrow$ Bấm **Tạo Voice 48 kHz Ngay**.
 - **Tab 2 (Kho Giọng):** Lưu vĩnh viễn các giọng clone thường dùng.
-- **Tab 3 (Project `EMPULSE`):** Chọn thẳng `projects/<slug>/project.json` để xuất toàn bộ audio cảnh + word timestamps.
+- **Tab 3 (Project `Empulse`):** Chọn thẳng `projects/<slug>/project.json` để xuất toàn bộ audio cảnh + word timestamps.
 - **Tab 4 (Colab LoRA):** Kéo-thả 5–30 phút audio/video để tự đóng gói file `lora_dataset_*.zip` mang lên Google Colab train giọng độc quyền.
 
 ---
@@ -47,7 +47,7 @@ D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio speak `
 # 3. Lưu một giọng mới từ video TikTok / file ghi âm bất kỳ vào Kho Giọng
 D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio enroll "D:\path\to\sample_video.mp4" --name "Thầy Giáo Lý" --accent "Bắc"
 
-# 4. Xuất trọn bộ voice + cắt cảnh + phụ đề SRT cho một project EMPULSE
+# 4. Xuất trọn bộ voice + cắt cảnh + phụ đề SRT cho một project Empulse
 D:\AI\VoiceStudio\.venv\Scripts\python.exe -m voice_studio project projects/empire-visao-02-noi-com/project.json --voice empire-nam
 
 # 5. Chạy bảng đấu A/B trực tiếp giữa VoxCPM2 Studio và VieNeu-TTS v3 Turbo trên 3 bài test khó

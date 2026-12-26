@@ -1585,7 +1585,7 @@ def run_hub_server(host: str = "127.0.0.1", port: int = 8888, open_browser: bool
     httpd = create_server(host=host, port=port)
     url = f"http://{host}:{port}"
     print("=" * 68)
-    print("  🎬 EMPULSE Studio Hub (Gen Video · Voice · Edit)")
+    print("  🎬 Empulse Studio Hub (Gen Video · Voice · Edit)")
     print(f"  🌐 Địa chỉ Web UI : {url}")
     print("  ⌨️  Nhấn Ctrl+C để dừng server")
     print("=" * 68)

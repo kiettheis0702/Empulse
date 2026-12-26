@@ -1,4 +1,4 @@
-# EMPULSE
+# Empulse
 
 Hệ thống tự đạo diễn, dựng và biên tập video TikTok/Shorts có giọng đọc tiếng Việt, chạy ngay trên máy (Chrome + FFmpeg). Dùng cho mọi chủ đề, không riêng kênh nào.
 

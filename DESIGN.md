@@ -1,5 +1,5 @@
 ---
-name: EMPULSE Studio Hub
+name: Empulse Studio Hub
 description: D65-neutral studio screening desk, 9:16 contact-reel stage, and tabular audio/video workbench
 colors:
   rubric-vermilion: "#B8331A"
@@ -138,13 +138,13 @@ components:
     padding: "16px"
 ---
 
-# Design System: EMPULSE Studio Hub
+# Design System: Empulse Studio Hub
 
 ## Overview
 
 **Creative North Star: "The D65 Screening Desk & Exposure Record"**
 
-EMPULSE Studio Hub is designed like a calibrated D65 studio screening desk paired with an archival contact-reel sheet and cassette J-card specification ledger. Because creators operate three technical media engines at once—vertical 9:16 film synthesis, 48 kHz voice cloning, and offline foley/grading post-production—the chrome stays colorimetrically neutral so rendered video frames and LUT previews are judged without warm-cream or neon-indigo color cast.
+Empulse Studio Hub is designed like a calibrated D65 studio screening desk paired with an archival contact-reel sheet and cassette J-card specification ledger. Because creators operate three technical media engines at once—vertical 9:16 film synthesis, 48 kHz voice cloning, and offline foley/grading post-production—the chrome stays colorimetrically neutral so rendered video frames and LUT previews are judged without warm-cream or neon-indigo color cast.
 
 Rather than burying capabilities behind marketing hero cards or modal dialogs, the interface leads with playable evidence: a single-row 9:16 contact-reel filmstrip, an inline tabular J-card specification strip, version-labeled 48 kHz voice takes, and instant-play foley cues, flanked by a matte carbon navigation rail and a persistent untinted dark screening well. It explicitly rejects dark neon SaaS dashboards, stacked big-number hero-metric grids, eyebrow kickers above headings, decorative glass blur, and nested card containers.
 

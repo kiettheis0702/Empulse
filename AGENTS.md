@@ -1,4 +1,4 @@
-# EMPULSE
+# Empulse
 
 Tính năng giao diện Studio mới chỉ thêm vào `web/` và `studio_app/`. `studio_hub/` chỉ sửa lỗi. Mở Studio bằng `run_studio.bat` hoặc Python của ViVoice với `-m studio_app` (mặc định `http://127.0.0.1:8010/studio/`). Chạy `python tools/run_tests.py --package web`, thêm `--integration` cho Playwright.
 

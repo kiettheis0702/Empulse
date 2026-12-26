@@ -1,4 +1,4 @@
-"""Local EMPULSE projects, dry-run planning and explicit writes."""
+"""Local Empulse projects, dry-run planning and explicit writes."""
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException

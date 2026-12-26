@@ -177,7 +177,7 @@ def cmd_qa(args: argparse.Namespace) -> int:
 
 
 def cmd_scaffold(args: argparse.Namespace) -> int:
-    """Scaffold a new ready-to-build EMPULSE project."""
+    """Scaffold a new ready-to-build Empulse project."""
     from .scaffold import scaffold_project
     try:
         pfile = scaffold_project(args.slug, mode=args.mode, title=args.title)
@@ -510,7 +510,7 @@ def cmd_ui(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _utf8_console()
-    p = argparse.ArgumentParser(prog="vidgen", description="EMPULSE — Vietnamese voice-over, motion graphics and video editing")
+    p = argparse.ArgumentParser(prog="vidgen", description="Empulse — Vietnamese voice-over, motion graphics and video editing")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     b = sub.add_parser("build", help="dựng video từ project.json")
@@ -541,7 +541,7 @@ def main(argv: list[str] | None = None) -> int:
     qa.add_argument("--read-min", type=float, default=0.8, help="thời gian hiện tối thiểu, giây (mặc định 0.8)")
     qa.set_defaults(fn=cmd_qa)
 
-    sc = sub.add_parser("scaffold", help="tạo dự án EMPULSE mới (mặc định: bespoke)")
+    sc = sub.add_parser("scaffold", help="tạo dự án Empulse mới (mặc định: bespoke)")
     sc.add_argument("slug", help="tên slug hoặc tiêu đề ngắn")
     from .scaffold import MODES
     sc.add_argument("--mode", default="bespoke", choices=MODES)
