@@ -2,14 +2,14 @@
 
 <p align="center">
   <strong>Time your animation to Vietnamese narration.</strong><br>
-  Turn a script or raw footage into MP4 video and SRT subtitles.
+  Turn scripts into MP4 video and SRT&nbsp;subtitles.
 </p>
 
 <p align="center">
   <a href="https://github.com/kiettheis0702/gen-video/actions/workflows/ci.yml"><img alt="Build status" src="https://github.com/kiettheis0702/gen-video/actions/workflows/ci.yml/badge.svg?branch=master"></a>
-  &nbsp; <a href="#render-the-last-ray-of-sunlight">Quick start</a> ·
+  <a href="#render-the-last-ray-of-sunlight">Demo</a> ·
   <a href="#studio-and-editing">Studio</a> ·
-  <a href="README.md" lang="vi">Tiếng Việt</a>
+  <a href="README.md" lang="vi">Tiếng&nbsp;Việt</a>
 </p>
 
 <picture>

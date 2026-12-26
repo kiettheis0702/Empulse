@@ -2,12 +2,12 @@
 
 <p align="center">
   <strong>Dựng phim theo nhịp lời kể tiếng&nbsp;Việt.</strong><br>
-  Từ kịch bản hoặc clip thô đến MP4 và phụ đề SRT.
+  Từ kịch bản đến MP4 kèm phụ đề&nbsp;SRT.
 </p>
 
 <p align="center">
   <a href="https://github.com/kiettheis0702/gen-video/actions/workflows/ci.yml"><img alt="Trạng thái kiểm thử" src="https://github.com/kiettheis0702/gen-video/actions/workflows/ci.yml/badge.svg?branch=master"></a>
-  &nbsp; <a href="#dựng-thử-tia-nắng-cuối-cùng">Dựng thử</a> ·
+  <a href="#dựng-thử-tia-nắng-cuối-cùng">Dựng&nbsp;thử</a> ·
   <a href="#studio-và-hậu-kỳ">Studio</a> ·
   <a href="README.en.md" lang="en">English</a>
 </p>
