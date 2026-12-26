@@ -61,7 +61,7 @@ _SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
 _FAVICON_SVG = (
     b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
     b'<rect width="32" height="32" rx="6" fill="#B8331A"/>'
-    b'<text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" fill="#FFFFFF">V</text>'
+    b'<text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" fill="#FFFFFF">E</text>'
     b'</svg>'
 )
 
@@ -1585,7 +1585,7 @@ def run_hub_server(host: str = "127.0.0.1", port: int = 8888, open_browser: bool
     httpd = create_server(host=host, port=port)
     url = f"http://{host}:{port}"
     print("=" * 68)
-    print("  🎬 Vidempire Studio Hub (Gen Video · Voice · Edit)")
+    print("  🎬 EMPULSE Studio Hub (Gen Video · Voice · Edit)")
     print(f"  🌐 Địa chỉ Web UI : {url}")
     print("  ⌨️  Nhấn Ctrl+C để dừng server")
     print("=" * 68)

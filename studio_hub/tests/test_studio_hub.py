@@ -226,7 +226,7 @@ def test_handler_routes_byte_range_and_jobs_offline() -> None:
         st, _, body = _dispatch_raw(handler_cls, b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
         html = body.decode("utf-8")
         assert st == 200
-        assert "Vidempire Studio Hub" in html
+        assert "EMPULSE Studio Hub" in html
         assert 'data-tab="vidgen"' in html
         assert 'data-tab="voice"' in html
         assert 'data-tab="edit"' in html

@@ -1,4 +1,4 @@
-"""Local FastAPI Server (OpenAI-compatible `/v1/audio/speech` + Rich `/v1/studio/synthesize` for `Vidempire`)."""
+"""Local FastAPI Server (OpenAI-compatible `/v1/audio/speech` + Rich `/v1/studio/synthesize` for `EMPULSE`)."""
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/readme/mark.svg" width="34" alt=""> Vidempire</h1>
+<h1 align="center"><img src="docs/readme/mark.svg" width="34" alt=""> EMPULSE</h1>
 
 <p align="center">
   <strong>Time your animation to Vietnamese narration.</strong><br>
@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kiettheis0702/Vidempire/actions/workflows/ci.yml"><img alt="Build status" src="https://github.com/kiettheis0702/Vidempire/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://github.com/kiettheis0702/EMPULSE/actions/workflows/ci.yml"><img alt="Build status" src="https://github.com/kiettheis0702/EMPULSE/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <a href="#render-the-last-ray-of-sunlight">Demo</a> ·
   <a href="#studio-and-editing">Studio</a> ·
   <a href="README.md" lang="vi">Tiếng&nbsp;Việt</a>
@@ -23,7 +23,7 @@
   <a href="projects/thu-bau-troi-xanh/film.js#L187">Why Is the Sky Blue?</a>
 </p>
 
-**Vidempire** lets you write scripts in Studio, [sync motion to a spoken word](#from-script-to-motion) or [edit existing footage](HUONG-DAN-SU-DUNG.md#cắt-và-dựng-clip). Chrome or Edge renders the frames and FFmpeg mixes the audio locally. The films, Studio interface and detailed guides are in Vietnamese.
+**EMPULSE** lets you write scripts in Studio, [sync motion to a spoken word](#from-script-to-motion) or [edit existing footage](HUONG-DAN-SU-DUNG.md#cắt-và-dựng-clip). Chrome or Edge renders the frames and FFmpeg mixes the audio locally. The films, Studio interface and detailed guides are in Vietnamese.
 
 ## Render The Last Ray of Sunlight
 
@@ -34,8 +34,8 @@ If the Sun just went dark, why does the cat still cast a shadow? Render the film
 **1. Get a small checkout.** If you already have the repository, open its root directory and skip to step 2.
 
 ```powershell
-git clone --depth 1 --filter=blob:none --sparse https://github.com/kiettheis0702/Vidempire.git
-cd Vidempire
+git clone --depth 1 --filter=blob:none --sparse https://github.com/kiettheis0702/EMPULSE.git
+cd EMPULSE
 git sparse-checkout set vidgen media_common voicecard templates assets/music docs/readme `
   projects/tia-nang-cuoi-v2 projects/thu-bau-troi-xanh projects/nam-sau-gap-lai
 ```

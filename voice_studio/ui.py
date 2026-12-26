@@ -258,9 +258,9 @@ def build_ui() -> gr.Blocks:
                 )
 
             # ===============================================================
-            # TAB 3: Vidempire PROJECT RENDERER
+            # TAB 3: EMPULSE PROJECT RENDERER
             # ===============================================================
-            with gr.Tab("🎬 3. Tạo Voice Cho Project Vidempire"):
+            with gr.Tab("🎬 3. Tạo Voice Cho Project EMPULSE"):
                 with gr.Row():
                     proj_dd = gr.Dropdown(choices=_project_choices(), label="Chọn project.json trong repo")
                     proj_voice = gr.Dropdown(choices=_voice_choices(), value="empire-nam", label="Chọn Giọng Clone")

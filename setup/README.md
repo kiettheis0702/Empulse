@@ -11,8 +11,8 @@ Chuẩn bị Windows 11, Git, `winget` và khoảng 40 GB trống. Nên có GPU 
 Nếu đã tải bản gọn, chạy `git sparse-checkout disable` ở thư mục gốc. Nếu chưa có repo, mở PowerShell và chạy hai lệnh sau.
 
 ```powershell
-git clone --depth 1 https://github.com/kiettheis0702/Vidempire.git
-cd Vidempire
+git clone --depth 1 https://github.com/kiettheis0702/EMPULSE.git
+cd EMPULSE
 ```
 
 Từ thư mục gốc, chạy bộ cài. Nếu chuyển từ máy cũ, đọc [cách dùng gói riêng](#chuyển-từ-máy-cũ) trước khi chạy.

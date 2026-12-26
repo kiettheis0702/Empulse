@@ -54,7 +54,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=8010)
     parser.add_argument("--no-browser", action="store_true")
-    parser.add_argument("--repo", type=Path, help="Thư mục Vidempire cần làm việc, khi chạy mã từ bản sao khác")
+    parser.add_argument("--repo", type=Path, help="Thư mục EMPULSE cần làm việc, khi chạy mã từ bản sao khác")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535:
         parser.error("Cổng phải nằm trong khoảng 0 đến 65535.")

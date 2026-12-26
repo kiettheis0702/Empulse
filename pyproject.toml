@@ -1,13 +1,13 @@
 [project]
-name = "Vidempire"
+name = "EMPULSE"
 version = "0.3.0"
 description = "Idea/script/raw-video -> Vietnamese voice-over & auto-edited TikTok video (HTML motion graphics, FFmpeg editor, Higgsfield/AI video)"
 requires-python = ">=3.10"
 dependencies = []
 
 [project.urls]
-Repository = "https://github.com/kiettheis0702/Vidempire"
-Documentation = "https://github.com/kiettheis0702/Vidempire/tree/master/docs"
+Repository = "https://github.com/kiettheis0702/EMPULSE"
+Documentation = "https://github.com/kiettheis0702/EMPULSE/tree/master/docs"
 
 [project.optional-dependencies]
 # media_common in both venvs needs only the standard library at import time.
@@ -16,16 +16,16 @@ media = []
 # yt-dlp needs curl-cffi for TikTok.
 media-extra = ["curl-cffi", "torch", "yt-dlp"]
 # vidgen in the repo venv.
-vidgen = ["vidempire[media]", "edge-tts>=7.3.1", "numpy", "pillow", "playwright>=1.50", "soundfile"]
+vidgen = ["empulse[media]", "edge-tts>=7.3.1", "numpy", "pillow", "playwright>=1.50", "soundfile"]
 # edit_studio in the repo venv inherits numpy and Pillow from vidgen.
-edit = ["vidempire[vidgen]"]
+edit = ["empulse[vidgen]"]
 # edit_studio cutouts run in the repo venv and the Whisper worker in the voice venv.
 edit-extra = ["onnxruntime", "torch", "transformers"]
 # studio_hub in the repo venv.
-hub = ["vidempire[edit]", "psutil"]
+hub = ["empulse[edit]", "psutil"]
 # voice_studio and studio_app share the dedicated VoiceStudio venv.
 vivoice = [
-    "vidempire[media]", "accelerate", "fastapi", "filelock", "gradio",
+    "empulse[media]", "accelerate", "fastapi", "filelock", "gradio",
     "httpx", "huggingface-hub", "librosa", "numpy", "psutil", "pydantic",
     "rapidfuzz", "regex", "safetensors", "scipy", "sea-g2p", "soundfile",
     "starlette", "torch", "transformers", "uvicorn",

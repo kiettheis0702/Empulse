@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-18T15:43:00+07:00",
-  "title": "Design System: Vidempire Studio Hub",
+  "title": "Design System: EMPULSE Studio Hub",
   "extensions": {
     "colorMeta": {
       "rubric-vermilion": {
@@ -282,7 +282,7 @@
   ],
   "narrative": {
     "northStar": "The D65 Screening Desk & Exposure Record",
-    "overview": "Vidempire Studio Hub is designed like a calibrated D65 studio screening desk paired with an archival contact-reel sheet and cassette J-card specification ledger. Because creators operate three technical media engines at once—vertical 9:16 film synthesis, 48 kHz voice cloning, and offline foley/grading post-production—the chrome stays colorimetrically neutral so rendered video frames and LUT previews are judged without warm-cream or neon-indigo color cast.\n\nRather than burying capabilities behind marketing hero cards or modal dialogs, the interface leads with playable evidence: a single-row 9:16 contact-reel filmstrip, an inline tabular J-card specification strip, version-labeled 48 kHz voice takes, and instant-play foley cues, flanked by a matte carbon navigation rail and a persistent untinted dark screening well. It explicitly rejects dark neon SaaS dashboards, stacked big-number hero-metric grids, eyebrow kickers above headings, decorative glass blur, and nested card containers.",
+    "overview": "EMPULSE Studio Hub is designed like a calibrated D65 studio screening desk paired with an archival contact-reel sheet and cassette J-card specification ledger. Because creators operate three technical media engines at once—vertical 9:16 film synthesis, 48 kHz voice cloning, and offline foley/grading post-production—the chrome stays colorimetrically neutral so rendered video frames and LUT previews are judged without warm-cream or neon-indigo color cast.\n\nRather than burying capabilities behind marketing hero cards or modal dialogs, the interface leads with playable evidence: a single-row 9:16 contact-reel filmstrip, an inline tabular J-card specification strip, version-labeled 48 kHz voice takes, and instant-play foley cues, flanked by a matte carbon navigation rail and a persistent untinted dark screening well. It explicitly rejects dark neon SaaS dashboards, stacked big-number hero-metric grids, eyebrow kickers above headings, decorative glass blur, and nested card containers.",
     "keyCharacteristics": [
       "Calibrated Surface Triad: Cool-neutral D65 daylight workspace sheets framed by a matte carbon navigation rail and an untinted dark 9:16 screening well with a 5-step neutral zone wedge (Z·I–IX).",
       "Rubric Reference Discipline: Crisp 1px structural hairlines punctuated sparingly by rubric-vermilion active index rules and 24px × 2px section reference ticks.",

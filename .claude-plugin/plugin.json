@@ -1,7 +1,7 @@
 {
   "name": "gen-video",
   "version": "0.1.0",
-  "description": "Vidempire turns scripts and articles into narrated Vietnamese videos with motion graphics, timed subtitles and music. Render locally with Chrome and FFmpeg. Paid providers are optional.",
-  "author": { "name": "Vidempire" },
+  "description": "EMPULSE turns scripts and articles into narrated Vietnamese videos with motion graphics, timed subtitles and music. Render locally with Chrome and FFmpeg. Paid providers are optional.",
+  "author": { "name": "EMPULSE" },
   "keywords": ["video", "tts", "vietnamese", "tiktok", "shorts", "motion-graphics"]
 }

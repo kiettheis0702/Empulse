@@ -8,7 +8,7 @@ import pytest
 tomllib = pytest.importorskip("tomllib", reason="reading pyproject.toml needs Python 3.11+")
 
 
-DISTRIBUTION = "vidempire"
+DISTRIBUTION = "empulse"
 PACKAGE_GROUP = {
     "vidgen": "vidgen",
     "media_common": "media",

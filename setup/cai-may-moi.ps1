@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-Cài Vidempire trên máy Windows mới. Chạy lại được nhiều lần: phần đã có sẽ được bỏ qua.
+Cài EMPULSE trên máy Windows mới. Chạy lại được nhiều lần: phần đã có sẽ được bỏ qua.
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File setup\cai-may-moi.ps1 -Pack "E:\gen-video-goi-rieng.zip"
 #>

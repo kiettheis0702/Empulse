@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/readme/mark.svg" width="34" alt=""> Vidempire</h1>
+<h1 align="center"><img src="docs/readme/mark.svg" width="34" alt=""> EMPULSE</h1>
 
 <p align="center">
   <strong>Dựng phim theo nhịp lời kể tiếng&nbsp;Việt.</strong><br>
@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kiettheis0702/Vidempire/actions/workflows/ci.yml"><img alt="Trạng thái kiểm thử" src="https://github.com/kiettheis0702/Vidempire/actions/workflows/ci.yml/badge.svg?branch=master"></a>
+  <a href="https://github.com/kiettheis0702/EMPULSE/actions/workflows/ci.yml"><img alt="Trạng thái kiểm thử" src="https://github.com/kiettheis0702/EMPULSE/actions/workflows/ci.yml/badge.svg?branch=master"></a>
   <a href="#dựng-thử-tia-nắng-cuối-cùng">Dựng&nbsp;thử</a> ·
   <a href="#studio-và-hậu-kỳ">Studio</a> ·
   <a href="README.en.md" lang="en">English</a>
@@ -23,7 +23,7 @@
   <a href="projects/thu-bau-troi-xanh/film.js#L187">Vì sao bầu trời màu xanh?</a>
 </p>
 
-**Vidempire** cho phép bạn viết kịch bản trong Studio, [gắn chuyển động vào từng từ](#từ-kịch-bản-đến-chuyển-động) hoặc [cắt một video đã quay](HUONG-DAN-SU-DUNG.md#cắt-và-dựng-clip). Chrome hoặc Edge vẽ từng khung hình. FFmpeg ghép âm thanh trên máy.
+**EMPULSE** cho phép bạn viết kịch bản trong Studio, [gắn chuyển động vào từng từ](#từ-kịch-bản-đến-chuyển-động) hoặc [cắt một video đã quay](HUONG-DAN-SU-DUNG.md#cắt-và-dựng-clip). Chrome hoặc Edge vẽ từng khung hình. FFmpeg ghép âm thanh trên máy.
 
 ## Dựng thử Tia nắng cuối cùng
 
@@ -34,8 +34,8 @@ Nếu Mặt Trời vừa tắt, sao chú mèo vẫn còn bóng trên cát? Sau k
 **1. Tải bản gọn.** Nếu đã có repo, mở thư mục gốc và chuyển sang bước 2.
 
 ```powershell
-git clone --depth 1 --filter=blob:none --sparse https://github.com/kiettheis0702/Vidempire.git
-cd Vidempire
+git clone --depth 1 --filter=blob:none --sparse https://github.com/kiettheis0702/EMPULSE.git
+cd EMPULSE
 git sparse-checkout set vidgen media_common voicecard templates assets/music docs/readme `
   projects/tia-nang-cuoi-v2 projects/thu-bau-troi-xanh projects/nam-sau-gap-lai
 ```

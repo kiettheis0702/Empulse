@@ -97,7 +97,7 @@ def _boundary(ctx):
 
 
 def _fetch_python():
-    """edit_studio and yt-dlp normally live in the Vidempire venv, separate from ViVoice."""
+    """edit_studio and yt-dlp normally live in the EMPULSE venv, separate from ViVoice."""
     if override := os.environ.get("VIVOICE_FETCH_PYTHON"):
         return override
     if importlib.util.find_spec("yt_dlp"):

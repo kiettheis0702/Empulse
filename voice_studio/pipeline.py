@@ -2,7 +2,7 @@
 
 Handles:
 1. Resolving a saved `VoiceProfile` OR auto-enrolling ANY raw audio/video file on the fly.
-2. Normalizing & prosodically chunking text or `Vidempire` multi-scene `project.json`.
+2. Normalizing & prosodically chunking text or `EMPULSE` multi-scene `project.json`.
 3. Generating Best-of-N takes on GPU (`voxcpm2` or `vieneu`), cleanly managing VRAM.
 4. Running a unified single-load Whisper pass for BOTH Pronunciation Reranking AND Word Alignment.
 5. Assembling with natural room-tone breaths, broadcast mastering to 48kHz/24-bit WAV + 192k MP3,
@@ -532,7 +532,7 @@ def _synth_take(
 
 
 class VoiceStudioPipeline:
-    """High-level coordinator for single-script, `Vidempire` project, and A/B synthesis."""
+    """High-level coordinator for single-script, `EMPULSE` project, and A/B synthesis."""
 
     def __init__(self) -> None:
         self.chunker = ProsodicChunker()
@@ -928,7 +928,7 @@ class VoiceStudioPipeline:
 
         srt_path = export_srt(words, job_dir / "subtitles.srt")
 
-        # Export sample-exact per-scene cut WAVs + relative word timings if `scenes` were supplied (Vidempire ready!)
+        # Export sample-exact per-scene cut WAVs + relative word timings if `scenes` were supplied (EMPULSE ready!)
         scene_outputs: dict[str, dict] = {}
         if scenes:
             scenes_dir = job_dir / "scenes"
@@ -1144,7 +1144,7 @@ class VoiceStudioPipeline:
         progress_cb: Callable[[str], None] | None = None,
         terms: TermSet | None = None,
     ) -> StudioJobResult:
-        """Read `scenes[].narration` directly from a `Vidempire` project.json and render all voice assets."""
+        """Read `scenes[].narration` directly from a `EMPULSE` project.json and render all voice assets."""
         pj = Path(project_json_path).resolve()
         data = json.loads(pj.read_text(encoding="utf-8"))
         scenes_raw = data.get("scenes") or []

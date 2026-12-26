@@ -1,4 +1,4 @@
-/* Vidempire Studio Hub Client — Neutral Studio Daylight & Screening Desk */
+/* EMPULSE Studio Hub Client — Neutral Studio Daylight & Screening Desk */
 let DATA = null;
 let selectedShowcaseIdx = 0;
 let selectedProjectSlug = null;
@@ -3419,7 +3419,7 @@ function copyPreprodBriefForAi() {
     `- [${r.role} | dữ liệu=${r.data_completeness}] ${r.title} (${r.url || r.local_path || 'không link'}): ${r.observation}`
   ).join('\n');
   const txt = [
-    `Hãy viết danh sách cảnh JSON (mảng scenes cho project.json của Vidempire) từ Brief tiền kỳ sau:`,
+    `Hãy viết danh sách cảnh JSON (mảng scenes cho project.json của EMPULSE) từ Brief tiền kỳ sau:`,
     `- Tiêu đề: ${PP_SESSION.title}`,
     `- Chế độ: ${PP_SESSION.brand_mode} (template: ${PP_SESSION.template}, khung ${PP_SESSION.aspect})`,
     `- Chủ đề: ${b.topic || ''}`,
